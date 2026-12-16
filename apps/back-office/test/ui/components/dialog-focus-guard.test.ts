@@ -2,13 +2,13 @@
 // Règle : un fichier de `src/` qui écrit lui-même `role="dialog"` (ou `<dialog`) appelle `useModalFocus(` au moins
 // autant de fois qu'il a de dialogues, et pose `ref=` sur chacun. Les écrans qui passent par `WriteDialog`,
 // `SidePanel` ou un composant de dialogue existant (ex. `FieldsDialog`) n'écrivent pas le rôle : ils sont acceptés.
-// Seules les deux bases qui portent leur propre piège (`write-dialog.tsx`, `side-panel.tsx`) sont exemptées.
+// Seule la base qui porte son propre piège (`side-panel.tsx`) est exemptée ; `write-dialog.tsx` passe par `useModalFocus` (WP17).
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 
 const APP_ROOT = resolve(__dirname, '../../..');
 const SRC = join(APP_ROOT, 'src');
-const BASES = new Set(['src/components/write-dialog.tsx', 'src/components/ui/side-panel.tsx']);
+const BASES = new Set(['src/components/ui/side-panel.tsx']);
 const DIALOG =
   /<(?:[A-Za-z]+)\b[^<>]*?\brole=(?:"(?:alert)?dialog"|\{'(?:alert)?dialog'\})[^<>]*>|<dialog\b[^<>]*>/g;
 

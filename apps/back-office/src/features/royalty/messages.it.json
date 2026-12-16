@@ -70,5 +70,17 @@
   "delay.confirmByWho": "Da confermare da: {who}",
   "delay.saved": "Termine salvato.",
   "delay.invalid": "Inserisca un numero intero da 1 a 90.",
-  "combo.empty": "Nessuna scelta disponibile."
+  "combo.empty": "Nessuna scelta disponibile.",
+  "detail.open": "Dettaglio",
+  "detail.aria": "Apri il dettaglio della riga di {operator} per {event}",
+  "detail.title": "Riga di royalty",
+  "detail.ht": "Importo al netto delle tasse",
+  "detail.tax": "Tassa",
+  "detail.deadline": "Contestabile fino al",
+  "detail.blockReason": "Motivo del blocco",
+  "detail.contestReason": "Motivo della contestazione",
+  "detail.validationNote": "Nota di convalida",
+  "detail.paid": "Pagamento (data e riferimento)",
+  "detail.created": "Creata il",
+  "detail.updated": "Aggiornata il"
 }

@@ -51,7 +51,7 @@ describe('piste de clôture', () => {
   it("hors SETTLING : lecture seule, état nommé, aucun bouton d'aperçu ni d'exécution", async () => {
     get.mockImplementation(getImpl(world({ status: 'LIVE' })));
     renderWithShell(<ClosingScreen eventId={EVENT_ID} />);
-    await screen.findByText(/ne s'ouvrent qu'à l'état « Règlement » \(SETTLING\)/);
+    await screen.findByText(/ne s'ouvrent qu'à l'état « Règlement »/);
     expect(screen.getByText(/L'événement est à l'état « En cours »/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Ouvrir|aperçu|Exécuter/ })).toBeNull();
     expect(post).not.toHaveBeenCalled();

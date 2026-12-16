@@ -6,17 +6,27 @@
 // Règles tenues ici :
 // - appel signé (`signCall` de WP06) : le corps JSON est sérialisé UNE fois, signé sur ces octets
 //   exacts et envoyé tel quel ; le chemin signé est celui de la requête (`/v1/internal/...`) ;
-// - délai court (2 s) et AUCUNE relance : un essai de PIN ou un hachage n'est jamais rejoué ;
+// - délai court (2 s) et AUCUNE relance pour `open` et `hash` : un essai de PIN ou un hachage n'est
+//   jamais rejoué ;
+// - exception (mission AU, WP04 ; FR-025) : `activate` et `change` portent une clé d'idempotence
+//   (une par opération) ; à la coupure (délai, transport, 5xx) UN seul nouvel appel avec la même clé,
+//   le processus rendant le résultat gardé sans rien recompter ; deux coupures : `503` ;
 // - AUCUN repli : processus absent, lent, `5xx`, réponse illisible ou signature refusée → erreur de
 //   service sans détail (`INTERNAL_ERROR`, code existant du contrat), jamais de vérification
 //   locale, jamais de session ;
 // - ni le PIN, ni le corps, ni la réponse du processus ne figurent dans une erreur ou un journal.
 import { Inject, Injectable, type OnModuleDestroy } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import * as http from 'node:http';
 import * as https from 'node:https';
 import { API_PREFIX, APP_CONFIG, type AppConfig } from '../config/config';
 import { ProblemException } from '../errors/problem';
-import { PIN_SIG_HEADER, PIN_TS_HEADER, signCall } from '../vendor-pin/vendor-pin-call-signature';
+import {
+  IDEMPOTENCY_HEADER,
+  PIN_SIG_HEADER,
+  PIN_TS_HEADER,
+  signCall,
+} from '../vendor-pin/vendor-pin-call-signature';
 import type { VendorSession } from './vendors.dto';
 
 /** Délai d'un appel : argon2 ≈ 60 ms + marge ; le verrou d'essai du terminal est tenu pendant. */
@@ -70,6 +80,13 @@ interface RawResponse {
 /** Erreur de service sans détail : ni le PIN, ni le corps, ni la cause. */
 const unavailable = (): ProblemException => new ProblemException('INTERNAL_ERROR');
 
+/** Coupure du transport (délai, connexion, réponse trop grande) : seule cause d'un rejeu. */
+class TransportCut extends ProblemException {
+  constructor() {
+    super('INTERNAL_ERROR');
+  }
+}
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
@@ -115,7 +132,7 @@ export class VendorPinClient implements OnModuleDestroy {
 
   /** Activation : le processus hache le PIN et exécute `vendor_activate` (rôle `cashless_pin`). */
   async activate(call: VendorPinActivateCall): Promise<'activated' | 'refused'> {
-    const response = await this.post(
+    const response = await this.postWithReplay(
       ACTIVATE_PATH,
       {
         vendorId: call.vendorId,
@@ -136,7 +153,7 @@ export class VendorPinClient implements OnModuleDestroy {
    * `vendor_change_pin`. Aucune relance, aucun repli.
    */
   async change(call: VendorPinChangeCall): Promise<'changed' | 'refused'> {
-    const response = await this.post(
+    const response = await this.postWithReplay(
       CHANGE_PATH,
       {
         vendorId: call.vendorId,
@@ -167,7 +184,34 @@ export class VendorPinClient implements OnModuleDestroy {
     return digest;
   }
 
-  private post(path: string, payload: object, requestId: string | null): Promise<RawResponse> {
+  /**
+   * Appel qui change un état : une clé par opération, UN seul rejeu avec la même clé si la première
+   * tentative est coupée (délai, transport, 5xx). Deux échecs : `503` (jamais `INTERNAL_ERROR` : l'état a pu
+   * changer). Au plus deux fois le délai d'un appel.
+   */
+  private async postWithReplay(
+    path: string,
+    payload: object,
+    requestId: string | null,
+  ): Promise<RawResponse> {
+    const key = randomUUID();
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const response = await this.post(path, payload, requestId, key);
+        if (response.status < 500) return response;
+      } catch (error) {
+        if (!(error instanceof TransportCut)) throw error;
+      }
+    }
+    throw new ProblemException('SERVICE_UNAVAILABLE');
+  }
+
+  private post(
+    path: string,
+    payload: object,
+    requestId: string | null,
+    idempotencyKey?: string,
+  ): Promise<RawResponse> {
     const target = this.target;
     if (!target || !this.agent) return Promise.reject(unavailable());
     // Sérialisé une seule fois : ce sont ces octets qui sont signés ET envoyés.
@@ -175,13 +219,14 @@ export class VendorPinClient implements OnModuleDestroy {
     // Strictement croissant : deux appels identiques de la même milliseconde ont deux signatures
     // distinctes (le processus refuse le rejeu d'une signature).
     const ts = (this.lastTs = Math.max(Date.now(), this.lastTs + 1));
-    const signature = signCall(this.config.vendorPinCallKey, ts, 'POST', path, raw);
+    const signature = signCall(this.config.vendorPinCallKey, ts, 'POST', path, raw, idempotencyKey);
     const headers: Record<string, string | number> = {
       'Content-Type': 'application/json',
       'Content-Length': raw.length,
       [PIN_TS_HEADER]: String(ts),
       [PIN_SIG_HEADER]: signature,
     };
+    if (idempotencyKey) headers[IDEMPOTENCY_HEADER] = idempotencyKey;
     if (requestId) headers['X-Request-Id'] = requestId;
     const transport = target.protocol === 'https:' ? https : http;
     return new Promise<RawResponse>((resolve, reject) => {
@@ -208,7 +253,7 @@ export class VendorPinClient implements OnModuleDestroy {
           res.on('data', (chunk: Buffer) => {
             size += chunk.length;
             if (size > MAX_RESPONSE_BYTES) {
-              settle(() => reject(unavailable()));
+              settle(() => reject(new TransportCut()));
               req.destroy();
               return;
             }
@@ -222,15 +267,15 @@ export class VendorPinClient implements OnModuleDestroy {
               }),
             ),
           );
-          res.on('error', () => settle(() => reject(unavailable())));
+          res.on('error', () => settle(() => reject(new TransportCut())));
         },
       );
       // Aucune relance : le délai coupe l'appel et rend l'erreur de service.
       const timer = setTimeout(() => {
-        settle(() => reject(unavailable()));
+        settle(() => reject(new TransportCut()));
         req.destroy();
       }, VENDOR_PIN_TIMEOUT_MS);
-      req.on('error', () => settle(() => reject(unavailable())));
+      req.on('error', () => settle(() => reject(new TransportCut())));
       req.end(raw);
     });
   }

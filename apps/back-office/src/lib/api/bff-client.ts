@@ -69,12 +69,12 @@ if (typeof window !== 'undefined') {
   });
 }
 
-/** Renvoie vers la connexion en revenant ensuite à la page courante ; sans effet si un renvoi est déjà parti. */
+/** Renvoie vers l'écran « Session expirée » (UX-070), qui ramène ensuite à la page courante ; sans effet si un renvoi est déjà parti. */
 export function redirectToLogin(locale: string): void {
   if (loginRedirectStarted) return;
   loginRedirectStarted = true;
   const { pathname, search } = window.location;
-  navigation.assign(`/${locale}/login?returnTo=${encodeURIComponent(pathname + search)}`);
+  navigation.assign(`/${locale}/session-expired?returnTo=${encodeURIComponent(pathname + search)}`);
 }
 
 /** Tests seulement : un nouveau renvoi redevient possible. */
@@ -169,6 +169,10 @@ export function bffPost<T>(
   if (opts?.idempotencyKey) extra['Idempotency-Key'] = opts.idempotencyKey;
   // Corps texte (relevé bancaire) : envoyé tel quel en text/csv, `body` est alors ignoré.
   if (opts?.csv !== undefined) extra['Content-Type'] = 'text/csv';
+  // Hors connexion (UX-011) : l'écriture n'est ni envoyée ni mise en attente.
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return Promise.reject(new ApiFailure({ status: 0, code: 'NETWORK_ERROR' }));
+  }
   return run<T>(
     bffHttp.post<T>(`/${op}`, opts?.csv ?? body, {
       params: clean(params),

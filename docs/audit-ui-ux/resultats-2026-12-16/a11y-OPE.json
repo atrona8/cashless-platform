@@ -1,0 +1,213 @@
+{
+  "results": [
+    {
+      "role": "OPERATOR_ADMIN",
+      "screen": "COM-04",
+      "path": "/fr/approvals",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "OPERATOR_ADMIN",
+      "screen": "COM-06",
+      "path": "/fr/audit",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "OPERATOR_ADMIN",
+      "screen": "COM-08",
+      "path": "/fr/notifications",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "OPERATOR_ADMIN",
+      "screen": "OPE-01",
+      "path": "/fr/dashboard",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "OPERATOR_ADMIN",
+      "screen": "OPE-02",
+      "path": "/fr/organizers",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "OPERATOR_ADMIN",
+      "screen": "OPE-04",
+      "path": "/fr/organizers/41a6d6b4-920e-400e-8137-acd53dae4787",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "OPERATOR_ADMIN",
+      "screen": "OPE-06",
+      "path": "/fr/app-mode",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "OPERATOR_ADMIN",
+      "screen": "OPE-07",
+      "path": "/fr/operator-settings",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "OPERATOR_ADMIN",
+      "screen": "OPE-08",
+      "path": "/fr/tag-keys",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "OPERATOR_ADMIN",
+      "screen": "OPE-09",
+      "path": "/fr/payouts",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "OPERATOR_ADMIN",
+      "screen": "OPE-12",
+      "path": "/fr/app-ledger",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "OPERATOR_ADMIN",
+      "screen": "OPE-11",
+      "path": "/fr/preferences",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "OPERATOR_ADMIN",
+      "screen": "OPE-13",
+      "path": "/fr/operator/admins",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "OPERATOR_ADMIN",
+      "screen": "OPE-14",
+      "path": "/fr/operator/blocked-wallets",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "OPERATOR_ADMIN",
+      "screen": "OPE-15",
+      "path": "/fr/kyc",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "OPERATOR_ADMIN",
+      "screen": "OPE-16",
+      "path": "/fr/reconciliation",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "OPERATOR_ADMIN",
+      "screen": "OPE-17",
+      "path": "/fr/fee-rules",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "OPERATOR_ADMIN",
+      "screen": "OPE-19",
+      "path": "/fr/account-mappings",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "OPERATOR_ADMIN",
+      "screen": "ORG-01",
+      "path": "/fr/events",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "OPERATOR_ADMIN",
+      "screen": "ORG-09",
+      "path": "/fr/devices",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "OPERATOR_ADMIN",
+      "screen": "ORG-15",
+      "path": "/fr/anomalies",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "OPERATOR_ADMIN",
+      "screen": "BO-02",
+      "path": "/fr/search",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "OPERATOR_ADMIN",
+      "screen": "BO-03",
+      "path": "/fr/media",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "OPERATOR_ADMIN",
+      "screen": "BO-05",
+      "path": "/fr/phone-models",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "OPERATOR_ADMIN",
+      "screen": "BO-09",
+      "path": "/fr/psp",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "OPERATOR_ADMIN",
+      "screen": "BO-15",
+      "path": "/fr/royalty",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    }
+  ],
+  "skipped": []
+}

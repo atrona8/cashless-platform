@@ -45,5 +45,13 @@
   "secret.copied": "Copiado.",
   "secret.copyFailed": "Error al copiar: anótelo a mano.",
   "secret.done": "He entregado el acceso",
-  "secret.used": "Ya utilizado: vuelva a lanzar el restablecimiento."
+  "secret.used": "Ya utilizado: vuelva a lanzar el restablecimiento.",
+  "detail.title": "Vendedor: {name}",
+  "detail.heading": "Vendedor",
+  "detail.close": "Cerrar",
+  "detail.open": "Abrir la ficha de {name}",
+  "detail.notFound": "Vendedor no encontrado.",
+  "detail.merchant": "Comerciante",
+  "list.notFound": "Comerciante no encontrado: no se muestran sus vendedores.",
+  "org.hint": "Está consultando los vendedores de los comerciantes internos de su organizador. Las acciones ofrecidas son las que permite su rol."
 }

@@ -70,5 +70,17 @@
   "delay.confirmByWho": "A confirmar por: {who}",
   "delay.saved": "Plazo guardado.",
   "delay.invalid": "Introduzca un número entero de 1 a 90.",
-  "combo.empty": "No hay ninguna opción disponible."
+  "combo.empty": "No hay ninguna opción disponible.",
+  "detail.open": "Detalle",
+  "detail.aria": "Abrir el detalle de la línea de {operator} para {event}",
+  "detail.title": "Línea de regalías",
+  "detail.ht": "Importe sin impuestos",
+  "detail.tax": "Impuesto",
+  "detail.deadline": "Impugnable hasta el",
+  "detail.blockReason": "Motivo del bloqueo",
+  "detail.contestReason": "Motivo de la impugnación",
+  "detail.validationNote": "Nota de validación",
+  "detail.paid": "Pago (fecha y referencia)",
+  "detail.created": "Creada el",
+  "detail.updated": "Actualizada el"
 }

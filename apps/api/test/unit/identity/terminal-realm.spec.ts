@@ -26,6 +26,11 @@ const realm = JSON.parse(readFileSync(join(KEYCLOAK, 'realm-cashless-terminal.js
     protocolMappers: Array<{ protocolMapper: string; config: Record<string, string> }>;
   }>;
   groups: Array<{ name: string }>;
+  users: Array<{
+    serviceAccountClientId?: string;
+    realmRoles?: string[];
+    clientRoles?: Record<string, string[]>;
+  }>;
 };
 const client = (id: string) => realm.clients.find((c) => c.clientId === id)!;
 
@@ -79,6 +84,12 @@ describe('royaume cashless-terminal (R-12, R-13)', () => {
     expect(client('cashless-terminal-approval').serviceAccountsEnabled).toBe(false);
     // Keycloak 26.8 : l'API d'administration exige l'étendue `kc-admin-api` dans le jeton du compte de service.
     expect(client('cashless-terminal-admin').defaultClientScopes).toContain('kc-admin-api');
+  });
+
+  it('compte de service : le seul droit de gestion est manage-users, la recherche par identifiant n’en demande pas plus (ADR-378)', () => {
+    const account = realm.users.find((u) => u.serviceAccountClientId === 'cashless-terminal-admin');
+    expect(account?.clientRoles).toEqual({ 'realm-management': ['manage-users'] });
+    expect(account?.realmRoles).toEqual(['default-roles-cashless-terminal']);
   });
 
   it('jeton de session de 12 h (cashless-api), jeton d’approbation de 5 min (cashless-approval)', () => {

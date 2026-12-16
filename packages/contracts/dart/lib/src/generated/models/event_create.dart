@@ -31,7 +31,7 @@ class EventCreate {
     this.identityMode,
     this.activationModes,
     this.lostMediaPolicy,
-    this.cashRefundSingleMax,
+    this.depositCashReturnSingleMax,
     this.reversalWindowMinutes,
   });
 
@@ -61,8 +61,8 @@ class EventCreate {
   final List<EventCreateActivationModes>? activationModes;
   @JsonKey(name: 'lost_media_policy')
   final EventCreateLostMediaPolicy? lostMediaPolicy;
-  @JsonKey(name: 'cash_refund_single_max')
-  final int? cashRefundSingleMax;
+  @JsonKey(name: 'deposit_cash_return_single_max')
+  final int? depositCashReturnSingleMax;
   @JsonKey(name: 'reversal_window_minutes')
   final int? reversalWindowMinutes;
 

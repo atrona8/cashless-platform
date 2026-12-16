@@ -102,7 +102,7 @@ describe('bff-client', () => {
     );
     await new Promise((r) => setTimeout(r, 20));
     expect(assign).toHaveBeenCalledWith(
-      `/fr/login?returnTo=${encodeURIComponent('/fr/events?page=2')}`,
+      `/fr/session-expired?returnTo=${encodeURIComponent('/fr/events?page=2')}`,
     );
     expect(settled).toBe(false);
     assign.mockRestore();

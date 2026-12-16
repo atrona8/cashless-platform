@@ -209,13 +209,13 @@ describe('borne des droits exercés sur le serveur d’identité (ADR-346, ADR-3
     'utf8',
   );
 
-  it('liste fermée de quatre actions : create, removeCreated, setEnabled, resetPassword', () => {
+  it('liste fermée de cinq actions : create, sendInvitation, removeCreated, setEnabled, resetPassword', () => {
     const methods = [...source.matchAll(/^ {2}async (\w+)\(/gm)].map((m) => m[1]);
     const declared = [
-      ...source.matchAll(/^ {2}(?:async )?(create|removeCreated|setEnabled|resetPassword)\(/gm),
+      ...source.matchAll(/^ {2}(?:async )?(create|sendInvitation|removeCreated|setEnabled|resetPassword)\(/gm),
     ];
     expect(new Set(declared.map((m) => m[1]))).toEqual(
-      new Set(['create', 'removeCreated', 'setEnabled', 'resetPassword']),
+      new Set(['create', 'sendInvitation', 'removeCreated', 'setEnabled', 'resetPassword']),
     );
     // Aucune autre méthode publique d'action sur le serveur d'identité.
     expect(
@@ -223,6 +223,7 @@ describe('borne des droits exercés sur le serveur d’identité (ADR-346, ADR-3
         (m) =>
           ![
             'create',
+            'sendInvitation',
             'removeCreated',
             'setEnabled',
             'resetPassword',
@@ -234,15 +235,16 @@ describe('borne des droits exercés sur le serveur d’identité (ADR-346, ADR-3
     ).toEqual([]);
   });
 
-  it('chemins d’administration : `users`, `users/<sujet>` et `users/<sujet>/reset-password` seulement', () => {
+  it('chemins d’administration : `users`, l’envoi de l’invitation, `users/<sujet>` et `users/<sujet>/reset-password` seulement', () => {
     const paths = [
-      ...[...source.matchAll(/adminUrl\(([^)]*)\)/g)].map((m) => m[1]!.trim()),
+      ...[...source.matchAll(/adminUrl\(([^)]*)\)/g)].map((m) => m[1]!.trim().replace(/,$/, '')),
       ...[...source.matchAll(/this\.existing\(\s*'\w+',\s*subject,\s*target,\s*([^,]+),/g)].map(
         (m) => m[1]!.trim(),
       ),
     ].filter((p) => p !== 'path' && p !== 'path: string');
     expect(paths).toEqual([
       "'users'",
+      '`users/${subject}/execute-actions-email?lifespan=${INVITATION_LIFESPAN_SECONDS}`',
       '`users/${subject}`',
       '`users/${subject}`',
       '`users/${subject}/reset-password`',
@@ -251,9 +253,41 @@ describe('borne des droits exercés sur le serveur d’identité (ADR-346, ADR-3
 
   it('méthodes : POST, PUT et DELETE (aucun GET, aucun PATCH vers l’administration)', () => {
     expect(source).not.toMatch(/'(PATCH|GET)'/);
-    expect(source).not.toMatch(
-      /role-mappings|execute-actions-email|groups|sessions|impersonation|\/credentials/,
+    expect(source).not.toMatch(/role-mappings|groups|sessions|impersonation|\/credentials/);
+    // execute-actions-email : un seul appel, l'invitation (ADR-375).
+    expect(source.match(/execute-actions-email/g)).toHaveLength(1);
+  });
+});
+
+describe('invitation par lien (ADR-375)', () => {
+  it('compte sans mot de passe, puis PUT execute-actions-email : lien de 72 h, seule action UPDATE_PASSWORD', async () => {
+    const sent: Reply = { status: 204, headers: {}, json: null };
+    const { calls, http } = server(token(), created, sent);
+    const client = new KeycloakIdentityAccounts(settings(), http);
+    const { temporaryPassword: _unused, ...invited } = account;
+    await client.create(invited);
+    await client.sendInvitation(SUBJECT);
+    expect(JSON.parse(calls[1]!.data!)).not.toHaveProperty('credentials');
+    expect(`${calls[2]!.method} ${calls[2]!.url}`).toBe(
+      `PUT https://id.cashless.example/admin/realms/cashless/users/${SUBJECT}/execute-actions-email?lifespan=259200`,
     );
+    expect(JSON.parse(calls[2]!.data!)).toEqual(['UPDATE_PASSWORD']);
+  });
+
+  it('refus du serveur : REJECTED ; envoi d’e-mail en panne (500) : UNAVAILABLE ; sujet douteux : aucun appel', async () => {
+    const refused = server(token(), { status: 400, headers: {}, json: null });
+    await expect(
+      new KeycloakIdentityAccounts(settings(), refused.http).sendInvitation(SUBJECT),
+    ).rejects.toMatchObject({ kind: 'REJECTED' });
+    const down = server(token(), { status: 500, headers: {}, json: null });
+    await expect(
+      new KeycloakIdentityAccounts(settings(), down.http).sendInvitation(SUBJECT),
+    ).rejects.toMatchObject({ kind: 'UNAVAILABLE' });
+    const none = server();
+    await expect(
+      new KeycloakIdentityAccounts(settings(), none.http).sendInvitation('../users'),
+    ).rejects.toMatchObject({ kind: 'UNAVAILABLE' });
+    expect(none.calls).toHaveLength(0);
   });
 });
 

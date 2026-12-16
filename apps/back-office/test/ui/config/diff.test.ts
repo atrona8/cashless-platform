@@ -34,7 +34,7 @@ describe('lignes', () => {
   it('aller-retour sans altération (entier, montant, énumération, ensemble, booléen, clé inconnue)', () => {
     const s = {
       online_retries: 2,
-      cash_refund_single_max_cap: 50000,
+      deposit_cash_return_single_max_cap: 50000,
       spend_order: 'PAID_FIRST',
       activation_modes: ['DESK', 'SELF_APP'],
       ancien: { a: [1], b: null },
@@ -60,8 +60,8 @@ describe('lignes', () => {
   });
   it('montant : unités mineures, entier ≥ 0, jamais de flottant ni de décimale', () => {
     const row = (v: string) =>
-      rowsFromSettings({ cash_refund_single_max_cap: 1 }).map((r) => ({ ...r, value: v }));
-    expect(buildSettings(row('100000'))).toEqual({ cash_refund_single_max_cap: 100000 });
+      rowsFromSettings({ deposit_cash_return_single_max_cap: 1 }).map((r) => ({ ...r, value: v }));
+    expect(buildSettings(row('100000'))).toEqual({ deposit_cash_return_single_max_cap: 100000 });
     for (const bad of ['15.5', '15,5', '-1', 'abc', '', '99999999999999999999']) {
       expect(buildSettings(row(bad))).toBeNull();
     }

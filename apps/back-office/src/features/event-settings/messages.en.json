@@ -23,7 +23,7 @@
   "field.identity_mode": "Identity mode",
   "field.activation_modes": "Activation modes",
   "field.lost_media_policy": "Lost wristband policy",
-  "field.cash_refund_single_max": "Maximum cash refund (per operation)",
+  "field.deposit_cash_return_single_max": "Maximum deposit returned in cash by one person",
   "field.reversal_window_minutes": "Reversal window (minutes, 0 to 60)",
   "field.tap_replay_window_seconds": "Tap replay window (seconds)",
   "field.sync_deadline_hours": "Synchronization deadline (hours)",
@@ -66,5 +66,8 @@
   "invalid.modes": "Choose at least one activation mode.",
   "violation": "Value refused ({rule}), limit: {limit}.",
   "help.operator": "Editable fields are the operator's settings. The others, set by the organizer, are read-only.",
-  "combo.empty": "No choice available."
+  "combo.empty": "No choice available.",
+  "choice.version": "version {n}",
+  "choice.since": "since {date}",
+  "choice.none": "None"
 }

@@ -32,7 +32,7 @@
   "config.level": "Set by: {level}",
   "config.default": "Default value",
   "config.provisional": "Provisional",
-  "config.key.cash_refund_single_max": "Maximum cash refund (per operation)",
+  "config.key.deposit_cash_return_single_max": "Maximum deposit returned in cash by one person",
   "config.key.reversal_window_minutes": "Reversal window (minutes)",
   "config.key.tap_replay_window_seconds": "Tap replay window (seconds)",
   "config.key.sync_deadline_hours": "Synchronisation deadline (hours)",
@@ -70,7 +70,7 @@
   "field.identity_mode": "Identity mode",
   "field.activation_modes": "Activation modes",
   "field.lost_media_policy": "Lost wristband policy",
-  "field.cash_refund_single_max": "Maximum cash refund (minor units)",
+  "field.deposit_cash_return_single_max": "Maximum deposit returned in cash by one person (CFA francs or cents)",
   "field.reversal_window_minutes": "Reversal window (minutes, 0 to 60)",
   "funds.ORGANIZER": "Organizer",
   "funds.OPERATOR": "Operator",
@@ -172,5 +172,12 @@
   "config.levelName.ORGANIZER": "the organizer",
   "config.levelName.EVENT": "the event",
   "config.levelName.PARTICIPATION": "the merchant's participation",
-  "links.audience": "Audience"
+  "links.audience": "Audience",
+  "admins.single": "This organizer does not have two active administrators. Going live, settlement and closure need two people: add a second administrator before the event.",
+  "choice.version": "version {n}",
+  "choice.since": "since {date}",
+  "condition.DESK_DEBT_OPEN": "Desk debt settled",
+  "condition.DESK_DEBT_OPEN.action": "Make a bank deposit, or write the debt off to the operator.",
+  "condition.ISSUANCE_COVERAGE": "UV covered by converted money",
+  "condition.ISSUANCE_COVERAGE.action": "Handle the open coverage anomaly."
 }

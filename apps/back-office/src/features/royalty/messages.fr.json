@@ -70,5 +70,17 @@
   "delay.confirmByWho": "À confirmer par : {who}",
   "delay.saved": "Délai enregistré.",
   "delay.invalid": "Entrez un nombre entier de 1 à 90.",
-  "combo.empty": "Aucun choix disponible."
+  "combo.empty": "Aucun choix disponible.",
+  "detail.open": "Détail",
+  "detail.aria": "Ouvrir le détail de la ligne de {operator} pour {event}",
+  "detail.title": "Ligne de redevance",
+  "detail.ht": "Montant HT",
+  "detail.tax": "Taxe",
+  "detail.deadline": "Contestable jusqu'au",
+  "detail.blockReason": "Motif du blocage",
+  "detail.contestReason": "Motif de la contestation",
+  "detail.validationNote": "Note de validation",
+  "detail.paid": "Paiement (date et référence)",
+  "detail.created": "Créée le",
+  "detail.updated": "Mise à jour le"
 }

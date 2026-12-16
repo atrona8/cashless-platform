@@ -23,5 +23,10 @@
   "f.taxId": "Codice fiscale",
   "f.createdAt": "Creato il",
   "f.id": "Identificativo",
-  "combo.empty": "Nessuna scelta disponibile."
+  "combo.empty": "Nessuna scelta disponibile.",
+  "tab.detail": "Scheda",
+  "tab.config": "Configurazione",
+  "tabs.label": "Schede dell'organizzatore",
+  "edit.open": "Modifica",
+  "edit.title": "Modifica l'organizzatore"
 }

@@ -21,7 +21,11 @@ import type { DeviceContext } from '../../device-identity/device-identity.port';
 import { ProblemException } from '../../errors/problem';
 import type { IdempotentTx } from '../../idempotency/idempotent.decorator';
 import { isUuid } from '../../organization/platform/platform.dto';
-import { TERMINAL_IDENTITY, type TerminalIdentity } from '../staff-accounts/terminal-identity';
+import {
+  TERMINAL_IDENTITY,
+  TerminalIdentityError,
+  type TerminalIdentity,
+} from '../staff-accounts/terminal-identity';
 import { CASHIER_CODE_KEY, cashierCodeHash } from './cashier-code';
 import { StaffMirror } from './staff-mirror';
 
@@ -140,10 +144,15 @@ export class CashierActivationService {
     }
 
     // 3. Compte miroir (créé ici s'il manquait).
-    const subject = await this.tenant.run(operatorId, (client) =>
-      this.mirror.ensure(client, userId, false),
-    );
-    if (subject === null) throw new ProblemException('SERVICE_UNAVAILABLE');
+    let subject: string;
+    try {
+      subject = await this.tenant.run(operatorId, (client) =>
+        this.mirror.ensure(client, userId, false),
+      );
+    } catch (error) {
+      if (error instanceof TerminalIdentityError) throw new ProblemException('SERVICE_UNAVAILABLE');
+      throw error;
+    }
 
     // 4. Une seule transaction : le code est consommé D'ABORD (verrou de ligne tenu jusqu'au
     // COMMIT), puis le

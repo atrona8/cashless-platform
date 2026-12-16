@@ -2,9 +2,15 @@
 import type { XRolesCase } from './registry';
 
 export const cases: XRolesCase[] = [
-  { operationId: 'listVendors' },
+  {
+    operationId: 'listVendors',
+    note: "ADR-377 (OP-N348) : l'ORGANIZER_ADMIN est déclaré ; l'objet du jeu d'essai n'est pas un commerçant interne de son organisateur : 404 identique à l'inexistant, jamais 403 FORBIDDEN. La borne est prouvée par vendors.spec.ts.",
+  },
   { operationId: 'createVendor' },
-  { operationId: 'getVendor' },
+  {
+    operationId: 'getVendor',
+    note: 'ADR-377 (OP-N348) : même borne que listVendors, par le commerçant du vendeur (404 hors borne). Prouvée par vendors.spec.ts.',
+  },
   { operationId: 'setVendorPin' },
   { operationId: 'setVendorStatus' },
   {

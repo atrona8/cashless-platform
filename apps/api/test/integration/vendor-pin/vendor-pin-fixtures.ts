@@ -7,6 +7,7 @@ import request from 'supertest';
 import { vendorPinSettings } from '../../../src/config/config';
 import { FakeDeviceCa } from '../../../src/device-ca/fake-device-ca';
 import {
+  IDEMPOTENCY_HEADER,
   PIN_SIG_HEADER,
   PIN_TS_HEADER,
   signCall,
@@ -21,6 +22,8 @@ export const PIN = '314159';
 export const WRONG = '000000';
 export const OPEN_PATH = '/v1/internal/vendor-pin/open';
 export const HASH_PATH = '/v1/internal/vendor-pin/hash';
+export const ACTIVATE_PATH = '/v1/internal/vendor-pin/activate';
+export const CHANGE_PATH = '/v1/internal/vendor-pin/change';
 
 export interface PinWorld {
   w: MediaWorld;
@@ -88,6 +91,10 @@ export interface CallOptions {
   /** `null` : en-tête absent. */
   sig?: string | null;
   tsHeader?: string | null;
+  /** Clé d'idempotence envoyée ET signée (activation, changement) ; absente : aucun en-tête. */
+  idempotencyKey?: string;
+  /** Clé signée si elle diffère de celle envoyée (`undefined` : la même ; `null` : aucune). */
+  signedKey?: string | null;
 }
 
 /** Appel d'une route interne, signé comme le fera le client de l'API (WP07). */
@@ -101,11 +108,22 @@ export function call(
   const ts = options.ts ?? Date.now();
   const sig =
     options.sig === undefined
-      ? signCall(options.key ?? world.key, ts, 'POST', path, options.signedBody ?? raw)
+      ? signCall(
+          options.key ?? world.key,
+          ts,
+          'POST',
+          path,
+          options.signedBody ?? raw,
+          options.signedKey === undefined
+            ? options.idempotencyKey
+            : (options.signedKey ?? undefined),
+        )
       : options.sig;
   let req = request(world.app.getHttpServer()).post(path).set('Content-Type', 'application/json');
   if (options.tsHeader !== null) req = req.set(PIN_TS_HEADER, options.tsHeader ?? String(ts));
   if (sig !== null) req = req.set(PIN_SIG_HEADER, sig);
+  if (options.idempotencyKey !== undefined)
+    req = req.set(IDEMPOTENCY_HEADER, options.idempotencyKey);
   return req.send(raw);
 }
 

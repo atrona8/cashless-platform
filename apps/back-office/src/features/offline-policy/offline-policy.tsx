@@ -15,7 +15,10 @@ import { useCursorList } from '@/lib/api/use-cursor-list';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import type { components } from '@cashless/contracts';
+import { useQuery } from '@tanstack/react-query';
+import { bffGet } from '@/lib/api/bff-client';
 import { LevelPanel, useLevel } from './level-panel';
+import { OrganizerPolicyPanel } from './organizer-policy-panel';
 import { OFFLINE_POLICY_MESSAGES } from './messages';
 
 type Device = components['schemas']['DeviceAdmin'];
@@ -36,6 +39,11 @@ function Screen({ eventId }: { eventId: string }) {
   const { can } = useStaff();
   const event = useLevel('event', eventId);
   const risk = event.data?.risk;
+  const ev = useQuery({
+    queryKey: ['offline-policy', 'event-organizer', eventId],
+    queryFn: () => bffGet<{ organizer_id: string }>('getEvent', { event_id: eventId }),
+    enabled: can('getEvent'),
+  });
   return (
     <>
       <PageHeader
@@ -44,6 +52,7 @@ function Screen({ eventId }: { eventId: string }) {
         back={{ href: `/${locale}/events/${eventId}`, label: t('back') }}
       />
       <div className="grid gap-6">
+        {ev.data?.organizer_id ? <OrganizerPolicyPanel organizerId={ev.data.organizer_id} /> : null}
         <LevelPanel kind="event" id={eventId} canWrite={can('setEventOfflinePolicy')} />
         {risk ? (
           <Card>

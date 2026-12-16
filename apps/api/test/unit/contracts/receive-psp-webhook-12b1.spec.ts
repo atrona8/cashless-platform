@@ -1,5 +1,11 @@
 // D9 (mission 12b-1, décision du porteur du 26/11/2026) : `receivePspWebhook` accepte aussi le formulaire
 // (PayDunya) et décrit la preuve d'origine par fournisseur. Rien d'autre ne change dans le contrat.
+import { withoutAuditAu1 } from './audit-au1-strip';
+import { withoutAuditAuMerchantAdmins } from './audit-au-merchant-admins-strip';
+import { withoutAuditAuKcSync } from './audit-au-kc-sync-strip';
+import { withoutAuditAuVendors } from './audit-au-vendors-strip';
+import { withoutAuditAu3 } from './audit-au3-strip';
+import { withoutAuditAu4 } from './audit-au4-strip';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -47,7 +53,19 @@ const load = (): Obj =>
           withoutMission14k(
             withoutMission14m(
               withoutMissionW(
-                withoutStaffAccounts(parse(readFileSync(CONTRACT, 'utf8')) as Obj) as never,
+                withoutStaffAccounts(
+                  withoutAuditAu4(
+                    withoutAuditAu3(
+                      withoutAuditAu1(
+                        withoutAuditAuMerchantAdmins(
+                          withoutAuditAuVendors(
+                            withoutAuditAuKcSync(parse(readFileSync(CONTRACT, 'utf8'))),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ) as Obj,
+                ) as never,
               ) as never,
             ),
           ),

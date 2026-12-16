@@ -21,7 +21,7 @@
   "form.feeMode": "Modo da taxa de utilização da plataforma",
   "form.offlineLoss": "Perdas offline a cargo de",
   "form.cashDiff": "Diferenças de caixa a cargo de",
-  "form.breakage": "Parte dos saldos não reclamados do organizador (pontos base, 0 a 10000)",
+  "form.breakage": "Parte dos saldos não reclamados do organizador (em centésimos de por cento: 10000 = 100%)",
   "form.breakage.invalid": "Introduza um número inteiro entre 0 e 10000.",
   "form.feeBasis": "Base das comissões do prestador",
   "form.chargeback": "Estornos a cargo de",

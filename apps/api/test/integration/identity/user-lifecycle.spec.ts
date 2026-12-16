@@ -4,7 +4,10 @@
 // validation et jamais source de vérité, réactivation qui ne ressuscite aucun rôle retiré, aucun oracle d'existence.
 import { randomInt, randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
 import request from 'supertest';
+import { StaffMirrorReconcileWorker } from '../../../src/identity/staff-mirror/staff-mirror-reconcile.worker';
+import { MaintenanceProcessModule } from '../../../src/processes/maintenance.module';
 import {
   FakeIdentityAccounts,
   IDENTITY_ACCOUNTS,
@@ -238,6 +241,90 @@ describe('désactiver et réactiver une personne', () => {
       .get(`/v1/operators/${ops.a}/users`)
       .set('Authorization', `Bearer ${target.token}`);
     expect(after.status).toBe(401);
+  });
+
+  const pendingOf = (userId: string) =>
+    withOwner(
+      async (db) =>
+        (
+          await db.query<{ kc_sync_pending: boolean }>(
+            'SELECT kc_sync_pending FROM app_user WHERE id = $1',
+            [userId],
+          )
+        ).rows[0]!.kc_sync_pending,
+    );
+
+  it('réactivation et serveur d’identité en échec : succès rendu, marque posée dans la transaction, rattrapée par le travailleur (RISK-2)', async () => {
+    const target = await cashier();
+    expect((await act(opAdminA, 'disable', target.userId)).status).toBe(200);
+    expect(await pendingOf(target.userId)).toBe(false);
+    accounts.behavior = 'UNAVAILABLE';
+    const res = await act(opAdminA, 'enable', target.userId);
+    expect(res.status).toBe(200);
+    expect(await statusOf(target.userId)).toBe('ACTIVE');
+    expect(await pendingOf(target.userId)).toBe(true);
+    // Travailleur de rapprochement (rôle cashless_maint), serveur d'identité de nouveau joignable.
+    accounts.behavior = 'OK';
+    accounts.calls.length = 0;
+    const maintenance = await Test.createTestingModule({ imports: [MaintenanceProcessModule] })
+      .overrideProvider(IDENTITY_ACCOUNTS)
+      .useValue(accounts)
+      .compile();
+    try {
+      await maintenance.init();
+      const worker = maintenance.get(StaffMirrorReconcileWorker);
+      await worker.runOnce();
+      expect(accounts.calls).toContainEqual({
+        subject: target.subject,
+        enabled: true,
+        dbStatus: 'ACTIVE',
+        platform: false,
+      });
+      expect(await pendingOf(target.userId)).toBe(false);
+      // Audit écrit par la base (app_user_clear_kc_sync), une seule ligne, acteur absent, origine maintenance.
+      const auditRows = () =>
+        withOwner(
+          async (db) =>
+            (
+              await db.query<{ actor_id: string | null; origin: string }>(
+                `SELECT actor_id, origin FROM audit_log
+                  WHERE object_id = $1 AND action = 'USER_KC_SYNC_RECOVERED'`,
+                [target.userId],
+              )
+            ).rows,
+        );
+      expect(await auditRows()).toEqual([{ actor_id: null, origin: 'maintenance' }]);
+      // Rattrapé : un tour de plus n'appelle plus rien pour elle.
+      accounts.calls.length = 0;
+      await worker.runOnce();
+      expect(accounts.calls.filter((c) => c.subject === target.subject)).toHaveLength(0);
+      expect(await auditRows()).toHaveLength(1); // pas de seconde ligne au tour suivant
+    } finally {
+      await maintenance.close();
+    }
+  });
+
+  it('désactivée entre la marque et la passe du travailleur : jamais réactivée sur le serveur d’identité', async () => {
+    const target = await cashier();
+    expect((await act(opAdminA, 'disable', target.userId)).status).toBe(200);
+    accounts.behavior = 'UNAVAILABLE';
+    expect((await act(opAdminA, 'enable', target.userId)).status).toBe(200);
+    expect(await pendingOf(target.userId)).toBe(true);
+    expect((await act(opAdminA, 'disable', target.userId)).status).toBe(200);
+    expect(await pendingOf(target.userId)).toBe(false); // une désactivation efface la marque
+    accounts.behavior = 'OK';
+    accounts.calls.length = 0;
+    const maintenance = await Test.createTestingModule({ imports: [MaintenanceProcessModule] })
+      .overrideProvider(IDENTITY_ACCOUNTS)
+      .useValue(accounts)
+      .compile();
+    try {
+      await maintenance.init();
+      await maintenance.get(StaffMirrorReconcileWorker).runOnce();
+    } finally {
+      await maintenance.close();
+    }
+    expect(accounts.calls.filter((c) => c.subject === target.subject && c.enabled)).toHaveLength(0);
   });
 
   it('gestionnaire partiel : 403 USER_HAS_OTHER_MANAGERS sans lister les autres rôles ; rien n’est écrit', async () => {

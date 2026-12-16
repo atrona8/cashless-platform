@@ -16,6 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
+import { TagKeyCheckRuns } from './tag-key-checks';
 import { TagKeyJobsTable } from './tag-key-jobs';
 import { CreateKeyDialog, RequestOutcome, type RequestResult } from './tag-key-requests';
 import { TAG_KEYS_MESSAGES, enumLabel } from './messages';
@@ -155,6 +156,7 @@ function List({ operatorId }: { operatorId: string }) {
         </CardContent>
       </Card>
       <JobsCard operatorId={operatorId} />
+      <TagKeyCheckRuns operatorId={operatorId} />
     </>
   );
 }

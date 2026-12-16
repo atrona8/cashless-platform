@@ -5,6 +5,11 @@
 // Base de comparaison de « aucun ajout » : le dernier commit qui a touché le contrat avant la mission B
 // (`e5cd2052`, correctif de la mission A). `main` ne la remplace pas : il n'a pas encore les missions A et 12b-2,
 // dont les ajouts sont déjà dans la cible. Base absente : le test ÉCHOUE (il ne passe jamais en silence).
+import { withoutAuditAu1 } from './audit-au1-strip';
+import { withoutAuditAuMerchantAdmins } from './audit-au-merchant-admins-strip';
+import { withoutAuditAuKcSync } from './audit-au-kc-sync-strip';
+import { withoutAuditAuVendors } from './audit-au-vendors-strip';
+import { withoutAuditAu3 } from './audit-au3-strip';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { withoutMission14f } from './mission-14f-strip';
@@ -53,8 +58,12 @@ const ADDED_BY_J = [
   '/components/schemas/IssuanceCoverageItem : ajouté',
   '/components/schemas/Anomaly/properties/kind/enum/21 : élément ajouté',
 ];
+// Audit du back-office, UX-044 (ADR-376) : `cash_refund_single_max` renommée, vue ici comme trois ajouts.
+const ADDED_BY_ADR_361 = ['Event', 'EventCreate', 'EventUpdate'].map(
+  (name) => `/components/schemas/${name}/properties/deposit_cash_return_single_max : ajouté`,
+);
 const withoutJ = (found: string[]): string[] =>
-  found.filter((entry) => !ADDED_BY_J.includes(entry));
+  found.filter((entry) => !ADDED_BY_J.includes(entry) && !ADDED_BY_ADR_361.includes(entry));
 
 function loadBase(): Obj {
   try {
@@ -199,6 +208,8 @@ const WORDS_FORBIDDEN = [
  * pointeur par texte. Ni valeur, ni clé, ni type ne change ailleurs.
  */
 export const REWRITTEN_TEXTS = [
+  // ADR-376 : le texte nomme la clé renommée.
+  '/components/parameters/ApprovalToken/description',
   // Mission J (ADR-313) : « détenteur du guichet ».
   '/components/schemas/FundsHolder/description',
   '/info/description',
@@ -292,9 +303,10 @@ export function missing(doc: Obj): string[] {
   for (const id of ['refundDeposit', 'releaseMedia', 'takeDeposit'])
     if (!ops.has(id)) out.push(`opération ${id}`);
   const properties = obj(schemaOf(doc, 'Event').properties);
-  if (!('cash_refund_single_max' in properties)) out.push('Event.cash_refund_single_max');
-  if (!('cash_refund_single_max' in obj(schemaOf(doc, 'EventUpdate').properties)))
-    out.push('EventUpdate.cash_refund_single_max');
+  if (!('deposit_cash_return_single_max' in properties))
+    out.push('Event.deposit_cash_return_single_max');
+  if (!('deposit_cash_return_single_max' in obj(schemaOf(doc, 'EventUpdate').properties)))
+    out.push('EventUpdate.deposit_cash_return_single_max');
   if (!('refund_deposit_by' in obj(schemaOf(doc, 'MediaReleaseRequest').properties)))
     out.push('MediaReleaseRequest.refund_deposit_by');
   if (!Object.keys(obj(doc.paths)).some((p) => p.startsWith('/customer-auth')))
@@ -381,7 +393,15 @@ const next = withoutContractStep1(
           withoutMission14m(
             withoutMissionW(
               withoutStaffAccounts(
-                parse(readFileSync(join(ROOT, CONTRACT), 'utf8')) as Obj,
+                withoutAuditAu3(
+                  withoutAuditAu1(
+                    withoutAuditAuMerchantAdmins(
+                      withoutAuditAuVendors(
+                        withoutAuditAuKcSync(parse(readFileSync(join(ROOT, CONTRACT), 'utf8'))),
+                      ),
+                    ),
+                  ),
+                ) as Obj,
               ) as never,
             ) as never,
           ),

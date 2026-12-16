@@ -74,13 +74,13 @@ describe('personnel : plateforme', () => {
 
     await user.click(screen.getByRole('button', { name: 'Nouveau membre' }));
     await user.type(screen.getByLabelText("Nom d'affichage"), 'Moussa');
-    await user.type(screen.getByLabelText('E-mail'), 'moussa@test.example');
+    await user.type(screen.getByLabelText('Téléphone (format +221…)'), '+221771234567');
     await user.click(screen.getByRole('button', { name: 'Créer le compte' }));
     expect(await screen.findByTestId('staff-temporary-password')).toBeInTheDocument();
     expect(post).toHaveBeenCalledWith(
       'createStaffAccount',
       { operator_id: OP2 },
-      { display_name: 'Moussa', email: 'moussa@test.example' },
+      { display_name: 'Moussa', phone: '+221771234567' },
       { idempotencyKey: expect.any(String) },
     );
 

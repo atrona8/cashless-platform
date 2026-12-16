@@ -1,0 +1,289 @@
+{
+  "mission_slug": "corrections-audit-01M9XGQ7",
+  "mission_number": "",
+  "mission_type": "software-dev",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "Verify FR-001 is satisfied",
+      "proof_type": "e2e",
+      "evidence": "apps/back-office/test/ui/staff/staff.test.tsx ; apps/back-office/test/ui/staff/entity-admins.test.tsx ; apps/back-office/test/ui/shell/etats-coque.test.tsx ; apps/back-office/test/ui/nav/nav-model.test.ts ; apps/back-office/test/ui/closing/status-transition.test.tsx ; apps/api/test/integration/invariants-cloture/consignation-au.spec.ts ; apps/api/test/integration/identity/user-lifecycle.spec.ts ; apps/back-office/e2e/audit/cu-02.spec.ts ; apps/back-office/e2e/audit/cu-14.spec.ts ; apps/back-office/e2e/audit/cu-20.spec.ts ; apps/back-office/e2e/audit/cu-22.spec.ts ; docs/audit-ui-ux/resultats-2026-12-16/RESULTATS.md",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-16T21:46:35+00:00",
+      "notes": "Lots : WP14 (WP17 pour les défauts levés). Reprise de la PR #68 : invitation, retrait, renvoi, menu en 7 thèmes, coque, catalogue, règlement et clôture à deux, vérifiés par les tests cités et par CU-02, CU-14, CU-20, CU-22 du passage final. Écarts consignés : OP-N345 (règles à deux tenues par l'API), OP-N346 (sans objet), OP-N347 (renvoi sans limite de fréquence)."
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Verify FR-002 is satisfied",
+      "proof_type": "e2e",
+      "evidence": "apps/back-office/test/ui/staff/entity-admins.test.tsx ; apps/back-office/test/ui/merchant-admins/merchant-admins-write.test.tsx ; apps/api/test/integration/merchant-admins/merchant-admins-write.spec.ts ; apps/api/test/unit/merchants/merchant-admin-rules.spec.ts ; apps/back-office/e2e/audit/cu-01.spec.ts ; apps/back-office/e2e/audit/cu-02.spec.ts ; apps/back-office/e2e/audit/cu-04.spec.ts ; apps/back-office/e2e/audit/cu-09.spec.ts ; apps/back-office/e2e/audit/mch-08.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-16T21:46:35+00:00",
+      "notes": "Lots : WP10, WP16, WP17. Invitation des administrateurs PLT-03, OPE-04, ORG-07 et MCH-08 (opérations dédiées, ADR-380) ; CU-01, 02, 04, 09 et MCH-08 passés. Écart consigné : OP-N351 et OP-N352 / ADR-382 (grantRole peut encore attribuer MERCHANT_ADMIN sur un commerçant interne)."
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Verify FR-003 is satisfied",
+      "proof_type": "e2e",
+      "evidence": "apps/back-office/test/ui/staff/entity-admins.test.tsx ; apps/back-office/test/ui/merchant-admins/merchant-admins-write.test.tsx ; apps/api/test/integration/merchant-admins/merchant-admins-race.spec.ts ; apps/back-office/test/ui/au-defauts/remove-role-focus.test.tsx ; apps/back-office/e2e/audit/cu-03.spec.ts ; apps/back-office/e2e/audit/cu-22.spec.ts ; apps/back-office/e2e/audit/mch-08.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-16T21:46:35+00:00",
+      "notes": "Lots : WP10, WP16, WP17. Renvoi et retrait avec confirmation et alerte du dernier administrateur ; course testée côté API ; focus de la fenêtre de retrait corrigé par WP17 ; CU-03, CU-22 et MCH-08 passés (lien expiré : message qui dit quoi faire)."
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Verify FR-004 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/nav/nav-model.test.ts ; apps/back-office/test/ui/nav/routes-entries.test.ts ; apps/back-office/test/ui/nav/screen-map.test.ts ; apps/back-office/test/ui/nav/nav-regression.test.tsx ; apps/back-office/test/ui/nav/two-clicks.test.ts ; apps/back-office/e2e/audit/cu-23.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-16T21:46:35+00:00",
+      "notes": "Lot : WP07 (relecture distincte approuvée). Mêmes 7 thèmes dans le même ordre pour tous les rôles ; test de routes sans entrée de menu ni lien entrant ; Identité et SMS au menu plateforme. CU-23 passé."
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "Verify FR-005 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/config/fusion-reglages.test.tsx ; apps/back-office/test/ui/config/config.test.tsx ; apps/back-office/test/ui/psp/psp.test.tsx ; apps/back-office/test/ui/i18n-translations.test.ts ; apps/back-office/test/ui/nav/screen-map.test.ts ; apps/back-office/e2e/audit/cu-06.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-16T21:46:35+00:00",
+      "notes": "Lot : WP08 (relecture distincte approuvée). Accueils fondus, réglages fusionnés (BO-06 à BO-08, BO-16), BO-09 à BO-11 renommés « Prestataires de paiement » ; CU-06 passé."
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "Verify FR-006 is satisfied",
+      "proof_type": "e2e",
+      "evidence": "apps/back-office/test/ui/shell/etats-coque.test.tsx ; apps/back-office/test/ui/shell/bff-client.test.ts ; apps/back-office/test/ui/shell/middleware.test.ts ; apps/back-office/e2e/audit/cu-25.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-16T21:46:35+00:00",
+      "notes": "Lots : WP14, WP15 (coque reprise de la PR #68). Bandeau « Connexion perdue » avec heure, écritures désactivées, retour à la page après expiration de session ; CU-25 passé au passage final."
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "Verify FR-007 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/offline-policy/operator-ceiling.test.tsx ; apps/back-office/test/ui/offline-policy/organizer-policy.test.tsx ; apps/back-office/test/ui/event-settings/operator.test.tsx ; apps/api/test/integration/offline/policy.spec.ts ; apps/api/test/integration/offline/policy-isolation.spec.ts ; apps/api/test/integration/end-to-end/offline-journey.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-16T21:46:35+00:00",
+      "notes": "Lot : WP09 (relecture distincte approuvée). Plafond hors ligne du prestataire et politique de l'organisateur, règle à deux de FR-001 ; tests d'interface, d'API et de cloisonnement. Écart consigné : OP-N345."
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "Verify FR-008 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/closing/device-sync.test.tsx ; apps/back-office/test/ui/closing/closing-track.test.tsx ; apps/api/test/integration/closing/status-conditions.spec.ts ; apps/back-office/e2e/audit/cu-13.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-16T21:46:35+00:00",
+      "notes": "Lot : WP09. Terminaux n'ayant pas remonté leurs lots affichés dans ORG-17 avant la demande de règlement ; CU-13 passé (limite : blocage par ISSUANCE_COVERAGE_GAP non joué, voir CU-28)."
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "Verify FR-009 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/payouts/justification.test.tsx ; apps/back-office/test/ui/payouts/payout-coherence.test.tsx ; apps/back-office/e2e/audit/cu-16.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-16T21:46:35+00:00",
+      "notes": "Lot : WP12. Justificatif du versement unique ouvert depuis la ligne (OPE-09, PLT-07) ; CU-16 joué de bout en bout jusqu'à « Payé » puis justificatif. Reste hors mission : calendrier des versements, mission F."
+    },
+    {
+      "criterion_id": "FR-010",
+      "description": "Verify FR-010 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/app-ledger/app-ledger.test.tsx ; apps/back-office/e2e/audit/cu-21.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-16T21:46:35+00:00",
+      "notes": "Lot : WP12. OPE-12 en lecture seule explicite sans serveur du grand livre de l'app, actions à deux prévues pour la mission H ; CU-21 passé. Écart accepté : actions du grand livre de l'app reportées à la mission H (rattaché, UX nommé)."
+    },
+    {
+      "criterion_id": "FR-011",
+      "description": "Verify FR-011 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/errors/app-use-not-allowed.test.ts ; apps/back-office/test/ui/i18n-keys.test.ts ; apps/back-office/test/ui/i18n-translations.test.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-16T21:46:35+00:00",
+      "notes": "Lot : WP08. Message de APP_USE_NOT_ALLOWED présent en fr, en, es, it et pt ; tests i18n sans clé manquante."
+    },
+    {
+      "criterion_id": "FR-012",
+      "description": "Verify FR-012 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/operators/edit-operator.test.tsx ; apps/back-office/test/ui/organizers/edit-organizer.test.tsx ; apps/back-office/test/ui/merchants/edit-merchant.test.tsx ; apps/back-office/test/ui/events/participation-detail.test.tsx ; apps/back-office/test/ui/merchants/pos-detail.test.tsx ; apps/back-office/e2e/audit/cu-07.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-16T21:46:35+00:00",
+      "notes": "Lot : WP10 (relecture distincte approuvée). Cinq opérations de modification (prestataire, organisateur, commerçant, participation, nom du point de vente) avec écrans et états ; CU-07 passé."
+    },
+    {
+      "criterion_id": "FR-013",
+      "description": "Verify FR-013 is satisfied",
+      "proof_type": "e2e",
+      "evidence": "apps/back-office/test/ui/au-defauts/catalog-item-edit.test.tsx ; apps/back-office/test/ui/au-defauts/catalog-version.test.tsx ; apps/back-office/test/ui/au-defauts/tax-column.test.tsx ; apps/back-office/e2e/audit/cu-20.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-16T21:46:35+00:00",
+      "notes": "Lots : WP14, WP17 (livré par FR-001, AU-5 de la PR #68). Modification, désactivation, version passée et délégation du catalogue ; les 2 défauts UX-013 et colonne Taxe levés par WP17 ; CU-20 passé, test.fail de WP15 retirés."
+    },
+    {
+      "criterion_id": "FR-014",
+      "description": "Verify FR-014 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/platform-fee-rules/fee-rules.test.tsx ; apps/back-office/test/ui/royalty/royalty-detail.test.tsx ; apps/api/test/integration/end-to-end/backoffice-isolation-cases/audit-corrections.cases.ts ; apps/back-office/e2e/audit/cu-01.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-16T21:46:35+00:00",
+      "notes": "Lot : WP11 (maquette PLT-12 de WP01). Liste, création et remplacement des règles de redevance et ligne de redevance ; seul et journalisé selon le contrat."
+    },
+    {
+      "criterion_id": "FR-015",
+      "description": "Verify FR-015 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/account-mappings/account-mappings.test.tsx ; apps/api/test/integration/end-to-end/backoffice-isolation-cases/audit-corrections.cases.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-16T21:46:35+00:00",
+      "notes": "Lot : WP12 (maquette OPE-19 de WP01). Consultation et création d'une version par l'OPERATOR_ADMIN, lecture par l'ORGANIZER_ADMIN ; cloisonnement dans les balayages."
+    },
+    {
+      "criterion_id": "FR-016",
+      "description": "Verify FR-016 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/media-batches/batches.test.tsx ; apps/back-office/test/ui/media-batches/claim-codes.test.tsx ; apps/api/test/integration/media/release-chaining.spec.ts ; apps/back-office/e2e/audit/cu-31.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-16T21:46:35+00:00",
+      "notes": "Lot : WP13 (maquette ORG-13b de WP01). Modification du lot, commande des codes, import des associations, rattrapage ; CU-31 passé. Limite : accepter une association exige des puces personnalisées et le fichier de l'imprimeur, non jouable au banc."
+    },
+    {
+      "criterion_id": "FR-017",
+      "description": "Verify FR-017 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/phone-models/phone-models.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-16T21:46:35+00:00",
+      "notes": "Lot : WP11. BO-05 : ajout, modification et retrait d'un modèle de téléphone ; test d'interface avec états."
+    },
+    {
+      "criterion_id": "FR-018",
+      "description": "Verify FR-018 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/tag-keys/tag-key-retry-checks.test.tsx ; apps/back-office/e2e/audit/cu-30.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-16T21:46:35+00:00",
+      "notes": "Lot : WP12. Relance d'un travail de clé en échec et contrôles quotidiens (OPE-08) ; CU-30 passé de bout en bout (clé créée par la commande d'administration des clés)."
+    },
+    {
+      "criterion_id": "FR-019",
+      "description": "Verify FR-019 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/devices/journal-import.test.tsx ; apps/back-office/test/ui/devices/device-actions.test.tsx ; apps/back-office/e2e/audit/cu-19.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-16T21:46:35+00:00",
+      "notes": "Lot : WP13. Résultat de l'import de journal visible dans SUP-04 ; CU-19 passé avec bloc « Import du journal » (UX-022). Défaut ouvert signalé : la recherche d'un bracelet n'a pas de lien vers sa fiche (RESULTATS.md, défauts ouverts)."
+    },
+    {
+      "criterion_id": "FR-020",
+      "description": "Verify FR-020 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/sales/payment-card.test.tsx ; apps/back-office/test/ui/vendors/vendors-organizer.test.tsx ; apps/back-office/test/ui/topups-psp/psp-topup-detail.test.tsx ; apps/back-office/test/ui/events/participation-detail.test.tsx ; apps/back-office/test/ui/merchants/pos-detail.test.tsx ; apps/api/test/integration/merchants-14m/merchant-reads.spec.ts ; apps/back-office/e2e/audit/cu-18.spec.ts ; apps/back-office/e2e/audit/cu-20.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-16T21:46:35+00:00",
+      "notes": "Lots : WP05, WP10, WP13. Détail d'un paiement, d'un vendeur, d'une recharge PSP, d'une participation et d'un point de vente depuis les listes ; CU-18 et CU-20 passés avec ventes réelles."
+    },
+    {
+      "criterion_id": "FR-021",
+      "description": "Verify FR-021 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/vendors/vendors.spec.ts ; apps/api/test/integration/end-to-end/x-roles-cases/vendors.cases.ts ; apps/api/test/unit/contracts/audit-au-vendors-strip.ts ; apps/back-office/test/ui/vendors/vendors-organizer.test.tsx ; apps/back-office/e2e/audit/cu-20.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-16T21:46:35+00:00",
+      "notes": "Lot : WP05 (relecture distincte approuvée). listVendors et getVendor ouverts à l'ORGANIZER_ADMIN pour les commerçants internes, 404 sinon sans oracle ; ADR-377 / OP-N348."
+    },
+    {
+      "criterion_id": "FR-022",
+      "description": "Verify FR-022 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/identity/user-lifecycle.spec.ts ; apps/api/test/integration/identity/platform-admins-14k.spec.ts ; apps/api/test/integration/identity/users.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-16T21:46:35+00:00",
+      "notes": "Lot : WP02. Réactivation par PLATFORM_ADMIN bornée aux personnes dont tous les rôles actifs sont OPERATOR_ADMIN (ADR-371), sans session de prestataire."
+    },
+    {
+      "criterion_id": "FR-023",
+      "description": "Verify FR-023 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/identity/staff-mirror-reconcile.spec.ts ; apps/api/test/unit/identity/staff-mirror-ensure.spec.ts ; apps/api/test/integration/identity/cashier-activation.spec.ts ; apps/api/test/unit/identity/terminal-realm.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-16T21:46:35+00:00",
+      "notes": "Lot : WP03. Compte miroir orphelin retrouvé au passage suivant du rattrapage ; ADR-378, ADR-379 / OP-N349, OP-N350 (recherche par identifiant, rattrapage par cashless_maint)."
+    },
+    {
+      "criterion_id": "FR-024",
+      "description": "Verify FR-024 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/integration/identity/staff-mirror-reconcile.spec.ts ; apps/api/test/integration/identity/kc-sync-pending-field.spec.ts ; apps/api/test/unit/contracts/audit-au-kc-sync-contract.spec.ts ; apps/back-office/test/ui/kc-sync/kc-sync-badge.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-16T21:46:35+00:00",
+      "notes": "Lots : WP02, WP03, WP18. Réactivation non propagée rattrapée automatiquement, échec visible par la marque « à synchroniser » (kc_sync_pending, ADR-381) jusqu'au rattrapage. Réserve de la relecture sur la réponse de enable confiée à WP19."
+    },
+    {
+      "criterion_id": "FR-025",
+      "description": "Verify FR-025 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/api/test/unit/vendor-pin/vendor-pin-idempotency.spec.ts ; apps/api/test/integration/vendor-pin/vendor-pin-idempotency.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-16T21:46:35+00:00",
+      "notes": "Lot : WP04. Réponse rejouable après coupure entre l'API et le processus des PIN ; tests unitaire et d'intégration."
+    },
+    {
+      "criterion_id": "FR-026",
+      "description": "Verify FR-026 is satisfied",
+      "proof_type": "test",
+      "evidence": "apps/back-office/test/ui/supervision/blacklist-link.test.tsx ; apps/back-office/test/ui/nav/screen-map.test.ts ; apps/back-office/e2e/audit/cu-19.spec.ts ; docs/audit-ui-ux/resultats-2026-12-16/RESULTATS.md",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-16T21:46:35+00:00",
+      "notes": "Lots : WP08, WP19. Q-C : lien du poste du superviseur vers la sortie de liste noire ; Q-E et Q-G : rien de codé, raison écrite (C-007). CU-19 passé. Défaut ouvert signalé : la recherche d'un bracelet n'a pas de lien vers sa fiche."
+    },
+    {
+      "criterion_id": "FR-027",
+      "description": "Verify FR-027 is satisfied",
+      "proof_type": "manual_review",
+      "evidence": "docs/maquettes-backoffice-v2/screens.json ; docs/maquettes-backoffice-v2/carte-ecrans.md ; docs/maquettes-backoffice-v2/carte-ecrans-au.md ; docs/maquettes-backoffice-v2/Carte_ecrans_back-office_v2.pdf ; docs/maquettes-backoffice-v2/RELEVE_BRANCHE_V2.md ; apps/back-office/test/ui/nav/screen-map.test.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-16T21:46:35+00:00",
+      "notes": "Lot : WP01 (relecture distincte approuvée). Fiches screens.json et maquettes de PLT-12, OPE-19, ORG-13b, ORG-24, BO-01 à BO-17 ; carte PDF régénérée ; relevé de la branche v2. La fermeture de feat/back-office-maquettes-v2 reste une décision du porteur."
+    },
+    {
+      "criterion_id": "FR-028",
+      "description": "Verify FR-028 is satisfied",
+      "proof_type": "e2e",
+      "evidence": "apps/back-office/e2e/audit/cu-01.spec.ts ; apps/back-office/e2e/audit/cu-02.spec.ts ; apps/back-office/e2e/audit/cu-03.spec.ts ; apps/back-office/e2e/audit/cu-04.spec.ts ; apps/back-office/e2e/audit/cu-05.spec.ts ; apps/back-office/e2e/audit/cu-06.spec.ts ; apps/back-office/e2e/audit/cu-07.spec.ts ; apps/back-office/e2e/audit/cu-08.spec.ts ; apps/back-office/e2e/audit/cu-09.spec.ts ; apps/back-office/e2e/audit/cu-10.spec.ts ; apps/back-office/e2e/audit/cu-11.spec.ts ; apps/back-office/e2e/audit/cu-12.spec.ts ; apps/back-office/e2e/audit/cu-13.spec.ts ; apps/back-office/e2e/audit/cu-14.spec.ts ; apps/back-office/e2e/audit/cu-15.spec.ts ; apps/back-office/e2e/audit/cu-16.spec.ts ; apps/back-office/e2e/audit/cu-17.spec.ts ; apps/back-office/e2e/audit/cu-18.spec.ts ; apps/back-office/e2e/audit/cu-19.spec.ts ; apps/back-office/e2e/audit/cu-20.spec.ts ; apps/back-office/e2e/audit/cu-21.spec.ts ; apps/back-office/e2e/audit/cu-22.spec.ts ; apps/back-office/e2e/audit/cu-23.spec.ts ; apps/back-office/e2e/audit/cu-24.spec.ts ; apps/back-office/e2e/audit/cu-25.spec.ts ; apps/back-office/e2e/audit/cu-26.spec.ts ; apps/back-office/e2e/audit/cu-27.spec.ts ; apps/back-office/e2e/audit/cu-28.spec.ts ; apps/back-office/e2e/audit/cu-29.spec.ts ; apps/back-office/e2e/audit/cu-30.spec.ts ; apps/back-office/e2e/audit/cu-31.spec.ts ; apps/back-office/e2e/audit/mch-08.spec.ts ; docs/audit-ui-ux/resultats-2026-12-16/RESULTATS.md ; docs/audit-ui-ux/resultats-2026-12-16/resultats.json ; tools/audit-ui/seed-activite.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-16T21:46:35+00:00",
+      "notes": "Lots : WP14, WP15, WP17, WP19. Passage final en série avec --a11y : 45 tests, 44 passés, 1 fixme (CU-24, mission G), 0 échec, 0 violation grave d'accessibilité. Écarts consignés et acceptés : CU-28 partiel (accepté par le porteur le 16/12/2026), CU-16 calendrier (mission F), CU-21 (mission H), CU-24 (mission G) ; CU-10, CU-13, CU-14, CU-29 limites de WP15 ; NFR-001 : SUP-09 à 3 clics (OP-N353)."
+    }
+  ],
+  "negative_invariants": []
+}

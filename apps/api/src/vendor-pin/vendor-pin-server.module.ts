@@ -10,6 +10,7 @@ import { runArgon2SelfTest } from './argon2-self-test';
 import { VendorPinCallGuard } from './vendor-pin-call.guard';
 import { VendorPinInternalController } from './vendor-pin-internal.controller';
 import { VendorPinChangeService } from './vendor-pin-change.service';
+import { VendorPinIdempotencyStore } from './vendor-pin-idempotency';
 import { VendorPinOpenService } from './vendor-pin-open.service';
 import { VendorPinDigester } from './vendor-pin.digester';
 import {
@@ -33,6 +34,7 @@ import {
       useFactory: (settings: VendorPinSettings) => new VendorPinDigester(settings.vendorPinSecret),
     },
     VendorPinCallGuard,
+    { provide: VendorPinIdempotencyStore, useFactory: () => new VendorPinIdempotencyStore() },
     VendorPinOpenService,
     VendorPinChangeService,
   ],

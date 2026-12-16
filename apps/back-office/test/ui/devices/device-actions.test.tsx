@@ -46,6 +46,11 @@ async function open(status: string, opts?: Parameters<typeof renderWithShell>[1]
   await screen.findByRole('heading', { name: /SN-1/ });
   return r;
 }
+// Le bloc « import de journal » (SUP-04) s'ajoute aux terminaux révoqués : ses boutons ne sont pas des actions.
+const actionButtons = () =>
+  screen
+    .queryAllByRole('button')
+    .filter((b) => !/^(Rafraîchir|Réessayer)$/.test(b.textContent ?? ''));
 const btn = (name: RegExp | string) => screen.getByRole('button', { name });
 
 describe('actions sur un terminal', () => {
@@ -102,7 +107,7 @@ describe('actions sur un terminal', () => {
 
   it('RÉVOQUÉ ou statut inconnu : aucune action, mention définitive', async () => {
     await open('REVOKED');
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(actionButtons()).toHaveLength(0);
     expect(screen.getByText(/révocation définitive/)).toBeInTheDocument();
   });
 
@@ -138,7 +143,7 @@ describe('actions sur un terminal', () => {
     expect(post.mock.calls[0]![3].idempotencyKey).toBe(post.mock.calls[1]![3].idempotencyKey);
     expect(post.mock.calls[1]![0]).toBe('revokeDevice');
     expect(await screen.findByText(/aucune action possible/)).toBeInTheDocument();
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(actionButtons()).toHaveLength(0);
   });
 
   it('une seconde action utilise une autre clé', async () => {
@@ -166,8 +171,8 @@ describe('actions sur un terminal', () => {
     await user.type(screen.getByLabelText('Motif (obligatoire)'), REASON);
     await user.click(screen.getAllByRole('button', { name: 'Suspendre' })[1]!);
     expect(await screen.findByText('Révoqué')).toBeInTheDocument();
-    expect(get).toHaveBeenCalledTimes(2);
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(get.mock.calls.filter((c) => c[0] === 'getDevice')).toHaveLength(2);
+    expect(actionButtons()).toHaveLength(0);
   });
 
   it('erreurs du contrat : 404, 403 et VALIDATION_FAILED sous le champ, en FR puis EN', async () => {

@@ -181,7 +181,14 @@ test('T11 bis : le openapi.yaml réel du dépôt est admis', () => {
   // getOperatorDeskDebt (ADR-350) : 1 chemin = 513 ; mission K (ADR-353) : 17 chemins, 8 schémas, 3 codes = 538.
   // mission E (ADR-358 à ADR-372) : opérations du personnel, des caissiers et des vendeurs, PIN tiré par le serveur
   // (retraits ADR-307) = 586 (décompte mesuré).
-  assert.match(out, /586 admise\(s\), 0 refusée/);
+  // reprise de la PR #68 (audit AU-1, AU-3, AU-4 ; ADR-373 à ADR-376) : 3 réponses 202 et leurs descriptions, 2 chemins
+  // d'invitation, le renommage deposit_cash_return_single_max ; la description de disableUser est celle de E = 602
+  // (décompte mesuré).
+  // audit AU, WP05 (ADR-377) : descriptions de listVendors et de getVendor (x-roles : empreintes seules) = 604.
+  // mission AU, WP16 (ADR-380) : administrateurs du commerçant (MCH-08), 2 chemins et 1 schéma ajoutés, le chemin et
+  // le schéma `MerchantAdmin` de la 14m re-épinglés = 607 (décompte mesuré).
+  // mission AU, WP18 (ADR-381) : propriété facultative `kc_sync_pending` de StaffUser = 608 (décompte mesuré).
+  assert.match(out, /608 admise\(s\), 0 refusée/);
 });
 test('T12 SHA-256 épinglée fausse : code 1', () => {
   const wrong = join(TMP, 'baseline-wrong.json');

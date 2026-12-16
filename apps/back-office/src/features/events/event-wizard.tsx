@@ -17,6 +17,7 @@ import { ApiFailure, bffPost } from '@/lib/api/bff-client';
 import { isDefinitiveRefusal } from '@/lib/api/refusal';
 import type { Ok } from '@/lib/api/types';
 import { useCursorList } from '@/lib/api/use-cursor-list';
+import { contractLabel, jurisdictionLabel } from './reference-choices';
 import { useWrite } from '@/lib/api/use-write';
 import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
@@ -43,7 +44,7 @@ type FieldKey =
   | 'identity_mode'
   | 'activation_modes'
   | 'lost_media_policy'
-  | 'cash_refund_single_max'
+  | 'deposit_cash_return_single_max'
   | 'reversal_window_minutes';
 
 const STEP_OF: Record<FieldKey, 0 | 1> = {
@@ -59,7 +60,7 @@ const STEP_OF: Record<FieldKey, 0 | 1> = {
   identity_mode: 1,
   activation_modes: 1,
   lost_media_policy: 1,
-  cash_refund_single_max: 1,
+  deposit_cash_return_single_max: 1,
   reversal_window_minutes: 1,
 };
 
@@ -76,7 +77,7 @@ interface Form {
   identity_mode: string;
   activation_modes: string[];
   lost_media_policy: string;
-  cash_refund_single_max: string;
+  deposit_cash_return_single_max: string;
   reversal_window_minutes: string;
 }
 
@@ -93,7 +94,7 @@ const EMPTY: Form = {
   identity_mode: '',
   activation_modes: [],
   lost_media_policy: '',
-  cash_refund_single_max: '',
+  deposit_cash_return_single_max: '',
   reversal_window_minutes: '',
 };
 
@@ -129,8 +130,8 @@ export function buildBody(f: Form, organizerId: string): Record<string, unknown>
   if (f.identity_mode) body.identity_mode = f.identity_mode;
   if (f.activation_modes.length > 0) body.activation_modes = f.activation_modes;
   if (f.lost_media_policy) body.lost_media_policy = f.lost_media_policy;
-  if (f.cash_refund_single_max !== '')
-    body.cash_refund_single_max = Number(f.cash_refund_single_max);
+  if (f.deposit_cash_return_single_max !== '')
+    body.deposit_cash_return_single_max = Number(f.deposit_cash_return_single_max);
   if (f.reversal_window_minutes !== '')
     body.reversal_window_minutes = Number(f.reversal_window_minutes);
   return body;
@@ -290,8 +291,8 @@ function WizardForm({
       const starts = localToUtcIso(f.starts_at, f.timezone.trim());
       const ends = localToUtcIso(f.ends_at, f.timezone.trim());
       if (starts && ends && ends <= starts) e.ends_at = t('invalid.dates');
-      if (f.cash_refund_single_max !== '' && !/^\d+$/.test(f.cash_refund_single_max))
-        e.cash_refund_single_max = t('invalid.integer');
+      if (f.deposit_cash_return_single_max !== '' && !/^\d+$/.test(f.deposit_cash_return_single_max))
+        e.deposit_cash_return_single_max = t('invalid.integer');
       if (
         f.reversal_window_minutes !== '' &&
         !(/^\d+$/.test(f.reversal_window_minutes) && Number(f.reversal_window_minutes) <= 60)
@@ -340,13 +341,11 @@ function WizardForm({
   const zoneChoices = useMemo(() => timezoneOptions(), []);
   const jurisdictionChoices = jurisdictions.items.map((j) => ({
     value: j.profile_id,
-    label: `${j.country_code} · v${j.version}`,
-    hint: j.profile_id.slice(0, 8),
+    label: jurisdictionLabel(j, t, locale),
   }));
   const contractChoices = contracts.items.map((c) => ({
     value: c.contract_id,
-    label: `${c.kind} · v${c.version}`,
-    hint: c.contract_id.slice(0, 8),
+    label: contractLabel(c, t, locale),
   }));
   const listFailed = jurisdictions.error || (can('listOrganizerContracts') && contracts.error);
 
@@ -552,15 +551,15 @@ function WizardForm({
             {err('lost_media_policy')}
           </div>
           <div>
-            <Label htmlFor="ev-cash">{t('field.cash_refund_single_max')}</Label>
+            <Label htmlFor="ev-cash">{t('field.deposit_cash_return_single_max')}</Label>
             <Input
               id="ev-cash"
               inputMode="numeric"
-              value={form.cash_refund_single_max}
+              value={form.deposit_cash_return_single_max}
               disabled={pending}
-              onChange={(e) => set('cash_refund_single_max', e.target.value.trim())}
+              onChange={(e) => set('deposit_cash_return_single_max', e.target.value.trim())}
             />
-            {err('cash_refund_single_max')}
+            {err('deposit_cash_return_single_max')}
           </div>
           <div>
             <Label htmlFor="ev-reversal">{t('field.reversal_window_minutes')}</Label>

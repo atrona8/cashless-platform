@@ -128,7 +128,7 @@
     "operations": ["listOperators", "createOperator"],
     "manques": [],
     "nav": {
-      "group": "main",
+      "group": "people",
       "order": 1,
       "profiles": ["PLT"]
     }
@@ -140,7 +140,19 @@
     "title_en": "Operator detail",
     "classement": "servi",
     "route": "/[locale]/operators/[operatorId]",
-    "operations": ["getOperator", "listOrganizers", "listPlatformContracts"],
+    "operations": [
+      "getOperator",
+      "listOrganizers",
+      "listPlatformContracts",
+      "listUsers",
+      "createStaffAccount",
+      "createStaffInvitation",
+      "sendUserInvitation",
+      "grantRole",
+      "revokeRole",
+      "disableUser",
+      "enableUser"
+    ],
     "manques": [],
     "nav": null
   },
@@ -169,8 +181,8 @@
     ],
     "manques": [],
     "nav": {
-      "group": "main",
-      "order": 2,
+      "group": "settings",
+      "order": 0,
       "profiles": ["PLT"]
     }
   },
@@ -198,12 +210,13 @@
       "blockRoyaltyLine",
       "unblockRoyaltyLine",
       "getRoyaltyContestDelay",
-      "setRoyaltyContestDelay"
+      "setRoyaltyContestDelay",
+      "getRoyaltyLine"
     ],
     "manques": [],
     "nav": {
-      "group": "main",
-      "order": 3,
+      "group": "money",
+      "order": 1,
       "profiles": ["PLT"]
     }
   },
@@ -217,8 +230,8 @@
     "operations": ["listClosedDays", "addClosedDay", "removeClosedDay"],
     "manques": [],
     "nav": {
-      "group": "main",
-      "order": 4,
+      "group": "settings",
+      "order": 1,
       "profiles": ["PLT"]
     }
   },
@@ -231,7 +244,11 @@
     "route": "/[locale]/platform/identity",
     "operations": ["getPlatformIdentitySettings", "getOperatorSmsAccount"],
     "manques": [],
-    "nav": null
+    "nav": {
+      "group": "settings",
+      "order": 2,
+      "profiles": ["PLT"]
+    }
   },
   {
     "id": "PLT-10",
@@ -243,8 +260,8 @@
     "operations": ["listPlatformAdmins", "createPlatformAdmin", "revokePlatformAdmin"],
     "manques": [],
     "nav": {
-      "group": "main",
-      "order": 6,
+      "group": "people",
+      "order": 2,
       "profiles": ["PLT"]
     }
   },
@@ -258,8 +275,23 @@
     "operations": ["getDeskDebt", "getOperatorDeskDebt", "requestDeskDebtWriteoff"],
     "manques": [],
     "nav": {
-      "group": "main",
-      "order": 7,
+      "group": "money",
+      "order": 2,
+      "profiles": ["PLT"]
+    }
+  },
+  {
+    "id": "PLT-12",
+    "profile": "PLT",
+    "title_fr": "Règles de redevance d’un prestataire",
+    "title_en": "Royalty rules of an operator",
+    "classement": "servi",
+    "route": "/[locale]/platform/fee-rules",
+    "operations": ["listPlatformFeeRules", "createPlatformFeeRule", "replaceFeeRule"],
+    "manques": [],
+    "nav": {
+      "group": "money",
+      "order": 3,
       "profiles": ["PLT"]
     }
   },
@@ -288,7 +320,7 @@
     "operations": ["listOrganizers", "createOrganizer"],
     "manques": [],
     "nav": {
-      "group": "main",
+      "group": "people",
       "order": 1,
       "profiles": ["OPE"]
     }
@@ -311,7 +343,18 @@
     "title_en": "Organizer detail",
     "classement": "servi",
     "route": "/[locale]/organizers/[organizerId]",
-    "operations": ["getOrganizer", "listOrganizerContracts"],
+    "operations": [
+      "getOrganizer",
+      "listOrganizerContracts",
+      "listUsers",
+      "createStaffAccount",
+      "createStaffInvitation",
+      "sendUserInvitation",
+      "grantRole",
+      "revokeRole",
+      "disableUser",
+      "enableUser"
+    ],
     "manques": [],
     "nav": null
   },
@@ -336,23 +379,27 @@
     "operations": ["listOperatorConfigVersions", "createOperatorConfigVersion"],
     "manques": [],
     "nav": {
-      "group": "main",
-      "order": 3,
+      "group": "settings",
+      "order": 1,
       "profiles": ["OPE"]
     }
   },
   {
     "id": "OPE-07",
     "profile": "OPE",
-    "title_fr": "Réglages des événements (prestataire)",
-    "title_en": "Event settings (operator)",
+    "title_fr": "Réglages du prestataire",
+    "title_en": "Operator settings",
     "classement": "servi",
-    "route": null,
-    "operations": ["getResolvedEventConfig", "updateEvent"],
+    "route": "/[locale]/operator-settings",
+    "operations": [
+      "listOperatorConfigVersions",
+      "createOperatorConfigVersion",
+      "setOfflineCeiling"
+    ],
     "manques": [],
     "nav": {
-      "group": "main",
-      "order": 2,
+      "group": "settings",
+      "order": 5,
       "profiles": ["OPE"]
     }
   },
@@ -369,12 +416,14 @@
       "requestTagKey",
       "requestDekRotation",
       "requestTagKeyRetirement",
-      "listTagKeyJobs"
+      "listTagKeyJobs",
+      "retryTagKeyJob",
+      "listTagKeyCheckRuns"
     ],
     "manques": [],
     "nav": {
-      "group": "main",
-      "order": 5,
+      "group": "settings",
+      "order": 4,
       "profiles": ["OPE"]
     }
   },
@@ -390,12 +439,13 @@
       "listPayoutEntitlements",
       "confirmPayout",
       "requestPayoutBatch",
-      "exportPayoutBatch"
+      "exportPayoutBatch",
+      "getOperatorPayoutJustification"
     ],
     "manques": [],
     "nav": {
-      "group": "main",
-      "order": 6,
+      "group": "money",
+      "order": 0,
       "profiles": ["OPE"]
     }
   },
@@ -411,8 +461,8 @@
       "attend la mission H : liaisons et remboursements de l’app ; aucune action sur cet écran"
     ],
     "nav": {
-      "group": "main",
-      "order": 4,
+      "group": "money",
+      "order": 2,
       "profiles": ["OPE"]
     }
   },
@@ -426,8 +476,8 @@
     "operations": ["getOperatorEmailSettings", "setOperatorEmailSettings", "sendOperatorTestEmail"],
     "manques": [],
     "nav": {
-      "group": "control",
-      "order": 2,
+      "group": "settings",
+      "order": 8,
       "profiles": ["OPE"]
     }
   },
@@ -441,8 +491,8 @@
     "operations": ["listUsers", "grantRole", "revokeRole"],
     "manques": [],
     "nav": {
-      "group": "main",
-      "order": 7,
+      "group": "people",
+      "order": 2,
       "profiles": ["OPE"]
     }
   },
@@ -456,8 +506,8 @@
     "operations": ["listBlockedAppWallets", "requestWalletUnblock"],
     "manques": [],
     "nav": {
-      "group": "main",
-      "order": 10,
+      "group": "field",
+      "order": 2,
       "profiles": ["OPE"]
     }
   },
@@ -491,8 +541,8 @@
     ],
     "manques": [],
     "nav": {
-      "group": "main",
-      "order": 8,
+      "group": "money",
+      "order": 3,
       "profiles": ["OPE"]
     }
   },
@@ -506,9 +556,24 @@
     "operations": ["listFeeRules", "createFeeRule", "replaceFeeRule"],
     "manques": [],
     "nav": {
-      "group": "main",
-      "order": 9,
+      "group": "settings",
+      "order": 3,
       "profiles": ["OPE"]
+    }
+  },
+  {
+    "id": "OPE-19",
+    "profile": "OPE",
+    "title_fr": "Correspondances comptables",
+    "title_en": "Accounting mappings",
+    "classement": "servi",
+    "route": "/[locale]/account-mappings",
+    "operations": ["listAccountMappings"],
+    "manques": [],
+    "nav": {
+      "group": "money",
+      "order": 4,
+      "profiles": ["OPE", "ORG"]
     }
   },
   {
@@ -522,7 +587,7 @@
     "manques": ["le bouton « Nouvel événement » (ORG-02) n'est visible que de l'organisateur"],
     "nav": {
       "group": "main",
-      "order": 7,
+      "order": 1,
       "profiles": ["PLT", "OPE", "ORG", "SUP"]
     }
   },
@@ -572,8 +637,8 @@
     "operations": ["getResolvedEventConfig", "updateEvent"],
     "manques": [],
     "nav": {
-      "group": "event",
-      "order": 9,
+      "group": "settings",
+      "order": 0,
       "profiles": ["ORG"]
     }
   },
@@ -604,8 +669,8 @@
     ],
     "manques": [],
     "nav": {
-      "group": "event",
-      "order": 10,
+      "group": "settings",
+      "order": 1,
       "profiles": ["ORG"]
     }
   },
@@ -619,7 +684,7 @@
     "operations": ["listMerchants", "listParticipations"],
     "manques": [],
     "nav": {
-      "group": "event",
+      "group": "people",
       "order": 1,
       "profiles": ["ORG"]
     }
@@ -642,7 +707,24 @@
     "title_en": "Points of sale and catalogue",
     "classement": "servi",
     "route": "/[locale]/events/[eventId]/merchants/[participationId]",
-    "operations": ["listPointsOfSale", "getCatalog", "createCatalogItem", "createPointOfSale"],
+    "operations": [
+      "listPointsOfSale",
+      "getCatalog",
+      "createCatalogItem",
+      "updateCatalogItem",
+      "updateCatalogCategory",
+      "setCatalogPolicy",
+      "createPointOfSale",
+      "listParticipations",
+      "listUsers",
+      "createStaffAccount",
+      "createStaffInvitation",
+      "sendUserInvitation",
+      "grantRole",
+      "revokeRole",
+      "disableUser",
+      "enableUser"
+    ],
     "manques": [],
     "nav": null
   },
@@ -656,8 +738,8 @@
     "operations": ["listDevices", "listPhoneModels", "createDeviceEnrollmentCode"],
     "manques": [],
     "nav": {
-      "group": "event",
-      "order": 2,
+      "group": "field",
+      "order": 3,
       "profiles": ["OPE", "ORG"]
     }
   },
@@ -679,11 +761,21 @@
     "title_en": "Event staff",
     "classement": "servi",
     "route": "/[locale]/staff",
-    "operations": ["listUsers", "createUser", "createStaffAccount", "grantRole", "revokeRole"],
+    "operations": [
+      "listUsers",
+      "createUser",
+      "createStaffAccount",
+      "createStaffInvitation",
+      "sendUserInvitation",
+      "grantRole",
+      "revokeRole",
+      "disableUser",
+      "enableUser"
+    ],
     "manques": [],
     "nav": {
-      "group": "event",
-      "order": 3,
+      "group": "people",
+      "order": 2,
       "profiles": ["ORG"]
     }
   },
@@ -713,10 +805,27 @@
     ],
     "manques": [],
     "nav": {
-      "group": "event",
+      "group": "field",
       "order": 4,
       "profiles": ["ORG"]
     }
+  },
+  {
+    "id": "ORG-13b",
+    "profile": "ORG",
+    "title_fr": "Lot de bracelets : codes de rattachement et rattrapage",
+    "title_en": "Wristband batch: claim codes and catch-up",
+    "classement": "servi",
+    "route": "/[locale]/media/batches/[batchId]",
+    "operations": [
+      "getMediaBatch",
+      "updateMediaBatch",
+      "issueClaimCodeOrder",
+      "importClaimCodeAssociations",
+      "catchUpBatchPreload"
+    ],
+    "manques": [],
+    "nav": null
   },
   {
     "id": "ORG-15",
@@ -728,7 +837,7 @@
     "operations": ["listAnomalies", "classifyAnomaly"],
     "manques": [],
     "nav": {
-      "group": "event",
+      "group": "field",
       "order": 5,
       "profiles": ["OPE", "ORG"]
     }
@@ -761,7 +870,7 @@
     "manques": [],
     "nav": {
       "group": "event",
-      "order": 6,
+      "order": 1,
       "profiles": ["ORG"]
     }
   },
@@ -780,8 +889,8 @@
     ],
     "manques": [],
     "nav": {
-      "group": "event",
-      "order": 7,
+      "group": "money",
+      "order": 0,
       "profiles": ["ORG"]
     }
   },
@@ -795,8 +904,8 @@
     "operations": ["getPartyStatement", "exportAccounting"],
     "manques": [],
     "nav": {
-      "group": "event",
-      "order": 8,
+      "group": "money",
+      "order": 1,
       "profiles": ["ORG"]
     }
   },
@@ -810,8 +919,8 @@
     "operations": ["listKycVerifications", "revokeKycVerification"],
     "manques": [],
     "nav": {
-      "group": "event",
-      "order": 11,
+      "group": "field",
+      "order": 6,
       "profiles": ["ORG"]
     }
   },
@@ -831,8 +940,8 @@
     ],
     "manques": [],
     "nav": {
-      "group": "event",
-      "order": 12,
+      "group": "money",
+      "order": 2,
       "profiles": ["ORG"]
     }
   },
@@ -846,8 +955,8 @@
     "operations": ["listCashDeposits", "requestCashDeposit"],
     "manques": [],
     "nav": {
-      "group": "event",
-      "order": 13,
+      "group": "money",
+      "order": 3,
       "profiles": ["ORG"]
     }
   },
@@ -887,7 +996,7 @@
     "operations": ["listDevices"],
     "manques": [],
     "nav": {
-      "group": "main",
+      "group": "field",
       "order": 2,
       "profiles": ["SUP"]
     }
@@ -915,7 +1024,7 @@
       "servi par la recherche (BO-02) et la fiche bracelet (BO-04) ; pas d'écran dédié du superviseur"
     ],
     "nav": {
-      "group": "main",
+      "group": "field",
       "order": 3,
       "profiles": ["SUP"]
     }
@@ -930,7 +1039,7 @@
     "operations": ["listEventBlockedVendors"],
     "manques": [],
     "nav": {
-      "group": "main",
+      "group": "field",
       "order": 4,
       "profiles": ["SUP"]
     }
@@ -949,7 +1058,7 @@
     ],
     "manques": [],
     "nav": {
-      "group": "event",
+      "group": "money",
       "order": 0,
       "profiles": ["SUP"]
     }
@@ -964,8 +1073,8 @@
     "operations": ["listCashSessions", "getCashSession", "closeCashSession"],
     "manques": [],
     "nav": {
-      "group": "main",
-      "order": 6,
+      "group": "money",
+      "order": 1,
       "profiles": ["SUP"]
     }
   },
@@ -986,8 +1095,8 @@
     ],
     "manques": [],
     "nav": {
-      "group": "main",
-      "order": 7,
+      "group": "field",
+      "order": 5,
       "profiles": ["SUP"]
     }
   },
@@ -1020,7 +1129,7 @@
     "title_en": "Sale detail",
     "classement": "servi",
     "route": "/[locale]/sales/[transactionId]",
-    "operations": ["getSale", "listVendors"],
+    "operations": ["getSale", "listVendors", "reversePayment"],
     "manques": [],
     "nav": null
   },
@@ -1034,8 +1143,8 @@
     "operations": ["listVendors", "createVendor", "setVendorStatus", "setVendorPin"],
     "manques": [],
     "nav": {
-      "group": "main",
-      "order": 2,
+      "group": "people",
+      "order": 1,
       "profiles": ["MCH"]
     }
   },
@@ -1057,11 +1166,17 @@
     "title_en": "Catalogue (if allowed)",
     "classement": "servi",
     "route": "/[locale]/merchant/catalog",
-    "operations": ["getCatalog", "createCatalogCategory", "createCatalogItem"],
+    "operations": [
+      "getCatalog",
+      "createCatalogCategory",
+      "createCatalogItem",
+      "updateCatalogCategory",
+      "updateCatalogItem"
+    ],
     "manques": [],
     "nav": {
-      "group": "main",
-      "order": 3,
+      "group": "field",
+      "order": 1,
       "profiles": ["MCH"]
     }
   },
@@ -1075,8 +1190,8 @@
     "operations": ["listMerchantPayouts"],
     "manques": [],
     "nav": {
-      "group": "main",
-      "order": 4,
+      "group": "money",
+      "order": 0,
       "profiles": ["MCH"]
     }
   },
@@ -1087,12 +1202,32 @@
     "title_en": "Merchant administrators",
     "classement": "servi",
     "route": "/[locale]/merchant/admins",
-    "operations": ["listMerchantAdmins"],
+    "operations": [
+      "listMerchantAdmins",
+      "inviteMerchantAdmin",
+      "resendMerchantAdminInvitation",
+      "removeMerchantAdmin"
+    ],
     "manques": [],
     "nav": {
-      "group": "main",
-      "order": 5,
+      "group": "people",
+      "order": 2,
       "profiles": ["MCH"]
+    }
+  },
+  {
+    "id": "ORG-24",
+    "profile": "ORG",
+    "title_fr": "Vendeurs de l’organisateur",
+    "title_en": "Organizer’s vendors",
+    "classement": "servi",
+    "route": "/[locale]/vendors",
+    "operations": ["listVendors", "getVendor"],
+    "manques": [],
+    "nav": {
+      "group": "people",
+      "order": 3,
+      "profiles": ["ORG"]
     }
   },
   {
@@ -1108,8 +1243,9 @@
     "nav": {
       "group": "main",
       "order": 20,
-      "profiles": ["PLT", "OPE", "ORG", "SUP", "MCH", "STAFF"]
-    }
+      "profiles": ["STAFF"]
+    },
+    "fondu_dans": ["PLT-01", "OPE-01", "ORG-01", "SUP-01", "MCH-01"]
   },
   {
     "id": "BO-02",
@@ -1122,8 +1258,8 @@
     "operations": ["searchMedia"],
     "manques": [],
     "nav": {
-      "group": "main",
-      "order": 21,
+      "group": "field",
+      "order": 0,
       "profiles": ["OPE", "ORG", "SUP", "MCH", "STAFF"]
     }
   },
@@ -1138,8 +1274,8 @@
     "operations": ["listMedia"],
     "manques": [],
     "nav": {
-      "group": "main",
-      "order": 22,
+      "group": "field",
+      "order": 1,
       "profiles": ["OPE", "ORG", "SUP", "STAFF"]
     }
   },
@@ -1173,8 +1309,8 @@
     "operations": ["listPhoneModels"],
     "manques": [],
     "nav": {
-      "group": "main",
-      "order": 23,
+      "group": "settings",
+      "order": 9,
       "profiles": ["PLT", "OPE", "ORG"]
     }
   },
@@ -1188,11 +1324,8 @@
     "route": "/[locale]/config",
     "operations": ["listOrganizerConfigVersions"],
     "manques": [],
-    "nav": {
-      "group": "main",
-      "order": 24,
-      "profiles": ["PLT", "OPE", "ORG"]
-    }
+    "nav": null,
+    "fondu_dans": ["PLT-05", "OPE-07", "ORG-04"]
   },
   {
     "id": "BO-07",
@@ -1211,7 +1344,8 @@
       "createOrganizerConfigVersion"
     ],
     "manques": [],
-    "nav": null
+    "nav": null,
+    "fondu_dans": ["PLT-05", "OPE-07", "ORG-04"]
   },
   {
     "id": "BO-08",
@@ -1223,7 +1357,8 @@
     "route": "/[locale]/config/[level]/[organizerId]",
     "operations": ["listOrganizerConfigVersions", "listOrganizers", "createOrganizerConfigVersion"],
     "manques": [],
-    "nav": null
+    "nav": null,
+    "fondu_dans": ["ORG-04"]
   },
   {
     "id": "BO-09",
@@ -1236,8 +1371,8 @@
     "operations": ["listPspConfigurations"],
     "manques": [],
     "nav": {
-      "group": "main",
-      "order": 25,
+      "group": "settings",
+      "order": 2,
       "profiles": ["OPE", "ORG"]
     }
   },
@@ -1338,8 +1473,8 @@
     ],
     "manques": [],
     "nav": {
-      "group": "main",
-      "order": 26,
+      "group": "money",
+      "order": 1,
       "profiles": ["OPE"]
     }
   },
@@ -1353,11 +1488,8 @@
     "route": "/[locale]/events/[eventId]/psp",
     "operations": ["getEventPspSelections", "setEventPspSelection"],
     "manques": [],
-    "nav": {
-      "group": "event",
-      "order": 14,
-      "profiles": ["ORG"]
-    }
+    "nav": null,
+    "fondu_dans": ["ORG-20"]
   },
   {
     "id": "BO-17",
@@ -1370,8 +1502,8 @@
     "operations": ["getPartyStatement"],
     "manques": [],
     "nav": {
-      "group": "event",
-      "order": 4,
+      "group": "money",
+      "order": 1,
       "profiles": ["MCH"]
     }
   }

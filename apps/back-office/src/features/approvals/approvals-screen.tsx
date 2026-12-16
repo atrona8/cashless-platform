@@ -1,4 +1,5 @@
 'use client';
+import { useObjectNames } from '@/lib/names/use-object-name';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -117,7 +118,12 @@ function ApprovalsList() {
       }),
     ),
   );
-  const eventOptions = [all, ...eventIds.map((id) => ({ value: id, label: id.slice(0, 8) }))];
+  // UX-027 : le filtre nomme les événements ; une cible qui n'en est pas un garde ses huit caractères.
+  const eventNames = useObjectNames(eventIds.map((id) => ({ type: 'event' as const, id })));
+  const eventOptions = [
+    all,
+    ...eventIds.map((id, i) => ({ value: id, label: eventNames[i] ?? id.slice(0, 8) })),
+  ];
   const now = Date.now();
   const rows = list.items.filter((a) => {
     if (!onEvent(a, eventId.trim())) return false;

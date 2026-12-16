@@ -68,7 +68,7 @@ function route(sales: unknown) {
 const calls = (op: string) => mockGet.mock.calls.filter((c) => c[0] === op);
 
 describe('filtres de la liste des ventes', () => {
-  it('organisateur : le point de vente est envoyé à l’API, pas de filtre vendeur', async () => {
+  it('organisateur : le point de vente est envoyé à l’API ; il lit les vendeurs de ses commerçants (ADR-377)', async () => {
     route(page([sale(1)]));
     renderWithShell(<SalesList eventId={EVENT_ID} />, { roles: ['ORGANIZER_ADMIN'] });
     await userEvent.click(await screen.findByRole('combobox', { name: 'Point de vente' }));
@@ -82,8 +82,9 @@ describe('filtres de la liste des ventes', () => {
         expect.objectContaining({ pos_id: POS_A, cursor: undefined }),
       ),
     );
-    expect(screen.queryByRole('combobox', { name: 'Vendeur' })).toBeNull();
-    expect(calls('listVendors')).toHaveLength(0);
+    // ADR-377 (mission AU, OP-N348) : l'organisateur lit les vendeurs de ses commerçants internes ; le filtre existe.
+    expect(screen.getByRole('combobox', { name: 'Vendeur' })).toBeInTheDocument();
+    expect(calls('listVendors').length).toBeGreaterThan(0);
     // La colonne affiche le nom connu.
     expect(
       (await screen.findAllByTitle(POS_A)).some((e) =>
@@ -176,12 +177,14 @@ describe('détail : vendeur nommé', () => {
     );
   });
 
-  it('organisateur : identifiant seul, aucun appel listVendors', async () => {
+  it('organisateur : nom du vendeur lu par listVendors (ADR-377)', async () => {
     route(null);
     renderWithShell(<SaleDetail transactionId={sale(1).transaction_id} />, {
       roles: ['ORGANIZER_ADMIN'],
     });
-    await screen.findByText('vvvvvvvv');
-    expect(calls('listVendors')).toHaveLength(0);
+    expect(await screen.findByText('Awa · vvvvvvvv')).toBeInTheDocument();
+    expect(calls('listVendors')[0]?.[1]).toEqual(
+      expect.objectContaining({ merchant_id: MERCHANT_ID }),
+    );
   });
 });

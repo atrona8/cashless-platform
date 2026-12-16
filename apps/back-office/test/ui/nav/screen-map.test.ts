@@ -20,9 +20,12 @@ const ROLES_OF: Record<string, string[]> = {
 };
 const rolesOf = (op: string) => (OPERATION_ROLES as Record<string, readonly string[]>)[op] ?? [];
 
-const mockupIds: string[] = (
+const allFiches: string[] = (
   JSON.parse(read('docs/maquettes-backoffice-v2/screens.json')) as Array<{ id: string }>
 ).map((s) => s.id);
+// Depuis la mission AU, `screens.json` porte aussi une fiche par entrée hors maquette (BO-xx).
+const mockupIds = allFiches.filter((id) => !id.startsWith('BO-'));
+const boFiches = allFiches.filter((id) => id.startsWith('BO-'));
 
 /** Chemin de la page (`page.tsx`) d'un motif `/[locale]/…`. */
 function pageFile(route: string): string {
@@ -31,8 +34,9 @@ function pageFile(route: string): string {
 }
 
 describe('carte des écrans : identifiants', () => {
-  it('contient les 74 écrans des maquettes, une fois chacun, et aucun autre écran de maquette', () => {
-    expect(mockupIds).toHaveLength(74);
+  it('contient les 78 écrans des maquettes, une fois chacun, et aucun autre écran de maquette', () => {
+    // 74 écrans d'origine plus PLT-12, OPE-19, ORG-13b et ORG-24 (mission AU).
+    expect(mockupIds).toHaveLength(78);
     const mapped = SCREEN_MAP.filter((e) => !e.hors_maquette).map((e) => e.id);
     expect([...mapped].sort()).toEqual([...mockupIds].sort());
     expect(new Set(mapped).size).toBe(mapped.length);
@@ -49,6 +53,8 @@ describe('carte des écrans : identifiants', () => {
     expect(SCREEN_MAP.filter((e) => e.hors_maquette).every((e) => e.id.startsWith('BO-'))).toBe(
       true,
     );
+    // Chaque entrée hors maquette a sa fiche, et chaque fiche BO-xx son entrée (UX-042).
+    expect(bo.map((e) => e.id).sort()).toEqual([...boFiches].sort());
   });
 });
 
@@ -64,10 +70,11 @@ describe('carte des écrans : conformité au schéma', () => {
     'operations',
     'manques',
     'nav',
+    'fondu_dans',
   ];
   it.each(SCREEN_MAP.map((e) => [e.id, e] as const))('%s', (_id, e: ScreenMapEntry) => {
     expect(Object.keys(e).every((k) => KEYS.includes(k))).toBe(true);
-    expect(e.id).toMatch(/^((COM|PLT|OPE|ORG|SUP|MCH)-\d{2}|BO-\d{2})$/);
+    expect(e.id).toMatch(/^((COM|PLT|OPE|ORG|SUP|MCH)-\d{2}b?|BO-\d{2})$/);
     expect(PROFILES).toContain(e.profile);
     expect(e.title_fr.length).toBeGreaterThan(0);
     expect(e.title_en.length).toBeGreaterThan(0);
@@ -78,15 +85,24 @@ describe('carte des écrans : conformité au schéma', () => {
     if (e.classement !== 'servi') expect(e.manques.length).toBeGreaterThan(0);
     if (e.classement === 'manquant') expect(e.route).toBeNull();
     if (e.nav !== null) {
-      expect(['main', 'event', 'control', 'staff']).toContain(e.nav.group);
+      expect([
+        'main',
+        'event',
+        'people',
+        'field',
+        'money',
+        'control',
+        'settings',
+        'staff',
+      ]).toContain(e.nav.group);
       expect(Number.isInteger(e.nav.order) && e.nav.order >= 0).toBe(true);
       expect(e.nav.profiles.length).toBeGreaterThan(0);
       for (const p of e.nav.profiles) expect(NAV_PROFILES).toContain(p);
     }
   });
 
-  it('SC-004 : 6 écrans partiels sur 91, ORG-12 servi sur la route du personnel', () => {
-    expect(SCREEN_MAP).toHaveLength(91);
+  it('SC-004 : 6 écrans partiels sur 95, ORG-12 servi sur la route du personnel', () => {
+    expect(SCREEN_MAP).toHaveLength(95);
     expect(SCREEN_MAP.filter((e) => e.classement === 'partiel')).toHaveLength(6);
     const org12 = SCREEN_MAP.find((e) => e.id === 'ORG-12')!;
     expect(org12.classement).toBe('servi');
@@ -115,13 +131,15 @@ describe('carte des écrans : routes et opérations', () => {
     }
   });
 
-  it('chaque route est portée par une seule entrée, sauf ORG-12 qui s ouvre depuis ORG-11', () => {
+  it('chaque route est portée par une seule entrée, sauf ORG-12 (dialogue de ORG-11) et ORG-24', () => {
     // ORG-12 n'a pas d'écran propre : le parcours caissier est un dialogue de l'écran du personnel (ORG-11).
-    const routes = SCREEN_MAP.filter((e) => e.id !== 'ORG-12').flatMap((e) =>
+    // ORG-24 (vendeurs de l'organisateur) est la page `vendors` de MCH-04, servie à un second profil.
+    const routes = SCREEN_MAP.filter((e) => !['ORG-12', 'ORG-24'].includes(e.id)).flatMap((e) =>
       e.route === null ? [] : [e.route],
     );
     expect(new Set(routes).size).toBe(routes.length);
     expect(findByRoute('/staff')?.id).toBe('ORG-11');
+    expect(findByRoute('/vendors')?.id).toBe('MCH-04');
   });
 
   it('chaque opération citée existe dans le contrat', () => {
@@ -154,10 +172,11 @@ describe("carte des écrans : non-régression de l'ancienne barre (FR-004)", () 
     { key: 'phoneModels', route: '/[locale]/phone-models', op: 'listPhoneModels' },
     { key: 'approvals', route: '/[locale]/approvals', op: 'listApprovalRequests' },
     { key: 'media', route: '/[locale]/media', op: 'listMedia' },
-    { key: 'config', route: '/[locale]/config', op: 'listOrganizerConfigVersions' },
     { key: 'psp', route: '/[locale]/psp', op: 'listPspConfigurations' },
     { key: 'dashboard', route: '/[locale]', op: 'listEvents' },
   ];
+  // Mission AU (FR-005) : `/config` (BO-06) est fondu dans PLT-05, OPE-07 et ORG-04 ; il n'a plus d'entrée.
+  // BO-01 : l'accueil du rôle remplace l'entrée ; seul le profil de terrain, sans accueil, la garde.
 
   it.each(OLD.map((o) => [o.key, o] as const))(
     '%s reste dans la barre de chaque profil permis',
@@ -166,7 +185,7 @@ describe("carte des écrans : non-régression de l'ancienne barre (FR-004)", () 
       expect(entry).toBeDefined();
       expect(entry!.nav).not.toBeNull();
       if (o.key === 'dashboard') {
-        expect([...entry!.nav!.profiles].sort()).toEqual([...NAV_PROFILES].sort());
+        expect(entry!.nav!.profiles).toEqual(['STAFF']);
         return;
       }
       // 14h : `listDevices` est permise au superviseur, mais la page de ORG-09 porte aussi des
@@ -217,5 +236,12 @@ describe('carte lisible', () => {
       { encoding: 'utf8' },
     );
     expect(read('docs/maquettes-backoffice-v2/carte-ecrans.md')).toBe(expected);
+  });
+});
+
+describe('UX-010 : Identité et SMS atteint par le menu', () => {
+  it('PLT-09 a une entrée de menu pour la plateforme', () => {
+    const screen = SCREEN_MAP.find((s) => s.id === 'PLT-09');
+    expect(screen?.nav?.profiles).toContain('PLT');
   });
 });

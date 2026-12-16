@@ -4,6 +4,7 @@
 // (un envoi par rôle, jamais `status`). Un `202` n'est jamais présenté comme appliqué.
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
@@ -15,16 +16,24 @@ import { AccessDenied } from '@/components/access-denied';
 import { PageHeader } from '@/components/page-header';
 import { ReauthPrompt } from '@/components/reauth-prompt';
 import { RequireOperation } from '@/components/require-operation';
+import { ConfigLevel } from '@/features/config/config-level';
 import { Loading } from '@/features/events/loading';
+import { PspSelection } from '@/features/psp-selection/psp-selection';
 import { bffGet, bffPost, type ApiFailure } from '@/lib/api/bff-client';
 import { isDefinitiveRefusal } from '@/lib/api/refusal';
-import type { Ok } from '@/lib/api/types';
+import type { CursorPage, Ok } from '@/lib/api/types';
 import { useWrite } from '@/lib/api/use-write';
 import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { keysOf, updateBody, type SettingsRole, type Values } from './diff';
 import { DATE_RE, TABS, UUID_RE, type FieldDef } from './fields';
+import {
+  contractLabel,
+  jurisdictionLabel,
+  type ContractRow,
+  type JurisdictionRow,
+} from '@/features/events/reference-choices';
 import { FieldView } from './field-view';
 import { EVENT_SETTINGS_MESSAGES as M } from './messages';
 
@@ -54,6 +63,40 @@ function OrganizerOrOperator({ children }: { children: React.ReactNode }) {
   return roleOf(roles) ? <>{children}</> : <AccessDenied />;
 }
 
+/** Listes nommées des champs de référence ; sans droit ou sans liste, le champ reste tel qu'avant. */
+function useReferenceFieldChoices(
+  organizerId: string | undefined,
+): Record<string, { value: string; label: string }[] | undefined> {
+  const t = useT(M);
+  const locale = useLocale();
+  const { operatorId, can } = useStaff();
+  const jurisdictions = useQuery({
+    queryKey: ['listJurisdictionProfiles', 'choices'],
+    queryFn: () => bffGet<CursorPage<JurisdictionRow>>('listJurisdictionProfiles', { limit: 100 }),
+    enabled: can('listJurisdictionProfiles'),
+  });
+  const contracts = useQuery({
+    queryKey: ['listOrganizerContracts', operatorId, organizerId, 'choices'],
+    queryFn: () =>
+      bffGet<CursorPage<ContractRow>>('listOrganizerContracts', {
+        operator_id: operatorId,
+        organizer_id: organizerId,
+        limit: 100,
+      }),
+    enabled: Boolean(organizerId) && can('listOrganizerContracts'),
+  });
+  return {
+    jurisdiction_id: jurisdictions.data?.data?.map((j) => ({
+      value: j.profile_id,
+      label: jurisdictionLabel(j, t, locale),
+    })),
+    contract_id: contracts.data?.data?.map((c) => ({
+      value: c.contract_id,
+      label: contractLabel(c, t, locale),
+    })),
+  };
+}
+
 function Body({ eventId }: { eventId: string }) {
   const t = useT(M);
   const locale = useLocale();
@@ -61,6 +104,9 @@ function Body({ eventId }: { eventId: string }) {
   const { operatorId, can, roles } = useStaff();
   const role = roleOf(roles) ?? 'ORGANIZER';
   const [version, setVersion] = useState(0);
+  // Onglet ouvert : `?onglet=` (ancienne route des moyens de paiement), sinon le premier ; jamais une valeur inconnue.
+  const asked = useSearchParams()?.get('onglet') ?? '';
+  const [tab, setTab] = useState(TABS.some((x) => x.key === asked) ? asked : TABS[0]!.key);
   const [outcome, setOutcome] = useState<Outcome>(null);
   const [conflict, setConflict] = useState(false);
   const onConflict = useCallback(() => setConflict(true), []);
@@ -73,6 +119,7 @@ function Body({ eventId }: { eventId: string }) {
     queryKey: ['event-config', operatorId, eventId],
     queryFn: () => bffGet<Ok<'getResolvedEventConfig'>>('getResolvedEventConfig', params),
   });
+  const choices = useReferenceFieldChoices(ev.data?.organizer_id);
   const error = ev.error ?? cfg.error;
   if (error) {
     return (
@@ -143,6 +190,9 @@ function Body({ eventId }: { eventId: string }) {
       <Form
         key={version}
         eventId={eventId}
+        tab={tab}
+        onTab={setTab}
+        choices={choices}
         status={status}
         role={role}
         locked={locked}
@@ -156,20 +206,30 @@ function Body({ eventId }: { eventId: string }) {
           setVersion((v) => v + 1);
         }}
       />
+      {tab === 'general' && ev.data.organizer_id ? (
+        <ConfigLevel level="organizer" organizerId={ev.data.organizer_id} embedded />
+      ) : null}
+      {tab === 'app' ? <PspSelection eventId={eventId} embedded /> : null}
     </>
   );
 }
 
 function Form({
   eventId,
+  tab,
+  onTab,
   status,
   role,
   locked,
   valueOf,
   onConflict,
   onResult,
+  choices,
 }: {
+  choices: Record<string, { value: string; label: string }[] | undefined>;
   eventId: string;
+  tab: string;
+  onTab: (key: string) => void;
   status: string;
   role: SettingsRole;
   locked: boolean;
@@ -180,7 +240,6 @@ function Form({
   const t = useT(M);
   const tc = useCommonT();
   const { operatorId } = useStaff();
-  const [tab, setTab] = useState(TABS[0]!.key);
   const [initial] = useState<Values>(() =>
     Object.fromEntries(keysOf(role).map((k) => [k, valueOf(k) ?? null])),
   );
@@ -228,7 +287,7 @@ function Form({
       )
         e[key] = t('invalid.date');
       if (
-        (key === 'cash_refund_single_max' ||
+        (key === 'deposit_cash_return_single_max' ||
           key === 'reversal_window_minutes' ||
           role === 'OPERATOR') &&
         typeof v !== 'number'
@@ -275,7 +334,7 @@ function Form({
 
   return (
     <form noValidate autoComplete="off" onSubmit={onSubmit}>
-      <Tabs items={items} current={tab} onSelect={setTab} label={t('tabs.label')} />
+      <Tabs items={items} current={tab} onSelect={onTab} label={t('tabs.label')} />
       <Card className="mt-4">
         <CardContent>
           <p className="mb-3 text-xs text-ink3">
@@ -291,6 +350,7 @@ function Form({
                 editable={editable(f)}
                 value={mine(f) ? current[f.key] : valueOf(f.key)}
                 showReadonly={!mine(f)}
+                choices={choices[f.key]}
                 error={local[f.key] ?? apiError(f.key)}
                 disabled={pending}
                 hint={

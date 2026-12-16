@@ -18,6 +18,7 @@ import type { CursorPage } from '@/lib/api/types';
 import { useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { ClassifyDialog } from './classify-dialog';
+import { PspTopupLink } from './psp-topup-link';
 import { kindMessageKey, type Anomaly } from './kinds';
 import { anomaliesMessages } from './messages';
 
@@ -136,6 +137,7 @@ function Detail({ anomalyId, eventId }: { anomalyId: string; eventId?: string })
                 )}
               </dd>
             </dl>
+            <PspTopupLink kind={a.kind} />
             {canClassify && !approvalId ? (
               <div className="mt-4">
                 <Button onClick={() => setClassifying(true)}>{t('classify.button')}</Button>

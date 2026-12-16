@@ -335,6 +335,7 @@ describe('nouveau membre (ORG-12)', () => {
   });
 });
 
+// Parcours du mot de passe provisoire : sans e-mail (avec e-mail : lien d'invitation, `entity-admins.test.tsx`).
 describe('nouveau membre : compte de connexion', () => {
   const ACCOUNT = {
     user: { ...person, role_assignments: [] },
@@ -352,7 +353,7 @@ describe('nouveau membre : compte de connexion', () => {
   const fill = async (user: ReturnType<typeof userEvent.setup>) => {
     expect(screen.queryByLabelText('Émetteur du jeton (iss)')).toBeNull();
     await user.type(screen.getByLabelText("Nom d'affichage"), 'Awa Ndiaye');
-    await user.type(screen.getByLabelText('E-mail'), 'awa.ndiaye@festival.test');
+    await user.type(screen.getByLabelText('Téléphone (format +221…)'), '+221771234567');
     await user.click(screen.getByRole('button', { name: 'Créer le compte' }));
   };
   let writeText: jest.SpyInstance;
@@ -368,7 +369,7 @@ describe('nouveau membre : compte de connexion', () => {
     expect(post.mock.calls[0]).toEqual([
       'createStaffAccount',
       { operator_id: OP },
-      { display_name: 'Awa Ndiaye', email: 'awa.ndiaye@festival.test' },
+      { display_name: 'Awa Ndiaye', phone: '+221771234567' },
       { idempotencyKey: expect.any(String) },
     ]);
     await user.click(screen.getByRole('button', { name: 'Copier le mot de passe' }));

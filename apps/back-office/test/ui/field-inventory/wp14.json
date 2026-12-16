@@ -434,7 +434,7 @@
   {
     "screen": "events.wizard",
     "file": "src/features/events/event-wizard.tsx",
-    "field": "cash_refund_single_max",
+    "field": "deposit_cash_return_single_max",
     "nature": "montant",
     "control": "nombre",
     "source": "createEvent",

@@ -27,5 +27,6 @@ import { createIdentityAccounts, IDENTITY_ACCOUNTS } from '../staff-accounts/ide
     PlatformAdminsService,
     { provide: IDENTITY_ACCOUNTS, inject: [APP_CONFIG], useFactory: createIdentityAccounts },
   ],
+  exports: [UsersService, IDENTITY_ACCOUNTS],
 })
 export class UsersModule {}

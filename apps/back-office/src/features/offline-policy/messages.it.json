@@ -3,7 +3,7 @@
   "subtitle": "Ciò che i terminali dell'evento possono fare senza rete.",
   "back": "Torna all'evento",
   "event.title": "Politica dell'evento",
-  "event.help": "Un valore lasciato vuoto eredita dal livello superiore (organizzatore, poi massimale dell'operatore).",
+  "event.help": "Un valore lasciato vuoto eredita dal livello superiore (organizzatore, poi massimale dell'operatore). Due persone: la richiesta deve essere approvata prima di applicarsi.",
   "device.title": "Politica di un terminale",
   "device.help": "Un valore lasciato vuoto eredita dall'evento.",
   "device.select": "Terminale",
@@ -23,9 +23,9 @@
   "risk.max": "Esposizione massima",
   "risk.devices": "Terminali autorizzati offline",
   "field.offline_enabled": "Offline consentito",
-  "field.max_per_sale": "Massimale per vendita (unità minori)",
-  "field.max_per_media_per_device": "Massimale per supporto e per terminale (unità minori)",
-  "field.max_total_per_device": "Massimale totale per terminale (unità minori)",
+  "field.max_per_sale": "Massimale per vendita (franchi CFA o centesimi)",
+  "field.max_per_media_per_device": "Massimale per supporto e per terminale (franchi CFA o centesimi)",
+  "field.max_total_per_device": "Massimale totale per terminale (franchi CFA o centesimi)",
   "field.max_snapshot_age_seconds": "Età massima del set di dati (secondi, da 0 a 86400)",
   "field.cash_topup_offline": "Ricarica in contanti offline",
   "cash.never": "Mai consentita",
@@ -45,5 +45,10 @@
   "saved": "Politica registrata. Valori riletti qui sopra.",
   "request.created": "Richiesta creata, in attesa di una seconda persona",
   "request.open": "Apri la richiesta",
-  "combo.empty": "Nessuna scelta disponibile."
+  "combo.empty": "Nessuna scelta disponibile.",
+  "organizer.title": "Politica dell'organizzatore",
+  "organizer.help": "Un valore vuoto eredita il massimale dell'operatore e non lo supera mai. Due persone: la richiesta deve essere approvata prima di applicarsi; i valori mostrati cambiano solo dopo l'approvazione.",
+  "operator.title": "Massimale offline dell'operatore",
+  "operator.help": "Nessun livello inferiore (organizzatore, evento, terminale) può superare questo massimale. Due persone: la richiesta deve essere approvata prima di applicarsi; i valori mostrati cambiano solo dopo l'approvazione.",
+  "clear": "Cancella questo livello"
 }

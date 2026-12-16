@@ -131,9 +131,9 @@ const DEFINITIONS: readonly SettingDefinition[] = [
   column('lost_media_policy', oneOf('END_OF_LIFE', 'REACTIVATE'), 'ORGANIZER_ADMIN', {
     default: 'END_OF_LIFE',
   }),
-  column('cash_refund_single_max', { kind: 'amount' }, 'ORGANIZER_ADMIN', {
+  column('deposit_cash_return_single_max', { kind: 'amount' }, 'ORGANIZER_ADMIN', {
     default: 50000,
-    cappedBy: 'cash_refund_single_max_cap',
+    cappedBy: 'deposit_cash_return_single_max_cap',
   }),
   column('reversal_window_minutes', int(0, 60), 'ORGANIZER_ADMIN', { default: 15 }),
 
@@ -178,8 +178,8 @@ const DEFINITIONS: readonly SettingDefinition[] = [
       default: 'ORGANIZER',
     },
   ),
-  // Maximum fixé par le prestataire pour `cash_refund_single_max` des événements (§4.2).
-  setting('cash_refund_single_max_cap', ['OPERATOR'], { kind: 'amount' }, 'OPERATOR_ADMIN'),
+  // Maximum fixé par le prestataire pour `deposit_cash_return_single_max` des événements (§4.2).
+  setting('deposit_cash_return_single_max_cap', ['OPERATOR'], { kind: 'amount' }, 'OPERATOR_ADMIN'),
   // Mode de l'app cliente du prestataire (OP-B3) : `NONE` par défaut, seul `NONE` en production. Aucun usage ne
   // le lit encore (contrôles `APP_USE_NOT_ALLOWED` : mission H).
   setting('customer_app_mode', ['OPERATOR'], oneOf(...CUSTOMER_APP_MODES), 'OPERATOR_ADMIN', {
@@ -251,3 +251,21 @@ export interface ResolvedValue {
 
 /** Configuration résolue à une date : une entrée par clé du catalogue (schéma `ResolvedConfigView` du contrat). */
 export type ResolvedConfigView = Record<string, ResolvedValue>;
+
+/** Anciens noms de clés encore présents dans des versions enregistrées (jamais réécrites : historique immuable). */
+const RENAMED_KEYS: Readonly<Record<string, string>> = {
+  // ADR-376 (UX-044).
+  cash_refund_single_max_cap: 'deposit_cash_return_single_max_cap',
+};
+
+/** Réglages d'une version lue en base, sous les noms actuels. Une valeur au nom actuel l'emporte. */
+export function withCurrentKeys(settings: Record<string, unknown>): Record<string, unknown> {
+  const old = Object.keys(RENAMED_KEYS).filter((key) => key in settings);
+  if (old.length === 0) return settings;
+  const out = { ...settings };
+  for (const key of old) {
+    out[RENAMED_KEYS[key]!] ??= out[key];
+    delete out[key];
+  }
+  return out;
+}

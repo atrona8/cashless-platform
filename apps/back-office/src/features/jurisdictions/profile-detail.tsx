@@ -28,6 +28,13 @@ const LABELS: Record<LimitField, string> = {
   identified_monthly_limit: 'field.identifiedMonthlyLimit',
 };
 
+/** Champs connus de `provisional_fields` (§6.3, valeurs provisoires du serveur) : clé technique → message. */
+const PROVISIONAL_LABELS: Record<string, string> = {
+  ...LABELS,
+  breakage_destination: 'field.breakage',
+  'rules.taxes': 'prov.rules.taxes',
+};
+
 export function ProfileDetail({ profileId }: { profileId: string }) {
   return (
     <RequireOperation op="getJurisdictionProfile">
@@ -108,7 +115,14 @@ function Detail({ profileId }: { profileId: string }) {
               <ul className="space-y-1 text-sm">
                 {d.provisional_fields.map((p) => (
                   <li key={p.field}>
-                    <Badge tone="warn">{p.field}</Badge>{' '}
+                    {PROVISIONAL_LABELS[p.field] ? (
+                      <Badge tone="warn">{t(PROVISIONAL_LABELS[p.field]!)}</Badge>
+                    ) : (
+                      <>
+                        <Badge tone="warn">{t('prov.unknown')}</Badge>{' '}
+                        <code className="text-xs text-ink3">{p.field}</code>
+                      </>
+                    )}{' '}
                     {t('detail.provisional.by', { who: p.confirm_by })}
                   </li>
                 ))}

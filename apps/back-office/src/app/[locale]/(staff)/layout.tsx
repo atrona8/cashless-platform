@@ -1,7 +1,8 @@
-import { headers } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { hasSession } from '@/server/auth/require-session';
+import { SESSION_COOKIE } from '@/server/session/cookie';
 import { StaffProvider } from '@/lib/staff/staff-context';
 import { isLocale } from '@/lib/i18n/locales';
 import { Shell } from './shell/shell';
@@ -22,7 +23,9 @@ export default async function StaffLayout({
   if (!isLocale(locale)) notFound();
   if (!(await hasSession())) {
     const path = pathFromHeader((await headers()).get('x-pathname'), locale);
-    redirect(`/${locale}/login?returnTo=${encodeURIComponent(path)}`);
+    // Un cookie présent sans session : la session a expiré, on le dit (UX-070).
+    const screen = (await cookies()).has(SESSION_COOKIE) ? 'session-expired' : 'login';
+    redirect(`/${locale}/${screen}?returnTo=${encodeURIComponent(path)}`);
   }
   return (
     <StaffProvider>

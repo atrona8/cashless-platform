@@ -154,6 +154,7 @@ describe('lots (ORG-13)', () => {
     await user.click(screen.getByRole('button', { name: 'Créer le lot' }));
     expect(await screen.findByText('Entrez un entier entre 1 et 1 000 000.')).toBeVisible();
     await user.type(screen.getByLabelText('Quantité'), '10');
+    await user.type(screen.getByLabelText('Indice de clé'), '1');
     await user.clear(screen.getByLabelText('Caution par bracelet'));
     await user.type(screen.getByLabelText('Caution par bracelet'), '50');
     await user.click(screen.getByRole('button', { name: 'Créer le lot' }));
@@ -172,6 +173,32 @@ describe('lots (ORG-13)', () => {
     expect(post).toHaveBeenCalledTimes(1);
   });
 
+  it('indice de clé : aucun défaut faux ; le refus de l’API se lit sous le champ (UX-060)', async () => {
+    const user = userEvent.setup();
+    renderWithShell(<BatchCreateDialog onClose={jest.fn()} onCreated={jest.fn()} />, {
+      roles: ['ORGANIZER_ADMIN'],
+    });
+    const key = screen.getByLabelText('Indice de clé');
+    expect(key).toHaveValue('');
+    expect(screen.getByText(/Demandez-le au prestataire/)).toBeInTheDocument();
+    await pick('Organisateur', /Festival Sahel/);
+    await user.type(screen.getByLabelText('Quantité'), '10');
+    await user.type(key, '0');
+    post.mockRejectedValueOnce(
+      new ApiFailure({
+        status: 422,
+        code: 'VALIDATION_FAILED',
+        detail: 'key_index : aucune clé d’index 0 pour ce prestataire.',
+      }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Créer le lot' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Aucune clé d’index 0 pour ce prestataire.',
+    );
+    expect(key).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.queryByText(/key_index/)).toBeNull();
+  });
+
   it('double clic sur la création : un seul envoi', async () => {
     let release!: (v: unknown) => void;
     post.mockReturnValue(new Promise((r) => (release = r)));
@@ -181,6 +208,7 @@ describe('lots (ORG-13)', () => {
     });
     await pick('Organisateur', /Festival Sahel/);
     await user.type(screen.getByLabelText('Quantité'), '10');
+    await user.type(screen.getByLabelText('Indice de clé'), '1');
     await pick(/Événement réservé/, /Nuit du Sahel/);
     await user.dblClick(screen.getByRole('button', { name: 'Créer le lot' }));
     expect(post).toHaveBeenCalledTimes(1);

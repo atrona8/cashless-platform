@@ -67,7 +67,13 @@ export function UserDetail({
             <Badge tone={user.managed === true ? 'info' : 'neutral'}>
               {user.managed === true ? t('managed.yes') : t('managed.no')}
             </Badge>
+            {user.kc_sync_pending === true ? (
+              <Badge tone="warn">{t('detail.kcSync.badge')}</Badge>
+            ) : null}
           </p>
+          {user.kc_sync_pending === true ? (
+            <p className="text-sm text-ink2">{t('detail.kcSync.help')}</p>
+          ) : null}
           <div>
             <h4 className="mb-1 text-[13px] font-semibold">{t('col.roles')}</h4>
             {activeAssignments(user).length === 0 ? (

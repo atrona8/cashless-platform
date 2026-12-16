@@ -16,6 +16,7 @@ import { contractViolations } from '../../support/contract-schema';
 import { withOwner } from '../../support/db';
 import type { TestPerson } from '../../support/fake-idp';
 import { ownerRows } from '../../support/media-fixtures';
+import { secondPerson, settled } from '../../support/two-persons';
 import { PlatformWorld, type PlatformEvent } from './platform-fixtures';
 
 jest.setTimeout(300_000);
@@ -114,14 +115,23 @@ describe('dette du guichet en modèle PLATFORM (WP06)', () => {
     expect(error).not.toBeNull();
     return error!;
   };
-  const settle = (ev: PlatformEvent, language = 'fr') =>
-    bo(
+  let organizerAdmin2: TestPerson | undefined;
+  const settle = async (ev: PlatformEvent, language = 'fr') => {
+    organizerAdmin2 ??= await secondPerson(
+      x.w.idp,
+      x.w.ops.a,
+      'ORGANIZER_ADMIN',
+      x.w.ids.organizerA,
+    );
+    const res = await bo(
       'POST',
       `/operators/${x.w.ops.a}/events/${ev.eventId}/status-transitions`,
-      operatorAdmin(),
+      organizerAdmin(),
       { to: 'SETTLING' },
       { 'accept-language': language },
     );
+    return settled(res, (id) => approveHttp(id, organizerAdmin2!));
+  };
   const eventStatus = async (ev: PlatformEvent) =>
     (
       await ownerRows<{ s: string }>('SELECT status::text AS s FROM event WHERE id = $1', [

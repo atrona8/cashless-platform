@@ -62,5 +62,22 @@
   "retire.warning": "Le retrait est définitif : une clé retirée ne peut pas être rétablie, et les bracelets personnalisés avec cette clé ne pourront plus être lus ni recodés.",
   "retire.confirm": "Demander le retrait",
   "combo.empty": "Aucun choix disponible.",
-  "combo.error": "La liste de choix n'a pas pu être chargée."
+  "combo.error": "La liste de choix n'a pas pu être chargée.",
+  "col.actions": "Actions",
+  "retry.open": "Relancer",
+  "retry.title": "Relancer le travail",
+  "retry.summary": "Le travail « {kind} » de la clé {index} sera relancé.",
+  "retry.confirm": "Relancer",
+  "retry.done": "Travail relancé.",
+  "retry.conflict": "Ce travail n'est plus relançable. La liste a été relue.",
+  "checks.title": "Contrôles quotidiens",
+  "checks.empty": "Aucun contrôle.",
+  "checks.col.started": "Début",
+  "checks.col.result": "Résultat",
+  "checks.col.sampled": "Contrôlés",
+  "checks.col.mismatches": "Écarts",
+  "checks.col.detail": "Détail",
+  "checkstatus.OK": "Conforme",
+  "checkstatus.MISMATCH": "Écarts constatés",
+  "checkstatus.ERROR": "Contrôle en erreur"
 }

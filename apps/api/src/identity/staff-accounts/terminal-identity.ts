@@ -1,7 +1,9 @@
 // Identité du personnel de terrain sur le royaume Keycloak `cashless-terminal` (mission E, ADR-359 étendu, ADR-360,
 // OP-N331 à OP-N336) : le PIN d'un caissier ou d'un superviseur est le mot de passe de son compte miroir ; l'API le
 // vérifie par « direct grant » et ne le garde jamais. Compte de service `cashless-terminal-admin` : LISTE FERMÉE de six
-// actions (interfaces.md §5), jamais plus (test de borne : test/unit/identity/terminal-admin-bounds.spec.ts).
+// actions (interfaces.md §5, ADR-378 : la recherche exacte par identifiant a pris la place de l'état de la force brute),
+// jamais plus (test de borne : test/unit/identity/terminal-admin-bounds.spec.ts).
+// À FAIRE RELIRE PAR UNE PERSONNE (compte de service).
 // Règles : aucune redirection suivie, réponse bornée à 64 Kio, aucun nouvel essai sur une écriture, jamais de PIN, de
 // secret, de jeton ni d'identifiant de connexion dans un journal ou une erreur.
 import { randomUUID } from 'node:crypto';
@@ -17,12 +19,16 @@ import type {
 export const TERMINAL_IDENTITY_SERVICE = 'identity.keycloak-terminal';
 export const TERMINAL_IDENTITY = Symbol('TERMINAL_IDENTITY');
 export const TERMINAL_MAX_RESPONSE_BYTES = 64 * 1024;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Format du PIN : six chiffres (le royaume en porte aussi la politique). */
 export const TERMINAL_PIN_PATTERN = /^[0-9]{6}$/;
 
-/** `REJECTED` : refus net (PIN faux ou bloqué, forme refusée) ; `UNAVAILABLE` : indisponible ou résultat inconnu. */
+/**
+ * `REJECTED` : refus net (PIN faux ou bloqué, forme refusée) ; `EXISTS` : la création a rencontré un compte du même
+ * identifiant (`409`, compte orphelin à retrouver) ; `UNAVAILABLE` : indisponible ou résultat inconnu.
+ */
 export class TerminalIdentityError extends Error {
-  constructor(readonly kind: 'REJECTED' | 'UNAVAILABLE') {
+  constructor(readonly kind: 'REJECTED' | 'EXISTS' | 'UNAVAILABLE') {
     super(`royaume des terminaux : ${kind}`);
     this.name = 'TerminalIdentityError';
   }
@@ -47,8 +53,11 @@ export interface TerminalIdentity {
   clearPin(subject: string): Promise<void>;
   /** Lève le blocage de force brute du royaume. */
   clearBruteForce(subject: string): Promise<void>;
-  /** Etat de la force brute du royaume (seconde couche : la base bloque la première). */
-  bruteForceStatus(subject: string): Promise<{ disabled: boolean; failures: number }>;
+  /**
+   * Recherche EXACTE du compte miroir par son identifiant de connexion (`app_user.id`, un UUID : tout autre texte est
+   * refusé avant tout appel). Rend le sujet, ou `null` s'il n'existe pas (ADR-378).
+   */
+  findMirrorSubject(userId: string): Promise<string | null>;
   /** « Direct grant » : jeton d'accès si le PIN est juste ; `REJECTED` sinon. */
   passwordGrant(client: TerminalGrantClient, username: string, pin: string): Promise<TerminalGrant>;
 }
@@ -77,7 +86,7 @@ export class FakeTerminalIdentity implements TerminalIdentity {
   createMirror(username: string): Promise<{ subject: string }> {
     return this.run(() => {
       for (const account of this.accounts.values())
-        if (account.username === username) throw new TerminalIdentityError('REJECTED');
+        if (account.username === username) throw new TerminalIdentityError('EXISTS');
       const subject = randomUUID();
       this.accounts.set(subject, { username, enabled: true, pin: null, failures: 0 });
       return { subject };
@@ -111,10 +120,13 @@ export class FakeTerminalIdentity implements TerminalIdentity {
     });
   }
 
-  bruteForceStatus(subject: string): Promise<{ disabled: boolean; failures: number }> {
+  findMirrorSubject(userId: string): Promise<string | null> {
     return this.run(() => {
-      const { failures } = this.bySubject(subject);
-      return { disabled: failures >= FakeTerminalIdentity.FAILURE_FACTOR, failures };
+      if (!UUID.test(userId)) throw new TerminalIdentityError('REJECTED');
+      const wanted = userId.toLowerCase();
+      for (const [subject, account] of this.accounts)
+        if (account.username === wanted) return subject;
+      return null;
     });
   }
 
@@ -162,7 +174,17 @@ export type TerminalHttp = (request: {
   data?: string;
 }) => Promise<{ status: number; headers: Record<string, string | undefined>; json: unknown }>;
 
-function axiosTransport(timeoutMs: number): TerminalHttp {
+/** Délai d'un appel sortant : 1 à 15 s (NFR-007) ; hors de cette plage, le client refuse de se construire. */
+export const TERMINAL_HTTP_TIMEOUT_MIN_MS = 1000;
+export const TERMINAL_HTTP_TIMEOUT_MAX_MS = 15_000;
+
+export function axiosTransport(timeoutMs: number): TerminalHttp {
+  if (
+    !Number.isInteger(timeoutMs) ||
+    timeoutMs < TERMINAL_HTTP_TIMEOUT_MIN_MS ||
+    timeoutMs > TERMINAL_HTTP_TIMEOUT_MAX_MS
+  )
+    throw new Error('délai du royaume des terminaux hors de 1 à 15 secondes');
   const http: AxiosInstance = axios.create({
     timeout: timeoutMs,
     validateStatus: () => true,
@@ -188,8 +210,6 @@ function axiosTransport(timeoutMs: number): TerminalHttp {
     return { status: res.status, headers, json };
   };
 }
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type AdminReply = Awaited<ReturnType<TerminalHttp>>;
 
@@ -246,7 +266,8 @@ export class KeycloakTerminalIdentity implements TerminalIdentity {
       'users',
       JSON.stringify({ username, enabled: true }),
     );
-    if (res.status === 409 || res.status === 400) throw new TerminalIdentityError('REJECTED');
+    if (res.status === 409) throw new TerminalIdentityError('EXISTS');
+    if (res.status === 400) throw new TerminalIdentityError('REJECTED');
     const subject = /\/users\/([0-9a-f-]{36})$/i.exec(res.headers.location ?? '')?.[1];
     if (res.status !== 201 || subject === undefined) throw this.unexpected('createUser', res);
     return { subject: subject.toLowerCase() };
@@ -298,19 +319,27 @@ export class KeycloakTerminalIdentity implements TerminalIdentity {
     }
   }
 
-  /** Action 5 : `getBruteForceStatus`. */
-  async bruteForceStatus(subject: string): Promise<{ disabled: boolean; failures: number }> {
+  /**
+   * Action 5 : `findUser` (ADR-378, OP-N349 ; prend la place de la lecture de l'état de la force brute). Recherche EXACTE par identifiant
+   * de connexion, lecture seule, représentation brève ; l'identifiant est un UUID (tout autre texte : refusé sans appel).
+   */
+  async findMirrorSubject(userId: string): Promise<string | null> {
+    if (!UUID.test(userId)) throw new TerminalIdentityError('REJECTED');
+    const username = userId.toLowerCase();
     const res = await this.admin(
-      'getBruteForceStatus',
+      'findUser',
       'GET',
-      `attack-detection/brute-force/users/${this.subjectOf(subject)}`,
+      `users?username=${username}&exact=true&briefRepresentation=true`,
     );
-    this.expect('getBruteForceStatus', res, 200);
-    const json = (res.json ?? {}) as { disabled?: unknown; numFailures?: unknown };
-    return {
-      disabled: json.disabled === true,
-      failures: typeof json.numFailures === 'number' ? json.numFailures : 0,
-    };
+    this.expect('findUser', res, 200);
+    if (!Array.isArray(res.json)) throw this.unexpected('findUser', res);
+    for (const user of res.json as Array<Record<string, unknown>>) {
+      if (typeof user.username !== 'string' || user.username.toLowerCase() !== username) continue;
+      if (typeof user.id !== 'string' || !UUID.test(user.id))
+        throw this.unexpected('findUser', res);
+      return user.id.toLowerCase();
+    }
+    return null;
   }
 
   /** Action 6 : `clearBruteForce`. */

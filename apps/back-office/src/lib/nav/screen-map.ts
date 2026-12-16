@@ -3,7 +3,15 @@ import data from './screen-map.json';
 
 export type MapProfile = 'COM' | 'PLT' | 'OPE' | 'ORG' | 'SUP' | 'MCH' | 'STAFF';
 export type NavProfile = Exclude<MapProfile, 'COM'>;
-export type NavGroup = 'main' | 'event' | 'control' | 'staff';
+export type NavGroup =
+  | 'main'
+  | 'event'
+  | 'people'
+  | 'field'
+  | 'money'
+  | 'control'
+  | 'settings'
+  | 'staff';
 export type Classement = 'servi' | 'partiel' | 'manquant';
 
 export interface NavPlacement {
@@ -24,6 +32,8 @@ export interface ScreenMapEntry {
   operations: OperationId[];
   manques: string[];
   nav: NavPlacement | null;
+  /** Écrans qui remplacent celui-ci : la route reste, mais redirige (aucune entrée de menu). */
+  fondu_dans?: string[];
 }
 
 // Le JSON est validé par le test `screen-map.test.ts` (schéma, opérations, routes) : la conversion

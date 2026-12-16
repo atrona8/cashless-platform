@@ -87,7 +87,11 @@ describe('processus maintenance : purges des terminaux sous cashless_maint', () 
         ].sort(),
       );
       const lines = await workers.describe();
-      expect(lines).toHaveLength(14);
+      // 16 lignes pour 14 travailleurs : mission AU (WP03), `staff-mirror-reconcile` décrit désormais trois lignes
+      // (rapprochement, comptes miroirs manquants `staff_mirror_missing`, réactivations non propagées
+      // `app_user_kc_sync_pending`, ADR-381) au lieu d'une ; aucun travailleur n'est ajouté (les noms ci-dessus).
+      expect(lines).toHaveLength(16);
+      expect(lines.filter((l) => l.startsWith('staff-mirror-reconcile'))).toHaveLength(3);
       expect(lines.filter((l) => /device-purge|nonces expirés/.test(l))).toHaveLength(1);
       expect(await present(stale)).toBe(1);
     } finally {

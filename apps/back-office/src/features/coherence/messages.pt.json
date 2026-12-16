@@ -22,5 +22,8 @@
   "config.setBy.OPERATOR_ADMIN": "Definição reservada ao administrador do prestador: só de leitura para si.",
   "config.setBy.ORGANIZER_ADMIN": "Definição reservada ao administrador do organizador: só de leitura para si.",
   "config.setBy.PLATFORM_ADMIN": "Definição reservada ao administrador da plataforma: só de leitura para si.",
-  "kyc.revocationOpen": "Revogação pedida, a aguardar uma segunda pessoa."
+  "kyc.revocationOpen": "Revogação pedida, a aguardar uma segunda pessoa.",
+  "party.ORGANIZER": "Organizador",
+  "party.OPERATOR": "Operador",
+  "party.MERCHANT": "Comerciante"
 }

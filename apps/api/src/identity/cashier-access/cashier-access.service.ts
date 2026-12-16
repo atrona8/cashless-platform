@@ -16,7 +16,11 @@ import { ProblemException } from '../../errors/problem';
 import type { TenantActor } from '../../organization/tenant/tenant-access';
 import { scopesHeld } from '../../organization/tenant/tenant-access';
 import { CascadeService } from '../../configuration/cascade.service';
-import { TERMINAL_IDENTITY, type TerminalIdentity } from '../staff-accounts/terminal-identity';
+import {
+  TERMINAL_IDENTITY,
+  TerminalIdentityError,
+  type TerminalIdentity,
+} from '../staff-accounts/terminal-identity';
 import { cashierCodeHash, CASHIER_CODE_KEY, generateCashierCode } from './cashier-code';
 import { StaffMirror } from './staff-mirror';
 
@@ -81,10 +85,16 @@ export class CashierAccessService {
       [userId, cashierCodeHash(userId, code, this.key), actor.principal.userId],
     );
     const expiresAt = rows[0]!.expires_at.toISOString();
-    // Miroir : créé au premier code (en attente si le royaume est indisponible, WP05 le rattrape)
-    // ; sinon `pin_set` retombe.
-    if (subject === null) await this.mirror.ensure(client, userId, false);
-    else
+    // Miroir : créé au premier code. Royaume en erreur : l'émission du code réussit (comportement
+    // inchangé), le miroir reste manquant en base et le travailleur le rattrape (`staff_mirror_missing`) ;
+    // toute autre erreur (base) remonte. Sinon `pin_set` retombe.
+    if (subject === null) {
+      try {
+        await this.mirror.ensure(client, userId, false);
+      } catch (error) {
+        if (!(error instanceof TerminalIdentityError)) throw error;
+      }
+    } else
       await client.query('SELECT staff_mirror_upsert($1::uuid, $2::text, true, false)', [
         userId,
         subject,

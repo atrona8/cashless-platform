@@ -25,6 +25,8 @@ export interface Allowed {
   grant: boolean;
   disable: boolean;
   enable: boolean;
+  /** Renvoi du lien d'invitation (ADR-375) : même droit que la désactivation (qui gère tous les rôles). */
+  resendInvitation: boolean;
   resendAccess: boolean;
   unlockCashier: boolean;
   /** Identifiants des attributions que l'API laisse retirer. */
@@ -55,6 +57,12 @@ export function allowedActions(
     grant: other && active && user.managed === true && ok('grantRole'),
     disable: other && active && user.can_disable === true && ok('disableUser'),
     enable: other && user.status === 'DISABLED' && user.can_disable === true && ok('enableUser'),
+    resendInvitation:
+      other &&
+      active &&
+      Boolean(user.email) &&
+      user.can_disable === true &&
+      ok('sendUserInvitation'),
     resendAccess: other && active && managedPinRole && ok('resendCashierAccess'),
     unlockCashier: other && active && managedCashier && ok('unlockCashier'),
     revoke: new Set(

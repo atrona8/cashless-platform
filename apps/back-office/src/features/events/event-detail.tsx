@@ -23,6 +23,7 @@ import type { Ok } from '@/lib/api/types';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { EventOverviewCards, ManageLinks } from './event-overview';
+import { SingleAdminWarning } from './single-admin-warning';
 import { useEvent } from './use-event';
 import { eventsMessages } from './messages';
 import { EVENT_STATUSES, eventStatusTone } from './status';
@@ -135,6 +136,7 @@ function EventDetailBody({ eventId }: { eventId: string }) {
           />
         </CardContent>
       </Card>
+      {ev.status === 'CLOSED' ? null : <SingleAdminWarning organizerId={ev.organizer_id} />}
       <ManageLinks eventId={ev.event_id} />
       {links.length > 0 ? (
         <nav aria-label={t('links.title')} className="mb-6 flex flex-wrap gap-3">

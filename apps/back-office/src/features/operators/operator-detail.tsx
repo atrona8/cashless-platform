@@ -1,4 +1,5 @@
 'use client';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ContractsPanel } from '@/features/contracts/contracts-panel';
 import { DataTable } from '@/components/data-table';
@@ -7,13 +8,16 @@ import { ErrorBanner } from '@/components/error-banner';
 import { LoadMore } from '@/components/load-more';
 import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { KeyValueList } from '@/components/ui/key-value';
 import { bffGet } from '@/lib/api/bff-client';
 import type { Ok } from '@/lib/api/types';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
-import { useStaff } from '@/lib/staff/staff-context';
+import { StaffOperatorScope, useStaff } from '@/lib/staff/staff-context';
+import { EntityAdmins } from '@/features/staff/entity-admins';
+import { EditOperatorDialog } from './edit-operator-dialog';
 import { OPERATOR_MESSAGES } from './messages';
 
 type Organizer = Ok<'getOrganizer'>;
@@ -31,6 +35,7 @@ function Detail({ operatorId }: { operatorId: string }) {
   const tc = useCommonT();
   const locale = useLocale();
   const { can } = useStaff();
+  const [editing, setEditing] = useState(false);
   const q = useQuery({
     queryKey: ['getOperator', operatorId],
     queryFn: () => bffGet<Ok<'getOperator'>>('getOperator', { operator_id: operatorId }),
@@ -45,7 +50,19 @@ function Detail({ operatorId }: { operatorId: string }) {
     : { href: `/${locale}`, label: t('detail.backOwn') };
   return (
     <>
-      <PageHeader title={d.legal_name} subtitle={t('detail.title')} back={back} />
+      <PageHeader
+        title={d.legal_name}
+        subtitle={t('detail.title')}
+        back={back}
+        actions={
+          can('updateOperator') ? (
+            <Button type="button" onClick={() => setEditing(true)}>
+              {t('edit.open')}
+            </Button>
+          ) : undefined
+        }
+      />
+      {editing ? <EditOperatorDialog operator={d} onClose={() => setEditing(false)} /> : null}
       <div className="flex flex-col gap-6">
         <Card>
           <CardContent className="pt-6">
@@ -60,6 +77,9 @@ function Detail({ operatorId }: { operatorId: string }) {
             />
           </CardContent>
         </Card>
+        <StaffOperatorScope operatorId={operatorId}>
+          <EntityAdmins operatorId={operatorId} role="OPERATOR_ADMIN" scopeId={operatorId} />
+        </StaffOperatorScope>
         <ContractsPanel kind="platform" operatorId={operatorId} />
         {can('listOrganizers') ? <OrganizersCard operatorId={operatorId} /> : null}
       </div>

@@ -35,7 +35,24 @@ const UPSTREAM_14E = {
   putMyStaffUserProfile: 'PUT',
   putMyStaffProfilePhoto: 'PUT',
   deleteMyStaffProfilePhoto: 'DELETE',
+  // Audit AU-5 : le catalogue (deux PATCH, un PUT du contrat).
+  updateCatalogItem: 'PATCH',
+  updateCatalogCategory: 'PATCH',
+  setCatalogPolicy: 'PUT',
+  // Audit AU, WP06 : huit écritures à clé d'idempotence (PUT et PATCH du contrat). Les deux sans clé
+  // (`upsertPhoneModel`, `deletePhoneModel`) sont dans `text-params.test.ts`.
+  setOfflineCeiling: 'PUT',
+  setOrganizerOfflinePolicy: 'PUT',
+  updateOperator: 'PATCH',
+  updateOrganizer: 'PATCH',
+  updateMerchant: 'PATCH',
+  updateParticipation: 'PATCH',
+  renamePointOfSale: 'PATCH',
+  updateMediaBatch: 'PATCH',
 } as const;
+
+/** Sans clé d'idempotence au contrat : exclues de la boucle des écritures à clé (texte : `text-params.test.ts`). */
+const UPSTREAM_AU_WITHOUT_KEY = ['upsertPhoneModel', 'deletePhoneModel'] as const;
 
 const mockToken = getAccessToken as jest.Mock;
 const fetchMock = jest.fn();
@@ -119,7 +136,11 @@ describe('méthode envoyée à l’API (upstream)', () => {
 
   it('toute autre écriture est envoyée en POST', async () => {
     const others = (Object.entries(BFF_OPERATIONS) as [string, BffOperation][]).filter(
-      ([n, o]) => o.write && o.method === 'POST' && !(n in UPSTREAM_14E),
+      ([n, o]) =>
+        o.write &&
+        o.method === 'POST' &&
+        !(n in UPSTREAM_14E) &&
+        !(UPSTREAM_AU_WITHOUT_KEY as readonly string[]).includes(n),
     );
     expect(others.length).toBeGreaterThan(0);
     for (const [name, op] of others) {
@@ -139,7 +160,7 @@ describe('méthode envoyée à l’API (upstream)', () => {
       .filter(([, o]) => 'upstream' in o)
       .map(([n]) => n)
       .sort();
-    expect(names).toEqual(Object.keys(UPSTREAM_14E).sort());
+    expect(names).toEqual([...Object.keys(UPSTREAM_14E), ...UPSTREAM_AU_WITHOUT_KEY].sort());
   });
 });
 

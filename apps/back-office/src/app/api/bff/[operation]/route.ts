@@ -98,7 +98,7 @@ async function handle(request: NextRequest, ctx: Ctx, method: 'GET' | 'POST'): P
     // 3. paramètres de chemin (avant la session : rien n'est lu du corps, rien n'est envoyé)
     const search = request.nextUrl.searchParams;
     const path = validatePathValues(op, search);
-    if (!path.ok) return finish(problem(400, requestId, request));
+    if (!path.ok) return finish(problem(path.notFound ? 404 : 400, requestId, request));
 
     // 4. session ; pour une écriture, l'authentification doit être récente AVANT la clé, le corps et l'appel
     const sid = request.cookies.get(SESSION_COOKIE)?.value;

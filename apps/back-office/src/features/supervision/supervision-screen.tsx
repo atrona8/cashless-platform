@@ -55,9 +55,20 @@ function Cards({ eventId }: { eventId: string }) {
             </CardHeader>
             <CardContent>
               <p className="mb-3 text-sm text-ink2">{t('card.wristbands.text')}</p>
-              <Link className={LINK} href={`/${locale}/search`}>
-                {t('card.wristbands.link')}
-              </Link>
+              <div className="flex flex-wrap gap-2">
+                <Link className={LINK} href={`/${locale}/search`}>
+                  {t('card.wristbands.link')}
+                </Link>
+                {can('requestMediaReinstatement') ? (
+                  <Link
+                    className={LINK}
+                    href={`/${locale}/search`}
+                    title={t('card.blacklist.text')}
+                  >
+                    {t('card.blacklist.link')}
+                  </Link>
+                ) : null}
+              </div>
             </CardContent>
           </Card>
         ) : null}

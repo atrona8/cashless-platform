@@ -14,6 +14,7 @@ import { ProblemException } from '../../errors/problem';
 import { isSqlError } from '../../errors/sqlstate-map';
 import type { Principal, Role } from '../principal';
 import { resolveChain, type ScopeLink } from '../scope-resolver';
+import { invitationBlock } from './merchant-admin-rules';
 import {
   assignmentChain,
   canDisable,
@@ -63,6 +64,19 @@ const notFound = (): ProblemException => new ProblemException('NOT_FOUND');
 /** SQLSTATE d'une erreur `pg`, sinon undefined. */
 const sqlstate = (error: unknown): string | undefined =>
   isSqlError(error) ? error.code : undefined;
+
+/** Erreur du serveur d'identité traduite pour l'appelant ; toute autre erreur passe telle quelle. */
+function accountProblem(error: unknown): unknown {
+  if (!(error instanceof IdentityAccountError)) return error;
+  if (error.kind === 'EXISTS')
+    return conflict('Un compte existe déjà avec cet identifiant sur le serveur d’identité.');
+  if (error.kind === 'REJECTED')
+    return new ProblemException('VALIDATION_FAILED', {
+      status: 400,
+      detail: 'Compte refusé par le serveur d’identité.',
+    });
+  return new ProblemException('SERVICE_UNAVAILABLE');
+}
 
 /**
  * Descendance de l'administrateur (invariant 2), en une requête : `$1` tout le prestataire (OPERATOR_ADMIN,
@@ -236,15 +250,7 @@ export class UsersService {
         temporaryPassword,
       }));
     } catch (error) {
-      if (!(error instanceof IdentityAccountError)) throw error;
-      if (error.kind === 'EXISTS')
-        throw conflict('Un compte existe déjà avec cet identifiant sur le serveur d’identité.');
-      if (error.kind === 'REJECTED')
-        throw new ProblemException('VALIDATION_FAILED', {
-          status: 400,
-          detail: 'Compte refusé par le serveur d’identité.',
-        });
-      throw new ProblemException('SERVICE_UNAVAILABLE');
+      throw accountProblem(error);
     }
     onCreated(subject);
     const user = await this.create(
@@ -260,6 +266,159 @@ export class UsersService {
       actor,
     );
     return { user, login: input.login, temporary_password: temporaryPassword };
+  }
+
+  /**
+   * `createStaffInvitation` (ADR-375) : compte créé SANS mot de passe, personne enregistrée, puis lien d'invitation
+   * envoyé par le serveur d'identité. Envoi impossible : `503`, rien ne reste (le contrôleur supprime le compte).
+   */
+  async createInvitation(
+    client: TxClient,
+    operatorId: string,
+    input: StaffAccountCreate,
+    actor: Actor,
+    accounts: IdentityAccounts,
+    onCreated: (subject: string) => void,
+  ): Promise<{ user: StaffUserDto; login: string }> {
+    const { user, subject } = await this.registerInvitedAccount(
+      client,
+      operatorId,
+      input,
+      actor,
+      accounts,
+      onCreated,
+    );
+    await this.deliverInvitation(client, operatorId, user.user_id, subject, actor, accounts);
+    return { user, login: input.login };
+  }
+
+  /** Premier temps de l'invitation : compte sans mot de passe et personne. Aucun lien n'est envoyé. */
+  async registerInvitedAccount(
+    client: TxClient,
+    operatorId: string,
+    input: StaffAccountCreate,
+    actor: Actor,
+    accounts: IdentityAccounts,
+    onCreated: (subject: string) => void,
+  ): Promise<{ user: StaffUserDto; subject: string }> {
+    if (input.email === null)
+      throw new ProblemException('VALIDATION_FAILED', {
+        status: 422,
+        detail: 'Une invitation par lien demande une adresse e-mail.',
+      });
+    let subject: string;
+    try {
+      ({ subject } = await accounts.create({
+        login: input.login,
+        email: input.email,
+        displayName: input.displayName,
+      }));
+    } catch (error) {
+      throw accountProblem(error);
+    }
+    onCreated(subject);
+    const user = await this.create(
+      client,
+      operatorId,
+      {
+        issuer: this.config.oidc.issuer,
+        subject,
+        displayName: input.displayName,
+        email: input.email,
+        phone: input.phone,
+      },
+      actor,
+    );
+    return { user, subject };
+  }
+
+  /**
+   * Invitation avec un rôle fixé par l'appelant (MCH-08, ADR-380) : compte et personne, attribution par `grant` (qui juge
+   * portée, soi-même et « qui gère qui »), puis le lien EN DERNIER : un refus de `grant` ou un échec d'envoi annule tout
+   * avant qu'un lien soit parti.
+   */
+  async inviteWithRole(
+    client: TxClient,
+    operatorId: string,
+    input: StaffAccountCreate,
+    target: RoleGrantInput,
+    actor: Actor,
+    accounts: IdentityAccounts,
+    onCreated: (subject: string) => void,
+  ): Promise<{ user: StaffUserDto; assignment: RoleAssignmentDto }> {
+    const { user, subject } = await this.registerInvitedAccount(
+      client,
+      operatorId,
+      input,
+      actor,
+      accounts,
+      onCreated,
+    );
+    const assignment = await this.grant(client, operatorId, user.user_id, target, actor);
+    await this.deliverInvitation(client, operatorId, user.user_id, subject, actor, accounts);
+    return { user, assignment };
+  }
+
+  /**
+   * `sendUserInvitation` (UX-012, ADR-375) : renvoie le lien à l'adresse DU COMPTE, sans limite de fréquence
+   * (décision du porteur). Règle « qui gère qui » de la mission E : la portée d'abord (inconnue et hors périmètre
+   * rendent le même 403), jamais soi-même, puis `can_disable` (qui gère TOUS les rôles de la personne, ou l'
+   * `OPERATOR_ADMIN` du prestataire). Même droit que `disableUser`, pas un de plus : une personne encore sans rôle ne
+   * reçoit le renvoi que d'un `OPERATOR_ADMIN` (attribuer d'abord son rôle à la création).
+   */
+  async sendInvitation(
+    client: TxClient,
+    operatorId: string,
+    userId: string,
+    actor: Actor,
+    accounts: IdentityAccounts,
+  ): Promise<StaffUserDto> {
+    if ((await this.scopeOf(client, actor.principal, userId)) === 'NONE') throw forbidden();
+    const user = await this.lockUser(client, userId).catch((error: unknown) => {
+      if (error instanceof ProblemException && error.code === 'NOT_FOUND') throw forbidden();
+      throw error;
+    });
+    const assignments = (await this.activeAssignments(client, [user.id])).get(user.id) ?? [];
+    const dto = this.describe(actor.principal, operatorId, user, assignments);
+    const block = invitationBlock(user, dto, {
+      callerId: actor.principal.userId,
+      issuer: this.config.oidc.issuer,
+    });
+    if (block === 'SELF') throw forbidden();
+    if (block === 'HAS_OTHER_MANAGERS')
+      throw new ProblemException('USER_HAS_OTHER_MANAGERS', { status: 403 });
+    if (block === 'DISABLED') throw conflict('Personne désactivée.');
+    if (block === 'FOREIGN_ISSUER')
+      throw conflict('Compte d’un autre serveur d’identité : invitation impossible.');
+    if (block === 'NO_EMAIL')
+      throw new ProblemException('VALIDATION_FAILED', {
+        status: 422,
+        detail: 'Cette personne n’a pas d’adresse e-mail.',
+      });
+    await this.deliverInvitation(client, operatorId, user.id, user.subject, actor, accounts);
+    return dto;
+  }
+
+  private async deliverInvitation(
+    client: TxClient,
+    operatorId: string,
+    userId: string,
+    subject: string,
+    actor: Actor,
+    accounts: IdentityAccounts,
+  ): Promise<void> {
+    try {
+      await accounts.sendInvitation(subject);
+    } catch (error) {
+      throw accountProblem(error);
+    }
+    await this.audit.record(client, {
+      ...actor.audit,
+      operatorId,
+      action: 'USER_INVITATION_SENT',
+      objectType: 'app_user',
+      objectId: userId,
+    });
   }
 
   async grant(
@@ -441,6 +600,7 @@ export class UsersService {
       a.managed = flags[i]!;
     });
     dto.managed = flags.some(Boolean);
+    dto.kc_sync_pending = user.kc_sync_pending;
     dto.can_disable = canDisable(principal, {
       userId: user.id,
       roles: rows.map((r, i) => ({ role: r.role, managed: flags[i]! })),

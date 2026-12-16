@@ -33,10 +33,22 @@ type Config = Ok<'listPspConfigurations'>['data'][number];
 type Selection = Ok<'getEventPspSelections'>['data'][number];
 type Outcome = { kind: 'applied' } | { kind: 'pending'; approvalRequestId: string };
 
-export function PspSelection({ eventId }: { eventId: string }) {
+/**
+ * `embedded` : bloc de l'onglet « App festivalier » des réglages (ORG-20, ancien BO-16) ; sans droit de lecture,
+ * le bloc est omis. Hors de ce cas, page entière.
+ */
+export function PspSelection({
+  eventId,
+  embedded = false,
+}: {
+  eventId: string;
+  embedded?: boolean;
+}) {
+  const { can } = useStaff();
+  if (embedded && !can(GET_SELECTIONS)) return null;
   return (
     <RequireOperation op="getEventPspSelections">
-      <Body eventId={eventId} />
+      <Body eventId={eventId} embedded={embedded} />
     </RequireOperation>
   );
 }
@@ -47,7 +59,7 @@ const enumLabel = (t: TFunction, prefix: string, value: string): string => {
   return text === key ? value : text;
 };
 
-function Body({ eventId }: { eventId: string }) {
+function Body({ eventId, embedded }: { eventId: string; embedded: boolean }) {
   const t = useT(PSP_SELECTION_MESSAGES);
   const tc = useCommonT();
   const locale = useLocale();
@@ -69,14 +81,22 @@ function Body({ eventId }: { eventId: string }) {
     return <p className="text-sm text-ink2">{tc('loading')}</p>;
   return (
     <>
-      <PageHeader
-        title={t('title')}
-        subtitle={t('event.prefix')}
-        back={{ href: `/${locale}/events/${eventId}`, label: t('back') }}
-      />
-      <p className="mb-2 text-sm text-ink2">
-        <ObjectLabel type="event" id={eventId} name={event.data.name} />
-      </p>
+      {embedded ? (
+        <h2 className="mb-3 mt-8 text-lg font-medium text-ink" data-testid="psp-selection">
+          {t('title')}
+        </h2>
+      ) : (
+        <>
+          <PageHeader
+            title={t('title')}
+            subtitle={t('event.prefix')}
+            back={{ href: `/${locale}/events/${eventId}`, label: t('back') }}
+          />
+          <p className="mb-2 text-sm text-ink2">
+            <ObjectLabel type="event" id={eventId} name={event.data.name} />
+          </p>
+        </>
+      )}
       <p className="mb-4 text-sm text-ink2">{t('intro')}</p>
       {event.data.status === 'LIVE' ? (
         <Banner tone="warn" className="mb-4">

@@ -1,0 +1,164 @@
+[
+  {
+    "screen": "OPE-19",
+    "file": "src/features/account-mappings/new-version-dialog.tsx",
+    "field": "form.validFrom",
+    "nature": "date",
+    "control": "date",
+    "source": null,
+    "justification": null
+  },
+  {
+    "screen": "OPE-19",
+    "file": "src/features/account-mappings/new-version-dialog.tsx",
+    "field": "field",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": null,
+    "justification": "Code de compte comptable du prestataire, saisi tel quel ; le contrat ne donne aucune liste fermée."
+  },
+  {
+    "screen": "ANO",
+    "file": "src/features/anomalies/psp-topup-link.tsx",
+    "field": "psp-topup-id",
+    "nature": "identifiant",
+    "control": "libre",
+    "source": null,
+    "justification": "Identifiant (UUID) d'une recharge PSP lue dans une anomalie, saisi pour ouvrir sa fiche ; aucune liste de recharges au contrat."
+  },
+  {
+    "screen": "ORG-13b",
+    "file": "src/features/media-batches/batch-edit-dialog.tsx",
+    "field": "be-depositMode",
+    "nature": "énumération",
+    "control": "liste",
+    "source": null,
+    "justification": null
+  },
+  {
+    "screen": "ORG-13b",
+    "file": "src/features/media-batches/batch-edit-dialog.tsx",
+    "field": "be-reuse",
+    "nature": "énumération",
+    "control": "liste",
+    "source": null,
+    "justification": null
+  },
+  {
+    "screen": "ORG-13b",
+    "file": "src/features/media-batches/batch-edit-dialog.tsx",
+    "field": "key",
+    "nature": "nombre",
+    "control": "libre",
+    "source": null,
+    "justification": "Montants et quantités du lot (caution, offert) saisis en nombres ; bornes vérifiées par l'API."
+  },
+  {
+    "screen": "ORG-13b",
+    "file": "src/features/media-batches/claim-associations.tsx",
+    "field": "assoc-file",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": null,
+    "justification": "Fichier de correspondance (codes de rattachement) choisi sur le poste de la personne ; jamais une valeur du contrat."
+  },
+  {
+    "screen": "MCH-08",
+    "file": "src/features/merchant-admins/invite-merchant-admin-dialog.tsx",
+    "field": "key",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": null,
+    "justification": "Nom d'affichage et e-mail de la personne invitée, saisis tels quels ; aucune liste fermée."
+  },
+  {
+    "screen": "BO-05",
+    "file": "src/features/phone-models/phone-models-screen.tsx",
+    "field": "pm-level",
+    "nature": "énumération",
+    "control": "liste",
+    "source": null,
+    "justification": null
+  },
+  {
+    "screen": "BO-05",
+    "file": "src/features/phone-models/phone-models-screen.tsx",
+    "field": "pm-measured-at",
+    "nature": "date",
+    "control": "date",
+    "source": null,
+    "justification": null
+  },
+  {
+    "screen": "BO-05",
+    "file": "src/features/phone-models/phone-models-screen.tsx",
+    "field": "errors",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": null,
+    "justification": "Fabricant et modèle de téléphone saisis tels que lus sur l'appareil ; le catalogue des modèles est justement ce qu'on complète."
+  },
+  {
+    "screen": "PLT-12",
+    "file": "src/features/platform-fee-rules/fee-rules-screen.tsx",
+    "field": "pfr-operator",
+    "nature": "référentiel",
+    "control": "liste",
+    "source": null,
+    "justification": null
+  },
+  {
+    "screen": "PLT-12",
+    "file": "src/features/platform-fee-rules/platform-fee-rule-form.tsx",
+    "field": "pfr-payer",
+    "nature": "énumération",
+    "control": "liste",
+    "source": null,
+    "justification": null
+  },
+  {
+    "screen": "PLT-12",
+    "file": "src/features/platform-fee-rules/platform-fee-rule-form.tsx",
+    "field": "pfr-beneficiary",
+    "nature": "énumération",
+    "control": "liste",
+    "source": null,
+    "justification": null
+  },
+  {
+    "screen": "PLT-12",
+    "file": "src/features/platform-fee-rules/platform-fee-rule-form.tsx",
+    "field": "pfr-basis",
+    "nature": "énumération",
+    "control": "liste",
+    "source": null,
+    "justification": null
+  },
+  {
+    "screen": "PLT-12",
+    "file": "src/features/platform-fee-rules/platform-fee-rule-form.tsx",
+    "field": "pfr-trigger",
+    "nature": "énumération",
+    "control": "liste",
+    "source": null,
+    "justification": null
+  },
+  {
+    "screen": "PLT-12",
+    "file": "src/features/platform-fee-rules/platform-fee-rule-form.tsx",
+    "field": "pfr-valid-from",
+    "nature": "date",
+    "control": "date",
+    "source": null,
+    "justification": null
+  },
+  {
+    "screen": "PLT-12",
+    "file": "src/features/platform-fee-rules/platform-fee-rule-form.tsx",
+    "field": "pfr-",
+    "nature": "nombre",
+    "control": "libre",
+    "source": null,
+    "justification": "Taux et montants de la règle de redevance, saisis en nombres ; bornes vérifiées par l'API."
+  }
+]

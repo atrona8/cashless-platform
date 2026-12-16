@@ -21,7 +21,7 @@
   "form.feeMode": "Modo de canon de la plataforma",
   "form.offlineLoss": "Pérdidas sin conexión a cargo de",
   "form.cashDiff": "Diferencias de caja a cargo de",
-  "form.breakage": "Parte de los saldos no reclamados del organizador (puntos básicos, 0 a 10000)",
+  "form.breakage": "Parte de los saldos no reclamados del organizador (en centésimas de por ciento: 10000 = 100 %)",
   "form.breakage.invalid": "Introduzca un entero entre 0 y 10000.",
   "form.feeBasis": "Base de las comisiones del prestador",
   "form.chargeback": "Contracargos a cargo de",

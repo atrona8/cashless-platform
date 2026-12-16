@@ -79,6 +79,13 @@ bash tools/keycloak/verifier-jeton.sh plateforme.demo       # 200, rôle PLATFOR
 bash tools/keycloak/verifier-jeton.sh orga.demo --altere    # 401 (signature altérée)
 ```
 
+### Invitation par lien (ADR-375)
+
+« Nouveau membre » avec un e-mail, et « Renvoyer l'invitation », demandent à Keycloak d'envoyer un lien de 72 h. Le
+royaume de démonstration n'a **aucun serveur d'envoi** : l'envoi répond `503` et l'écran propose le mot de passe
+provisoire. Pour l'activer : console d'administration → royaume « cashless » → _Realm settings_ → _Email_ (expéditeur,
+hôte, port, chiffrement, identifiants), puis _Test connection_. Ne mets aucun identifiant SMTP dans le dépôt.
+
 ## Ce que contient le royaume
 
 Client `cashless-back-office` : confidentiel, flux standard seul (pas de flux implicite, direct ni compte de service),

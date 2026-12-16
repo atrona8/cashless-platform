@@ -27,5 +27,6 @@
   "col.amount": "Amount",
   "col.confirmedAt": "Confirmed on",
   "col.phone": "Phone",
-  "col.reason": "Failure reason"
+  "col.reason": "Failure reason",
+  "actions.later": "Actions are coming with mission H."
 }

@@ -173,6 +173,8 @@
   "action.TAG_KEY_RETIRED": "Chave dos chips retirada",
   "action.USER_CREATED": "Utilizador criado",
   "action.USER_DISABLED": "Utilizador desativado",
+  "action.USER_INVITATION_SENT": "Convite enviado",
+  "action.USER_KC_SYNC_RECOVERED": "Acesso do Keycloak recuperado após uma reativação",
   "action.VENDOR_CREATED": "Vendedor criado",
   "action.VENDOR_DISABLED": "Vendedor desativado",
   "action.VENDOR_LOCKED": "Vendedor bloqueado",

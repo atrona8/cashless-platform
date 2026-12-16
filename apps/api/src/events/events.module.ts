@@ -9,6 +9,7 @@ import { EventsService } from './events.service';
 import { MerchantEventsController } from './merchant-events/merchant-events.controller';
 import { MerchantEventsService } from './merchant-events/merchant-events.service';
 import { ParticipationsModule } from './participations/participations.module';
+import { ClosingActions } from './status/closing-actions';
 import { GoLiveAction } from './status/go-live-action';
 import { StatusController } from './status/status.controller';
 import { StatusService } from './status/status.service';
@@ -22,6 +23,7 @@ import { StatusService } from './status/status.service';
     EventApprovalActions,
     StatusService,
     GoLiveAction,
+    ClosingActions,
   ],
   exports: [EventsService],
 })

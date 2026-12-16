@@ -19,7 +19,9 @@ describe('garde de caisse : la session ouverte du terminal, par l’API', () => 
 
   beforeAll(async () => {
     c = await createCashWorld();
-    await rows('UPDATE event SET cash_refund_single_max = 10000 WHERE id = $1', [c.w.ids.eventA]);
+    await rows('UPDATE event SET deposit_cash_return_single_max = 10000 WHERE id = $1', [
+      c.w.ids.eventA,
+    ]);
   });
   afterAll(async () => {
     await c.close();

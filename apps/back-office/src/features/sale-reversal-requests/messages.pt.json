@@ -44,5 +44,6 @@
   "refuse.label": "Motivo da recusa (de 10 a 200 caracteres)",
   "refuse.confirm": "Recusar o pedido",
   "refuse.tooShort": "O motivo deve ter entre 10 e 200 caracteres.",
-  "refuse.done": "Pedido recusado."
+  "refuse.done": "Pedido recusado.",
+  "toSales": "Pedir o cancelamento de uma venda"
 }

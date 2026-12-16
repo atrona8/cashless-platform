@@ -1,0 +1,11 @@
+[
+  {
+    "screen": "MCH-06",
+    "file": "src/features/merchant-catalog/merchant-catalog-screen.tsx",
+    "field": "catalog-version",
+    "nature": "identifiant",
+    "control": "liste",
+    "source": "getCatalog",
+    "justification": null
+  }
+]

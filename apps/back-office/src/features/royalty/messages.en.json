@@ -70,5 +70,17 @@
   "delay.confirmByWho": "To be confirmed by: {who}",
   "delay.saved": "Period saved.",
   "delay.invalid": "Enter a whole number from 1 to 90.",
-  "combo.empty": "No choice available."
+  "combo.empty": "No choice available.",
+  "detail.open": "Details",
+  "detail.aria": "Open the details of the line of {operator} for {event}",
+  "detail.title": "Royalty line",
+  "detail.ht": "Amount excl. tax",
+  "detail.tax": "Tax",
+  "detail.deadline": "Contestable until",
+  "detail.blockReason": "Block reason",
+  "detail.contestReason": "Contest reason",
+  "detail.validationNote": "Validation note",
+  "detail.paid": "Payment (date and reference)",
+  "detail.created": "Created on",
+  "detail.updated": "Updated on"
 }

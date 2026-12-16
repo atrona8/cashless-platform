@@ -24,6 +24,7 @@ import { MISSION_14H_OPERATIONS } from '../../support/mission-14h-operations';
 import { MISSION_14I_OPERATIONS } from '../../support/mission-14i-operations';
 import { MISSION_14K_CONTRACT_OPERATIONS } from '../../support/mission-14k-operations';
 import { MISSION_14M_CONTRACT_OPERATIONS } from '../../support/mission-14m-operations';
+import { MISSION_AU_MERCHANT_ADMINS_OPERATIONS } from '../../support/mission-au-merchant-admins-operations';
 import { MISSION_K_OPERATIONS } from '../../support/mission-k-operations';
 import { OPERATOR_CONSOLE_OPERATIONS } from './operator-console-isolation-cases/registry';
 import { MISSION_9B_OPERATIONS } from '../../support/mission-9b-operations';
@@ -94,6 +95,12 @@ function missionRoutes(): Route[] {
       )
       // Mission K : 23 opérations (profil), liste figée ; preuves dédiées (`profile.cases.ts`).
       .filter((method) => !MISSION_K_OPERATIONS.includes(operations[method]!.operationId!))
+      // Mission AU, WP16, ADR-380 : `inviteMerchantAdmin`, `resendMerchantAdminInvitation`, `removeMerchantAdmin`, liste
+      // figée ; cas dans `backoffice-isolation-cases/merchant-admins-au.cases.ts` (`backoffice-isolation.spec.ts`).
+      .filter(
+        (method) =>
+          !MISSION_AU_MERCHANT_ADMINS_OPERATIONS.includes(operations[method]!.operationId!),
+      )
       // Mission 14f : balayage dédié (`operator-console-isolation.spec.ts`), liste figée ; les cinq opérations du
       // prestataire ne sont pas des opérations de cette mission. Le reste du contrôle est inchangé.
       .filter((method) => !OPERATOR_CONSOLE_OPERATIONS.includes(operations[method]!.operationId!))

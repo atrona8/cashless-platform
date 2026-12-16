@@ -6,6 +6,8 @@ import { ApiFailure } from '@/lib/api/bff-client';
 export function makeQueryClient(): QueryClient {
   return new QueryClient({
     defaultOptions: {
+      // Une écriture n'est jamais mise en attente puis rejouée au retour du réseau (UX-011).
+      mutations: { networkMode: 'always' },
       queries: {
         retry: (count, error) =>
           count < 1 && !(error instanceof ApiFailure && error.status >= 400 && error.status < 500),

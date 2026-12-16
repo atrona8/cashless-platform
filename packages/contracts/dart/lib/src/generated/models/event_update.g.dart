@@ -29,7 +29,8 @@ EventUpdate _$EventUpdateFromJson(Map<String, dynamic> json) => EventUpdate(
     _$EventUpdateLostMediaPolicyEnumMap,
     json['lost_media_policy'],
   ),
-  cashRefundSingleMax: (json['cash_refund_single_max'] as num?)?.toInt(),
+  depositCashReturnSingleMax: (json['deposit_cash_return_single_max'] as num?)
+      ?.toInt(),
   reversalWindowMinutes: (json['reversal_window_minutes'] as num?)?.toInt(),
   tapReplayWindowSeconds: (json['tap_replay_window_seconds'] as num?)?.toInt(),
   syncDeadlineHours: (json['sync_deadline_hours'] as num?)?.toInt(),
@@ -58,7 +59,7 @@ Map<String, dynamic> _$EventUpdateToJson(EventUpdate instance) =>
       'identity_mode': instance.identityMode,
       'activation_modes': instance.activationModes,
       'lost_media_policy': instance.lostMediaPolicy,
-      'cash_refund_single_max': instance.cashRefundSingleMax,
+      'deposit_cash_return_single_max': instance.depositCashReturnSingleMax,
       'reversal_window_minutes': instance.reversalWindowMinutes,
       'tap_replay_window_seconds': instance.tapReplayWindowSeconds,
       'sync_deadline_hours': instance.syncDeadlineHours,

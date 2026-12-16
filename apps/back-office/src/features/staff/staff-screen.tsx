@@ -12,6 +12,7 @@ import { RequireOperation } from '@/components/require-operation';
 import { Badge, type BadgeTone } from '@/components/ui/badge';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
+import { useBoundedItems } from '@/lib/api/bounded-count';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { StaffOperatorScope, useStaff } from '@/lib/staff/staff-context';
@@ -21,6 +22,7 @@ import type { components } from '@cashless/contracts';
 import { CashierAccessDialog } from '@/features/cashier-access/cashier-access-dialog';
 import { CASHIER_ACCESS_MESSAGES } from '@/features/cashier-access/messages';
 import { GrantRoleDialog } from './grant-role-dialog';
+import { ResendInvitationDialog } from './resend-invitation-dialog';
 import { STAFF_MESSAGES, enumLabel } from './messages';
 import { NewMemberDialog } from './new-member-dialog';
 import { RevokeRoleDialog, activeAssignments, allowedActions } from './user-actions';
@@ -34,6 +36,14 @@ const ALL = 'ALL';
 const MANAGED = 'MANAGED';
 const READONLY = 'READONLY';
 const TONES: Record<string, BadgeTone> = { ACTIVE: 'ok', DISABLED: 'danger' };
+type Event = components['schemas']['Event'];
+/** Personnel d'un événement : un rôle sur cet événement, ou sur tout son organisateur. */
+const worksOn = (u: User, e: Event): boolean =>
+  active(u).some(
+    (a) =>
+      (a.scope_type === 'EVENT' && a.scope_id === e.event_id) ||
+      (a.scope_type === 'ORGANIZER' && a.scope_id === e.organizer_id),
+  );
 
 export function StaffScreen() {
   return (
@@ -103,6 +113,24 @@ function StaffList() {
   const locale = useLocale();
   const { can, operatorId, profile } = useStaff();
   const list = useCursorList<User>('listUsers', { operator_id: operatorId || undefined });
+  const events = useBoundedItems<Event>(
+    'listEvents',
+    { operator_id: operatorId },
+    { enabled: Boolean(operatorId) && can('listEvents') },
+  );
+  const [eventId, setEventId] = useState('');
+  const event = events.data?.items.find((e) => e.event_id === eventId);
+  // Filtre par événement : toutes les pages sont lues, un filtre sur la seule page affichée cacherait des personnes.
+  const everyone = useBoundedItems<User>(
+    'listUsers',
+    { operator_id: operatorId || undefined },
+    { enabled: Boolean(event) },
+  );
+  const eventOptions = useOptionsFrom(events.data?.items ?? [], (e: Event) => ({
+    value: e.event_id,
+    label: e.name,
+  }));
+  const [resending, setResending] = useState<User | null>(null);
   const [creating, setCreating] = useState(false);
   const [codeFor, setCodeFor] = useState<User | null>(null);
   const [granting, setGranting] = useState<User | null>(null);
@@ -114,14 +142,16 @@ function StaffList() {
   const [fStatus, setFStatus] = useState(ALL);
   const rows = useMemo(
     () =>
-      list.items.filter((u) => {
-        if (fManaged === MANAGED && u.managed !== true) return false;
-        if (fManaged === READONLY && u.managed === true) return false;
-        if (fStatus !== ALL && u.status !== fStatus) return false;
-        if (fRole !== ALL && !active(u).some((a) => a.role === fRole)) return false;
-        return true;
-      }),
-    [list.items, fManaged, fRole, fStatus],
+      (event ? (everyone.data?.items ?? []).filter((u) => worksOn(u, event)) : list.items).filter(
+        (u) => {
+          if (fManaged === MANAGED && u.managed !== true) return false;
+          if (fManaged === READONLY && u.managed === true) return false;
+          if (fStatus !== ALL && u.status !== fStatus) return false;
+          if (fRole !== ALL && !active(u).some((a) => a.role === fRole)) return false;
+          return true;
+        },
+      ),
+    [list.items, event, everyone.data, fManaged, fRole, fStatus],
   );
   const roleOptions = useMemo<ComboboxOption[]>(() => {
     const seen = new Set<string>();
@@ -147,6 +177,24 @@ function StaffList() {
           ) : undefined
         }
       />
+      {can('listEvents') ? (
+        <div className="mb-4 max-w-sm">
+          <Combobox
+            id="staff-event"
+            label={t('filter.event')}
+            placeholder={t('filter.event.all')}
+            options={eventOptions}
+            value={eventId || null}
+            onChange={(v) => setEventId(v ?? '')}
+            emptyText={t('combo.empty')}
+          />
+          {eventId ? (
+            <Button type="button" variant="ghost" className="mt-1" onClick={() => setEventId('')}>
+              {t('filter.event.clear')}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
       <div className="mb-4 grid max-w-3xl grid-cols-1 gap-3 md:grid-cols-3">
         <Combobox
           id="staff-filter-managed"
@@ -193,7 +241,10 @@ function StaffList() {
         />
       ) : null}
       {list.error ? <ErrorBanner error={list.error} onRetry={list.reload} /> : null}
-      {list.loading && list.items.length === 0 ? (
+      {event && everyone.isError ? (
+        <ErrorBanner error={everyone.error} onRetry={() => void everyone.refetch()} />
+      ) : null}
+      {(list.loading && list.items.length === 0) || (event && everyone.isPending) ? (
         <p className="text-sm text-ink2">{tc('loading')}</p>
       ) : !list.error ? (
         <DataTable<User>
@@ -293,6 +344,16 @@ function StaffList() {
                         {t('grant.open')}
                       </Button>
                     ) : null}
+                    {allowed.resendInvitation ? (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        aria-label={`${t('invite.resend.open')} : ${u.display_name}`}
+                        onClick={() => setResending(u)}
+                      >
+                        {t('invite.resend.open')}
+                      </Button>
+                    ) : null}
                     {allowed.resendAccess ? (
                       <Button
                         size="sm"
@@ -310,8 +371,20 @@ function StaffList() {
           ]}
         />
       ) : null}
-      <LoadMore hasMore={list.hasMore} onLoadMore={list.loadMore} loading={list.loading} />
-      {creating ? <NewMemberDialog onClose={() => setCreating(false)} /> : null}
+      {event ? null : (
+        <LoadMore hasMore={list.hasMore} onLoadMore={list.loadMore} loading={list.loading} />
+      )}
+      {creating ? (
+        <NewMemberDialog defaultEventId={eventId || undefined} onClose={() => setCreating(false)} />
+      ) : null}
+      {resending ? (
+        <ResendInvitationDialog
+          operatorId={operatorId}
+          userId={resending.user_id}
+          userName={resending.display_name}
+          onClose={() => setResending(null)}
+        />
+      ) : null}
       {codeFor ? (
         <CashierAccessDialog
           operatorId={operatorId}

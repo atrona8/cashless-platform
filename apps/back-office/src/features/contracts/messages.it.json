@@ -21,7 +21,7 @@
   "form.feeMode": "Modalità del canone della piattaforma",
   "form.offlineLoss": "Perdite offline a carico di",
   "form.cashDiff": "Differenze di cassa a carico di",
-  "form.breakage": "Quota dei saldi non reclamati dell'organizzatore (punti base, da 0 a 10000)",
+  "form.breakage": "Quota dei saldi non reclamati dell'organizzatore (in centesimi di punto percentuale: 10000 = 100%)",
   "form.breakage.invalid": "Inserisca un numero intero tra 0 e 10000.",
   "form.feeBasis": "Base delle commissioni dell'operatore",
   "form.chargeback": "Addebiti insoluti (chargeback) a carico di",

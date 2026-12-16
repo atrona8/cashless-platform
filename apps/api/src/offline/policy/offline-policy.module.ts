@@ -2,12 +2,13 @@
 // `TenantAccess`.
 import { Module } from '@nestjs/common';
 import { TenantModule } from '../../organization/tenant/tenant.module';
+import { OfflineLimitsAction } from './offline-limits-action';
 import { OfflinePolicyController } from './offline-policy.controller';
 import { OfflinePolicyService } from './offline-policy.service';
 
 @Module({
   imports: [TenantModule],
   controllers: [OfflinePolicyController],
-  providers: [OfflinePolicyService],
+  providers: [OfflinePolicyService, OfflineLimitsAction],
 })
 export class OfflinePolicyModule {}

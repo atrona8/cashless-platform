@@ -1,0 +1,15 @@
+{"cu":"CU-02","text":"pas d’état invité : la ligne affiche Actif pour une personne jamais activée"}
+{"cu":"CU-03","text":"lien altéré : le message dit quoi faire (nouvelle invitation à demander)"}
+{"cu":"CU-03","text":"lien réellement expiré : le message dit quoi faire (nouvelle invitation à demander)"}
+{"cu":"CU-05","text":"l’assistant compte 2 étapes (le scénario en annonce 4) : texte du scénario à ajuster"}
+{"cu":"CU-06","text":"la page n’indique pas « en attente de [nom] » (texte générique seulement)"}
+{"cu":"CU-10","text":"partiel : le code est créé ; l’enrôlement réel d’un terminal (attestation matérielle) n’est pas jouable au banc"}
+{"cu":"CU-11","text":"scénario périmé : le refus d’auteur dit « Vous avez créé cette demande ; une autre personne doit la décider » (le scénario cite « n’est plus à décider »)"}
+{"cu":"CU-13","text":"partiel : le blocage par une anomalie ISSUANCE_COVERAGE_GAP ouverte n’est pas joué (aucune émission réelle au banc)"}
+{"cu":"CU-14","text":"scénario périmé ou écart : la clôture se fait sans aucun versement (la condition « versements confirmés » est remplie à vide) ; aucun versement réel au banc"}
+{"cu":"CU-15","text":"« Mes demandes » n’affiche pas le nom de la personne attendue (statut « En attente » seul)"}
+{"cu":"CU-16","text":"partiel : partiel : calendrier des versements, mission F (non livrée) ; lot de commerçants et contestation d’un versement : sans objet au banc (modèle plateforme : seul le prestataire est payé, droit né au règlement) ; texte du scénario périmé (« l’organisateur prépare un lot »)"}
+{"cu":"CU-19","text":"la recherche d’un bracelet n’offre aucun lien vers sa fiche (la demande de réintégration s’y trouve) : passage par Bracelets"}
+{"cu":"CU-21","text":"partiel : le grand livre de l’app est en lecture seule (actions : mission H) ; l’effet du mode sur les achats n’est pas joué faute d’application cliente"}
+{"cu":"CU-28","text":"partiel : NON JOUÉ DE BOUT EN BOUT, POINT SOUMIS AU PORTEUR (WP19) : ISSUANCE_COVERAGE_GAP ne naît par aucun chemin légitime du banc. Il est écrit par le refus du passage en Règlement quand les UV créditées dépassent l’argent converti ; le seul moyen de l’obtenir, celui du test `desk-debt.spec.ts`, est de DÉSACTIVER les gardes du grand livre et de réécrire une ligne d’écriture (`ALTER TABLE posting DISABLE TRIGGER USER` puis UPDATE), ce que le banc ne fait pas (grand livre immuable). La liste des anomalies porte l’écart de caisse et les trous de séquence réels ; la résolution de ISSUANCE_COVERAGE_GAP et la libération de la condition d’ORG-17 restent non jouées"}
+{"cu":"CU-29","text":"partiel : la nouvelle version du contrat plateforme–prestataire est vue à l’écran (fiche du prestataire) mais n’est pas publiée : sa décision à deux suit le même mécanisme que la législation"}

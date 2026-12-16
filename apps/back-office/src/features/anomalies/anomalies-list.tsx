@@ -15,7 +15,7 @@ import { LoadMore } from '@/components/load-more';
 import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
 import { Loading } from '@/features/events/loading';
-import { Uv } from '@/components/uv';
+import { Money } from '@/components/money';
 import { formatBounded, useBoundedCount } from '@/lib/api/bounded-count';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import Link from 'next/link';
@@ -172,7 +172,12 @@ function AnomaliesTable({ eventId, extra }: { eventId?: string; extra?: ReactNod
             {
               key: 'amount',
               header: t('col.amount'),
-              cell: (a) => (a.amount === null ? '—' : <Uv minor={a.amount} />),
+              cell: (a) =>
+                a.amount === null || !a.currency ? (
+                  '—'
+                ) : (
+                  <Money minor={a.amount} currency={a.currency} />
+                ),
             },
             {
               key: 'event',

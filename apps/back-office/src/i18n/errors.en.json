@@ -4,6 +4,8 @@
   "errors.VALIDATION_FAILED.ANOMALY_KIND_NOT_CLASSIFIABLE": "This kind of anomaly cannot be classified from the back-office.",
   "errors.UNAUTHENTICATED": "Your session is no longer valid. Please sign in again.",
   "errors.FORBIDDEN": "You are not allowed to do this.",
+  "errors.APP_USE_NOT_ALLOWED": "This app is not allowed for this operation.",
+  "errors.VALIDATION_FAILED.APP_USE_NOT_ALLOWED": "This app is not allowed for this operation.",
   "errors.NOT_FOUND": "This item could not be found.",
   "errors.RATE_LIMITED": "Too many requests, try again in {s} s.",
   "errors.RATE_LIMITED_NO_DELAY": "Too many requests, try again in a few moments.",

@@ -1,0 +1,148 @@
+{
+  "results": [
+    {
+      "role": "PLATFORM_ADMIN",
+      "screen": "COM-04",
+      "path": "/fr/approvals",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "PLATFORM_ADMIN",
+      "screen": "COM-06",
+      "path": "/fr/audit",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "PLATFORM_ADMIN",
+      "screen": "COM-07",
+      "path": "/fr/account",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "PLATFORM_ADMIN",
+      "screen": "COM-08",
+      "path": "/fr/notifications",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "PLATFORM_ADMIN",
+      "screen": "PLT-01",
+      "path": "/fr/platform",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "PLATFORM_ADMIN",
+      "screen": "PLT-02",
+      "path": "/fr/operators",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "PLATFORM_ADMIN",
+      "screen": "PLT-03",
+      "path": "/fr/operators/0f716d82-54ef-426e-9350-98b04e776db4",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "PLATFORM_ADMIN",
+      "screen": "PLT-05",
+      "path": "/fr/jurisdictions",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "PLATFORM_ADMIN",
+      "screen": "PLT-07",
+      "path": "/fr/platform/royalty",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "PLATFORM_ADMIN",
+      "screen": "PLT-08",
+      "path": "/fr/platform/closed-days",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "PLATFORM_ADMIN",
+      "screen": "PLT-09",
+      "path": "/fr/platform/identity",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "PLATFORM_ADMIN",
+      "screen": "PLT-10",
+      "path": "/fr/platform/admins",
+      "serious": 0,
+      "other": 1,
+      "rules": []
+    },
+    {
+      "role": "PLATFORM_ADMIN",
+      "screen": "PLT-11",
+      "path": "/fr/platform/desk-debt",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "PLATFORM_ADMIN",
+      "screen": "PLT-12",
+      "path": "/fr/platform/fee-rules",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "PLATFORM_ADMIN",
+      "screen": "ORG-01",
+      "path": "/fr/events",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "PLATFORM_ADMIN",
+      "screen": "BO-05",
+      "path": "/fr/phone-models",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "PLATFORM_ADMIN",
+      "screen": "BO-06",
+      "path": "/fr/config",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    }
+  ],
+  "skipped": [
+    {
+      "role": "PLATFORM_ADMIN",
+      "screen": "COM-05",
+      "route": "/[locale]/approvals/[approvalRequestId]",
+      "reason": "aucun objet « approvalRequestId » au banc (voir le détail du rapport)"
+    }
+  ]
+}

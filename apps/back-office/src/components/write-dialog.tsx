@@ -1,12 +1,13 @@
 'use client';
 // Dialogue générique des écritures (lots 05 à 11) : motif ou note, confirmation éventuellement destructive,
 // erreurs par champ, invite de réauthentification. Les erreurs de l'API sont rendues en texte seulement.
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { ReauthPrompt } from '@/components/reauth-prompt';
+import { useModalFocus } from '@/components/ui/use-modal-focus';
 import { useWrite } from '@/lib/api/use-write';
 import { messageForFailure } from '@/lib/errors';
 import { useCommonT } from '@/lib/i18n';
@@ -23,8 +24,6 @@ export interface WriteDialogProps<T> {
   onDone: (result: T) => void;
   onClose: () => void;
 }
-
-const FOCUSABLE = 'button:not([disabled]), textarea:not([disabled]), [href], input:not([disabled])';
 
 export function WriteDialog<T>({
   title,
@@ -51,33 +50,9 @@ export function WriteDialog<T>({
   const root = useRef<HTMLDivElement>(null);
   const { pending, failure, needsReauth } = state;
 
-  // Focus piégé dans le dialogue ; Échap annule (sauf pendant l'envoi).
-  useEffect(() => {
-    const el = root.current;
-    el?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape' && !pending) {
-        e.preventDefault();
-        onClose();
-        return;
-      }
-      if (e.key !== 'Tab' || !el) return;
-      const items = Array.from(el.querySelectorAll<HTMLElement>(FOCUSABLE));
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (!first || !last) return;
-      const active = document.activeElement;
-      if (e.shiftKey && (active === first || !el.contains(active))) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && (active === last || !el.contains(active))) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose, pending]);
+  // Focus piégé dans le dialogue, Échap annule (sauf pendant l'envoi), focus rendu au bouton d'origine à la
+  // fermeture (WP17, T084 : comportement commun à tous les dialogues d'écriture).
+  useModalFocus(root, onClose, !pending);
 
   const onSubmit = async (): Promise<void> => {
     if (pending) return;

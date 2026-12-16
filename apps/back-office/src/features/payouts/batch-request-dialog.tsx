@@ -10,6 +10,9 @@ import { bffPost } from '@/lib/api/bff-client';
 import { useWrite } from '@/lib/api/use-write';
 import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useT } from '@/lib/i18n';
+import { currencyUnit } from '@/lib/format';
+import { useObjectNames } from '@/lib/names/use-object-name';
+import { COHERENCE_MESSAGES } from '@/features/coherence/messages';
 import { payoutsMessages } from './messages';
 import { batchFromRequest, type PendingBatch } from './pending-banner';
 import { useModalFocus } from '@/components/ui/use-modal-focus';
@@ -17,6 +20,37 @@ import { useModalFocus } from '@/components/ui/use-modal-focus';
 type Entitlement = components['schemas']['PayoutEntitlement'];
 type Line = components['schemas']['PayoutLine'];
 const METHODS = ['BANK_TRANSFER', 'WAVE', 'ORANGE_MONEY', 'CASH'] as const;
+const KIND_TYPES = { ORGANIZER: 'organizer', OPERATOR: 'operator', MERCHANT: 'merchant' } as const;
+
+/** Libellé de chaque bénéficiaire (UX-055) : son nom ; les 8 caractères ne restent que sans nom ou en doublon. */
+function usePayeeOptions(entitlements: Entitlement[]) {
+  const tg = useT(COHERENCE_MESSAGES);
+  const named = entitlements.filter((en) => en.party_kind in KIND_TYPES);
+  const found = useObjectNames(
+    named.map((en) => ({
+      type: KIND_TYPES[en.party_kind as keyof typeof KIND_TYPES],
+      id: en.party_id,
+    })),
+  );
+  const names = new Map(named.map((en, i) => [en.party_id, found[i]]));
+  return entitlements.map((en) => {
+    const short = en.party_id.slice(0, 8);
+    if (en.party_kind === 'PLATFORM') return { value: en.party_id, label: tg('party.PLATFORM') };
+    const name = names.get(en.party_id);
+    const duplicate = name && [...names.values()].filter((n) => n === name).length > 1;
+    const kind = tg(`party.${en.party_kind}`);
+    const label = !name ? `${kind} ${short}` : `${name} (${kind})${duplicate ? ` ${short}` : ''}`;
+    return { value: en.party_id, label };
+  });
+}
+
+/** Devise sans décimale (XOF, XAF) : l'unité mineure est le franc, on le nomme. */
+function wholeUnit(currency: string): boolean {
+  return (
+    new Intl.NumberFormat('fr', { style: 'currency', currency }).resolvedOptions()
+      .maximumFractionDigits === 0
+  );
+}
 
 interface Draft {
   party: string;
@@ -56,6 +90,7 @@ export function BatchRequestDialog({
   const t = useT(payoutsMessages);
   const tc = useCommonT();
   const first = entitlements[0];
+  const payees = usePayeeOptions(entitlements);
   const [drafts, setDrafts] = useState<Draft[]>(
     first
       ? [{ party: first.party_id, amount: String(first.available), method: 'WAVE', dest: '' }]
@@ -106,10 +141,7 @@ export function BatchRequestDialog({
               <Combobox
                 id={`batch-party-${i}`}
                 label={t('request.beneficiary')}
-                options={entitlements.map((en) => ({
-                  value: en.party_id,
-                  label: `${en.party_kind} ${en.party_id.slice(0, 8)}`,
-                }))}
+                options={payees}
                 value={d.party}
                 onChange={(v) => {
                   const ent = entitlements.find((x) => x.party_id === v);
@@ -119,7 +151,11 @@ export function BatchRequestDialog({
                 emptyText={t('combo.empty')}
               />
               <label className="space-y-1 text-sm font-medium text-ink">
-                <span>{t('request.amount')}</span>
+                <span>
+                  {wholeUnit(currency)
+                    ? t('request.amountIn', { unit: currencyUnit(currency) })
+                    : t('request.amount')}
+                </span>
                 <Input
                   inputMode="numeric"
                   value={d.amount}
@@ -130,7 +166,7 @@ export function BatchRequestDialog({
               <Combobox
                 id={`batch-method-${i}`}
                 label={t('request.method')}
-                options={METHODS.map((m) => ({ value: m, label: m }))}
+                options={METHODS.map((m) => ({ value: m, label: t(`method.${m}`) }))}
                 value={d.method}
                 onChange={(v) => set(i, { method: (v ?? 'WAVE') as Line['method'], dest: '' })}
                 disabled={pending}

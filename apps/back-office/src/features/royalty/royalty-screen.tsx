@@ -15,6 +15,7 @@ import { formatDate, formatMoney } from '@/lib/format';
 import { useLocale, useT, type TFunction } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { ContestDelayCard } from './royalty-delay';
+import { RoyaltyDetailPanel } from './royalty-detail';
 import {
   RoyaltyActionDialog,
   RoyaltyPaymentDialog,
@@ -194,6 +195,7 @@ function PlatformBody() {
   const [tab, setTab] = useState<Status>('TO_VALIDATE');
   const { list, items, capped } = useRoyaltyList(tab);
   const [dialog, setDialog] = useState<DialogState>(null);
+  const [detailId, setDetailId] = useState<string | null>(null);
   const hasExpired = items.some((l) => l.contest_expired);
   return (
     <div>
@@ -220,6 +222,19 @@ function PlatformBody() {
               const s = l.status;
               return (
                 <div className="flex flex-wrap gap-2">
+                  {can('getRoyaltyLine') ? (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      aria-label={t('detail.aria', {
+                        operator: l.operator_name,
+                        event: l.event_name,
+                      })}
+                      onClick={() => setDetailId(l.line_id)}
+                    >
+                      {t('detail.open')}
+                    </Button>
+                  ) : null}
                   {(s === 'TO_VALIDATE' || s === 'CONTESTED') && can('validateRoyaltyLine') ? (
                     <Button size="sm" onClick={() => setDialog({ action: 'validate', line: l })}>
                       {t('action.validate')}
@@ -251,6 +266,7 @@ function PlatformBody() {
         <ListFooter list={list} capped={capped} t={t} />
       </div>
       <ContestDelayCard />
+      {detailId ? <RoyaltyDetailPanel lineId={detailId} onClose={() => setDetailId(null)} /> : null}
       <Dialogs
         dialog={dialog}
         setDialog={setDialog}

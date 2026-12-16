@@ -70,6 +70,7 @@ describe('balayage d’isolation des routes de la mission', () => {
     }),
     getUser: () => ({}),
     disableUser: () => ({}),
+    sendUserInvitation: () => ({}),
     enableUser: () => ({}), // mission E (WP14)
     grantRole: () => ({ role: 'CASHIER', scope_type: 'ORGANIZER', scope_id: organizerA }),
     revokeRole: () => ({}),

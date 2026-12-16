@@ -1,0 +1,92 @@
+{
+  "results": [
+    {
+      "role": "MERCHANT_ADMIN",
+      "screen": "COM-08",
+      "path": "/fr/notifications",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "MERCHANT_ADMIN",
+      "screen": "MCH-01",
+      "path": "/fr/merchant/events/50ae4d5e-92a4-4130-a3d5-71febca3330e",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "MERCHANT_ADMIN",
+      "screen": "MCH-02",
+      "path": "/fr/sales",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "MERCHANT_ADMIN",
+      "screen": "MCH-04",
+      "path": "/fr/vendors",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "MERCHANT_ADMIN",
+      "screen": "MCH-06",
+      "path": "/fr/merchant/catalog",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "MERCHANT_ADMIN",
+      "screen": "MCH-07",
+      "path": "/fr/merchant/payouts",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "MERCHANT_ADMIN",
+      "screen": "MCH-08",
+      "path": "/fr/merchant/admins",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "MERCHANT_ADMIN",
+      "screen": "BO-02",
+      "path": "/fr/search",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "MERCHANT_ADMIN",
+      "screen": "BO-14",
+      "path": "/fr/merchant",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "MERCHANT_ADMIN",
+      "screen": "BO-17",
+      "path": "/fr/merchant/events/50ae4d5e-92a4-4130-a3d5-71febca3330e/statement",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    }
+  ],
+  "skipped": [
+    {
+      "role": "MERCHANT_ADMIN",
+      "screen": "MCH-03",
+      "route": "/[locale]/sales/[transactionId]",
+      "reason": "aucun objet « transactionId » au banc (voir le détail du rapport)"
+    }
+  ]
+}

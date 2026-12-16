@@ -2,6 +2,63 @@
 
 Date : 11 décembre 2026. Audit en lecture seule : aucun code, aucune maquette modifiés.
 
+## Revérification du 16 décembre 2026 (mission AU, lot WP15)
+
+Cette section remplace la « Limite principale » ci-dessous : **les 31 scénarios ont été joués** dans l'application, sur une pile locale dédiée (banc `tools/audit-ui/run-scenarios.sh`), avec deux comptes par rôle ; l'accessibilité des routes servies a été contrôlée par axe-core. Détail, captures et fichiers JSON : [`resultats-2026-12-16/`](resultats-2026-12-16/RESULTATS.md).
+
+- **Passage complet, en série : 45 tests, 44 conformes à l'attendu, 1 `fixme`, 0 échec.** CU-24 (rappels et escalade de la clôture) est marqué `fixme` : mission G. Plusieurs scénarios sont joués **à vide** faute de vente, terminal, caisse ou versement au banc (CU-16, CU-18, CU-19, CU-26, CU-27, CU-28, CU-31) : ils ne sont pas déclarés réussis de bout en bout.
+- **Accessibilité : 89 pages analysées, 0 violation grave ou critique, aucune règle désactivée.** Défaut noté : au clavier, la fenêtre « Retirer ce rôle » d'OPE-13 ne rend pas le focus au bouton à sa fermeture (lot WP12).
+- **Défauts de l'application trouvés par les scénarios** (non corrigés ici) : MCH-06 ne permet pas de modifier un article ni de lire une version passée du catalogue (UX-013 en partie) ; la colonne Taxe de MCH-06 affiche « {pct} % » ; clés techniques brutes dans la fiche d'un profil de législation ; 27 codes d'audit sans libellé.
+- **Décisions écrites (FR-026, C-007)** : Q-C, fusion gardée avec le lien du poste du superviseur vers la sortie de liste noire ; Q-E, l'autorité de débit est hors V1 et hors back-office ; Q-G, le guichet se tient au terminal seulement ; règle de redevance : par le contrat (PLT-12, remplacement) ; FCFA gardé (UX-048 clos) ; branche `feat/back-office-maquettes-v2` fermée après le relevé de `docs/maquettes-backoffice-v2/RELEVE_BRANCHE_V2.md`.
+- **Chaque défaut ci-dessous porte son statut « Statut après AU »** : levé avec sa preuve, ou rattaché à une mission nommée. UX-013 est **levé** (WP17, preuve CU-20) ; UX-047 est rattaché à la mission « passerelle locale (V2) ».
+
+### Opérations « écran à créer ou compléter » du §4.1 : appel dans l'interface ou décision
+
+Sur 38 opérations de cette catégorie, 35 ont un appel dans `apps/back-office/src/features/` (vérifié par recherche du nom d'opération : un fichier cité par opération dans le tableau ci-dessous), `getDebitAuthority` et `requestDebitAuthorityChange` sont **hors back-office** (décision Q-E, mission ultérieure), et `getCatalogVersion` n'a aucun appel : lecture d'une version passée du catalogue non offerte, soumise au porteur (UX-013).
+
+| Opération | Défaut | Appel dans l'interface ou décision |
+|---|---|---|
+| getEventDeviceSyncStatus | UX-019 | `features/closing/device-sync.tsx` |
+| getPayment | UX-046 | `features/sales/payment-card.tsx` |
+| getVendor | UX-046 | `features/vendors/vendor-detail.tsx` |
+| getPspTopup | UX-046 | `features/anomalies/psp-topup-link.tsx` |
+| getOperatorPayoutJustification | UX-023 | `features/payouts/justification-panel.tsx` |
+| getRoyaltyLine | UX-016 | `features/royalty/royalty-screen.tsx` |
+| getDeviceJournalImport | UX-022 | `features/devices/journal-import.tsx` |
+| getOfflineCeiling | UX-015 | `features/offline-policy/level-panel.tsx` |
+| setOfflineCeiling | UX-015 | `features/offline-policy/level-panel.tsx` |
+| getOrganizerOfflinePolicy | UX-015 | `features/offline-policy/organizer-policy-panel.tsx` |
+| setOrganizerOfflinePolicy | UX-015 | `features/offline-policy/organizer-policy-panel.tsx` |
+| getDebitAuthority | UX-047 | décision Q-E : hors back-office (mission ultérieure) |
+| requestDebitAuthorityChange | UX-047 | décision Q-E : hors back-office (mission ultérieure) |
+| getUser | UX-045 | `features/staff/staff-screen.tsx` |
+| disableUser | UX-045 | `features/staff/user-actions.tsx` |
+| updateOperator | UX-014 | `features/operators/edit-operator-dialog.tsx` |
+| listPlatformFeeRules | UX-016 | `features/platform-fee-rules/fee-rules-screen.tsx` |
+| createPlatformFeeRule | UX-016 | `features/platform-fee-rules/fee-rules-screen.tsx` |
+| updateOrganizer | UX-014 | `features/organizers/organizer-detail.tsx` |
+| updateMerchant | UX-014 | `features/merchants/edit-merchant-dialog.tsx` |
+| getParticipation | UX-046 | `features/events/participation-detail.tsx` |
+| updateParticipation | UX-014 | `features/events/participation-detail.tsx` |
+| getPointOfSale | UX-046 | `features/merchants/pos-detail.tsx` |
+| renamePointOfSale | UX-014 | `features/merchants/pos-detail.tsx` |
+| updateCatalogCategory | UX-013 | `features/merchants/catalog-panel.tsx` |
+| updateCatalogItem | UX-013 | `features/merchants/catalog-panel.tsx` |
+| getCatalogVersion | UX-013 | aucun appel : décision à prendre par le porteur |
+| setCatalogPolicy | UX-013 | `features/merchants/catalog-panel.tsx` |
+| retryTagKeyJob | UX-021 | `features/tag-keys/tag-key-jobs.tsx` |
+| listTagKeyCheckRuns | UX-021 | `features/tag-keys/tag-key-checks.tsx` |
+| updateMediaBatch | UX-018 | `features/media-batches/batch-edit-dialog.tsx` |
+| issueClaimCodeOrder | UX-018 | `features/media-batches/claim-codes.tsx` |
+| importClaimCodeAssociations | UX-018 | `features/media-batches/claim-associations.tsx` |
+| catchUpBatchPreload | UX-018 | `features/media-batches/preload-catchup.tsx` |
+| listAccountMappings | UX-017 | `features/account-mappings/account-mappings-screen.tsx` |
+| createAccountMappingVersion | UX-017 | `features/account-mappings/account-mappings-screen.tsx` |
+| upsertPhoneModel | UX-020 | `features/phone-models/phone-models-screen.tsx` |
+| deletePhoneModel | UX-020 | `features/phone-models/phone-models-screen.tsx` |
+
+---
+
 ## Limite principale, à lire d'abord
 
 **Aucun parcours n'a été joué dans l'application.** Le prompt laissait entre crochets l'adresse de test et les comptes. Le démarrage local est impossible ici (pas de démon Docker pour le serveur d'identité Keycloak, pas de base PostgreSQL de test). L'audit est donc une **lecture du code** : carte des écrans, modèle de navigation, contrat OpenAPI, composants, tests. Conséquences :
@@ -112,6 +169,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 ### Bloquants
 
 #### UX-001 — Pas d'invitation du premier administrateur du prestataire
+- **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : CU-02 (bouton « Inviter un administrateur » sur PLT-03, lien reçu au courrier du banc).
 - **Rôle et écran :** PLATFORM_ADMIN ; PLT-03 ; URL /fr/operators/{operatorId}
 - **Pour le reproduire :** Accueil plateforme > Prestataires > ouvrir un prestataire.
 - **Attendu :** Chaîne §3 maillon 1 : la plateforme invite l'administrateur du prestataire (PLT-02, PLT-03, PLT-10). SPEC §3.2.
@@ -120,6 +178,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Correction proposée :** Ajouter à PLT-03 un onglet Administrateurs : inviter, retirer (createUser + grantRole). Voir ecrans_manquants.json.
 
 #### UX-002 — Pas d'onglet Administrateurs sur la fiche de l'organisateur
+- **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : CU-04 (deux invitations depuis OPE-04).
 - **Rôle et écran :** OPERATOR_ADMIN ; OPE-04 ; URL /fr/organizers/{organizerId}
 - **Pour le reproduire :** Prestataire > Organisateurs > ouvrir un organisateur.
 - **Attendu :** Décision Q1 : OPE-04 a un onglet Administrateurs avec Inviter et Retirer. Chaîne maillon 2 : deux administrateurs d'organisateur requis pour les passages à deux.
@@ -128,6 +187,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Correction proposée :** Réaliser l'onglet Administrateurs de OPE-04 comme décidé en Q1 ; bandeau quand il n'y a qu'un administrateur.
 
 #### UX-003 — Pas d'invitation du premier administrateur du commerçant
+- **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : CU-07 (invitation du premier administrateur depuis la participation).
 - **Rôle et écran :** ORGANIZER_ADMIN ; ORG-07 ; URL (fenêtre dans ORG-06)
 - **Pour le reproduire :** Événement > Commerçants > Ajouter un commerçant.
 - **Attendu :** Chaîne maillon 3 : l'organisateur invite le premier MERCHANT_ADMIN de chaque commerçant (ORG-07).
@@ -136,6 +196,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Correction proposée :** Ajouter à ORG-07 le champ « e-mail du premier administrateur » (createUser + grantRole MERCHANT_ADMIN) ou une action Inviter sur ORG-08.
 
 #### UX-004 — Le commerçant ne peut ni inviter ni retirer ses administrateurs
+- **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : CU-09 et MCH-08 (inviter, relancer, retirer ; ADR-380, OP-N351).
 - **Rôle et écran :** MERCHANT_ADMIN ; MCH-08 ; URL /fr/merchant/admins
 - **Pour le reproduire :** Commerçant > Administrateurs du commerçant.
 - **Attendu :** Chaîne maillon 4 : le commerçant gère ses vendeurs et ses autres administrateurs (MCH-05, MCH-08). Décision Q4 : MERCHANT_ADMIN autorisé sur grantRole et revokeRole.
@@ -147,6 +208,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 ### Majeurs
 
 #### UX-010 — Écran Identité et SMS sans aucun chemin de clic
+- **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : menu de la plateforme : « Identité et SMS » (CU-17 à CU-31 et accessibilité PLT : route atteinte par le menu).
 - **Rôle et écran :** PLATFORM_ADMIN ; PLT-09 ; URL /fr/platform/identity
 - **Pour le reproduire :** Accueil plateforme : chercher « Identité et SMS » dans la barre ou l'accueil.
 - **Attendu :** Les écrans de la carte sont atteints depuis la barre latérale ou un autre écran (carte p.1).
@@ -155,6 +217,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Correction proposée :** Ajouter l'entrée dans le thème Réglages du profil PLT (voir menus) ou un lien depuis PLT-01.
 
 #### UX-011 — Aucun bandeau « Connexion perdue »
+- **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : CU-25 (bandeau « Connexion perdue », écritures désactivées, retour à la page après reconnexion).
 - **Rôle et écran :** tous ; coque ; URL tous
 - **Pour le reproduire :** Couper le réseau pendant une session ouverte.
 - **Attendu :** Décision Q6 : deux composants communs ; bandeau « Connexion perdue. Les données affichées datent de HH:MM. », écritures désactivées (carte p.1).
@@ -163,6 +226,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Correction proposée :** Ajouter le bandeau à la coque et désactiver les boutons d'écriture hors connexion.
 
 #### UX-012 — Renvoi d'invitation ou invitation expirée sans moyen
+- **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : CU-03 (message du lien expiré ou altéré, T080), MCH-08 et fiches (« Renvoyer l’invitation »).
 - **Rôle et écran :** OPERATOR_ADMIN, ORGANIZER_ADMIN, PLATFORM_ADMIN ; OPE-04, PLT-03 ; URL —
 - **Pour le reproduire :** Inviter un administrateur, attendre 72 h, tenter de renvoyer.
 - **Attendu :** Carte p.1 : lien d'invitation valable 72 h. Écran OPE-04 : « Renvoyer l'invitation ».
@@ -171,6 +235,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Correction proposée :** Question à trancher Q-A : nouvelle opération de renvoi, ou recréer l'invitation.
 
 #### UX-013 — Le catalogue ne se modifie pas et sa gestion ne se délègue pas
+- **Statut après AU (WP19, 16/12/2026) : levé.** Preuve : création, délégation, **modification du prix par le commerçant** (« Modifier », prix modifié visible) et lecture d'une version passée du catalogue (liste « Version consultée », `getCatalogVersion` relayée) : lot WP17, joués par CU-20 (les deux `test.fail` de WP15 sont retirés et passent). Reste de WP15 : dette de la ligne précédente close.
 - **Rôle et écran :** MERCHANT_ADMIN, ORGANIZER_ADMIN ; MCH-06, ORG-08 ; URL /fr/merchant/catalog
 - **Pour le reproduire :** Commerçant > Catalogue ; ou Événement > Commerçants > point de vente.
 - **Attendu :** SPEC : catalogue géré par l'organisateur ou délégué au commerçant (setCatalogPolicy) ; modification de prix et désactivation d'article.
@@ -179,6 +244,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Correction proposée :** Ajouter modifier, désactiver, historique des versions et bascule de délégation.
 
 #### UX-014 — Les fiches ne sont pas modifiables
+- **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : boutons « Modifier » des fiches (CU-29, accessibilité PLT/OPE/ORG) ; opérations appelées par `features/operators`, `organizers`, `merchants`, `events/participation-detail`.
 - **Rôle et écran :** OPERATOR_ADMIN, ORGANIZER_ADMIN ; PLT-03, OPE-04, ORG-08 ; URL —
 - **Pour le reproduire :** Ouvrir une fiche prestataire, organisateur, commerçant, participation ou point de vente.
 - **Attendu :** Corriger une faute de saisie sans recréer l'objet.
@@ -187,6 +253,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Correction proposée :** Ajouter Modifier aux fiches (les participations changent à deux en cours d'événement : PARTICIPATION_CHANGE).
 
 #### UX-015 — Plafond hors ligne du prestataire et politique de l'organisateur sans écran
+- **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : CU-06 et écrans OPE-07 (plafond) et ORG-05 (politique), opérations appelées par `features/offline-policy`.
 - **Rôle et écran :** OPERATOR_ADMIN, ORGANIZER_ADMIN ; OPE-07, ORG-05 ; URL —
 - **Pour le reproduire :** Réglages hors ligne.
 - **Attendu :** Carte p.2 : plafonds hors ligne maximaux (prestataire, à deux en cours), politique de l'événement (organisateur).
@@ -195,6 +262,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Correction proposée :** Ajouter les deux niveaux manquants à OPE-07 et ORG-05.
 
 #### UX-016 — Règles de redevance de la plateforme sans écran
+- **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : CU-16 (PLT-07), écran PLT-12 `features/platform-fee-rules`.
 - **Rôle et écran :** PLATFORM_ADMIN, OPERATOR_ADMIN ; PLT-07 ; URL /fr/platform/royalty
 - **Pour le reproduire :** Plateforme > Redevance.
 - **Attendu :** La plateforme fixe la redevance qu'elle perçoit (carte p.2 « Redevance »).
@@ -203,6 +271,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Correction proposée :** Ajouter une liste des règles et un détail de ligne ; SPEC à relire pour les champs.
 
 #### UX-017 — Correspondances comptables sans écran
+- **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : OPE-19 `features/account-mappings` (CU-16 à CU-31, accessibilité OPE).
 - **Rôle et écran :** OPERATOR_ADMIN, ORGANIZER_ADMIN ; — ; URL —
 - **Pour le reproduire :** Prestataire > Finances.
 - **Attendu :** Export comptable : correspondance des comptes versionnée (SPEC §comptabilité, OP-N3).
@@ -211,6 +280,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Correction proposée :** Nouvel écran proposé OPE-19.
 
 #### UX-018 — Lots de bracelets : codes de rattachement et rattrapage sans écran
+- **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : écrans ORG-13 et ORG-13b `features/media-batches` ; CU-31 joué en partie (création d’un lot : clé dédiée requise).
 - **Rôle et écran :** ORGANIZER_ADMIN ; ORG-13 ; URL /fr/media/batches
 - **Pour le reproduire :** Événement > Bracelets : lots.
 - **Attendu :** Commander les codes de rattachement, importer la correspondance de l'imprimeur, modifier un lot commandé, rattraper le préchargement.
@@ -219,6 +289,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Correction proposée :** Compléter ORG-13.
 
 #### UX-019 — Remontée des terminaux avant règlement invisible
+- **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : CU-13 et bloc `features/closing/device-sync.tsx`.
 - **Rôle et écran :** ORGANIZER_ADMIN ; ORG-17 ; URL /fr/events/{evt}/closing
 - **Pour le reproduire :** Clôture : passage au règlement.
 - **Attendu :** Les lots hors ligne remontent avant le règlement (carte p.3).
@@ -227,6 +298,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Correction proposée :** Ajouter un bloc « Terminaux à remonter » dans ORG-17.
 
 #### UX-020 — Modèles de téléphone en lecture seule
+- **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : BO-05 `features/phone-models` (bouton « Ajouter un modèle »).
 - **Rôle et écran :** PLATFORM_ADMIN ; BO-05 ; URL /fr/phone-models
 - **Pour le reproduire :** Plateforme > Modèles de téléphone.
 - **Attendu :** Le contrat réserve upsertPhoneModel et deletePhoneModel à PLATFORM_ADMIN.
@@ -235,6 +307,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Correction proposée :** Ajouter Ajouter, Modifier, Retirer à BO-05 (profil PLT).
 
 #### UX-021 — Travaux de clé : relance et contrôles quotidiens sans écran
+- **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : CU-30 (demande à deux de clé), sections Travaux et Contrôles quotidiens d’OPE-08.
 - **Rôle et écran :** OPERATOR_ADMIN ; OPE-08 ; URL /fr/tag-keys
 - **Pour le reproduire :** Prestataire > Clés des bracelets.
 - **Attendu :** Relancer un travail en échec ; lire les comptes rendus du contrôle quotidien.
@@ -243,6 +316,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Correction proposée :** Compléter OPE-08.
 
 #### UX-022 — Résultat de l'import de journal introuvable
+- **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : `features/devices/journal-import.tsx` ; non joué de bout en bout (aucun terminal au banc).
 - **Rôle et écran :** SUPERVISOR, ORGANIZER_ADMIN ; SUP-04 ; URL /fr/devices/{deviceId}
 - **Pour le reproduire :** Terminal révoqué > Importer le journal.
 - **Attendu :** Voir l'état et le résultat de l'import.
@@ -251,6 +325,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Correction proposée :** Afficher l'état après l'envoi et dans la fiche.
 
 #### UX-023 — Justificatif du versement unique au prestataire sans écran
+- **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : `features/payouts/justification-panel.tsx` ; CU-16 joué à vide (aucun versement au banc).
 - **Rôle et écran :** PLATFORM_ADMIN, OPERATOR_ADMIN ; OPE-09, PLT-07 ; URL —
 - **Pour le reproduire :** Versements.
 - **Attendu :** Le payeur voit sur quoi repose le versement.
@@ -259,6 +334,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Correction proposée :** Lien « Justificatif » dans la ligne de versement.
 
 #### UX-024 — Grand livre de l'app sans action
+- **Statut après AU (WP15, 16/12/2026) : rattaché à la mission H.** Preuve : OPE-12 en lecture seule avec le message « Les actions arrivent avec la mission H » (CU-21) ; serveur du grand livre de l’app = mission H.
 - **Rôle et écran :** OPERATOR_ADMIN ; OPE-12 ; URL /fr/app-ledger
 - **Pour le reproduire :** Prestataire > Grand livre de l'app.
 - **Attendu :** Carte p.2 : écritures du grand livre de l'app (remboursement à la main), à deux.
@@ -267,6 +343,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Correction proposée :** Livrer la mission H, puis les demandes à deux.
 
 #### UX-025 — Menus fourre-tout et mal classés par thème
+- **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : menu en sept thèmes sur les cinq rôles (relevé du banc, `docs/audit-ui-ux/resultats-2026-12-16/`) ; test `test/ui/nav` (WP07).
 - **Rôle et écran :** tous ; barre latérale ; URL —
 - **Pour le reproduire :** Ouvrir la barre de chaque profil (voir §Menus).
 - **Attendu :** Entrées groupées par thème, mêmes thèmes pour tous les rôles ; tâche fréquente à deux clics au plus.
@@ -275,6 +352,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Correction proposée :** Adopter l'arborescence par thème proposée au §Menus.
 
 #### UX-026 — Deux accueils et trois endroits pour les mêmes réglages
+- **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : un accueil par rôle, un écran par réglage (WP08) ; CU-06 et CU-21.
 - **Rôle et écran :** PLT, OPE, ORG, SUP, MCH ; barre latérale ; URL —
 - **Pour le reproduire :** Ouvrir la barre OPE.
 - **Attendu :** Un thème au même endroit et sous le même nom (étape 4).
@@ -283,6 +361,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Correction proposée :** Fusionner les doublons (voir §Menus, écrans hors maquette).
 
 #### UX-027 — Identifiants tronqués à la place des noms
+- **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : filtres nommés (`approvals-screen.tsx`, `vendors-screen.tsx`, `enrollment-dialog.tsx` : nom, huit caractères seulement en repli).
 - **Rôle et écran :** tous ; filtres ; URL —
 - **Pour le reproduire :** Demandes d'approbation : filtre Événement ; Vendeurs : filtre commerçant ; fenêtre d'enrôlement.
 - **Attendu :** Des noms lisibles (carte : libellés compréhensibles sans connaître le système).
@@ -291,6 +370,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Correction proposée :** Charger le nom de l'objet (listEvents, listMerchants) pour les options.
 
 #### UX-028 — Pas d'écran dédié à la sortie de liste noire
+- **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : décision Q-C : fusion gardée, lien « Sortir un bracelet de la liste noire » du poste du superviseur (CU-19).
 - **Rôle et écran :** SUPERVISOR ; SUP-06 ; URL —
 - **Pour le reproduire :** Superviseur > Bracelet.
 - **Attendu :** SUP-06 : recherche d'un bracelet et sortie de liste noire à deux.
@@ -299,6 +379,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Correction proposée :** Décider : garder la fusion (Q-C) ou maquetter.
 
 #### UX-029 — Activation du caissier : mission E pas livrée
+- **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : CU-08 (code d’activation affiché une seule fois).
 - **Rôle et écran :** ORGANIZER_ADMIN ; ORG-12 ; URL —
 - **Pour le reproduire :** Personnel > Nouveau caissier.
 - **Attendu :** Code d'activation affiché une fois.
@@ -310,6 +391,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 ### Mineurs
 
 #### UX-048 — Montants : « FCFA » au lieu de « F »
+- **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : décision : « FCFA » gardé, clos.
 - **Rôle et écran :** tous ; montants
 - **Attendu :** format `1 184 500 F` (étape 5, maquettes)
 - **Constat :** le code écrit « FCFA ».
@@ -317,6 +399,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Correction proposée :** décider du libellé et l'appliquer partout.
 
 #### UX-040 — Un code d'erreur sans message : APP_USE_NOT_ALLOWED
+- **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : message `errors.APP_USE_NOT_ALLOWED` en cinq langues (`src/i18n/errors.*.json`).
 - **Rôle et écran :** tous ; erreurs ; URL —
 - **Pour le reproduire :** Provoquer l'erreur.
 - **Attendu :** Chaque code des maquettes a un message.
@@ -325,6 +408,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Correction proposée :** Ajouter le message.
 
 #### UX-041 — Cinq langues dans le code pour un cahier des charges fr et en
+- **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : décision : cinq langues obligatoires (règle du projet, test `i18n-translations`).
 - **Rôle et écran :** tous ; coque ; URL —
 - **Pour le reproduire :** —
 - **Attendu :** SPEC : fr/en (à confirmer).
@@ -333,6 +417,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Correction proposée :** Question Q-D.
 
 #### UX-042 — 17 écrans codés hors maquette
+- **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : fiches `screens.json` et maquettes des écrans nouveaux (WP01).
 - **Rôle et écran :** — ; BO-01 à BO-17 ; URL —
 - **Pour le reproduire :** —
 - **Attendu :** Chaque écran codé a une maquette.
@@ -341,6 +426,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Correction proposée :** Voir décision par écran (§4).
 
 #### UX-043 — Carte PDF non régénérée, numéros d'ADR anciens
+- **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : carte PDF régénérée et numéros d’ADR à jour (WP01, `Carte_ecrans_back-office_v2.pdf`).
 - **Rôle et écran :** — ; documentation ; URL —
 - **Pour le reproduire :** —
 - **Attendu :** Carte à jour des décisions Q1-Q12.
@@ -349,6 +435,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Correction proposée :** Régénérer à la prochaine édition (Q8).
 
 #### UX-044 — Résidu de l'ancien modèle : cash_refund_single_max
+- **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : ADR-376 : `deposit_cash_return_single_max`.
 - **Rôle et écran :** — ; contrat ; URL —
 - **Pour le reproduire :** —
 - **Attendu :** Décision Q11 : renommer en deposit_cash_return_single_max.
@@ -357,6 +444,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Correction proposée :** Mission de code Q11.
 
 #### UX-045 — Désactiver une personne : aucun écran
+- **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : bouton « Désactiver » des fiches (CU-22, mission E).
 - **Rôle et écran :** OPERATOR_ADMIN, PLATFORM_ADMIN ; — ; URL —
 - **Pour le reproduire :** —
 - **Attendu :** Désactiver (≠ retirer un rôle).
@@ -365,6 +453,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Correction proposée :** Question Q-B.
 
 #### UX-046 — Lectures de détail sans écran
+- **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : cinq lectures de détail ouvertes depuis les listes (`payment-card`, `vendor-detail`, `psp-topup-detail`, `participation-detail`, `pos-detail`).
 - **Rôle et écran :** divers ; fiches ; URL —
 - **Pour le reproduire :** —
 - **Attendu :** Consulter vendeur, participation, point de vente, version de catalogue, paiement, recharge PSP.
@@ -373,6 +462,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Correction proposée :** Probablement fusionner dans les listes.
 
 #### UX-047 — Autorité de débit (CENTRAL/EDGE) sans écran
+- **Statut après AU (WP19, 16/12/2026) : rattaché à la mission « passerelle locale (V2) ».** Décision Q-E : l'autorité de débit est hors V1 et hors back-office ; l'autorité de débit reste toujours au serveur central tant que la passerelle locale est reportée (SPEC 2.0 §9, ADR-304 P10, ADR-307 ; `PROMPTS-A-ENVOYER.md`, mission « Passerelle locale reportée en V2 ») : l'écran (`getDebitAuthority`, `requestDebitAuthorityChange`) naît avec cette mission, pas avant.
 - **Rôle et écran :** OPERATOR_ADMIN ; — ; URL —
 - **Pour le reproduire :** —
 - **Attendu :** Passerelle locale : V2 (décision Q11, ADR-294).

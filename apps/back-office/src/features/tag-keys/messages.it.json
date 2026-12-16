@@ -62,5 +62,22 @@
   "retire.warning": "Il ritiro è definitivo: una chiave ritirata non può essere ripristinata e i braccialetti personalizzati con questa chiave non potranno più essere letti né ricodificati.",
   "retire.confirm": "Richiedi il ritiro",
   "combo.empty": "Nessuna scelta disponibile.",
-  "combo.error": "Non è stato possibile caricare l'elenco di scelte."
+  "combo.error": "Non è stato possibile caricare l'elenco di scelte.",
+  "col.actions": "Azioni",
+  "retry.open": "Riprova",
+  "retry.title": "Riprova il lavoro",
+  "retry.summary": "Il lavoro «{kind}» della chiave {index} verrà riprovato.",
+  "retry.confirm": "Riprova",
+  "retry.done": "Lavoro riprovato.",
+  "retry.conflict": "Questo lavoro non può più essere riprovato. L'elenco è stato riletto.",
+  "checks.title": "Controlli giornalieri",
+  "checks.empty": "Nessun controllo.",
+  "checks.col.started": "Inizio",
+  "checks.col.result": "Risultato",
+  "checks.col.sampled": "Controllati",
+  "checks.col.mismatches": "Discrepanze",
+  "checks.col.detail": "Dettaglio",
+  "checkstatus.OK": "Conforme",
+  "checkstatus.MISMATCH": "Discrepanze rilevate",
+  "checkstatus.ERROR": "Controllo in errore"
 }

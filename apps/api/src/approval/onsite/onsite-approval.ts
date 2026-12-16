@@ -53,7 +53,7 @@ export interface OnsiteApprovalOptions {
   /** Portée de l'opération ; par défaut, le prestataire de la transaction. */
   scope?: (req: Request) => ScopeRef;
   /**
-   * Jeton exigé seulement au-delà d'un seuil que la route connaît (ex. `cash_refund_single_max`) : sans en-tête, la
+   * Jeton exigé seulement au-delà d'un seuil que la route connaît (ex. `deposit_cash_return_single_max`) : sans en-tête, la
    * garde laisse passer SANS valideur, et c'est la route qui refuse (`APPROVAL_REQUIRED`) si le seuil est dépassé.
    * Un jeton présenté est toujours vérifié en entier.
    */

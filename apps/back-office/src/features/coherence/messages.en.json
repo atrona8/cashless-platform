@@ -22,5 +22,8 @@
   "config.setBy.OPERATOR_ADMIN": "Setting reserved for the operator administrator: read-only for you.",
   "config.setBy.ORGANIZER_ADMIN": "Setting reserved for the organizer administrator: read-only for you.",
   "config.setBy.PLATFORM_ADMIN": "Setting reserved for the platform administrator: read-only for you.",
-  "kyc.revocationOpen": "Revocation requested, awaiting a second person."
+  "kyc.revocationOpen": "Revocation requested, awaiting a second person.",
+  "party.ORGANIZER": "Organiser",
+  "party.OPERATOR": "Operator",
+  "party.MERCHANT": "Merchant"
 }

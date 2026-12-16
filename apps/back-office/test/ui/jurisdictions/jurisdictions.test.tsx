@@ -99,9 +99,10 @@ describe('liste', () => {
 describe('détail', () => {
   it('plafonds en unités mineures, rules en lecture seule sans champ de saisie', async () => {
     await openDetail(ORGANIZER);
-    expect(screen.getByText('200000 unités mineures')).toBeInTheDocument();
+    expect(screen.getByText('200000 francs CFA ou centimes')).toBeInTheDocument();
     expect(screen.getByText('Aucun')).toBeInTheDocument();
-    expect(screen.getByText(/kyc_threshold/)).toBeInTheDocument();
+    expect(screen.getByText(/à confirmer par juriste/)).toBeInTheDocument();
+    expect(screen.queryByText(/kyc_threshold/)).toBeNull();
     const pre = screen.getByLabelText('Règles détaillées (lecture seule)');
     expect(pre.tagName).toBe('PRE');
     expect(JSON.parse(pre.textContent ?? '')).toEqual(RULES);
@@ -189,7 +190,7 @@ describe('nouvelle version', () => {
     expect(link.closest('[role="status"]')?.className).toMatch(/gold/);
     expect(screen.getByText(/en attente d'une seconde personne/)).toBeInTheDocument();
     expect(navigationSpies.push).not.toHaveBeenCalled();
-    expect(screen.getByText('200000 unités mineures')).toBeInTheDocument();
+    expect(screen.getByText('200000 francs CFA ou centimes')).toBeInTheDocument();
   });
 
   it("date d'effet et montant invalides : aucun appel ; réauthentification gardant la clé", async () => {
@@ -203,7 +204,7 @@ describe('nouvelle version', () => {
     await user.clear(cap);
     await user.type(cap, '12,5');
     await user.click(screen.getByRole('button', { name: 'Publier la version' }));
-    expect(screen.getByText(/Entier positif en unités mineures/)).toBeInTheDocument();
+    expect(screen.getByText(/Entier positif en plus petite unité/)).toBeInTheDocument();
     expect(post).not.toHaveBeenCalled();
     await user.clear(cap);
     post.mockRejectedValueOnce(new ApiFailure({ status: 401, code: 'REAUTH_REQUIRED' }));

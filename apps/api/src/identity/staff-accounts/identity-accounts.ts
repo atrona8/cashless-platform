@@ -22,8 +22,12 @@ export interface NewAccount {
   login: string;
   email: string | null;
   displayName: string;
-  temporaryPassword: string;
+  /** Absent : compte sans mot de passe, la personne le choisit par le lien d'invitation (ADR-375). */
+  temporaryPassword?: string;
 }
+
+/** Durée du lien d'invitation (carte p.1 : 72 h). */
+export const INVITATION_LIFESPAN_SECONDS = 72 * 3600;
 
 /** `EXISTS` : un compte porte déjà cet identifiant (ou cet e-mail) ; `UNAVAILABLE` : rien n'a été créé, ou on ne sait pas. */
 export class IdentityAccountError extends Error {
@@ -44,6 +48,11 @@ export interface IdentityAccounts {
   create(account: NewAccount): Promise<{ subject: string }>;
   /** Supprime un compte que `create` vient de rendre (compensation). Ne lève jamais : rend faux en cas d'échec. */
   removeCreated(subject: string): Promise<boolean>;
+  /**
+   * E-mail envoyé PAR le serveur d'identité à l'adresse du compte, avec un lien pour choisir son mot de passe
+   * (ADR-375). L'appelant ne choisit ni le destinataire ni le contenu. Lève `IdentityAccountError`.
+   */
+  sendInvitation(subject: string): Promise<void>;
   /** Active ou désactive le compte. `REJECTED` si la cible est une personne de la plateforme (aucun appel). */
   setEnabled(subject: string, enabled: boolean, target: AccountTarget): Promise<void>;
   /** Pose un mot de passe provisoire (à changer à la première connexion). Même refus de la plateforme. */
@@ -79,7 +88,9 @@ export function splitDisplayName(displayName: string): { firstName: string; last
 /** Faux (tests, poste local) : comptes en mémoire. Refusé en production par la garde du démarrage (règle 2). */
 export class FakeIdentityAccounts implements IdentityAccounts {
   readonly isFake = true;
-  behavior: 'OK' | 'UNAVAILABLE' = 'OK';
+  behavior: 'OK' | 'UNAVAILABLE' | 'MAIL_DOWN' = 'OK';
+  /** Sujets à qui une invitation a été envoyée, dans l'ordre. */
+  readonly invitations: string[] = [];
   readonly accounts = new Map<string, { subject: string; account: NewAccount }>();
   readonly removed: string[] = [];
   /** État voulu par sujet (dernier `setEnabled`) et mots de passe provisoires posés. */
@@ -94,6 +105,12 @@ export class FakeIdentityAccounts implements IdentityAccounts {
     const subject = randomUUID();
     this.accounts.set(account.login.toLowerCase(), { subject, account });
     return Promise.resolve({ subject });
+  }
+
+  sendInvitation(subject: string): Promise<void> {
+    if (this.behavior !== 'OK') return Promise.reject(new IdentityAccountError('UNAVAILABLE'));
+    this.invitations.push(subject);
+    return Promise.resolve();
   }
 
   removeCreated(subject: string): Promise<boolean> {
@@ -198,7 +215,11 @@ export class KeycloakIdentityAccounts implements IdentityAccounts {
       firstName,
       lastName,
       enabled: true,
-      credentials: [{ type: 'password', value: account.temporaryPassword, temporary: true }],
+      ...(account.temporaryPassword === undefined
+        ? {}
+        : {
+            credentials: [{ type: 'password', value: account.temporaryPassword, temporary: true }],
+          }),
       requiredActions: ['UPDATE_PASSWORD'],
     });
     const res = await this.call('create', 'POST', this.adminUrl('users'), body);
@@ -217,6 +238,30 @@ export class KeycloakIdentityAccounts implements IdentityAccounts {
     }
     this.journal('create', 201, 'OK');
     return { subject: subject.toLowerCase() };
+  }
+
+  async sendInvitation(subject: string): Promise<void> {
+    if (!/^[0-9a-f-]{36}$/i.test(subject) || !this.isConfigured()) {
+      this.journal('invite', null, 'UNCONFIGURED');
+      throw new IdentityAccountError('UNAVAILABLE');
+    }
+    const res = await this.call(
+      'invite',
+      'PUT',
+      this.adminUrl(
+        `users/${subject}/execute-actions-email?lifespan=${INVITATION_LIFESPAN_SECONDS}`,
+      ),
+      JSON.stringify(['UPDATE_PASSWORD']),
+    );
+    if (res.status === 400 || res.status === 404) {
+      this.journal('invite', res.status, 'REJECTED');
+      throw new IdentityAccountError('REJECTED');
+    }
+    if (res.status !== 204 && res.status !== 200) {
+      this.journal('invite', res.status, 'UNEXPECTED');
+      throw new IdentityAccountError('UNAVAILABLE');
+    }
+    this.journal('invite', res.status, 'OK');
   }
 
   async removeCreated(subject: string): Promise<boolean> {

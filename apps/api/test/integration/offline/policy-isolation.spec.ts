@@ -14,6 +14,7 @@ import { createTestApp } from '../../support/app';
 import { withOwner } from '../../support/db';
 import { FakeIdp, type TestPerson } from '../../support/fake-idp';
 import { ownerRows } from '../../support/media-fixtures';
+import { approveWith, secondPerson, settled } from '../../support/two-persons';
 import { createOperators, type Operators } from '../transverse/fixtures';
 
 jest.setTimeout(120_000);
@@ -114,6 +115,7 @@ describe('politique hors ligne : balayage d’isolation (WP14)', () => {
       operatorB = await person(ops.b, 'OPERATOR_ADMIN', ops.b);
       organizerB = await person(ops.b, 'ORGANIZER_ADMIN', orgB);
     });
+    const ownerA2 = await secondPerson(idp, ops.a, 'ORGANIZER_ADMIN', a.org);
     app = await createTestApp({ identity: idp });
     // État initial de A, posé par l'API : il doit rester intact.
     for (const path of [
@@ -126,7 +128,7 @@ describe('politique hors ligne : balayage d’isolation (WP14)', () => {
         .set('Authorization', `Bearer ${ownerA.token}`)
         .set('Idempotency-Key', randomUUID())
         .send({ max_per_sale: 500, offline_enabled: true });
-      expect(res.status).toBe(200);
+      expect((await settled(res, approveWith(app, ownerA2))).status).toBe(200);
     }
   });
   afterAll(async () => {

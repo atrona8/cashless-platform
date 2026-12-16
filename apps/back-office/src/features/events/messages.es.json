@@ -32,7 +32,7 @@
   "config.level": "Definido por: {level}",
   "config.default": "Valor por defecto",
   "config.provisional": "Provisional",
-  "config.key.cash_refund_single_max": "Reembolso máximo en efectivo (por operación)",
+  "config.key.deposit_cash_return_single_max": "Máximo de fianza devuelta en efectivo por una sola persona",
   "config.key.reversal_window_minutes": "Ventana de anulación (minutos)",
   "config.key.tap_replay_window_seconds": "Ventana de repetición de un pase (segundos)",
   "config.key.sync_deadline_hours": "Plazo de sincronización (horas)",
@@ -70,7 +70,7 @@
   "field.identity_mode": "Modo de identidad",
   "field.activation_modes": "Modos de activación",
   "field.lost_media_policy": "Política de pulseras perdidas",
-  "field.cash_refund_single_max": "Reembolso máximo en efectivo (unidades menores)",
+  "field.deposit_cash_return_single_max": "Máximo de fianza devuelta en efectivo por una sola persona (francos CFA o céntimos)",
   "field.reversal_window_minutes": "Plazo de anulación (minutos, 0 a 60)",
   "funds.ORGANIZER": "Organizador",
   "funds.OPERATOR": "Prestador",
@@ -172,5 +172,12 @@
   "config.levelName.ORGANIZER": "el organizador",
   "config.levelName.EVENT": "el evento",
   "config.levelName.PARTICIPATION": "la participación del comerciante",
-  "links.audience": "Público"
+  "links.audience": "Público",
+  "admins.single": "Este organizador no tiene dos administradores activos. La puesta en servicio, la liquidación y el cierre requieren dos personas: añada un segundo administrador antes del evento.",
+  "choice.version": "versión {n}",
+  "choice.since": "desde el {date}",
+  "condition.DESK_DEBT_OPEN": "Deuda de la taquilla saldada",
+  "condition.DESK_DEBT_OPEN.action": "Ingrese el efectivo en el banco o convierta la deuda en crédito.",
+  "condition.ISSUANCE_COVERAGE": "UV cubiertas por el dinero convertido",
+  "condition.ISSUANCE_COVERAGE.action": "Trate la anomalía de cobertura abierta."
 }

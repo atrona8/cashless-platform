@@ -16,7 +16,29 @@ const KEY_CHARS = /^[\x21-\x7e]+$/; // ASCII visible : ni espace, ni retour char
 export const isUuid = (value: string | null | undefined): value is string =>
   typeof value === 'string' && UUID.test(value);
 
-export type Validated<T> = { ok: true; value: T } | { ok: false; detail: string };
+export type Validated<T> =
+  | { ok: true; value: T }
+  | {
+      ok: false;
+      detail: string;
+      /** Refus rendu comme une opération inconnue (404). */ notFound?: true;
+    };
+
+/** Texte libre de chemin : ni `/`, `\\`, `?`, `#`, `%`, ni caractère de contrôle (C0, DEL, C1), ni `..`. */
+const FORBIDDEN_TEXT = /[/\\?#%]/;
+/** Caractères de contrôle : C0 (0 à 31), DEL (127) et C1 (128 à 159). */
+const hasControl = (raw: string): boolean =>
+  [...raw].some((c) => {
+    const code = c.charCodeAt(0);
+    return code <= 0x1f || (code >= 0x7f && code <= 0x9f);
+  });
+const isSafeText = (raw: string, maxLength: number): boolean =>
+  raw.length >= 1 &&
+  raw.length <= maxLength &&
+  !/^\.+$/.test(raw) &&
+  !raw.includes('..') &&
+  !FORBIDDEN_TEXT.test(raw) &&
+  !hasControl(raw);
 
 export function validatePathValues(
   op: BffOperation,
@@ -27,6 +49,14 @@ export function validatePathValues(
     const raw = search.get(name);
     const allowed = op.enumParams?.[name];
     const bounds = op.intParams?.[name];
+    const text = op.textParams?.[name];
+    if (text) {
+      if (raw === null || !isSafeText(raw, text.maxLength)) {
+        return { ok: false, detail: `Paramètre invalide : ${name}`, notFound: true };
+      }
+      values[name] = raw;
+      continue;
+    }
     const valid =
       raw !== null &&
       (bounds

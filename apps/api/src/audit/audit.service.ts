@@ -8,6 +8,7 @@ import type { TxClient } from '../db/tenant-tx';
 export type AuditAction =
   | 'USER_CREATED'
   | 'USER_DISABLED'
+  | 'USER_INVITATION_SENT'
   | 'ROLE_GRANTED'
   | 'ROLE_REVOKED'
   | 'PLATFORM_ADMIN_CREATED'
@@ -195,6 +196,8 @@ export type AuditAction =
   | 'PROFILE_PHOTO_VIEWED'
   // Mission E (personnel et droits) : jamais de code, de PIN ni de jeton (le type d'objet seul).
   | 'USER_ENABLED'
+  // Mission AU (WP03) : réactivation rattrapée sur le serveur d'identité (aucune donnée personnelle).
+  | 'USER_KC_SYNC_RECOVERED'
   | 'CASHIER_ACTIVATED'
   | 'CASHIER_CODE_FAILED'
   | 'STAFF_SESSION_OPENED'

@@ -19,10 +19,10 @@ class Violations {
   factory Violations.fromJson(Map<String, Object?> json) =>
       _$ViolationsFromJson(json);
 
-  /// Réglage refusé (`cash_refund_single_max`…).
+  /// Réglage refusé (`deposit_cash_return_single_max`…).
   final String field;
 
-  /// Identifiant stable de la règle (`catalog.range`, `operator.cash_refund_single_max_cap`…).
+  /// Identifiant stable de la règle (`catalog.range`, `operator.deposit_cash_return_single_max_cap`…).
   final String rule;
 
   /// Valeur demandée.

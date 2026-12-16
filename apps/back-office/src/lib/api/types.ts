@@ -1,9 +1,9 @@
 import type { components, operations } from '@cashless/contracts';
 
 /**
- * Les 205 opérations de la liste fermée du relais (`contracts/bff-operations.md` : premier lot,
+ * Les 235 opérations de la liste fermée du relais (`contracts/bff-operations.md` : premier lot,
  * second lot et
- * 22 de la mission 14d, 15 de la mission 14e, 31 de la mission 14f, 4 de la mission 14h, 16 de la mission 14i, 17 de la mission 14m, 23 de la mission K). Copie navigateur de la
+ * 22 de la mission 14d, 15 de la mission 14e, 31 de la mission 14f, 4 de la mission 14h, 16 de la mission 14i, 17 de la mission 14m, 23 de la mission K, 27 de la mission AU, 3 du lot WP16 de l’AU). Copie navigateur de la
  * liste serveur `BFF_OPERATIONS` (WP04) : ce module ne doit pas importer le code serveur. Chaque nom est
  * vérifié par le compilateur contre `operations` du contrat.
  */
@@ -97,6 +97,7 @@ export type BffOperationId = Extract<
   | 'listEventClosingSteps'
   | 'previewEventClosingStep'
   | 'executeEventClosingStep'
+  | 'getEventDeviceSyncStatus'
   | 'getEventOfflineRisk'
   | 'getEventOfflinePolicy'
   | 'setEventOfflinePolicy'
@@ -104,6 +105,9 @@ export type BffOperationId = Extract<
   | 'setDeviceOfflinePolicy'
   | 'getMerchant'
   | 'listUsers'
+  | 'disableUser'
+  | 'createStaffInvitation'
+  | 'sendUserInvitation'
   | 'listMerchants'
   | 'createMerchant'
   | 'listParticipations'
@@ -112,6 +116,7 @@ export type BffOperationId = Extract<
   | 'listMerchantEvents'
   | 'createPointOfSale'
   | 'getCatalog'
+  | 'getCatalogVersion'
   | 'createCatalogCategory'
   | 'createCatalogItem'
   | 'createDeviceEnrollmentCode'
@@ -131,6 +136,10 @@ export type BffOperationId = Extract<
   | 'confirmPayout'
   | 'exportPayoutBatch'
   | 'closeCashSession'
+  | 'reversePayment'
+  | 'updateCatalogItem'
+  | 'updateCatalogCategory'
+  | 'setCatalogPolicy'
   | 'listVendors'
   | 'createVendor'
   | 'setVendorStatus'
@@ -167,6 +176,12 @@ export type BffOperationId = Extract<
   | 'listCashDeposits'
   | 'requestCashDeposit'
   | 'getDeviceJournalImport'
+  | 'updateMediaBatch'
+  | 'issueClaimCodeOrder'
+  | 'importClaimCodeAssociations'
+  | 'catchUpBatchPreload'
+  | 'getPayment'
+  | 'getPspTopup'
   | 'getEventPspSelections'
   | 'setEventPspSelection'
   | 'listEventSaleReversalRequests'
@@ -182,6 +197,9 @@ export type BffOperationId = Extract<
   | 'testOperatorSmsAccount'
   | 'listMerchantPayouts'
   | 'listMerchantAdmins'
+  | 'inviteMerchantAdmin'
+  | 'resendMerchantAdminInvitation'
+  | 'removeMerchantAdmin'
   | 'getPlatformOverview'
   | 'getEventSuspenseBalance'
   | 'listOperatorAuditEvents'
@@ -214,6 +232,34 @@ export type BffOperationId = Extract<
   | 'getOperatorStaffUserProfile'
   | 'getOperatorStaffUserProfilePhoto'
   | 'getEventAudienceStats'
+  // Mission AU, WP06 : 27 opérations (25 de interfaces.md §1, plus `getOfflineCeiling` et `getOrganizerOfflinePolicy`).
+  | 'setOfflineCeiling'
+  | 'getOfflineCeiling'
+  | 'setOrganizerOfflinePolicy'
+  | 'getOrganizerOfflinePolicy'
+  | 'updateOperator'
+  | 'updateOrganizer'
+  | 'updateMerchant'
+  | 'getParticipation'
+  | 'updateParticipation'
+  | 'getPointOfSale'
+  | 'renamePointOfSale'
+  | 'listPlatformFeeRules'
+  | 'createPlatformFeeRule'
+  | 'upsertPhoneModel'
+  | 'deletePhoneModel'
+  | 'listAccountMappings'
+  | 'createAccountMappingVersion'
+  | 'retryTagKeyJob'
+  | 'listTagKeyCheckRuns'
+  | 'getOperatorPayoutJustification'
+  | 'updateMediaBatch'
+  | 'issueClaimCodeOrder'
+  | 'importClaimCodeAssociations'
+  | 'catchUpBatchPreload'
+  | 'getPayment'
+  | 'getPspTopup'
+  | 'getVendor'
 >;
 
 type OkStatus = 200 | 201 | 202;

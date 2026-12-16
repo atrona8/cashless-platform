@@ -41,6 +41,14 @@ describe('Back-office des vendeurs (WP09, T039)', () => {
   let merchantAdminA2: TestPerson;
   let operatorAdminB: TestPerson;
   let merchantAdminB: TestPerson;
+  // ADR-377 : lecture des vendeurs par l'ORGANIZER_ADMIN (commerçant interne de son organisateur seulement).
+  let internalMerchant: string;
+  let internalVendor: string;
+  let organizerA2: string;
+  let otherOrganizerMerchant: string;
+  let otherOrganizerVendor: string;
+  let externalVendor: string;
+  let organizerAdminA2: TestPerson;
 
   const as = (person: { token: string }) => ({
     get: (path: string) =>
@@ -92,6 +100,40 @@ describe('Back-office des vendeurs (WP09, T039)', () => {
     });
     app = await createTestApp({ identity: w.idp, vendorPin: true });
     const pinHash = await testPinDigester().hash(PIN);
+    organizerA2 = randomUUID();
+    internalMerchant = randomUUID();
+    otherOrganizerMerchant = randomUUID();
+    await withOwner(async (db) => {
+      await db.query(
+        `INSERT INTO party (id, kind, operator_id, legal_name, country_code)
+         VALUES ($1, 'ORGANIZER', $2, 'Organisateur A2', 'SN')`,
+        [organizerA2, w.ops.a],
+      );
+      // Interne : enfant de l'organisateur A, aucune participation EXTERNAL. Autre organisateur du même prestataire.
+      await db.query(
+        `INSERT INTO party (id, kind, operator_id, legal_name, country_code, parent_id)
+         VALUES ($1, 'MERCHANT', $3, 'Commerçant interne A', 'SN', $4),
+                ($2, 'MERCHANT', $3, 'Commerçant de A2', 'SN', $5)`,
+        [internalMerchant, otherOrganizerMerchant, w.ops.a, w.ids.organizerA, organizerA2],
+      );
+      organizerAdminA2 = await w.idp.createPerson(db, {
+        operatorId: w.ops.a,
+        roles: [{ role: 'ORGANIZER_ADMIN', scopeType: 'ORGANIZER', scopeId: organizerA2 }],
+      });
+    });
+    const seed = (merchantId: string, displayName: string) =>
+      withOwner((db) =>
+        seedVendor(db, {
+          operatorId: w.ops.a,
+          merchantId,
+          actorId: w.operatorAdminA.userId,
+          displayName,
+          pinHash,
+        }),
+      );
+    internalVendor = await seed(internalMerchant, 'Vendeur interne');
+    otherOrganizerVendor = await seed(otherOrganizerMerchant, 'Vendeur de A2');
+    externalVendor = await seed(merchantA, 'Vendeur externe');
     vendorB = await withOwner((db) =>
       seedVendor(db, {
         operatorId: w.ops.b,
@@ -319,10 +361,58 @@ describe('Back-office des vendeurs (WP09, T039)', () => {
     const made = await create(w.cashierA, merchantA);
     expect([list.status, made.status]).toEqual([403, 403]);
     // L'ORGANIZER_ADMIN écrit (matrice §2) mais le commerçant n'est pas de sa descendance : 404 neutre.
-    expect((await as(w.organizerAdminA).get(`/merchants/${merchantA}/vendors`)).status).toBe(403);
+    expect((await as(w.organizerAdminA).get(`/merchants/${merchantA}/vendors`)).status).toBe(404);
     expect((await create(w.organizerAdminA, merchantA)).status).toBe(404);
     expect(
       (await request(app.getHttpServer()).get(`/v1/merchants/${merchantA}/vendors`)).status,
     ).toBe(401);
+  });
+
+  // ADR-377, OP-N348 : la limite de la lecture par l'ORGANIZER_ADMIN. Ce test échoue si elle s'élargit.
+  it('ADR-377 : l’ORGANIZER_ADMIN lit les vendeurs d’un commerçant interne de son organisateur, rien de plus', async () => {
+    const list = await as(w.organizerAdminA).get(`/merchants/${internalMerchant}/vendors`);
+    expect(list.status).toBe(200);
+    expect(contractViolations('VendorPage', list.body)).toEqual([]);
+    expect(list.body.data.map((v: { vendor_id: string }) => v.vendor_id)).toEqual([internalVendor]);
+    const one = await as(w.organizerAdminA).get(`/vendors/${internalVendor}`);
+    expect([one.status, one.body.vendor_id]).toEqual([200, internalVendor]);
+    expect(contractViolations('Vendor', one.body)).toEqual([]);
+    expect(JSON.stringify([list.body, one.body])).not.toMatch(/pin|failed_attempts|locked_at/);
+    // Inchangés : MERCHANT_ADMIN du commerçant et OPERATOR_ADMIN lisent toujours.
+    expect((await as(w.operatorAdminA).get(`/vendors/${internalVendor}`)).status).toBe(200);
+    // Hors borne : commerçant externe, commerçant d'un autre organisateur, autre prestataire, inexistant :
+    // le même `404`, au même corps que l'inexistant.
+    const reference = stable((await as(w.organizerAdminA).get(`/vendors/${randomUUID()}`)).body);
+    expect(reference.status).toBe(404);
+    const attempts: Array<[string, () => request.Test]> = [
+      ['externe, liste', () => as(w.organizerAdminA).get(`/merchants/${merchantA}/vendors`)],
+      ['externe, fiche', () => as(w.organizerAdminA).get(`/vendors/${externalVendor}`)],
+      [
+        'autre organisateur, liste',
+        () => as(w.organizerAdminA).get(`/merchants/${otherOrganizerMerchant}/vendors`),
+      ],
+      [
+        'autre organisateur, fiche',
+        () => as(w.organizerAdminA).get(`/vendors/${otherOrganizerVendor}`),
+      ],
+      [
+        'A2 sur le commerçant de A',
+        () => as(organizerAdminA2).get(`/merchants/${internalMerchant}/vendors`),
+      ],
+      ['A2 sur le vendeur de A', () => as(organizerAdminA2).get(`/vendors/${internalVendor}`)],
+      [
+        'autre prestataire, liste',
+        () => as(w.organizerAdminA).get(`/merchants/${merchantB}/vendors`),
+      ],
+      ['autre prestataire, fiche', () => as(w.organizerAdminA).get(`/vendors/${vendorB}`)],
+      ['commerçant inconnu', () => as(w.organizerAdminA).get(`/merchants/${randomUUID()}/vendors`)],
+    ];
+    const wrong: string[] = [];
+    for (const [name, send] of attempts) {
+      const res = await send();
+      if (JSON.stringify(stable(res.body)) !== JSON.stringify(reference))
+        wrong.push(`${name} : ${res.status} ${String(res.body.code)}`);
+    }
+    expect(wrong).toEqual([]);
   });
 });

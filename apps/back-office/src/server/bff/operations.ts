@@ -1,4 +1,4 @@
-// Sécurité : liste fermée des 198 opérations relayées vers l'API (R-05, C-001) ; le reste rend 404.
+// Sécurité : liste fermée des 235 opérations relayées vers l'API (R-05, C-001) ; le reste rend 404.
 // Le relais ne juge d'aucun droit (NFR-002) : l'API juge. À faire relire par une personne.
 
 export interface BffOperation {
@@ -15,6 +15,12 @@ export interface BffOperation {
   /** Noms du contrat ; valeur UUID sauf si listée dans `enumParams`. */
   pathParams: readonly string[];
   enumParams?: Record<string, readonly string[]>;
+  /**
+   * Paramètres de chemin texte libre (`manufacturer`, `model`), longueur 1 à `maxLength` ; refus (404, comme une
+   * opération inconnue) de `/`, `\`, `..`, `?`, `#`, `%`, de tout caractère de contrôle et du vide. Valeur transmise
+   * par `encodeURIComponent` (`api-client.ts`). Mission AU, WP06.
+   */
+  textParams?: Record<string, { maxLength: number }>;
   /** Paramètres de requête admis (les autres sont ignorés). */
   query: readonly string[];
   /** Transmet `Idempotency-Key` ; la clé est alors obligatoire. */
@@ -85,6 +91,30 @@ function postAs(
 ) {
   return { ...post(path, pathParams, body), upstream } as const satisfies BffOperation;
 }
+
+/** PUT ou DELETE du contrat sans `Idempotency-Key` : écriture sous garde de réauthentification, sans clé. */
+function writeAsNoKey(
+  upstream: 'PUT' | 'DELETE',
+  path: string,
+  pathParams: readonly string[],
+  body: 'json' | 'none',
+) {
+  return {
+    method: 'POST',
+    upstream,
+    path,
+    pathParams,
+    query: [],
+    write: true,
+    body,
+  } as const satisfies BffOperation;
+}
+
+/** Texte libre du contrat pour `manufacturer` et `model` : 1 à 100 caractères. */
+const PHONE_MODEL_TEXT = {
+  manufacturer: { maxLength: 100 },
+  model: { maxLength: 100 },
+} as const;
 
 /** Les six valeurs de `ClosingStep` du contrat (vérifiées par `contract-match.test.ts`). */
 const CLOSING_STEPS = [
@@ -413,6 +443,7 @@ export const BFF_OPERATIONS = {
     ),
     enumParams: { step: CLOSING_STEPS },
   },
+  getEventDeviceSyncStatus: get('/events/{event_id}/device-sync-status', ['event_id']),
   getEventOfflineRisk: get('/events/{event_id}/offline-risk', ['event_id']),
   getEventOfflinePolicy: get('/events/{event_id}/offline-policy', ['event_id']),
   setEventOfflinePolicy: postAs('PUT', '/events/{event_id}/offline-policy', ['event_id']),
@@ -439,13 +470,25 @@ export const BFF_OPERATIONS = {
     'participation_id',
   ]),
   getCatalog: get('/points-of-sale/{pos_id}/catalog', ['pos_id']),
+  // WP17 (T082) : version passée du catalogue ; `version` entier de 1 à 99999 (le contrat ne borne que le minimum ; STRICT_INT limite à 5 chiffres).
+  getCatalogVersion: get(
+    '/points-of-sale/{pos_id}/catalog/versions/{version}',
+    ['pos_id', 'version'],
+    [],
+    { version: { min: 1, max: 99999 } },
+  ),
   createCatalogCategory: post('/points-of-sale/{pos_id}/catalog/categories', ['pos_id']),
   createCatalogItem: post('/catalog-categories/{category_id}/items', ['category_id']),
+  updateCatalogItem: postAs('PATCH', '/catalog-items/{item_id}', ['item_id']),
+  updateCatalogCategory: postAs('PATCH', '/catalog-categories/{category_id}', ['category_id']),
+  setCatalogPolicy: postAs('PUT', '/points-of-sale/{pos_id}/catalog-policy', ['pos_id']),
   // Le corps de la réponse porte le code d'enrôlement : jamais journalisé (log.ts n'a pas de champ corps).
   createDeviceEnrollmentCode: post('/device-enrollment-codes', []),
   listDeviceEnrollmentCodes: get('/device-enrollment-codes', [], ['event_id', ...PAGE]),
   createUser: post(`${OP}/users`, ['operator_id']),
   createStaffAccount: post(`${OP}/staff-accounts`, ['operator_id']),
+  createStaffInvitation: post(`${OP}/staff-invitations`, ['operator_id']),
+  sendUserInvitation: post(`${OP}/users/{user_id}/invitation`, ['operator_id', 'user_id'], 'none'),
   grantRole: post(`${OP}/users/{user_id}/role-assignments`, ['operator_id', 'user_id']),
   revokeRole: post(
     `${OP}/role-assignments/{assignment_id}/revoke`,
@@ -474,6 +517,8 @@ export const BFF_OPERATIONS = {
     csv: true,
   },
   closeCashSession: post('/cash-sessions/{cash_session_id}/close', ['cash_session_id'], 'none'),
+  // Audit AU-2 (UX-051) : au back-office, l'annulation d'une vente est une demande à deux (`202`).
+  reversePayment: post('/payments/{transaction_id}/reversal', ['transaction_id']),
   listVendors: get('/merchants/{merchant_id}/vendors', ['merchant_id'], ['status', ...PAGE]),
   createVendor: post('/merchants/{merchant_id}/vendors', ['merchant_id']),
   setVendorStatus: post('/vendors/{vendor_id}/status', ['vendor_id']),
@@ -594,6 +639,18 @@ export const BFF_OPERATIONS = {
   testOperatorSmsAccount: post(`${OP}/sms-account/test`, ['operator_id'], 'none'),
   listMerchantPayouts: get('/merchants/{merchant_id}/payouts', ['merchant_id'], [...PAGE]),
   listMerchantAdmins: get('/merchants/{merchant_id}/admins', ['merchant_id'], [...PAGE]),
+  // MCH-08 (mission AU, WP16, ADR-380) : le MERCHANT_ADMIN invite, relance et retire les administrateurs de son commerçant.
+  inviteMerchantAdmin: post('/merchants/{merchant_id}/admins', ['merchant_id']),
+  resendMerchantAdminInvitation: post(
+    '/merchants/{merchant_id}/admins/{assignment_id}/invitation',
+    ['merchant_id', 'assignment_id'],
+    'none',
+  ),
+  removeMerchantAdmin: post(
+    '/merchants/{merchant_id}/admins/{assignment_id}/remove',
+    ['merchant_id', 'assignment_id'],
+    'none',
+  ),
   getPlatformOverview: get('/platform/overview', []),
   getEventSuspenseBalance: get('/events/{event_id}/suspense-balance', ['event_id']),
   // Lecture croisée : réauthentification récente exigée (garde du relais, `write`), motif relayé en en-tête.
@@ -653,6 +710,80 @@ export const BFF_OPERATIONS = {
     'user_id',
   ]),
   getEventAudienceStats: get('/events/{event_id}/audience-stats', ['event_id']),
+  // --- Mission AU, WP06 : 27 opérations du contrat (25 de interfaces.md §1 + `getOfflineCeiling` et `getOrganizerOfflinePolicy`), relayées avant tout écran. Le relais ne juge
+  // d'aucun droit. `202` (demande à deux) relayé tel quel pour les écritures qui le déclarent. ---
+  getOfflineCeiling: get(`${OP}/offline-ceiling`, ['operator_id']),
+  getOrganizerOfflinePolicy: get('/organizers/{organizer_id}/offline-policy', ['organizer_id']),
+  setOfflineCeiling: postAs('PUT', `${OP}/offline-ceiling`, ['operator_id']),
+  setOrganizerOfflinePolicy: postAs('PUT', '/organizers/{organizer_id}/offline-policy', [
+    'organizer_id',
+  ]),
+  updateOperator: postAs('PATCH', OP, ['operator_id']),
+  updateOrganizer: postAs('PATCH', `${OP}/organizers/{organizer_id}`, [
+    'operator_id',
+    'organizer_id',
+  ]),
+  updateMerchant: postAs('PATCH', `${OP}/merchants/{merchant_id}`, ['operator_id', 'merchant_id']),
+  getParticipation: get(`${OP}/participations/{participation_id}`, [
+    'operator_id',
+    'participation_id',
+  ]),
+  updateParticipation: postAs('PATCH', `${OP}/participations/{participation_id}`, [
+    'operator_id',
+    'participation_id',
+  ]),
+  getPointOfSale: get(`${OP}/points-of-sale/{pos_id}`, ['operator_id', 'pos_id']),
+  renamePointOfSale: postAs('PATCH', `${OP}/points-of-sale/{pos_id}`, ['operator_id', 'pos_id']),
+  listPlatformFeeRules: get(`${OP}/platform-fee-rules`, ['operator_id'], [...PAGE]),
+  createPlatformFeeRule: post(`${OP}/platform-fee-rules`, ['operator_id']),
+  // Le contrat ne définit pas d'`Idempotency-Key` pour ces deux-ci ; chemin à deux textes libres (`textParams`).
+  upsertPhoneModel: {
+    ...writeAsNoKey(
+      'PUT',
+      '/phone-models/{manufacturer}/{model}',
+      ['manufacturer', 'model'],
+      'json',
+    ),
+    textParams: PHONE_MODEL_TEXT,
+  },
+  deletePhoneModel: {
+    ...writeAsNoKey(
+      'DELETE',
+      '/phone-models/{manufacturer}/{model}',
+      ['manufacturer', 'model'],
+      'none',
+    ),
+    textParams: PHONE_MODEL_TEXT,
+  },
+  listAccountMappings: get(`${OP}/account-mappings`, ['operator_id'], ['entity_party_id', ...PAGE]),
+  createAccountMappingVersion: post(`${OP}/account-mappings`, ['operator_id']),
+  retryTagKeyJob: post(`${OP}/tag-key-jobs/{job_id}/retry`, ['operator_id', 'job_id'], 'none'),
+  listTagKeyCheckRuns: get(`${OP}/tag-key-check-runs`, ['operator_id'], [...PAGE]),
+  getOperatorPayoutJustification: get(
+    '/ledgers/{ledger_id}/operator-payout-justification',
+    ['ledger_id'],
+    ['payout_id'],
+  ),
+  updateMediaBatch: postAs('PATCH', `${OP}/media-batches/{batch_id}`, ['operator_id', 'batch_id']),
+  // Réponse secrète (A11) : codes de rattachement ; jamais journalisée (log.ts sans corps), `cache-control: no-store`.
+  issueClaimCodeOrder: post(
+    `${OP}/media-batches/{batch_id}/claim-code-order`,
+    ['operator_id', 'batch_id'],
+    'none',
+  ),
+  importClaimCodeAssociations: post(
+    `${OP}/media-batches/{batch_id}/claim-code-associations`,
+    ['operator_id', 'batch_id'],
+    'csv',
+  ),
+  catchUpBatchPreload: post(
+    `${OP}/media-batches/{batch_id}/preload-catchup`,
+    ['operator_id', 'batch_id'],
+    'none',
+  ),
+  getPayment: get('/payments/{transaction_id}', ['transaction_id']),
+  getPspTopup: get('/topups/psp/{topup_id}', ['topup_id']),
+  getVendor: get('/vendors/{vendor_id}', ['vendor_id']),
 } as const satisfies Record<string, BffOperation>;
 
 export type BffOperationId = keyof typeof BFF_OPERATIONS;

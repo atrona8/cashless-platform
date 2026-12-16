@@ -3,7 +3,7 @@
   "subtitle": "O que os terminais do evento podem fazer sem rede.",
   "back": "Voltar ao evento",
   "event.title": "Política do evento",
-  "event.help": "Um valor deixado vazio herda do nível superior (organizador, depois limite do prestador).",
+  "event.help": "Um valor deixado vazio herda do nível superior (organizador, depois limite do prestador). Duas pessoas: o pedido tem de ser aprovado antes de se aplicar.",
   "device.title": "Política de um terminal",
   "device.help": "Um valor deixado vazio herda do evento.",
   "device.select": "Terminal",
@@ -23,9 +23,9 @@
   "risk.max": "Exposição máxima",
   "risk.devices": "Terminais autorizados offline",
   "field.offline_enabled": "Modo offline permitido",
-  "field.max_per_sale": "Limite por venda (unidades menores)",
-  "field.max_per_media_per_device": "Limite por suporte e por terminal (unidades menores)",
-  "field.max_total_per_device": "Limite total por terminal (unidades menores)",
+  "field.max_per_sale": "Limite por venda (francos CFA ou cêntimos)",
+  "field.max_per_media_per_device": "Limite por suporte e por terminal (francos CFA ou cêntimos)",
+  "field.max_total_per_device": "Limite total por terminal (francos CFA ou cêntimos)",
   "field.max_snapshot_age_seconds": "Idade máxima do conjunto de dados (segundos, 0 a 86400)",
   "field.cash_topup_offline": "Carregamento em numerário offline",
   "cash.never": "Nunca permitido",
@@ -45,5 +45,10 @@
   "saved": "Política guardada. Valores relidos acima.",
   "request.created": "Pedido criado, a aguardar uma segunda pessoa",
   "request.open": "Abrir o pedido",
-  "combo.empty": "Nenhuma opção disponível."
+  "combo.empty": "Nenhuma opção disponível.",
+  "organizer.title": "Política do organizador",
+  "organizer.help": "Um valor vazio herda o limite do operador e nunca o excede. Duas pessoas: o pedido deve ser aprovado antes de se aplicar; os valores mostrados só mudam após a aprovação.",
+  "operator.title": "Limite offline do operador",
+  "operator.help": "Nenhum nível inferior (organizador, evento, terminal) pode exceder este limite. Duas pessoas: o pedido deve ser aprovado antes de se aplicar; os valores mostrados só mudam após a aprovação.",
+  "clear": "Limpar este nível"
 }

@@ -16,6 +16,7 @@ import { useStaff } from '@/lib/staff/staff-context';
 import { STATUS_TONES } from './approvals-screen';
 import { DecisionPanel } from './decision-panel';
 import { effectText } from './effects';
+import { PayloadSummary } from './payload-summary';
 import { APPROVALS_MESSAGES, enumLabel } from './messages';
 import { ObjectLabel } from '@/components/object-label';
 import type { ObjectType } from '@/lib/names/types';
@@ -28,14 +29,6 @@ export function ApprovalDetail({ approvalRequestId }: { approvalRequestId: strin
   );
 }
 
-/** Identifiants connus d'une charge ou d'une cible : rendus par leur nom (lecture permise), sinon en bref. */
-const PAYLOAD_TYPES: Record<string, ObjectType> = {
-  event_id: 'event',
-  organizer_id: 'organizer',
-  operator_id: 'operator',
-  merchant_id: 'merchant',
-  device_id: 'device',
-};
 const TARGET_TYPES: Record<string, ObjectType> = {
   EVENT_GO_LIVE: 'event',
   EVENT_SETTINGS_CHANGE: 'event',
@@ -50,28 +43,6 @@ const TARGET_TYPES: Record<string, ObjectType> = {
 function TargetLabel({ action, id }: { action: string; id: string }) {
   const type = TARGET_TYPES[action];
   return type ? <ObjectLabel type={type} id={id} /> : <span title={id}>{id.slice(0, 8)}</span>;
-}
-
-/** Contenu libre de l'API : rendu en texte (JSON), jamais interprété comme du HTML. */
-function KeyValues({ value }: { value: Record<string, unknown> | null | undefined }) {
-  const entries = Object.entries(value ?? {});
-  if (entries.length === 0) return <span>—</span>;
-  return (
-    <ul className="space-y-1">
-      {entries.map(([k, v]) => (
-        <li key={k} className="flex flex-wrap gap-2">
-          <span className="font-semibold">{k}</span>
-          {typeof v === 'string' && PAYLOAD_TYPES[k] ? (
-            <ObjectLabel type={PAYLOAD_TYPES[k]} id={v} />
-          ) : (
-            <code className="break-all rounded-r bg-sunk px-1 text-xs">
-              {typeof v === 'string' ? v : JSON.stringify(v, null, 1)}
-            </code>
-          )}
-        </li>
-      ))}
-    </ul>
-  );
 }
 
 /** État de la seconde moitié du talon, déduit du seul `status` ; échue, elle n'est plus « en attente ». */
@@ -164,7 +135,7 @@ function Detail({ approvalRequestId }: { approvalRequestId: string }) {
                 ]}
               />
               <div className="mt-2">
-                <KeyValues value={a.payload} />
+                <PayloadSummary action={a.action} payload={a.payload} />
               </div>
             </div>
           </section>
@@ -219,7 +190,7 @@ function Detail({ approvalRequestId }: { approvalRequestId: string }) {
             <>
               <h3 className="mt-4 text-sm font-semibold">{t('f.result')}</h3>
               <div className="mt-1 text-sm">
-                <KeyValues value={a.result} />
+                <PayloadSummary action={a.action} payload={a.result} />
               </div>
             </>
           ) : null}

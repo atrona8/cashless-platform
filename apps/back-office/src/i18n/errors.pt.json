@@ -4,6 +4,8 @@
   "errors.VALIDATION_FAILED.ANOMALY_KIND_NOT_CLASSIFIABLE": "Este tipo de anomalia não pode ser classificado a partir do back-office.",
   "errors.UNAUTHENTICATED": "A sua sessão deixou de ser válida. Inicie sessão novamente.",
   "errors.FORBIDDEN": "Não tem permissão para efetuar esta ação.",
+  "errors.APP_USE_NOT_ALLOWED": "Este aplicativo não está autorizado para esta operação.",
+  "errors.VALIDATION_FAILED.APP_USE_NOT_ALLOWED": "Este aplicativo não está autorizado para esta operação.",
   "errors.NOT_FOUND": "Este elemento não foi encontrado.",
   "errors.RATE_LIMITED": "Demasiados pedidos, tente novamente dentro de {s} s.",
   "errors.RATE_LIMITED_NO_DELAY": "Demasiados pedidos, tente novamente dentro de instantes.",

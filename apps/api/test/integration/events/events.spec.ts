@@ -59,10 +59,10 @@ describe('événements', () => {
            ($1, $3, 'OPERATOR_ORGANIZER', $4, '2026-01-01', 'ORGANIZER', 'ORGANIZER', 8000), ($2, $3, 'OPERATOR_ORGANIZER', $5, '2026-01-01', 'ORGANIZER', 'ORGANIZER', 8000)`,
         [ids.contract, ids.contractA2, ops.a, ids.a1, ids.a2],
       );
-      // Maximum fixé par le prestataire pour cash_refund_single_max.
+      // Maximum fixé par le prestataire pour deposit_cash_return_single_max.
       await db.query(
         `INSERT INTO config_version (operator_id, scope_type, scope_id, version, valid_from, settings)
-         VALUES ($1, 'OPERATOR', $1, 0, clock_timestamp() - interval '1 day', '{"cash_refund_single_max_cap":100000,"psp_fee_bearer":"OPERATOR"}')`,
+         VALUES ($1, 'OPERATOR', $1, 0, clock_timestamp() - interval '1 day', '{"deposit_cash_return_single_max_cap":100000,"psp_fee_bearer":"OPERATOR"}')`,
         [ops.a],
       );
       const person = (operatorId: string, roles: Parameters<FakeIdp['createPerson']>[1]['roles']) =>
@@ -181,7 +181,7 @@ describe('événements', () => {
         jurisdiction_id: ids.free,
         identity_mode: 'ANONYMOUS_ALLOWED',
         activation_modes: ['DESK'],
-        cash_refund_single_max: 50000,
+        deposit_cash_return_single_max: 50000,
         sync_deadline_hours: 72,
         heartbeat_seconds: 60,
         reversal_window_minutes: 15,
@@ -223,7 +223,7 @@ describe('événements', () => {
       expect(version).toMatchObject({
         id: event.config_version_id,
         version: 1,
-        settings: { sync_deadline_hours: 72, cash_refund_single_max: 50000 },
+        settings: { sync_deadline_hours: 72, deposit_cash_return_single_max: 50000 },
       });
       expect(version!.settings).not.toHaveProperty('funds_holder');
       const audit = await rows(
@@ -320,18 +320,23 @@ describe('événements', () => {
     });
 
     it('maximum du prestataire dépassé : refusé en citant ce maximum ; bornes fixes ; références inconnues', async () => {
-      const capped = await post(organizerAdmin, EVENTS(), base({ cash_refund_single_max: 150000 }));
+      const capped = await post(
+        organizerAdmin,
+        EVENTS(),
+        base({ deposit_cash_return_single_max: 150000 }),
+      );
       expect(capped.status).toBe(422);
       expect(problem(capped).violations).toMatchObject([
         {
-          field: 'cash_refund_single_max',
-          rule: 'operator.cash_refund_single_max_cap',
+          field: 'deposit_cash_return_single_max',
+          rule: 'operator.deposit_cash_return_single_max_cap',
           limit: 100000,
         },
       ]);
       expect(problem(capped).violations![0]!.source).toMatch(/^OPERATOR v\d+$/);
       expect(
-        (await post(organizerAdmin, EVENTS(), base({ cash_refund_single_max: 100000 }))).status,
+        (await post(organizerAdmin, EVENTS(), base({ deposit_cash_return_single_max: 100000 })))
+          .status,
       ).toBe(201);
       expect(
         problem(
@@ -356,6 +361,32 @@ describe('événements', () => {
       expect((await post(organizerAdmin, EVENTS(), { ...base(), organizer_id: 'x' })).status).toBe(
         400,
       );
+    });
+
+    it('ADR-376 : un plafond enregistré sous l’ancien nom continue de s’appliquer', async () => {
+      // Version écrite avant le renommage : mêmes réglages, clé d'origine, valeur distincte pour la reconnaître.
+      const store = (key: string, value: number) =>
+        withOwner((db) =>
+          db.query(
+            `INSERT INTO config_version (operator_id, scope_type, scope_id, version, valid_from, settings)
+             SELECT operator_id, scope_type, scope_id, 0, clock_timestamp(),
+                    (settings - 'deposit_cash_return_single_max_cap' - 'cash_refund_single_max_cap')
+                      || jsonb_build_object($2::text, $3::int)
+               FROM config_version WHERE scope_type = 'OPERATOR' AND scope_id = $1 ORDER BY version DESC LIMIT 1`,
+            [ops.a, key, value],
+          ),
+        );
+      await store('cash_refund_single_max_cap', 90000);
+      const capped = await post(
+        organizerAdmin,
+        EVENTS(),
+        base({ deposit_cash_return_single_max: 95000 }),
+      );
+      expect(capped.status).toBe(422);
+      expect(problem(capped).violations).toMatchObject([
+        { rule: 'operator.deposit_cash_return_single_max_cap', limit: 90000 },
+      ]);
+      await store('deposit_cash_return_single_max_cap', 100000);
     });
 
     it('qui crée : ORGANIZER_ADMIN de l’organisateur ou OPERATOR_ADMIN ; un autre organisateur : 403', async () => {
@@ -467,18 +498,18 @@ describe('événements', () => {
       const event = await newEvent();
       const res = await patch(organizerAdmin, `${EVENTS()}/${event.event_id}`, {
         name: 'Renommé',
-        cash_refund_single_max: 80000,
+        deposit_cash_return_single_max: 80000,
       });
       expect(res.status).toBe(200);
       expect(res.body).toMatchObject({
         name: 'Renommé',
-        cash_refund_single_max: 80000,
+        deposit_cash_return_single_max: 80000,
         status: 'DRAFT',
       });
       expect(res.body.config_version_id).not.toBe(event.config_version_id);
       expect(
         await rows(
-          `SELECT version, settings->>'cash_refund_single_max' AS max FROM config_version WHERE scope_type = 'EVENT' AND scope_id = $1 ORDER BY version`,
+          `SELECT version, settings->>'deposit_cash_return_single_max' AS max FROM config_version WHERE scope_type = 'EVENT' AND scope_id = $1 ORDER BY version`,
           [event.event_id],
         ),
       ).toEqual([
@@ -524,9 +555,9 @@ describe('événements', () => {
       ]);
       expect(
         problem(
-          await patch(organizerAdmin, path, { cash_refund_single_max: 150000 }),
+          await patch(organizerAdmin, path, { deposit_cash_return_single_max: 150000 }),
         ).violations?.map((v) => v.rule),
-      ).toEqual(['operator.cash_refund_single_max_cap']);
+      ).toEqual(['operator.deposit_cash_return_single_max_cap']);
       expect(
         problem(await patch(adminA, path, { online_connect_timeout_ms: 3000 })).violations?.map(
           (v) => v.rule,
@@ -544,7 +575,7 @@ describe('événements', () => {
       const event = await newEvent();
       await goLive(event.event_id);
       const path = `${EVENTS()}/${event.event_id}`;
-      const demand = await patch(organizerAdmin, path, { cash_refund_single_max: 60000 });
+      const demand = await patch(organizerAdmin, path, { deposit_cash_return_single_max: 60000 });
       expect(demand.status).toBe(202);
       expect(demand.body).toMatchObject({
         action: 'EVENT_SETTINGS_CHANGE',
@@ -552,7 +583,7 @@ describe('événements', () => {
         target_id: event.event_id,
         requested_by: organizerAdmin.userId,
       });
-      expect((await get(organizerAdmin, path)).body.cash_refund_single_max).toBe(50000);
+      expect((await get(organizerAdmin, path)).body.deposit_cash_return_single_max).toBe(50000);
       // Réglage du prestataire : autre action, autre rôle.
       const operatorDemand = await patch(adminA, path, { sync_deadline_hours: 48 });
       expect(operatorDemand.body).toMatchObject({
@@ -587,9 +618,9 @@ describe('événements', () => {
       expect(approved.status).toBe(200);
       expect(approved.body).toMatchObject({
         status: 'EXECUTED',
-        result: { event_id: event.event_id, cash_refund_single_max: 60000 },
+        result: { event_id: event.event_id, deposit_cash_return_single_max: 60000 },
       });
-      expect((await get(organizerAdmin, path)).body.cash_refund_single_max).toBe(60000);
+      expect((await get(organizerAdmin, path)).body.deposit_cash_return_single_max).toBe(60000);
       expect(
         await rows(
           `SELECT actor_id, approver_id FROM audit_log WHERE object_id = $1 AND action = 'EVENT_UPDATED'`,

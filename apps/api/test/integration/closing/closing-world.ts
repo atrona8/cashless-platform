@@ -13,6 +13,8 @@ import { STEPS, type ScenarioStep } from '../../scenario/commands';
 import { createTestApp } from '../../support/app';
 import { withOwner } from '../../support/db';
 import { FakeIdp } from '../../support/fake-idp';
+import type { TestPerson } from '../../support/fake-idp';
+import { approveWith, secondPerson, settled, type Outcome } from '../../support/two-persons';
 
 export interface ClosingWorld {
   app: INestApplication;
@@ -39,6 +41,8 @@ export interface ClosingWorld {
   payOutMerchants(): Promise<void>;
   /** Nombre de transactions écrites par les étapes (clés `closing:*`) et de transactions en tout. */
   counts(): Promise<{ closing: number; total: number }>;
+  /** Passage de statut par l'organisateur, approuvé par une seconde personne s'il est à deux (ADR-373). */
+  transition(to: string): Promise<Outcome>;
   get(path: string, token?: string): request.Test;
   post(path: string, token?: string, key?: string): request.Test;
   base: string;
@@ -67,6 +71,7 @@ export async function createClosingWorld(): Promise<ClosingWorld> {
   const tx = app.get(TenantTx);
   const owner = <T extends QueryResultRow>(sql: string, values: unknown[] = []) =>
     withOwner(async (db) => (await db.query<T>(sql, values)).rows);
+  let second: TestPerson | undefined;
   const base = `/v1/operators/${fx.parties.OPE}/events/${fx.eventId}`;
   const http = () => request(app.getHttpServer());
 
@@ -254,6 +259,15 @@ export async function createClosingWorld(): Promise<ClosingWorld> {
         [fx.ledgerId],
       );
       return row!;
+    },
+    async transition(to) {
+      second ??= await secondPerson(idp, fx.parties.OPE, 'ORGANIZER_ADMIN', fx.parties.ORG);
+      const res = await http()
+        .post(`${base}/status-transitions`)
+        .set('Authorization', `Bearer ${fx.people.organizerAdmin.token}`)
+        .set('Idempotency-Key', randomUUID())
+        .send({ to });
+      return settled(res, approveWith(app, second));
     },
     get: (path, token = fx.people.operatorAdmin.token) =>
       http().get(`${base}${path}`).set('Authorization', `Bearer ${token}`),

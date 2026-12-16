@@ -11,6 +11,7 @@ import { PayoutsTab } from '@/features/finance/payouts-tab';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import { useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
+import { OperatorPayoutJustifications } from './justification-panel';
 import { payoutsMessages } from './messages';
 
 type EventRow = components['schemas']['Event'];
@@ -55,7 +56,10 @@ function Body() {
         <p className="text-sm text-ink2">{t('operator.empty')}</p>
       ) : null}
       {event ? (
-        <PayoutsTab key={event.event_id} event={event} />
+        <>
+          <PayoutsTab key={event.event_id} event={event} />
+          <OperatorPayoutJustifications key={`j-${event.event_id}`} ledgerId={event.ledger_id} />
+        </>
       ) : list.items.length > 0 ? (
         <p className="text-sm text-ink2">{t('operator.pick')}</p>
       ) : null}

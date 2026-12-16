@@ -216,8 +216,8 @@ is_(tap("\\x11", "\\x04000000000011", 1, device=D1), "'OK'", "même lecture jama
 run("UPDATE media_tap SET transaction_id = gen_random_uuid() WHERE media_id = '40000000-0000-0000-0000-000000000011' AND counter = 1")
 is_(tap("\\x11", "\\x04000000000011", 1, device=D1), "'CLONE_SUSPECTED'", "délai de renvoi à 0 : même compteur = copie suspectée")
 run("UPDATE event SET tap_replay_window_seconds = 120 WHERE id = '60000000-0000-0000-0000-000000000001'; SELECT reinstate_media('40000000-0000-0000-0000-000000000011', '90000000-0000-0000-0000-000000000001', '90000000-0000-0000-0000-000000000002', 'test du délai de renvoi')")
-is_("(SELECT cash_refund_single_max FROM event WHERE id = '60000000-0000-0000-0000-000000000001')::bigint", "50000", "remboursement espèces : une personne jusqu'à 50 000 par défaut")
-throws("UPDATE event SET cash_refund_single_max = -1 WHERE id = '60000000-0000-0000-0000-000000000001'", "%cash_refund_single_max%", "plafond de remboursement espèces négatif refusé")
+is_("(SELECT deposit_cash_return_single_max FROM event WHERE id = '60000000-0000-0000-0000-000000000001')::bigint", "50000", "remboursement espèces : une personne jusqu'à 50 000 par défaut")
+throws("UPDATE event SET deposit_cash_return_single_max = -1 WHERE id = '60000000-0000-0000-0000-000000000001'", "%deposit_cash_return_single_max%", "plafond de remboursement espèces négatif refusé")
 throws("UPDATE event SET tap_replay_window_seconds = 3600 WHERE id = '60000000-0000-0000-0000-000000000001'", "%tap_replay_window_seconds%", "délai de renvoi borné à 10 minutes")
 run("UPDATE media_tap SET received_at = received_at - interval '1 hour' WHERE media_id = '40000000-0000-0000-0000-000000000012' AND counter = 1")
 OT = "(SELECT id FROM media_tap WHERE media_id = '40000000-0000-0000-0000-000000000012' AND counter = 1)"

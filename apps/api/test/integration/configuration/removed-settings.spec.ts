@@ -27,10 +27,12 @@ describe('réglages de remboursement retirés du catalogue', () => {
     },
   );
 
-  it('cash_refund_single_max (événement) et son maximum (prestataire) restent acceptés : caution (C-004)', () => {
-    expect(findViolations({ cash_refund_single_max: 80000 }, { level: 'EVENT' })).toEqual([]);
-    expect(findViolations({ cash_refund_single_max_cap: 100000 }, { level: 'OPERATOR' })).toEqual(
+  it('deposit_cash_return_single_max (événement) et son maximum (prestataire) restent acceptés : caution (C-004)', () => {
+    expect(findViolations({ deposit_cash_return_single_max: 80000 }, { level: 'EVENT' })).toEqual(
       [],
     );
+    expect(
+      findViolations({ deposit_cash_return_single_max_cap: 100000 }, { level: 'OPERATOR' }),
+    ).toEqual([]);
   });
 });

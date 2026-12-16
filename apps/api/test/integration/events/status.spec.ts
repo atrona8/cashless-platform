@@ -7,6 +7,7 @@ import request from 'supertest';
 import { createTestApp } from '../../support/app';
 import { withOwner } from '../../support/db';
 import { FakeIdp, type TestPerson } from '../../support/fake-idp';
+import { settled } from '../../support/two-persons';
 import { createOperators, type Operators } from '../transverse/fixtures';
 
 interface Condition {
@@ -130,6 +131,11 @@ describe('statuts d’un événement', () => {
     return res.body as Condition[];
   };
   const unmet = (list: Condition[]) => list.filter((c) => c.met === false).map((c) => c.code);
+  /** Passage par l'organisateur ; approuvé par une seconde personne quand il est à deux (ADR-373). */
+  const advance = async (eventId: string, to: string) =>
+    settled(await transition(organizerAdmin, eventId, to), (id) =>
+      post(organizerAdmin2, `/v1/approval-requests/${id}/approve`),
+    );
   /** Mise en service par la route : demande puis approbation par une seconde personne. */
   const goLive = async (eventId: string) => {
     const demand = await transition(organizerAdmin, eventId, 'LIVE');
@@ -311,7 +317,7 @@ describe('statuts d’un événement', () => {
       expect(
         (
           await send('patch', organizerAdmin, `${EVENTS()}/${eventId}`, {
-            cash_refund_single_max: 10000,
+            deposit_cash_return_single_max: 10000,
           })
         ).status,
       ).toBe(200);
@@ -370,8 +376,9 @@ describe('statuts d’un événement', () => {
       ).toEqual([
         { actor_id: organizerAdmin.userId, actor_role: 'ORGANIZER_ADMIN', approver_id: null },
       ]);
-      // Le prestataire applique aussi les passages qui suivent la mise en service.
-      expect((await transition(adminA, eventId, 'RECONCILING')).body).toMatchObject({
+      // Le prestataire consulte mais ne change pas le statut (ADR-373).
+      expect((await transition(adminA, eventId, 'RECONCILING')).status).toBe(403);
+      expect((await transition(organizerAdmin, eventId, 'RECONCILING')).body).toMatchObject({
         status: 'RECONCILING',
       });
       expect((await transition(otherOrganizerAdmin, eventId, 'SETTLING')).status).toBe(403);
@@ -422,9 +429,7 @@ describe('statuts d’un événement', () => {
       ]);
       await rows(`UPDATE device SET last_seen_at = clock_timestamp() WHERE id = $1`, [device!.id]);
       expect(unmet(await conditions(organizerAdmin, eventId))).toEqual([]);
-      expect((await transition(organizerAdmin, eventId, 'SETTLING')).body).toMatchObject({
-        status: 'SETTLING',
-      });
+      expect((await advance(eventId, 'SETTLING')).body).toMatchObject({ status: 'SETTLING' });
     });
 
     it('jusqu’à CLOSED : le grand livre soldé est verrouillé ; plus aucun passage ensuite', async () => {
@@ -444,7 +449,7 @@ describe('statuts d’un événement', () => {
             'PLATFORM_FEE',
           ])
             expect([name, (await step(name)).status]).toEqual([name, 200]);
-        expect([to, (await transition(organizerAdmin, eventId, to)).status]).toEqual([to, 200]);
+        expect([to, (await advance(eventId, to)).status]).toEqual([to, 200]);
       }
       expect((await transition(organizerAdmin, eventId, 'REFUND_WINDOW')).status).toBe(422);
       expect(
@@ -454,6 +459,82 @@ describe('statuts d’un événement', () => {
       ).toEqual([{ status: 'LOCKED' }]);
       expect(await conditions(organizerAdmin, eventId)).toEqual([]);
       expect((await transition(organizerAdmin, eventId, 'CLOSED')).status).toBe(409);
+    });
+  });
+
+  describe('règlement et clôture à deux (ADR-305, ADR-373)', () => {
+    const statusOf = async (eventId: string) =>
+      (await rows<{ status: string }>('SELECT status FROM event WHERE id = $1', [eventId]))[0]!
+        .status;
+    const decide = (who: TestPerson, id: string, verb = 'approve', body: object = {}) =>
+      post(who, `/v1/approval-requests/${id}/${verb}`, body);
+
+    it('une personne seule ne règle ni ne clôture ; le prestataire non plus', async () => {
+      const eventId = await newEvent();
+      await goLive(eventId);
+      expect((await advance(eventId, 'CLOSING')).status).toBe(200);
+      expect((await advance(eventId, 'RECONCILING')).status).toBe(200);
+      for (const [to, action, before] of [
+        ['SETTLING', 'EVENT_SETTLE', 'RECONCILING'],
+        ['CLOSED', 'EVENT_CLOSE', 'SETTLING'],
+      ] as const) {
+        if (to === 'CLOSED')
+          for (const name of [
+            'BREAKAGE',
+            'DEPOSIT_FORFEIT',
+            'PROMO_EXPIRY',
+            'PITCH_FEES',
+            'OPERATOR_FEE',
+            'PLATFORM_FEE',
+          ])
+            await send('post', organizerAdmin, `${EVENTS()}/${eventId}/closing-steps/${name}`);
+        expect((await transition(adminA, eventId, to)).status).toBe(403);
+        const demand = await transition(organizerAdmin, eventId, to);
+        expect([to, demand.status]).toEqual([to, 202]);
+        expect(demand.body).toMatchObject({ action, status: 'PENDING', target_id: eventId });
+        const id = demand.body.approval_request_id as string;
+        expect(await statusOf(eventId)).toBe(before);
+        expect((await decide(organizerAdmin, id)).status).toBe(409);
+        expect((await decide(adminA, id)).status).toBe(403);
+        expect((await decide(otherOrganizerAdmin, id)).status).toBe(403);
+        expect(await statusOf(eventId)).toBe(before);
+        expect((await decide(organizerAdmin2, id)).body.status).toBe('EXECUTED');
+        expect(await statusOf(eventId)).toBe(to);
+        expect(
+          await rows(
+            `SELECT actor_id, approver_id FROM audit_log
+              WHERE object_id = $1 AND action = 'EVENT_STATUS_CHANGED' AND after->>'status' = $2`,
+            [eventId, to],
+          ),
+        ).toEqual([{ actor_id: organizerAdmin.userId, approver_id: organizerAdmin2.userId }]);
+      }
+    });
+
+    it('refus de la seconde personne, ou condition devenue fausse : le statut ne change pas', async () => {
+      const eventId = await newEvent();
+      await goLive(eventId);
+      expect((await advance(eventId, 'CLOSING')).status).toBe(200);
+      expect((await advance(eventId, 'RECONCILING')).status).toBe(200);
+      const refused = await transition(organizerAdmin, eventId, 'SETTLING');
+      expect(
+        (
+          await decide(organizerAdmin2, refused.body.approval_request_id, 'reject', {
+            note: 'Refus de test',
+          })
+        ).status,
+      ).toBe(200);
+      expect(await statusOf(eventId)).toBe('RECONCILING');
+      const demand = await transition(organizerAdmin, eventId, 'SETTLING');
+      await rows(
+        `INSERT INTO device (operator_id, kind, event_id, serial) VALUES ($1, 'POS', $2, $3)`,
+        [ops.a, eventId, `TPE-${randomUUID()}`],
+      );
+      const late = await decide(organizerAdmin2, demand.body.approval_request_id);
+      expect(late.body).toMatchObject({
+        status: 'FAILED',
+        failure_code: 'CLOSING_CONDITION_NOT_MET',
+      });
+      expect(await statusOf(eventId)).toBe('RECONCILING');
     });
   });
 
@@ -491,9 +572,12 @@ describe('statuts d’un événement', () => {
       const eventId = await newEvent();
       for (const root of [EVENTS(), `/v1/operators/${ops.b}/events`]) {
         expect((await get(adminB, `${root}/${eventId}/status-conditions`)).status).toBe(404);
-        expect(
-          (await post(adminB, `${root}/${eventId}/status-transitions`, { to: 'LIVE' })).status,
-        ).toBe(404);
+        // OPERATOR_ADMIN n'a plus le rôle du passage (ADR-373) : refus identique que l'événement existe ou non.
+        const passage = async (id: string) =>
+          (await post(adminB, `${root}/${id}/status-transitions`, { to: 'LIVE' })).status;
+        const real = await passage(eventId);
+        expect([403, 404]).toContain(real);
+        expect(await passage(randomUUID())).toBe(real);
       }
       expect(await rows('SELECT status FROM event WHERE id = $1', [eventId])).toEqual([
         { status: 'DRAFT' },

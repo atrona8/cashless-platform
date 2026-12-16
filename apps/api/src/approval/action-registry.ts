@@ -53,6 +53,11 @@ export interface ApprovalActionDefinition<P = unknown> {
    */
   requiredRole: StaffRole | readonly StaffRole[];
   /**
+   * Optionnel : resserre `requiredRole` selon la charge (auteur comme valideur). Jamais un rôle hors de
+   * `requiredRole` : `OFFLINE_LIMITS_CHANGE` (prestataire ou organisateur selon le niveau changé).
+   */
+  rolesFor?(payload: P): readonly StaffRole[];
+  /**
    * Action de niveau plateforme (contrat platform-access, règle 5) : demande sans prestataire, créée, décidée et
    * exécutée dans la transaction de la plateforme. Sa portée est `PLATFORM` et son rôle `PLATFORM_ADMIN`.
    */
@@ -81,11 +86,17 @@ export interface ApprovalActionDefinition<P = unknown> {
   onClosed?(client: TxClient, ctx: ApprovalClosureContext<P>): Promise<void>;
 }
 
-/** Rôles admis par une action, sous forme de liste. */
-export function requiredRoles(definition: ApprovalActionDefinition): readonly StaffRole[] {
-  return Array.isArray(definition.requiredRole)
+/** Rôles admis par une action, sous forme de liste ; avec la charge, resserrés par `rolesFor`. */
+export function requiredRoles(
+  definition: ApprovalActionDefinition,
+  payload?: unknown,
+): readonly StaffRole[] {
+  const all = Array.isArray(definition.requiredRole)
     ? (definition.requiredRole as readonly StaffRole[])
     : [definition.requiredRole as StaffRole];
+  if (!definition.rolesFor || payload === undefined) return all;
+  const narrowed: readonly StaffRole[] = definition.rolesFor(payload as never);
+  return all.filter((role) => narrowed.includes(role));
 }
 
 @Injectable()

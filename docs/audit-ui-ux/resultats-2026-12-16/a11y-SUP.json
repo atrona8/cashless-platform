@@ -1,0 +1,90 @@
+{
+  "results": [
+    {
+      "role": "SUPERVISOR",
+      "screen": "COM-04",
+      "path": "/fr/approvals",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "SUPERVISOR",
+      "screen": "COM-08",
+      "path": "/fr/notifications",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "SUPERVISOR",
+      "screen": "ORG-01",
+      "path": "/fr/events",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "SUPERVISOR",
+      "screen": "SUP-01",
+      "path": "/fr/supervision",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "SUPERVISOR",
+      "screen": "SUP-07",
+      "path": "/fr/supervision/blocked-vendors",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "SUPERVISOR",
+      "screen": "SUP-08",
+      "path": "/fr/events/50ae4d5e-92a4-4130-a3d5-71febca3330e/sale-reversal-requests",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "SUPERVISOR",
+      "screen": "SUP-10",
+      "path": "/fr/customers",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "SUPERVISOR",
+      "screen": "BO-02",
+      "path": "/fr/search",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "SUPERVISOR",
+      "screen": "BO-03",
+      "path": "/fr/media",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    }
+  ],
+  "skipped": [
+    {
+      "role": "SUPERVISOR",
+      "screen": "SUP-02",
+      "route": "/[locale]/supervision/calls/[callId]",
+      "reason": "aucun objet « callId » au banc (voir le détail du rapport)"
+    },
+    {
+      "role": "SUPERVISOR",
+      "screen": "SUP-04",
+      "route": "/[locale]/devices/[deviceId]",
+      "reason": "aucun objet « deviceId » au banc (voir le détail du rapport)"
+    }
+  ]
+}

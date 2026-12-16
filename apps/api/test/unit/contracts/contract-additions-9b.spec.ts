@@ -1,5 +1,10 @@
 // C-002 : le contrat de la mission 9b n'ajoute que ce que `contract-additions.md` liste, validé
 // par le porteur le 17/11/2026, et ne modifie rien d'existant. Base : contrat de la fin de la 9a.
+import { withoutAuditAu1 } from './audit-au1-strip';
+import { withoutAuditAuMerchantAdmins } from './audit-au-merchant-admins-strip';
+import { withoutAuditAuKcSync } from './audit-au-kc-sync-strip';
+import { withoutAuditAuVendors } from './audit-au-vendors-strip';
+import { withoutAuditAu3 } from './audit-au3-strip';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { withoutMission14f } from './mission-14f-strip';
@@ -51,7 +56,15 @@ const next = withoutContractStep1(
           withoutMission14m(
             withoutMissionW(
               withoutStaffAccounts(
-                parse(readFileSync(join(ROOT, CONTRACT), 'utf8')) as Obj,
+                withoutAuditAu3(
+                  withoutAuditAu1(
+                    withoutAuditAuMerchantAdmins(
+                      withoutAuditAuVendors(
+                        withoutAuditAuKcSync(parse(readFileSync(join(ROOT, CONTRACT), 'utf8'))),
+                      ),
+                    ),
+                  ),
+                ) as Obj,
               ) as never,
             ) as never,
           ),
@@ -318,6 +331,14 @@ const ADDED_OPERATIONS_11B = [
  * Mission J (conversion en UV, ADR-313, WP04) : ajouts et retraits décidés par le porteur le 03/12/2026 ; le
  * retrait d'`issuer` est une entrée `admitted_removals` de `contract-baseline.json`.
  */
+// Audit du back-office, UX-044 (ADR-376) : clé renommée dans les trois schémas de l'événement, et le texte qui la nomme.
+const CHANGED_BY_ADR_361 = [
+  'components.parameters.ApprovalToken.description : valeur modifiée',
+  ...['Event', 'EventCreate', 'EventUpdate'].flatMap((name) => [
+    `components.schemas.${name}.properties.cash_refund_single_max : retiré`,
+    `components.schemas.${name}.properties.deposit_cash_return_single_max : clé ajoutée`,
+  ]),
+];
 const ADDED_BY_J = [
   'components.schemas.FundsHolder.description : valeur modifiée',
   'components.schemas.Event.properties.issuer : retiré',
@@ -508,7 +529,8 @@ describe('contrat de la mission 9b (C-002)', () => {
           !ADDED_BY_12B1.includes(entry) &&
           !ADDED_BY_12B2.includes(entry) &&
           !ADDED_BY_A.includes(entry) &&
-          !ADDED_BY_J.includes(entry),
+          !ADDED_BY_J.includes(entry) &&
+          !CHANGED_BY_ADR_361.includes(entry),
       ),
     ).toEqual([]);
   });

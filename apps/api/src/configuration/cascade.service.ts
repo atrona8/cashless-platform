@@ -15,6 +15,7 @@ import {
   type ConfigLevel,
   type ResolvedConfigView,
   type ResolvedValue,
+  withCurrentKeys,
 } from './settings-catalog';
 
 /** Niveau visé par une écriture. `operatorId` NULL : niveau plateforme. */
@@ -60,7 +61,7 @@ const dto = (row: ConfigVersionRow): ConfigVersionDto => ({
   scope_id: row.scope_id,
   version: row.version,
   valid_from: row.valid_from.toISOString(),
-  settings: row.settings,
+  settings: withCurrentKeys(row.settings),
 });
 
 /** Valeur d'une colonne sous une forme JSON : bigint → entier (ou texte au-delà de 2^53), date → ISO 8601. */
@@ -260,7 +261,9 @@ export class CascadeService {
         target.participationId ?? null,
       ],
     );
-    return new Map(rows.map((row) => [row.scope_type, row]));
+    return new Map(
+      rows.map((row) => [row.scope_type, { ...row, settings: withCurrentKeys(row.settings) }]),
+    );
   }
 
   private async hasVersions(

@@ -27,6 +27,7 @@ class StaffUser {
     this.phone,
     this.managed,
     this.canDisable,
+    this.kcSyncPending,
     this.recentAudit,
   });
 
@@ -61,6 +62,10 @@ class StaffUser {
   /// L'appelant peut désactiver (ou réactiver) le compte.
   @JsonKey(name: 'can_disable')
   final bool? canDisable;
+
+  /// La réactivation n'a pas encore été répercutée dans le serveur d'identité ; elle sera rattrapée automatiquement. Toujours `false` pour une personne désactivée.
+  @JsonKey(name: 'kc_sync_pending')
+  final bool? kcSyncPending;
 
   /// Seulement dans la réponse de `getUser`.
   @JsonKey(name: 'recent_audit')

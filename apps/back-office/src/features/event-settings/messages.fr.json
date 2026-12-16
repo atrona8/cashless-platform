@@ -23,7 +23,7 @@
   "field.identity_mode": "Mode d'identité",
   "field.activation_modes": "Modes d'activation",
   "field.lost_media_policy": "Politique des bracelets perdus",
-  "field.cash_refund_single_max": "Remboursement en espèces maximal (par opération)",
+  "field.deposit_cash_return_single_max": "Caution rendue en espèces par une seule personne, au maximum",
   "field.reversal_window_minutes": "Fenêtre d'annulation (minutes, 0 à 60)",
   "field.tap_replay_window_seconds": "Fenêtre de rejeu d'un passage (secondes)",
   "field.sync_deadline_hours": "Délai de synchronisation (heures)",
@@ -66,5 +66,8 @@
   "invalid.modes": "Choisissez au moins un mode d'activation.",
   "violation": "Valeur refusée ({rule}), limite : {limit}.",
   "help.operator": "Les champs modifiables sont ceux du prestataire. Les autres, réglés par l'organisateur, sont en lecture seule.",
-  "combo.empty": "Aucun choix disponible."
+  "combo.empty": "Aucun choix disponible.",
+  "choice.version": "version {n}",
+  "choice.since": "depuis le {date}",
+  "choice.none": "Aucun"
 }

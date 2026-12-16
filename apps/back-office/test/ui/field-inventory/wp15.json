@@ -691,5 +691,14 @@
     "control": "libre",
     "source": null,
     "justification": "Champ texte ou entier d'un dialogue piloté par le schéma : nom propre au commerçant, sans liste possible."
+  },
+  {
+    "screen": "sales.cancel",
+    "file": "src/features/sales/sale-cancellation.tsx",
+    "field": "reason",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "reversePayment",
+    "justification": null
   }
 ]

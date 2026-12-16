@@ -91,5 +91,16 @@
   "import.conflict": "Importação impossível: o terminal não está revogado, ou este diário já foi importado ou é diferente do pedido.",
   "batchInProgress": "Um lote deste terminal ainda está em tratamento: tente novamente mais tarde.",
   "request.created": "Pedido criado, a aguardar outra pessoa.",
-  "request.link": "Pedidos a aprovar"
+  "request.link": "Pedidos a aprovar",
+  "jimport.title": "Importação do diário",
+  "jimport.hint": "Resultado da última importação do diário deste terminal: apenas contagens, nunca o conteúdo de uma venda.",
+  "jimport.none": "Nenhuma importação de diário para este terminal.",
+  "jimport.refresh": "Atualizar",
+  "jimport.waiting": "Pedido a aguardar validação por uma segunda pessoa.",
+  "jimport.refusedRequest": "Último pedido recusado ou expirado ({status}).",
+  "jimport.processing": "Importação em processamento.",
+  "jimport.applied": "Importação concluída: {batches} lote(s), {ops} operação(ões) processada(s), {accepted} aceite(s) e {rejected} recusada(s).",
+  "jimport.failed": "Importação recusada: nenhum lote foi aplicado.",
+  "jimport.abandoned": "{n} lote(s) abandonado(s): operações a reenviar.",
+  "jimport.missing": "{n} número(s) em falta restante(s)."
 }

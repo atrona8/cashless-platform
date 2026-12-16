@@ -23,5 +23,10 @@
   "f.taxId": "Tax ID",
   "f.createdAt": "Created on",
   "f.id": "Identifier",
-  "combo.empty": "No choice available."
+  "combo.empty": "No choice available.",
+  "tab.detail": "Details",
+  "tab.config": "Configuration",
+  "tabs.label": "Organizer tabs",
+  "edit.open": "Edit",
+  "edit.title": "Edit the organizer"
 }

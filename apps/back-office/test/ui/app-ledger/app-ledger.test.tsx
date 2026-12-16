@@ -67,9 +67,27 @@ describe('grand livre de l app (OPE-12)', () => {
     expect(screen.getByText('120 achat(s) à rembourser à la main')).toBeInTheDocument();
     expect(screen.getByText('Les 1 plus récents sur 120 sont listés.')).toBeInTheDocument();
     expect(screen.getByText('+221 77 ••• 12 34')).toBeInTheDocument();
-    expect(screen.queryByText(/mission H/)).toBeNull();
+    expect(screen.getByText('Les actions arrivent avec la mission H.')).toBeInTheDocument();
     // Pas de somme locale (870 000 + 99 000).
     expect(screen.queryByText(/969\D?000/)).toBeNull();
+  });
+
+  it('bandeau « mission H » en cinq langues', async () => {
+    const texts = {
+      fr: 'Les actions arrivent avec la mission H.',
+      en: 'Actions are coming with mission H.',
+      es: 'Las acciones llegarán con la misión H.',
+      it: 'Le azioni arriveranno con la missione H.',
+      pt: 'As ações chegarão com a missão H.',
+    } as const;
+    for (const [locale, text] of Object.entries(texts)) {
+      const { unmount } = renderWithShell(<AppLedgerScreen />, {
+        roles: ['OPERATOR_ADMIN'],
+        locale: locale as keyof typeof texts,
+      });
+      expect(await screen.findByText(text)).toBeInTheDocument();
+      unmount();
+    }
   });
 
   it('aucun bouton d action, aucune écriture', async () => {

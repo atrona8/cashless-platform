@@ -3,7 +3,7 @@
   "subtitle": "Ce que les terminaux de l'événement ont le droit de faire sans réseau.",
   "back": "Retour à l'événement",
   "event.title": "Politique de l'événement",
-  "event.help": "Une valeur laissée vide hérite du niveau au-dessus (organisateur, puis plafond du prestataire).",
+  "event.help": "Une valeur laissée vide hérite du niveau au-dessus (organisateur, puis plafond du prestataire). Deux personnes : la demande doit être approuvée avant de s'appliquer.",
   "device.title": "Politique d'un terminal",
   "device.help": "Une valeur laissée vide hérite de l'événement.",
   "device.select": "Terminal",
@@ -23,9 +23,9 @@
   "risk.max": "Exposition maximale",
   "risk.devices": "Terminaux autorisés hors ligne",
   "field.offline_enabled": "Hors ligne autorisé",
-  "field.max_per_sale": "Plafond par vente (unités mineures)",
-  "field.max_per_media_per_device": "Plafond par support et par terminal (unités mineures)",
-  "field.max_total_per_device": "Plafond total par terminal (unités mineures)",
+  "field.max_per_sale": "Plafond par vente (francs CFA ou centimes)",
+  "field.max_per_media_per_device": "Plafond par support et par terminal (francs CFA ou centimes)",
+  "field.max_total_per_device": "Plafond total par terminal (francs CFA ou centimes)",
   "field.max_snapshot_age_seconds": "Âge maximal du jeu de données (secondes, 0 à 86400)",
   "field.cash_topup_offline": "Recharge en espèces hors ligne",
   "cash.never": "Jamais autorisée",
@@ -45,5 +45,10 @@
   "saved": "Politique enregistrée. Valeurs relues ci-dessus.",
   "request.created": "Demande créée, en attente d'une seconde personne",
   "request.open": "Ouvrir la demande",
-  "combo.empty": "Aucun choix disponible."
+  "combo.empty": "Aucun choix disponible.",
+  "organizer.title": "Politique de l'organisateur",
+  "organizer.help": "Une valeur laissée vide hérite du plafond du prestataire. Elle ne le dépasse jamais. Deux personnes : la demande doit être approuvée avant de s'appliquer ; les valeurs affichées ne changent qu'après approbation.",
+  "operator.title": "Plafond hors ligne du prestataire",
+  "operator.help": "Aucun niveau inférieur (organisateur, événement, terminal) ne peut dépasser ce plafond. Deux personnes : la demande doit être approuvée avant de s'appliquer ; les valeurs affichées ne changent qu'après approbation.",
+  "clear": "Effacer le niveau"
 }

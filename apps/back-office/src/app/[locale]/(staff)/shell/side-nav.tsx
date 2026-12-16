@@ -10,7 +10,16 @@ import { useStaff } from '@/lib/staff/staff-context';
 import { SpaceSwitcher } from './space-switcher';
 import { useNavItems, useShell } from './shell-context';
 
-const GROUP_ORDER = ['main', 'event', 'control', 'staff'] as const;
+const GROUP_ORDER = [
+  'main',
+  'event',
+  'people',
+  'field',
+  'money',
+  'control',
+  'settings',
+  'staff',
+] as const;
 
 const ROW = 'relative flex items-center gap-2.5 rounded-r px-2.5 py-2 text-sm';
 

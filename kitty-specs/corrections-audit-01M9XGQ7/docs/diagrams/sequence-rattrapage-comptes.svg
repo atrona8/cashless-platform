@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2056" height="1178" viewBox="0 0 2056 1178">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<g transform="translate(66,50)">
+<rect x="1400" y="30" width="460" height="44" rx="12" ry="12" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/>
+<ellipse cx="185.0" cy="198.0" rx="125.0" ry="38.0" fill="#CCE0FF" stroke="#0052D6" stroke-width="2"/>
+<polyline points="185.0,236 185.0,990.0" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="8,6"/>
+<rect x="447.5" y="160" width="250" height="76" rx="12" ry="12" fill="#0061FF" stroke="#0047CC" stroke-width="2"/>
+<polyline points="572.5,236 572.5,990.0" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="8,6"/>
+<rect x="835.0" y="160" width="250" height="76" rx="12" ry="12" fill="#F1F5F9" stroke="#334155" stroke-width="2"/>
+<polyline points="960.0,236 960.0,990.0" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="8,6"/>
+<rect x="1222.5" y="160" width="250" height="76" rx="12" ry="12" fill="#06B6D4" stroke="#0E7490" stroke-width="2"/>
+<polyline points="1347.5,236 1347.5,990.0" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="8,6"/>
+<rect x="1610.0" y="160" width="250" height="76" rx="12" ry="12" fill="#F1F5F9" stroke="#334155" stroke-width="2"/>
+<polyline points="1735.0,236 1735.0,990.0" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="8,6"/>
+<polyline points="191.0,294.4 564.5,294.4" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="564.5,294.4 545.1931836384118,304.94736184929246 545.1931836384118,283.8526381507075" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
+<rect x="145.15" y="257.4" width="467.2" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<polyline points="578.5,375.5111111111111 952.0,375.5111111111111" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="952.0,375.5111111111111 932.6931836384118,386.0584729604036 932.6931836384118,364.96374926181863" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
+<rect x="553.45" y="338.5111111111111" width="425.6" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<polyline points="578.5,456.6222222222222 1339.5,456.6222222222222" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="1339.5,456.6222222222222 1320.1931836384117,467.1695840715147 1320.1931836384117,446.0748603729297" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
+<rect x="794.0" y="419.6222222222222" width="332.0" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<polyline points="1341.5,537.7333333333333 580.5,537.7333333333333" fill="none" stroke="#DC2626" stroke-width="2"/><polygon points="580.5,537.7333333333333 599.8068163615882,527.1859714840409 599.8068163615882,548.2806951826258" fill="#DC2626" stroke="#DC2626" stroke-width="1"/>
+<rect x="887.6" y="500.73333333333335" width="144.8" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<polyline points="566.5,618.8444444444444 193.0,618.8444444444444" fill="none" stroke="#047857" stroke-width="2" stroke-dasharray="8,6"/><polygon points="193.0,618.8444444444444 212.3068163615882,608.297082595152 212.3068163615882,629.3918062937369" fill="#047857" stroke="#047857" stroke-width="1"/>
+<rect x="93.14999999999998" y="581.8444444444444" width="571.2" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<polyline points="1729.0,699.9555555555555 968.0,699.9555555555555" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="968.0,699.9555555555555 987.3068163615882,689.4081937062631 987.3068163615882,710.502917404848" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
+<rect x="1124.3" y="662.9555555555555" width="446.40000000000003" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<polyline points="1729.0,781.0666666666667 1355.5,781.0666666666667" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="1355.5,781.0666666666667 1374.8068163615883,770.5193048173743 1374.8068163615883,791.6140285159591" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
+<rect x="1172.45" y="744.0666666666667" width="737.6" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<polyline points="1729.0,862.1777777777778 968.0,862.1777777777778" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="968.0,862.1777777777778 987.3068163615882,851.6304159284854 987.3068163615882,872.7251396270702" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
+<rect x="1129.5" y="825.1777777777778" width="436.0" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<polyline points="1729.0,943.288888888889 968.0,943.288888888889" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="968.0,943.288888888889 987.3068163615882,932.7415270395966 987.3068163615882,953.8362507381814" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
+<rect x="1087.9" y="906.288888888889" width="519.2" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<text x="60" y="62.65" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="400" fill="#0F172A" text-anchor="start">Rattrapage des comptes du personnel</text>
+<text x="60" y="105.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#64748B" text-anchor="start">Un échec de Keycloak ne laisse ni compte orphelin ni réactivation perdue</text>
+<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Implémenté, revu, non fusionné</text>
+<text x="185.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Back-office</text>
+<text x="572.5" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#FFFFFF" text-anchor="middle">API centrale</text>
+<text x="960.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#374151" text-anchor="middle">Base</text>
+<text x="1347.5" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Keycloak</text>
+<text x="1735.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#374151" text-anchor="middle">Travailleur</text>
+<text x="378.75" y="275.67499999999995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Réactiver une personne ou accès du caissier</text>
+<text x="34.0" y="297.45" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">1</text>
+<text x="766.25" y="356.7861111111111" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Réactiver et marquer « à synchroniser »</text>
+<text x="34.0" y="378.56111111111113" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">2</text>
+<text x="960.0" y="437.8972222222222" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Réactiver le compte (cashless)</text>
+<text x="34.0" y="459.6722222222222" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">3</text>
+<text x="960.0" y="519.0083333333333" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Échec réseau</text>
+<text x="34.0" y="540.7833333333333" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">4</text>
+<text x="378.75" y="600.1194444444444" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Réactivée en base ; état « à synchroniser » (ADR-381)</text>
+<text x="34.0" y="621.8944444444444" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">5</text>
+<text x="1347.5" y="681.2305555555555" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Lire les marques et les miroirs manquants</text>
+<text x="34.0" y="703.0055555555555" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">6</text>
+<text x="1541.25" y="762.3416666666667" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Rejouer l&#x27;activation, ou chercher le compte par identifiant (ADR-378)</text>
+<text x="34.0" y="784.1166666666667" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">7</text>
+<text x="1347.5" y="843.4527777777778" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Enregistrer le miroir retrouvé (ADR-379)</text>
+<text x="34.0" y="865.2277777777778" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">8</text>
+<text x="1347.5" y="924.563888888889" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Effacer la marque : audit USER_KC_SYNC_RECOVERED</text>
+<text x="34.0" y="946.338888888889" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">9</text>
+<text x="60" y="1023.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Livré (FR-023, FR-024 ; RISK-1, RISK-2 de la revue de E). La marque est posée dans la transaction, avant l&#x27;appel à Keycloak ; la base garde la vérité.</text>
+<text x="60" y="1048.0" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">La recherche remplace bruteForceStatus dans la liste fermée ; la maintenance n&#x27;enregistre que les personnes que staff_mirror_missing rend (OP-N349, OP-N350).</text>
+</g>
+</svg>

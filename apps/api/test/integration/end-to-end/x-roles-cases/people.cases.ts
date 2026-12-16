@@ -7,6 +7,16 @@ export const cases: XRolesCase[] = [
   { operationId: 'listUsers' },
   { operationId: 'createUser' },
   {
+    operationId: 'createStaffInvitation',
+    note: 'ADR-375 : e-mail distinct à chaque appel.',
+    prepare: (fx) =>
+      Promise.resolve({
+        method: 'POST',
+        path: `/operators/${fx.ids.operator_id}/staff-invitations`,
+        body: { display_name: 'Invitée matrice', email: `matrice-${randomUUID()}@festival.test` },
+      }),
+  },
+  {
     operationId: 'createStaffAccount',
     note: 'ADR-346 : e-mail distinct à chaque appel (le faux des comptes refuse un identifiant déjà créé).',
     prepare: (fx) =>
@@ -30,6 +40,15 @@ export const cases: XRolesCase[] = [
     prepare: async (fx, role) => ({
       method: 'POST',
       path: `/operators/${fx.ids.operator_id}/users/${(await freshAssignment(fx, managedTarget(fx, role))).userId}/disable`,
+      body: {},
+    }),
+  },
+  {
+    operationId: 'sendUserInvitation',
+    note: 'ADR-375 : même personne neuve et même droit que disableUser (règle « qui gère qui » de la mission E).',
+    prepare: async (fx, role) => ({
+      method: 'POST',
+      path: `/operators/${fx.ids.operator_id}/users/${(await freshAssignment(fx, managedTarget(fx, role))).userId}/invitation`,
       body: {},
     }),
   },

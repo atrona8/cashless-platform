@@ -804,7 +804,8 @@
   "regles": [
    "Lecture seule pour les prestataires ; écriture par la plateforme seulement, à deux personnes.",
    "Les valeurs non confirmées par le juriste portent la mention « Provisoire » : elles ne doivent jamais paraître validées.",
-   "Modes de l’app, du plus étroit au plus large : Aucun usage, Achat sur bracelet, Achat sur bracelet et QR, Portefeuille de l’app."
+   "Modes de l’app, du plus étroit au plus large : Aucun usage, Achat sur bracelet, Achat sur bracelet et QR, Portefeuille de l’app.",
+   "Niveau PLATFORM de la configuration (ancien BO-06 et BO-07) fondu dans cet écran ; /[locale]/config redirige ici pour la plateforme."
   ],
   "changements_spec2": [
    "Nouvelle colonne : modes de l’app permis dans le pays (app_modes_allowed) ; « Aucun usage » tant que l’avis écrit du juriste manque (ADR-306).",
@@ -908,13 +909,15 @@
   ],
   "mene_a": [
    "COM-05",
-   "Bloquer un versement (fenêtre)"
+   "Bloquer un versement (fenêtre)",
+   "PLT-12"
   ],
   "regles": [
    "La plateforme valide, le prestataire paie et confirme (ADR-296, gardé par ADR-306).",
    "Deux origines : les événements clôturés, et l’arrêté mensuel du grand livre de l’app de chaque prestataire.",
    "Contestation vers le haut : selon le réglage par prestataire, un versement peut être « Contesté » ou « Bloqué », avec motif et durée maximale.",
-   "Bloquer exige un motif visible du prestataire."
+   "Bloquer exige un motif visible du prestataire.",
+   "Le lien « Justificatif » du versement n’est pas affiché ici tant que getOperatorPayoutJustification refuse le PLATFORM_ADMIN (OP-N237). Ouvrir une ligne de redevance (getRoyaltyLine) se fait en panneau ; les règles de redevance sont dans PLT-12."
   ],
   "changements_spec2": [
    "Nouvelle ligne : la redevance de l’arrêté mensuel du grand livre de l’app (ADR-305).",
@@ -1525,12 +1528,15 @@
    "Seuls les réglages du prestataire sont modifiables ; ceux de l’organisateur sont en lecture, avec leur auteur.",
    "Pendant « En cours », un changement passe par deux personnes ; après, plus de changement.",
    "Les bornes de la base sont affichées sous chaque champ.",
-   "Sous le bouton : « Une seconde personne de {organisation} devra valider. Valable 24 h. »"
+   "Sous le bouton : « Une seconde personne de {organisation} devra valider. Valable 24 h. »",
+   "Route du code : operator-settings (page propre de réglages du prestataire), niveau OPERATOR de la configuration (ancien BO-07) avec, en panneau, le plafond hors ligne du prestataire.",
+   "Plafond hors ligne (setOfflineCeiling) : OPERATOR_ADMIN seulement ; pendant « En cours », le changement répond 202 et passe par une demande à deux (OFFLINE_LIMITS_CHANGE, COM-05)."
   ],
   "changements_spec2": [
    "Retirés : verrouillage de la borne (borne retirée) et remboursement vers un autre numéro (plus de remboursement) (ADR-302).",
    "Ajoutés : sessions des caissiers (inactivité, durée maximale) (§9.8).",
-   "Les limites hors ligne pendant l’événement passent par l’action OFFLINE_LIMITS_CHANGE (ADR-305)."
+   "Les limites hors ligne pendant l’événement passent par l’action OFFLINE_LIMITS_CHANGE (ADR-305).",
+   "Mission AU (WP01, 15/12/2026) : route operator-settings ajoutée, plafond hors ligne du prestataire, absorbe BO-06 à BO-08 pour le niveau OPERATOR. Maquette du panneau : html/OPE-07--plafond.html."
   ],
   "url": "/prestataire/evenements/{evt}/reglages",
   "acces": "OPERATOR_ADMIN : réglages du prestataire seulement ; ceux de l’organisateur en lecture.",
@@ -1538,7 +1544,8 @@
    "Brouillon : effet direct",
    "En cours : à deux (EVENT_OPERATOR_SETTINGS_CHANGE, OFFLINE_LIMITS_CHANGE)",
    "Après la fin des ventes : lecture seule",
-   "Après l’envoi : le bouton est remplacé par « Demande envoyée à {hh:mm}. En attente d’une seconde personne de {organisation}. Expire dans {durée}. » avec le lien « Voir la demande » (COM-05) ; aucun second envoi identique (états de l’écran d’origine, guide §5.7)"
+   "Après l’envoi : le bouton est remplacé par « Demande envoyée à {hh:mm}. En attente d’une seconde personne de {organisation}. Expire dans {durée}. » avec le lien « Voir la demande » (COM-05) ; aucun second envoi identique (états de l’écran d’origine, guide §5.7)",
+   "Panneau du plafond hors ligne : valeur en vigueur, bornes, demande en attente"
   ],
   "actions": [
    {
@@ -1550,6 +1557,11 @@
     "action": "Enregistrer",
     "cible": "OPE-07",
     "condition": "en Brouillon"
+   },
+   {
+    "action": "Changer le plafond hors ligne",
+    "cible": "COM-05",
+    "condition": "pendant En cours : demande à deux ; sinon effet direct"
    }
   ],
   "erreurs": [
@@ -1572,7 +1584,8 @@
   "fichiers": {
    "svg": "figma/svg/OPE-07.svg",
    "png": "png/OPE-07.png",
-   "html": "html/OPE-07.html"
+   "html": "html/OPE-07.html",
+   "note": "maquette HTML et PNG ; variante OPE-07--plafond (mission AU) ; pas de SVG Figma pour la variante"
   }
  },
  {
@@ -1661,12 +1674,14 @@
    "L’échec est noté par une personne distincte de celles qui ont validé et confirmé.",
    "Un versement du prestataire à lui-même ne demande ni validation ni virement : il apparaît dans « Payés » avec la mention « Écrit par le système ».",
    "Export CSV du lot « À payer » pour la banque ou Wave Business.",
-   "Confirmation avant envoi (proposé, à valider) : fenêtre rappelant le montant, la devise et le bénéficiaire ; le bouton reprend l'action (« Confirmer le virement de 1 284 300 F à Bar du Fleuve »). Après succès : message d'état en bas de l'écran (toast) et ligne mise à jour."
+   "Confirmation avant envoi (proposé, à valider) : fenêtre rappelant le montant, la devise et le bénéficiaire ; le bouton reprend l'action (« Confirmer le virement de 1 284 300 F à Bar du Fleuve »). Après succès : message d'état en bas de l'écran (toast) et ligne mise à jour.",
+   "Lien « Justificatif » sur un versement (getOperatorPayoutJustification) : affiché à l’OPERATOR_ADMIN ; masqué dans PLT-07 pour le PLATFORM_ADMIN tant que l’opération lui répond 403 (OP-N237)."
   ],
   "changements_spec2": [
    "Celui qui paie valide (ADR-306) : le prestataire valide la compensation qu’il paie ; la redevance reste validée par la plateforme.",
    "Compensation recalculée sans réserve pour remboursements : liaison réglée au début du règlement, un seul virement (ADR-302, ADR-305).",
-   "Versement du prestataire à lui-même : écrit par le système (arrêté mensuel de l’app, ADR-305)."
+   "Versement du prestataire à lui-même : écrit par le système (arrêté mensuel de l’app, ADR-305).",
+   "Mission AU (WP01, 15/12/2026) : lien « Justificatif » ajouté (WP12, FR-009)."
   ],
   "url": "/prestataire/versements?onglet=a-payer",
   "acces": "OPERATOR_ADMIN : valide ce que le prestataire paie (compensation, commerçants si détenteur du guichet), confirme ses virements.",
@@ -1702,6 +1717,11 @@
     "action": "Grand livre de l’app",
     "cible": "OPE-12",
     "condition": ""
+   },
+   {
+    "action": "Justificatif",
+    "cible": "Panneau",
+    "condition": "OPERATOR_ADMIN"
    }
   ],
   "erreurs": [
@@ -1755,13 +1775,15 @@
    "Arrêté mensuel : préparé le 1er de chaque mois ; la redevance part en validation à la plateforme (PLT-07), le versement du prestataire à lui-même est écrit par le système.",
    "Paiement confirmé trop tard : le festivalier n’a pas reçu d’UV. Le prestataire le rembourse hors du système, puis « Noter le remboursement » crée une écriture à deux (ADJUSTMENT).",
    "Achat au-delà d’un plafond : crédité en entier, signalé pour le juriste ; rien à faire au back-office sauf consulter.",
-   "Confirmation avant « Noter le remboursement » (proposé, à valider) : montant, devise, festivalier ; l'écriture ADJUSTMENT part en demande à deux (talon COM-05), le message d'état le dit."
+   "Confirmation avant « Noter le remboursement » (proposé, à valider) : montant, devise, festivalier ; l'écriture ADJUSTMENT part en demande à deux (talon COM-05), le message d'état le dit.",
+   "Lecture seule : tant que le contrat n’a pas d’action de la mission H, l’écran affiche « Les actions arrivent avec la mission H » (cinq langues) et n’offre aucune action."
   ],
   "changements_spec2": [
    "Nouvel écran : un grand livre par prestataire et par devise reçoit l’argent des achats dans l’app (ADR-302).",
    "Liaisons par événement, réglées au début du règlement (ADR-305).",
    "Arrêté mensuel : redevance et versement du prestataire à lui-même (ADR-305).",
-   "Achats confirmés trop tard à rembourser à la main (APP_DIRECT_LATE_PAYMENT, ADR-306)."
+   "Achats confirmés trop tard à rembourser à la main (APP_DIRECT_LATE_PAYMENT, ADR-306).",
+   "Mission AU (WP01, 15/12/2026) : lecture seule décrite (WP12, FR-010) ; les écritures manuelles de la maquette d’origine sont reportées à la mission H."
   ],
   "url": "/prestataire/grand-livre-app?devise=XOF",
   "acces": "OPERATOR_ADMIN. Écritures manuelles à deux (ADJUSTMENT).",
@@ -1770,7 +1792,8 @@
    "Arrêté du mois : redevance à valider par la plateforme",
    "Écart de liaison : bandeau rouge si le contrôle échoue",
    "Confirmation du remboursement : montant et festivalier",
-   "Aucune liaison : « Aucune liaison ouverte. » (proposé, à valider)"
+   "Aucune liaison : « Aucune liaison ouverte. » (proposé, à valider)",
+   "Lecture seule avec le message « Les actions arrivent avec la mission H »"
   ],
   "actions": [
    {
@@ -2315,7 +2338,8 @@
    "Un réglage d’un autre rôle est en lecture avec la mention « Réglé par le prestataire ».",
    "Une valeur hors bornes légales est refusée avec la règle citée.",
    "Pendant l’événement, chaque changement est validé par une seconde personne.",
-   "Sous le bouton : « Une seconde personne de {organisation} devra valider. Valable 24 h. »"
+   "Sous le bouton : « Une seconde personne de {organisation} devra valider. Valable 24 h. »",
+   "Niveau ORGANIZER de la configuration (ancien BO-06 à BO-08) fondu dans cet écran ; l’onglet App festivalier (ORG-20) remplace l’ancien choix des moyens de paiement (BO-16)."
   ],
   "changements_spec2": [
    "Onglets revus : Général, Bracelets et caution, App festivalier (ORG-20), Guichet, Terminaux, Personnel, Hors ligne.",
@@ -2381,7 +2405,8 @@
    "Les deux interrupteurs sont ouverts par défaut et ne peuvent que fermer un usage permis par le mode du prestataire.",
    "Ici, le mode du prestataire (« Achat sur bracelet ») ne permet pas le QR : l’interrupteur QR est grisé avec la phrase qui dit pourquoi.",
    "Fermer l’achat depuis l’app : les festivaliers achètent au guichet seulement ; l’app le leur dit.",
-   "Pendant l’événement, un changement passe par deux personnes."
+   "Pendant l’événement, un changement passe par deux personnes.",
+   "Le choix des moyens de paiement de l’événement (ancien BO-16, route events/[eventId]/psp) est fondu dans cet onglet."
   ],
   "changements_spec2": [
    "Nouvel écran : l’organisateur peut fermer, pour son événement, l’achat d’UV depuis l’app vers ses bracelets (app_load_allowed) et le paiement par QR à ses stands (app_qr_allowed) (ADR-306).",
@@ -2438,12 +2463,15 @@
    "Le risque maximal se recalcule à chaque saisie (plafond par terminal × terminaux autorisés).",
    "Un plafond raboté par le prestataire est signalé : « Limité à 400 000 F par le prestataire. »",
    "Exceptions par terminal ; un téléphone personnel est toujours « Hors ligne interdit ».",
-   "Sous le bouton : « Une seconde personne de {organisation} devra valider. Valable 24 h. »"
+   "Sous le bouton : « Une seconde personne de {organisation} devra valider. Valable 24 h. »",
+   "Politique de l’organisateur (setOrganizerOfflinePolicy, ORGANIZER_ADMIN) : bloc au-dessus des exceptions par terminal ; pendant « En cours », 202 et demande à deux (OFFLINE_LIMITS_CHANGE).",
+   "La politique de l’organisateur ne dépasse jamais le plafond du prestataire (OPE-07) ; la borne est citée sous le champ."
   ],
   "changements_spec2": [
    "« Recharges en espèces hors ligne » retiré : le guichet ne fonctionne jamais hors ligne (ADR-137, ADR-304).",
    "Changement pendant l’événement : action OFFLINE_LIMITS_CHANGE à deux (ADR-305).",
-   "Sans passerelle, une coupure d’Internet arrête le guichet et l’app : rappel sur l’écran."
+   "Sans passerelle, une coupure d’Internet arrête le guichet et l’app : rappel sur l’écran.",
+   "Mission AU (WP01, 15/12/2026) : bloc de la politique de l’organisateur ajouté (WP09)."
   ],
   "url": "/organisateur/evenements/{evt}/reglages/hors-ligne",
   "acces": "ORGANIZER_ADMIN. Plafonds bornés par le prestataire.",
@@ -2451,7 +2479,8 @@
    "Hors ligne interdit par défaut",
    "Plafond raboté signalé",
    "Risque maximal recalculé à chaque saisie",
-   "Après l’envoi : le bouton est remplacé par « Demande envoyée à {hh:mm}. En attente d’une seconde personne de {organisation}. Expire dans {durée}. » avec le lien « Voir la demande » (COM-05) ; aucun second envoi identique (états de l’écran d’origine, guide §5.7)"
+   "Après l’envoi : le bouton est remplacé par « Demande envoyée à {hh:mm}. En attente d’une seconde personne de {organisation}. Expire dans {durée}. » avec le lien « Voir la demande » (COM-05) ; aucun second envoi identique (états de l’écran d’origine, guide §5.7)",
+   "Bloc « Politique de l’organisateur » : valeurs en vigueur et demande en attente"
   ],
   "actions": [
    {
@@ -2497,7 +2526,8 @@
   ],
   "mene_a": [
    "ORG-07",
-   "ORG-08"
+   "ORG-08",
+   "ORG-24 (vendeurs, lecture)"
   ],
   "regles": [
    "Interne : recettes à l’organisateur, géré par lui. Externe : organisation tierce, comptabilité séparée, administrateur invité.",
@@ -2947,7 +2977,8 @@
   ],
   "mene_a": [
    "Détail d’un lot",
-   "Suspendre le lot (fenêtre)"
+   "Suspendre le lot (fenêtre)",
+   "ORG-13b"
   ],
   "regles": [
    "Inventaire par lot : commandés, en stock, remis, actifs, suspendus, en liste noire, remplacés, rendus, retirés.",
@@ -3174,7 +3205,8 @@
    "Ordre de référence rappelé : caisses, anomalies, casse et retrait des bracelets, liaison, droits de place, frais, redevance, versements.",
    "Les conditions du passage en règlement citent l’anomalie ISSUANCE_COVERAGE_GAP, avec un lien vers ORG-15.",
    "Sous le bouton : « Une seconde personne de {organisation} devra valider. Valable 24 h. »",
-   "Ton des rappels : neutre et factuel (« Les conditions du règlement sont remplies depuis le {date}. Il reste à demander le passage. Votre prestataire sera prévenu aujourd’hui. »), sans formule de menace."
+   "Ton des rappels : neutre et factuel (« Les conditions du règlement sont remplies depuis le {date}. Il reste à demander le passage. Votre prestataire sera prévenu aujourd’hui. »), sans formule de menace.",
+   "Avant « Rapprochement » et avant « Règlement », le bloc « Terminaux à remonter » (getEventDeviceSyncStatus) liste les terminaux dont les ventes ne sont pas toutes remontées ; tant qu’il en reste, la phrase de la condition le dit."
   ],
   "changements_spec2": [
    "Six étapes : « Remboursements » retirée ; le règlement mène directement à « Clôturé » (ADR-302).",
@@ -3182,7 +3214,8 @@
    "Condition « autorité de débit revenue au central » retirée (passerelle en V2).",
    "Ce qui se passera au règlement : casse, bracelets retirés, liaison réglée, frais, versements préparés.",
    "Rappels par e-mail et notification ; escalade au prestataire après trois rappels (ADR-305, ADR-306).",
-   "Condition ISSUANCE_COVERAGE_GAP (ADR-316) avant le règlement."
+   "Condition ISSUANCE_COVERAGE_GAP (ADR-316) avant le règlement.",
+   "Mission AU (WP01, 15/12/2026) : bloc des terminaux à remonter décrit (livré par la reprise de la PR #68, vérifié par WP09)."
   ],
   "url": "/organisateur/evenements/{evt}/cloture",
   "acces": "ORGANIZER_ADMIN de l’événement : seul pour Fin des ventes et Rapprochement ; à deux pour En cours, Règlement, Clôturé.",
@@ -3194,7 +3227,8 @@
    "Condition « Aucune anomalie ISSUANCE_COVERAGE_GAP ouverte » (passage en règlement) : bouton inactif tant qu’elle l’est",
    "Après l’envoi : le bouton est remplacé par « Demande envoyée à {hh:mm}. En attente d’une seconde personne de {organisation}. Expire dans {durée}. » avec le lien « Voir la demande » (COM-05) ; aucun second envoi identique (états de l’écran d’origine, guide §5.7)",
    "Conditions non remplies : chaque condition en rouge avec son nombre (par exemple « Anomalies ouvertes : 7, dont 3 bloquent le règlement ») et un lien d’action (« Résoudre » vers ORG-15) ; bouton inactif ; la raison est écrite à côté du bouton, pas seulement dans une infobulle",
-   "Condition ISSUANCE_COVERAGE_GAP non remplie : « Une anomalie de couverture d’émission est ouverte. Résolvez-la avant le règlement. » avec lien vers ORG-15"
+   "Condition ISSUANCE_COVERAGE_GAP non remplie : « Une anomalie de couverture d’émission est ouverte. Résolvez-la avant le règlement. » avec lien vers ORG-15",
+   "Bloc « Terminaux à remonter » : liste des terminaux et nombre de ventes en attente, ou « Tous les terminaux ont remonté leurs ventes »"
   ],
   "actions": [
    {
@@ -3644,17 +3678,20 @@
   ],
   "regles": [
    "Levée d’un numéro manquant : deux personnes ; refusée si un lot en cours couvre le numéro, le bouton le dit.",
-   "Terminal révoqué : « Importer son journal » (fichier exporté de l’appareil), deux personnes."
+   "Terminal révoqué : « Importer son journal » (fichier exporté de l’appareil), deux personnes.",
+   "Résultat de l’import de journal (getDeviceJournalImport, SUPERVISOR et ORGANIZER_ADMIN en lecture ; importDeviceJournal : SUPERVISOR seulement) : lignes importées, lignes refusées avec leur motif, jamais le contenu brut d’une vente."
   ],
   "changements_spec2": [
-   "Plus de code de maintenance de borne (ADR-302)."
+   "Plus de code de maintenance de borne (ADR-302).",
+   "Mission AU (WP01, 15/12/2026) : résultat de l’import de journal ajouté (WP13)."
   ],
   "url": "/supervision/{evt}/terminaux/{serial}",
   "acces": "SUPERVISOR (et ORGANIZER_ADMIN par ORG-09). Actions à deux superviseurs.",
   "etats": [
    "État, numéros, lots, snapshot",
    "Numéro manquant : bouton de levée",
-   "Révoqué : import du journal"
+   "Révoqué : import du journal",
+   "Import de journal : en cours, terminé, lignes refusées"
   ],
   "actions": [
    {
@@ -3666,6 +3703,11 @@
     "action": "Importer le journal",
     "cible": "COM-05",
     "condition": "DEVICE_JOURNAL_IMPORT, terminal révoqué seulement"
+   },
+   {
+    "action": "Importer le journal du terminal",
+    "cible": "Fenêtre",
+    "condition": "SUPERVISOR"
    }
   ],
   "erreurs": [
@@ -4295,7 +4337,7 @@
   "profil_nom": "Administrateur d’un commerçant",
   "role": "MERCHANT_ADMIN",
   "titre": "Administrateurs du commerçant",
-  "statut_v2": "inchangé",
+  "statut_v2": "modifié",
   "objectif": "Inviter d’autres administrateurs du commerçant, retirer un accès.",
   "vient_de": [
    "Barre latérale"
@@ -4305,13 +4347,18 @@
   ],
   "regles": [
    "Invitation par e-mail, valable 72 h ; renvoi possible.",
-   "On ne peut pas se retirer soi-même s’il ne reste personne."
+   "On ne peut pas se retirer soi-même s’il ne reste personne.",
+   "Inviter un administrateur, renvoyer l’invitation et retirer un administrateur : MERCHANT_ADMIN seulement, par les opérations d’invitation du contrat (mêmes gestes que PLT-03, OPE-04 et ORG-07) ; un administrateur ne se retire pas lui-même."
   ],
-  "changements_spec2": [],
+  "changements_spec2": [
+   "Mission AU (WP01, 15/12/2026) : inviter, renvoyer, retirer (WP10, FR-003)."
+  ],
   "url": "/commercant/{mch}/administrateurs",
   "acces": "MERCHANT_ADMIN.",
   "etats": [
-   "Actif, Invitation envoyée (expire le…)"
+   "Actif, Invitation envoyée (expire le…)",
+   "Invitation envoyée, en attente d’activation",
+   "Aucun autre administrateur : consigne d’en inviter un"
   ],
   "actions": [
    {
@@ -4328,6 +4375,21 @@
     "action": "Retirer",
     "cible": "Fenêtre",
     "condition": ""
+   },
+   {
+    "action": "Inviter",
+    "cible": "Fenêtre",
+    "condition": "MERCHANT_ADMIN"
+   },
+   {
+    "action": "Renvoyer l’invitation",
+    "cible": "Confirmation",
+    "condition": "invitation en attente"
+   },
+   {
+    "action": "Retirer",
+    "cible": "Confirmation",
+    "condition": "pas soi-même"
    }
   ],
   "erreurs": [
@@ -4743,6 +4805,1305 @@
    "png": "png/SUP-10.png",
    "html": "html/SUP-10.html",
    "note": "maquette HTML et PNG ; pas de SVG Figma"
+  }
+ },
+ {
+  "id": "PLT-12",
+  "profil": "PLT",
+  "profil_nom": "Administrateur de la plateforme",
+  "role": "PLATFORM_ADMIN",
+  "titre": "Règles de redevance d’un prestataire",
+  "statut_v2": "nouveau",
+  "objectif": "Lister les règles de redevance (plateforme vers prestataire) d’un prestataire, en créer une, remplacer une règle en vigueur et ouvrir une ligne de redevance calculée.",
+  "vient_de": [
+   "PLT-03",
+   "PLT-07"
+  ],
+  "mene_a": [
+   "PLT-07 (ligne de redevance en panneau)",
+   "COM-06"
+  ],
+  "regles": [
+   "Seul le PLATFORM_ADMIN crée une règle (createPlatformFeeRule) ; l’OPERATOR_ADMIN du prestataire les lit seulement (listPlatformFeeRules), sans aucun bouton d’écriture.",
+   "Une règle ne se modifie jamais : « Remplacer » crée une nouvelle règle et ferme l’ancienne à la date d’effet ; l’historique reste visible (onglet Fermées).",
+   "Une règle en vigueur de même portée, même payeur, même bénéficiaire et même assiette refuse la création : 409 CONFLICT_STATE. L’écran explique le conflit et propose « Remplacer la règle en vigueur » (fenêtre préremplie).",
+   "Chaque création est journalisée (FEE_RULE_CREATED, COM-06) ; l’écran le dit sous le bouton.",
+   "Le taux est saisi en pourcentage (0 à 100, une décimale) et envoyé en points de base ; une borne hors limites est citée sous le champ.",
+   "Ouvrir une ligne de redevance (getRoyaltyLine) affiche son calcul en panneau, sans quitter la liste ; aucun montant de tiers n’y figure."
+  ],
+  "changements_spec2": [
+   "Mission AU (WP01, 15/12/2026) : écran ajouté (FR-027, C-006) ; route PLT : platform/fee-rules ; opérations listPlatformFeeRules, createPlatformFeeRule, getRoyaltyLine. Question de contrat laissée au porteur : aucune opération « remplacer » pour la portée PLATFORM_CONTRACT, le remplacement est une création à valid_from."
+  ],
+  "url": "/platform/fee-rules (route du code ; URL de maquette proposée : /plateforme/redevance/regles)",
+  "acces": "PLATFORM_ADMIN écrit et lit ; OPERATOR_ADMIN lit ses propres règles (écran non proposé à ce rôle dans le menu de la mission).",
+  "etats": [
+   "Vide : « Aucune règle de redevance pour ce prestataire. Créez la première. »",
+   "Liste : règles En vigueur et Fermées",
+   "Création : fenêtre avec contrat, payeur, bénéficiaire, assiette, taux, montant fixe, déclenchement, début d’effet",
+   "Conflit 409 : bandeau d’erreur dans la fenêtre et bouton « Remplacer la règle en vigueur »",
+   "Chargement : lignes grises ; Erreur : « Une erreur est survenue » avec « Réessayer »"
+  ],
+  "actions": [
+   {
+    "action": "Nouvelle règle",
+    "cible": "Fenêtre",
+    "condition": "PLATFORM_ADMIN"
+   },
+   {
+    "action": "Remplacer",
+    "cible": "Fenêtre",
+    "condition": "règle En vigueur, PLATFORM_ADMIN"
+   },
+   {
+    "action": "Ouvrir une ligne de redevance",
+    "cible": "PLT-07 (panneau)",
+    "condition": ""
+   },
+   {
+    "action": "Journal des changements",
+    "cible": "COM-06",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Règle en vigueur de même portée, payeur, bénéficiaire et assiette",
+    "message": "« Une règle est déjà en vigueur pour cette portée. Remplacez-la plutôt que d’en créer une seconde. » avec le bouton « Remplacer la règle en vigueur »"
+   },
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Taux ou montants hors bornes, minimum supérieur au maximum",
+    "message": "Sous le champ : bornes affichées, saisie conservée"
+   },
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle autre que PLATFORM_ADMIN pour l’écriture",
+    "message": "Boutons absents ; si l’appel est tenté : « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. »"
+   },
+   {
+    "code": "404 NOT_FOUND",
+    "cas": "Prestataire ou contrat inconnu",
+    "message": "« Ce prestataire n’existe pas ou n’est plus accessible. »"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": "png/PLT-12.png",
+   "html": "html/PLT-12.html",
+   "note": "maquettes HTML et PNG : PLT-12, PLT-12--vide, PLT-12--409 ; pas de SVG Figma"
+  }
+ },
+ {
+  "id": "OPE-19",
+  "profil": "OPE",
+  "profil_nom": "Administrateur du prestataire",
+  "role": "OPERATOR_ADMIN, ORGANIZER_ADMIN (lecture)",
+  "titre": "Correspondances comptables",
+  "statut_v2": "nouveau",
+  "objectif": "Montrer la version courante des correspondances entre comptes de l’app et comptes légaux, son historique, et publier une nouvelle version à date d’effet.",
+  "vient_de": [
+   "Barre latérale (thème Argent)",
+   "OPE-16"
+  ],
+  "mene_a": [
+   "COM-06",
+   "OPE-16"
+  ],
+  "regles": [
+   "L’OPERATOR_ADMIN publie une nouvelle version (createAccountMappingVersion) ; l’ORGANIZER_ADMIN lit seulement (listAccountMappings) : aucun bouton d’écriture pour lui, bandeau « Vous consultez les correspondances de votre prestataire. »",
+   "Une version publiée ne change jamais : une nouvelle version remplace la précédente à sa date d’effet ; les versions passées restent consultables.",
+   "Chaque ligne relie un objet de compte de l’app (et un type de transaction, ou « Tous ») à un compte légal débité et un compte légal crédité.",
+   "La date d’effet ne peut pas être dans le passé de la dernière version.",
+   "Écran lié à OP-N3 (validation par l’expert-comptable) : les comptes affichés sont des données fictives de maquette."
+  ],
+  "changements_spec2": [
+   "Mission AU (WP01, 15/12/2026) : écran ajouté (FR-027, C-006) ; route OPE : account-mappings ; opérations listAccountMappings (paramètre entity_party_id), createAccountMappingVersion."
+  ],
+  "url": "/account-mappings (route du code ; URL de maquette proposée : /prestataire/correspondances-comptables)",
+  "acces": "OPERATOR_ADMIN écrit et lit ; ORGANIZER_ADMIN lit.",
+  "etats": [
+   "Vide : « Aucune correspondance publiée. Publiez la première version. »",
+   "Version courante : numéro, date d’effet, lignes",
+   "Historique : versions passées, ouvrables en lecture",
+   "Lecture seule (ORGANIZER_ADMIN) : bandeau et aucun bouton",
+   "Création : fenêtre avec date d’effet et lignes",
+   "Erreur : « Une erreur est survenue » avec « Réessayer »"
+  ],
+  "actions": [
+   {
+    "action": "Publier une nouvelle version",
+    "cible": "Fenêtre",
+    "condition": "OPERATOR_ADMIN"
+   },
+   {
+    "action": "Ouvrir une version passée",
+    "cible": "OPE-19",
+    "condition": ""
+   },
+   {
+    "action": "Journal des changements",
+    "cible": "COM-06",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Ligne incomplète, compte inconnu, date d’effet antérieure à la version courante",
+    "message": "Sous le champ concerné ; saisie conservée"
+   },
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Une autre version a été publiée entre-temps",
+    "message": "« Une autre version vient d’être publiée. Rechargez. »"
+   },
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle insuffisant",
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. »"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": "png/OPE-19.png",
+   "html": "html/OPE-19.html",
+   "note": "maquettes HTML et PNG : OPE-19, OPE-19--vide, OPE-19--lecture-seule, OPE-19--nouvelle-version ; pas de SVG Figma"
+  }
+ },
+ {
+  "id": "ORG-13b",
+  "profil": "ORG",
+  "profil_nom": "Administrateur de l’organisateur",
+  "role": "ORGANIZER_ADMIN",
+  "titre": "Lot de bracelets : codes de rattachement et rattrapage",
+  "statut_v2": "nouveau (complète ORG-13)",
+  "objectif": "Modifier un lot commandé, commander les codes de rattachement une seule fois, importer les associations en CSV avec leurs lignes refusées, et relancer le rattrapage du préchargement.",
+  "vient_de": [
+   "ORG-13"
+  ],
+  "mene_a": [
+   "ORG-13",
+   "COM-06"
+  ],
+  "regles": [
+   "Modifier un lot (updateMediaBatch) : quantité, référence de commande d’impression, crédits offerts, caution, mode de caution, réutilisation ; seulement tant que le lot est « Commandé ».",
+   "Commander les codes (issueClaimCodeOrder) : une seule fois par lot. Le fichier est téléchargé aussitôt et jamais gardé ni affiché ; un second essai rend 409 et l’écran dit « Codes déjà commandés ». Aucun code, PIN ni secret n’est jamais montré à l’écran.",
+   "Importer les associations (importClaimCodeAssociations) : le CSV est envoyé tel quel, jamais relu ni affiché. Le résultat montre le nombre de lignes acceptées et la liste des lignes refusées (numéro de ligne et motif), sans reproduire le contenu d’une ligne.",
+   "Rattraper le préchargement (catchUpBatchPreload) : relancer tant que le nombre traité de la réponse est supérieur à 0 ; l’écran affiche « {n} bracelets traités, relancez » puis « Préchargement terminé » quand il vaut 0.",
+   "Lecture seule : si l’événement est clos, aucune action n’est offerte et un bandeau le dit.",
+   "Chaque action écrite est journalisée (COM-06)."
+  ],
+  "changements_spec2": [
+   "Mission AU (WP01, 15/12/2026) : écran ajouté (FR-027, C-006) ; route ORG : media/batches/[batchId] ; opérations updateMediaBatch, issueClaimCodeOrder, importClaimCodeAssociations, catchUpBatchPreload, getMediaBatch (secret : règle A11)."
+  ],
+  "url": "/media/batches/[batchId] (route du code ; URL de maquette proposée : /organisateur/evenements/{evt}/bracelets/lots/{lot})",
+  "acces": "ORGANIZER_ADMIN ; lecture seule si l’événement est clos.",
+  "etats": [
+   "Lot commandé : modification et commande des codes proposées",
+   "Codes commandés : bouton grisé, « Codes déjà commandés » (409)",
+   "Correspondance importée : lignes acceptées et lignes refusées",
+   "Rattrapage en cours : « {n} traités, relancez »",
+   "Lecture seule : événement clos, bandeau et aucune action",
+   "Erreur : « Une erreur est survenue » avec « Réessayer »"
+  ],
+  "actions": [
+   {
+    "action": "Modifier le lot",
+    "cible": "Fenêtre",
+    "condition": "lot Commandé"
+   },
+   {
+    "action": "Commander les codes",
+    "cible": "Téléchargement unique",
+    "condition": "une seule fois par lot"
+   },
+   {
+    "action": "Importer les associations (CSV)",
+    "cible": "Fenêtre",
+    "condition": "lot avec codes commandés"
+   },
+   {
+    "action": "Relancer le rattrapage",
+    "cible": "ORG-13b",
+    "condition": "tant que le nombre traité > 0"
+   },
+   {
+    "action": "Retour aux lots",
+    "cible": "ORG-13",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Codes déjà commandés pour ce lot",
+    "message": "« Codes déjà commandés. » ; aucun second fichier"
+   },
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "CSV mal formé ou lignes refusées",
+    "message": "Compte des lignes refusées et motif par numéro de ligne ; jamais le contenu de la ligne"
+   },
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Lot plus modifiable (plus « Commandé ») ou événement clos",
+    "message": "« Ce lot n’est plus modifiable. » ; boutons retirés"
+   },
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle insuffisant",
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. »"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": "png/ORG-13b.png",
+   "html": "html/ORG-13b.html",
+   "note": "maquettes HTML et PNG : ORG-13b, ORG-13b--codes-commandes, ORG-13b--import-refus, ORG-13b--rattrapage, ORG-13b--lecture-seule ; pas de SVG Figma"
+  }
+ },
+ {
+  "id": "ORG-24",
+  "profil": "ORG",
+  "profil_nom": "Administrateur de l’organisateur",
+  "role": "ORGANIZER_ADMIN",
+  "titre": "Vendeurs de l’organisateur",
+  "statut_v2": "nouveau",
+  "objectif": "Lire la liste des vendeurs des commerçants de l’organisateur et le détail d’un vendeur (lecture seule).",
+  "vient_de": [
+   "Barre latérale (thème Personnes)",
+   "ORG-06"
+  ],
+  "mene_a": [
+   "ORG-06"
+  ],
+  "regles": [
+   "Lecture seule : listVendors et getVendor ; aucun PIN, empreinte ni code d’activation n’est jamais affiché (champ « PIN : jamais affiché »).",
+   "L’organisateur ne voit que les vendeurs des commerçants dont il est le parent ; un vendeur hors de sa portée se comporte comme un vendeur inexistant (404).",
+   "Aucune action d’écriture sur cet écran : activer, bloquer ou réinitialiser un PIN reste au commerçant (MCH-04)."
+  ],
+  "changements_spec2": [
+   "Mission AU (WP01, 15/12/2026) : écran ajouté (FR-027, C-006) ; identifiant ORG-24 donné par WP01 (interfaces.md §3 ne nomme pas l’écran) ; route ORG : vendors ; x-roles de listVendors et getVendor élargis à ORGANIZER_ADMIN (WP05, ADR-377)."
+  ],
+  "url": "/vendors (route du code, profil ORG)",
+  "acces": "ORGANIZER_ADMIN, lecture seule.",
+  "etats": [
+   "Vide : « Aucun vendeur pour les commerçants de cet organisateur. »",
+   "Liste : vendeur, commerçant, point de vente, état",
+   "Détail en panneau : état, points de vente habilités, PIN jamais affiché",
+   "Erreur : « Une erreur est survenue » avec « Réessayer »"
+  ],
+  "actions": [
+   {
+    "action": "Ouvrir un vendeur",
+    "cible": "Panneau",
+    "condition": ""
+   },
+   {
+    "action": "Commerçants",
+    "cible": "ORG-06",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "404 NOT_FOUND",
+    "cas": "Vendeur hors de la portée de l’organisateur ou inexistant",
+    "message": "« Ce vendeur n’existe pas ou n’est plus accessible. »"
+   },
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle insuffisant",
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. »"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": "png/ORG-24.png",
+   "html": "html/ORG-24.html",
+   "note": "maquettes HTML et PNG : ORG-24, ORG-24--vide ; pas de SVG Figma"
+  }
+ },
+ {
+  "id": "BO-01",
+  "profil": "PLT",
+  "profil_nom": "Administrateur de la plateforme",
+  "role": "tous les rôles du back-office",
+  "titre": "Accueil (ancien tableau de bord)",
+  "statut_v2": "fondu dans les accueils",
+  "objectif": "Ancienne page d’accueil générique : elle redirige vers l’accueil du rôle.",
+  "vient_de": [
+   "Connexion"
+  ],
+  "mene_a": [
+   "PLT-01",
+   "OPE-01",
+   "ORG-01",
+   "SUP-01",
+   "MCH-01"
+  ],
+  "regles": [
+   "La route /[locale] ne montre plus de page : elle redirige vers l’accueil du rôle (PLT-01, OPE-01, ORG-01, SUP-01, MCH-01)."
+  ],
+  "changements_spec2": [
+   "Mission AU (WP01, 15/12/2026) : fiche ajoutée (UX-042) ; l’écran est servi par le code sans maquette."
+  ],
+  "url": "/[locale]",
+  "acces": "Tous les rôles du back-office.",
+  "etats": [
+   "Redirection vers l’accueil du rôle"
+  ],
+  "actions": [
+   {
+    "action": "Aller à l’accueil du rôle",
+    "cible": "PLT-01, OPE-01, ORG-01, SUP-01, MCH-01",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle insuffisant",
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. »"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": null,
+   "html": null,
+   "note": "écran fondu dans un autre (mission AU, FR-005) : pas de maquette propre"
+  }
+ },
+ {
+  "id": "BO-02",
+  "profil": "OPE",
+  "profil_nom": "Administrateur du prestataire",
+  "role": "OPERATOR_ADMIN, ORGANIZER_ADMIN, MERCHANT_ADMIN, SUPERVISOR, CASHIER (personnel)",
+  "titre": "Recherche par téléphone ou bracelet",
+  "statut_v2": "hors maquette, décrit",
+  "objectif": "Retrouver un bracelet ou un festivalier par numéro de téléphone ou identifiant de bracelet (searchMedia).",
+  "vient_de": [
+   "Barre latérale (thème Terrain)"
+  ],
+  "mene_a": [
+   "BO-04",
+   "SUP-06"
+  ],
+  "regles": [
+   "Lecture seule ; un résultat unique ouvre la fiche du bracelet (BO-04).",
+   "Le téléphone est masqué sauf pour le rôle qui y a droit selon le contrat.",
+   "Aucun code de rattachement n’est jamais affiché."
+  ],
+  "changements_spec2": [
+   "Mission AU (WP01, 15/12/2026) : fiche ajoutée (UX-042) ; l’écran est servi par le code sans maquette."
+  ],
+  "url": "/[locale]/search",
+  "acces": "Rôles de searchMedia (x-roles).",
+  "etats": [
+   "Champ vide : consigne de recherche",
+   "Aucun résultat : « Aucun bracelet trouvé. »",
+   "Résultat : bracelet, état, lot",
+   "Erreur avec « Réessayer »"
+  ],
+  "actions": [
+   {
+    "action": "Rechercher",
+    "cible": "BO-02",
+    "condition": ""
+   },
+   {
+    "action": "Ouvrir la fiche",
+    "cible": "BO-04",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "503 SERVICE_UNAVAILABLE",
+    "cas": "Service momentanément indisponible",
+    "message": "« Le service ne répond pas. Réessayez dans un instant. » avec « Réessayer »"
+   },
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle insuffisant",
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. »"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": null,
+   "html": null,
+   "note": "écran servi par le code sans maquette ; décrit par cette fiche seule (mission AU, WP01)"
+  }
+ },
+ {
+  "id": "BO-03",
+  "profil": "OPE",
+  "profil_nom": "Administrateur du prestataire",
+  "role": "OPERATOR_ADMIN, ORGANIZER_ADMIN, SUPERVISOR, CASHIER (personnel)",
+  "titre": "Bracelets (liste)",
+  "statut_v2": "hors maquette, décrit",
+  "objectif": "Lister les bracelets avec filtres d’état et de lot (listMedia).",
+  "vient_de": [
+   "Barre latérale (thème Terrain)"
+  ],
+  "mene_a": [
+   "BO-04"
+  ],
+  "regles": [
+   "Lecture seule ; filtres par état et par lot ; pagination par curseur."
+  ],
+  "changements_spec2": [
+   "Mission AU (WP01, 15/12/2026) : fiche ajoutée (UX-042) ; l’écran est servi par le code sans maquette."
+  ],
+  "url": "/[locale]/media",
+  "acces": "Rôles de listMedia (x-roles).",
+  "etats": [
+   "Vide : « Aucun bracelet. »",
+   "Liste paginée",
+   "Erreur avec « Réessayer »"
+  ],
+  "actions": [
+   {
+    "action": "Ouvrir la fiche",
+    "cible": "BO-04",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "503 SERVICE_UNAVAILABLE",
+    "cas": "Service momentanément indisponible",
+    "message": "« Le service ne répond pas. Réessayez dans un instant. » avec « Réessayer »"
+   },
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle insuffisant",
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. »"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": null,
+   "html": null,
+   "note": "écran servi par le code sans maquette ; décrit par cette fiche seule (mission AU, WP01)"
+  }
+ },
+ {
+  "id": "BO-04",
+  "profil": "ORG",
+  "profil_nom": "Administrateur de l’organisateur",
+  "role": "OPERATOR_ADMIN, ORGANIZER_ADMIN, SUPERVISOR, CASHIER (selon l’action)",
+  "titre": "Fiche d’un bracelet",
+  "statut_v2": "hors maquette, décrit",
+  "objectif": "Voir l’état d’un bracelet et de son portefeuille, le mettre en liste noire, déclarer sa perte, le récupérer, demander sa sortie de liste noire.",
+  "vient_de": [
+   "BO-02",
+   "BO-03",
+   "SUP-10"
+  ],
+  "mene_a": [
+   "COM-05 (sortie de liste noire)"
+  ],
+  "regles": [
+   "Chaque action n’est offerte qu’au rôle de son x-roles (liste noire : SUPERVISOR ; sortie de liste noire : demande à deux, COM-05).",
+   "Aucun code de rattachement ni secret du bracelet n’est affiché."
+  ],
+  "changements_spec2": [
+   "Mission AU (WP01, 15/12/2026) : fiche ajoutée (UX-042) ; l’écran est servi par le code sans maquette."
+  ],
+  "url": "/[locale]/media/[mediaId]",
+  "acces": "Rôles des opérations getMediaAdmin et getWalletOverview.",
+  "etats": [
+   "Bracelet actif, en liste noire, perdu, remplacé",
+   "Erreur avec « Réessayer »"
+  ],
+  "actions": [
+   {
+    "action": "Mettre en liste noire",
+    "cible": "Fenêtre",
+    "condition": "SUPERVISOR"
+   },
+   {
+    "action": "Déclarer perdu",
+    "cible": "Fenêtre",
+    "condition": "SUPERVISOR, CASHIER"
+   },
+   {
+    "action": "Récupérer",
+    "cible": "Fenêtre",
+    "condition": "SUPERVISOR, CASHIER"
+   },
+   {
+    "action": "Demander la sortie de liste noire",
+    "cible": "COM-05",
+    "condition": "SUPERVISOR"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "État du bracelet changé entre-temps",
+    "message": "« Ce bracelet a déjà été mis à jour. » ; la fiche est rafraîchie"
+   },
+   {
+    "code": "503 SERVICE_UNAVAILABLE",
+    "cas": "Service momentanément indisponible",
+    "message": "« Le service ne répond pas. Réessayez dans un instant. » avec « Réessayer »"
+   },
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle insuffisant",
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. »"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": null,
+   "html": null,
+   "note": "écran servi par le code sans maquette ; décrit par cette fiche seule (mission AU, WP01)"
+  }
+ },
+ {
+  "id": "BO-05",
+  "profil": "PLT",
+  "profil_nom": "Administrateur de la plateforme",
+  "role": "PLATFORM_ADMIN écrit ; OPERATOR_ADMIN, ORGANIZER_ADMIN lisent",
+  "titre": "Modèles de téléphone",
+  "statut_v2": "hors maquette, décrit",
+  "objectif": "Tenir la liste des modèles de téléphone connus des terminaux : lister, ajouter, modifier, retirer un modèle.",
+  "vient_de": [
+   "Barre latérale (thème Réglages)",
+   "ORG-09"
+  ],
+  "mene_a": [
+   "ORG-09"
+  ],
+  "regles": [
+   "Ajouter ou modifier un modèle (upsertPhoneModel, fabricant et modèle en clé) et le retirer (deletePhoneModel) : PLATFORM_ADMIN seulement ; les autres rôles lisent (listPhoneModels).",
+   "Fabricant et modèle : 1 à 100 caractères ; « / », « \\ », « .. », « ? », « # » et « % » refusés.",
+   "Retirer un modèle demande une confirmation."
+  ],
+  "changements_spec2": [
+   "Mission AU (WP01, 15/12/2026) : fiche ajoutée (UX-042) ; l’écran est servi par le code sans maquette."
+  ],
+  "url": "/[locale]/phone-models",
+  "acces": "PLATFORM_ADMIN écrit ; OPERATOR_ADMIN et ORGANIZER_ADMIN lisent.",
+  "etats": [
+   "Vide : « Aucun modèle. Ajoutez le premier. »",
+   "Liste",
+   "Lecture seule (hors PLATFORM_ADMIN)",
+   "Erreur avec « Réessayer »"
+  ],
+  "actions": [
+   {
+    "action": "Ajouter un modèle",
+    "cible": "Fenêtre",
+    "condition": "PLATFORM_ADMIN"
+   },
+   {
+    "action": "Modifier",
+    "cible": "Fenêtre",
+    "condition": "PLATFORM_ADMIN"
+   },
+   {
+    "action": "Retirer",
+    "cible": "Confirmation",
+    "condition": "PLATFORM_ADMIN"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Fabricant ou modèle vide, trop long ou avec un caractère refusé",
+    "message": "Sous le champ ; saisie conservée"
+   },
+   {
+    "code": "404 NOT_FOUND",
+    "cas": "Modèle déjà retiré",
+    "message": "« Ce modèle n’existe plus. » ; la liste est rafraîchie"
+   },
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle insuffisant",
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. »"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": null,
+   "html": null,
+   "note": "écran servi par le code sans maquette ; décrit par cette fiche seule (mission AU, WP01)"
+  }
+ },
+ {
+  "id": "BO-06",
+  "profil": "PLT",
+  "profil_nom": "Administrateur de la plateforme",
+  "role": "PLATFORM_ADMIN, OPERATOR_ADMIN, ORGANIZER_ADMIN",
+  "titre": "Configuration à trois niveaux",
+  "statut_v2": "fondu dans PLT-05, OPE-07, ORG-04",
+  "objectif": "Ancienne page de configuration par niveau : chaque niveau est maintenant dans son écran.",
+  "vient_de": [
+   "Barre latérale"
+  ],
+  "mene_a": [
+   "PLT-05",
+   "OPE-07",
+   "ORG-04"
+  ],
+  "regles": [
+   "/[locale]/config redirige vers l’écran de son niveau : PLATFORM dans PLT-05, OPERATOR dans OPE-07 (route operator-settings), ORGANIZER dans ORG-04."
+  ],
+  "changements_spec2": [
+   "Mission AU (WP01, 15/12/2026) : fiche ajoutée (UX-042) ; l’écran est servi par le code sans maquette."
+  ],
+  "url": "/[locale]/config",
+  "acces": "Rôles des opérations de configuration.",
+  "etats": [
+   "Redirection"
+  ],
+  "actions": [
+   {
+    "action": "Aller au niveau",
+    "cible": "PLT-05, OPE-07, ORG-04",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle insuffisant",
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. »"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": null,
+   "html": null,
+   "note": "écran fondu dans un autre (mission AU, FR-005) : pas de maquette propre"
+  }
+ },
+ {
+  "id": "BO-07",
+  "profil": "ORG",
+  "profil_nom": "Administrateur de l’organisateur",
+  "role": "PLATFORM_ADMIN, OPERATOR_ADMIN, ORGANIZER_ADMIN",
+  "titre": "Configuration d’un niveau",
+  "statut_v2": "fondu dans PLT-05, OPE-07, ORG-04",
+  "objectif": "Ancienne page d’un niveau de configuration : fondue dans l’écran du niveau.",
+  "vient_de": [
+   "BO-06"
+  ],
+  "mene_a": [
+   "PLT-05",
+   "OPE-07",
+   "ORG-04"
+  ],
+  "regles": [
+   "/[locale]/config/[level] redirige vers l’écran du niveau (PLATFORM : PLT-05 ; OPERATOR : OPE-07 ; ORGANIZER : ORG-04)."
+  ],
+  "changements_spec2": [
+   "Mission AU (WP01, 15/12/2026) : fiche ajoutée (UX-042) ; l’écran est servi par le code sans maquette."
+  ],
+  "url": "/[locale]/config/[level]",
+  "acces": "Rôles des opérations de configuration.",
+  "etats": [
+   "Redirection"
+  ],
+  "actions": [
+   {
+    "action": "Aller au niveau",
+    "cible": "PLT-05, OPE-07, ORG-04",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle insuffisant",
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. »"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": null,
+   "html": null,
+   "note": "écran fondu dans un autre (mission AU, FR-005) : pas de maquette propre"
+  }
+ },
+ {
+  "id": "BO-08",
+  "profil": "ORG",
+  "profil_nom": "Administrateur de l’organisateur",
+  "role": "ORGANIZER_ADMIN, OPERATOR_ADMIN",
+  "titre": "Configuration d’un organisateur",
+  "statut_v2": "fondu dans PLT-05, OPE-07, ORG-04",
+  "objectif": "Ancienne page de configuration d’un organisateur : fondue dans ORG-04.",
+  "vient_de": [
+   "BO-06",
+   "BO-07"
+  ],
+  "mene_a": [
+   "ORG-04"
+  ],
+  "regles": [
+   "/[locale]/config/[level]/[organizerId] redirige vers ORG-04 pour cet organisateur."
+  ],
+  "changements_spec2": [
+   "Mission AU (WP01, 15/12/2026) : fiche ajoutée (UX-042) ; l’écran est servi par le code sans maquette."
+  ],
+  "url": "/[locale]/config/[level]/[organizerId]",
+  "acces": "Rôles des opérations de configuration.",
+  "etats": [
+   "Redirection"
+  ],
+  "actions": [
+   {
+    "action": "Aller à ORG-04",
+    "cible": "ORG-04",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle insuffisant",
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. »"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": null,
+   "html": null,
+   "note": "écran fondu dans un autre (mission AU, FR-005) : pas de maquette propre"
+  }
+ },
+ {
+  "id": "BO-09",
+  "profil": "OPE",
+  "profil_nom": "Administrateur du prestataire",
+  "role": "OPERATOR_ADMIN écrit ; ORGANIZER_ADMIN lit",
+  "titre": "Prestataires de paiement",
+  "statut_v2": "hors maquette, décrit",
+  "objectif": "Lister les prestataires de paiement (PSP) configurés et leur état (listPspConfigurations).",
+  "vient_de": [
+   "Barre latérale (thème Réglages)"
+  ],
+  "mene_a": [
+   "BO-10",
+   "BO-11"
+  ],
+  "regles": [
+   "Intitulé « Prestataires de paiement » (et non « Moyens de paiement »).",
+   "Aucune clé ni secret de PSP n’est affiché : seulement l’état « Clé enregistrée »."
+  ],
+  "changements_spec2": [
+   "Mission AU (WP01, 15/12/2026) : fiche ajoutée (UX-042) ; l’écran est servi par le code sans maquette."
+  ],
+  "url": "/[locale]/psp",
+  "acces": "OPERATOR_ADMIN, ORGANIZER_ADMIN (lecture).",
+  "etats": [
+   "Vide : « Aucun prestataire de paiement. »",
+   "Liste",
+   "Erreur avec « Réessayer »"
+  ],
+  "actions": [
+   {
+    "action": "Ouvrir un prestataire",
+    "cible": "BO-10",
+    "condition": ""
+   },
+   {
+    "action": "Configurer",
+    "cible": "BO-11",
+    "condition": "OPERATOR_ADMIN"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "503 SERVICE_UNAVAILABLE",
+    "cas": "Service momentanément indisponible",
+    "message": "« Le service ne répond pas. Réessayez dans un instant. » avec « Réessayer »"
+   },
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle insuffisant",
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. »"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": null,
+   "html": null,
+   "note": "écran servi par le code sans maquette ; décrit par cette fiche seule (mission AU, WP01)"
+  }
+ },
+ {
+  "id": "BO-10",
+  "profil": "ORG",
+  "profil_nom": "Administrateur de l’organisateur",
+  "role": "OPERATOR_ADMIN écrit ; ORGANIZER_ADMIN lit",
+  "titre": "Prestataires de paiement d’un organisateur",
+  "statut_v2": "hors maquette, décrit",
+  "objectif": "Voir et ajouter les prestataires de paiement d’un organisateur, enregistrer leur clé.",
+  "vient_de": [
+   "BO-09"
+  ],
+  "mene_a": [
+   "BO-11",
+   "COM-05"
+  ],
+  "regles": [
+   "Créer une configuration (createPspConfiguration) et enregistrer la clé (storePspSecret) : OPERATOR_ADMIN seulement ; la clé est saisie dans un champ masqué, envoyée, jamais relue ni affichée.",
+   "Les demandes d’approbation liées sont listées (listApprovalRequests)."
+  ],
+  "changements_spec2": [
+   "Mission AU (WP01, 15/12/2026) : fiche ajoutée (UX-042) ; l’écran est servi par le code sans maquette."
+  ],
+  "url": "/[locale]/psp/[organizerId]",
+  "acces": "OPERATOR_ADMIN écrit ; ORGANIZER_ADMIN lit.",
+  "etats": [
+   "Vide",
+   "Liste",
+   "Clé enregistrée : seul l’état est montré",
+   "Erreur avec « Réessayer »"
+  ],
+  "actions": [
+   {
+    "action": "Ajouter un prestataire de paiement",
+    "cible": "Fenêtre",
+    "condition": "OPERATOR_ADMIN"
+   },
+   {
+    "action": "Enregistrer la clé",
+    "cible": "Fenêtre (champ masqué)",
+    "condition": "OPERATOR_ADMIN"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Clé ou paramètre invalide",
+    "message": "Sous le champ ; la clé saisie n’est pas conservée"
+   },
+   {
+    "code": "503 SERVICE_UNAVAILABLE",
+    "cas": "Service momentanément indisponible",
+    "message": "« Le service ne répond pas. Réessayez dans un instant. » avec « Réessayer »"
+   },
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle insuffisant",
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. »"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": null,
+   "html": null,
+   "note": "écran servi par le code sans maquette ; décrit par cette fiche seule (mission AU, WP01)"
+  }
+ },
+ {
+  "id": "BO-11",
+  "profil": "ORG",
+  "profil_nom": "Administrateur de l’organisateur",
+  "role": "OPERATOR_ADMIN écrit ; ORGANIZER_ADMIN lit",
+  "titre": "Prestataire de paiement : configuration",
+  "statut_v2": "hors maquette, décrit",
+  "objectif": "Voir la configuration d’un prestataire de paiement et demander son changement.",
+  "vient_de": [
+   "BO-09",
+   "BO-10"
+  ],
+  "mene_a": [
+   "COM-05"
+  ],
+  "regles": [
+   "Le changement (requestPspConfigurationChange) passe par une demande d’approbation à deux (COM-05).",
+   "Aucun secret n’est affiché."
+  ],
+  "changements_spec2": [
+   "Mission AU (WP01, 15/12/2026) : fiche ajoutée (UX-042) ; l’écran est servi par le code sans maquette."
+  ],
+  "url": "/[locale]/psp/config/[pspConfigId]",
+  "acces": "OPERATOR_ADMIN écrit ; ORGANIZER_ADMIN lit.",
+  "etats": [
+   "Configuration en vigueur",
+   "Demande envoyée, en attente d’une seconde personne",
+   "Erreur avec « Réessayer »"
+  ],
+  "actions": [
+   {
+    "action": "Demander un changement",
+    "cible": "COM-05",
+    "condition": "OPERATOR_ADMIN"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "409 APPROVAL_INVALID",
+    "cas": "Demande déjà décidée ou expirée",
+    "message": "« Cette demande n’est plus à décider. » ; état rafraîchi"
+   },
+   {
+    "code": "503 SERVICE_UNAVAILABLE",
+    "cas": "Service momentanément indisponible",
+    "message": "« Le service ne répond pas. Réessayez dans un instant. » avec « Réessayer »"
+   },
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle insuffisant",
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. »"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": null,
+   "html": null,
+   "note": "écran servi par le code sans maquette ; décrit par cette fiche seule (mission AU, WP01)"
+  }
+ },
+ {
+  "id": "BO-12",
+  "profil": "ORG",
+  "profil_nom": "Administrateur de l’organisateur",
+  "role": "ORGANIZER_ADMIN, OPERATOR_ADMIN",
+  "titre": "Finances d’un événement",
+  "statut_v2": "hors maquette, décrit",
+  "objectif": "Réunir pour un événement le relevé, les soldes restants, les sessions de caisse, les droits à versement, les versements, le rapprochement et les exports comptables.",
+  "vient_de": [
+   "ORG-03",
+   "ORG-18",
+   "ORG-19"
+  ],
+  "mene_a": [
+   "BO-13",
+   "ORG-22"
+  ],
+  "regles": [
+   "Lecture et exports ; l’import d’un relevé et le rapprochement d’une ligne suivent ORG-22.",
+   "Les montants sont en francs CFA ; l’export comptable n’est offert qu’aux rôles de exportAccounting."
+  ],
+  "changements_spec2": [
+   "Mission AU (WP01, 15/12/2026) : fiche ajoutée (UX-042) ; l’écran est servi par le code sans maquette."
+  ],
+  "url": "/[locale]/finance/[eventId]",
+  "acces": "ORGANIZER_ADMIN, OPERATOR_ADMIN.",
+  "etats": [
+   "Vide",
+   "Données",
+   "Erreur avec « Réessayer »"
+  ],
+  "actions": [
+   {
+    "action": "Exporter la comptabilité",
+    "cible": "Téléchargement",
+    "condition": "ORGANIZER_ADMIN, OPERATOR_ADMIN"
+   },
+   {
+    "action": "Ouvrir une session de caisse",
+    "cible": "BO-13",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "503 SERVICE_UNAVAILABLE",
+    "cas": "Service momentanément indisponible",
+    "message": "« Le service ne répond pas. Réessayez dans un instant. » avec « Réessayer »"
+   },
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle insuffisant",
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. »"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": null,
+   "html": null,
+   "note": "écran servi par le code sans maquette ; décrit par cette fiche seule (mission AU, WP01)"
+  }
+ },
+ {
+  "id": "BO-13",
+  "profil": "ORG",
+  "profil_nom": "Administrateur de l’organisateur",
+  "role": "ORGANIZER_ADMIN, SUPERVISOR",
+  "titre": "Session de caisse",
+  "statut_v2": "hors maquette, décrit",
+  "objectif": "Voir une session de caisse (comptage, écarts).",
+  "vient_de": [
+   "BO-12",
+   "SUP-09"
+  ],
+  "mene_a": [
+   "BO-12"
+  ],
+  "regles": [
+   "Lecture seule (getCashSession)."
+  ],
+  "changements_spec2": [
+   "Mission AU (WP01, 15/12/2026) : fiche ajoutée (UX-042) ; l’écran est servi par le code sans maquette."
+  ],
+  "url": "/[locale]/finance/[eventId]/cash/[cashSessionId]",
+  "acces": "ORGANIZER_ADMIN, SUPERVISOR.",
+  "etats": [
+   "Session ouverte, comptée, fermée",
+   "Erreur avec « Réessayer »"
+  ],
+  "actions": [
+   {
+    "action": "Retour",
+    "cible": "BO-12",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "503 SERVICE_UNAVAILABLE",
+    "cas": "Service momentanément indisponible",
+    "message": "« Le service ne répond pas. Réessayez dans un instant. » avec « Réessayer »"
+   },
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle insuffisant",
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. »"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": null,
+   "html": null,
+   "note": "écran servi par le code sans maquette ; décrit par cette fiche seule (mission AU, WP01)"
+  }
+ },
+ {
+  "id": "BO-14",
+  "profil": "MCH",
+  "profil_nom": "Administrateur d’un commerçant",
+  "role": "MERCHANT_ADMIN",
+  "titre": "Mes événements",
+  "statut_v2": "hors maquette, décrit",
+  "objectif": "Lister les événements auxquels le commerçant participe (listMerchantEvents) et ouvrir son tableau de bord.",
+  "vient_de": [
+   "Connexion"
+  ],
+  "mene_a": [
+   "MCH-01",
+   "BO-17"
+  ],
+  "regles": [
+   "Lecture seule ; chaque ligne mène au tableau de bord de l’événement (MCH-01)."
+  ],
+  "changements_spec2": [
+   "Mission AU (WP01, 15/12/2026) : fiche ajoutée (UX-042) ; l’écran est servi par le code sans maquette."
+  ],
+  "url": "/[locale]/merchant",
+  "acces": "MERCHANT_ADMIN.",
+  "etats": [
+   "Vide : « Aucun événement. »",
+   "Liste",
+   "Erreur avec « Réessayer »"
+  ],
+  "actions": [
+   {
+    "action": "Ouvrir un événement",
+    "cible": "MCH-01",
+    "condition": ""
+   },
+   {
+    "action": "Relevé",
+    "cible": "BO-17",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "503 SERVICE_UNAVAILABLE",
+    "cas": "Service momentanément indisponible",
+    "message": "« Le service ne répond pas. Réessayez dans un instant. » avec « Réessayer »"
+   },
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle insuffisant",
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. »"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": null,
+   "html": null,
+   "note": "écran servi par le code sans maquette ; décrit par cette fiche seule (mission AU, WP01)"
+  }
+ },
+ {
+  "id": "BO-15",
+  "profil": "OPE",
+  "profil_nom": "Administrateur du prestataire",
+  "role": "OPERATOR_ADMIN",
+  "titre": "Redevance de la plateforme (vue du prestataire)",
+  "statut_v2": "hors maquette, décrit",
+  "objectif": "Voir les lignes de redevance dues à la plateforme, confirmer un paiement ou contester une ligne dans le délai.",
+  "vient_de": [
+   "Barre latérale (thème Argent)",
+   "OPE-09"
+  ],
+  "mene_a": [
+   "PLT-07 (côté plateforme)"
+  ],
+  "regles": [
+   "Confirmer le paiement (confirmRoyaltyPayment) et contester (contestRoyaltyLine) : OPERATOR_ADMIN seulement ; le délai de contestation est affiché (getRoyaltyContestDelay).",
+   "Une ligne contestée est bloquée jusqu’à l’examen par la plateforme."
+  ],
+  "changements_spec2": [
+   "Mission AU (WP01, 15/12/2026) : fiche ajoutée (UX-042) ; l’écran est servi par le code sans maquette."
+  ],
+  "url": "/[locale]/royalty",
+  "acces": "OPERATOR_ADMIN.",
+  "etats": [
+   "Vide",
+   "À payer, Payées, Contestées",
+   "Délai de contestation dépassé : bouton grisé",
+   "Erreur avec « Réessayer »"
+  ],
+  "actions": [
+   {
+    "action": "Confirmer le paiement",
+    "cible": "Fenêtre",
+    "condition": "OPERATOR_ADMIN"
+   },
+   {
+    "action": "Contester",
+    "cible": "Fenêtre (motif obligatoire)",
+    "condition": "OPERATOR_ADMIN"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Ligne déjà payée ou délai dépassé",
+    "message": "« Cette ligne n’est plus contestable. »"
+   },
+   {
+    "code": "503 SERVICE_UNAVAILABLE",
+    "cas": "Service momentanément indisponible",
+    "message": "« Le service ne répond pas. Réessayez dans un instant. » avec « Réessayer »"
+   },
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle insuffisant",
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. »"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": null,
+   "html": null,
+   "note": "écran servi par le code sans maquette ; décrit par cette fiche seule (mission AU, WP01)"
+  }
+ },
+ {
+  "id": "BO-16",
+  "profil": "ORG",
+  "profil_nom": "Administrateur de l’organisateur",
+  "role": "ORGANIZER_ADMIN",
+  "titre": "Choix des moyens de paiement de l’événement",
+  "statut_v2": "fondu dans ORG-20",
+  "objectif": "Ancienne page du choix des moyens de paiement d’un événement : fondue dans ORG-20 (onglet App festivalier de ORG-04).",
+  "vient_de": [
+   "ORG-04"
+  ],
+  "mene_a": [
+   "ORG-20"
+  ],
+  "regles": [
+   "/[locale]/events/[eventId]/psp redirige vers ORG-20 ; le choix se fait dans l’onglet App festivalier."
+  ],
+  "changements_spec2": [
+   "Mission AU (WP01, 15/12/2026) : fiche ajoutée (UX-042) ; l’écran est servi par le code sans maquette."
+  ],
+  "url": "/[locale]/events/[eventId]/psp",
+  "acces": "ORGANIZER_ADMIN.",
+  "etats": [
+   "Redirection"
+  ],
+  "actions": [
+   {
+    "action": "Aller à ORG-20",
+    "cible": "ORG-20",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle insuffisant",
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. »"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": null,
+   "html": null,
+   "note": "écran fondu dans un autre (mission AU, FR-005) : pas de maquette propre"
+  }
+ },
+ {
+  "id": "BO-17",
+  "profil": "MCH",
+  "profil_nom": "Administrateur d’un commerçant",
+  "role": "MERCHANT_ADMIN",
+  "titre": "Relevé du commerçant pour un événement",
+  "statut_v2": "hors maquette, décrit",
+  "objectif": "Voir le relevé financier d’un commerçant pour un événement (getPartyStatement).",
+  "vient_de": [
+   "BO-14",
+   "MCH-07"
+  ],
+  "mene_a": [
+   "MCH-07"
+  ],
+  "regles": [
+   "Lecture seule ; montants en francs CFA ; aucun accès au relevé d’un autre commerçant."
+  ],
+  "changements_spec2": [
+   "Mission AU (WP01, 15/12/2026) : fiche ajoutée (UX-042) ; l’écran est servi par le code sans maquette."
+  ],
+  "url": "/[locale]/merchant/events/[eventId]/statement",
+  "acces": "MERCHANT_ADMIN.",
+  "etats": [
+   "Vide",
+   "Relevé",
+   "Erreur avec « Réessayer »"
+  ],
+  "actions": [
+   {
+    "action": "Retour",
+    "cible": "BO-14",
+    "condition": ""
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "503 SERVICE_UNAVAILABLE",
+    "cas": "Service momentanément indisponible",
+    "message": "« Le service ne répond pas. Réessayez dans un instant. » avec « Réessayer »"
+   },
+   {
+    "code": "403 FORBIDDEN",
+    "cas": "Rôle insuffisant",
+    "message": "Page « Vous n’avez pas accès à cette page. Demandez l’accès à l’administrateur de votre organisation. »"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": null,
+   "html": null,
+   "note": "écran servi par le code sans maquette ; décrit par cette fiche seule (mission AU, WP01)"
   }
  }
 ]

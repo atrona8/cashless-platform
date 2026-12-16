@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { DateTime } from '@/components/date-time';
 import { ErrorBanner } from '@/components/error-banner';
@@ -9,11 +8,10 @@ import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
 import { WriteDialog } from '@/components/write-dialog';
 import { ApiFailure, bffGet, type ConfigViolation } from '@/lib/api/bff-client';
-import type { CursorPage, Ok } from '@/lib/api/types';
-import { useCommonT, useLocale, useT } from '@/lib/i18n';
+import type { CursorPage } from '@/lib/api/types';
+import { useCommonT, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { diffSettings, isEmptyDiff } from './diff';
 import { DiffPreview } from './diff-preview';
@@ -32,25 +30,50 @@ import { classifyFailure, publishVersion, type ConfigVersion } from './use-publi
 
 type Notice = { kind: 'published'; version: number } | { kind: 'conflict' } | { kind: 'forbidden' };
 
-export function ConfigLevel({ level, organizerId }: { level: Level; organizerId?: string }) {
+/**
+ * `embedded` : le niveau est un bloc d'un autre écran (PLT-05, OPE-07, ORG-04), sous un titre de section ; sans
+ * droit de lecture, le bloc est omis (l'écran hôte reste affiché). Hors de ce cas, page entière.
+ */
+export function ConfigLevel({
+  level,
+  organizerId,
+  embedded = false,
+}: {
+  level: Level;
+  organizerId?: string;
+  embedded?: boolean;
+}) {
+  const { can } = useStaff();
+  if (embedded && !can(LEVELS[level].read)) return null;
   return (
     <RequireOperation op={LEVELS[level].read}>
-      <Inner level={level} organizerId={organizerId} />
+      <Inner level={level} organizerId={organizerId} embedded={embedded} />
     </RequireOperation>
   );
 }
 
-function Inner({ level, organizerId }: { level: Level; organizerId?: string }) {
+function Inner({
+  level,
+  organizerId,
+  embedded,
+}: {
+  level: Level;
+  organizerId?: string;
+  embedded: boolean;
+}) {
   const t = useT(CONFIG_MESSAGES);
   const { operatorId } = useStaff();
   // Personne de la plateforme (sans prestataire) : ni niveau prestataire ni organisateur.
-  if (level !== 'platform' && operatorId === '') return <NotFound />;
+  if (level !== 'platform' && operatorId === '') return embedded ? null : <NotFound />;
   return (
     <>
-      <PageHeader title={t(`level.${level}`)} />
-      {level === 'organizer' ? (
-        <OrganizerPicker operatorId={operatorId} organizerId={organizerId} />
-      ) : null}
+      {embedded ? (
+        <h2 className="mb-3 mt-8 text-lg font-medium text-ink" data-testid={`config-${level}`}>
+          {t(`section.${level}`)}
+        </h2>
+      ) : (
+        <PageHeader title={t(`level.${level}`)} />
+      )}
       {level !== 'organizer' || organizerId ? (
         <Loader
           key={`${level}/${organizerId ?? ''}`}
@@ -59,45 +82,6 @@ function Inner({ level, organizerId }: { level: Level; organizerId?: string }) {
         />
       ) : null}
     </>
-  );
-}
-
-function OrganizerPicker({
-  operatorId,
-  organizerId,
-}: {
-  operatorId: string;
-  organizerId?: string;
-}) {
-  const t = useT(CONFIG_MESSAGES);
-  const tc = useCommonT();
-  const locale = useLocale();
-  const router = useRouter();
-  const q = useQuery({
-    queryKey: ['listOrganizers', operatorId],
-    queryFn: () => bffGet<Ok<'listOrganizers'>>('listOrganizers', { operator_id: operatorId }),
-  });
-  if (q.isPending) return <p className="text-sm text-ink2">{tc('loading')}</p>;
-  if (q.error) return <ErrorBanner error={q.error} onRetry={() => void q.refetch()} />;
-  return (
-    <div className="mb-4">
-      <Label htmlFor="organizer-select">{t('organizer.label')}</Label>
-      <select
-        id="organizer-select"
-        className="mt-1 block h-9 w-full max-w-md rounded-r border border-line2 bg-surface px-2 text-sm"
-        value={organizerId ?? ''}
-        onChange={(e) => {
-          if (e.target.value) router.push(`/${locale}/config/organizer/${e.target.value}`);
-        }}
-      >
-        <option value="">{t('organizer.choose')}</option>
-        {q.data.data.map((o) => (
-          <option key={o.organizer_id} value={o.organizer_id}>
-            {o.legal_name}
-          </option>
-        ))}
-      </select>
-    </div>
   );
 }
 

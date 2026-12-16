@@ -356,7 +356,7 @@ export class ApprovalService {
     targetId: string | null,
   ): Promise<Role | undefined> {
     const chain = await resolveChain(client, definition.scopeOf(payload, targetId));
-    return exercisedRole(principal, requiredRoles(definition), chain);
+    return exercisedRole(principal, requiredRoles(definition, payload), chain);
   }
 
   private async canSee(

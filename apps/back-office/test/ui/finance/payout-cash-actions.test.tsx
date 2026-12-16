@@ -78,7 +78,7 @@ describe('versements : actions', () => {
     const dialog = screen.getByRole('dialog');
     expect(dialog).toBeInTheDocument();
     await userEvent.click(screen.getByRole('combobox', { name: 'Moyen' }));
-    await userEvent.click(await screen.findByRole('option', { name: 'CASH' }));
+    await userEvent.click(await screen.findByRole('option', { name: 'Espèces' }));
     await userEvent.click(screen.getByRole('button', { name: 'Envoyer pour approbation' }));
     await waitFor(() => expect(mockPost).toHaveBeenCalledTimes(1));
     const [op, params, body] = mockPost.mock.calls[0]!;
@@ -302,6 +302,14 @@ describe('SUP-09 fermeture de caisse', () => {
     renderPage(['ORGANIZER_ADMIN']);
     await screen.findByText('Détail de la session');
     expect(screen.queryByRole('button', { name: 'Fermer la session' })).not.toBeInTheDocument();
+  });
+
+  test('session ouverte sans comptage : dit que le comptage se fait au terminal', async () => {
+    routeGet(mockGet, { getCashSession: session({ last_count: null }) });
+    renderWithShell(<CashSessionPage eventId={EVENT_ID} cashSessionId={CS} />, {
+      roles: ['SUPERVISOR'],
+    });
+    expect(await screen.findByText(/Comptez d’abord la caisse au terminal/)).toBeInTheDocument();
   });
 
   test('session non comptée ou déjà fermée : pas de bouton', async () => {

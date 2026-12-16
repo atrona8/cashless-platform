@@ -214,7 +214,10 @@ describe('consignation de la mission 12b-1', () => {
     // Mission C : OP-N324, OP-N325 (ADR-351, ADR-352). Mission K : OP-N326 à OP-N328 (ADR-353 à ADR-355),
     // OP-N329 (ADR-356), OP-N330 (revue post-fusion, ADR-357).
     // Mission E (personnel et droits) : OP-N331 à OP-N344 (ADR-358 à ADR-371) ; consignés par `consignation-e.spec.ts`.
-    expect(rows.filter((r) => Number(r.slice(4)) > 344)).toEqual([]);
+    // Mission AU : OP-N345 à OP-N347 (reprise de la PR #68, ADR-373 à ADR-375), OP-N348 et OP-N349 (ADR-377,
+    // ADR-378), OP-N350 et OP-N351 (ADR-379, ADR-380), OP-N352 et OP-N353 (dettes de WP16 et de WP07) ; consignés par
+    // `consignation-au.spec.ts`.
+    expect(rows.filter((r) => Number(r.slice(4)) > 353)).toEqual([]);
   });
 
   it.each(OPS_12B1)('%s : ligne du tableau, fiche du §16 et reprise par un ADR', (op) => {
@@ -716,7 +719,9 @@ describe('consignation de la mission 14f', () => {
       'apps/api/src/organization/tenant/tenant.controller.ts',
       'apps/api/src/vendors/vendors.controller.ts',
     ];
-    const allowed = new Set([...existing, ...planned14m, ...plannedE]);
+    // Mission AU (WP16, ADR-380) : administrateurs du commerçant (MCH-08), trois écritures à réauthentification récente.
+    const plannedAU = ['apps/api/src/merchants/merchant-admins.controller.ts'];
+    const allowed = new Set([...existing, ...planned14m, ...plannedE, ...plannedAU]);
     expect(using.filter((f) => !allowed.has(f))).toEqual([]);
     expect([...allowed].filter((f) => !using.includes(f))).toEqual([]);
   });

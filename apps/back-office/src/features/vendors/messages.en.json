@@ -45,5 +45,13 @@
   "secret.copied": "Copied.",
   "secret.copyFailed": "Copy failed: write it down by hand.",
   "secret.done": "I handed over the access",
-  "secret.used": "Already used: start the reset again."
+  "secret.used": "Already used: start the reset again.",
+  "detail.title": "Vendor: {name}",
+  "detail.heading": "Vendor",
+  "detail.close": "Close",
+  "detail.open": "Open the record of {name}",
+  "detail.notFound": "Vendor not found.",
+  "detail.merchant": "Merchant",
+  "list.notFound": "Merchant not found: its vendors are not shown.",
+  "org.hint": "You are viewing the vendors of the internal merchants of your organizer. The actions offered are those your role allows."
 }

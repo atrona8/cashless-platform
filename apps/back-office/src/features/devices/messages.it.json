@@ -91,5 +91,16 @@
   "import.conflict": "Importazione impossibile: il terminale non è revocato, oppure questo giornale è già importato o diverso dalla richiesta.",
   "batchInProgress": "Un lotto di questo terminale è ancora in elaborazione: riprovi più tardi.",
   "request.created": "Richiesta creata, in attesa di un'altra persona.",
-  "request.link": "Richieste da approvare"
+  "request.link": "Richieste da approvare",
+  "jimport.title": "Importazione del registro",
+  "jimport.hint": "Risultato dell'ultima importazione del registro di questo terminale: solo conteggi, mai il contenuto di una vendita.",
+  "jimport.none": "Nessuna importazione del registro per questo terminale.",
+  "jimport.refresh": "Aggiorna",
+  "jimport.waiting": "Richiesta in attesa di convalida da parte di una seconda persona.",
+  "jimport.refusedRequest": "Ultima richiesta rifiutata o scaduta ({status}).",
+  "jimport.processing": "Importazione in elaborazione.",
+  "jimport.applied": "Importazione terminata: {batches} lotto/i, {ops} operazione/i elaborata/e, {accepted} accettata/e e {rejected} rifiutata/e.",
+  "jimport.failed": "Importazione rifiutata: nessun lotto applicato.",
+  "jimport.abandoned": "{n} lotto/i abbandonato/i: operazioni da reinviare.",
+  "jimport.missing": "{n} numero/i mancante/i rimasto/i."
 }

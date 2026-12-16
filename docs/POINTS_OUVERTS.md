@@ -325,7 +325,16 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N341 | Mission E : **déblocage depuis un terminal sans session** (`unlockVendor`, `unlockCashier`) : reste le jeton du `SUPERVISOR` lié en base à l'action, au corps et au terminal, décidé par le porteur le 14/12/2026 (ADR-367) | Non | Non | Pas de levée prévue ; tests : `vendor-unlock.spec.ts`, `cashier-unlock.spec.ts` (jeton d'un autre terminal, d'une autre action → `403 APPROVAL_INVALID`) |
 | OP-N342 | Mission E : **mode du PIN d'un vendeur à plusieurs participations** : `SELF_CHOSEN` si toutes les participations non closes le demandent, sinon `GENERATED`, décidé par le porteur le 14/12/2026 (ADR-368) | Non | Non | Pas de levée prévue ; test : `vendors.spec.ts` |
 | OP-N343 | Mission E : **`staff_login_state`** (état de connexion du personnel, lecture seule, prestataire de la session) hors de la liste fermée E12, accepté par le porteur le 14/12/2026 (ADR-369) | Non | Non | Pas de levée prévue ; tests : `tests_staff_login.sql`, `tests_execute_grants.sql` |
-| OP-N344 | Mission E : **réactivation d'une personne par un `PLATFORM_ADMIN`, bornée aux personnes dont il gère tous les rôles** (aujourd'hui `OPERATOR_ADMIN` seul) : droit ajouté à `user_reactivate`, décidé par le porteur le 15/12/2026 (ADR-371) | Non | Non | Pas de levée prévue ; tests : pgTAP `tests_platform_reactivate.sql` (toute autre cible → `CL001`, sans oracle), `staff-rights-matrix.spec.ts` **Revue post-fusion du 15/12/2026 (DRIFT-1)** : en base, sans session de prestataire (`app.operator_id` vide), `user_scope_check` donne `MANAGES` à un `PLATFORM_ADMIN` pour toute cible ayant un rôle `OPERATOR_ADMIN`, même avec d'autres rôles : la borne ne tient que par l'API, qui pose toujours le prestataire ; resserrement et test sans session à faire (renforcement). |
+| OP-N344 | Mission E : **réactivation d'une personne par un `PLATFORM_ADMIN`, bornée aux personnes dont il gère tous les rôles** (aujourd'hui `OPERATOR_ADMIN` seul) : droit ajouté à `user_reactivate`, décidé par le porteur le 15/12/2026 (ADR-371) | Non | Non | Pas de levée prévue ; tests : pgTAP `tests_platform_reactivate.sql` (toute autre cible → `CL001`, sans oracle), `staff-rights-matrix.spec.ts` **Revue post-fusion du 15/12/2026 (DRIFT-1)** : en base, sans session de prestataire (`app.operator_id` vide), `user_scope_check` donne `MANAGES` à un `PLATFORM_ADMIN` pour toute cible ayant un rôle `OPERATOR_ADMIN`, même avec d'autres rôles : la borne ne tient que par l'API, qui pose toujours le prestataire ; **levé le 16/12/2026 par la mission AU (WP02, migration `0134`, renforcement)** : la borne tient en base sans session de prestataire ; test `tests_au_corrections.sql`. |
+| OP-N345 | Audit AU-1 : **règlement, clôture et plafonds hors ligne à deux : la règle est tenue par l'API, pas par la base** (comme `EVENT_GO_LIVE`) (ADR-373) | Non | Non | À accepter ou à renforcer par le porteur ; tests : `events/status.spec.ts`, `offline/policy.spec.ts` |
+| OP-N346 | Audit AU-3 : **un administrateur d'organisateur peut désactiver définitivement son personnel**, sans seconde personne ni réactivation (ADR-374) | Non | Non | **Sans objet** : remplacé par `disableUser`/`enableUser` de la mission E (reprise de la PR #68, 15/12/2026) |
+| OP-N347 | Audit AU-3 : **renvoi d'invitation sans limite de fréquence**, et envoi par e-mail à configurer dans Keycloak (ADR-375) | Non | Non | SMTP avant le premier événement ; limite à revoir ; test : `identity/users.spec.ts` |
+| OP-N348 | Mission AU : **lecture des vendeurs par l'`ORGANIZER_ADMIN`** (`listVendors`, `getVendor`) pour les commerçants internes de son organisateur, décidée par le porteur le 15/12/2026 (ADR-377) | Non | Non | Pas de levée prévue ; tests : balayages `x-roles-cases`, `backoffice-isolation-cases`, `vendors.spec.ts` |
+| OP-N349 | Mission AU : **recherche d'un compte par identifiant** ajoutée à la liste fermée du compte de service `cashless-terminal`, `bruteForceStatus` retiré (même nombre d'actions), décidée par le porteur le 15/12/2026 (ADR-378) | Non | Non | Pas de levée prévue ; tests : `terminal-admin-bounds.spec.ts` |
+| OP-N350 | Mission AU : **`cashless_maint` enregistre un compte miroir retrouvé** (`staff_mirror_register_missing`, limité aux personnes de `staff_mirror_missing`), audit du rattrapage écrit par la base, décidé par le porteur le 16/12/2026 (ADR-379) | Non | Non | Pas de levée prévue ; tests : `tests_au_corrections.sql`, `tests_execute_grants.sql` |
+| OP-N351 | Mission AU : **le `MERCHANT_ADMIN` invite, relance et retire les administrateurs de son commerçant** par des opérations dédiées `/merchants/{merchantId}/admins` (MCH-08), décidé par le porteur le 16/12/2026 (ADR-380) | Non | Non | Pas de levée prévue ; tests : balayages `x-roles-cases`, `backoffice-isolation-cases`, intégration de WP16 |
+| OP-N352 | Mission AU : **un `MERCHANT_ADMIN` peut encore être attribué sur un commerçant interne par `grantRole`** (ni la base, `user_scope_check` de 0128, ni `grantRole` ne vérifient le type ; ADR-284 : pas d'administrateur propre) ; les opérations MCH-08 de WP16 refusent déjà ce cas (`404`), décision du porteur du 16/12/2026 | Non | Non | Levée par une mission ultérieure (refus dans `grantRole` et/ou garde en base) ; tests : intégration de WP16 (commerçant interne) |
+| OP-N353 | Mission AU : **les caisses du superviseur (SUP-09, CU-19) restent à 3 clics** au lieu de deux (NFR-001, SC-003) : la barre ne les propose que depuis une page d'événement ; dette de navigation acceptée par le porteur le 16/12/2026, sans effet sur la sécurité | Non | Non | Mission ultérieure : la coque ou l'accueil SUP-01 connaît l'événement du superviseur ; test : `test/ui/nav/two-clicks.test.ts` (fige 3, échoue si l'écart change) |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4987,3 +4996,107 @@ Fin de WP14, décision du porteur (« autoriser, borné »). Décrit par **ADR-3
 acteur ACTIF de la plateforme seulement pour une personne dont tous les rôles actifs (au moins un) sont `OPERATOR_ADMIN`,
 comme la désactivation ; toute autre cible rend `CL001`, le même refus qu'une cible inconnue. Risque : un compte
 `PLATFORM_ADMIN` compromis peut rendre l'accès à un `OPERATOR_ADMIN` désactivé. **Bloque la production : non.**
+
+### OP-N345 — Règles à deux d'AU-1 tenues par l'API (14 décembre 2026)
+
+`set_event_status` et `set_offline_policy` ne vérifient pas en base qu'une demande approuvée existe : qui contrôle
+la connexion `cashless_app` peut régler, clôturer ou changer un plafond seul (ADR-373). Échouent si l'API rouvre le
+passage à une seule personne : `apps/api/test/integration/events/status.spec.ts` et `offline/policy.spec.ts`. Levée :
+garde dans la base exigeant la demande `APPROVED` ; condition : les deux fonctions refusent un appel sans elle.
+
+### OP-N346 — Désactivation par l'organisateur (15 décembre 2026) : SANS OBJET
+
+Couvert par la mission E à la reprise de la PR #68 (ADR-374 remplacée) : `disableUser` et `enableUser` de E, règle
+« qui gère qui » de l'API, réactivation proposée partout où la désactivation l'est. Texte d'origine : droit élargi et
+accepté (ADR-374), dont la condition de levée (réactivation d'un compte) est remplie par `enableUser`. Les bornes
+sont celles de E (`apps/api/test/integration/identity/users.spec.ts`) ; le code propre à la PR est retiré.
+
+### OP-N347 — Invitation par lien (15 décembre 2026)
+
+Élargissement accepté d'ADR-346 (ADR-375). Bornes tenues et testées : seule l'action `UPDATE_PASSWORD`, lien de 72 h
+(`apps/api/test/unit/identity/staff-accounts.spec.ts`) ; le renvoi suit la règle « qui gère qui » de la mission E (`can_disable`), compte désactivé
+refusé (`apps/api/test/integration/identity/users.spec.ts`, « invitation par lien »). Non fait : limite de fréquence du
+renvoi (choix du porteur) ; serveur SMTP du royaume, à configurer et à essayer avec une vraie boîte avant le premier
+événement. Levée : envoi réel reçu, et limite posée ou refusée à la recette.
+### OP-N348 — Lecture des vendeurs par l'`ORGANIZER_ADMIN` (15 décembre 2026)
+
+Mission AU, décision du porteur (DRIFT-2 de la revue post-fusion de E). Décrit par **ADR-377**. L'`ORGANIZER_ADMIN`
+lit la liste et la fiche des vendeurs des commerçants internes de son organisateur, avec la même borne que ses
+écritures. Risque : un compte `ORGANIZER_ADMIN` compromis voit les noms et états des vendeurs de ses commerçants (aucun
+PIN ni code). **Bloque la production : non.** Un test échoue si la lecture s'étend à un commerçant externe ou à un
+autre organisateur. **Limite acceptée (relecture de WP05, 16/12/2026)** : la règle « commerçant interne » est recopiée
+dans `apps/api/src/vendors/vendors.service.ts`, à l'identique de `vendor_admin_allowed` (`0128`), sans seconde barrière
+en base pour la lecture ; levée : une règle de base unique appelée par les deux (voir ADR-377).
+
+### OP-N349 — Recherche par identifiant dans le royaume des terminaux (15 décembre 2026)
+
+Mission AU, décision du porteur (RISK-1 de la revue post-fusion de E). Décrit par **ADR-378**. Le compte de service
+du royaume `cashless-terminal` peut chercher un compte par son identifiant exact, en lecture seule ; `bruteForceStatus`
+est retiré. Risque : un secret du compte de service volé permettrait d'énumérer les comptes du royaume par identifiant
+(des UUID, sans donnée personnelle). **Bloque la production : non.** `terminal-admin-bounds.spec.ts` échoue si la
+liste des chemins s'élargit ou si le délai réseau du royaume est retiré (RISK-3).
+
+### OP-N350 — Compte miroir retrouvé enregistré par la maintenance (16 décembre 2026)
+
+Mission AU, décision du porteur (WP03). Décrit par **ADR-379**. `cashless_maint` peut enregistrer le compte miroir
+retrouvé chez Keycloak d'une personne que `staff_mirror_missing` rend, et seulement d'elle ; l'effacement de la marque
+« à synchroniser » écrit lui-même la ligne d'audit `USER_KC_SYNC_RECOVERED`. Risque : un processus de maintenance
+compromis pourrait rattacher un sujet Keycloak arbitraire à une personne éligible sans miroir. **Bloque la
+production : non.** `tests_execute_grants.sql` échoue si les fonctions de `cashless_maint` s'élargissent ;
+`tests_au_corrections.sql` échoue si une personne hors de `staff_mirror_missing` est acceptée. **Limite acceptée
+(relecture de WP02, 16/12/2026)** : la pose de la marque (`app_user_mark_kc_sync_pending`) ne reçoit pas l'acteur ; en
+session de prestataire elle accepte toute personne `ACTIVE` du prestataire (effet : seulement `setEnabled(true)` rejoué
+dans Keycloak pour une personne déjà active). Levée : passer l'acteur à la fonction à la prochaine migration de
+`user_reactivate` (voir ADR-379).
+
+### OP-N351 — Administrateurs du commerçant gérés par le `MERCHANT_ADMIN` (16 décembre 2026)
+
+Mission AU, décision du porteur (WP10, T047 transféré à WP16). Décrit par **ADR-380**. Le `MERCHANT_ADMIN` invite,
+relance et retire (révocation du rôle) les administrateurs de **son** commerçant par trois opérations dédiées
+(`x-roles: [MERCHANT_ADMIN]`) ; les invitations et `disableUser` restent fermés ; `grantRole` et `revokeRole` lui étaient
+déjà ouverts (mission E) et restent inchangés. Risque : un compte `MERCHANT_ADMIN` compromis peut faire entrer un
+complice, retirer les autres administrateurs (jamais le dernier par les opérations dédiées ; `revokeRole` n'a pas cette
+garde) ou tester si une adresse a déjà un compte (`409` neutre à l'invitation, décision du porteur). **Bloque la
+production : non.** Les balayages d'isolement et le test d'intégration de WP16 échouent si la portée s'élargit.
+
+### OP-N352 — Administrateur posé sur un commerçant interne par `grantRole` (16 décembre 2026)
+
+Mission AU, relevé à l'implémentation de WP16. ADR-284 : un commerçant interne (`INTERNAL`) n'a pas d'administrateur
+propre ; c'est l'`ORGANIZER_ADMIN` qui gère son catalogue et ses vendeurs. Or ni la base (`user_scope_check`, migration
+0128 : seule l'appartenance au prestataire est vérifiée) ni `grantRole` ne contrôlent le type du commerçant : un
+`MERCHANT_ADMIN` peut y être attribué. **Décision du porteur du 16/12/2026** : renforcement dans WP16, les trois
+opérations MCH-08 et la liste rendent pour un commerçant interne le même `404` qu'un commerçant inconnu (test et
+mutation dans WP16). « Interne » y signifie : au moins une participation `INTERNAL` et aucune `EXTERNAL` ; un commerçant
+sans participation n'est pas interne (décision du porteur du 16/12/2026), alors que `vendor_admin_allowed` (0128) le
+traite comme interne : écart de définition à résorber avec la levée. Reste ouvert : le chemin `grantRole` (et une garde en base, migration nouvelle). Risque : un
+administrateur attribué ainsi agit sur les vendeurs et le catalogue d'un commerçant dont les recettes vont à
+l'organisateur, hors du modèle d'ADR-284. **ADR-382** (lot WP19) porte l'écart ; le test 13 de
+`apps/api/test/integration/merchant-admins/merchant-admins-write.spec.ts` fige l'état et échoue si la limite change.
+**Bloque la production : non.** Levée : mission ultérieure, refus dans
+`grantRole` (même `404`) et/ou garde en base, avec test qui échoue si l'attribution redevient possible.
+
+### OP-N353 — Caisses du superviseur à 3 clics (16 décembre 2026)
+
+Mission AU, WP07 (menu en sept thèmes). NFR-001 et SC-003 demandent tout écran à deux clics au plus ; SUP-09 (sessions
+de caisse du superviseur, scénario CU-19) en demande trois, car la barre ne l'offre que sur une page d'événement et
+l'accueil SUP-01 n'en est pas une. Le corriger demande que la coque (ou SUP-01) connaisse l'événement de l'espace du
+superviseur, hors du périmètre de WP07. **Décision du porteur du 16/12/2026** : dette de navigation acceptée pour AU,
+consignée ici et reportée à une mission ultérieure ; le rapport de WP15 note CU-19 à 3 clics. Aucun effet sur la
+sécurité. Test : `apps/back-office/test/ui/nav/two-clicks.test.ts` fige 3 clics et échoue si l'écart change.
+**Bloque la production : non.**
+
+### Suites de la revue de la mission E (RISK-1 à RISK-4, DRIFT-1, DRIFT-2) : closes par la mission AU (16 décembre 2026)
+
+Aucun nouvel écart : chaque constat est levé, avec le test qui échoue s'il revient (SC-006).
+
+| Constat | Levée | Test |
+| --- | --- | --- |
+| DRIFT-1 : borne de la réactivation sans session de prestataire | `0134`, `user_reactivate` (ADR-371, OP-N344) | `packages/ledger-sql/tests/tests_au_corrections.sql` |
+| DRIFT-2 : lecture des vendeurs par l'organisateur | `listVendors`, `getVendor` (ADR-377, OP-N348) | `apps/api/test/integration/end-to-end/x-roles-cases/vendors.cases.ts` |
+| RISK-1 : compte orphelin du royaume des terminaux | recherche exacte et rattrapage (ADR-378, ADR-379, OP-N349, OP-N350) | `apps/api/test/integration/identity/staff-mirror-reconcile.spec.ts` |
+| RISK-2 : réactivation non propagée à Keycloak | marque posée dans la transaction, rejouée par le travailleur (ADR-379) | `apps/api/test/integration/identity/user-lifecycle.spec.ts` |
+| RISK-3 : délai réseau vers le royaume des terminaux | délai testé (ADR-378) | `apps/api/test/unit/identity/terminal-admin-bounds.spec.ts` |
+| RISK-4 : coupure entre l'API et le processus des PIN | réponse rejouable, aucun essai compté au rejeu | `apps/api/test/integration/vendor-pin/vendor-pin-idempotency.spec.ts`, `apps/api/test/integration/vendors/vendor-pin-call-replay.spec.ts` |
+
+**Question A8** (voir ADR-379) : tranchée par le porteur le 16/12/2026, la marque « à synchroniser » est affichée dans
+la fiche de la personne (champ de contrat `StaffUser.kc_sync_pending`, ADR-381, lot WP18) ; aucun écart nouveau.

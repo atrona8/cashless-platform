@@ -5,7 +5,9 @@
 // SQL directe sur `offline_policy` ni sur son historique (écrit par le déclencheur de la base,
 // OP-N58).
 import { Injectable, Logger } from '@nestjs/common';
-import { AuditService } from '../../audit/audit.service';
+import { ApprovalService } from '../../approval/approval.service';
+import type { ApprovalRequestDto } from '../../approval/approval.mapper';
+import { AuditService, type AuditContext } from '../../audit/audit.service';
 import type { TxClient } from '../../db/tenant-tx';
 import { ProblemException } from '../../errors/problem';
 import { hasRole, type Principal, type Role } from '../../identity/principal';
@@ -58,7 +60,10 @@ export function safeNumber(value: bigint | string | number | null, what: string)
 
 @Injectable()
 export class OfflinePolicyService {
-  constructor(private readonly audit: AuditService) {}
+  constructor(
+    private readonly audit: AuditService,
+    private readonly approvals: ApprovalService,
+  ) {}
 
   /**
    * Droits de la personne sur une portée ; `organizerId` = organisateur de l'objet (NULL : aucun).
@@ -266,7 +271,7 @@ export class OfflinePolicyService {
     type: PolicyScope,
     id: string,
     update: PolicyUpdate,
-  ): Promise<{ view: LevelView; role: Role }> {
+  ): Promise<{ view: LevelView; role: Role } | { request: ApprovalRequestDto; role: Role }> {
     const organizerId = await this.organizerOf(client, type, id, actor.operatorId);
     const rights = this.rights(actor.principal, type, organizerId);
     if (!rights.read) throw notFound();
@@ -284,50 +289,84 @@ export class OfflinePolicyService {
         throw conflict('Version de politique différente.');
       values = { ...(before ? storedValues(before.policy) : {}), offline_enabled: false };
     }
-    const beforeAudit = before ? auditState(type, id, before.policy, before.version) : null;
-    const cleared = keys.length === 0;
-    if (cleared) {
+    const change: PolicyUpdate = { values, version: update.version };
+    const ctx = { ...actor.audit, actorRole: rights.role };
+    if (type === 'DEVICE') {
+      // Niveau d'un terminal : il ne peut que restreindre les niveaux supérieurs ; immédiat (coupure d'urgence).
+      const view = await this.apply(client, actor.operatorId, type, id, change, ctx);
+      return { view, role: rights.role };
+    }
+    // Plafond du prestataire, politique de l'organisateur ou de l'événement : deux personnes (ADR-305, ADR-373).
+    // Essai annulé d'abord : une valeur refusée par la base est rendue à l'auteur, sans créer de demande.
+    await client.query('SAVEPOINT offline_dry_run');
+    await this.write(client, type, id, change, actor.principal.userId);
+    await client.query('ROLLBACK TO SAVEPOINT offline_dry_run');
+    const request = await this.approvals.request(
+      client,
+      actor.operatorId,
+      {
+        action: 'OFFLINE_LIMITS_CHANGE',
+        targetId: id,
+        payload: { level: type, scope_id: id, values: change.values, version: change.version },
+      },
+      { principal: actor.principal, audit: actor.audit },
+    );
+    return { request, role: rights.role };
+  }
+
+  /** Écriture par la base seule : `set_offline_policy`, ou `clear_offline_policy` si aucune valeur. */
+  private async write(
+    client: TxClient,
+    type: PolicyScope,
+    id: string,
+    change: PolicyUpdate,
+    authorId: string,
+  ): Promise<void> {
+    if (Object.keys(change.values).length === 0) {
       await client.query('SELECT clear_offline_policy($1, $2, $3, $4)', [
         type,
         id,
-        update.version,
-        actor.principal.userId,
+        change.version,
+        authorId,
       ]);
     } else {
       await client.query('SELECT set_offline_policy($1, $2, $3::jsonb, $4, $5)', [
         type,
         id,
-        JSON.stringify(values),
-        update.version,
-        actor.principal.userId,
+        JSON.stringify(change.values),
+        change.version,
+        authorId,
       ]);
     }
+  }
+
+  /** Applique un changement et l'audite ; `ctx` désigne l'auteur, `approverId` la seconde personne. */
+  async apply(
+    client: TxClient,
+    operatorId: string,
+    type: PolicyScope,
+    id: string,
+    change: PolicyUpdate,
+    ctx: AuditContext,
+    approverId?: string,
+  ): Promise<LevelView> {
+    const before = await this.stored(client, type, id);
+    const cleared = Object.keys(change.values).length === 0;
+    await this.write(client, type, id, change, ctx.actorId!);
     const view = await this.build(client, type, id);
-    const ctx = { ...actor.audit, actorRole: rights.role };
-    if (cleared) {
-      if (before) {
-        await this.audit.record(client, {
-          ...ctx,
-          operatorId: actor.operatorId,
-          action: 'OFFLINE_POLICY_CLEARED',
-          objectType: 'offline_policy',
-          objectId: id,
-          before: beforeAudit,
-          after: null,
-        });
-      }
-    } else {
+    if (!cleared || before) {
       await this.audit.record(client, {
         ...ctx,
-        operatorId: actor.operatorId,
-        action: 'OFFLINE_POLICY_SET',
+        operatorId,
+        action: cleared ? 'OFFLINE_POLICY_CLEARED' : 'OFFLINE_POLICY_SET',
         objectType: 'offline_policy',
         objectId: id,
-        before: beforeAudit,
-        after: auditState(type, id, view.policy, view.version),
+        before: before ? auditState(type, id, before.policy, before.version) : null,
+        after: cleared ? null : auditState(type, id, view.policy, view.version),
+        approverId: approverId ?? null,
       });
     }
-    return { view, role: rights.role };
+    return view;
   }
 }
 

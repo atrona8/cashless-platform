@@ -223,7 +223,12 @@ describe('Annulation hors délai : demandes du terminal, décision du superviseu
     });
     const reversals = await rw.reversalsOf(sale.id);
     expect(reversals).toEqual([
-      { id: done.body.reversal_tx_id, source: 'ONLINE', type: 'REVERSAL', approved_by: supervisor.userId },
+      {
+        id: done.body.reversal_tx_id,
+        source: 'ONLINE',
+        type: 'REVERSAL',
+        approved_by: supervisor.userId,
+      },
     ]);
     expect(await pw().spendable(sale.media.walletId)).toBe(20_000);
     expect(
@@ -331,7 +336,8 @@ describe('Annulation hors délai : demandes du terminal, décision du superviseu
       { note: 'x'.repeat(141) },
       { transaction_id: 'pas-un-uuid' },
     ];
-    for (const over of bodies) expect(code(await create(t, sale, over))).toEqual([422, 'VALIDATION_FAILED']);
+    for (const over of bodies)
+      expect(code(await create(t, sale, over))).toEqual([422, 'VALIDATION_FAILED']);
     expect(await requestsOf(sale.id)).toEqual([]);
   });
 
@@ -340,7 +346,12 @@ describe('Annulation hors délai : demandes du terminal, décision du superviseu
     for (const reason of ['court', 'x'.repeat(201), 12, null])
       expect(code(await refuse(supervisor, id, reason))).toEqual([422, 'VALIDATION_FAILED']);
     expect(
-      code(await as(supervisor).post(`/sale-reversal-requests/${id}/refuse`, { refusal_reason: REFUSAL, x: 1 })),
+      code(
+        await as(supervisor).post(`/sale-reversal-requests/${id}/refuse`, {
+          refusal_reason: REFUSAL,
+          x: 1,
+        }),
+      ),
     ).toEqual([422, 'VALIDATION_FAILED']);
     expect((await rowOf(id)).status).toBe('PENDING');
   });
@@ -350,10 +361,9 @@ describe('Annulation hors délai : demandes du terminal, décision du superviseu
   it('droits : caissier 403 ; superviseur d’un autre événement et d’un autre prestataire : 404 ; lecture élargie', async () => {
     const { id } = await pending();
     for (const who of [cashier, organizerAdmin])
-      expect([
-        (await validate(who, id)).status,
-        (await refuse(who, id)).status,
-      ]).toEqual([403, 403]);
+      expect([(await validate(who, id)).status, (await refuse(who, id)).status]).toEqual([
+        403, 403,
+      ]);
     for (const who of [supervisorOtherEvent, supervisorOtherOperator]) {
       expect(code(await validate(who, id))).toEqual([404, 'NOT_FOUND']);
       expect(code(await refuse(who, id))).toEqual([404, 'NOT_FOUND']);
@@ -361,9 +371,9 @@ describe('Annulation hors délai : demandes du terminal, décision du superviseu
         code(await as(who).get(`/events/${pw().w.ids.eventA}/sale-reversal-requests`)),
       ).toEqual([404, 'NOT_FOUND']);
     }
-    expect((await as(cashier).get(`/events/${pw().w.ids.eventA}/sale-reversal-requests`)).status).toBe(
-      403,
-    );
+    expect(
+      (await as(cashier).get(`/events/${pw().w.ids.eventA}/sale-reversal-requests`)).status,
+    ).toBe(403);
     // Lecture : l'administrateur de l'organisateur et du prestataire voient la file.
     for (const who of [organizerAdmin, pw().w.operatorAdminA])
       expect(
@@ -372,8 +382,16 @@ describe('Annulation hors délai : demandes du terminal, décision du superviseu
     // …mais ne décident pas.
     expect((await validate(pw().w.operatorAdminA, id)).status).toBe(403);
     expect((await rowOf(id)).status).toBe('PENDING');
-    expect(await rw.reversalsOf((await ownerRows<{ transaction_id: string }>(
-      'SELECT transaction_id FROM sale_reversal_request WHERE id = $1', [id]))[0]!.transaction_id)).toEqual([]);
+    expect(
+      await rw.reversalsOf(
+        (
+          await ownerRows<{ transaction_id: string }>(
+            'SELECT transaction_id FROM sale_reversal_request WHERE id = $1',
+            [id],
+          )
+        )[0]!.transaction_id,
+      ),
+    ).toEqual([]);
   });
 
   it('sans réauthentification : 401 REAUTH_REQUIRED avant tout effet, aucune clé consommée', async () => {
@@ -384,7 +402,11 @@ describe('Annulation hors délai : demandes du terminal, décision du superviseu
     const absent = await pw().w.idp.accessToken(supervisor.subject, { auth_time: undefined });
     const key = randomUUID();
     for (const token of [stale, absent]) {
-      const res = await as(supervisor, token).post(`/sale-reversal-requests/${id}/validate`, {}, key);
+      const res = await as(supervisor, token).post(
+        `/sale-reversal-requests/${id}/validate`,
+        {},
+        key,
+      );
       expect(res.status).toBe(401);
       if (token === stale) expect(res.body.code).toBe('REAUTH_REQUIRED');
     }
@@ -412,7 +434,9 @@ describe('Annulation hors délai : demandes du terminal, décision du superviseu
     expect(await rw.reversalsOf(sale.id)).toHaveLength(1);
     expect(await pw().spendable(sale.media.walletId)).toBe(20_000);
     expect((await rowOf(id)).status).toBe('VALIDATED');
-    expect((await auditOf(id)).filter((a) => a.action === 'SALE_REVERSAL_VALIDATED')).toHaveLength(1);
+    expect((await auditOf(id)).filter((a) => a.action === 'SALE_REVERSAL_VALIDATED')).toHaveLength(
+      1,
+    );
   });
 
   it('validation et refus concurrents : une seule décision, jamais d’annulation avec un refus', async () => {
@@ -545,8 +569,13 @@ describe('Annulation hors délai : demandes du terminal, décision du superviseu
     expect(all.findIndex((r) => r.request_id === two.id)).toBeLessThan(firstDecided);
     const page = await as(supervisor).get(`${path}?limit=1`);
     expect(page.body.has_more).toBe(true);
-    expect((await as(supervisor).get(`${path}?cursor=${page.body.next_cursor}&limit=1`)).status).toBe(200);
-    expect(code(await as(supervisor).get(`${path}?status=BOGUS`))).toEqual([422, 'VALIDATION_FAILED']);
+    expect(
+      (await as(supervisor).get(`${path}?cursor=${page.body.next_cursor}&limit=1`)).status,
+    ).toBe(200);
+    expect(code(await as(supervisor).get(`${path}?status=BOGUS`))).toEqual([
+      422,
+      'VALIDATION_FAILED',
+    ]);
     expect(code(await as(supervisor).get(`${path}?limit=0`))).toEqual([400, 'VALIDATION_FAILED']);
   });
 

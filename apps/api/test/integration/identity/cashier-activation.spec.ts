@@ -7,8 +7,10 @@ import { randomUUID } from 'node:crypto';
 import 'reflect-metadata';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { INestApplication } from '@nestjs/common';
+import { Logger, type INestApplication } from '@nestjs/common';
 import request from 'supertest';
+import { StaffMirror } from '../../../src/identity/cashier-access/staff-mirror';
+import { ProblemException } from '../../../src/errors/problem';
 import { FakeDeviceCa } from '../../../src/device-ca/fake-device-ca';
 import { DeviceTokenService } from '../../../src/device-tokens/device-token.service';
 import {
@@ -350,6 +352,55 @@ describe('Activation du caissier (WP07)', () => {
     }
     expect((await code(userId)).id).toBe(before.id);
     expect(identity.accounts.get(subject)?.pin).toBe(PIN);
+  });
+
+  it('compte orphelin du royaume (créé, base sans miroir) : 409 puis recherche exacte, miroir enregistré, aucun doublon (RISK-1)', async () => {
+    const target = await person();
+    const { subject: orphan } = await identity.createMirror(target.userId);
+    const accountsBefore = identity.accounts.size;
+    const search = jest.spyOn(identity, 'findMirrorSubject');
+    try {
+      expect((await issue(target.userId)).status).toBe(201);
+      expect(search).toHaveBeenCalledWith(target.userId);
+    } finally {
+      search.mockRestore();
+    }
+    expect((await mirror(target.userId))?.kc_subject).toBe(orphan);
+    expect(identity.accounts.size).toBe(accountsBefore);
+  });
+
+  it('miroir : une erreur d’enregistrement n’est jamais avalée ; orphelin introuvable : erreur, sans donnée personnelle', async () => {
+    const userId = randomUUID();
+    const stub = (fail: boolean) => ({
+      query: jest.fn((sql: string) =>
+        sql.includes('staff_mirror_subject')
+          ? Promise.resolve({ rows: [{ subject: null }] })
+          : fail
+            ? Promise.reject(new Error('base indisponible'))
+            : Promise.resolve({ rows: [] }),
+      ),
+    });
+    const mirrorService = new StaffMirror(identity);
+    await expect(mirrorService.ensure(stub(true) as never, userId, false)).rejects.toThrow(
+      'base indisponible',
+    );
+    // 409 puis recherche sans résultat : erreur remontée (jamais `null`), journal sans identifiant.
+    // Le compte du royaume existe maintenant (créé par l'essai ci-dessus, base en échec) : c'est l'orphelin.
+    const search = jest.spyOn(identity, 'findMirrorSubject').mockResolvedValue(null);
+    const lines: string[] = [];
+    const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation((m: unknown) => {
+      lines.push(String(m));
+    });
+    try {
+      await expect(
+        mirrorService.ensure(stub(false) as never, userId, false),
+      ).rejects.toBeInstanceOf(ProblemException);
+    } finally {
+      search.mockRestore();
+      warn.mockRestore();
+    }
+    expect(lines.join('\n')).toContain('STAFF_MIRROR_ORPHAN_NOT_FOUND');
+    expect(lines.join('\n')).not.toContain(userId);
   });
 
   it('terminal hors mode TOPUP_DESK : refus, rien n’est compté', async () => {

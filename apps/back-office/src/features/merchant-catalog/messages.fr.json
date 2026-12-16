@@ -8,5 +8,13 @@
   "event": "Événement",
   "pos": "Point de vente",
   "readOnly": "Catalogue géré par l'organisateur : vous pouvez le consulter, pas le modifier.",
-  "managed": "L'organisateur vous a délégué la gestion de ce catalogue."
+  "managed": "L'organisateur vous a délégué la gestion de ce catalogue.",
+  "closed": "L'événement est clos : le catalogue ne peut plus être modifié.",
+  "version.label": "Version consultée",
+  "version.current": "Version actuelle ({version})",
+  "version.option": "Version {version}",
+  "version.region": "Version {version} du catalogue",
+  "version.notFound": "Version introuvable.",
+  "version.empty": "Aucun article dans cette version.",
+  "version.readOnly": "Version passée, en lecture seule : les ventes de cette période gardent ces prix."
 }

@@ -91,5 +91,16 @@
   "import.conflict": "Import impossible: the terminal is not revoked, or this journal is already imported or differs from the request.",
   "batchInProgress": "A batch of this terminal is still being processed: try again later.",
   "request.created": "Request created, waiting for another person.",
-  "request.link": "Requests to approve"
+  "request.link": "Requests to approve",
+  "jimport.title": "Journal import",
+  "jimport.hint": "Result of this terminal's latest journal import: counts only, never the content of a sale.",
+  "jimport.none": "No journal import for this terminal.",
+  "jimport.refresh": "Refresh",
+  "jimport.waiting": "Request waiting for validation by a second person.",
+  "jimport.refusedRequest": "Latest request refused or expired ({status}).",
+  "jimport.processing": "Import being processed.",
+  "jimport.applied": "Import finished: {batches} batch(es), {ops} operation(s) processed, {accepted} accepted and {rejected} refused.",
+  "jimport.failed": "Import refused: no batch was applied.",
+  "jimport.abandoned": "{n} batch(es) abandoned: operations to be resent.",
+  "jimport.missing": "{n} missing number(s) left."
 }

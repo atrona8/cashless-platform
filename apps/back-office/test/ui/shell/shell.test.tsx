@@ -42,7 +42,8 @@ describe('menus selon les rôles (x-roles)', () => {
       'Demandes',
     ])
       expect(link(n)).toBeInTheDocument();
-    expect(link('Tableau de bord')).toHaveAttribute('href', '/fr');
+    // BO-01 : l'accueil du rôle (Événements) remplace « Tableau de bord » (mission AU, FR-005)
+    expect(link('Tableau de bord')).not.toBeInTheDocument();
     expect(link('Événements')).toHaveAttribute('href', '/fr/events');
   });
 
