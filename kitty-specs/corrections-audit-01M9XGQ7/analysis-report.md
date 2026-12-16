@@ -4,33 +4,33 @@ artifact_type: spec-kitty.analysis-report
 command: /spec-kitty.analyze
 mission_slug: corrections-audit-01M9XGQ7
 mission_id: 01M9XGQ769CPA2A63N2AJ7PH4M
-generated_at: '2026-12-16T15:25:36.511889+00:00'
+generated_at: '2026-12-16T16:57:36.106279+00:00'
 analyzer_agent: unknown
 input_artifacts:
   spec.md:
     path: kitty-specs/corrections-audit-01M9XGQ7/spec.md
-    sha256: 09e9e4e72e121bc01703c6660c5dadc47cb0992f6ee62b8f6d9d9127c81683de
+    sha256: 3246bb38f2da8d3de14c2b0ce01bc01b2a9f60eb57bec58105c15436ef20502d
   plan.md:
     path: kitty-specs/corrections-audit-01M9XGQ7/plan.md
     sha256: 36e590638d7df4533d3c2cdef4089159ec089822c95db7b6b1413c781a047946
   tasks.md:
     path: kitty-specs/corrections-audit-01M9XGQ7/tasks.md
-    sha256: 18abc714bd1e38d91ce1cf4bc8b531d15a13b00aab312a3b70044cc252d8b671
+    sha256: 2a1e5a3cd8a5dd98ecea958aa0a9566a078ad30b51d4c0e67aaa48bbf5648fab
   charter:
     path:
     sha256:
 verdict: ready
 issue_counts:
-  low: 6
+  low: 8
+  critical: 0
   medium: 3
   high: 0
-  critical: 0
   info: 0
 findings:
 - id: I2
   severity: medium
   category: inconsistency
-  summary: research.md R-04 dit la marque « à synchroniser » visible dans la fiche de la personne ; interfaces A8 ne l'expose pas (C-002). Question A8 toujours ouverte au porteur, rien de codé.
+  summary: research.md R-04 et interfaces A8 divergeaient sur la marque « à synchroniser » ; le porteur a tranché le 16/12 (afficher, A16, WP18) ; reste ouvert jusqu'à l'approbation de WP18.
 - id: I3
   severity: medium
   category: inconsistency
@@ -63,11 +63,19 @@ findings:
   severity: low
   category: inconsistency
   summary: T080 (WP15) retouche apps/back-office/e2e/audit/cu-03.spec.ts, fichier de WP14 (approuvé) ; le transfert est écrit dans owned_files de WP15 et dans la fiche commune, sans conflit puisque WP14 est clos.
+- id: P2
+  severity: low
+  category: inconsistency
+  summary: WP17, WP18 et WP19 retouchent des fichiers de lots approuvés (listés dans leur prompt, exception A16) ; ownership de Spec Kitty limitée à leurs fichiers nouveaux pour ne pas fusionner de lanes.
+- id: P3
+  severity: low
+  category: inconsistency
+  summary: plan.md ne connaît pas WP17 à WP19 ni A16 (décisions du porteur du 16/12/2026) ; interfaces.md A16, spec.md C-002 et les prompts font foi.
 ---
 
 ## Specification Analysis Report
 
-Mission `corrections-audit-01M9XGQ7`, 16/12/2026, **quatrième passe**, après l'ajout de la sous-tâche **T080** à WP15
+Mission `corrections-audit-01M9XGQ7`, 16/12/2026, **cinquième passe**, après l'ajout de **WP17** (défauts du back-office), **WP18** (A8 tranchée : `StaffUser.kc_sync_pending`, A16, ADR-381, C-002 amendé) et **WP19** (banc avec activité, passage final), décisions du porteur du 16/12/2026 (commits `1089b8583`, `c4f2274a2`, `368195010`) ; précédemment, quatrième passe, après l'ajout de la sous-tâche **T080** à WP15
 (commit `cda437936`, décision du porteur du 16/12/2026) : le lien d'invitation expiré ou altéré affiche « Action
 expirée. » sans marche à suivre (constat de CU-03, WP14) ; correction dans le thème Keycloak (cinq langues) et CU-03
 strict. Seul `tasks.md` (ligne T080, Subtasks de WP15) et le prompt de WP15 ont changé. Pas de charte Spec Kitty
@@ -86,19 +94,23 @@ ni de la personne dans le message, A11), aucun Keycloak partagé touché.
 | N1 | Inconsistency | MEDIUM | plan.md structure | Plan ignorant de WP16/A15 | Noter dans la consignation de WP15 |
 | N3 | Inconsistency | LOW | tasks.md §WP10 Goal | MCH-08 encore cité | Reformuler à la prochaine retouche groupée |
 | N4 | Inconsistency | LOW | spec.md C-002 | « Seul ajout » puis deux | Reformuler |
-| P1 | Inconsistency | LOW | tasks/WP15 owned_files | `cu-03.spec.ts` transféré de WP14 | Sans action (écrit, WP14 clos) |
+| P1 | Inconsistency | LOW | tasks/WP15 | `cu-03.spec.ts` retouché hors carte (T080) | Sans action (WP14 clos) |
+| P2 | Inconsistency | LOW | tasks/WP17-19 | Retouches hors carte de lots approuvés | Sans action (listées, justifiées en note) |
+| P3 | Inconsistency | LOW | plan.md | Plan ignorant de WP17-19 et A16 | Retouche groupée à la clôture |
 
 **Coverage Summary Table (delta) :**
 
 | Requirement Key | Has Task? | Task IDs | Notes |
 |-----------------|-----------|----------|-------|
 | FR-028 (CU-03 de bout en bout, message de lien expiré) | Oui | T080 (WP15), T062-T065 (WP14) | Défaut levé par T080, preuve au passage complet (T068) |
-| NFR-004 (états d'écran, cinq langues) | Oui | T080 | Messages du thème en fr, en, es, it, pt |
+| NFR-004 (états d'écran, cinq langues) | Oui | T080, T081-T085, T088 | |
+| FR-024 (marque à synchroniser, A8) | Oui | T086-T089 (WP18) | I2 levé par la décision du porteur |
+| FR-002 (MCH-06) | Oui | T081, T082 (WP17) | UX-013 |
+| FR-028, SC-001, SC-004, SC-005 | Oui | T090-T093 (WP19) | Scénarios partiels joués de bout en bout |
 
 **Unmapped Tasks :** aucune.
 
-**Metrics :** exigences : 28 FR, 7 NFR (inchangé) ; sous-tâches : 80 ; couverture : 100 % ; ambiguïtés : 0 ;
+**Metrics :** exigences : 28 FR, 7 NFR (inchangé) ; sous-tâches : 93 ; couverture : 100 % ; ambiguïtés : 0 ;
 doublons : 0 ; critiques : 0 ; hautes : 0.
 
-**Next Actions :** aucun constat critique ou haut : WP15 peut être pris. I2 (question A8) et N1 sont repris par la
-consignation de WP15 ; I3, N3, N4 en retouche de planification groupée à la clôture.
+**Next Actions :** aucun constat critique ou haut : WP17 et WP18 peuvent être pris après WP15, WP19 après eux. I2 est tranché (WP18) ; N1 et P3 en consignation ; I3, N3, N4 en retouche de planification groupée à la clôture.
