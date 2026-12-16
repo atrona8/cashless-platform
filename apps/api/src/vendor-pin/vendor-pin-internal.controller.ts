@@ -15,7 +15,13 @@ import { PIN_PATTERN } from '../common/pin-pattern';
 import { ProblemException } from '../errors/problem';
 import { requestIdOf } from '../http/request-id.middleware';
 import { Public } from '../identity/public.decorator';
+import { IDEMPOTENCY_HEADER } from './vendor-pin-call-signature';
 import { VendorPinCallGuard } from './vendor-pin-call.guard';
+import {
+  IdempotencyMismatchError,
+  VendorPinIdempotencyStore,
+  type PinCallResult,
+} from './vendor-pin-idempotency';
 import { VendorPinChangeService } from './vendor-pin-change.service';
 import { VendorPinOpenService, type VendorPinOpenInput } from './vendor-pin-open.service';
 import { VendorPinDigester } from './vendor-pin.digester';
@@ -50,13 +56,44 @@ function uuidOf(body: Record<string, unknown>, field: string): string {
   return value.toLowerCase();
 }
 
+/** Clé d'idempotence de l'appel (signée avec lui) : UUID exigé avant tout travail, sinon `400`. */
+function idempotencyKeyOf(req: Request): string {
+  const value = req.headers[IDEMPOTENCY_HEADER];
+  if (typeof value !== 'string' || !UUID.test(value))
+    throw new ProblemException('VALIDATION_FAILED', {
+      status: 400,
+      detail: 'Idempotency-Key : UUID attendu.',
+    });
+  return value.toLowerCase();
+}
+
 @Controller('internal/vendor-pin')
 export class VendorPinInternalController {
   constructor(
     private readonly opening: VendorPinOpenService,
     private readonly changing: VendorPinChangeService,
     private readonly digester: VendorPinDigester,
+    private readonly results: VendorPinIdempotencyStore,
   ) {}
+
+  /** Exécute une fois par clé ; une clé déjà vue avec un autre chemin ou d'autres identifiants est refusée comme une fausse signature. */
+  private async once(
+    req: Request,
+    res: Response,
+    key: string,
+    ids: { vendorId: string; deviceId: string; operatorId: string },
+    work: () => Promise<PinCallResult>,
+  ): Promise<{ outcome: string }> {
+    let result: PinCallResult;
+    try {
+      result = await this.results.run(key, this.results.scope(req.originalUrl, ids), work);
+    } catch (error) {
+      if (error instanceof IdempotencyMismatchError) throw new ProblemException('UNAUTHENTICATED');
+      throw error;
+    }
+    res.status(result.status);
+    return { outcome: result.code };
+  }
 
   @Post('open')
   @Public()
@@ -100,18 +137,21 @@ export class VendorPinInternalController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<{ outcome: string }> {
+    const key = idempotencyKeyOf(req);
     const body = strictBody(raw, ['vendorId', 'deviceId', 'operatorId', 'codeId', 'pin']);
-    const outcome = await this.changing.activate({
+    const input = {
       vendorId: uuidOf(body, 'vendorId'),
       deviceId: uuidOf(body, 'deviceId'),
       operatorId: uuidOf(body, 'operatorId'),
       codeId: uuidOf(body, 'codeId'),
       pin: pinOf(body),
       requestId: requestIdOf(req) || null,
-    });
-    if (outcome === 'activated') return { outcome: 'ACTIVATED' };
-    res.status(403);
-    return { outcome: 'CODE_REFUSED' };
+    };
+    return this.once(req, res, key, input, async () =>
+      (await this.changing.activate(input)) === 'activated'
+        ? { status: 200, code: 'ACTIVATED' }
+        : { status: 403, code: 'CODE_REFUSED' },
+    );
   }
 
   /** Changement de PIN (mission E, WP09) : 200 CHANGED ou 403 PIN_REFUSED ; 422 sans écho si un PIN est mal formé. */
@@ -124,19 +164,20 @@ export class VendorPinInternalController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ): Promise<{ outcome: string }> {
+    const key = idempotencyKeyOf(req);
     const body = strictBody(raw, ['vendorId', 'deviceId', 'operatorId', 'oldPin', 'newPin']);
-    const oldPin = pinOf({ pin: body.oldPin });
-    const newPin = pinOf({ pin: body.newPin });
-    const outcome = await this.changing.change({
+    const input = {
       vendorId: uuidOf(body, 'vendorId'),
       deviceId: uuidOf(body, 'deviceId'),
       operatorId: uuidOf(body, 'operatorId'),
-      oldPin,
-      newPin,
+      oldPin: pinOf({ pin: body.oldPin }),
+      newPin: pinOf({ pin: body.newPin }),
       requestId: requestIdOf(req) || null,
-    });
-    if (outcome === 'changed') return { outcome: 'CHANGED' };
-    res.status(403);
-    return { outcome: 'PIN_REFUSED' };
+    };
+    return this.once(req, res, key, input, async () =>
+      (await this.changing.change(input)) === 'changed'
+        ? { status: 200, code: 'CHANGED' }
+        : { status: 403, code: 'PIN_REFUSED' },
+    );
   }
 }

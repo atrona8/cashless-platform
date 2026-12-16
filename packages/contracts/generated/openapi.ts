@@ -810,7 +810,9 @@ export type paths = {
         };
         /**
          * Lister les vendeurs d'un commerçant (back-office)
-         * @description Vendeurs du commerçant. Rôles : `MERCHANT_ADMIN` du commerçant ; `OPERATOR_ADMIN` du prestataire.
+         * @description Vendeurs du commerçant. Rôles : `MERCHANT_ADMIN` du commerçant ; `OPERATOR_ADMIN` du prestataire ;
+         *     `ORGANIZER_ADMIN` pour un commerçant interne de son organisateur seulement (commerçant externe ou d'un autre
+         *     organisateur : `404`, identique à l'inexistant).
          *     Commerçant hors du périmètre de la personne ou d'un autre prestataire : `404` neutre.
          *     Aucun PIN, aucune empreinte de PIN ni aucun compteur d'échecs n'est renvoyé (`locked` seulement).
          *     Pagination par curseur.
@@ -842,7 +844,8 @@ export type paths = {
         };
         /**
          * Consulter un vendeur (back-office)
-         * @description Rôles : comme `listVendors`. Autre périmètre : `404` neutre. Ni PIN, ni empreinte, ni compteur d'échecs.
+         * @description Rôles : comme `listVendors` (`ORGANIZER_ADMIN` : vendeur d'un commerçant interne de son organisateur
+         *     seulement). Autre périmètre : `404` neutre. Ni PIN, ni empreinte, ni compteur d'échecs.
          */
         get: operations["getVendor"];
         put?: never;
@@ -6059,13 +6062,81 @@ export type paths = {
         };
         /**
          * Lister les administrateurs d'un commerçant
-         * @description Administrateurs actifs du commerçant (MCH-08) : nom affiché et date d'attribution seulement, sans e-mail, téléphone
-         *     ni identifiant de personne. Rôle : `MERCHANT_ADMIN` du commerçant ; un autre commerçant, ou hors portée : `404` neutre.
+         * @description Administrateurs actifs du commerçant (MCH-08) : nom affiché, date d'attribution, identifiant de l'attribution
+         *     (`assignment_id`, à passer aux opérations de relance et de retrait) et trois indicateurs calculés par le serveur
+         *     (`is_self`, `can_remove`, `can_resend_invitation`), jamais déduits par l'écran. Aucun e-mail, téléphone, sujet ni
+         *     identifiant de personne. Rôle : `MERCHANT_ADMIN` du commerçant ; un autre commerçant, ou hors portée : `404` neutre.
          *     Pagination par curseur ; curseur invalide : `422 VALIDATION_FAILED`.
          */
         get: operations["listMerchantAdmins"];
         put?: never;
-        post?: never;
+        /**
+         * Inviter un administrateur du commerçant par un lien
+         * @description Crée, en une seule transaction, le compte de la personne (sans mot de passe), la personne et son attribution
+         *     `MERCHANT_ADMIN` sur le commerçant du chemin, puis envoie à `email` un lien valable 72 heures pour choisir le mot de
+         *     passe (ADR-375, ADR-380). Le rôle et la portée sont fixés par le chemin : un champ `role`, `scope_type` ou `scope_id`
+         *     du corps est ignoré. Même effet que `createStaffInvitation` suivi de `grantRole`, sans ouvrir ces opérations au
+         *     `MERCHANT_ADMIN`. `email` obligatoire (sinon `422`). Rôle : `MERCHANT_ADMIN` du commerçant ; un autre commerçant,
+         *     un commerçant inconnu ou d'un autre prestataire : `404 NOT_FOUND` identique. Un compte existe déjà pour cette adresse :
+         *     `409 CONFLICT_STATE`, sans dire où. Envoi impossible : `503 SERVICE_UNAVAILABLE`, rien n'est créé (le compte créé est
+         *     supprimé, aucun lien n'est parti). Le lien n'est envoyé qu'après l'attribution du rôle. Exige une réauthentification
+         *     récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet. Journalisé
+         *     (`USER_CREATED`, `ROLE_GRANTED`, `USER_INVITATION_SENT`, rôle exercé `MERCHANT_ADMIN`).
+         */
+        post: operations["inviteMerchantAdmin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/merchants/{merchant_id}/admins/{assignment_id}/invitation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Renvoyer le lien d'invitation à un administrateur du commerçant
+         * @description Le serveur d'identité renvoie, à l'adresse du compte, un lien valable 72 heures pour choisir le mot de passe. Même
+         *     droit et mêmes refus que `sendUserInvitation` (jamais soi-même : `403` ; personne qui a un autre rôle que l'appelant ne
+         *     gère pas : `403 USER_HAS_OTHER_MANAGERS` ; sans e-mail : `422` ; compte d'un autre serveur d'identité : `409` ; envoi
+         *     impossible : `503`), appliqués à la personne de l'attribution `assignment_id`. Sans limite de fréquence (ADR-375).
+         *     `assignment_id` doit être une attribution `MERCHANT_ADMIN` active du commerçant du chemin, sinon `404 NOT_FOUND`
+         *     identique (autre commerçant, attribution retirée, personne désactivée, identifiant inconnu). Exige une
+         *     réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet.
+         *     Journalisé (`USER_INVITATION_SENT`).
+         */
+        post: operations["resendMerchantAdminInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/merchants/{merchant_id}/admins/{assignment_id}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retirer un administrateur du commerçant
+         * @description Retire (révoque) l'attribution `MERCHANT_ADMIN` de la personne sur ce commerçant : elle perd l'accès à l'espace du
+         *     commerçant. Son compte et ses autres rôles ne changent pas (aucune désactivation). Même règle que `revokeRole`
+         *     (« qui gère qui » de la mission E ; jamais sa propre attribution : `403`). Retirer le dernier administrateur actif du
+         *     commerçant : `409 CONFLICT_STATE` (deux retraits simultanés laissent toujours un administrateur). `assignment_id` doit être
+         *     une attribution `MERCHANT_ADMIN` active du commerçant du chemin, sinon `404 NOT_FOUND` identique (autre commerçant,
+         *     déjà retirée, personne désactivée, identifiant inconnu). Exige une réauthentification récente (`auth_time` de moins
+         *     de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet. Journalisé (`ROLE_REVOKED`, rôle exercé `MERCHANT_ADMIN`).
+         */
+        post: operations["removeMerchantAdmin"];
         delete?: never;
         options?: never;
         head?: never;
@@ -10417,6 +10488,8 @@ export type components = {
             managed?: boolean;
             /** @description L'appelant peut désactiver (ou réactiver) le compte. */
             can_disable?: boolean;
+            /** @description La réactivation n'a pas encore été répercutée dans le serveur d'identité ; elle sera rattrapée automatiquement. Toujours `false` pour une personne désactivée. */
+            readonly kc_sync_pending?: boolean;
             /** @description Seulement dans la réponse de `getUser`. */
             recent_audit?: components["schemas"]["UserAuditEntry"][];
         };
@@ -12124,15 +12197,45 @@ export type components = {
             next_cursor?: string | null;
             has_more: boolean;
         };
-        /** @description Administrateur actif d'un commerçant, avec son nom affiché et sa date d'attribution seulement. */
+        /**
+         * @description Administrateur actif d'un commerçant. Nom affiché, date d'attribution et identifiant de l'attribution seulement
+         *     (jamais e-mail, téléphone, sujet ni identifiant de personne), avec ce que l'appelant peut faire sur cette ligne.
+         */
         MerchantAdmin: {
+            /**
+             * Format: uuid
+             * @description Attribution `MERCHANT_ADMIN` active ; identifiant des opérations `resendMerchantAdminInvitation` et `removeMerchantAdmin`.
+             */
+            assignment_id: string;
             display_name: string;
             granted_at: components["schemas"]["Timestamp"];
+            /** @description La ligne est celle de l'appelant (aucune action sur soi-même). */
+            is_self: boolean;
+            /**
+             * @description `removeMerchantAdmin` serait accepté sur cette ligne (règle « qui gère qui » de la mission E, jamais soi-même,
+             *     et il resterait au moins un autre administrateur actif). Calculé par la même fonction que l'opération.
+             */
+            can_remove: boolean;
+            /**
+             * @description `resendMerchantAdminInvitation` serait accepté (même droit que `sendUserInvitation` : la personne a une adresse
+             *     e-mail, un compte du serveur d'identité de l'API, n'est pas l'appelant et n'a pas d'autre rôle que l'appelant ne
+             *     gère pas). Ne dit rien de l'état réel de l'invitation (le serveur d'identité ne le rend pas).
+             */
+            can_resend_invitation: boolean;
         };
         MerchantAdminPage: {
             data: components["schemas"]["MerchantAdmin"][];
             next_cursor?: string | null;
             has_more: boolean;
+        };
+        /**
+         * @description Personne à inviter comme administrateur du commerçant du chemin. L'identifiant de connexion est l'e-mail. Tout champ
+         *     inconnu est ignoré (comme `StaffAccountCreate`) ; ni rôle, ni portée, ni téléphone : l'invitation se fait par lien.
+         */
+        MerchantAdminInvite: {
+            display_name: string;
+            /** Format: email */
+            email: string;
         };
         /** @description Agrégats de la plateforme (PLT-01), lus prestataire par prestataire (200 au plus). */
         PlatformOverview: {
@@ -28282,6 +28385,180 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             422: components["responses"]["Unprocessable"];
+        };
+    };
+    inviteMerchantAdmin: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Clé d'idempotence. Terminaux : `<device_serial>:<seq>` (seq ≥ 1, au moins 4 chiffres). Autres : UUID.
+                 *     Conservée au moins 30 jours (terminaux : pour toujours, c'est la clé du grand livre).
+                 *     Terminal : `<device_serial>` DOIT être le `serial` du terminal authentifié, sinon `422 VALIDATION_FAILED`
+                 *     sans aucune écriture. Les refus non définitifs `409 DEBIT_AUTHORITY_MOVING` et `409 DEBIT_AUTHORITY_EDGE`
+                 *     ne sont pas enregistrés : ni réponse d'idempotence ni numéro consommé, la même clé est rejouable.
+                 *     Exception : `openVendorSession` et `closeVendorSession` (sessions de vendeur) prennent une clé UUID (portée
+                 *     `device:<device_id>:`), car aucun numéro `<seq>` n'y est enregistré dans le registre des numéros du
+                 *     terminal (un tel numéro laisserait un trou dans `contiguous_acked_seq`).
+                 *     Routes à réponse non conservée (`openVendorSession`, `closeVendorSession`, `createPaymentRequest`,
+                 *     `createCustomerQrToken`, `createDeviceEnrollmentCode`, `exportPayoutBatch`) : aucune réponse n'est enregistrée ; un renvoi de la
+                 *     même clé reçoit `409 CONFLICT_STATE`, sans rien de la réponse d'origine.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Commerçant du prestataire du chemin (sinon `404`). */
+                merchant_id: components["parameters"]["MerchantId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "display_name": "Awa Ndiaye",
+                 *       "email": "awa.ndiaye@festival.test"
+                 *     }
+                 */
+                "application/json": components["schemas"]["MerchantAdminInvite"];
+            };
+        };
+        responses: {
+            /** @description Compte créé, administrateur attribué et invitation envoyée. */
+            201: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    "Idempotency-Replayed": components["headers"]["Idempotency-Replayed"];
+                    /** @description `/v1/merchants/{merchant_id}/admins` */
+                    Location?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantAdmin"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    resendMerchantAdminInvitation: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Clé d'idempotence. Terminaux : `<device_serial>:<seq>` (seq ≥ 1, au moins 4 chiffres). Autres : UUID.
+                 *     Conservée au moins 30 jours (terminaux : pour toujours, c'est la clé du grand livre).
+                 *     Terminal : `<device_serial>` DOIT être le `serial` du terminal authentifié, sinon `422 VALIDATION_FAILED`
+                 *     sans aucune écriture. Les refus non définitifs `409 DEBIT_AUTHORITY_MOVING` et `409 DEBIT_AUTHORITY_EDGE`
+                 *     ne sont pas enregistrés : ni réponse d'idempotence ni numéro consommé, la même clé est rejouable.
+                 *     Exception : `openVendorSession` et `closeVendorSession` (sessions de vendeur) prennent une clé UUID (portée
+                 *     `device:<device_id>:`), car aucun numéro `<seq>` n'y est enregistré dans le registre des numéros du
+                 *     terminal (un tel numéro laisserait un trou dans `contiguous_acked_seq`).
+                 *     Routes à réponse non conservée (`openVendorSession`, `closeVendorSession`, `createPaymentRequest`,
+                 *     `createCustomerQrToken`, `createDeviceEnrollmentCode`, `exportPayoutBatch`) : aucune réponse n'est enregistrée ; un renvoi de la
+                 *     même clé reçoit `409 CONFLICT_STATE`, sans rien de la réponse d'origine.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Commerçant du prestataire du chemin (sinon `404`). */
+                merchant_id: components["parameters"]["MerchantId"];
+                assignment_id: components["parameters"]["AssignmentId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Invitation envoyée. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    "Idempotency-Replayed": components["headers"]["Idempotency-Replayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantAdmin"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    removeMerchantAdmin: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Clé d'idempotence. Terminaux : `<device_serial>:<seq>` (seq ≥ 1, au moins 4 chiffres). Autres : UUID.
+                 *     Conservée au moins 30 jours (terminaux : pour toujours, c'est la clé du grand livre).
+                 *     Terminal : `<device_serial>` DOIT être le `serial` du terminal authentifié, sinon `422 VALIDATION_FAILED`
+                 *     sans aucune écriture. Les refus non définitifs `409 DEBIT_AUTHORITY_MOVING` et `409 DEBIT_AUTHORITY_EDGE`
+                 *     ne sont pas enregistrés : ni réponse d'idempotence ni numéro consommé, la même clé est rejouable.
+                 *     Exception : `openVendorSession` et `closeVendorSession` (sessions de vendeur) prennent une clé UUID (portée
+                 *     `device:<device_id>:`), car aucun numéro `<seq>` n'y est enregistré dans le registre des numéros du
+                 *     terminal (un tel numéro laisserait un trou dans `contiguous_acked_seq`).
+                 *     Routes à réponse non conservée (`openVendorSession`, `closeVendorSession`, `createPaymentRequest`,
+                 *     `createCustomerQrToken`, `createDeviceEnrollmentCode`, `exportPayoutBatch`) : aucune réponse n'est enregistrée ; un renvoi de la
+                 *     même clé reçoit `409 CONFLICT_STATE`, sans rien de la réponse d'origine.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Commerçant du prestataire du chemin (sinon `404`). */
+                merchant_id: components["parameters"]["MerchantId"];
+                assignment_id: components["parameters"]["AssignmentId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Administrateur retiré (la ligne telle qu'elle était, tous les indicateurs d'action à `false`). */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    "Idempotency-Replayed": components["headers"]["Idempotency-Replayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantAdmin"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     getPlatformOverview: {

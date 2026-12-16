@@ -60,6 +60,8 @@ export interface AppUserRow {
   created_at: Date;
   disabled_at: Date | null;
   created_by: string | null;
+  /** Réactivation pas encore répercutée dans le serveur d'identité (0134, FR-024). */
+  kc_sync_pending: boolean;
 }
 
 export interface RoleAssignmentDto {
@@ -95,6 +97,8 @@ export interface StaffUserDto {
   /** L'appelant gère au moins un rôle de la personne (R-27). Absent des réponses d'écriture. */
   managed?: boolean;
   can_disable?: boolean;
+  /** Lecture seule (A16, ADR-381) : posée par `describe`, jamais par `staffUserDto` (audit). */
+  kc_sync_pending?: boolean;
   /** Seulement dans la réponse de `getUser` : jamais de `before` ni de `after`. */
   recent_audit?: UserAuditEntryDto[];
 }

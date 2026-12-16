@@ -1,6 +1,9 @@
 // C-002 : le contrat de la mission 9b n'ajoute que ce que `contract-additions.md` liste, validé
 // par le porteur le 17/11/2026, et ne modifie rien d'existant. Base : contrat de la fin de la 9a.
 import { withoutAuditAu1 } from './audit-au1-strip';
+import { withoutAuditAuMerchantAdmins } from './audit-au-merchant-admins-strip';
+import { withoutAuditAuKcSync } from './audit-au-kc-sync-strip';
+import { withoutAuditAuVendors } from './audit-au-vendors-strip';
 import { withoutAuditAu3 } from './audit-au3-strip';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -54,7 +57,13 @@ const next = withoutContractStep1(
             withoutMissionW(
               withoutStaffAccounts(
                 withoutAuditAu3(
-                  withoutAuditAu1(parse(readFileSync(join(ROOT, CONTRACT), 'utf8'))),
+                  withoutAuditAu1(
+                    withoutAuditAuMerchantAdmins(
+                      withoutAuditAuVendors(
+                        withoutAuditAuKcSync(parse(readFileSync(join(ROOT, CONTRACT), 'utf8'))),
+                      ),
+                    ),
+                  ),
                 ) as Obj,
               ) as never,
             ) as never,

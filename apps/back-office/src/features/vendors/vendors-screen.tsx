@@ -1,6 +1,8 @@
 'use client';
 // MCH-04/05 : vendeurs d'un commerçant, création, statut et PIN. Le commerçant est celui de la personne
-// (attribution `MERCHANT`) ; le prestataire choisit parmi les commerçants de son périmètre (`listMerchants`).
+// (attribution `MERCHANT`) ; le prestataire et l'organisateur (ORG-24, ADR-377) choisissent parmi les commerçants de
+// leur périmètre (`listMerchants`). L'API borne la lecture de l'organisateur à ses commerçants internes : un autre
+// commerçant rend un `404`, affiché sans en dire la cause. Les actions sont celles de `operation-roles.ts`.
 import { useObjectNames } from '@/lib/names/use-object-name';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -24,6 +26,7 @@ import { useStaff } from '@/lib/staff/staff-context';
 import { VENDOR_MESSAGES } from './messages';
 import { UnlockDialog } from '@/features/staff/user-actions';
 import { PinDialog } from './pin-dialog';
+import { VendorDetail } from './vendor-detail';
 
 type Vendor = components['schemas']['Vendor'];
 type MerchantRow = { merchant_id: string; legal_name: string };
@@ -42,7 +45,9 @@ export function VendorsScreen() {
 
 function Screen() {
   const t = useT(VENDOR_MESSAGES);
-  const { profile, operatorId } = useStaff();
+  const { profile, operatorId, roles } = useStaff();
+  const organizerOnly =
+    roles.has('ORGANIZER_ADMIN') && !roles.has('OPERATOR_ADMIN') && !roles.has('MERCHANT_ADMIN');
   const own = [
     ...new Set(
       profile.assignments
@@ -53,6 +58,11 @@ function Screen() {
   return (
     <>
       <PageHeader title={t('title')} />
+      {organizerOnly ? (
+        <Banner tone="info" className="mb-3">
+          {t('org.hint')}
+        </Banner>
+      ) : null}
       {own.length > 0 ? (
         <OwnMerchants ids={own} />
       ) : operatorId !== '' ? (
@@ -130,6 +140,7 @@ type Dialog =
   | { kind: 'pin'; vendor: Vendor }
   | { kind: 'status'; vendor: Vendor }
   | { kind: 'unlock'; vendor: Vendor }
+  | { kind: 'detail'; vendor: Vendor }
   | null;
 
 function Vendors({ merchantId }: { merchantId: string }) {
@@ -141,6 +152,8 @@ function Vendors({ merchantId }: { merchantId: string }) {
   const [notice, setNotice] = useState<string | null>(null);
   const list = useCursorList<Vendor>('listVendors', { merchant_id: merchantId });
   const reload = (): void => void qc.invalidateQueries({ queryKey: ['listVendors'] });
+  // Commerçant hors du périmètre, externe ou inexistant : même `404`, même texte (ADR-377).
+  const notFound = list.error instanceof ApiFailure && list.error.status === 404;
 
   const runStatus =
     (vendor: Vendor) =>
@@ -176,7 +189,11 @@ function Vendors({ merchantId }: { merchantId: string }) {
           {notice}
         </Banner>
       ) : null}
-      {list.error ? <ErrorBanner error={list.error} onRetry={list.reload} /> : null}
+      {dialog?.kind === 'detail' ? (
+        <VendorDetail vendorId={dialog.vendor.vendor_id} onClose={() => setDialog(null)} />
+      ) : null}
+      {notFound ? <Banner tone="info">{t('list.notFound')}</Banner> : null}
+      {list.error && !notFound ? <ErrorBanner error={list.error} onRetry={list.reload} /> : null}
       {list.loading && list.items.length === 0 ? (
         <p className="text-sm text-ink2">{tc('loading')}</p>
       ) : !list.error ? (
@@ -185,7 +202,20 @@ function Vendors({ merchantId }: { merchantId: string }) {
           rows={list.items}
           rowKey={(v) => v.vendor_id}
           columns={[
-            { key: 'name', header: t('col.name'), cell: (v) => v.display_name },
+            {
+              key: 'name',
+              header: t('col.name'),
+              cell: (v) => (
+                <button
+                  type="button"
+                  className="text-left underline-offset-2 hover:underline"
+                  aria-label={t('detail.open', { name: v.display_name })}
+                  onClick={() => setDialog({ kind: 'detail', vendor: v })}
+                >
+                  {v.display_name}
+                </button>
+              ),
+            },
             {
               key: 'status',
               header: t('col.status'),

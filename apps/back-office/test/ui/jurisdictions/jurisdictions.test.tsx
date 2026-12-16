@@ -101,7 +101,8 @@ describe('détail', () => {
     await openDetail(ORGANIZER);
     expect(screen.getByText('200000 francs CFA ou centimes')).toBeInTheDocument();
     expect(screen.getByText('Aucun')).toBeInTheDocument();
-    expect(screen.getByText(/kyc_threshold/)).toBeInTheDocument();
+    expect(screen.getByText(/à confirmer par juriste/)).toBeInTheDocument();
+    expect(screen.queryByText(/kyc_threshold/)).toBeNull();
     const pre = screen.getByLabelText('Règles détaillées (lecture seule)');
     expect(pre.tagName).toBe('PRE');
     expect(JSON.parse(pre.textContent ?? '')).toEqual(RULES);

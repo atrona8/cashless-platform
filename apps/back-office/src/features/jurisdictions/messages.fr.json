@@ -51,5 +51,7 @@
   "error.forbidden": "Vous n'avez pas le droit d'effectuer cette action.",
   "error.conflict": "Cette version n'est plus la dernière ou le pays a déjà un profil. Les données ont été rechargées.",
   "combo.empty": "Aucun choix disponible.",
-  "list.filter.all": "Tous les pays"
+  "list.filter.all": "Tous les pays",
+  "prov.rules.taxes": "Taxes du pays",
+  "prov.unknown": "Champ non répertorié"
 }

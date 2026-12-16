@@ -1,13 +1,12 @@
 {
-  "home.title": "Configuration",
-  "home.subtitle": "Choose the configuration level to view or edit.",
   "level.platform": "Platform",
   "level.operator": "Operator",
   "level.organizer": "Organizer",
+  "section.platform": "Platform configuration",
+  "section.operator": "Operator configuration",
+  "section.organizer": "Organizer configuration",
   "readonly.badge": "Read only",
   "readonly": "You can view this level but not change it.",
-  "organizer.label": "Organizer",
-  "organizer.choose": "Choose an organizer…",
   "current": "Current version: {version}",
   "current.none": "No version published yet: the first setting will create version 1.",
   "table.empty": "No settings.",
@@ -120,5 +119,7 @@
   "setting.deposit_cash_return_single_max.label": "Maximum deposit returned in cash by one person",
   "setting.deposit_cash_return_single_max.help": "Above this amount a second person is required. Limited by the operator maximum.",
   "setting.deposit_cash_return_single_max_cap.label": "Ceiling for deposit returned in cash by one person",
-  "setting.deposit_cash_return_single_max_cap.help": "Maximum set for events on the deposit one person may return in cash."
+  "setting.deposit_cash_return_single_max_cap.help": "Maximum set for events on the deposit one person may return in cash.",
+  "operatorSettings.title": "Operator settings",
+  "operatorSettings.subtitle": "Settings shared by all of the operator's events, and the offline ceiling."
 }

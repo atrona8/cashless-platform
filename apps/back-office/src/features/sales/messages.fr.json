@@ -58,5 +58,15 @@
   "cancel.comment": "Commentaire (facultatif)",
   "cancel.send": "Envoyer la demande",
   "cancel.sent": "Demande envoyée. La vente reste valide tant qu’elle n’est pas approuvée.",
-  "cancel.view": "Voir la demande"
+  "cancel.view": "Voir la demande",
+  "payment.title": "Paiement",
+  "payment.receipt": "Numéro de reçu",
+  "payment.type": "Type",
+  "payment.recorded": "Enregistré le",
+  "payment.channel": "Canal",
+  "payment.reverses": "Annule la transaction",
+  "payment.error": "Détail du paiement indisponible.",
+  "payment.channel.NFC": "Bracelet",
+  "payment.channel.MERCHANT_QR": "QR commerçant",
+  "payment.channel.CUSTOMER_QR": "QR client"
 }

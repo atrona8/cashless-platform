@@ -92,6 +92,7 @@ export function FieldsDialog<R>({
   initial,
   confirmLabel,
   notice,
+  conflictMessage,
   call,
   onDone,
   onClose,
@@ -101,6 +102,8 @@ export function FieldsDialog<R>({
   initial?: Record<string, string>;
   confirmLabel: string;
   notice?: ReactNode;
+  /** Texte d'un `409` (fiche modifiée entre-temps) : la saisie reste dans le dialogue. */
+  conflictMessage?: string;
   /** Envoi du corps validé (clé d'idempotence fournie par `useWrite`). */
   call: (body: Record<string, string | number>, idempotencyKey: string) => Promise<R>;
   onDone: (result: R) => void;
@@ -224,7 +227,9 @@ export function FieldsDialog<R>({
         ) : null}
         {showBanner ? (
           <Banner tone="danger" className="mt-3">
-            {messageForFailure(failure, tc)}
+            {conflictMessage && failure.status === 409
+              ? conflictMessage
+              : messageForFailure(failure, tc)}
           </Banner>
         ) : null}
         <div className="mt-5 flex justify-end gap-2">

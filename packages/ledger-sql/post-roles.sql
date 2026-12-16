@@ -1529,3 +1529,12 @@ GRANT EXECUTE ON FUNCTION staff_mirror_reconcile(), staff_mirror_mark_synced(uui
 -- ADR-369 : état de connexion du personnel (lecture seule, 0129), cashless_app seul.
 REVOKE ALL ON FUNCTION staff_login_state(uuid[]) FROM PUBLIC, cashless_app;
 GRANT EXECUTE ON FUNCTION staff_login_state(uuid[]) TO cashless_app;
+
+-- Mission AU, WP02 (0134, interfaces.md §2.1) : marque « à synchroniser » (Keycloak), rattrapage.
+-- app_user_mark_kc_sync_pending : cashless_app seul ; les trois autres : cashless_maint seul.
+REVOKE ALL ON FUNCTION app_user_mark_kc_sync_pending(uuid), app_user_clear_kc_sync(uuid),
+  app_user_kc_sync_pending(int), staff_mirror_missing(int), staff_mirror_missing_op(uuid),
+  staff_mirror_register_missing(uuid, text) FROM PUBLIC, cashless_app;
+GRANT EXECUTE ON FUNCTION app_user_mark_kc_sync_pending(uuid) TO cashless_app;
+GRANT EXECUTE ON FUNCTION app_user_clear_kc_sync(uuid), app_user_kc_sync_pending(int),
+  staff_mirror_missing(int), staff_mirror_register_missing(uuid, text) TO cashless_maint;

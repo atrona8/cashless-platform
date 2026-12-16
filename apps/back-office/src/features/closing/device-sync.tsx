@@ -21,6 +21,8 @@ export function DeviceSync({ eventId }: { eventId: string }) {
     enabled: can('getEventDeviceSyncStatus'),
   });
   if (q.error) return <ErrorBanner error={q.error} onRetry={() => void q.refetch()} />;
+  if (q.isPending && q.fetchStatus !== 'idle')
+    return <p className="text-sm text-ink2">{t('sync.loading')}</p>;
   if (!q.data) return null;
   const late = q.data.devices.filter((d) => !d.caught_up);
   if (late.length === 0) return <p className="text-sm text-ink2">{t('sync.allSent')}</p>;

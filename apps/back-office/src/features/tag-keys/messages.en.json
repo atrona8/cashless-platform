@@ -62,5 +62,22 @@
   "retire.warning": "Retirement is final: a retired key cannot be restored, and wristbands personalised with this key can no longer be read or re-encoded.",
   "retire.confirm": "Request the retirement",
   "combo.empty": "No choice available.",
-  "combo.error": "The list of choices could not be loaded."
+  "combo.error": "The list of choices could not be loaded.",
+  "col.actions": "Actions",
+  "retry.open": "Retry",
+  "retry.title": "Retry the job",
+  "retry.summary": "The job \"{kind}\" for key {index} will be retried.",
+  "retry.confirm": "Retry",
+  "retry.done": "Job retried.",
+  "retry.conflict": "This job can no longer be retried. The list has been reloaded.",
+  "checks.title": "Daily checks",
+  "checks.empty": "No checks.",
+  "checks.col.started": "Started",
+  "checks.col.result": "Result",
+  "checks.col.sampled": "Sampled",
+  "checks.col.mismatches": "Mismatches",
+  "checks.col.detail": "Detail",
+  "checkstatus.OK": "OK",
+  "checkstatus.MISMATCH": "Mismatches found",
+  "checkstatus.ERROR": "Check failed"
 }

@@ -1,0 +1,270 @@
+{
+  "results": [
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "COM-04",
+      "path": "/fr/approvals",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "COM-07",
+      "path": "/fr/account",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "COM-08",
+      "path": "/fr/notifications",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "OPE-19",
+      "path": "/fr/account-mappings",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "ORG-01",
+      "path": "/fr/events",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "ORG-02",
+      "path": "/fr/events/new",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "ORG-03",
+      "path": "/fr/events/2fbe07e1-8b2f-4fb7-9abe-ce0c70273a3b",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "ORG-04",
+      "path": "/fr/events/2fbe07e1-8b2f-4fb7-9abe-ce0c70273a3b/settings",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "ORG-05",
+      "path": "/fr/events/2fbe07e1-8b2f-4fb7-9abe-ce0c70273a3b/offline",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "ORG-06",
+      "path": "/fr/events/2fbe07e1-8b2f-4fb7-9abe-ce0c70273a3b/merchants",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "ORG-08",
+      "path": "/fr/events/2fbe07e1-8b2f-4fb7-9abe-ce0c70273a3b/merchants/cdfb5726-8be6-43e0-b6bc-059a68cadce0",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "ORG-09",
+      "path": "/fr/devices",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "ORG-10",
+      "path": "/fr/devices/enrollment-codes",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "ORG-11",
+      "path": "/fr/staff",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "ORG-12",
+      "path": "/fr/staff",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "ORG-13",
+      "path": "/fr/media/batches",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "ORG-15",
+      "path": "/fr/anomalies",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "ORG-17",
+      "path": "/fr/events/2fbe07e1-8b2f-4fb7-9abe-ce0c70273a3b/closing",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "ORG-23",
+      "path": "/fr/cash-deposits",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "ORG-24",
+      "path": "/fr/vendors",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "BO-02",
+      "path": "/fr/search",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "BO-03",
+      "path": "/fr/media",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "BO-05",
+      "path": "/fr/phone-models",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "BO-09",
+      "path": "/fr/psp",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "BO-10",
+      "path": "/fr/psp/41a6d6b4-920e-400e-8137-acd53dae4787",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "BO-12",
+      "path": "/fr/finance/2fbe07e1-8b2f-4fb7-9abe-ce0c70273a3b",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "BO-16",
+      "path": "/fr/events/2fbe07e1-8b2f-4fb7-9abe-ce0c70273a3b/psp",
+      "serious": 0,
+      "other": 0,
+      "rules": []
+    }
+  ],
+  "skipped": [
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "COM-05",
+      "route": "/[locale]/approvals/[approvalRequestId]",
+      "reason": "aucun objet « approvalRequestId » au banc (voir le détail du rapport)"
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "ORG-13b",
+      "route": "/[locale]/media/batches/[batchId]",
+      "reason": "aucun objet « batchId » au banc (voir le détail du rapport)"
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "ORG-16",
+      "route": "/[locale]/anomalies/[anomalyId]",
+      "reason": "aucun objet « anomalyId » au banc (voir le détail du rapport)"
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "BO-04",
+      "route": "/[locale]/media/[mediaId]",
+      "reason": "aucun objet « mediaId » au banc (voir le détail du rapport)"
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "BO-07",
+      "route": "/[locale]/config/[level]",
+      "reason": "aucun objet « level » au banc (voir le détail du rapport)"
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "BO-08",
+      "route": "/[locale]/config/[level]/[organizerId]",
+      "reason": "aucun objet « level » au banc (voir le détail du rapport)"
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "BO-11",
+      "route": "/[locale]/psp/config/[pspConfigId]",
+      "reason": "aucun objet « pspConfigId » au banc (voir le détail du rapport)"
+    },
+    {
+      "role": "ORGANIZER_ADMIN",
+      "screen": "BO-13",
+      "route": "/[locale]/finance/[eventId]/cash/[cashSessionId]",
+      "reason": "aucun objet « cashSessionId » au banc (voir le détail du rapport)"
+    }
+  ]
+}

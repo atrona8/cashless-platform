@@ -58,5 +58,15 @@
   "cancel.comment": "Commento (facoltativo)",
   "cancel.send": "Invia la richiesta",
   "cancel.sent": "Richiesta inviata. La vendita resta valida finché non è approvata.",
-  "cancel.view": "Vedi la richiesta"
+  "cancel.view": "Vedi la richiesta",
+  "payment.title": "Pagamento",
+  "payment.receipt": "Numero di ricevuta",
+  "payment.type": "Tipo",
+  "payment.recorded": "Registrato il",
+  "payment.channel": "Canale",
+  "payment.reverses": "Annulla la transazione",
+  "payment.error": "Dettaglio del pagamento non disponibile.",
+  "payment.channel.NFC": "Braccialetto",
+  "payment.channel.MERCHANT_QR": "QR esercente",
+  "payment.channel.CUSTOMER_QR": "QR cliente"
 }

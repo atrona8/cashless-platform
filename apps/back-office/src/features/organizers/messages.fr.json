@@ -23,5 +23,10 @@
   "f.taxId": "Identifiant fiscal",
   "f.createdAt": "Créé le",
   "f.id": "Identifiant",
-  "combo.empty": "Aucun choix disponible."
+  "combo.empty": "Aucun choix disponible.",
+  "tab.detail": "Fiche",
+  "tab.config": "Configuration",
+  "tabs.label": "Onglets de l'organisateur",
+  "edit.open": "Modifier",
+  "edit.title": "Modifier l'organisateur"
 }

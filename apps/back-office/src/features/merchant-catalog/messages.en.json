@@ -8,5 +8,13 @@
   "event": "Event",
   "pos": "Point of sale",
   "readOnly": "Catalogue managed by the organizer: you can view it but not change it.",
-  "managed": "The organizer has delegated the management of this catalogue to you."
+  "managed": "The organizer has delegated the management of this catalogue to you.",
+  "closed": "The event is closed: the catalogue can no longer be changed.",
+  "version.label": "Version viewed",
+  "version.current": "Current version ({version})",
+  "version.option": "Version {version}",
+  "version.region": "Version {version} of the catalogue",
+  "version.notFound": "Version not found.",
+  "version.empty": "No item in this version.",
+  "version.readOnly": "Past version, read-only: sales of that period keep these prices."
 }

@@ -19,6 +19,7 @@ import { ShortId } from './short-id';
 import { useVendorName } from './use-sale-filters';
 import { ObjectLabel } from '@/components/object-label';
 import { SaleCancellation } from './sale-cancellation';
+import { PaymentCard } from './payment-card';
 
 type Line = Ok<'getSale'>['lines'][number];
 
@@ -110,6 +111,7 @@ function SaleDetailBody({ transactionId }: { transactionId: string }) {
           ) : null}
         </CardContent>
       </Card>
+      <PaymentCard transactionId={s.transaction_id} timeZone={timeZone} />
       {s.status === 'VALID' ? <SaleCancellation transactionId={s.transaction_id} /> : null}
       <Card>
         <CardHeader>

@@ -41,5 +41,21 @@
   "method.BANK_TRANSFER": "Bonifico bancario",
   "method.WAVE": "Wave",
   "method.ORANGE_MONEY": "Orange Money",
-  "method.CASH": "Contanti"
+  "method.CASH": "Contanti",
+  "justification.title": "Versamento all'operatore: giustificativo",
+  "justification.list": "Versamenti all'operatore",
+  "justification.empty": "Nessun versamento all'operatore per questo evento.",
+  "justification.open": "Giustificativo",
+  "justification.col.date": "Avviato il",
+  "justification.col.amount": "Importo versato",
+  "justification.col.status": "Stato",
+  "justification.col.party": "Titolare del diritto",
+  "justification.col.account": "Conto di diritto saldato",
+  "justification.col.amount.line": "Importo",
+  "justification.lines.empty": "Nessuna riga.",
+  "justification.total": "Totale (somma delle righe)",
+  "justification.close": "Chiudi",
+  "justification.status.INITIATED": "Avviato",
+  "justification.status.CONFIRMED": "Confermato",
+  "justification.status.FAILED": "Non riuscito"
 }

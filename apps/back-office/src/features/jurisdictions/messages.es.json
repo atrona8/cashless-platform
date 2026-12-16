@@ -51,5 +51,7 @@
   "error.forbidden": "No tiene permiso para realizar esta acción.",
   "error.conflict": "Esta versión ya no es la última o el país ya tiene un perfil. Se han recargado los datos.",
   "combo.empty": "Ninguna opción disponible.",
-  "list.filter.all": "Todos los países"
+  "list.filter.all": "Todos los países",
+  "prov.rules.taxes": "Impuestos del país",
+  "prov.unknown": "Campo no catalogado"
 }

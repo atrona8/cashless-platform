@@ -2,6 +2,9 @@
 // déclarent aussi la réponse `503 SERVICE_UNAVAILABLE`, et leur description gagne une phrase en fin de texte.
 // Rien d'autre ne change dans le contrat.
 import { withoutAuditAu1 } from './audit-au1-strip';
+import { withoutAuditAuMerchantAdmins } from './audit-au-merchant-admins-strip';
+import { withoutAuditAuKcSync } from './audit-au-kc-sync-strip';
+import { withoutAuditAuVendors } from './audit-au-vendors-strip';
 import { withoutAuditAu3 } from './audit-au3-strip';
 import { withoutAuditAu4 } from './audit-au4-strip';
 import { createHash } from 'node:crypto';
@@ -72,7 +75,15 @@ const load = (): Obj =>
               withoutMissionW(
                 withoutStaffAccounts(
                   withoutAuditAu4(
-                    withoutAuditAu3(withoutAuditAu1(parse(readFileSync(CONTRACT, 'utf8')))),
+                    withoutAuditAu3(
+                      withoutAuditAu1(
+                        withoutAuditAuMerchantAdmins(
+                          withoutAuditAuVendors(
+                            withoutAuditAuKcSync(parse(readFileSync(CONTRACT, 'utf8'))),
+                          ),
+                        ),
+                      ),
+                    ),
                   ) as Obj,
                 ) as never,
               ) as never,

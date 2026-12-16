@@ -333,6 +333,7 @@ export 'src/generated/models/media_search_result.dart';
 export 'src/generated/models/media_status.dart';
 export 'src/generated/models/merchant.dart';
 export 'src/generated/models/merchant_admin.dart';
+export 'src/generated/models/merchant_admin_invite.dart';
 export 'src/generated/models/merchant_admin_page.dart';
 export 'src/generated/models/merchant_event.dart';
 export 'src/generated/models/merchant_event_page.dart';

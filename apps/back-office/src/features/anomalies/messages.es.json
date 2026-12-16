@@ -71,5 +71,6 @@
   "detail.pending.link": "Ver la solicitud",
   "kpi.open": "Abiertas",
   "kpi.resolved": "Tratadas",
-  "combo.empty": "Ninguna opción disponible."
+  "combo.empty": "Ninguna opción disponible.",
+  "psp.link": "Abrir la recarga PSP"
 }

@@ -51,5 +51,7 @@
   "error.forbidden": "You are not allowed to perform this action.",
   "error.conflict": "This version is no longer the latest or the country already has a profile. Data was reloaded.",
   "combo.empty": "No choice available.",
-  "list.filter.all": "All countries"
+  "list.filter.all": "All countries",
+  "prov.rules.taxes": "Taxes of the country",
+  "prov.unknown": "Unlisted field"
 }

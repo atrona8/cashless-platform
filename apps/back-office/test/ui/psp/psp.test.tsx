@@ -65,7 +65,7 @@ beforeEach(() => {
 async function openDetail(status: string, opts: Parameters<typeof renderWithShell>[1] = OPERATOR) {
   get.mockResolvedValue(cfg(status));
   const r = renderWithShell(<PspDetail pspConfigId={CFG} />, opts);
-  await screen.findByRole('heading', { name: /Configuration PSP|PSP configuration/ });
+  await screen.findByRole('heading', { name: /Prestataire de paiement|Payment provider/ });
   return r;
 }
 

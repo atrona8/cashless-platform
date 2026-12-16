@@ -7,6 +7,7 @@ import frCommon from '@/i18n/common.fr.json';
 import enCommon from '@/i18n/common.en.json';
 import {
   NAV_ICONS,
+  NAV_THEMES,
   SCREEN_MAP,
   TAB_SERVED,
   buildNav,
@@ -41,9 +42,12 @@ describe('buildNav : états', () => {
   });
 
   it('manquant : soon, sans lien', () => {
-    const items = nav('SUP', ['SUPERVISOR'], '/fr');
+    const items = nav('SUP', ['SUPERVISOR'], '/fr/supervision');
     expect(byId(items, 'SUP-06')).toMatchObject({ state: 'soon', href: null });
-    expect(byId(items, 'BO-01')).toMatchObject({ state: 'current', href: '/fr' });
+    expect(byId(items, 'SUP-01')).toMatchObject({ state: 'current', href: '/fr/supervision' });
+    // BO-01 : seul le profil de terrain, sans accueil propre, garde l'entrée (mission AU, FR-005)
+    expect(byId(items, 'BO-01')).toBeUndefined();
+    expect(byId(nav('STAFF', ['CASHIER'], '/fr'), 'BO-01')).toMatchObject({ state: 'current' });
   });
 
   it('un écran de détail rend courante l’entrée de sa liste', () => {
@@ -105,6 +109,7 @@ describe('buildNav : groupe événement et paramètres', () => {
       'ORG-21',
       'ORG-22',
       'ORG-23',
+      'ORG-24',
     ]);
     expect(items.every((i) => i.state === 'active')).toBe(true);
     const inEvent = nav('ORG', ['ORGANIZER_ADMIN'], `/fr/events/${EV}`).filter((i) =>
@@ -226,14 +231,14 @@ describe('écrans de mise en place et d’argent (mission 14f)', () => {
     expect(byId(ope('/fr/preferences'), 'OPE-11')?.state).toBe('current');
   });
 
-  it('OPE-07 : page des réglages de l’événement, grisée sans événement choisi', () => {
-    expect(byId(ope('/fr/organizers'), 'OPE-07')).toMatchObject({ state: 'soon', href: null });
-    const items = ope(`/fr/events/${EV}/settings`);
-    expect(byId(items, 'OPE-07')).toMatchObject({
-      state: 'current',
-      href: `/fr/events/${EV}/settings`,
+  it('OPE-07 : page des réglages du prestataire, sans événement choisi (mission AU)', () => {
+    expect(byId(ope('/fr/organizers'), 'OPE-07')).toMatchObject({
+      state: 'active',
+      href: '/fr/operator-settings',
     });
-    expect(byId(ope(`/fr/events/${EV}`), 'OPE-07')?.state).toBe('active');
+    expect(byId(ope('/fr/operator-settings'), 'OPE-07')?.state).toBe('current');
+    // la page des réglages d'un événement reste celle de ORG-04, absente de la barre du prestataire
+    expect(byId(ope(`/fr/events/${EV}/settings`), 'OPE-07')?.state).toBe('active');
   });
 
   it('OPE-07 reste absente de la barre des autres profils', () => {
@@ -488,4 +493,105 @@ describe('cycle de l’événement de l’organisateur (mission 14e)', () => {
       expect(byId(items, 'ORG-01')).toBeDefined();
     },
   );
+});
+
+describe('mission AU : écrans nouveaux et fusions (FR-004, FR-005)', () => {
+  it('PLT-12, OPE-19 et ORG-24 : liens actifs dans le thème Argent ou Personnes', () => {
+    expect(byId(nav('PLT', ['PLATFORM_ADMIN'], '/fr'), 'PLT-12')).toMatchObject({
+      group: 'money',
+      state: 'active',
+      href: '/fr/platform/fee-rules',
+    });
+    expect(byId(nav('OPE', ['OPERATOR_ADMIN'], '/fr'), 'OPE-19')).toMatchObject({
+      group: 'money',
+      state: 'active',
+      href: '/fr/account-mappings',
+    });
+    expect(byId(nav('ORG', ['ORGANIZER_ADMIN'], '/fr'), 'OPE-19')).toMatchObject({
+      state: 'active',
+    });
+    expect(byId(nav('ORG', ['ORGANIZER_ADMIN'], '/fr'), 'ORG-24')).toMatchObject({
+      group: 'people',
+      state: 'active',
+      href: '/fr/vendors',
+    });
+  });
+
+  it('la page vendors rend courante l’entrée du profil : MCH-04 pour le commerçant, ORG-24 sinon', () => {
+    expect(byId(nav('MCH', ['MERCHANT_ADMIN'], '/fr/vendors'), 'MCH-04')?.state).toBe('current');
+    const org = nav('ORG', ['ORGANIZER_ADMIN'], '/fr/vendors');
+    expect(byId(org, 'ORG-24')?.state).toBe('current');
+    expect(org.filter((i) => i.state === 'current')).toHaveLength(1);
+    expect(byId(org, 'MCH-04')).toBeUndefined();
+  });
+
+  it('PLT-12 est refusée au prestataire (écran de la plateforme) et ORG-24 au commerçant', () => {
+    expect(byId(nav('OPE', ['OPERATOR_ADMIN'], '/fr'), 'PLT-12')).toBeUndefined();
+    expect(byId(nav('MCH', ['MERCHANT_ADMIN'], '/fr'), 'ORG-24')).toBeUndefined();
+    const denied = buildNav('PLT', canOf('OPERATOR_ADMIN'), '/fr', 'fr', t);
+    expect(byId(denied, 'PLT-12')).toMatchObject({ state: 'forbidden', href: null });
+  });
+
+  it.each(['BO-06', 'BO-07', 'BO-08', 'BO-16'])(
+    '%s est fondu : aucune entrée de menu, la route reste pour la redirection',
+    (id) => {
+      const e = SCREEN_MAP.find((x) => x.id === id)!;
+      expect(e.nav).toBeNull();
+      expect(e.fondu_dans?.length).toBeGreaterThan(0);
+      expect(e.route).not.toBeNull();
+    },
+  );
+
+  it('le détail d’un lot (ORG-13b) rend courante l’entrée ORG-13', () => {
+    const items = nav('ORG', ['ORGANIZER_ADMIN'], '/fr/media/batches/b1');
+    expect(byId(items, 'ORG-13')?.state).toBe('current');
+  });
+});
+
+describe('FR-004 : sept thèmes, dans le même ordre pour tous les profils', () => {
+  const PROFILES = [
+    ['PLT', 'PLATFORM_ADMIN'],
+    ['OPE', 'OPERATOR_ADMIN'],
+    ['ORG', 'ORGANIZER_ADMIN'],
+    ['SUP', 'SUPERVISOR'],
+    ['MCH', 'MERCHANT_ADMIN'],
+    ['STAFF', 'CASHIER'],
+  ] as const;
+
+  it('NAV_THEMES : Accueil, Événement, Personnes, Terrain, Argent, Contrôle, Réglages', () => {
+    expect([...NAV_THEMES]).toEqual([
+      'main',
+      'event',
+      'people',
+      'field',
+      'money',
+      'control',
+      'settings',
+    ]);
+  });
+
+  it('chaque entrée de la carte est rangée dans l’un des sept thèmes', () => {
+    for (const e of SCREEN_MAP) {
+      if (e.nav)
+        expect({ id: e.id, ok: NAV_THEMES.includes(e.nav.group) }).toMatchObject({ ok: true });
+    }
+  });
+
+  it.each(PROFILES)('%s : les thèmes présents suivent l’ordre des sept thèmes', (p, role) => {
+    for (const path of ['/fr', `/fr/events/${EV}`]) {
+      const groups = nav(p, [role], path).map((i) => i.group);
+      const ranks = groups.map((g) => NAV_THEMES.indexOf(g));
+      expect(ranks.every((r) => r >= 0)).toBe(true);
+      expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
+    }
+  });
+
+  it('un thème vide pour un rôle est masqué, jamais déplacé', () => {
+    // le profil de terrain n'a ni Personnes ni Argent : ses entrées gardent leur thème
+    const groups = new Set(nav('STAFF', ['CASHIER'], '/fr').map((i) => i.group));
+    expect(groups.has('people')).toBe(false);
+    expect(groups.has('money')).toBe(false);
+    const ent = nav('STAFF', ['CASHIER'], '/fr');
+    expect(byId(ent, 'BO-02')?.group).toBe('field');
+  });
 });

@@ -166,6 +166,7 @@ SELECT is(pg_temp.fns('cashless_app'), pg_temp.sigs(ARRAY[
   'staff_mirror_upsert(uuid,text,boolean,boolean)', 'identify_staff_mirror(text,text)',
   'staff_mirror_subject(uuid)', -- ADR-365
   'staff_login_state(uuid[])', -- ADR-369 : état de connexion (cashiers, audit du blocage)
+  'app_user_mark_kc_sync_pending(uuid)', -- mission AU, WP02 (0134) : marque Keycloak
   'staff_session_open(text,uuid,uuid,timestamp with time zone)',
   'staff_session_check(text,uuid)', 'staff_session_revoke_user(uuid,text)',
   'approval_token_grant_create(text,uuid,uuid,uuid,text,text,timestamp with time zone)',
@@ -407,7 +408,10 @@ SELECT is(pg_temp.fns('cashless_maint'), pg_temp.sigs(ARRAY[
   -- mission K, WP03 (§24) : la purge des profils échus, rien d'autre
   'purge_expired_profiles(integer)',
   -- mission E, WP03 (§27) : rapprochement des comptes miroirs, rien d'autre
-  'staff_mirror_reconcile()', 'staff_mirror_mark_synced(uuid,boolean)'
+  'staff_mirror_reconcile()', 'staff_mirror_mark_synced(uuid,boolean)',
+  -- mission AU, WP02 (0134) : rattrapage Keycloak et comptes miroirs, rien d'autre
+  'app_user_clear_kc_sync(uuid)', 'app_user_kc_sync_pending(integer)',
+  'staff_mirror_missing(integer)', 'staff_mirror_register_missing(uuid,text)'
 ]::text[]::regprocedure[]),
   'cashless_maint : les deux purges (OP-N75), les trois fonctions de la passerelle, la promotion des demandes de '
   'remboursement, les quatorze ops_* (mission 9b) et les rappels de clôture (mission 14m), rien d''autre');

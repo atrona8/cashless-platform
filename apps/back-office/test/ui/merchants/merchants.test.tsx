@@ -61,7 +61,9 @@ function serve(overrides: Record<string, unknown> = {}): void {
       { merchant_id: MCH, legal_name: 'Bar du Fleuve' },
       { merchant_id: MCH2, legal_name: 'Chez Awa' },
     ]),
-    getMerchant: { merchant_id: MCH, legal_name: 'Bar du Fleuve' },
+    getMerchant: { merchant_id: MCH, operator_id: OP, legal_name: 'Bar du Fleuve' },
+    getParticipation: participation,
+    getPointOfSale: { pos_id: POS, operator_id: OP, participation_id: PART, name: 'Comptoir' },
     getEvent: { event_id: EV, currency: 'XOF' },
     listPointsOfSale: page([
       { pos_id: POS, operator_id: OP, participation_id: PART, name: 'Comptoir' },

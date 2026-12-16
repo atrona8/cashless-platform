@@ -9,6 +9,7 @@ import { Money } from '@/components/money';
 import { ObjectLabel } from '@/components/object-label';
 import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
+import { Banner } from '@/components/ui/banner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { KeyFigures, type KeyFigure } from '@/components/ui/key-figures';
 import { bffGet } from '@/lib/api/bff-client';
@@ -41,6 +42,9 @@ function Body() {
   return (
     <>
       <PageHeader title={t('title')} />
+      <Banner tone="info" className="mb-4">
+        {t('actions.later')}
+      </Banner>
       {q.isPending ? <p className="text-sm text-ink2">{tc('loading')}</p> : null}
       {q.error ? <ErrorBanner error={q.error} onRetry={() => void q.refetch()} /> : null}
       {q.data ? <Loaded l={q.data} /> : null}

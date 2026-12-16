@@ -27,5 +27,6 @@
   "col.amount": "Montante",
   "col.confirmedAt": "Confirmado em",
   "col.phone": "Número",
-  "col.reason": "Motivo da falha"
+  "col.reason": "Motivo da falha",
+  "actions.later": "As ações chegarão com a missão H."
 }

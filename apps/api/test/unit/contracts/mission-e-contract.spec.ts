@@ -7,6 +7,9 @@ import { join } from 'node:path';
 import { PROBLEM_CODES, PROBLEM_STATUSES } from '@cashless/contracts';
 import { parse } from 'yaml';
 import { withoutAuditAu1 } from './audit-au1-strip';
+import { withoutAuditAuMerchantAdmins } from './audit-au-merchant-admins-strip';
+import { withoutAuditAuKcSync } from './audit-au-kc-sync-strip';
+import { withoutAuditAuVendors } from './audit-au-vendors-strip';
 import { withoutAuditAu3 } from './audit-au3-strip';
 import { withoutAuditAu4 } from './audit-au4-strip';
 import {
@@ -162,7 +165,13 @@ describe('contrat de la mission E', () => {
       }),
     ) as Obj;
     // Les changements de l'audit (PR #68, arrivés après E dans AU) sont retirés d'abord.
-    const afterE = withoutAuditAu4(withoutAuditAu3(withoutAuditAu1(spec)));
+    const afterE = withoutAuditAu4(
+      withoutAuditAu3(
+        withoutAuditAu1(
+          withoutAuditAuMerchantAdmins(withoutAuditAuVendors(withoutAuditAuKcSync(spec))),
+        ),
+      ),
+    );
     expect(withoutMissionE(afterE)).toEqual(base);
     expect(MISSION_E_SCHEMAS).toHaveLength(12);
     expect(MISSION_E_PARAMETERS).toEqual(['CashierId']);

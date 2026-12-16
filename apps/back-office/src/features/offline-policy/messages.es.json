@@ -45,5 +45,10 @@
   "saved": "Política guardada. Valores releídos más arriba.",
   "request.created": "Solicitud creada, a la espera de una segunda persona",
   "request.open": "Abrir la solicitud",
-  "combo.empty": "Ninguna opción disponible."
+  "combo.empty": "Ninguna opción disponible.",
+  "organizer.title": "Política del organizador",
+  "organizer.help": "Un valor vacío hereda el límite del operador y nunca lo supera. Dos personas: la solicitud debe aprobarse antes de aplicarse; los valores mostrados solo cambian tras la aprobación.",
+  "operator.title": "Límite sin conexión del operador",
+  "operator.help": "Ningún nivel inferior (organizador, evento, terminal) puede superar este límite. Dos personas: la solicitud debe aprobarse antes de aplicarse; los valores mostrados solo cambian tras la aprobación.",
+  "clear": "Borrar este nivel"
 }

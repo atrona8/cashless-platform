@@ -58,5 +58,15 @@
   "cancel.comment": "Comentario (opcional)",
   "cancel.send": "Enviar la solicitud",
   "cancel.sent": "Solicitud enviada. La venta sigue siendo válida hasta que se apruebe.",
-  "cancel.view": "Ver la solicitud"
+  "cancel.view": "Ver la solicitud",
+  "payment.title": "Pago",
+  "payment.receipt": "Número de recibo",
+  "payment.type": "Tipo",
+  "payment.recorded": "Registrado el",
+  "payment.channel": "Canal",
+  "payment.reverses": "Anula la transacción",
+  "payment.error": "Detalle del pago no disponible.",
+  "payment.channel.NFC": "Pulsera",
+  "payment.channel.MERCHANT_QR": "QR del comercio",
+  "payment.channel.CUSTOMER_QR": "QR del cliente"
 }

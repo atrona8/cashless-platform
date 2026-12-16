@@ -7,11 +7,7 @@ jest.mock('@/lib/api/bff-client', () => {
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApiFailure, bffGet, bffPost } from '@/lib/api/bff-client';
-import { ConfigHome } from '@/features/config/config-home';
 import { ConfigLevel } from '@/features/config/config-level';
-import ConfigLevelPage from '@/app/[locale]/(staff)/config/[level]/page';
-import ConfigOrganizerPage from '@/app/[locale]/(staff)/config/[level]/[organizerId]/page';
-import { navigationSpies } from '../support/navigation';
 import { DEMO_OPERATOR_ID, renderWithShell } from '../support/render';
 
 const get = bffGet as jest.Mock;
@@ -381,21 +377,6 @@ describe('configuration', () => {
     expect(post.mock.calls[0][1]).toEqual({ operator_id: DEMO_OPERATOR_ID, organizer_id: ORG });
   });
 
-  it("niveau organisateur : liste des organisateurs, sélection reflétée dans l'URL", async () => {
-    get.mockResolvedValue(
-      page(
-        { organizer_id: ORG, operator_id: DEMO_OPERATOR_ID, legal_name: 'Orga A' },
-        { organizer_id: ORG2, operator_id: DEMO_OPERATOR_ID, legal_name: 'Orga B' },
-      ),
-    );
-    renderWithShell(<ConfigLevel level="organizer" />, { roles: ['OPERATOR_ADMIN'] });
-    const select = await screen.findByLabelText('Organisateur');
-    expect(get).toHaveBeenCalledWith('listOrganizers', { operator_id: DEMO_OPERATOR_ID });
-    expect(get).toHaveBeenCalledTimes(1); // aucune version lue avant le choix
-    await userEvent.selectOptions(select, ORG2);
-    expect(navigationSpies.push).toHaveBeenCalledWith(`/fr/config/organizer/${ORG2}`);
-  });
-
   it("organisateur changé : le contenu de l'ancien n'est pas repris chez le nouveau", async () => {
     get.mockImplementation((op: string, p: Record<string, string>) =>
       Promise.resolve(
@@ -440,41 +421,10 @@ describe('configuration', () => {
     expect(get).toHaveBeenCalledWith('listPlatformConfigVersions', {});
     expect(screen.getByText(/première version|premier réglage/i)).toBeInTheDocument();
   });
-
-  it('plateforme sans prestataire : pas de niveau prestataire ni organisateur', async () => {
-    renderWithShell(<ConfigHome />, { roles: ['PLATFORM_ADMIN'], operatorId: null });
-    expect(screen.getByRole('link', { name: 'Plateforme' })).toHaveAttribute(
-      'href',
-      '/fr/config/platform',
-    );
-    expect(screen.queryByRole('link', { name: 'Prestataire' })).toBeNull();
-    expect(screen.queryByRole('link', { name: 'Organisateur' })).toBeNull();
-  });
-
-  it('accueil : niveaux selon les droits, lecture seule signalée', async () => {
-    renderWithShell(<ConfigHome />, { roles: ['PLATFORM_ADMIN'] });
-    expect(screen.getByRole('link', { name: 'Prestataire' })).toBeInTheDocument();
-    expect(screen.getAllByText('Lecture seule').length).toBeGreaterThan(0);
-  });
-
-  it('pages : niveau inconnu ou identifiant non UUID : introuvable', async () => {
-    await expect(
-      ConfigLevelPage({ params: Promise.resolve({ level: 'inconnu' }) }),
-    ).rejects.toThrow('NEXT_NOT_FOUND');
-    await expect(
-      ConfigOrganizerPage({ params: Promise.resolve({ level: 'operator', organizerId: ORG }) }),
-    ).rejects.toThrow('NEXT_NOT_FOUND');
-    await expect(
-      ConfigOrganizerPage({ params: Promise.resolve({ level: 'organizer', organizerId: 'x' }) }),
-    ).rejects.toThrow('NEXT_NOT_FOUND');
-  });
 });
 
 describe('apparence (CSP)', () => {
-  it('accueil, table et aperçu des différences : aucun attribut style', async () => {
-    const home = renderWithShell(<ConfigHome />, { roles: ['PLATFORM_ADMIN'] });
-    expect(home.container.querySelector('[style]')).toBeNull();
-    home.unmount();
+  it('table et aperçu des différences : aucun attribut style', async () => {
     await openOperator();
     await userEvent.clear(amount());
     await userEvent.type(amount(), '150');

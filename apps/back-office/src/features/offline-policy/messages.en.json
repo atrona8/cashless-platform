@@ -45,5 +45,10 @@
   "saved": "Policy saved. Values re-read above.",
   "request.created": "Request created, waiting for a second person",
   "request.open": "Open the request",
-  "combo.empty": "No choice available."
+  "combo.empty": "No choice available.",
+  "organizer.title": "Organizer policy",
+  "organizer.help": "An empty value inherits the operator ceiling and never exceeds it. Two people: the request must be approved before it applies; the displayed values only change after approval.",
+  "operator.title": "Operator offline ceiling",
+  "operator.help": "No lower level (organizer, event, terminal) can exceed this ceiling. Two people: the request must be approved before it applies; the displayed values only change after approval.",
+  "clear": "Clear this level"
 }

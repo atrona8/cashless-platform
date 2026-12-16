@@ -91,5 +91,16 @@
   "import.conflict": "Import impossible : le terminal n'est pas révoqué, ou ce journal est déjà importé ou différent de la demande.",
   "batchInProgress": "Un lot de ce terminal est encore en cours de traitement : réessayez plus tard.",
   "request.created": "Demande créée, en attente d'une autre personne.",
-  "request.link": "Demandes à approuver"
+  "request.link": "Demandes à approuver",
+  "jimport.title": "Import du journal",
+  "jimport.hint": "Résultat du dernier import de journal de ce terminal : comptes seulement, jamais le contenu d'une vente.",
+  "jimport.none": "Aucun import de journal pour ce terminal.",
+  "jimport.refresh": "Rafraîchir",
+  "jimport.waiting": "Demande en attente de validation par une seconde personne.",
+  "jimport.refusedRequest": "Dernière demande refusée ou expirée ({status}).",
+  "jimport.processing": "Import en cours de traitement.",
+  "jimport.applied": "Import terminé : {batches} lot(s), {ops} opération(s) traitée(s), dont {accepted} acceptée(s) et {rejected} refusée(s).",
+  "jimport.failed": "Import refusé : aucun lot n'a été appliqué.",
+  "jimport.abandoned": "{n} lot(s) abandonné(s) : opérations à renvoyer.",
+  "jimport.missing": "{n} numéro(s) manquant(s) restant(s)."
 }

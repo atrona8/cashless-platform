@@ -173,6 +173,7 @@ export const AUDIT_ACTIONS = [
   { code: 'USER_DISABLED', source: 'union' },
   { code: 'USER_ENABLED', source: 'union' },
   { code: 'USER_INVITATION_SENT', source: 'union' },
+  { code: 'USER_KC_SYNC_RECOVERED', source: 'migration+union' },
   { code: 'VENDOR_ACTIVATED', source: 'union' },
   { code: 'VENDOR_CREATED', source: 'union' },
   { code: 'VENDOR_DISABLED', source: 'union' },

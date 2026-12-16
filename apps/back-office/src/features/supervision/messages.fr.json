@@ -11,6 +11,8 @@
   "card.wristbands": "Bracelets",
   "card.wristbands.text": "Recherchez un bracelet ou un numéro de téléphone pour en voir l'état.",
   "card.wristbands.link": "Rechercher un bracelet",
+  "card.blacklist.text": "Cherchez le bracelet, puis ouvrez sa fiche : la demande de réintégration s'y trouve.",
+  "card.blacklist.link": "Sortir un bracelet de la liste noire",
   "card.reversals": "Demandes d’annulation",
   "card.reversals.text": "Les demandes d’annulation de vente faites par les stands attendent votre décision.",
   "card.reversals.link": "Voir les demandes d’annulation",

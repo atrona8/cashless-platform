@@ -22,6 +22,15 @@ const page = (data: unknown[], more = false) => ({
   has_more: more,
   next_cursor: more ? 'c2' : null,
 });
+const row = (id: string, name: string, at: string, extra: Record<string, unknown> = {}) => ({
+  assignment_id: id,
+  display_name: name,
+  granted_at: at,
+  is_self: false,
+  can_remove: true,
+  can_resend_invitation: true,
+  ...extra,
+});
 beforeEach(() => {
   jest.clearAllMocks();
   get.mockReset();
@@ -33,11 +42,18 @@ beforeEach(() => {
 import { MerchantAdminsScreen } from '@/features/merchant-admins/merchant-admins-screen';
 
 describe('Administrateurs du commerçant (MCH-08)', () => {
-  it('nom et date seulement, sans action, filtré au commerçant', async () => {
+  it('nom, date et « (vous) », aucune action sur une ligne sans droit, filtré au commerçant', async () => {
     get.mockResolvedValue(
       page([
-        { display_name: 'Awa Diop', granted_at: '2026-11-02T09:00:00Z' },
-        { display_name: 'Moussa Fall', granted_at: '2026-11-05T09:00:00Z' },
+        row('a-1', 'Awa Diop', '2026-11-02T09:00:00Z', {
+          is_self: true,
+          can_remove: false,
+          can_resend_invitation: false,
+        }),
+        row('a-2', 'Moussa Fall', '2026-11-05T09:00:00Z', {
+          can_remove: false,
+          can_resend_invitation: false,
+        }),
       ]),
     );
     const { container } = renderWithShell(<MerchantAdminsScreen />, { profile });
@@ -46,8 +62,12 @@ describe('Administrateurs du commerçant (MCH-08)', () => {
       'listMerchantAdmins',
       expect.objectContaining({ merchant_id: MERCHANT }),
     );
-    expect(screen.getAllByRole('columnheader')).toHaveLength(2);
-    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getAllByRole('columnheader')).toHaveLength(3);
+    expect(screen.getByText('(vous)')).toBeInTheDocument();
+    // Seul « Inviter un administrateur » : aucune ligne n'offre de relance ni de retrait (indicateurs à faux).
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
+      'Inviter un administrateur',
+    ]);
     expect(container.querySelector('[style]')).toBeNull();
   });
 

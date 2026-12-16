@@ -19,9 +19,10 @@ import {
   useMerchantId,
   type MerchantEventRow,
 } from '@/features/merchant-space/use-merchant-space';
+import { CatalogEditDialog } from '@/features/merchants/catalog-panel';
 import { FieldsDialog, type Field } from '@/features/merchants/fields-dialog';
 import { MERCHANT_MESSAGES } from '@/features/merchants/messages';
-import { bffGet, bffPost } from '@/lib/api/bff-client';
+import { ApiFailure, bffGet, bffPost } from '@/lib/api/bff-client';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import type { Ok } from '@/lib/api/types';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
@@ -32,6 +33,7 @@ import { MERCHANT_CATALOG_MESSAGES } from './messages';
 type PointOfSale = components['schemas']['PointOfSale'];
 type Item = components['schemas']['CatalogItemAdmin'];
 type Category = components['schemas']['CatalogCategory'];
+type VersionItem = components['schemas']['CatalogVersionItem'];
 
 const SELECT =
   'h-9 rounded-r border border-line2 bg-surface px-2 text-sm text-ink focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2';
@@ -127,12 +129,27 @@ function PointsOfSale({ event }: { event: MerchantEventRow }) {
         </select>
         <LoadMore hasMore={list.hasMore} onLoadMore={list.loadMore} loading={list.loading} />
       </div>
-      {chosen ? <CatalogView key={chosen.pos_id} eventId={event.event_id} pos={chosen} /> : null}
+      {chosen ? (
+        <CatalogView
+          key={chosen.pos_id}
+          eventId={event.event_id}
+          closed={event.status === 'CLOSED'}
+          pos={chosen}
+        />
+      ) : null}
     </>
   );
 }
 
-function CatalogView({ eventId, pos }: { eventId: string; pos: PointOfSale }) {
+function CatalogView({
+  eventId,
+  closed,
+  pos,
+}: {
+  eventId: string;
+  closed: boolean;
+  pos: PointOfSale;
+}) {
   const t = useT(MERCHANT_MESSAGES);
   const tm = useT(MERCHANT_CATALOG_MESSAGES);
   const tc = useCommonT();
@@ -141,6 +158,8 @@ function CatalogView({ eventId, pos }: { eventId: string; pos: PointOfSale }) {
   const { can, operatorId } = useStaff();
   const merchantId = useMerchantId();
   const [dialog, setDialog] = useState<null | 'category' | { categoryId: string }>(null);
+  const [editing, setEditing] = useState<Item | null>(null);
+  const [version, setVersion] = useState<number | null>(null);
   const q = useQuery({
     queryKey: ['getCatalog', pos.pos_id],
     queryFn: () => bffGet<Ok<'getCatalog'>>('getCatalog', { pos_id: pos.pos_id }),
@@ -165,7 +184,10 @@ function CatalogView({ eventId, pos }: { eventId: string; pos: PointOfSale }) {
   const reload = (): void => void qc.invalidateQueries({ queryKey: ['getCatalog', pos.pos_id] });
   const close = (): void => setDialog(null);
   // Écriture seulement après délégation (`merchant_manages`) : sans elle l'API répond 403, l'écran ne la propose pas.
-  const manages = q.data?.merchant_manages === true;
+  // Événement `CLOSED` : lecture seule (l'API répondrait `409` à toute écriture).
+  const manages = q.data?.merchant_manages === true && !closed;
+  const canEditItem = manages && can('updateCatalogItem');
+  const currentVersion = q.data?.version ?? 1;
   const labels = (): Field[] => [
     { name: 'label_fr', label: t('cat.labelFr'), kind: 'text', required: true, maxLength: 120 },
     { name: 'label_en', label: t('cat.labelEn'), kind: 'text', required: true, maxLength: 120 },
@@ -187,8 +209,37 @@ function CatalogView({ eventId, pos }: { eventId: string; pos: PointOfSale }) {
       </div>
       {q.data ? (
         <Banner tone="info" className="mb-3">
-          {manages ? tm('managed') : tm('readOnly')}
+          {closed ? tm('closed') : manages ? tm('managed') : tm('readOnly')}
         </Banner>
+      ) : null}
+      {q.data && currentVersion > 1 && can('getCatalogVersion') ? (
+        <div className="mb-4">
+          <Label htmlFor="catalog-version">{tm('version.label')}</Label>
+          <select
+            id="catalog-version"
+            className={SELECT}
+            value={version === null ? '' : String(version)}
+            onChange={(e) => setVersion(e.target.value === '' ? null : Number(e.target.value))}
+          >
+            <option value="">{tm('version.current', { version: currentVersion })}</option>
+            {Array.from({ length: currentVersion - 1 }, (_, i) => currentVersion - 1 - i).map(
+              (n) => (
+                <option key={n} value={n}>
+                  {tm('version.option', { version: n })}
+                </option>
+              ),
+            )}
+          </select>
+        </div>
+      ) : null}
+      {version !== null ? (
+        <VersionView
+          key={version}
+          posId={pos.pos_id}
+          version={version}
+          currency={currency}
+          label={label}
+        />
       ) : null}
       {q.error ? <ErrorBanner error={q.error} onRetry={() => void q.refetch()} /> : null}
       {q.isPending ? <p className="text-sm text-ink2">{tc('loading')}</p> : null}
@@ -230,7 +281,8 @@ function CatalogView({ eventId, pos }: { eventId: string; pos: PointOfSale }) {
                   {
                     key: 'vat',
                     header: t('cat.col.vat'),
-                    cell: (i) => t('cat.vat', { bps: i.vat_rate_bps }),
+                    cell: (i) =>
+                      t('cat.vat', { pct: (i.vat_rate_bps / 100).toLocaleString(locale) }),
                   },
                   {
                     key: 'state',
@@ -241,6 +293,25 @@ function CatalogView({ eventId, pos }: { eventId: string; pos: PointOfSale }) {
                       </Badge>
                     ),
                   },
+                  ...(canEditItem
+                    ? [
+                        {
+                          key: 'actions',
+                          header: t('cat.col.actions'),
+                          cell: (i: Item) => (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="ghost"
+                              aria-label={t('cat.editNamed', { name: label(i) })}
+                              onClick={() => setEditing(i)}
+                            >
+                              {t('cat.edit')}
+                            </Button>
+                          ),
+                        },
+                      ]
+                    : []),
                 ]}
               />
             </CardContent>
@@ -307,6 +378,76 @@ function CatalogView({ eventId, pos }: { eventId: string; pos: PointOfSale }) {
             close();
           }}
           onClose={close}
+        />
+      ) : null}
+      {editing ? (
+        <CatalogEditDialog
+          edit={{ kind: 'item', item: editing }}
+          posId={pos.pos_id}
+          merchantManages
+          name={label(editing)}
+          onDone={() => {
+            reload();
+            setEditing(null);
+          }}
+          onClose={() => setEditing(null)}
+          onConflict={reload}
+        />
+      ) : null}
+    </section>
+  );
+}
+
+/** Version passée du catalogue, en lecture seule (`getCatalogVersion`) : articles, prix, taux, libellés. */
+function VersionView({
+  posId,
+  version,
+  currency,
+  label,
+}: {
+  posId: string;
+  version: number;
+  currency: string | undefined;
+  label: (x: { label_fr: string; label_en: string }) => string;
+}) {
+  const t = useT(MERCHANT_MESSAGES);
+  const tm = useT(MERCHANT_CATALOG_MESSAGES);
+  const tc = useCommonT();
+  const locale = useLocale();
+  const q = useQuery({
+    queryKey: ['getCatalogVersion', posId, version],
+    queryFn: () => bffGet<Ok<'getCatalogVersion'>>('getCatalogVersion', { pos_id: posId, version }),
+  });
+  return (
+    <section aria-label={tm('version.region', { version })} className="mb-4">
+      <Banner tone="info" className="mb-3">
+        {tm('version.readOnly')}
+      </Banner>
+      {q.isPending ? <p className="text-sm text-ink2">{tc('loading')}</p> : null}
+      {q.error instanceof ApiFailure && q.error.status === 404 ? (
+        <Banner tone="warn">{tm('version.notFound')}</Banner>
+      ) : q.error ? (
+        <ErrorBanner error={q.error} onRetry={() => void q.refetch()} />
+      ) : null}
+      {q.data ? (
+        <DataTable<VersionItem>
+          emptyText={tm('version.empty')}
+          rows={q.data.items}
+          rowKey={(i) => i.item_id}
+          columns={[
+            { key: 'name', header: t('cat.col.item'), cell: (i) => label(i) },
+            {
+              key: 'price',
+              header: t('cat.col.price'),
+              cell: (i) =>
+                currency ? <Money minor={i.unit_price} currency={currency} /> : i.unit_price,
+            },
+            {
+              key: 'vat',
+              header: t('cat.col.vat'),
+              cell: (i) => t('cat.vat', { pct: (i.vat_rate_bps / 100).toLocaleString(locale) }),
+            },
+          ]}
         />
       ) : null}
     </section>

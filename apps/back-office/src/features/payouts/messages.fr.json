@@ -41,5 +41,21 @@
   "method.BANK_TRANSFER": "Virement bancaire",
   "method.WAVE": "Wave",
   "method.ORANGE_MONEY": "Orange Money",
-  "method.CASH": "Espèces"
+  "method.CASH": "Espèces",
+  "justification.title": "Versement au prestataire : justificatif",
+  "justification.list": "Versements au prestataire",
+  "justification.empty": "Aucun versement au prestataire pour cet événement.",
+  "justification.open": "Justificatif",
+  "justification.col.date": "Initié le",
+  "justification.col.amount": "Montant versé",
+  "justification.col.status": "Statut",
+  "justification.col.party": "Bénéficiaire du droit",
+  "justification.col.account": "Compte de droit soldé",
+  "justification.col.amount.line": "Montant",
+  "justification.lines.empty": "Aucune ligne.",
+  "justification.total": "Total (somme des lignes)",
+  "justification.close": "Fermer",
+  "justification.status.INITIATED": "Initié",
+  "justification.status.CONFIRMED": "Confirmé",
+  "justification.status.FAILED": "Échoué"
 }

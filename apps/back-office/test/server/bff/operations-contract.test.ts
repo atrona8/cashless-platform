@@ -38,12 +38,15 @@ function find(operationId: string) {
 describe('registre du relais et contrat (garde de C-001)', () => {
   const entries = Object.entries(BFF_OPERATIONS) as [string, BffOperation][];
 
-  it('compte exactement 205 opérations ; tout POST est sous garde, sauf la recherche', () => {
-    expect(entries).toHaveLength(205);
+  it('compte exactement 236 opérations ; tout POST est sous garde, sauf la recherche', () => {
+    expect(entries).toHaveLength(236);
     for (const [name, op] of entries) {
       if (op.method !== 'POST' || name === 'searchCustomerByPhone') continue;
       // `createPlatformAdmin` : pas d'`Idempotency-Key` au contrat (14k), écriture sous garde quand même.
-      const idempotent = name !== 'createPlatformAdmin';
+      // AU, WP06 : `upsertPhoneModel` et `deletePhoneModel` de même.
+      const idempotent = !['createPlatformAdmin', 'upsertPhoneModel', 'deletePhoneModel'].includes(
+        name,
+      );
       expect([name, op.write, op.idempotent === true]).toEqual([name, true, idempotent]);
     }
     expect(BFF_OPERATIONS.searchCustomerByPhone).not.toHaveProperty('write');
@@ -70,11 +73,12 @@ describe('registre du relais et contrat (garde de C-001)', () => {
       const p = found!.params.find((x) => x.in === 'path' && x.name === n) as
         | (Param & { schema?: { type?: string; minimum?: number; maximum?: number } })
         | undefined;
-      expect([p?.schema?.type, p?.schema?.minimum, p?.schema?.maximum]).toEqual([
-        'integer',
-        b.min,
-        b.max,
-      ]);
+      // Borne haute : celle du contrat ; seule `version` du catalogue (WP17) n'en a pas, le relais la borne.
+      expect([
+        p?.schema?.type,
+        p?.schema?.minimum,
+        p?.schema?.maximum ?? (name === 'getCatalogVersion' ? b.max : undefined),
+      ]).toEqual(['integer', b.min, b.max]);
     }
     for (const q of op.query) {
       expect(found!.params.some((p) => p.in === 'query' && p.name === q)).toBe(true);

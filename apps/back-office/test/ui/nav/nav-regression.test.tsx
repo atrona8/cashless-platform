@@ -12,6 +12,8 @@ import { makeProfile, renderWithShell } from '../support/render';
  * FR-004 (ratchet) : liste de l'ancienne barre (`lib/nav.ts` des missions 14 et 14b), figée en dur ici :
  * clé, route, opération. Une route de cette liste visible pour un rôle reste un lien actif de la coque.
  */
+// Mission AU (FR-005) : `/config` est fondu dans PLT-05, OPE-07 et ORG-04 ; sa route redirige et n'a plus
+// d'entrée de menu (décision du porteur du 15/12/2026), donc elle sort de cette liste.
 const OLD_NAV: ReadonlyArray<{ key: string; route: string; op: OperationId }> = [
   { key: 'events', route: '/events', op: 'listEvents' },
   { key: 'anomalies', route: '/anomalies', op: 'listAnomalies' },
@@ -20,7 +22,6 @@ const OLD_NAV: ReadonlyArray<{ key: string; route: string; op: OperationId }> = 
   { key: 'phoneModels', route: '/phone-models', op: 'listPhoneModels' },
   { key: 'approvals', route: '/approvals', op: 'listApprovalRequests' },
   { key: 'media', route: '/media', op: 'listMedia' },
-  { key: 'config', route: '/config', op: 'listOrganizerConfigVersions' },
   { key: 'psp', route: '/psp', op: 'listPspConfigurations' },
 ];
 type Role = 'PLATFORM_ADMIN' | 'OPERATOR_ADMIN' | 'ORGANIZER_ADMIN' | 'SUPERVISOR' | 'CASHIER';
@@ -74,7 +75,7 @@ describe('FR-004 : aucune route de l’ancienne barre n’est perdue', () => {
 
   it('la liste figée ne vise que des opérations du contrat', () => {
     for (const e of OLD_NAV) expect(OPERATION_ROLES[e.op]).toBeDefined();
-    expect(OLD_NAV).toHaveLength(9);
+    expect(OLD_NAV).toHaveLength(8);
   });
 
   it('contrôle positif : griser une de ces entrées fait échouer la vérification', () => {

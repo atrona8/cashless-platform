@@ -391,8 +391,10 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   sans miroir, et la base journalise le rattrapage de Keycloak (**ADR-379**, **OP-N350**) ; le `MERCHANT_ADMIN`
   invite, relance et retire les administrateurs de son commerçant par des opérations dédiées (MCH-08, **ADR-380**,
   **OP-N351**, lot WP16) ; un commerçant interne n'a pas d'administrateur propre : MCH-08 le refuse (`404`), `grantRole`
-  reste à fermer par une mission ultérieure (**OP-N352**) ; les caisses du superviseur (SUP-09) restent à 3 clics,
-  dette de navigation acceptée le 16/12/2026 (**OP-N353**). Détail :
+  reste à fermer par une mission ultérieure (**OP-N352**, **ADR-382**) ; les caisses du superviseur (SUP-09) restent à 3 clics,
+  dette de navigation acceptée le 16/12/2026 (**OP-N353**) ; la marque « à synchroniser » d'une réactivation non
+  répercutée dans Keycloak est affichée dans la fiche de la personne, champ en lecture seule `StaffUser.kc_sync_pending`
+  (décision du 16/12/2026, **ADR-381**, lot WP18). Détail :
   `PROMPTS-A-ENVOYER.md`, « Mission AU ».
 
 ### 2.11 Sécurité et données personnelles (§13)

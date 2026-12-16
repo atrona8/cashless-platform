@@ -26,5 +26,7 @@
   "f.created": "Creado el",
   "organizers.title": "Organizadores",
   "organizers.empty": "Ningún organizador.",
-  "combo.empty": "Ninguna opción disponible."
+  "combo.empty": "Ninguna opción disponible.",
+  "edit.open": "Modificar",
+  "edit.title": "Modificar el prestador"
 }

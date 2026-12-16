@@ -41,5 +41,21 @@
   "method.BANK_TRANSFER": "Bank transfer",
   "method.WAVE": "Wave",
   "method.ORANGE_MONEY": "Orange Money",
-  "method.CASH": "Cash"
+  "method.CASH": "Cash",
+  "justification.title": "Payout to the operator: supporting statement",
+  "justification.list": "Payouts to the operator",
+  "justification.empty": "No payout to the operator for this event.",
+  "justification.open": "Supporting statement",
+  "justification.col.date": "Initiated on",
+  "justification.col.amount": "Amount paid",
+  "justification.col.status": "Status",
+  "justification.col.party": "Rights holder",
+  "justification.col.account": "Settled entitlement account",
+  "justification.col.amount.line": "Amount",
+  "justification.lines.empty": "No lines.",
+  "justification.total": "Total (sum of the lines)",
+  "justification.close": "Close",
+  "justification.status.INITIATED": "Initiated",
+  "justification.status.CONFIRMED": "Confirmed",
+  "justification.status.FAILED": "Failed"
 }

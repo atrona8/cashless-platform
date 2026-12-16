@@ -17,7 +17,12 @@ export interface NavItem {
   group: NavGroup;
 }
 
-const GROUP_ORDER: readonly NavGroup[] = [
+/**
+ * Les sept thèmes du menu, dans cet ordre pour tous les profils (FR-004) : Accueil, Événement, Personnes,
+ * Terrain, Argent, Contrôle, Réglages. Un thème vide pour un rôle est masqué, jamais déplacé. `staff` ne
+ * porte aucune entrée : « Mon compte » est le bloc fixe du bas de la barre (COM-07).
+ */
+export const NAV_THEMES: readonly NavGroup[] = [
   'main',
   'event',
   'people',
@@ -25,8 +30,8 @@ const GROUP_ORDER: readonly NavGroup[] = [
   'money',
   'control',
   'settings',
-  'staff',
 ];
+const GROUP_ORDER: readonly NavGroup[] = [...NAV_THEMES, 'staff'];
 
 /** Icône de chaque entrée de barre : table fixe, l'identifiant vient de la carte des écrans. */
 export const NAV_ICONS: Readonly<Record<string, IconName>> = {
@@ -41,6 +46,7 @@ export const NAV_ICONS: Readonly<Record<string, IconName>> = {
   'PLT-09': 'settings',
   'PLT-10': 'users',
   'PLT-11': 'banknote',
+  'PLT-12': 'banknote',
   'OPE-01': 'layout-dashboard',
   'OPE-02': 'building',
   'OPE-06': 'credit-card',
@@ -54,6 +60,7 @@ export const NAV_ICONS: Readonly<Record<string, IconName>> = {
   'OPE-15': 'shield-check',
   'OPE-16': 'scroll-text',
   'OPE-17': 'settings',
+  'OPE-19': 'scroll-text',
   'ORG-01': 'calendar',
   'ORG-03': 'layout-dashboard',
   'ORG-04': 'settings',
@@ -69,6 +76,7 @@ export const NAV_ICONS: Readonly<Record<string, IconName>> = {
   'ORG-21': 'shield-check',
   'ORG-22': 'scroll-text',
   'ORG-23': 'banknote',
+  'ORG-24': 'users',
   'SUP-01': 'layout-dashboard',
   'SUP-02': 'bell',
   'SUP-03': 'monitor-smartphone',
@@ -87,7 +95,6 @@ export const NAV_ICONS: Readonly<Record<string, IconName>> = {
   'BO-02': 'search',
   'BO-03': 'nfc',
   'BO-05': 'smartphone',
-  'BO-06': 'settings',
   'BO-09': 'credit-card',
   'BO-14': 'store',
   'BO-15': 'banknote',
@@ -107,7 +114,6 @@ export const NAV_LABEL_KEYS: Readonly<Record<string, string>> = {
   'BO-02': 'nav.search',
   'BO-03': 'nav.media',
   'BO-05': 'nav.phoneModels',
-  'BO-06': 'nav.config',
   'BO-09': 'nav.psp',
 };
 
@@ -123,12 +129,11 @@ export const TAB_SERVED: Readonly<Record<string, { route: string; tab: FinanceTa
 };
 
 /**
- * Entrées sans route propre dont la page d'un autre écran sert l'écran (14f : OPE-07 est la page des
- * réglages de l'événement, rôle-dépendante, dont la route appartient à ORG-04). Sans événement choisi,
- * l'entrée reste `soon`. Les opérations de l'entrée décident de l'état `forbidden`.
+ * Entrées sans route propre dont la page d'un autre écran sert l'écran. Sans événement choisi, l'entrée
+ * reste `soon`. Les opérations de l'entrée décident de l'état `forbidden`. (OPE-07 a sa propre page depuis
+ * la mission AU : `operator-settings`.)
  */
 export const SHARED_ROUTE: Readonly<Record<string, string>> = {
-  'OPE-07': '/[locale]/events/[eventId]/settings',
   // 14h : SUP-03 est la liste des terminaux (route de ORG-09), bornée à l'événement de l'espace du superviseur.
   'SUP-03': '/[locale]/devices',
   // 14k : ORG-21 et ORG-22 sont les pages de OPE-15 et OPE-16, bornées à l'événement par `?event=`.
@@ -166,6 +171,9 @@ function currentId(entries: readonly ScreenMapEntry[], path: string): string | u
   const cur = findByRoute(path) ?? findParent(path);
   if (!cur) return undefined;
   if (entries.some((e) => e.id === cur.id)) return cur.id;
+  // Une route servie par deux profils (`vendors` : MCH-04 et ORG-24) : l'entrée du profil qui porte la route.
+  const sameRoute = entries.find((e) => e.route !== null && e.route === cur.route);
+  if (sameRoute) return sameRoute.id;
   if (cur.route === null) return undefined;
   let best: ScreenMapEntry | undefined;
   for (const e of entries) {

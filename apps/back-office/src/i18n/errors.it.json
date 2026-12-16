@@ -4,6 +4,8 @@
   "errors.VALIDATION_FAILED.ANOMALY_KIND_NOT_CLASSIFIABLE": "Questo tipo di anomalia non può essere classificato dal back-office.",
   "errors.UNAUTHENTICATED": "La tua sessione non è più valida. Accedi di nuovo.",
   "errors.FORBIDDEN": "Non hai il diritto di eseguire questa azione.",
+  "errors.APP_USE_NOT_ALLOWED": "Questa app non è autorizzata per questa operazione.",
+  "errors.VALIDATION_FAILED.APP_USE_NOT_ALLOWED": "Questa app non è autorizzata per questa operazione.",
   "errors.NOT_FOUND": "Questo elemento non è stato trovato.",
   "errors.RATE_LIMITED": "Troppe richieste, riprova tra {s} s.",
   "errors.RATE_LIMITED_NO_DELAY": "Troppe richieste, riprova tra qualche istante.",

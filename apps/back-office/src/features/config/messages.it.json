@@ -1,13 +1,12 @@
 {
-  "home.title": "Configurazione",
-  "home.subtitle": "Scelga il livello di configurazione da consultare o modificare.",
   "level.platform": "Piattaforma",
   "level.operator": "Operatore",
   "level.organizer": "Organizzatore",
+  "section.platform": "Configurazione della piattaforma",
+  "section.operator": "Configurazione del prestatore",
+  "section.organizer": "Configurazione dell'organizzatore",
   "readonly.badge": "Sola lettura",
   "readonly": "Può consultare questo livello, non modificarlo.",
-  "organizer.label": "Organizzatore",
-  "organizer.choose": "Scegli un organizzatore…",
   "current": "Versione in vigore: {version}",
   "current.none": "Nessuna versione pubblicata: la prima impostazione creerà la versione 1.",
   "table.empty": "Nessuna impostazione.",
@@ -120,5 +119,7 @@
   "setting.deposit_cash_return_single_max.label": "Cauzione massima restituita in contanti da una sola persona",
   "setting.deposit_cash_return_single_max.help": "Oltre questo importo serve una seconda persona. Limitata dal massimo dell’operatore.",
   "setting.deposit_cash_return_single_max_cap.label": "Massimale della cauzione restituita in contanti da una sola persona",
-  "setting.deposit_cash_return_single_max_cap.help": "Massimo fissato agli eventi per la cauzione che una sola persona può restituire in contanti."
+  "setting.deposit_cash_return_single_max_cap.help": "Massimo fissato agli eventi per la cauzione che una sola persona può restituire in contanti.",
+  "operatorSettings.title": "Impostazioni del prestatore",
+  "operatorSettings.subtitle": "Impostazioni comuni a tutti gli eventi del prestatore e massimale offline."
 }

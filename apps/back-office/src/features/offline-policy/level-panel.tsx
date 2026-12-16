@@ -28,11 +28,17 @@ import { OFFLINE_POLICY_MESSAGES } from './messages';
 
 export type PolicyView = components['schemas']['OfflinePolicyLevelView'];
 type Level = components['schemas']['OfflinePolicyLevel'];
-export type LevelKind = 'event' | 'device';
+export type LevelKind = 'event' | 'device' | 'organizer' | 'operator';
 
 const OPS = {
   event: { get: 'getEventOfflinePolicy', set: 'setEventOfflinePolicy', param: 'event_id' },
   device: { get: 'getDeviceOfflinePolicy', set: 'setDeviceOfflinePolicy', param: 'device_id' },
+  organizer: {
+    get: 'getOrganizerOfflinePolicy',
+    set: 'setOrganizerOfflinePolicy',
+    param: 'organizer_id',
+  },
+  operator: { get: 'getOfflineCeiling', set: 'setOfflineCeiling', param: 'operator_id' },
 } as const;
 
 const AMOUNTS = ['max_per_sale', 'max_per_media_per_device', 'max_total_per_device'] as const;
@@ -272,12 +278,23 @@ function EditorForm({
   const versionRef = useRef(view.version);
   versionRef.current = view.version;
   const [created, setCreated] = useState<string | null>(null);
+  // Effacement (organisateur, prestataire) : corps avec la seule `version` ; le drapeau survit à une reprise.
+  const clearRef = useRef(false);
+  const canClear = (kind === 'organizer' || kind === 'operator') && setsAnyValue(view);
 
   const { state, submit, reauthenticate } = useWrite(
     async (idempotencyKey: string) => {
       const f = formRef.current;
       const body: Record<string, unknown> = {};
       if (versionRef.current > 0) body.version = versionRef.current;
+      if (clearRef.current) {
+        return bffPost<PolicyView | { approval_request_id: string }>(
+          op.set,
+          { [op.param]: id },
+          body,
+          { idempotencyKey },
+        );
+      }
       if (f.enabled) body.offline_enabled = f.enabled === 'true';
       for (const k of NUMBERS) if (f.nums[k] !== '') body[k] = Number(f.nums[k]);
       return bffPost<PolicyView | { approval_request_id: string }>(
@@ -289,6 +306,7 @@ function EditorForm({
     },
     {
       onSuccess: (result) => {
+        clearRef.current = false;
         void qc.invalidateQueries({ queryKey: ['offline-policy', 'event'] });
         if (result && 'approval_request_id' in result) {
           // Réponse 202 défensive : rien n'est présenté comme appliqué.
@@ -307,6 +325,7 @@ function EditorForm({
   }, [state.failure]);
 
   const set = (patch: Partial<Form>): void => {
+    clearRef.current = false;
     onEdit();
     setForm((f) => ({ ...f, ...patch }));
   };
@@ -341,7 +360,13 @@ function EditorForm({
 
   const onSubmit = (e: FormEvent): void => {
     e.preventDefault();
+    clearRef.current = false;
     if (pending || !validate()) return;
+    void submit();
+  };
+  const onClear = (): void => {
+    if (pending) return;
+    clearRef.current = true;
     void submit();
   };
   const err = (k: Field) => {
@@ -360,8 +385,8 @@ function EditorForm({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t(kind === 'event' ? 'event.title' : 'device.title')}</CardTitle>
-        <p className="text-xs text-ink3">{t(kind === 'event' ? 'event.help' : 'device.help')}</p>
+        <CardTitle>{t(`${kind}.title`)}</CardTitle>
+        <p className="text-xs text-ink3">{t(`${kind}.help`)}</p>
       </CardHeader>
       <CardContent>
         <form onSubmit={onSubmit} autoComplete="off" className="grid gap-2">
@@ -416,7 +441,12 @@ function EditorForm({
               </Link>
             </Banner>
           ) : null}
-          <div className="flex justify-end">
+          <div className="flex justify-end gap-2">
+            {canClear ? (
+              <Button type="button" variant="secondary" disabled={pending} onClick={onClear}>
+                {t('clear')}
+              </Button>
+            ) : null}
             <Button type="submit" disabled={pending}>
               {pending ? tc('write.sending') : t('save')}
             </Button>

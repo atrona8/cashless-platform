@@ -11,6 +11,8 @@
   "card.wristbands": "Pulseras",
   "card.wristbands.text": "Busque una pulsera o un número de teléfono para ver su estado.",
   "card.wristbands.link": "Buscar una pulsera",
+  "card.blacklist.text": "Busque la pulsera y abra su ficha: allí está la solicitud de reintegración.",
+  "card.blacklist.link": "Sacar una pulsera de la lista negra",
   "card.reversals": "Solicitudes de anulación",
   "card.reversals.text": "Las solicitudes de anulación de venta de los stands esperan su decisión.",
   "card.reversals.link": "Ver las solicitudes de anulación",

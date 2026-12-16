@@ -32,6 +32,8 @@ export interface ScreenMapEntry {
   operations: OperationId[];
   manques: string[];
   nav: NavPlacement | null;
+  /** Écrans qui remplacent celui-ci : la route reste, mais redirige (aucune entrée de menu). */
+  fondu_dans?: string[];
 }
 
 // Le JSON est validé par le test `screen-map.test.ts` (schéma, opérations, routes) : la conversion

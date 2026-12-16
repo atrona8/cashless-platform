@@ -79,5 +79,6 @@
   "sync.deadline": "Date limite d'envoi :",
   "syncReason.NOT_SEEN_SINCE_CLOSING": "pas vu depuis la fin des ventes",
   "syncReason.SEQ_GAP": "des opérations manquent",
-  "syncReason.BATCH_IN_PROGRESS": "envoi en cours"
+  "syncReason.BATCH_IN_PROGRESS": "envoi en cours",
+  "sync.loading": "Chargement des terminaux à remonter…"
 }

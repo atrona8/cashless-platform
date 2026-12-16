@@ -24,6 +24,7 @@ StaffUser _$StaffUserFromJson(Map<String, dynamic> json) => StaffUser(
   phone: json['phone'] as String?,
   managed: json['managed'] as bool?,
   canDisable: json['can_disable'] as bool?,
+  kcSyncPending: json['kc_sync_pending'] as bool?,
   recentAudit: (json['recent_audit'] as List<dynamic>?)
       ?.map((e) => UserAuditEntry.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -43,6 +44,7 @@ Map<String, dynamic> _$StaffUserToJson(StaffUser instance) => <String, dynamic>{
   'role_assignments': instance.roleAssignments,
   'managed': instance.managed,
   'can_disable': instance.canDisable,
+  'kc_sync_pending': instance.kcSyncPending,
   'recent_audit': instance.recentAudit,
 };
 

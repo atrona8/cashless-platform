@@ -11,6 +11,8 @@
   "card.wristbands": "Braccialetti",
   "card.wristbands.text": "Cerchi un braccialetto o un numero di telefono per vederne lo stato.",
   "card.wristbands.link": "Cerca un braccialetto",
+  "card.blacklist.text": "Cerchi il braccialetto, poi apra la sua scheda: lì c'è la richiesta di reintegrazione.",
+  "card.blacklist.link": "Togliere un braccialetto dalla lista nera",
   "card.reversals": "Richieste di annullamento",
   "card.reversals.text": "Le richieste di annullamento di vendita degli stand attendono la tua decisione.",
   "card.reversals.link": "Vedi le richieste di annullamento",

@@ -45,5 +45,13 @@
   "secret.copied": "Copiado.",
   "secret.copyFailed": "A cópia falhou: anote à mão.",
   "secret.done": "Entreguei o acesso",
-  "secret.used": "Já utilizado: reinicie a reposição."
+  "secret.used": "Já utilizado: reinicie a reposição.",
+  "detail.title": "Vendedor: {name}",
+  "detail.heading": "Vendedor",
+  "detail.close": "Fechar",
+  "detail.open": "Abrir a ficha de {name}",
+  "detail.notFound": "Vendedor não encontrado.",
+  "detail.merchant": "Comerciante",
+  "list.notFound": "Comerciante não encontrado: os seus vendedores não são mostrados.",
+  "org.hint": "Está a consultar os vendedores dos comerciantes internos do seu organizador. As ações propostas são as que o seu perfil permite."
 }

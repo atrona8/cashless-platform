@@ -4,6 +4,7 @@
 // (un envoi par rôle, jamais `status`). Un `202` n'est jamais présenté comme appliqué.
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
@@ -15,7 +16,9 @@ import { AccessDenied } from '@/components/access-denied';
 import { PageHeader } from '@/components/page-header';
 import { ReauthPrompt } from '@/components/reauth-prompt';
 import { RequireOperation } from '@/components/require-operation';
+import { ConfigLevel } from '@/features/config/config-level';
 import { Loading } from '@/features/events/loading';
+import { PspSelection } from '@/features/psp-selection/psp-selection';
 import { bffGet, bffPost, type ApiFailure } from '@/lib/api/bff-client';
 import { isDefinitiveRefusal } from '@/lib/api/refusal';
 import type { CursorPage, Ok } from '@/lib/api/types';
@@ -101,6 +104,9 @@ function Body({ eventId }: { eventId: string }) {
   const { operatorId, can, roles } = useStaff();
   const role = roleOf(roles) ?? 'ORGANIZER';
   const [version, setVersion] = useState(0);
+  // Onglet ouvert : `?onglet=` (ancienne route des moyens de paiement), sinon le premier ; jamais une valeur inconnue.
+  const asked = useSearchParams()?.get('onglet') ?? '';
+  const [tab, setTab] = useState(TABS.some((x) => x.key === asked) ? asked : TABS[0]!.key);
   const [outcome, setOutcome] = useState<Outcome>(null);
   const [conflict, setConflict] = useState(false);
   const onConflict = useCallback(() => setConflict(true), []);
@@ -184,6 +190,8 @@ function Body({ eventId }: { eventId: string }) {
       <Form
         key={version}
         eventId={eventId}
+        tab={tab}
+        onTab={setTab}
         choices={choices}
         status={status}
         role={role}
@@ -198,12 +206,18 @@ function Body({ eventId }: { eventId: string }) {
           setVersion((v) => v + 1);
         }}
       />
+      {tab === 'general' && ev.data.organizer_id ? (
+        <ConfigLevel level="organizer" organizerId={ev.data.organizer_id} embedded />
+      ) : null}
+      {tab === 'app' ? <PspSelection eventId={eventId} embedded /> : null}
     </>
   );
 }
 
 function Form({
   eventId,
+  tab,
+  onTab,
   status,
   role,
   locked,
@@ -214,6 +228,8 @@ function Form({
 }: {
   choices: Record<string, { value: string; label: string }[] | undefined>;
   eventId: string;
+  tab: string;
+  onTab: (key: string) => void;
   status: string;
   role: SettingsRole;
   locked: boolean;
@@ -224,7 +240,6 @@ function Form({
   const t = useT(M);
   const tc = useCommonT();
   const { operatorId } = useStaff();
-  const [tab, setTab] = useState(TABS[0]!.key);
   const [initial] = useState<Values>(() =>
     Object.fromEntries(keysOf(role).map((k) => [k, valueOf(k) ?? null])),
   );
@@ -319,7 +334,7 @@ function Form({
 
   return (
     <form noValidate autoComplete="off" onSubmit={onSubmit}>
-      <Tabs items={items} current={tab} onSelect={setTab} label={t('tabs.label')} />
+      <Tabs items={items} current={tab} onSelect={onTab} label={t('tabs.label')} />
       <Card className="mt-4">
         <CardContent>
           <p className="mb-3 text-xs text-ink3">

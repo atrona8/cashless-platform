@@ -19,13 +19,11 @@ const ROLES: Role[] = [
 ];
 const NEW = [
   { key: 'media', id: 'BO-03' },
-  { key: 'config', id: 'BO-06' },
   { key: 'psp', id: 'BO-09' },
 ] as const;
 /** Opération qui commande chaque entrée : fixée ici, pas relue de la carte, pour détecter une dérive. */
 const OP = {
   media: 'listMedia',
-  config: 'listOrganizerConfigVersions',
   psp: 'listPspConfigurations',
 } as const;
 /** Profils où chaque entrée figure (carte des écrans) : un rôle voit l'entrée dans sa coque. */
@@ -85,9 +83,11 @@ describe('menus des écrans d’écriture (media, config, psp)', () => {
   it('en anglais : libellés anglais', () => {
     renderWithShell(<Shell>contenu</Shell>, { roles: ['OPERATOR_ADMIN'], locale: 'en' });
     expect(screen.getByRole('link', { name: 'Wristbands' })).toHaveAttribute('href', '/en/media');
-    expect(screen.getByRole('link', { name: 'Configuration' })).toHaveAttribute(
+    // Mission AU : `/config` (BO-06) est fondu dans les réglages de chaque rôle, sans entrée de menu.
+    expect(screen.queryByRole('link', { name: 'Configuration' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Operator settings' })).toHaveAttribute(
       'href',
-      '/en/config',
+      '/en/operator-settings',
     );
     expect(screen.getByRole('link', { name: 'Online payments' })).toHaveAttribute(
       'href',

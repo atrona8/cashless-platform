@@ -1,8 +1,9 @@
 // Routes du back-office des vendeurs (mission 5b, lot WP09, T039 ; mission E, WP09, T049) : `listVendors`,
 // `createVendor`, `getVendor`, `setVendorPin`, `setVendorStatus`. Personne authentifiée (garde globale) ;
-// prestataire de la transaction : celui de la personne. Lecture : `OPERATOR_ADMIN` (tout le prestataire) et
-// `MERCHANT_ADMIN` (ses commerçants). Écriture : `ORGANIZER_ADMIN` (commerçant interne de son organisateur) et
-// `MERCHANT_ADMIN` seulement ; l'`OPERATOR_ADMIN` n'écrit plus (ADR-307 et SPEC 2.0 §3.2) ; hors portée : 404.
+// prestataire de la transaction : celui de la personne. Lecture : `OPERATOR_ADMIN` (tout le prestataire),
+// `MERCHANT_ADMIN` (ses commerçants) et `ORGANIZER_ADMIN` (commerçants internes de son organisateur seulement,
+// même borne que l'écriture ; ADR-377 : tout autre commerçant rend le même `404` que l'inexistant).
+// Écriture : `ORGANIZER_ADMIN` (commerçant interne de son organisateur) et `MERCHANT_ADMIN` seulement ; l'`OPERATOR_ADMIN` n'écrit plus (ADR-307 et SPEC 2.0 §3.2) ; hors portée : 404.
 // Le PIN d'un vendeur n'est JAMAIS tapé par l'administrateur (ADR-307) : en `GENERATED` le serveur tire le PIN
 // (`drawPin`, rendu une fois), en `SELF_CHOSEN` il émet un code d'activation (le vendeur choisit son PIN sur le
 // terminal). Écritures idempotentes (`bo:`), réponses TRANSITOIRES (E3 : jamais conservées ni rejouées) ;
@@ -32,7 +33,7 @@ import { VendorPinClient } from './vendor-pin.client';
 import { VendorsService } from './vendors.service';
 
 /** Lecture (contrat : `listVendors`, `getVendor`). */
-const VENDOR_READERS: readonly Role[] = ['OPERATOR_ADMIN', 'MERCHANT_ADMIN'];
+const VENDOR_READERS: readonly Role[] = ['OPERATOR_ADMIN', 'ORGANIZER_ADMIN', 'MERCHANT_ADMIN'];
 /** Écriture (contrat : `createVendor`, `setVendorPin`, `setVendorStatus`) : jamais l'`OPERATOR_ADMIN`. */
 const VENDOR_ADMINS: readonly Role[] = ['ORGANIZER_ADMIN', 'MERCHANT_ADMIN'];
 

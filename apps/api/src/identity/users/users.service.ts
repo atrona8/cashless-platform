@@ -14,6 +14,7 @@ import { ProblemException } from '../../errors/problem';
 import { isSqlError } from '../../errors/sqlstate-map';
 import type { Principal, Role } from '../principal';
 import { resolveChain, type ScopeLink } from '../scope-resolver';
+import { invitationBlock } from './merchant-admin-rules';
 import {
   assignmentChain,
   canDisable,
@@ -279,6 +280,27 @@ export class UsersService {
     accounts: IdentityAccounts,
     onCreated: (subject: string) => void,
   ): Promise<{ user: StaffUserDto; login: string }> {
+    const { user, subject } = await this.registerInvitedAccount(
+      client,
+      operatorId,
+      input,
+      actor,
+      accounts,
+      onCreated,
+    );
+    await this.deliverInvitation(client, operatorId, user.user_id, subject, actor, accounts);
+    return { user, login: input.login };
+  }
+
+  /** Premier temps de l'invitation : compte sans mot de passe et personne. Aucun lien n'est envoyé. */
+  async registerInvitedAccount(
+    client: TxClient,
+    operatorId: string,
+    input: StaffAccountCreate,
+    actor: Actor,
+    accounts: IdentityAccounts,
+    onCreated: (subject: string) => void,
+  ): Promise<{ user: StaffUserDto; subject: string }> {
     if (input.email === null)
       throw new ProblemException('VALIDATION_FAILED', {
         status: 422,
@@ -307,8 +329,34 @@ export class UsersService {
       },
       actor,
     );
+    return { user, subject };
+  }
+
+  /**
+   * Invitation avec un rôle fixé par l'appelant (MCH-08, ADR-380) : compte et personne, attribution par `grant` (qui juge
+   * portée, soi-même et « qui gère qui »), puis le lien EN DERNIER : un refus de `grant` ou un échec d'envoi annule tout
+   * avant qu'un lien soit parti.
+   */
+  async inviteWithRole(
+    client: TxClient,
+    operatorId: string,
+    input: StaffAccountCreate,
+    target: RoleGrantInput,
+    actor: Actor,
+    accounts: IdentityAccounts,
+    onCreated: (subject: string) => void,
+  ): Promise<{ user: StaffUserDto; assignment: RoleAssignmentDto }> {
+    const { user, subject } = await this.registerInvitedAccount(
+      client,
+      operatorId,
+      input,
+      actor,
+      accounts,
+      onCreated,
+    );
+    const assignment = await this.grant(client, operatorId, user.user_id, target, actor);
     await this.deliverInvitation(client, operatorId, user.user_id, subject, actor, accounts);
-    return { user, login: input.login };
+    return { user, assignment };
   }
 
   /**
@@ -330,14 +378,19 @@ export class UsersService {
       if (error instanceof ProblemException && error.code === 'NOT_FOUND') throw forbidden();
       throw error;
     });
-    if (user.id === actor.principal.userId) throw forbidden();
     const assignments = (await this.activeAssignments(client, [user.id])).get(user.id) ?? [];
     const dto = this.describe(actor.principal, operatorId, user, assignments);
-    if (!dto.can_disable) throw new ProblemException('USER_HAS_OTHER_MANAGERS', { status: 403 });
-    if (user.status !== 'ACTIVE') throw conflict('Personne désactivée.');
-    if (user.issuer !== this.config.oidc.issuer)
+    const block = invitationBlock(user, dto, {
+      callerId: actor.principal.userId,
+      issuer: this.config.oidc.issuer,
+    });
+    if (block === 'SELF') throw forbidden();
+    if (block === 'HAS_OTHER_MANAGERS')
+      throw new ProblemException('USER_HAS_OTHER_MANAGERS', { status: 403 });
+    if (block === 'DISABLED') throw conflict('Personne désactivée.');
+    if (block === 'FOREIGN_ISSUER')
       throw conflict('Compte d’un autre serveur d’identité : invitation impossible.');
-    if (user.email === null)
+    if (block === 'NO_EMAIL')
       throw new ProblemException('VALIDATION_FAILED', {
         status: 422,
         detail: 'Cette personne n’a pas d’adresse e-mail.',
@@ -547,6 +600,7 @@ export class UsersService {
       a.managed = flags[i]!;
     });
     dto.managed = flags.some(Boolean);
+    dto.kc_sync_pending = user.kc_sync_pending;
     dto.can_disable = canDisable(principal, {
       userId: user.id,
       roles: rows.map((r, i) => ({ role: r.role, managed: flags[i]! })),

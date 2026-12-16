@@ -79,5 +79,6 @@
   "sync.deadline": "Sending deadline:",
   "syncReason.NOT_SEEN_SINCE_CLOSING": "not seen since sales closed",
   "syncReason.SEQ_GAP": "some operations are missing",
-  "syncReason.BATCH_IN_PROGRESS": "sending in progress"
+  "syncReason.BATCH_IN_PROGRESS": "sending in progress",
+  "sync.loading": "Loading terminals to sync…"
 }

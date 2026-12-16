@@ -17,6 +17,18 @@ const PROFILES = [
   ['MCH', 'Commerçant'],
 ];
 const CLASSEMENTS = ['servi', 'partiel', 'manquant'];
+// Les sept thèmes du menu, dans l'ordre de la barre (mission AU, FR-004) ; `NAV_THEMES` de nav-model.ts.
+const THEMES = [
+  ['main', 'Accueil'],
+  ['event', 'Événement'],
+  ['people', 'Personnes'],
+  ['field', 'Terrain'],
+  ['money', 'Argent'],
+  ['control', 'Contrôle'],
+  ['settings', 'Réglages'],
+];
+const themeOf = (e) =>
+  e.nav ? (THEMES.find(([k]) => k === e.nav.group)?.[1] ?? e.nav.group) : '—';
 
 const cell = (s) => String(s).replaceAll('|', '\\|');
 const row = (cols) => `| ${cols.map(cell).join(' | ')} |`;
@@ -55,22 +67,44 @@ export function render(entries) {
 
   for (const [p, label] of PROFILES) {
     out.push(`## ${p} ${label}`, '');
-    out.push(row(['Id', 'Titre', 'Classement', 'Route actuelle', 'Opérations', 'Manques']));
-    out.push(row(['---', '---', '---', '---', '---', '---']));
+    out.push(
+      row([
+        'Id',
+        'Titre',
+        'Classement',
+        'Thème du menu',
+        'Route actuelle',
+        'Opérations',
+        'Manques',
+      ]),
+    );
+    out.push(row(['---', '---', '---', '---', '---', '---', '---']));
     for (const e of maquette.filter((x) => x.profile === p)) {
       out.push(
-        row([e.id, e.title_fr, e.classement, route(e), ops(e), e.manques.join(' ; ') || '—']),
+        row([
+          e.id,
+          e.title_fr,
+          e.classement,
+          themeOf(e),
+          route(e),
+          ops(e),
+          e.manques.join(' ; ') || '—',
+        ]),
       );
     }
     out.push('');
   }
 
   out.push('## Hors maquette', '');
-  out.push(row(['Id', 'Titre', 'Route actuelle', 'Opérations', 'Barre latérale']));
-  out.push(row(['---', '---', '---', '---', '---']));
+  out.push(row(['Id', 'Titre', 'Thème du menu', 'Route actuelle', 'Opérations', 'Barre latérale']));
+  out.push(row(['---', '---', '---', '---', '---', '---']));
   for (const e of hors) {
-    const nav = e.nav ? `${e.nav.group} ${e.nav.order} (${e.nav.profiles.join(', ')})` : '—';
-    out.push(row([e.id, e.title_fr, route(e), ops(e), nav]));
+    const nav = e.nav
+      ? `${e.nav.group} ${e.nav.order} (${e.nav.profiles.join(', ')})`
+      : e.fondu_dans
+        ? `fondu dans ${e.fondu_dans.join(', ')}`
+        : '—';
+    out.push(row([e.id, e.title_fr, themeOf(e), route(e), ops(e), nav]));
   }
   out.push('');
 
@@ -89,6 +123,13 @@ export function render(entries) {
     out.push(`- ${m} (${ids.join(', ')})`);
   }
   out.push('');
+  out.push('## Menu en sept thèmes', '');
+  out.push(
+    'Le menu de gauche est groupé en sept thèmes, les mêmes et dans le même ordre pour tous les rôles :',
+    `${THEMES.map(([, label]) => label).join(', ')}. « Mon compte » est le bloc fixe du bas. Un thème sans`,
+    'entrée pour un rôle est masqué. « — » : sous-page, fenêtre ou écran fondu, sans entrée de menu propre.',
+    '',
+  );
   return out.join('\n');
 }
 

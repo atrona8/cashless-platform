@@ -27,5 +27,6 @@
   "col.amount": "Importo",
   "col.confirmedAt": "Confermato il",
   "col.phone": "Numero",
-  "col.reason": "Motivo del fallimento"
+  "col.reason": "Motivo del fallimento",
+  "actions.later": "Le azioni arriveranno con la missione H."
 }

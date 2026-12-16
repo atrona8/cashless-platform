@@ -8,5 +8,13 @@
   "event": "Evento",
   "pos": "Punto vendita",
   "readOnly": "Catalogo gestito dall'organizzatore: può consultarlo ma non modificarlo.",
-  "managed": "L'organizzatore le ha delegato la gestione di questo catalogo."
+  "managed": "L'organizzatore le ha delegato la gestione di questo catalogo.",
+  "closed": "L'evento è chiuso: il catalogo non può più essere modificato.",
+  "version.label": "Versione consultata",
+  "version.current": "Versione attuale ({version})",
+  "version.option": "Versione {version}",
+  "version.region": "Versione {version} del catalogo",
+  "version.notFound": "Versione non trovata.",
+  "version.empty": "Nessun articolo in questa versione.",
+  "version.readOnly": "Versione passata, sola lettura: le vendite di quel periodo mantengono questi prezzi."
 }

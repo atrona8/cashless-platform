@@ -62,5 +62,22 @@
   "retire.warning": "A retirada é definitiva: uma chave retirada não pode ser reposta, e as pulseiras personalizadas com esta chave deixarão de poder ser lidas ou recodificadas.",
   "retire.confirm": "Pedir a retirada",
   "combo.empty": "Nenhuma opção disponível.",
-  "combo.error": "Não foi possível carregar a lista de opções."
+  "combo.error": "Não foi possível carregar a lista de opções.",
+  "col.actions": "Ações",
+  "retry.open": "Tentar novamente",
+  "retry.title": "Tentar o trabalho novamente",
+  "retry.summary": "O trabalho «{kind}» da chave {index} será tentado novamente.",
+  "retry.confirm": "Tentar novamente",
+  "retry.done": "Trabalho tentado novamente.",
+  "retry.conflict": "Este trabalho já não pode ser tentado novamente. A lista foi relida.",
+  "checks.title": "Controlos diários",
+  "checks.empty": "Nenhum controlo.",
+  "checks.col.started": "Início",
+  "checks.col.result": "Resultado",
+  "checks.col.sampled": "Controlados",
+  "checks.col.mismatches": "Divergências",
+  "checks.col.detail": "Detalhe",
+  "checkstatus.OK": "Conforme",
+  "checkstatus.MISMATCH": "Divergências detetadas",
+  "checkstatus.ERROR": "Controlo com erro"
 }

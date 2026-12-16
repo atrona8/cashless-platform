@@ -23,5 +23,10 @@
   "f.taxId": "Número de identificação fiscal",
   "f.createdAt": "Criado em",
   "f.id": "Identificador",
-  "combo.empty": "Nenhuma opção disponível."
+  "combo.empty": "Nenhuma opção disponível.",
+  "tab.detail": "Ficha",
+  "tab.config": "Configuração",
+  "tabs.label": "Separadores do organizador",
+  "edit.open": "Modificar",
+  "edit.title": "Modificar o organizador"
 }

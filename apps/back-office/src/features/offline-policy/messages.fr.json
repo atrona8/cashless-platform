@@ -45,5 +45,10 @@
   "saved": "Politique enregistrée. Valeurs relues ci-dessus.",
   "request.created": "Demande créée, en attente d'une seconde personne",
   "request.open": "Ouvrir la demande",
-  "combo.empty": "Aucun choix disponible."
+  "combo.empty": "Aucun choix disponible.",
+  "organizer.title": "Politique de l'organisateur",
+  "organizer.help": "Une valeur laissée vide hérite du plafond du prestataire. Elle ne le dépasse jamais. Deux personnes : la demande doit être approuvée avant de s'appliquer ; les valeurs affichées ne changent qu'après approbation.",
+  "operator.title": "Plafond hors ligne du prestataire",
+  "operator.help": "Aucun niveau inférieur (organisateur, événement, terminal) ne peut dépasser ce plafond. Deux personnes : la demande doit être approuvée avant de s'appliquer ; les valeurs affichées ne changent qu'après approbation.",
+  "clear": "Effacer le niveau"
 }

@@ -82,22 +82,33 @@ describe('14e : correspondance des 15 ajouts au contrat', () => {
       .sort();
     // 14e : trois ; 14f : `setOperatorEmailSettings` (PUT) ; 14i : `setRoyaltyContestDelay` (PUT), `removeClosedDay` (DELETE) ; 14k : `setEventPspSelection` (PUT) ; 14m : `setOperatorSmsAccount` et `setOperatorSmsAccountState` (PUT)
     // K : `putMyStaffUserProfile`, `putMyStaffProfilePhoto` (PUT), `deleteMyStaffProfilePhoto` (DELETE)
+    // AU, WP06 : dix (huit à clé d'idempotence, `upsertPhoneModel` PUT et `deletePhoneModel` DELETE sans clé)
     expect(withUpstream).toEqual([
       'deleteMyStaffProfilePhoto',
+      'deletePhoneModel',
       'putMyStaffProfilePhoto',
       'putMyStaffUserProfile',
       'removeClosedDay',
+      'renamePointOfSale',
       'setCatalogPolicy',
       'setDeviceOfflinePolicy',
       'setEventOfflinePolicy',
       'setEventPspSelection',
+      'setOfflineCeiling',
       'setOperatorEmailSettings',
       'setOperatorSmsAccount',
       'setOperatorSmsAccountState',
+      'setOrganizerOfflinePolicy',
       'setRoyaltyContestDelay',
       'updateCatalogCategory',
       'updateCatalogItem',
       'updateEvent',
+      'updateMediaBatch',
+      'updateMerchant',
+      'updateOperator',
+      'updateOrganizer',
+      'updateParticipation',
+      'upsertPhoneModel',
     ]);
   });
 });

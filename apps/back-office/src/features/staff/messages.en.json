@@ -95,6 +95,8 @@
   "detail.close": "Close details",
   "detail.notFound": "Person not found.",
   "detail.noAction": "No action is available to you on this person.",
+  "detail.kcSync.badge": "To be synchronised",
+  "detail.kcSync.help": "The reactivation will be applied automatically within a few minutes.",
   "detail.audit.title": "Latest actions",
   "detail.audit.empty": "No recorded action.",
   "detail.audit.system": "system",

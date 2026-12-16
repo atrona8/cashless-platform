@@ -184,7 +184,10 @@ test('T11 bis : le openapi.yaml réel du dépôt est admis', () => {
   // reprise de la PR #68 (audit AU-1, AU-3, AU-4 ; ADR-373 à ADR-376) : 3 réponses 202 et leurs descriptions, 2 chemins
   // d'invitation, le renommage deposit_cash_return_single_max ; la description de disableUser est celle de E = 602
   // (décompte mesuré).
-  assert.match(out, /602 admise\(s\), 0 refusée/);
+  // audit AU, WP05 (ADR-377) : descriptions de listVendors et de getVendor (x-roles : empreintes seules) = 604.
+  // mission AU, WP16 (ADR-380) : administrateurs du commerçant (MCH-08), 2 chemins et 1 schéma ajoutés, le chemin et
+  // le schéma `MerchantAdmin` de la 14m re-épinglés = 607 (décompte mesuré).
+  assert.match(out, /607 admise\(s\), 0 refusée/);
 });
 test('T12 SHA-256 épinglée fausse : code 1', () => {
   const wrong = join(TMP, 'baseline-wrong.json');

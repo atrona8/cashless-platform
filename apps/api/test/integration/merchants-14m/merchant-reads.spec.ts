@@ -67,13 +67,14 @@ describe('lectures du commerçant (versements, administrateurs)', () => {
       );
       // Versements : deux au commerçant 1, un au commerçant 2, dans le même grand livre d'événement.
       await db.query(`SELECT set_config('app.operator_id', $1, false)`, [w.ops.a]);
+      // Commerçants EXTERNES : un commerçant interne n'a pas d'administrateur propre (ADR-284, WP16).
       for (const merchant of [m1, m2]) {
         await db.query(
           `WITH p AS (
              INSERT INTO merchant_participation (operator_id, event_id, merchant_id, link_type, payout_to)
-             VALUES ($1, $2, $3, 'INTERNAL', $4) RETURNING id)
+             VALUES ($1, $2, $3, 'EXTERNAL', $3) RETURNING id)
            SELECT open_participation_account(id) FROM p`,
-          [w.ops.a, w.ids.eventA, merchant, w.ids.organizerA],
+          [w.ops.a, w.ids.eventA, merchant],
         );
       }
       const tx = (
@@ -178,13 +179,21 @@ describe('lectures du commerçant (versements, administrateurs)', () => {
     ]);
   });
 
-  it('rend les administrateurs actifs : nom affiché et date seulement', async () => {
+  it('rend les administrateurs actifs : liste blanche de six clés (WP16), jamais d’identifiant de personne', async () => {
     const res = await get(admin1, `/merchants/${m1}/admins`);
     expect(res.status).toBe(200);
     expect(contractViolations('MerchantAdminPage', res.body)).toEqual([]);
     const data = res.body.data as Record<string, unknown>[];
     expect(data.map((a) => a.display_name).sort()).toEqual(['Awa Premier', 'Binta Second']);
-    for (const row of data) expect(Object.keys(row).sort()).toEqual(['display_name', 'granted_at']);
+    for (const row of data)
+      expect(Object.keys(row).sort()).toEqual([
+        'assignment_id',
+        'can_remove',
+        'can_resend_invitation',
+        'display_name',
+        'granted_at',
+        'is_self',
+      ]);
     const text = JSON.stringify(res.body);
     for (const secret of [
       admin1.userId,

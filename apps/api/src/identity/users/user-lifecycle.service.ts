@@ -3,6 +3,8 @@
 // d'identité (royaume `cashless`) suit APRÈS la validation, au mieux, jamais avant ; le royaume des terminaux suit par le
 // travailleur de rapprochement (staff-mirror-reconcile.worker.ts). Un échec du serveur d'identité n'annule rien : le
 // principal est relu en base à chaque requête (une personne désactivée reçoit 401 à la requête suivante).
+// Réactivation : la marque `kc_sync_pending` est posée dans la transaction (RISK-2, mission AU), le travailleur
+// `staff-mirror-reconcile` rejoue la réactivation dans le royaume `cashless` si l'appel d'ici n'a pas abouti.
 // À FAIRE RELIRE PAR UNE PERSONNE (droits : qui peut désactiver, sans oracle, sans lister les autres gestionnaires).
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { APP_CONFIG, type AppConfig } from '../../config/config';
@@ -151,9 +153,16 @@ export class UserLifecycleService {
       before: staffUserDto(before, rows),
       after: staffUserDto(after, current),
     });
+    const follow = this.follow(after, current, true);
+    // RISK-2 : la marque « à synchroniser » est posée DANS cette transaction, avant tout appel au serveur
+    // d'identité (qui suit après la validation) : une panne ou un arrêt entre les deux ne perd donc pas la
+    // réactivation. Le travailleur de rapprochement rejoue `setEnabled(true)` (idempotent), puis efface la marque.
+    // Jamais pour une personne de la plateforme (aucun appel possible sur son compte, ADR-359).
+    if (follow !== null && !follow.platformAdmin)
+      await client.query('SELECT app_user_mark_kc_sync_pending($1::uuid)', [userId]);
     return {
       user: dto,
-      follow: this.follow(after, current, true),
+      follow,
       terminalSubject: await this.terminalSubject(client, userId),
       enabled: true,
     };

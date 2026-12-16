@@ -18,7 +18,8 @@ const KEY = '33333333-3333-4333-8333-333333333333';
 const ENROLL_CODE = 'ENROLL-CODE-7Q9X-SECRET';
 const PIN = '482915-PIN-SECRET';
 const SMTP_PASSWORD = 'smtp-Passw0rd-SECRET!';
-const SECRETS = [ENROLL_CODE, PIN, SMTP_PASSWORD];
+const CLAIM_CODE = 'CLAIM-CODE-ORDER-5K2M-SECRET';
+const SECRETS = [ENROLL_CODE, PIN, SMTP_PASSWORD, CLAIM_CODE];
 
 const mockToken = getAccessToken as jest.Mock;
 const fetchMock = jest.fn();
@@ -107,6 +108,16 @@ describe('journal du relais : aucun corps, aucun secret', () => {
     expect(res.status).toBe(200);
     expect(fetchMock.mock.calls[0][1].body).toBeUndefined();
     expect(await res.text()).toContain(PIN); // relayé au navigateur, jamais au journal
+    expectNoSecret();
+  });
+
+  it('issueClaimCodeOrder : les codes de rattachement de la réponse ne sont ni journalisés ni mis en cache (A11)', async () => {
+    fetchMock.mockResolvedValue(json(200, { batch_id: ID, codes: [CLAIM_CODE] }));
+    const res = await call('issueClaimCodeOrder', {});
+    expect(res.status).toBe(200);
+    expect(fetchMock.mock.calls[0][1].body).toBeUndefined();
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(await res.text()).toContain(CLAIM_CODE); // relayé au navigateur, jamais au journal
     expectNoSecret();
   });
 

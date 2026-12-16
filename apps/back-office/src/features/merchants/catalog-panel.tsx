@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useEvent } from '@/features/events/use-event';
-import { bffGet, bffPost } from '@/lib/api/bff-client';
+import { ApiFailure, bffGet, bffPost } from '@/lib/api/bff-client';
 import type { Ok } from '@/lib/api/types';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
@@ -276,19 +276,23 @@ export function CatalogPanel({ eventId, pos }: { eventId: string; pos: PointOfSa
   );
 }
 
-type Edit =
+export type Edit =
   | { kind: 'item' | 'itemState'; item: Item }
   | { kind: 'category' | 'categoryState'; category: Category }
   | { kind: 'policy' };
 
-/** Modification ou confirmation d'un changement d'état ; le corps ne porte que ce qui change. */
-function CatalogEditDialog({
+/**
+ * Modification ou confirmation d'un changement d'état ; le corps ne porte que ce qui change. `onConflict` (MCH-06,
+ * WP17) : sur un `409` la saisie reste, le message dit que la fiche a changé et l'appelant relit le catalogue.
+ */
+export function CatalogEditDialog({
   edit,
   posId,
   merchantManages,
   name,
   onDone,
   onClose,
+  onConflict,
 }: {
   edit: Edit;
   posId: string;
@@ -296,6 +300,7 @@ function CatalogEditDialog({
   name: string;
   onDone: () => void;
   onClose: () => void;
+  onConflict?: () => void;
 }) {
   const t = useT(MERCHANT_MESSAGES);
   const text = (key: 'label_fr' | 'label_en'): Field => ({
@@ -350,6 +355,7 @@ function CatalogEditDialog({
       send = (_, idempotencyKey) => patch({ active }, idempotencyKey);
     } else {
       title = t('cat.editNamed', { name });
+      if ('item' in edit) notice = t('cat.edit.notice');
       fields = [text('label_fr'), text('label_en')];
       if ('item' in edit)
         fields.push(
@@ -381,7 +387,19 @@ function CatalogEditDialog({
       initial={initial}
       confirmLabel={confirm}
       notice={notice ? <p className="mb-3 text-sm text-ink2">{notice}</p> : null}
-      call={send}
+      conflictMessage={onConflict ? t('edit.conflict') : undefined}
+      call={
+        onConflict
+          ? async (body, idempotencyKey) => {
+              try {
+                return await send(body, idempotencyKey);
+              } catch (e) {
+                if (e instanceof ApiFailure && e.status === 409) onConflict();
+                throw e;
+              }
+            }
+          : send
+      }
       onDone={onDone}
       onClose={onClose}
     />

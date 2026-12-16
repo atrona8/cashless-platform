@@ -45,5 +45,10 @@
   "saved": "Politica registrata. Valori riletti qui sopra.",
   "request.created": "Richiesta creata, in attesa di una seconda persona",
   "request.open": "Apri la richiesta",
-  "combo.empty": "Nessuna scelta disponibile."
+  "combo.empty": "Nessuna scelta disponibile.",
+  "organizer.title": "Politica dell'organizzatore",
+  "organizer.help": "Un valore vuoto eredita il massimale dell'operatore e non lo supera mai. Due persone: la richiesta deve essere approvata prima di applicarsi; i valori mostrati cambiano solo dopo l'approvazione.",
+  "operator.title": "Massimale offline dell'operatore",
+  "operator.help": "Nessun livello inferiore (organizzatore, evento, terminale) può superare questo massimale. Due persone: la richiesta deve essere approvata prima di applicarsi; i valori mostrati cambiano solo dopo l'approvazione.",
+  "clear": "Cancella questo livello"
 }

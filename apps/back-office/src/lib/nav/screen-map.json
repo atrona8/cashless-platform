@@ -210,7 +210,8 @@
       "blockRoyaltyLine",
       "unblockRoyaltyLine",
       "getRoyaltyContestDelay",
-      "setRoyaltyContestDelay"
+      "setRoyaltyContestDelay",
+      "getRoyaltyLine"
     ],
     "manques": [],
     "nav": {
@@ -276,6 +277,21 @@
     "nav": {
       "group": "money",
       "order": 2,
+      "profiles": ["PLT"]
+    }
+  },
+  {
+    "id": "PLT-12",
+    "profile": "PLT",
+    "title_fr": "Règles de redevance d’un prestataire",
+    "title_en": "Royalty rules of an operator",
+    "classement": "servi",
+    "route": "/[locale]/platform/fee-rules",
+    "operations": ["listPlatformFeeRules", "createPlatformFeeRule", "replaceFeeRule"],
+    "manques": [],
+    "nav": {
+      "group": "money",
+      "order": 3,
       "profiles": ["PLT"]
     }
   },
@@ -371,11 +387,15 @@
   {
     "id": "OPE-07",
     "profile": "OPE",
-    "title_fr": "Réglages des événements (prestataire)",
-    "title_en": "Event settings (operator)",
+    "title_fr": "Réglages du prestataire",
+    "title_en": "Operator settings",
     "classement": "servi",
-    "route": null,
-    "operations": ["getResolvedEventConfig", "updateEvent"],
+    "route": "/[locale]/operator-settings",
+    "operations": [
+      "listOperatorConfigVersions",
+      "createOperatorConfigVersion",
+      "setOfflineCeiling"
+    ],
     "manques": [],
     "nav": {
       "group": "settings",
@@ -396,7 +416,9 @@
       "requestTagKey",
       "requestDekRotation",
       "requestTagKeyRetirement",
-      "listTagKeyJobs"
+      "listTagKeyJobs",
+      "retryTagKeyJob",
+      "listTagKeyCheckRuns"
     ],
     "manques": [],
     "nav": {
@@ -417,7 +439,8 @@
       "listPayoutEntitlements",
       "confirmPayout",
       "requestPayoutBatch",
-      "exportPayoutBatch"
+      "exportPayoutBatch",
+      "getOperatorPayoutJustification"
     ],
     "manques": [],
     "nav": {
@@ -536,6 +559,21 @@
       "group": "settings",
       "order": 3,
       "profiles": ["OPE"]
+    }
+  },
+  {
+    "id": "OPE-19",
+    "profile": "OPE",
+    "title_fr": "Correspondances comptables",
+    "title_en": "Accounting mappings",
+    "classement": "servi",
+    "route": "/[locale]/account-mappings",
+    "operations": ["listAccountMappings"],
+    "manques": [],
+    "nav": {
+      "group": "money",
+      "order": 4,
+      "profiles": ["OPE", "ORG"]
     }
   },
   {
@@ -771,6 +809,23 @@
       "order": 4,
       "profiles": ["ORG"]
     }
+  },
+  {
+    "id": "ORG-13b",
+    "profile": "ORG",
+    "title_fr": "Lot de bracelets : codes de rattachement et rattrapage",
+    "title_en": "Wristband batch: claim codes and catch-up",
+    "classement": "servi",
+    "route": "/[locale]/media/batches/[batchId]",
+    "operations": [
+      "getMediaBatch",
+      "updateMediaBatch",
+      "issueClaimCodeOrder",
+      "importClaimCodeAssociations",
+      "catchUpBatchPreload"
+    ],
+    "manques": [],
+    "nav": null
   },
   {
     "id": "ORG-15",
@@ -1147,12 +1202,32 @@
     "title_en": "Merchant administrators",
     "classement": "servi",
     "route": "/[locale]/merchant/admins",
-    "operations": ["listMerchantAdmins"],
+    "operations": [
+      "listMerchantAdmins",
+      "inviteMerchantAdmin",
+      "resendMerchantAdminInvitation",
+      "removeMerchantAdmin"
+    ],
     "manques": [],
     "nav": {
       "group": "people",
       "order": 2,
       "profiles": ["MCH"]
+    }
+  },
+  {
+    "id": "ORG-24",
+    "profile": "ORG",
+    "title_fr": "Vendeurs de l’organisateur",
+    "title_en": "Organizer’s vendors",
+    "classement": "servi",
+    "route": "/[locale]/vendors",
+    "operations": ["listVendors", "getVendor"],
+    "manques": [],
+    "nav": {
+      "group": "people",
+      "order": 3,
+      "profiles": ["ORG"]
     }
   },
   {
@@ -1168,8 +1243,9 @@
     "nav": {
       "group": "main",
       "order": 20,
-      "profiles": ["PLT", "OPE", "ORG", "SUP", "MCH", "STAFF"]
-    }
+      "profiles": ["STAFF"]
+    },
+    "fondu_dans": ["PLT-01", "OPE-01", "ORG-01", "SUP-01", "MCH-01"]
   },
   {
     "id": "BO-02",
@@ -1248,11 +1324,8 @@
     "route": "/[locale]/config",
     "operations": ["listOrganizerConfigVersions"],
     "manques": [],
-    "nav": {
-      "group": "settings",
-      "order": 6,
-      "profiles": ["PLT", "OPE", "ORG"]
-    }
+    "nav": null,
+    "fondu_dans": ["PLT-05", "OPE-07", "ORG-04"]
   },
   {
     "id": "BO-07",
@@ -1271,7 +1344,8 @@
       "createOrganizerConfigVersion"
     ],
     "manques": [],
-    "nav": null
+    "nav": null,
+    "fondu_dans": ["PLT-05", "OPE-07", "ORG-04"]
   },
   {
     "id": "BO-08",
@@ -1283,7 +1357,8 @@
     "route": "/[locale]/config/[level]/[organizerId]",
     "operations": ["listOrganizerConfigVersions", "listOrganizers", "createOrganizerConfigVersion"],
     "manques": [],
-    "nav": null
+    "nav": null,
+    "fondu_dans": ["ORG-04"]
   },
   {
     "id": "BO-09",
@@ -1413,11 +1488,8 @@
     "route": "/[locale]/events/[eventId]/psp",
     "operations": ["getEventPspSelections", "setEventPspSelection"],
     "manques": [],
-    "nav": {
-      "group": "settings",
-      "order": 2,
-      "profiles": ["ORG"]
-    }
+    "nav": null,
+    "fondu_dans": ["ORG-20"]
   },
   {
     "id": "BO-17",

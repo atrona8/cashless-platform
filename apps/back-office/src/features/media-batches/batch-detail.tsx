@@ -22,6 +22,11 @@ import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { BATCH_MESSAGES, enumLabel } from './messages';
 import { batchTone, nextStatuses } from './transitions';
+import { BatchEditDialog } from './batch-edit-dialog';
+import { ClaimAssociations } from './claim-associations';
+import { ClaimCodeOrder } from './claim-codes';
+import { PreloadCatchUp } from './preload-catchup';
+import { useEvent } from '@/features/events/use-event';
 
 const COUNTERS = [
   'ordered',
@@ -53,6 +58,7 @@ function Detail({ batchId }: { batchId: string }) {
   const { operatorId, can } = useStaff();
   const [target, setTarget] = useState<string | null>(null);
   const [stale, setStale] = useState(false);
+  const [editing, setEditing] = useState(false);
   const params = { operator_id: operatorId, batch_id: batchId };
   const batch = useQuery({
     queryKey: ['getMediaBatch', batchId],
@@ -64,6 +70,9 @@ function Detail({ batchId }: { batchId: string }) {
     queryFn: () => bffGet<Ok<'getMediaBatchInventory'>>('getMediaBatchInventory', params),
     enabled: operatorId !== '',
   });
+  // Événement clos : plus aucune écriture sur le lot (lecture seule, bandeau). Lot sans événement : jamais clos ici.
+  const event = useEvent(batch.data?.event_id ?? undefined);
+  const readOnly = event.data?.status === 'CLOSED';
   const reload = (): void => {
     void qc.invalidateQueries({ queryKey: ['getMediaBatch', batchId] });
     void qc.invalidateQueries({ queryKey: ['getMediaBatchInventory', batchId] });
@@ -122,6 +131,11 @@ function Detail({ batchId }: { batchId: string }) {
         back={{ href: `/${locale}/media/batches`, label: t('detail.back') }}
         actions={<Badge tone={batchTone(b.status)}>{enumLabel(t, 'status', b.status)}</Badge>}
       />
+      {readOnly ? (
+        <Banner tone="info" className="mb-4">
+          {t('readonly')}
+        </Banner>
+      ) : null}
       {stale ? (
         <Banner tone="warn" className="mb-4">
           {t('detail.stale')}
@@ -157,7 +171,7 @@ function Detail({ batchId }: { batchId: string }) {
           />
         </CardContent>
       </Card>
-      {moves.length > 0 ? (
+      {moves.length > 0 && !readOnly ? (
         <div className="mt-4 flex flex-wrap gap-2">
           {moves.map((s) => (
             <Button key={s} variant="secondary" onClick={() => setTarget(s)}>
@@ -166,12 +180,51 @@ function Detail({ batchId }: { batchId: string }) {
           ))}
         </div>
       ) : null}
+      {can('updateMediaBatch') && b.status === 'ORDERED' && !readOnly ? (
+        <div className="mt-4">
+          <Button type="button" variant="secondary" onClick={() => setEditing(true)}>
+            {t('edit.open')}
+          </Button>
+        </div>
+      ) : null}
+      {b.kind === 'PUBLIC' ? (
+        <section className="mt-6" aria-label={t('claims.title')}>
+          <h2 className="text-[17px] font-semibold">{t('claims.title')}</h2>
+          <ClaimCodeOrder batch={b} readOnly={readOnly} onOrdered={reload} />
+          <ClaimAssociations
+            batchId={b.batch_id}
+            codesOrdered={b.claim_codes_issued}
+            readOnly={readOnly}
+          />
+        </section>
+      ) : null}
+      <PreloadCatchUp
+        batchId={b.batch_id}
+        hasPreload={b.preload_promo_amount > 0}
+        readOnly={readOnly}
+        onProgress={reload}
+      />
       <h2 className="mb-3 mt-8 text-[17px] font-semibold">{t('inv.title')}</h2>
       <div className="space-y-4">
         <KeyFigures items={figures.slice(0, 4)} />
         <KeyFigures items={figures.slice(4, 8)} />
         <KeyFigures items={figures.slice(8)} />
       </div>
+      {editing ? (
+        <BatchEditDialog
+          batch={b}
+          onDone={() => {
+            setEditing(false);
+            reload();
+          }}
+          onClose={() => setEditing(false)}
+          onConflict={() => {
+            setStale(true);
+            setEditing(false);
+            reload();
+          }}
+        />
+      ) : null}
       {target ? (
         <WriteDialog<Ok<'setMediaBatchStatus'>>
           title={t(`move.${target}`)}

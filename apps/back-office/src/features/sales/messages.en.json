@@ -58,5 +58,15 @@
   "cancel.comment": "Comment (optional)",
   "cancel.send": "Send request",
   "cancel.sent": "Request sent. The sale stays valid until it is approved.",
-  "cancel.view": "View the request"
+  "cancel.view": "View the request",
+  "payment.title": "Payment",
+  "payment.receipt": "Receipt number",
+  "payment.type": "Type",
+  "payment.recorded": "Recorded on",
+  "payment.channel": "Channel",
+  "payment.reverses": "Reverses transaction",
+  "payment.error": "Payment detail unavailable.",
+  "payment.channel.NFC": "Wristband",
+  "payment.channel.MERCHANT_QR": "Merchant QR",
+  "payment.channel.CUSTOMER_QR": "Customer QR"
 }

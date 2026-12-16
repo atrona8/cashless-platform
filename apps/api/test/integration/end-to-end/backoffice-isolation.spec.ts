@@ -20,6 +20,7 @@ import {
   MISSION_11B_OPERATIONS,
   MISSION_E_STAFF_OPERATIONS,
 } from '../../support/mission-11b-operations';
+import { MISSION_AU_MERCHANT_ADMINS_OPERATIONS } from '../../support/mission-au-merchant-admins-operations';
 import { MISSION_14H_OPERATIONS } from '../../support/mission-14h-operations';
 import { MISSION_14K_OPERATIONS } from '../../support/mission-14k-operations';
 import {
@@ -40,6 +41,13 @@ import {
 } from './backoffice-isolation-cases/registry';
 
 jest.setTimeout(300_000);
+
+/** Mission AU, WP06 : les trois lectures du relais sans cas ailleurs (`audit-corrections.cases.ts`). */
+const MISSION_AU_OPERATIONS = [
+  'getParticipation',
+  'getPointOfSale',
+  'listPlatformFeeRules',
+] as const;
 
 const CONTRACT = join(__dirname, '../../../../../packages/contracts/openapi.yaml');
 const METHODS = ['get', 'post', 'put', 'patch', 'delete'] as const;
@@ -120,6 +128,10 @@ describe('balayage d’isolement des routes du back-office (mission 11b)', () =>
     ...MISSION_K_SWEPT_OPERATIONS,
     // Mission E (WP14) : 5 opérations de personne (fiche, désactivation, réactivation, déblocages).
     ...MISSION_E_STAFF_OPERATIONS,
+    // Mission AU (WP06) : trois lectures du relais.
+    ...MISSION_AU_OPERATIONS,
+    // Mission AU (WP16, ADR-380) : inviter, relancer et retirer un administrateur du commerçant (MCH-08).
+    ...MISSION_AU_MERCHANT_ADMINS_OPERATIONS,
   ];
   const servedOperations = () => swept.filter(isServed);
 
@@ -206,7 +218,10 @@ describe('balayage d’isolement des routes du back-office (mission 11b)', () =>
     expect(MISSION_K_SWEPT_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
     expect(MISSION_E_STAFF_OPERATIONS).toHaveLength(5);
     expect(MISSION_E_STAFF_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
-    expect(new Set(swept).size).toBe(64);
+    expect(MISSION_AU_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
+    expect(MISSION_AU_MERCHANT_ADMINS_OPERATIONS).toHaveLength(3);
+    expect(MISSION_AU_MERCHANT_ADMINS_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
+    expect(new Set(swept).size).toBe(70);
     expect(MISSION_14I_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
     expect(MISSION_14H_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
     expect(Object.keys(registry.cases).filter((id) => !swept.includes(id))).toEqual([]);

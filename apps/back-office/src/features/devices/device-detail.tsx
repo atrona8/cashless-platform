@@ -17,6 +17,7 @@ import { DEVICES_MESSAGES, enumLabel } from './messages';
 import { DeviceActions } from './device-actions';
 import { SupervisorActions } from './supervisor-actions';
 import { NfcBadge } from './nfc-badge';
+import { JournalImport } from './journal-import';
 import { ObjectLabel } from '@/components/object-label';
 
 const TONES: Record<string, BadgeTone> = { ACTIVE: 'ok', SUSPENDED: 'warn', REVOKED: 'danger' };
@@ -62,6 +63,7 @@ function Detail({ deviceId }: { deviceId: string }) {
       />
       <DeviceActions deviceId={deviceId} status={d.status} />
       <SupervisorActions deviceId={deviceId} status={d.status} />
+      {d.status === 'REVOKED' ? <JournalImport deviceId={deviceId} /> : null}
       <Card className="mt-4">
         <CardContent className="pt-6">
           <KeyValueList

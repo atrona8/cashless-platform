@@ -45,5 +45,13 @@
   "secret.copied": "Copiato.",
   "secret.copyFailed": "Copia non riuscita: lo trascriva a mano.",
   "secret.done": "Ho consegnato l'accesso",
-  "secret.used": "Già utilizzato: riavvii la reimpostazione."
+  "secret.used": "Già utilizzato: riavvii la reimpostazione.",
+  "detail.title": "Venditore: {name}",
+  "detail.heading": "Venditore",
+  "detail.close": "Chiudi",
+  "detail.open": "Apri la scheda di {name}",
+  "detail.notFound": "Venditore non trovato.",
+  "detail.merchant": "Esercente",
+  "list.notFound": "Esercente non trovato: i suoi venditori non vengono mostrati.",
+  "org.hint": "Stai consultando i venditori degli esercenti interni del tuo organizzatore. Le azioni proposte sono quelle consentite dal tuo ruolo."
 }

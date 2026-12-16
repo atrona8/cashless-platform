@@ -703,9 +703,9 @@
       "note": "DeviceOrCallerAuth (l.70) : terminal (avec jeton de SUPERVISOR, l.67) OU personne SALE_REVERSAL_ROLES (sale-reversal-action.ts:24)"
     },
     "listVendors": {
-      "roles": ["OPERATOR_ADMIN", "MERCHANT_ADMIN"],
+      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN", "MERCHANT_ADMIN"],
       "source": "apps/api/src/vendors/vendors.controller.ts:47",
-      "note": "VENDOR_READERS (l.35)"
+      "note": "VENDOR_READERS (l.35) ; ORGANIZER_ADMIN : commerçant interne de son organisateur seulement, sinon 404 (ADR-377)"
     },
     "createVendor": {
       "roles": ["ORGANIZER_ADMIN", "MERCHANT_ADMIN"],
@@ -713,9 +713,9 @@
       "note": "VENDOR_ADMINS (l.37) ; commerçant interne pour l'ORGANIZER_ADMIN (vendor_admin_allowed)"
     },
     "getVendor": {
-      "roles": ["OPERATOR_ADMIN", "MERCHANT_ADMIN"],
+      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN", "MERCHANT_ADMIN"],
       "source": "apps/api/src/vendors/vendors.controller.ts:98",
-      "note": "VENDOR_READERS (l.35)"
+      "note": "VENDOR_READERS (l.35) ; ORGANIZER_ADMIN : commerçant interne de son organisateur seulement, sinon 404 (ADR-377)"
     },
     "setVendorPin": {
       "roles": ["ORGANIZER_ADMIN", "MERCHANT_ADMIN"],
@@ -1461,8 +1461,23 @@
     },
     "listMerchantAdmins": {
       "roles": ["MERCHANT_ADMIN"],
-      "source": "apps/api/src/merchants/merchant-reads.controller.ts:1",
-      "note": "14m, WP01 ; contrôle servi par WP08"
+      "source": "apps/api/src/merchants/merchant-admins.controller.ts:71",
+      "note": "14m, WP01 ; contrôle servi par WP08 ; déplacé en WP16 (ADR-380)"
+    },
+    "inviteMerchantAdmin": {
+      "roles": ["MERCHANT_ADMIN"],
+      "source": "apps/api/src/merchants/merchant-admins.controller.ts:86",
+      "note": "ADR-380, mission AU, WP16 ; portée : commerçant du chemin"
+    },
+    "resendMerchantAdminInvitation": {
+      "roles": ["MERCHANT_ADMIN"],
+      "source": "apps/api/src/merchants/merchant-admins.controller.ts:115",
+      "note": "ADR-380, mission AU, WP16 ; portée : commerçant du chemin"
+    },
+    "removeMerchantAdmin": {
+      "roles": ["MERCHANT_ADMIN"],
+      "source": "apps/api/src/merchants/merchant-admins.controller.ts:133",
+      "note": "ADR-380, mission AU, WP16 ; portée : commerçant du chemin"
     },
     "getPlatformOverview": {
       "roles": ["PLATFORM_ADMIN"],

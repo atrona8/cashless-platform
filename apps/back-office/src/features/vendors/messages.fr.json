@@ -45,5 +45,13 @@
   "secret.copied": "Copié.",
   "secret.copyFailed": "La copie a échoué : recopiez à la main.",
   "secret.done": "J'ai transmis l'accès",
-  "secret.used": "Déjà utilisé : relancez la réinitialisation."
+  "secret.used": "Déjà utilisé : relancez la réinitialisation.",
+  "detail.title": "Vendeur : {name}",
+  "detail.heading": "Vendeur",
+  "detail.close": "Fermer",
+  "detail.open": "Voir la fiche de {name}",
+  "detail.notFound": "Vendeur introuvable.",
+  "detail.merchant": "Commerçant",
+  "list.notFound": "Commerçant introuvable : ses vendeurs ne sont pas affichés.",
+  "org.hint": "Vous consultez les vendeurs des commerçants internes de votre organisateur. Les actions proposées sont celles que votre rôle permet."
 }

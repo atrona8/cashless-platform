@@ -73,6 +73,8 @@ describe('NFR-004 — clés fr/en', () => {
       'UNKNOWN',
       'generic',
       'RATE_LIMITED_NO_DELAY',
+      // Refus de l'API (mission H) pas encore dans l'énumération du contrat : message prêt (AU, FR-011).
+      'APP_USE_NOT_ALLOWED',
     ]);
     const errors = JSON.parse(
       fs.readFileSync(path.join(SRC, 'i18n/errors.fr.json'), 'utf8'),

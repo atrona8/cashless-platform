@@ -1,4 +1,4 @@
-// Mission AU (corrections de l'audit UI/UX), règles 3 et 4 de CLAUDE.md : OP-N345 à OP-N349 et ADR-373 à ADR-378.
+// Mission AU (corrections de l'audit UI/UX), règles 3 et 4 de CLAUDE.md : OP-N345 à OP-N353 et ADR-373 à ADR-382.
 // Aucune base : lit les documents. Échoue si :
 //   - un OP ou un ADR de la mission manque dans le tableau ou en fiche ;
 //   - un écart n'a pas son risque, sa levée, ses bornes et tests ou son report ;
@@ -13,14 +13,17 @@ const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
 const range = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
-const OPS = range(345, 349).map((n) => `OP-N${n}`);
-const ADRS = range(373, 378).map((n) => `ADR-${n}`);
+const OPS = range(345, 353).map((n) => `OP-N${n}`);
+const ADRS = range(373, 382).map((n) => `ADR-${n}`);
 /** Écarts ouverts : OP -> ADR qui le porte (règle 3). OP-N346 est sans objet (ADR-374 remplacée par E). */
 const ADR_OF: Record<string, string> = {
   'OP-N345': 'ADR-373',
   'OP-N347': 'ADR-375',
   'OP-N348': 'ADR-377',
   'OP-N349': 'ADR-378',
+  'OP-N350': 'ADR-379',
+  'OP-N351': 'ADR-380',
+  'OP-N352': 'ADR-382',
 };
 
 const ops = read('docs/POINTS_OUVERTS.md');
@@ -77,6 +80,62 @@ describe('consignation de la mission AU : décisions', () => {
     const text = flat(adrSection(id));
     for (const field of ['**Risque.**', '**Bornes et tests.**', '**Levée.**', '**Report.**'])
       expect([id, field, text.includes(field)]).toEqual([id, field, true]);
+  });
+
+  it('OP-N352 et OP-N353 (dettes de WP16 et de WP07) ont risque, levée et test cités', () => {
+    const n352 = flat(opSection('OP-N352'));
+    expect(n352).toContain('Bloque la production : non');
+    expect(n352).toContain('Levée');
+    expect(n352).toContain('merchant-admins-write.spec.ts');
+    expect(
+      existsSync(
+        join(ROOT, 'apps/api/test/integration/merchant-admins/merchant-admins-write.spec.ts'),
+      ),
+    ).toBe(true);
+    const n353 = flat(opSection('OP-N353'));
+    expect(n353).toContain('two-clicks.test.ts');
+    expect(existsSync(join(ROOT, 'apps/back-office/test/ui/nav/two-clicks.test.ts'))).toBe(true);
+  });
+
+  it('limites relevées par les relectures : pose de la marque sans acteur (WP02), règle copiée (WP05)', () => {
+    expect(flat(adrSection('ADR-379'))).toContain("ne reçoit pas l'acteur");
+    expect(flat(opSection('OP-N350'))).toContain("ne reçoit pas l'acteur");
+    expect(flat(adrSection('ADR-377'))).toContain('vendors.service.ts');
+    expect(flat(opSection('OP-N348'))).toContain('vendors.service.ts');
+  });
+
+  it('suites de la revue de la mission E : RISK-1 à RISK-4, DRIFT-1 et DRIFT-2 levés avec leur test', () => {
+    const match = ops.match(/^### Suites de la revue de la mission E[^\n]*\n([\s\S]*)$/m);
+    expect(match).not.toBeNull();
+    const text = match![0];
+    for (const id of ['DRIFT-1', 'DRIFT-2', 'RISK-1', 'RISK-2', 'RISK-3', 'RISK-4'])
+      expect([id, text.includes(id)]).toEqual([id, true]);
+    expect(text).toContain('Question A8');
+    for (const path of citedPaths(text))
+      expect([path, existsSync(join(ROOT, path))]).toEqual([path, true]);
+  });
+
+  it('le code d’audit ajouté par la mission a un libellé dans les cinq langues', () => {
+    for (const lang of ['fr', 'en', 'es', 'it', 'pt']) {
+      const labels = JSON.parse(
+        read(`apps/back-office/src/features/audit/messages.${lang}.json`),
+      ) as Record<string, string>;
+      expect([lang, (labels['action.USER_KC_SYNC_RECOVERED'] ?? '').length > 0]).toEqual([
+        lang,
+        true,
+      ]);
+    }
+  });
+
+  it('ADR-381 (A8, WP18) : champ en lecture seule, hors required, sans nouvelle migration ni droit', () => {
+    const text = flat(adrSection('ADR-381'));
+    expect(text).toContain('`kc_sync_pending`');
+    expect(text).toContain('**Risque.**');
+    expect(text).toContain('**Levée.**');
+    expect(text).toContain('**Report.**');
+    expect(text).toContain('pas** dans `StaffUser.required`');
+    expect(text).toContain('Aucune migration, aucun droit');
+    expect(flat(adrSection('ADR-379'))).toContain('ADR-381');
   });
 
   it('ADR-374 est remplacée par la mission E, levée consignée', () => {

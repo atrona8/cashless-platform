@@ -1,0 +1,2178 @@
+{
+  "config": {
+    "argv": [
+      "/Users/xaamga/.nvm/versions/node/v24.17.0/bin/node",
+      "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/node_modules/.bin/playwright",
+      "test",
+      "-c",
+      "playwright.audit.config.ts"
+    ],
+    "configFile": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/corrections-audit-01M9XGQ7-lane-r/apps/back-office/playwright.audit.config.ts",
+    "rootDir": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/corrections-audit-01M9XGQ7-lane-r/apps/back-office/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/corrections-audit-01M9XGQ7-lane-r/tools/audit-ui/.run/rapport/traces",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/corrections-audit-01M9XGQ7-lane-r/apps/back-office/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "audit/cu-*.spec.ts",
+          "audit/mch-*.spec.ts",
+          "a11y/ecrans-au.spec.ts"
+        ],
+        "timeout": 180000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/corrections-audit-01M9XGQ7-lane-r/tools/audit-ui/.run/rapport/traces",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "chromium",
+        "testDir": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/corrections-audit-01M9XGQ7-lane-r/apps/back-office/e2e",
+        "snapshotDir": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/corrections-audit-01M9XGQ7-lane-r/apps/back-office/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "audit/cu-*.spec.ts",
+          "audit/mch-*.spec.ts",
+          "a11y/ecrans-au.spec.ts"
+        ],
+        "timeout": 180000,
+        "use": {
+          "baseURL": "http://localhost:3190",
+          "locale": "fr-FR",
+          "trace": "off",
+          "video": "off",
+          "screenshot": "off",
+          "actionTimeout": 15000,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "launchOptions": {
+            "executablePath": "/Users/xaamga/Library/Caches/ms-playwright/chromium_headless_shell-1228/chrome-headless-shell-mac-x64/chrome-headless-shell"
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "html",
+        {
+          "outputFolder": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/corrections-audit-01M9XGQ7-lane-r/tools/audit-ui/.run/rapport/html",
+          "open": "never"
+        }
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/corrections-audit-01M9XGQ7-lane-r/tools/audit-ui/.run/rapport/resultats.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "a11y/ecrans-au.spec.ts",
+      "file": "a11y/ecrans-au.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "A11Y-AU routes servies au profil PLT (axe-core, aucune violation grave ou critique)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 34509,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:12:34.160Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f06f986951c834c7d2b1-26efceae2400c081f9ad",
+          "file": "a11y/ecrans-au.spec.ts",
+          "line": 117,
+          "column": 3
+        },
+        {
+          "title": "A11Y-AU routes servies au profil OPE (axe-core, aucune violation grave ou critique)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 48037,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:13:09.133Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f06f986951c834c7d2b1-b0c6721f303cfcde377a",
+          "file": "a11y/ecrans-au.spec.ts",
+          "line": 117,
+          "column": 3
+        },
+        {
+          "title": "A11Y-AU routes servies au profil ORG (axe-core, aucune violation grave ou critique)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 49526,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:13:57.183Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f06f986951c834c7d2b1-1c98526ca34927091af8",
+          "file": "a11y/ecrans-au.spec.ts",
+          "line": 117,
+          "column": 3
+        },
+        {
+          "title": "A11Y-AU routes servies au profil SUP (axe-core, aucune violation grave ou critique)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 15528,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:14:46.723Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f06f986951c834c7d2b1-b1992ee1c1b9d86acdfd",
+          "file": "a11y/ecrans-au.spec.ts",
+          "line": 117,
+          "column": 3
+        },
+        {
+          "title": "A11Y-AU routes servies au profil MCH (axe-core, aucune violation grave ou critique)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 900000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 16827,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:15:02.266Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f06f986951c834c7d2b1-410d30c9c0a32ce44f22",
+          "file": "a11y/ecrans-au.spec.ts",
+          "line": 117,
+          "column": 3
+        },
+        {
+          "title": "A11Y-AU fenêtre au clavier : PLT-03 inviter un administrateur",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3243,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:15:19.104Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f06f986951c834c7d2b1-46afecb523412813d4a5",
+          "file": "a11y/ecrans-au.spec.ts",
+          "line": 205,
+          "column": 3
+        },
+        {
+          "title": "A11Y-AU fenêtre au clavier : OPE-13 retirer un rôle",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3071,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:15:22.358Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f06f986951c834c7d2b1-07f0e1499494bf556925",
+          "file": "a11y/ecrans-au.spec.ts",
+          "line": 205,
+          "column": 3
+        },
+        {
+          "title": "A11Y-AU fenêtre au clavier : OPE-08 demander une clé",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3126,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:15:25.440Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f06f986951c834c7d2b1-ecf832272d125097078f",
+          "file": "a11y/ecrans-au.spec.ts",
+          "line": 205,
+          "column": 3
+        },
+        {
+          "title": "A11Y-AU fenêtre au clavier : MCH-08 inviter un administrateur",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2925,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:15:28.583Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f06f986951c834c7d2b1-37841066e0ad3e70d398",
+          "file": "a11y/ecrans-au.spec.ts",
+          "line": 205,
+          "column": 3
+        },
+        {
+          "title": "A11Y-AU fenêtre au clavier : ORG-13 créer un lot de bracelets",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3087,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:15:31.518Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f06f986951c834c7d2b1-3593663ee1369cfa56c6",
+          "file": "a11y/ecrans-au.spec.ts",
+          "line": 205,
+          "column": 3
+        }
+      ]
+    },
+    {
+      "title": "audit/cu-01.spec.ts",
+      "file": "audit/cu-01.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CU-01 Créer le prestataire",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1740,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:15:34.630Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "783aadf0af8d1af18ac8-9470f157a8765efce7ac",
+          "file": "audit/cu-01.spec.ts",
+          "line": 15,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "audit/cu-02.spec.ts",
+      "file": "audit/cu-02.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CU-02 Inviter l’administrateur du prestataire",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 21795,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "CONSTAT CU-02 : pas d’état invité : la ligne affiche Actif pour une personne jamais activée\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:15:36.414Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c64236e335b4a919767c-ae49a9982f00d3c96c48",
+          "file": "audit/cu-02.spec.ts",
+          "line": 15,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "audit/cu-03.spec.ts",
+      "file": "audit/cu-03.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CU-03 Activer le compte par le lien d’invitation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6614,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "CONSTAT CU-03 : lien altéré : le message dit quoi faire (nouvelle invitation à demander)\n"
+                    },
+                    {
+                      "text": "CONSTAT CU-03 : lien réellement expiré : le message dit quoi faire (nouvelle invitation à demander)\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:15:58.237Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "47e76ed012a5de3a65fc-5620bf57988f4fbf5002",
+          "file": "audit/cu-03.spec.ts",
+          "line": 15,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "audit/cu-04.spec.ts",
+      "file": "audit/cu-04.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CU-04 Inviter deux administrateurs d’organisateur",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 49881,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:16:04.871Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7d805a65cc62d8e066c4-3cb9af7e4f772f1aec0a",
+          "file": "audit/cu-04.spec.ts",
+          "line": 20,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "audit/cu-05.spec.ts",
+      "file": "audit/cu-05.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CU-05 Créer l’événement",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7588,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "CONSTAT CU-05 : l’assistant compte 2 étapes (le scénario en annonce 4) : texte du scénario à ajuster\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:16:54.781Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a100ee32c676946d202c-758169486f2c452a0d22",
+          "file": "audit/cu-05.spec.ts",
+          "line": 15,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "audit/cu-06.spec.ts",
+      "file": "audit/cu-06.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CU-06 Régler l’événement",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 19658,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "CONSTAT CU-06 : la page n’indique pas « en attente de [nom] » (texte générique seulement)\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:17:02.386Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "06e8f91c7b7fc039a64f-b4025c1aff77db3ce6f1",
+          "file": "audit/cu-06.spec.ts",
+          "line": 19,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "audit/cu-07.spec.ts",
+      "file": "audit/cu-07.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CU-07 Ajouter commerçants, points de vente, 1er administrateur",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 26014,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:17:22.062Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a75c10ff4f4eddc79dbc-eb82ab4bc9211509482e",
+          "file": "audit/cu-07.spec.ts",
+          "line": 19,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "audit/cu-08.spec.ts",
+      "file": "audit/cu-08.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CU-08 Créer superviseurs et caissiers",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 43201,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:17:48.094Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c1a56b44b1c89845dff-5a232005e95cdb304a32",
+          "file": "audit/cu-08.spec.ts",
+          "line": 17,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "audit/cu-09.spec.ts",
+      "file": "audit/cu-09.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CU-09 Gérer vendeurs et administrateurs du commerçant",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1974,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:18:31.323Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f897ad041d28ca86c176-8a127e089460c3fa06a9",
+          "file": "audit/cu-09.spec.ts",
+          "line": 6,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "audit/cu-10.spec.ts",
+      "file": "audit/cu-10.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CU-10 Enrôler les terminaux",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 21415,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "CONSTAT CU-10 : partiel : le code est créé ; l’enrôlement réel d’un terminal (attestation matérielle) n’est pas jouable au banc\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:18:33.324Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f8c188da80907773ee2e-e619d5f4f78f9890adb4",
+          "file": "audit/cu-10.spec.ts",
+          "line": 16,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "audit/cu-11.spec.ts",
+      "file": "audit/cu-11.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CU-11 Brouillon vers En cours (à deux)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6465,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "CONSTAT CU-11 : scénario périmé : le refus d’auteur dit « Vous avez créé cette demande ; une autre personne doit la décider » (le scénario cite « n’est plus à décider »)\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:18:54.764Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "78cf813ebbe313a8c8b5-147e5494c5e27b76a608",
+          "file": "audit/cu-11.spec.ts",
+          "line": 18,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "audit/cu-12.spec.ts",
+      "file": "audit/cu-12.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CU-12 En cours vers Fin des ventes puis Rapprochement",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2665,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:19:01.247Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6339740d41dbf306ae59-1931fef74aa831f62a3c",
+          "file": "audit/cu-12.spec.ts",
+          "line": 5,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "audit/cu-13.spec.ts",
+      "file": "audit/cu-13.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CU-13 Rapprochement vers Règlement (à deux)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6084,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "CONSTAT CU-13 : partiel : le blocage par une anomalie ISSUANCE_COVERAGE_GAP ouverte n’est pas joué (aucune émission réelle au banc)\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:19:03.929Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d6a6709b3d8e2d5e486c-639e7c4562a964cb15c7",
+          "file": "audit/cu-13.spec.ts",
+          "line": 18,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "audit/cu-14.spec.ts",
+      "file": "audit/cu-14.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CU-14 Règlement vers Clôturé (à deux)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 20114,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "CONSTAT CU-14 : scénario périmé ou écart : la clôture se fait sans aucun versement (la condition « versements confirmés » est remplie à vide) ; aucun versement réel au banc\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:19:10.029Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1599de8811d816a1e15b-09f9796401bdbf076d43",
+          "file": "audit/cu-14.spec.ts",
+          "line": 22,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "audit/cu-15.spec.ts",
+      "file": "audit/cu-15.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CU-15 Action à deux : demander, refuser, auteur, expiration",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 51736,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "CONSTAT CU-15 : « Mes demandes » n’affiche pas le nom de la personne attendue (statut « En attente » seul)\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:19:30.160Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d92152c8a1e56d1dd735-11051a56ecf11b9ec184",
+          "file": "audit/cu-15.spec.ts",
+          "line": 32,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "audit/cu-16.spec.ts",
+      "file": "audit/cu-16.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CU-16 Versements : prestataire, organisateur, commerçant, plateforme",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 34757,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "[seed-activite] rôles superviseurs 1 et 2 et caissier 1 sur l’événement en cours\n"
+                    },
+                    {
+                      "text": "[seed-activite] participations et points de vente : EXTERNAL, INTERNAL\n"
+                    },
+                    {
+                      "text": "[travaux] 1 unité(s) traitée(s)\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:29.713Z\",\"level\":\"info\",\"requestId\":\"308d656e-09e8-46a7-9c00-92e8861e5b44\",\"method\":\"POST\",\"route\":\"/v1/internal/vendor-pin/open\",\"status\":200,\"durationMs\":94}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:29.730Z\",\"level\":\"info\",\"requestId\":\"308d656e-09e8-46a7-9c00-92e8861e5b44\",\"method\":\"POST\",\"route\":\"/v1/vendor-sessions\",\"status\":201,\"durationMs\":239}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:30.149Z\",\"level\":\"info\",\"requestId\":\"60a33ae2-4d6e-4992-bab5-432d5d3e46a7\",\"method\":\"POST\",\"route\":\"/v1/internal/vendor-pin/open\",\"status\":200,\"durationMs\":64}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:30.162Z\",\"level\":\"info\",\"requestId\":\"60a33ae2-4d6e-4992-bab5-432d5d3e46a7\",\"method\":\"POST\",\"route\":\"/v1/vendor-sessions\",\"status\":201,\"durationMs\":169}\n"
+                    },
+                    {
+                      "text": "[seed-activite] terminaux enrôlés : 2, catalogues posés\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:30.410Z\",\"level\":\"info\",\"requestId\":\"c6b9f6d6-966c-4287-be26-6de28127527a\",\"method\":\"POST\",\"route\":\"/v1/cash-sessions\",\"status\":201,\"durationMs\":125}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:30.798Z\",\"level\":\"info\",\"requestId\":\"87da15ab-ef7b-4b1a-a15b-a9f3db06d4eb\",\"method\":\"POST\",\"route\":\"/v1/topups/cash\",\"status\":201,\"durationMs\":221}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:31.002Z\",\"level\":\"info\",\"requestId\":\"088c7d49-ec4d-4e24-9ca1-11676791ab32\",\"method\":\"POST\",\"route\":\"/v1/topups/cash\",\"status\":201,\"durationMs\":197}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:31.200Z\",\"level\":\"info\",\"requestId\":\"f9b8bfc9-194f-4ad1-ae92-dc88e07699ea\",\"method\":\"POST\",\"route\":\"/v1/topups/cash\",\"status\":201,\"durationMs\":191}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:31.396Z\",\"level\":\"info\",\"requestId\":\"2919ed82-7250-49c5-8628-3a73c5db826e\",\"method\":\"POST\",\"route\":\"/v1/topups/cash\",\"status\":201,\"durationMs\":189}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:31.498Z\",\"level\":\"info\",\"requestId\":\"5b62e6cf-ce8f-41c0-b556-f09e7f078834\",\"method\":\"POST\",\"route\":\"/v1/cash-sessions/be1cefc1-5dd0-4c19-8c34-202a5d3c9a86/counts\",\"status\":200,\"durationMs\":95}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:31.908Z\",\"level\":\"info\",\"requestId\":\"dcb389e3-c8b2-426e-af40-b0ad0adba339\",\"method\":\"POST\",\"route\":\"/v1/cash-sessions\",\"status\":201,\"durationMs\":94}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:32.285Z\",\"level\":\"info\",\"requestId\":\"70d415cb-b83c-461f-aca6-4c94c79481aa\",\"method\":\"POST\",\"route\":\"/v1/topups/cash\",\"status\":201,\"durationMs\":212}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:32.483Z\",\"level\":\"info\",\"requestId\":\"51745e9e-d228-4de7-9636-a91415304ed9\",\"method\":\"POST\",\"route\":\"/v1/topups/cash\",\"status\":201,\"durationMs\":191}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:32.669Z\",\"level\":\"info\",\"requestId\":\"4654e8d3-161a-42f9-92a5-3adc4c5f5367\",\"method\":\"POST\",\"route\":\"/v1/topups/cash\",\"status\":201,\"durationMs\":179}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:32.853Z\",\"level\":\"info\",\"requestId\":\"4c5477dc-8c75-4701-bd98-1f57739553a9\",\"method\":\"POST\",\"route\":\"/v1/topups/cash\",\"status\":201,\"durationMs\":178}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:32.953Z\",\"level\":\"info\",\"requestId\":\"dc2bf91c-844f-4904-8226-330218aa8603\",\"method\":\"POST\",\"route\":\"/v1/cash-sessions/8347fd89-b561-4152-a565-4a71c526e2fa/counts\",\"status\":200,\"durationMs\":93}\n"
+                    },
+                    {
+                      "text": "[seed-activite] 78 000 XOF déposés en banque (toute la caisse fermée) (à deux)\n[seed-activite] caisses : 1 fermée avec écart, 1 comptée et ouverte (8347fd89-b561-4152-a565-4a71c526e2fa)\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:33.275Z\",\"level\":\"info\",\"requestId\":\"a3a5e8c6-ca6c-42ce-95ef-2258a2466e72\",\"method\":\"POST\",\"route\":\"/v1/payments\",\"status\":201,\"durationMs\":171}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:33.437Z\",\"level\":\"info\",\"requestId\":\"e4b305d7-84b7-4bb4-b674-c54aa0da4fb6\",\"method\":\"POST\",\"route\":\"/v1/payments\",\"status\":201,\"durationMs\":155}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:33.600Z\",\"level\":\"info\",\"requestId\":\"c8c61e9f-69a7-45a6-b47a-2bbb112e4cc8\",\"method\":\"POST\",\"route\":\"/v1/payments\",\"status\":201,\"durationMs\":156}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:33.762Z\",\"level\":\"info\",\"requestId\":\"3284ca39-9ff5-44ac-87b9-c91051d9500c\",\"method\":\"POST\",\"route\":\"/v1/payments\",\"status\":201,\"durationMs\":155}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:33.936Z\",\"level\":\"info\",\"requestId\":\"1d9dbd70-ccdb-4c6e-afde-43d2431dc38d\",\"method\":\"POST\",\"route\":\"/v1/payments\",\"status\":201,\"durationMs\":167}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:34.087Z\",\"level\":\"info\",\"requestId\":\"201a077a-13e5-4c89-8467-f5fea9ed7ca9\",\"method\":\"POST\",\"route\":\"/v1/payments\",\"status\":201,\"durationMs\":144}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:34.250Z\",\"level\":\"info\",\"requestId\":\"ed496335-13cb-4cbb-835a-1224514f28d0\",\"method\":\"POST\",\"route\":\"/v1/payments\",\"status\":201,\"durationMs\":156}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:34.412Z\",\"level\":\"info\",\"requestId\":\"c14e8713-7659-4d7b-b955-99ee985133d9\",\"method\":\"POST\",\"route\":\"/v1/payments\",\"status\":201,\"durationMs\":155}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:34.574Z\",\"level\":\"info\",\"requestId\":\"c3a327b0-e4f1-4d0c-9850-3dc12c8f37d4\",\"method\":\"POST\",\"route\":\"/v1/payments\",\"status\":201,\"durationMs\":155}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:34.733Z\",\"level\":\"info\",\"requestId\":\"135e1454-9f54-48ec-85b2-781a815c642f\",\"method\":\"POST\",\"route\":\"/v1/payments\",\"status\":201,\"durationMs\":153}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:34.893Z\",\"level\":\"info\",\"requestId\":\"8e46b999-bf5b-4b7e-8e71-1494aaeaea50\",\"method\":\"POST\",\"route\":\"/v1/payments\",\"status\":201,\"durationMs\":153}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:35.053Z\",\"level\":\"info\",\"requestId\":\"d6fe24d0-2bcd-44a7-9674-ef9ecb1e24e2\",\"method\":\"POST\",\"route\":\"/v1/payments\",\"status\":201,\"durationMs\":153}\n"
+                    },
+                    {
+                      "text": "[seed-activite] 12 ventes par la route de paiement\n"
+                    },
+                    {
+                      "text": "[seed-activite] 1 bracelet en liste noire\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:35.344Z\",\"level\":\"info\",\"requestId\":\"3d375b95-64ba-4dfa-842c-2815f0f2b31a\",\"method\":\"POST\",\"route\":\"/v1/internal/vendor-pin/open\",\"status\":200,\"durationMs\":63}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:35.356Z\",\"level\":\"info\",\"requestId\":\"3d375b95-64ba-4dfa-842c-2815f0f2b31a\",\"method\":\"POST\",\"route\":\"/v1/vendor-sessions\",\"status\":201,\"durationMs\":160}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:37.150Z\",\"level\":\"info\",\"requestId\":\"ef4cd67e-60fa-443b-8f70-709b76f8f0ad\",\"method\":\"POST\",\"route\":\"/v1/offline-batches\",\"status\":200,\"durationMs\":214}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:37.347Z\",\"level\":\"info\",\"requestId\":\"2d54b7be-099f-4062-acdf-71fad1fef460\",\"method\":\"POST\",\"route\":\"/v1/offline-batches\",\"status\":200,\"durationMs\":176}\n"
+                    },
+                    {
+                      "text": "[seed-activite] numéros manquants 3 et 4 du terminal 8daddbd9\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:37.649Z\",\"level\":\"info\",\"requestId\":\"1b729bac-284b-4004-843e-1f75b5d73884\",\"method\":\"POST\",\"route\":\"/v1/webhooks/stripe/a46a99de-adf1-4a7b-b888-08a3a2ec7905\",\"status\":200,\"durationMs\":164}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:37.832Z\",\"level\":\"info\",\"requestId\":\"ca007dde-a40d-4c72-83df-3464150e7e65\",\"method\":\"POST\",\"route\":\"/v1/payments\",\"status\":201,\"durationMs\":158}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:38.006Z\",\"level\":\"info\",\"requestId\":\"7f2d74c4-a677-4b5b-a30e-f62f8742fff4\",\"method\":\"POST\",\"route\":\"/v1/payments\",\"status\":201,\"durationMs\":149}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:38.207Z\",\"level\":\"info\",\"requestId\":\"f8b0db55-2084-4024-8b0a-cef71a881243\",\"method\":\"POST\",\"route\":\"/v1/payments\",\"status\":201,\"durationMs\":176}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:38.382Z\",\"level\":\"info\",\"requestId\":\"04045442-a36e-42d9-85d3-67f3476cf1cb\",\"method\":\"POST\",\"route\":\"/v1/payments\",\"status\":201,\"durationMs\":148}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:38.555Z\",\"level\":\"info\",\"requestId\":\"4f969ac0-7c7d-4ea1-863c-ac9eb03cc1c3\",\"method\":\"POST\",\"route\":\"/v1/payments\",\"status\":201,\"durationMs\":149}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:38.728Z\",\"level\":\"info\",\"requestId\":\"e09ba73e-9b7f-46bb-8e35-6896f95f3f60\",\"method\":\"POST\",\"route\":\"/v1/payments\",\"status\":201,\"durationMs\":147}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:38.909Z\",\"level\":\"info\",\"requestId\":\"11b04ed6-4446-4577-9047-86407eff4c8b\",\"method\":\"POST\",\"route\":\"/v1/payments\",\"status\":201,\"durationMs\":157}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:39.183Z\",\"level\":\"info\",\"requestId\":\"efff7fef-d7a4-4323-8b9b-52732e592c61\",\"method\":\"POST\",\"route\":\"/v1/payments\",\"status\":201,\"durationMs\":164}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:39.374Z\",\"level\":\"info\",\"requestId\":\"4de3381e-70ae-4c2b-9494-ed9f047b2dfa\",\"method\":\"POST\",\"route\":\"/v1/payments\",\"status\":201,\"durationMs\":166}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:39.550Z\",\"level\":\"info\",\"requestId\":\"b521a39c-1079-40b2-864a-b415d96cebf1\",\"method\":\"POST\",\"route\":\"/v1/payments\",\"status\":201,\"durationMs\":148}\n"
+                    },
+                    {
+                      "text": "{\"time\":\"2026-12-16T21:20:39.714Z\",\"level\":\"info\",\"requestId\":\"95fae660-ca4f-453c-b243-53e55beffcb7\",\"method\":\"POST\",\"route\":\"/v1/webhooks/stripe/a46a99de-adf1-4a7b-b888-08a3a2ec7905\",\"status\":200,\"durationMs\":141}\n"
+                    },
+                    {
+                      "text": "[seed-activite] 1 portefeuille bloqué par une contestation de paiement\n"
+                    },
+                    {
+                      "text": "[seed-activite] 1 client identifié\n"
+                    },
+                    {
+                      "text": "[seed-activite] 1 lot de versement demandé, en attente de la seconde personne\n"
+                    },
+                    {
+                      "text": "[seed-activite] terminé.\n"
+                    },
+                    {
+                      "text": "CONSTAT CU-16 : partiel : partiel : calendrier des versements, mission F (non livrée) ; lot de commerçants et contestation d’un versement : sans objet au banc (modèle plateforme : seul le prestataire est payé, droit né au règlement) ; texte du scénario périmé (« l’organisateur prépare un lot »)\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:20:21.917Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4dd5d326bb16a3d40206-a8f793f5460597b5a0ea",
+          "file": "audit/cu-16.spec.ts",
+          "line": 31,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "audit/cu-17.spec.ts",
+      "file": "audit/cu-17.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CU-17 Supervision : terminaux, appels, personnel bloqué",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2149,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:20:56.688Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f6c07030ad2357770d20-6c836013a5e934659b52",
+          "file": "audit/cu-17.spec.ts",
+          "line": 15,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "audit/cu-18.spec.ts",
+      "file": "audit/cu-18.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CU-18 Ventes : demande d’annulation par le superviseur",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7313,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:20:58.850Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a6ed344f3700fce3963d-1e717846629fbf17252c",
+          "file": "audit/cu-18.spec.ts",
+          "line": 8,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "audit/cu-19.spec.ts",
+      "file": "audit/cu-19.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CU-19 Caisses, numéros manquants, liste noire",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 17265,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "CONSTAT CU-19 : la recherche d’un bracelet n’offre aucun lien vers sa fiche (la demande de réintégration s’y trouve) : passage par Bracelets\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:21:06.180Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7f2f8d6a9d4f164da0af-f43c747d1a135dbf869e",
+          "file": "audit/cu-19.spec.ts",
+          "line": 23,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "audit/cu-20.spec.ts",
+      "file": "audit/cu-20.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CU-20 Commerçant : catalogue délégué, création d’un article, vendeurs, relevés",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5709,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:21:23.461Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9adf3943a7d33bc8d997-0b2a2523c78f524b7162",
+          "file": "audit/cu-20.spec.ts",
+          "line": 16,
+          "column": 1
+        },
+        {
+          "title": "CU-20 Le commerçant modifie le prix d’un article (UX-013)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2162,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:21:29.187Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9adf3943a7d33bc8d997-1bfd2db08be234fad9df",
+          "file": "audit/cu-20.spec.ts",
+          "line": 96,
+          "column": 1
+        },
+        {
+          "title": "CU-20 La colonne Taxe n’affiche plus le gabarit « {pct} % »",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1690,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:21:31.362Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9adf3943a7d33bc8d997-6ebbf6a89fca680bfa5d",
+          "file": "audit/cu-20.spec.ts",
+          "line": 114,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "audit/cu-21.spec.ts",
+      "file": "audit/cu-21.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CU-21 App festivalier : mode, paiement, interrupteurs",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3924,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "CONSTAT CU-21 : partiel : le grand livre de l’app est en lecture seule (actions : mission H) ; l’effet du mode sur les achats n’est pas joué faute d’application cliente\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:21:33.073Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2ae61c458c351d14a6d9-25fd16cdd7c5b11646ab",
+          "file": "audit/cu-21.spec.ts",
+          "line": 6,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "audit/cu-22.spec.ts",
+      "file": "audit/cu-22.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CU-22 Retirer un rôle ou une personne",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3965,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:21:37.003Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7ecc74f9fccdef787789-581badade4f0b15c6ce4",
+          "file": "audit/cu-22.spec.ts",
+          "line": 15,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "audit/cu-23.spec.ts",
+      "file": "audit/cu-23.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CU-23 Plusieurs rôles : changer d’espace",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2335,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:21:40.981Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "884f40805c3c7c01ce99-f0b0c13a8ebf9e8b4a9e",
+          "file": "audit/cu-23.spec.ts",
+          "line": 6,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "audit/cu-24.spec.ts",
+      "file": "audit/cu-24.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CU-24 Notifications : rappels de clôture et escalade (mission G)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "fixme",
+                  "description": "mission G : rappels et escalade de la clôture (hors périmètre AU) ; l’écran Notifications existe (COM-08) et est lu par CU-17",
+                  "location": {
+                    "file": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/corrections-audit-01M9XGQ7-lane-r/apps/back-office/e2e/audit/cu-24.spec.ts",
+                    "line": 6,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "skipped",
+                  "duration": 1,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:21:43.328Z",
+                  "annotations": [
+                    {
+                      "type": "fixme",
+                      "description": "mission G : rappels et escalade de la clôture (hors périmètre AU) ; l’écran Notifications existe (COM-08) et est lu par CU-17",
+                      "location": {
+                        "file": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/corrections-audit-01M9XGQ7-lane-r/apps/back-office/e2e/audit/cu-24.spec.ts",
+                        "line": 6,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "6cdcfe38688ce9ff1aa4-cdd598fd57ac50f35489",
+          "file": "audit/cu-24.spec.ts",
+          "line": 5,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "audit/cu-25.spec.ts",
+      "file": "audit/cu-25.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CU-25 Session expirée et perte de connexion",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2310,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:21:43.343Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "205c03a2da5c812bf337-31bd822a338ee3a99e09",
+          "file": "audit/cu-25.spec.ts",
+          "line": 6,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "audit/cu-26.spec.ts",
+      "file": "audit/cu-26.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CU-26 Révoquer une identification KYC",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6372,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:21:45.665Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e41084980b4f21646381-308ea30226ef96bb5f58",
+          "file": "audit/cu-26.spec.ts",
+          "line": 8,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "audit/cu-27.spec.ts",
+      "file": "audit/cu-27.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CU-27 Débloquer un portefeuille de l’app",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3996,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:21:52.046Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "58ea3ed97bc706876920-7639ece4a8622e0106ea",
+          "file": "audit/cu-27.spec.ts",
+          "line": 8,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "audit/cu-28.spec.ts",
+      "file": "audit/cu-28.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CU-28 Anomalies et ISSUANCE_COVERAGE_GAP",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1845,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "CONSTAT CU-28 : partiel : NON JOUÉ DE BOUT EN BOUT, POINT SOUMIS AU PORTEUR (WP19) : ISSUANCE_COVERAGE_GAP ne naît par aucun chemin légitime du banc. Il est écrit par le refus du passage en Règlement quand les UV créditées dépassent l’argent converti ; le seul moyen de l’obtenir, celui du test `desk-debt.spec.ts`, est de DÉSACTIVER les gardes du grand livre et de réécrire une ligne d’écriture (`ALTER TABLE posting DISABLE TRIGGER USER` puis UPDATE), ce que le banc ne fait pas (grand livre immuable). La liste des anomalies porte l’écart de caisse et les trous de séquence réels ; la résolution de ISSUANCE_COVERAGE_GAP et la libération de la condition d’ORG-17 restent non jouées\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:21:56.063Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bae854646f8d4dfc4041-a42f6f6a0c9cb2bb3d4c",
+          "file": "audit/cu-28.spec.ts",
+          "line": 6,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "audit/cu-29.spec.ts",
+      "file": "audit/cu-29.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CU-29 Contrats, législation, versions à deux",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5603,
+                  "errors": [],
+                  "stdout": [
+                    {
+                      "text": "CONSTAT CU-29 : partiel : la nouvelle version du contrat plateforme–prestataire est vue à l’écran (fiche du prestataire) mais n’est pas publiée : sa décision à deux suit le même mécanisme que la législation\n"
+                    }
+                  ],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:21:57.920Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "db2f0afa0605b868bada-def1564933e1ba5a4a0b",
+          "file": "audit/cu-29.spec.ts",
+          "line": 11,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "audit/cu-30.spec.ts",
+      "file": "audit/cu-30.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CU-30 Clés des bracelets (à deux)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6577,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:22:03.538Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b72229c801a1c8cbb81a-9130d9638ae2895c49e5",
+          "file": "audit/cu-30.spec.ts",
+          "line": 8,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "audit/cu-31.spec.ts",
+      "file": "audit/cu-31.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "CU-31 Bracelets : lots, codes, inventaire",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2903,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:22:10.134Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c8a25f1b4a55a27cb1c7-5700d622111a6667080c",
+          "file": "audit/cu-31.spec.ts",
+          "line": 10,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "audit/mch-08.spec.ts",
+      "file": "audit/mch-08.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "MCH-08 Inviter, relancer, retirer (commerçant externe)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2062,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:22:13.081Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "05436452d7a8545ea400-7472fc3d55571833777f",
+          "file": "audit/mch-08.spec.ts",
+          "line": 16,
+          "column": 1
+        },
+        {
+          "title": "MCH-08 Commerçant interne : l’écran répond 404",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1042,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-16T21:22:15.154Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "05436452d7a8545ea400-a97b6ed33a763a6ad735",
+          "file": "audit/mch-08.spec.ts",
+          "line": 49,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-16T21:12:33.188Z",
+    "duration": 583119.077,
+    "expected": 44,
+    "skipped": 1,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

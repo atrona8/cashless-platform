@@ -27,5 +27,6 @@
   "col.amount": "Montant",
   "col.confirmedAt": "Confirmé le",
   "col.phone": "Numéro",
-  "col.reason": "Motif d'échec"
+  "col.reason": "Motif d'échec",
+  "actions.later": "Les actions arrivent avec la mission H."
 }

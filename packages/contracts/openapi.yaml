@@ -2136,10 +2136,12 @@ paths:
     get:
       tags: [Vendeurs]
       operationId: listVendors
-      x-roles: [OPERATOR_ADMIN, MERCHANT_ADMIN]
+      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN, MERCHANT_ADMIN]
       summary: Lister les vendeurs d'un commerçant (back-office)
       description: |
-        Vendeurs du commerçant. Rôles : `MERCHANT_ADMIN` du commerçant ; `OPERATOR_ADMIN` du prestataire.
+        Vendeurs du commerçant. Rôles : `MERCHANT_ADMIN` du commerçant ; `OPERATOR_ADMIN` du prestataire ;
+        `ORGANIZER_ADMIN` pour un commerçant interne de son organisateur seulement (commerçant externe ou d'un autre
+        organisateur : `404`, identique à l'inexistant).
         Commerçant hors du périmètre de la personne ou d'un autre prestataire : `404` neutre.
         Aucun PIN, aucune empreinte de PIN ni aucun compteur d'échecs n'est renvoyé (`locked` seulement).
         Pagination par curseur.
@@ -2237,10 +2239,11 @@ paths:
     get:
       tags: [Vendeurs]
       operationId: getVendor
-      x-roles: [OPERATOR_ADMIN, MERCHANT_ADMIN]
+      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN, MERCHANT_ADMIN]
       summary: Consulter un vendeur (back-office)
       description: |
-        Rôles : comme `listVendors`. Autre périmètre : `404` neutre. Ni PIN, ni empreinte, ni compteur d'échecs.
+        Rôles : comme `listVendors` (`ORGANIZER_ADMIN` : vendeur d'un commerçant interne de son organisateur
+        seulement). Autre périmètre : `404` neutre. Ni PIN, ni empreinte, ni compteur d'échecs.
       parameters:
         - $ref: '#/components/parameters/VendorId'
         - $ref: '#/components/parameters/RequestId'
@@ -14569,8 +14572,10 @@ paths:
       x-process: public
       summary: Lister les administrateurs d'un commerçant
       description: |
-        Administrateurs actifs du commerçant (MCH-08) : nom affiché et date d'attribution seulement, sans e-mail, téléphone
-        ni identifiant de personne. Rôle : `MERCHANT_ADMIN` du commerçant ; un autre commerçant, ou hors portée : `404` neutre.
+        Administrateurs actifs du commerçant (MCH-08) : nom affiché, date d'attribution, identifiant de l'attribution
+        (`assignment_id`, à passer aux opérations de relance et de retrait) et trois indicateurs calculés par le serveur
+        (`is_self`, `can_remove`, `can_resend_invitation`), jamais déduits par l'écran. Aucun e-mail, téléphone, sujet ni
+        identifiant de personne. Rôle : `MERCHANT_ADMIN` du commerçant ; un autre commerçant, ou hors portée : `404` neutre.
         Pagination par curseur ; curseur invalide : `422 VALIDATION_FAILED`.
       parameters:
         - $ref: '#/components/parameters/MerchantId'
@@ -14598,6 +14603,161 @@ paths:
           $ref: '#/components/responses/NotFound'
         '422':
           $ref: '#/components/responses/Unprocessable'
+
+    post:
+      tags: [Organisation]
+      operationId: inviteMerchantAdmin
+      x-roles: [MERCHANT_ADMIN]
+      x-process: public
+      summary: Inviter un administrateur du commerçant par un lien
+      description: |
+        Crée, en une seule transaction, le compte de la personne (sans mot de passe), la personne et son attribution
+        `MERCHANT_ADMIN` sur le commerçant du chemin, puis envoie à `email` un lien valable 72 heures pour choisir le mot de
+        passe (ADR-375, ADR-380). Le rôle et la portée sont fixés par le chemin : un champ `role`, `scope_type` ou `scope_id`
+        du corps est ignoré. Même effet que `createStaffInvitation` suivi de `grantRole`, sans ouvrir ces opérations au
+        `MERCHANT_ADMIN`. `email` obligatoire (sinon `422`). Rôle : `MERCHANT_ADMIN` du commerçant ; un autre commerçant,
+        un commerçant inconnu ou d'un autre prestataire : `404 NOT_FOUND` identique. Un compte existe déjà pour cette adresse :
+        `409 CONFLICT_STATE`, sans dire où. Envoi impossible : `503 SERVICE_UNAVAILABLE`, rien n'est créé (le compte créé est
+        supprimé, aucun lien n'est parti). Le lien n'est envoyé qu'après l'attribution du rôle. Exige une réauthentification
+        récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet. Journalisé
+        (`USER_CREATED`, `ROLE_GRANTED`, `USER_INVITATION_SENT`, rôle exercé `MERCHANT_ADMIN`).
+      parameters:
+        - $ref: '#/components/parameters/MerchantId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MerchantAdminInvite'
+            example:
+              display_name: Awa Ndiaye
+              email: awa.ndiaye@festival.test
+      responses:
+        '201':
+          description: Compte créé, administrateur attribué et invitation envoyée.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+            Location:
+              description: '`/v1/merchants/{merchant_id}/admins`'
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantAdmin'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /merchants/{merchant_id}/admins/{assignment_id}/invitation:
+    post:
+      tags: [Organisation]
+      operationId: resendMerchantAdminInvitation
+      x-roles: [MERCHANT_ADMIN]
+      x-process: public
+      summary: Renvoyer le lien d'invitation à un administrateur du commerçant
+      description: |
+        Le serveur d'identité renvoie, à l'adresse du compte, un lien valable 72 heures pour choisir le mot de passe. Même
+        droit et mêmes refus que `sendUserInvitation` (jamais soi-même : `403` ; personne qui a un autre rôle que l'appelant ne
+        gère pas : `403 USER_HAS_OTHER_MANAGERS` ; sans e-mail : `422` ; compte d'un autre serveur d'identité : `409` ; envoi
+        impossible : `503`), appliqués à la personne de l'attribution `assignment_id`. Sans limite de fréquence (ADR-375).
+        `assignment_id` doit être une attribution `MERCHANT_ADMIN` active du commerçant du chemin, sinon `404 NOT_FOUND`
+        identique (autre commerçant, attribution retirée, personne désactivée, identifiant inconnu). Exige une
+        réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet.
+        Journalisé (`USER_INVITATION_SENT`).
+      parameters:
+        - $ref: '#/components/parameters/MerchantId'
+        - $ref: '#/components/parameters/AssignmentId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Invitation envoyée.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantAdmin'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /merchants/{merchant_id}/admins/{assignment_id}/remove:
+    post:
+      tags: [Organisation]
+      operationId: removeMerchantAdmin
+      x-roles: [MERCHANT_ADMIN]
+      x-process: public
+      summary: Retirer un administrateur du commerçant
+      description: |
+        Retire (révoque) l'attribution `MERCHANT_ADMIN` de la personne sur ce commerçant : elle perd l'accès à l'espace du
+        commerçant. Son compte et ses autres rôles ne changent pas (aucune désactivation). Même règle que `revokeRole`
+        (« qui gère qui » de la mission E ; jamais sa propre attribution : `403`). Retirer le dernier administrateur actif du
+        commerçant : `409 CONFLICT_STATE` (deux retraits simultanés laissent toujours un administrateur). `assignment_id` doit être
+        une attribution `MERCHANT_ADMIN` active du commerçant du chemin, sinon `404 NOT_FOUND` identique (autre commerçant,
+        déjà retirée, personne désactivée, identifiant inconnu). Exige une réauthentification récente (`auth_time` de moins
+        de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet. Journalisé (`ROLE_REVOKED`, rôle exercé `MERCHANT_ADMIN`).
+      parameters:
+        - $ref: '#/components/parameters/MerchantId'
+        - $ref: '#/components/parameters/AssignmentId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Administrateur retiré (la ligne telle qu'elle était, tous les indicateurs d'action à `false`).
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantAdmin'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
 
   /platform/overview:
     get:
@@ -22468,6 +22628,12 @@ components:
         can_disable:
           type: boolean
           description: L'appelant peut désactiver (ou réactiver) le compte.
+        kc_sync_pending:
+          type: boolean
+          readOnly: true
+          description: >-
+            La réactivation n'a pas encore été répercutée dans le serveur d'identité ; elle sera rattrapée
+            automatiquement. Toujours `false` pour une personne désactivée.
         recent_audit:
           type: array
           maxItems: 10
@@ -25481,13 +25647,33 @@ components:
     MerchantAdmin:
       type: object
       additionalProperties: false
-      description: Administrateur actif d'un commerçant, avec son nom affiché et sa date d'attribution seulement.
-      required: [display_name, granted_at]
+      description: |
+        Administrateur actif d'un commerçant. Nom affiché, date d'attribution et identifiant de l'attribution seulement
+        (jamais e-mail, téléphone, sujet ni identifiant de personne), avec ce que l'appelant peut faire sur cette ligne.
+      required: [assignment_id, display_name, granted_at, is_self, can_remove, can_resend_invitation]
       properties:
+        assignment_id:
+          type: string
+          format: uuid
+          description: Attribution `MERCHANT_ADMIN` active ; identifiant des opérations `resendMerchantAdminInvitation` et `removeMerchantAdmin`.
         display_name:
           type: string
         granted_at:
           $ref: '#/components/schemas/Timestamp'
+        is_self:
+          type: boolean
+          description: La ligne est celle de l'appelant (aucune action sur soi-même).
+        can_remove:
+          type: boolean
+          description: |
+            `removeMerchantAdmin` serait accepté sur cette ligne (règle « qui gère qui » de la mission E, jamais soi-même,
+            et il resterait au moins un autre administrateur actif). Calculé par la même fonction que l'opération.
+        can_resend_invitation:
+          type: boolean
+          description: |
+            `resendMerchantAdminInvitation` serait accepté (même droit que `sendUserInvitation` : la personne a une adresse
+            e-mail, un compte du serveur d'identité de l'API, n'est pas l'appelant et n'a pas d'autre rôle que l'appelant ne
+            gère pas). Ne dit rien de l'état réel de l'invitation (le serveur d'identité ne le rend pas).
     MerchantAdminPage:
       type: object
       required: [data, has_more]
@@ -25500,6 +25686,21 @@ components:
           type: [string, 'null']
         has_more:
           type: boolean
+    MerchantAdminInvite:
+      type: object
+      required: [display_name, email]
+      description: |
+        Personne à inviter comme administrateur du commerçant du chemin. L'identifiant de connexion est l'e-mail. Tout champ
+        inconnu est ignoré (comme `StaffAccountCreate`) ; ni rôle, ni portée, ni téléphone : l'invitation se fait par lien.
+      properties:
+        display_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        email:
+          type: string
+          format: email
+          maxLength: 320
     PlatformOverview:
       type: object
       description: Agrégats de la plateforme (PLT-01), lus prestataire par prestataire (200 au plus).

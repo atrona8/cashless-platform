@@ -13,6 +13,7 @@ import { Inject, Injectable, type CanActivate, type ExecutionContext } from '@ne
 import type { Request } from 'express';
 import { ProblemException } from '../errors/problem';
 import {
+  IDEMPOTENCY_HEADER,
   PIN_CALL_WINDOW_MS,
   PIN_SIG_HEADER,
   PIN_TS_HEADER,
@@ -66,6 +67,7 @@ export class VendorPinCallGuard implements CanActivate {
       path: req.originalUrl,
       // Sans corps analysé, rawBody est absent : corps vide, signé comme tel.
       body: req.rawBody ?? Buffer.alloc(0),
+      idempotencyKey: req.headers[IDEMPOTENCY_HEADER],
       now,
     });
     // Signature valide : acceptée une seule fois (même réponse qu'une signature fausse sinon).

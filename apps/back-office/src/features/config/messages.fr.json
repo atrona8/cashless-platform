@@ -1,13 +1,12 @@
 {
-  "home.title": "Configuration",
-  "home.subtitle": "Choisissez le niveau de configuration à consulter ou à modifier.",
   "level.platform": "Plateforme",
   "level.operator": "Prestataire",
   "level.organizer": "Organisateur",
+  "section.platform": "Configuration de la plateforme",
+  "section.operator": "Configuration du prestataire",
+  "section.organizer": "Configuration de l'organisateur",
   "readonly.badge": "Lecture seule",
   "readonly": "Vous pouvez consulter ce niveau, pas le modifier.",
-  "organizer.label": "Organisateur",
-  "organizer.choose": "Choisir un organisateur…",
   "current": "Version en vigueur : {version}",
   "current.none": "Aucune version publiée : le premier réglage créera la version 1.",
   "table.empty": "Aucun réglage.",
@@ -120,5 +119,7 @@
   "setting.deposit_cash_return_single_max.label": "Caution rendue en espèces par une seule personne, au maximum",
   "setting.deposit_cash_return_single_max.help": "Au-delà de ce montant, une seconde personne est obligatoire. Limité par le maximum du prestataire.",
   "setting.deposit_cash_return_single_max_cap.label": "Plafond de la caution rendue en espèces par une seule personne",
-  "setting.deposit_cash_return_single_max_cap.help": "Maximum fixé aux événements pour la caution qu’une seule personne peut rendre en espèces."
+  "setting.deposit_cash_return_single_max_cap.help": "Maximum fixé aux événements pour la caution qu’une seule personne peut rendre en espèces.",
+  "operatorSettings.title": "Réglages du prestataire",
+  "operatorSettings.subtitle": "Réglages communs à tous les événements du prestataire, et plafond hors ligne."
 }

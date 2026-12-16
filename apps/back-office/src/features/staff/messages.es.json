@@ -95,6 +95,8 @@
   "detail.close": "Cerrar la ficha",
   "detail.notFound": "Persona no encontrada.",
   "detail.noAction": "Ninguna acción disponible para usted sobre esta persona.",
+  "detail.kcSync.badge": "Pendiente de sincronizar",
+  "detail.kcSync.help": "La reactivación se aplicará automáticamente en unos minutos.",
   "detail.audit.title": "Últimas acciones",
   "detail.audit.empty": "Ninguna acción registrada.",
   "detail.audit.system": "sistema",

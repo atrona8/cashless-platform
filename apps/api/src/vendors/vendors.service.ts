@@ -2,7 +2,8 @@
 // contracts/vendors.md, « Back-office »).
 //
 // Portée : un `OPERATOR_ADMIN` du prestataire (attribution de portée OPERATOR sur CE prestataire)
-// voit tous ses commerçants ; un `MERCHANT_ADMIN` les seuls commerçants qu'il administre. Hors
+// voit tous ses commerçants ; un `MERCHANT_ADMIN` les seuls commerçants qu'il administre ; un `ORGANIZER_ADMIN` les
+// commerçants internes de son organisateur (lecture, ADR-377, et écriture : même règle). Hors
 // portée, commerçant inconnu ou d'un autre prestataire : `404` neutre (même corps qu'un objet
 // inexistant). La base revérifie l'auteur (`vendor_admin_allowed` dans `create_vendor`,
 // `set_vendor_pin`, `set_vendor_status` : P0002 → 404).
@@ -39,19 +40,22 @@ const isOperatorReader = (actor: Pick<TenantActor, 'principal' | 'operatorId'>):
   );
 
 /**
- * Le commerçant est dans la portée de la personne : `MERCHANT_ADMIN` du commerçant, `ORGANIZER_ADMIN` de son
- * organisateur parent (`party.parent_id`), ou lecture par l'`OPERATOR_ADMIN` du prestataire. L'écriture est revérifiée
- * par la base (`vendor_admin_allowed` : commerçant interne seulement pour l'organisateur) ; hors portée : `404`.
+ * Le commerçant est dans la portée de la personne : `MERCHANT_ADMIN` du commerçant, lecture par l'`OPERATOR_ADMIN` du
+ * prestataire, ou `ORGANIZER_ADMIN` de son organisateur parent (`party.parent_id`) pour un commerçant INTERNE
+ * seulement (aucune participation `EXTERNAL`, comme `vendor_admin_allowed`). Cette règle est la même pour la lecture
+ * (ADR-377) et l'écriture ; l'écriture est en plus revérifiée par la base ; hors portée : `404`.
  */
 export function merchantInScope(
   actor: Pick<TenantActor, 'principal' | 'operatorId'>,
   merchantId: string,
   parentId: string | null,
+  hasExternalLink: boolean,
 ): boolean {
   if (isOperatorReader(actor)) return true;
   if (scopesHeld(actor.principal, 'MERCHANT_ADMIN', 'MERCHANT').includes(merchantId)) return true;
   return (
     parentId !== null &&
+    !hasExternalLink &&
     scopesHeld(actor.principal, 'ORGANIZER_ADMIN', 'ORGANIZER').includes(parentId)
   );
 }
@@ -68,12 +72,16 @@ export class VendorsService {
 
   /** Commerçant de la portée et du prestataire ; `404` sinon (inconnu, autre prestataire, hors portée). */
   async assertMerchant(client: TxClient, actor: TenantActor, merchantId: string): Promise<void> {
-    const { rows } = await client.query<{ parent_id: string | null }>(
-      `SELECT parent_id FROM party WHERE id = $1 AND operator_id = $2 AND kind = 'MERCHANT'`,
+    const { rows } = await client.query<{ parent_id: string | null; has_external: boolean }>(
+      `SELECT p.parent_id,
+              EXISTS (SELECT 1 FROM merchant_participation mp
+                       WHERE mp.merchant_id = p.id AND mp.link_type = 'EXTERNAL') AS has_external
+         FROM party p WHERE p.id = $1 AND p.operator_id = $2 AND p.kind = 'MERCHANT'`,
       [merchantId, actor.operatorId],
     );
     const row = rows[0];
-    if (!row || !merchantInScope(actor, merchantId, row.parent_id)) throw notFound();
+    if (!row || !merchantInScope(actor, merchantId, row.parent_id, row.has_external))
+      throw notFound();
   }
 
   /**
