@@ -134,13 +134,25 @@ describe('administrateurs du commerçant : inviter, relancer, retirer (MCH-08)',
     send('get', who.token, `/merchants/${merchant}/admins`);
   const fresh = () => `awa-${randomUUID()}@festival.test`;
   const same = (body: Record<string, unknown>) => ({ ...body, instance: undefined });
+  // Comptages limités aux deux prestataires du test (A, et B pour les refus hors périmètre) : d'autres suites, lancées
+  // en parallèle par la CI, écrivent ailleurs dans la même base (234 contre 235 sur un comptage global).
   const counts = () =>
-    withOwner(async (db) => ({
-      users: Number((await db.query('SELECT count(*) FROM app_user')).rows[0]!.count),
-      roles: Number((await db.query('SELECT count(*) FROM role_assignment')).rows[0]!.count),
-      audit: Number((await db.query('SELECT count(*) FROM audit_log')).rows[0]!.count),
-      replays: Number((await db.query('SELECT count(*) FROM api_idempotency')).rows[0]!.count),
-    }));
+    withOwner(async (db) => {
+      const count = async (table: string) =>
+        Number(
+          (
+            await db.query(`SELECT count(*) FROM ${table} WHERE operator_id = ANY($1::uuid[])`, [
+              [w.ops.a, w.ops.b],
+            ])
+          ).rows[0]!.count,
+        );
+      return {
+        users: await count('app_user'),
+        roles: await count('role_assignment'),
+        audit: await count('audit_log'),
+        replays: await count('api_idempotency'),
+      };
+    });
 
   it('1. invitation : 201, personne, attribution du chemin, un lien, trois lignes d’audit, rien de secret', async () => {
     const email = fresh();
