@@ -17,6 +17,9 @@ requirement_refs:
 planning_base_branch: feat/corrections-audit
 merge_target_branch: feat/corrections-audit
 branch_strategy: Planning artifacts for this mission were generated on feat/corrections-audit. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/corrections-audit unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-corrections-audit-01M9XGQ7
+base_commit: 1fd291af87af4022bb9ee775cce23c031e1db5f6
+created_at: '2026-12-16T15:26:21.310439+00:00'
 subtasks: [T066, T067, T068, T069, T070, T080]
 phase: Phase 5 - Revérification
 agent: claude
@@ -29,7 +32,7 @@ authoritative_surface: docs/audit-ui-ux/
 create_intent: [apps/back-office/e2e/a11y/ecrans-au.spec.ts]
 execution_mode: code_change
 model: sonnet
-owned_files: ['apps/back-office/e2e/audit/cu-1[6-9].spec.ts', apps/back-office/e2e/audit/cu-2*.spec.ts, apps/back-office/e2e/audit/cu-3*.spec.ts, apps/back-office/e2e/a11y/ecrans-au.spec.ts, docs/audit-ui-ux/**, docs/DECISIONS_ADR.md, docs/POINTS_OUVERTS.md, apps/back-office/src/features/operator-audit/**, apps/api/test/integration/invariants-cloture/consignation-au.spec.ts, 'tools/keycloak/themes/cashless/login/messages/messages_*.properties', apps/back-office/e2e/audit/cu-03.spec.ts]
+owned_files: ['apps/back-office/e2e/audit/cu-1[6-9].spec.ts', apps/back-office/e2e/audit/cu-2*.spec.ts, apps/back-office/e2e/audit/cu-3*.spec.ts, apps/back-office/e2e/a11y/ecrans-au.spec.ts, docs/audit-ui-ux/**, docs/DECISIONS_ADR.md, docs/POINTS_OUVERTS.md, apps/back-office/src/features/operator-audit/**, apps/api/test/integration/invariants-cloture/consignation-au.spec.ts, tools/keycloak/themes/cashless/login/messages/messages_*.properties, apps/back-office/e2e/audit/cu-03.spec.ts]
 role: implementer
 tags: []
 ---
