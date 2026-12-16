@@ -32,7 +32,7 @@ authoritative_surface: docs/audit-ui-ux/
 create_intent: [apps/back-office/e2e/a11y/ecrans-au.spec.ts]
 execution_mode: code_change
 model: sonnet
-owned_files: ['apps/back-office/e2e/audit/cu-1[6-9].spec.ts', apps/back-office/e2e/audit/cu-2*.spec.ts, apps/back-office/e2e/audit/cu-3*.spec.ts, apps/back-office/e2e/a11y/ecrans-au.spec.ts, docs/audit-ui-ux/**, docs/DECISIONS_ADR.md, docs/POINTS_OUVERTS.md, apps/back-office/src/features/operator-audit/**, apps/api/test/integration/invariants-cloture/consignation-au.spec.ts, tools/keycloak/themes/cashless/login/messages/messages_*.properties, apps/back-office/e2e/audit/cu-03.spec.ts]
+owned_files: ['apps/back-office/e2e/audit/cu-1[6-9].spec.ts', apps/back-office/e2e/audit/cu-2*.spec.ts, apps/back-office/e2e/audit/cu-3*.spec.ts, apps/back-office/e2e/a11y/ecrans-au.spec.ts, docs/audit-ui-ux/**, docs/DECISIONS_ADR.md, docs/POINTS_OUVERTS.md, apps/back-office/src/features/operator-audit/**, apps/api/test/integration/invariants-cloture/consignation-au.spec.ts, tools/keycloak/themes/cashless/login/messages/messages_*.properties]
 role: implementer
 tags: []
 ---
@@ -113,7 +113,7 @@ expirée. » (thème `tools/keycloak/themes/cashless`), sans dire quoi faire. Le
   `expiredActionMessage`, `expiredActionTokenSessionExistsMessage`, et celle d'un jeton illisible) : le lien a expiré ou
   n'est plus valable, et il faut demander une nouvelle invitation à la personne qui l'a envoyée. Aucune donnée du jeton,
   de la personne ni de l'adresse dans le message (A11). Cinq langues, valeur non vide.
-- `e2e/audit/cu-03.spec.ts` (fichier de WP14, transféré à ce lot pour cette seule retouche) : le constat devient une
+- `e2e/audit/cu-03.spec.ts` (fichier de WP14, approuvé : retouche hors carte admise pour T080) : le constat devient une
   assertion stricte sur le **panneau du message** (et non les 300 premiers caractères de la page, qui sont le panneau de
   gauche : c'est ce qui a fait croire à une absence de message), pour le lien réellement expiré et le lien altéré ;
   retirer l'annotation `défaut` et le constat devenus sans objet. Mutation : retirer la surcharge fr → CU-03 rouge.

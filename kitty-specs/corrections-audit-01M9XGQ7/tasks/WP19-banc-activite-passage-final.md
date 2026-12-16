@@ -18,7 +18,7 @@ agent: claude
 history:
 - timestamp: '2026-12-16T17:30:00Z'
   agent: claude
-  action: Prompt written by hand (décision du porteur du 16/12/2026 : enrichir le banc dans AU)
+  action: 'Prompt written by hand (décision du porteur du 16/12/2026 : enrichir le banc dans AU)'
 agent_profile: implementer-ivan
 authoritative_surface: apps/back-office/e2e/audit/seed-activite.ts
 create_intent: [apps/back-office/e2e/audit/seed-activite.ts]

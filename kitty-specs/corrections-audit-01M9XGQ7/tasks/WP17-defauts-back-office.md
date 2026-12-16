@@ -16,7 +16,7 @@ agent: claude
 history:
 - timestamp: '2026-12-16T17:30:00Z'
   agent: claude
-  action: Prompt written by hand (décision du porteur du 16/12/2026 : les quatre défauts de WP15 corrigés dans AU)
+  action: 'Prompt written by hand (décision du porteur du 16/12/2026 : les quatre défauts de WP15 corrigés dans AU)'
 agent_profile: implementer-ivan
 authoritative_surface: apps/back-office/test/ui/au-defauts/
 create_intent: [apps/back-office/test/ui/au-defauts/catalog-item-edit.test.tsx, apps/back-office/test/ui/au-defauts/catalog-version.test.tsx, apps/back-office/test/ui/au-defauts/tax-column.test.tsx, apps/back-office/test/ui/au-defauts/remove-role-focus.test.tsx, apps/back-office/test/ui/au-defauts/jurisdiction-labels.test.tsx]

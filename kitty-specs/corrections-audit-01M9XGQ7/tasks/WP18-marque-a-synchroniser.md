@@ -16,13 +16,13 @@ agent: claude
 history:
 - timestamp: '2026-12-16T17:30:00Z'
   agent: claude
-  action: Prompt written by hand (décision du porteur du 16/12/2026 sur la question A8 : afficher la marque)
+  action: 'Prompt written by hand (décision du porteur du 16/12/2026 sur la question A8 : afficher la marque)'
 agent_profile: implementer-ivan
 authoritative_surface: apps/api/test/integration/identity/kc-sync-pending-field.spec.ts
-create_intent: [apps/api/test/integration/identity/kc-sync-pending-field.spec.ts, apps/api/test/unit/contracts/audit-au-kc-sync-strip.ts, apps/back-office/test/ui/staff-kc-sync/kc-sync-badge.test.tsx]
+create_intent: [apps/api/test/integration/identity/kc-sync-pending-field.spec.ts, apps/back-office/test/ui/kc-sync/kc-sync-badge.test.tsx]
 execution_mode: code_change
 model: sonnet
-owned_files: [apps/api/test/integration/identity/kc-sync-pending-field.spec.ts, apps/api/test/unit/contracts/audit-au-kc-sync-strip.ts, apps/back-office/test/ui/staff-kc-sync/**]
+owned_files: [apps/api/test/integration/identity/kc-sync-pending-field.spec.ts, apps/back-office/test/ui/kc-sync/**]
 role: implementer
 tags: []
 ---
@@ -47,7 +47,7 @@ le rendent (`getUser`, `listUsers`… : cherche `StaffUser` dans `openapi.yaml`)
 ## Fichiers hors carte admis (décision du porteur du 16/12/2026)
 
 Ils appartiennent à des lots **approuvés** (WP05 contrat, WP10 écrans de personnes, WP16 `users.service.ts`) ; chaque
-retouche justifiée en une ligne dans la note : `packages/contracts/openapi.yaml`, `packages/contracts/generated/**`,
+retouche justifiée en une ligne dans la note : `packages/contracts/openapi.yaml`, `packages/contracts/generated/**`, `apps/api/test/unit/contracts/**` (bande de contrat),
 `packages/contracts/dart/**`, `tools/contract-stability/contract-baseline.json`, `apps/api/src/identity/users/**`
 (lecture et DTO seulement), `apps/back-office/src/features/staff/user-detail.tsx` et `messages.*.json` de `features/staff`,
 `apps/back-office/src/lib/api/types.ts`, `docs/DECISIONS_ADR.md` et `docs/POINTS_OUVERTS.md` (ADR-381, mise à jour
@@ -80,7 +80,7 @@ liste les ADR de la mission (retouche hors carte justifiée).
 
 ## Tests (écrits d'abord, ils doivent échouer avant le code)
 Bande de contrat (`audit-au-kc-sync-strip.ts`, sur le modèle d'`audit-au4-strip.ts`) ; `kc-sync-pending-field.spec.ts` ;
-`test/ui/staff-kc-sync/kc-sync-badge.test.tsx`. Mutations : champ forcé à `false` dans le service → test d'intégration
+`test/ui/kc-sync/kc-sync-badge.test.tsx`. Mutations : champ forcé à `false` dans le service → test d'intégration
 rouge ; marque toujours affichée → test d'interface rouge.
 
 ## Points de sécurité du lot
