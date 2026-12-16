@@ -164,3 +164,6 @@ deux clics ; une violation axe-core grave ou critique.
   Marque posée dans la transaction de chaque réactivation : **gardée** (renforcement validé).
 - **WP09 approuvé** (16/12/2026, cycle 1). Ajout de 4 identifiants à `BffOperationId` (`lib/api/types.ts`), hors carte
   mais admis : **les autres lanes qui étendent la même union auront un conflit à résoudre au merge** (garder les deux).
+- **WP13 approuvé** (16/12/2026, cycle 1). Route nouvelle `topups/psp/[topupId]` (`getPspTopup`, lien entrant depuis
+  une anomalie `PSP_TOPUP_*`) ; ORG-13b dans `batch-detail` ; SUP-04 dans la fiche d'un terminal `REVOKED` ; carte de
+  paiement dans la fiche de vente. 6 identifiants de plus dans `BffOperationId` (même conflit que WP09 au merge).
