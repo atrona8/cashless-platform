@@ -360,6 +360,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-388 | Revue spécification v3 : pays, devise et fuseau par défaut et modifiables avant publication ; le prestataire ne crée pas d'événement ; droits sur le contrat | Proposée, 17 décembre 2026 |
 | ADR-389 | Revue spécification v3 : plafonds du profil en UV, date butoir des UV fixée par la plateforme, répartition profil de législation / contrat | Proposée, 17 décembre 2026 |
 | ADR-390 | Revue spécification v3 : aucune écriture sur le grand livre d'un événement avant l'acceptation de son contrat | Proposée, 17 décembre 2026 |
+| ADR-391 | Revue spécification v3 : `psp_fee_bearer` devient un élément du contrat prestataire–organisateur | Proposée, 17 décembre 2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7443,3 +7444,19 @@ Décision du porteur : 10/12/2026 ADR-341.
   décider du cas où des écritures existent déjà).
 - **Point ouvert.** Un contrat `ACCEPTED` puis supprimé par un retrait de publication alors que des écritures existent
   (préchargements) : le retrait doit-il être refusé dans ce cas ?
+
+## ADR-391 — Revue spécification v3 : `psp_fee_bearer` dans le contrat
+
+- **Statut** : Proposée, 17 décembre 2026 (décision du porteur, branche `revue-specification-v3`). Révise l'ADR-347
+  sur ce seul point.
+- **Contexte.** `psp_fee_bearer` était réglé par le prestataire seul (ADR-347) pour empêcher l'organisateur de reporter
+  les frais sur le prestataire ou les festivaliers. Les frais et commissions sont désormais dans le contrat (ADR-389),
+  avec les autres choix « qui supporte » (`offline_loss_bearer`, `cash_diff_bearer`, `chargeback_bearer`).
+- **Décision.** `psp_fee_bearer` (`ORGANIZER`, `OPERATOR`, `CUSTOMER`, défaut `ORGANIZER`) est un champ du contrat
+  `OPERATOR_ORGANIZER`. Le prestataire le propose ; l'organisateur l'accepte ou le refuse sans le modifier, donc
+  l'objectif de l'ADR-347 est conservé. Il est figé à `LIVE` avec le contrat.
+- **Conséquences.** SPEC §4.2, §4.3 ; PRD. Le prestataire ne change plus ce choix en cours d'événement ; il réutilise
+  un modèle de contrat pour l'appliquer à plusieurs événements. À faire : colonne `contract.psp_fee_bearer`, retrait
+  de la clé de la cascade, migration.
+- **Écarté.** Supprimer la portée `EVENT` de `fee_rule` : elle porte les frais de l'organisateur envers ses
+  commerçants et les festivaliers, et ne fait pas doublon avec `OPERATOR_CONTRACT`.

@@ -1069,9 +1069,9 @@ ADR des patchs renumérotés 243 à 306. Puis :
   configuration PSP, l'administrateur du prestataire saisit les identifiants du fournisseur (et le titulaire des fonds
   dans une liste) ; l'API les dépose dans le coffre et garde la référence. Écart de sécurité consigné (OP-N323 : transit
   du secret, droit de création dans le coffre) ; levée par l'hébergement et la connexion du personnel.
-- **Qui paie les frais PSP (décision du porteur du 11/12/2026, ADR-347)** : `psp_fee_bearer` est choisi par le
-  **prestataire** pour chaque organisateur (et, au besoin, chaque événement), jamais par l'organisateur, qui ne peut plus
-  imputer les frais au prestataire ni aux festivaliers de lui-même.
+- **Qui paie les frais PSP (décision du porteur du 11/12/2026, ADR-347)** : `psp_fee_bearer` est un élément du
+  contrat prestataire–organisateur (ADR-391) : le prestataire le propose, l'organisateur l'accepte ou le refuse sans le
+  modifier, donc il ne peut toujours pas imputer les frais au prestataire ni aux festivaliers de lui-même.
 - **Création des comptes du personnel par le back-office (décision du porteur du 10/12/2026, hors mission, « pour aller
   plus vite »)** : un administrateur (plateforme, prestataire, organisateur) crée le compte de connexion d'une personne
   depuis « Personnel » (nom, e-mail ou téléphone), sans passer par la console Keycloak ni saisir `iss`/`sub`. L'API crée le
