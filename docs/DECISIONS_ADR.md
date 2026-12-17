@@ -354,6 +354,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-382 | Mission AU : `grantRole` peut encore attribuer `MERCHANT_ADMIN` sur un commerçant interne (dette OP-N352 ; MCH-08 le refuse déjà) | Acceptée, 16 décembre 2026 ; écart de sécurité accepté (OP-N352) |
 | ADR-383 | Revue spécification v3 : le profil de législation dépend du pays et le profil actif à la date de l'événement est relié automatiquement à l'événement | Proposée, 17 décembre 2026 |
 | ADR-384 | Revue spécification v3 : contrat prestataire–organisateur négocié (proposé, accepté ou refusé), accepté par les deux parties avant `LIVE`, figé ensuite | Proposée, 17 décembre 2026 |
+| ADR-385 | Revue spécification v3 : le détenteur des fonds est un élément du contrat prestataire–organisateur, recopié dans l'événement | Proposée, 17 décembre 2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7333,3 +7334,17 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Décisions du porteur (17/12/2026).** Le contrat `PLATFORM_OPERATOR` n'est pas négocié. Les contrats existants
   passent `ACCEPTED` à la migration. La proposition du prestataire vaut son acceptation.
 - **Reste à décider.** Le droit d'accepter pour `ORGANIZER_ADMIN` (SPEC §3.2).
+
+## ADR-385 — Revue spécification v3 : le détenteur des fonds fait partie du contrat
+
+- **Statut** : Proposée, 17 décembre 2026 (décision du porteur, branche `revue-specification-v3`).
+- **Contexte.** `event.funds_holder` était choisi à la création de l'événement (SPEC §4.4, ADR-81). C'est pourtant un
+  enjeu entre prestataire et organisateur : titulaire des comptes d'argent et personne qui initie les versements.
+- **Décision.** `contract.funds_holder` et `contract.funds_holder_party_id` (obligatoire si `THIRD_PARTY`) rejoignent le
+  contrat `OPERATOR_ORGANIZER` : négociés comme lui (ADR-384), figés à `LIVE`. Rattaché à l'événement, ils sont
+  recopiés dans `event.funds_holder` / `funds_holder_party_id`, qui restent la colonne de référence du grand livre.
+  L'API de l'événement ne les reçoit plus.
+- **Conséquences.** SPEC §4.2, §4.3, §4.4, PRD §2.2, `openapi.yaml` (`EventCreate`, `EventUpdate`) mis à jour. À faire :
+  migration (colonnes du contrat ; `event.funds_holder` nul tant qu'aucun contrat n'est rattaché, ou recopie par
+  déclencheur), reprise des contrats et événements existants, condition `FUNDS_HOLDER_SET` à rattacher au contrat.
+- **Point ouvert.** Un contrat couvre-t-il plusieurs événements ? Si oui, tous ont le même détenteur de fonds.

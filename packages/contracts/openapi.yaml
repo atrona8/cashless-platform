@@ -10369,8 +10369,7 @@ paths:
       summary: Créer un événement
       description: |
         Dans une seule transaction : l'événement (`DRAFT`), son grand livre et ses comptes fixes (§5.2), la version 1
-        de sa configuration et la ligne d'audit (`EVENT_CREATED`). `funds_holder` est obligatoire, sans valeur par
-        défaut (§4.4) ; `THIRD_PARTY` exige `funds_holder_party_id`. Réglage hors bornes (catalogue, maximum du
+        de sa configuration et la ligne d'audit (`EVENT_CREATED`). Le détenteur des fonds n'est pas fourni : il vient du contrat (§4.3, §4.4). Réglage hors bornes (catalogue, maximum du
         prestataire, profil de législation) : `422 VALIDATION_FAILED`, le `detail` cite la règle (`violations`). Rôles
         : `ORGANIZER_ADMIN` de l'organisateur, `OPERATOR_ADMIN`.
       parameters:
@@ -23256,7 +23255,7 @@ components:
         Création d'un événement. Les réglages omis prennent la valeur par défaut du schéma. Un `operator_id` reçu est
         ignoré (prestataire du chemin). Le profil de législation n'est pas fourni : le serveur relie à l'événement le
         profil du pays de l'événement actif à `starts_at` (SPEC §4.1) ; un `jurisdiction_id` reçu est refusé (`400`).
-      required: [organizer_id, name, currency, timezone, country_code, funds_holder]
+      required: [organizer_id, name, currency, timezone, country_code]
       additionalProperties: false
       properties:
         organizer_id:
@@ -23289,13 +23288,6 @@ components:
             - string
             - 'null'
           format: uuid
-        funds_holder:
-          $ref: '#/components/schemas/FundsHolder'
-        funds_holder_party_id:
-          type:
-            - string
-            - 'null'
-          format: uuid
         identity_mode:
           type: string
           enum: [ANONYMOUS_ALLOWED, ACCOUNT_REQUIRED]
@@ -23321,10 +23313,10 @@ components:
       type: object
       description: |
         Modification d'un événement ; au moins une clé. Clés de l'`ORGANIZER_ADMIN` : `name`, `starts_at`, `ends_at`,
-        `contract_id`, `funds_holder`, `funds_holder_party_id`,
+        `contract_id`,
         `identity_mode`, `activation_modes`, `lost_media_policy`, `deposit_cash_return_single_max`,
         `reversal_window_minutes`. Clés de l'`OPERATOR_ADMIN` : toutes les autres.
-        Devise, fuseau et organisateur ne changent pas ; `funds_holder` seulement en `DRAFT`. Le champ `issuer` est retiré (ADR-307, ADR-313) : la plateforme est
+        Devise, fuseau et organisateur ne changent pas. Le champ `issuer` est retiré (ADR-307, ADR-313) : la plateforme est
         l'émettrice des UV, et `funds_model` n'est pas modifiable par l'API.
       minProperties: 1
       additionalProperties: false
@@ -23344,13 +23336,6 @@ components:
             - 'null'
           format: date-time
         contract_id:
-          type:
-            - string
-            - 'null'
-          format: uuid
-        funds_holder:
-          $ref: '#/components/schemas/FundsHolder'
-        funds_holder_party_id:
           type:
             - string
             - 'null'

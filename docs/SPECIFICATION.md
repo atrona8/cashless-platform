@@ -269,7 +269,7 @@ paramètres marqués « prestataire » ci-dessous, et `psp_fee_bearer`, par le p
 | Paramètre | Niveau | Valeurs | Défaut | Effet |
 |---|---|---|---|---|
 | `wallet_scope` | Organisateur ou événement | `EVENT`, `ORGANIZER` | `EVENT` | Périmètre du grand livre : un par événement, ou un par organisateur (lieu permanent) |
-| `funds_holder` | Événement | `ORGANIZER`, `OPERATOR`, `THIRD_PARTY` | **Aucun : choix obligatoire** | Titulaire des comptes d'argent (`A-*`), donc qui verse. La colonne `event.funds_holder` fait foi ; ce n'est pas un réglage de la cascade (§4.4) |
+| `funds_holder` | Contrat | `ORGANIZER`, `OPERATOR`, `THIRD_PARTY` | **Aucun : choix obligatoire** | Titulaire des comptes d'argent (`A-*`), donc qui verse. Il est fixé par le contrat `OPERATOR_ORGANIZER` (§4.3) et recopié dans `event.funds_holder`, qui fait foi pour le grand livre ; ce n'est pas un réglage de la cascade (§4.4) |
 | `issuer` | Événement | `ORGANIZER`, `OPERATOR` | `ORGANIZER` | Qui doit les crédits aux festivaliers ; détermine le régime légal |
 | `identity_mode` | Événement | `ANONYMOUS_ALLOWED`, `ACCOUNT_REQUIRED` | `ANONYMOUS_ALLOWED` | Compte festivalier facultatif ou obligatoire dès l'activation |
 | `activation_modes` | Événement | Sous-ensemble de `DESK`, `SELF_APP`, `FIRST_TOPUP` | `{DESK}` | Modes d'activation autorisés (§7.8) |
@@ -293,7 +293,7 @@ paramètres marqués « prestataire » ci-dessous, et `psp_fee_bearer`, par le p
 | Contrat (`contract.kind`) | Champs obligatoires | Effet |
 |---|---|---|
 | `PLATFORM_OPERATOR` | `platform_fee_mode` (`IN_POOL` : prélevée dans le pool par écriture `PLATFORM_FEE` ; `INVOICED` : facturée hors grand livre) | Redevance de la plateforme |
-| `OPERATOR_ORGANIZER` | `offline_loss_bearer`, `cash_diff_bearer` (`ORGANIZER` ou `OPERATOR`), `breakage_organizer_bps` (0 à 10 000) ; `operator_fee_basis` (`GROSS` par défaut ; `NET_OF_REFUNDS` gardée au contrat, sans remboursement elle vaut `GROSS`, ADR-309) ; `chargeback_bearer` (`ORGANIZER` par défaut, ou `OPERATOR`) | Qui supporte les pertes hors ligne et les écarts de caisse ; part de la casse revenant à l'organisateur, le reste au prestataire ; assiette des frais du prestataire assis sur les recharges (§5.6, ADR-68) ; qui supporte les contestations carte non couvertes par le solde (ADR-77) |
+| `OPERATOR_ORGANIZER` | `offline_loss_bearer`, `cash_diff_bearer` (`ORGANIZER` ou `OPERATOR`), `breakage_organizer_bps` (0 à 10 000) ; `operator_fee_basis` (`GROSS` par défaut ; `NET_OF_REFUNDS` gardée au contrat, sans remboursement elle vaut `GROSS`, ADR-309) ; `chargeback_bearer` (`ORGANIZER` par défaut, ou `OPERATOR`) ; `funds_holder` (`ORGANIZER`, `OPERATOR` ou `THIRD_PARTY`, sans défaut) et `funds_holder_party_id` (obligatoire si `THIRD_PARTY`, interdit sinon) | Qui détient les fonds (§4.4) ; qui supporte les pertes hors ligne et les écarts de caisse ; part de la casse revenant à l'organisateur, le reste au prestataire ; assiette des frais du prestataire assis sur les recharges (§5.6, ADR-68) ; qui supporte les contestations carte non couvertes par le solde (ADR-77) |
 
 Les contrats sont versionnés (`version`, `valid_from`). Un contrat ne se modifie pas : on en crée une nouvelle version.
 
@@ -314,7 +314,7 @@ Ces règles ne visent pas le contrat `PLATFORM_OPERATOR`, qui n'est pas négoci�
 | `THIRD_PARTY` | Compte cantonné ou établissement agréé, avec mandat (partie de type `THIRD_PARTY`) | Prestataire, selon le grand livre, avec validation de l'organisateur |
 | `ORGANIZER` | Organisateur | Organisateur |
 
-Le détenteur des fonds est la colonne `event.funds_holder`, qui fait foi ; aucune configuration de la cascade ne la remplace. Le modèle comptable est identique dans les trois cas. Seuls changent le titulaire des comptes d'argent et la personne autorisée à initier un versement. Un versement NE DOIT JAMAIS dépasser le droit net du bénéficiaire dans le grand livre. Les identifiants des comptes marchands chez les prestataires de paiement sont rattachés au détenteur des fonds (ADR-70).
+Le détenteur des fonds est un élément du contrat `OPERATOR_ORGANIZER` (§4.3) : il est proposé par le prestataire, accepté ou refusé par l'organisateur, et figé comme le reste du contrat. Quand le contrat est rattaché à l'événement, il est recopié dans `event.funds_holder` (et `funds_holder_party_id`), qui fait foi pour le grand livre ; aucune configuration de la cascade ne le remplace. Il ne se saisit ni ne se modifie sur l'événement. Il n'est connu qu'une fois le contrat rattaché ; une version `ACCEPTED` est exigée avant `LIVE`. Le modèle comptable est identique dans les trois cas. Seuls changent le titulaire des comptes d'argent et la personne autorisée à initier un versement. Un versement NE DOIT JAMAIS dépasser le droit net du bénéficiaire dans le grand livre. Les identifiants des comptes marchands chez les prestataires de paiement sont rattachés au détenteur des fonds (ADR-70).
 
 **Modèle `PLATFORM` (ADR-313, mission J).** Pour tout grand livre d'événement ouvert après la
 migration `0106` (`ledger.funds_model = 'PLATFORM'`), la plateforme est l'**émetteur** des UV et la
