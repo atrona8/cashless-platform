@@ -216,7 +216,7 @@ Les personnes sont dans `app_user`, leurs rôles dans `role_assignment` (rôle, 
 
    Le serveur DOIT vérifier la signature, l'expiration, que le `jti` n'a pas servi, `act` et `act_hash`, `sub` ≠ appelant et le rôle du valideur (`SUPERVISOR` de l'événement seul sur un terminal : l'`ORGANIZER_ADMIN`, sans PIN, n'y est jamais valideur, ADR-362, OP-N336), la liaison du jeton à l'action et au terminal tenue en base (`approval_token_grant`, ADR-362, OP-N335) ; le valideur transmis à la base est le `sub` du jeton. Aucun jeton dont le valideur est la personne connectée sur le terminal. Jeton absent alors qu'il est requis : `403 APPROVAL_REQUIRED`. Jeton invalide, expiré, déjà utilisé, d'une autre action ou de la même personne : `403 APPROVAL_INVALID`. Opérations concernées :
    - caution rendue en espèces au guichet au-delà de `event.deposit_cash_return_single_max` (§7.9) : `releaseMedia` ;
-   - annulation d'une vente hors de la fenêtre du terminal ou d'un autre vendeur (`SUPERVISOR` seul, ADR-122) ;
+   - annulation d'une vente hors de la fenêtre du terminal ou d'un autre vendeur, par jeton sur place (`SUPERVISOR` seul valideur, ADR-122) ;
    - sortie de liste noire faite sur place au guichet (`reinstate_media`, rôle `SUPERVISOR`), quand l'opération sera ajoutée au contrat ;
    - fermeture d'une session de caisse au guichet (`closeCashSession`, ADR-286, ADR-290 K4) ;
    - achat d'UV en « Autre » au-delà de `event.other_payment_supervisor_threshold` (`SUPERVISOR`, ADR-293) ;
@@ -234,8 +234,11 @@ Les personnes sont dans `app_user`, leurs rôles dans `role_assignment` (rôle, 
 | `DEVICE_JOURNAL_IMPORT` | Import du journal d'un terminal révoqué (`importDeviceJournal`) | `SUPERVISOR` |
 | `FORCE_CENTRAL_AUTHORITY` | Reprise forcée de l'autorité de débit (`requestDebitAuthorityChange`, `force = true`) | `OPERATOR_ADMIN` |
 | `KYC_REVOCATION` | Révocation d'une identification (`revokeKycVerification`) | `OPERATOR_ADMIN` ou `ORGANIZER_ADMIN` |
+| `SALE_REVERSAL` | Annulation d'une vente depuis le back-office (`reversePayment`, source `BACKOFFICE`) | Demande : `SUPERVISOR` ou `ORGANIZER_ADMIN` de l'événement de la vente (ADR-122) ; approbation : une seconde personne distincte |
 
 Le changement de plafond hors ligne ou réglementaire et les opérations sur les clés suivent le même flux de back-office ; leur nom d'action DOIT être ajouté à la liste de `approval_request.action` par migration, avec l'opération correspondante.
+
+**Annulation hors délai demandée par le terminal (ADR-333, OP-N303).** Exception au principe de la double validation, écart qui affaiblit un contrôle, accepté par le porteur le 10/12/2026. Le terminal de la vente demande l'annulation en ligne (`createSaleReversalRequest`, session de vendeur ouverte). Un `SUPERVISOR` de l'événement, réauthentifié depuis moins de 300 s, la valide ou la refuse seul (`validateSaleReversalRequest`), sans seconde personne ni plafond de montant. L'écriture est l'inverse exact de la vente ; la demande est refusée hors `LIVE` et la validation hors `LIVE` et `CLOSING`.
 
 **Services techniques et droits KMS** (rôles IAM distincts, §7.4, §13.2) :
 
@@ -601,6 +604,13 @@ Chaque refus de la base a un SQLSTATE propre. L'API DOIT traduire le SQLSTATE (j
 | Passage (`tap_id`) déjà utilisé par une autre écriture, ou écriture `ONLINE` plus de `tap_replay_window_seconds` après la lecture | `CL022` | `TAP_UNUSABLE` | Refus ; le terminal relit le bracelet |
 | Demande d'approbation expirée, déjà décidée, ou décidée par son auteur ; passage d'état ou modification interdits (`decide_approval_request`, garde de `approval_request`) | `CL023` | `APPROVAL_INVALID` (409) | Refus ; une demande expirée passe `EXPIRED` (la fonction renvoie NULL, l'API répond 409) ; l'auteur refait une demande si besoin |
 | *(retiré)* `CL024`, annulation de casse ou réclamation tardive hors bornes (`check_late_claim` supprimée) | `CL024` | — | Code réservé, jamais réutilisé |
+| Session de vendeur absente, close, expirée, ouverte sur un autre terminal, ou vendeur désactivé ou bloqué | `CL032` | `VENDOR_SESSION_INVALID` (409) | Refus ; ouvrir une nouvelle session |
+| Lignes de vente refusées : article inconnu, inactif ou d'un autre point de vente ; prix ou taux ni courant ni servi au terminal ; somme différente du montant | `CL034` | `SALE_LINES_INVALID` (422) | Refus ; le terminal se resynchronise |
+| Transaction déjà annulée (contrainte `journal_transaction_reverses_once`) | `CL035` | `ALREADY_REVERSED` (409) | Refus |
+| Transaction non annulable : type, vendeur ou terminal différent | `CL036` | `REVERSAL_NOT_ALLOWED` (422) | Refus |
+| Délai d'annulation du terminal dépassé (`reversal_window_minutes`, §9.8) | aucun (contrôle de l'API) | `REVERSAL_WINDOW_EXPIRED` (409) | Refus |
+| Jeton de QR client inconnu, expiré, déjà utilisé, annulé ou d'un autre événement | aucun | `QR_TOKEN_INVALID` (422) | Refus ; réponse unique, sans dire lequel des cas |
+| Vente ou annulation reçue en synchronisation alors que l'événement est en `SETTLING` ou au-delà (ADR-49) | aucun | `SYNC_DEADLINE_PASSED` | Raison de rejet de l'opération du lot, anomalie `LATE_OFFLINE_SYNC` ; le commerçant reste garanti par une écriture du back-office (`sync_protocol.md` §7.2) |
 | Objet d'un autre prestataire, ou inexistant | `P0002` (`no_data_found`) | `NOT_FOUND` | Même réponse dans les deux cas, sans détail |
 | Écriture manuelle sans seconde personne, type inconnu, contre-passation sans original | `23514` (`check_violation`) | `FORBIDDEN` ou `VALIDATION_FAILED` selon la contrainte | Refus |
 
