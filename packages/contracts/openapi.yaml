@@ -23315,7 +23315,7 @@ components:
         Modification d'un événement ; au moins une clé. Clés de l'`ORGANIZER_ADMIN` : `name`, `starts_at`, `ends_at`,
         `contract_id`,
         `identity_mode`, `activation_modes`, `lost_media_policy`, `deposit_cash_return_single_max`,
-        `reversal_window_minutes`. Clés de l'`OPERATOR_ADMIN` : toutes les autres.
+        `reversal_window_minutes`. Clés de l'`OPERATOR_ADMIN` : toutes les autres, dont `jurisdiction_id`.
         Devise, fuseau et organisateur ne changent pas. Le champ `issuer` est retiré (ADR-307, ADR-313) : la plateforme est
         l'émettrice des UV, et `funds_model` n'est pas modifiable par l'API.
       minProperties: 1
@@ -23335,6 +23335,10 @@ components:
             - string
             - 'null'
           format: date-time
+        jurisdiction_id:
+          type: string
+          format: uuid
+          description: Réservé à l'`OPERATOR_ADMIN`, avant `LIVE` : remplace le profil de législation relié automatiquement (SPEC §4.1). Journalisé.
         contract_id:
           type:
             - string

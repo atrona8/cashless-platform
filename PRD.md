@@ -57,7 +57,8 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 - Contrat prestataire–organisateur négocié : le prestataire propose, l'organisateur accepte ou refuse, le prestataire
   repropose après un refus. L'événement ne passe `LIVE` que si le contrat est accepté ; une fois `LIVE`, le contrat est
   figé. Chaque événement a son propre contrat. Le prestataire définit des modèles de contrat nommés par pays, créés
-  par duplication puis édition, et les applique à un événement de ce pays. (§4.3)
+  par duplication puis édition, et les applique à un événement de ce pays. L'organisateur crée l'événement (`DRAFT`) puis
+  le publie vers le prestataire, qui définit le contrat et peut changer le profil de législation relié. (§4.1, §4.3)
 - Paramètres : `wallet_scope`, `funds_holder` (élément du contrat prestataire–organisateur, choix obligatoire), `issuer`, `identity_mode`, `activation_modes`,
   `spend_order`, `refund_deadline`, `sync_deadline_hours`, plafonds carte, `breakage_destination`, etc. (§4.2)
 - Contrats versionnés `PLATFORM_OPERATOR` et `OPERATOR_ORGANIZER` (porteurs des pertes, part de casse, assiette, contestations). (§4.3)

@@ -356,6 +356,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-384 | Revue spécification v3 : contrat prestataire–organisateur négocié (proposé, accepté ou refusé), accepté par les deux parties avant `LIVE`, figé ensuite | Proposée, 17 décembre 2026 |
 | ADR-385 | Revue spécification v3 : le détenteur des fonds est un élément du contrat prestataire–organisateur, recopié dans l'événement | Proposée, 17 décembre 2026 |
 | ADR-386 | Revue spécification v3 : un contrat par événement ; modèles de contrat nommés par pays, créés par duplication puis édition | Proposée, 17 décembre 2026 |
+| ADR-387 | Revue spécification v3 : l'organisateur publie l'événement `DRAFT` vers le prestataire, qui définit le contrat et peut changer le profil de législation | Proposée, 17 décembre 2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7362,3 +7363,18 @@ Décision du porteur : 10/12/2026 ADR-341.
   opérations OpenAPI (créer, dupliquer, modifier, lister, appliquer), droits d'`OPERATOR_ADMIN`.
 - **Point ouvert.** « Demande d'événement » n'existe pas dans les documents : j'ai compris la création d'un événement
   (`DRAFT`). Un objet « demande » distinct serait à ajouter.
+
+## ADR-387 — Revue spécification v3 : publication de l'événement vers le prestataire
+
+- **Statut** : Proposée, 17 décembre 2026 (décision du porteur, branche `revue-specification-v3`).
+- **Contexte.** L'organisateur crée l'événement, mais le contrat (ADR-384, ADR-386) et le profil de législation
+  (ADR-383) relèvent du prestataire. Il manquait l'étape qui lui transmet l'événement.
+- **Décision.** Création en `DRAFT`. L'organisateur publie l'événement (`event.published_at`) ; le statut reste
+  `DRAFT`, aucune valeur n'est ajoutée à `event_status`. Après publication, le prestataire définit le contrat et peut
+  remplacer le profil de législation relié automatiquement, jusqu'à `LIVE` (changement journalisé). Pas de contrat
+  proposé avant publication ; pas de `LIVE` sans publication.
+- **Conséquences.** SPEC §4.1, §4.3 et tableau des statuts, PRD §2.2, `openapi.yaml` (`EventUpdate`) mis à jour. À
+  faire : colonne `event.published_at`, opération « publier », journal du changement de profil, droits.
+- **Points ouverts.** (1) L'organisateur peut-il modifier l'événement ou retirer la publication après publication ?
+  (2) Le prestataire peut-il renvoyer l'événement à l'organisateur ? (3) Le profil de remplacement doit-il être du
+  même pays que l'événement ?
