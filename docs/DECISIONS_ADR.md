@@ -7390,7 +7390,7 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Contexte.** Pays, devise et fuseau étaient saisis à la création et non modifiables ; le prestataire pouvait créer
   des événements ; l'organisateur n'avait aucun droit sur le contrat.
 - **Décision.** Devise et fuseau reçoivent par défaut ceux du pays (devise du pays, fuseau de la capitale :
-  `jurisdiction_profile.default_currency`, `default_timezone`) ; un changement de pays les réapplique. Pays, devise et
+  `jurisdiction_profile.currency`, `default_timezone`) ; un changement de pays les réapplique. Pays, devise et
   fuseau sont modifiables tant que l'événement est `DRAFT`, non publié et sans contrat accepté. Le profil actif est la
   version du pays la plus récente dont `valid_from` ≤ date de l'événement ; il est recalculé jusqu'à la publication,
   puis figé. Le prestataire ne crée pas d'événement et ne modifie pas son nom, ses dates, son pays, sa devise ni son
@@ -7398,7 +7398,7 @@ Décision du porteur : 10/12/2026 ADR-341.
   le définit.
 - **Conséquences.** `openapi.yaml` : `createEvent` réservé à `ORGANIZER_ADMIN`, `currency` et `timezone` facultatifs à
   la création, `contract_id` retiré d'`EventCreate` et d'`EventUpdate`, `country_code`, `currency`, `timezone` dans
-  `EventUpdate`. À faire : colonnes du profil, migration, droits.
-- **Points ouverts.** (1) Les plafonds du profil n'ont pas de devise : à lier à `default_currency`. (2) Les comptes
+  `EventUpdate`. Le profil gagne `currency` et `default_timezone` ; le contrat gagne `event_id`, `status`, `funds_holder`, `funds_holder_party_id`, `operator_accepted_at`, `organizer_accepted_at`. À faire : migration, droits.
+- **Points ouverts.** (1) Le profil a un champ `currency` et ses plafonds sont dans cette devise : reste à décider si la devise de l'événement doit lui être égale. (2) Les comptes
   `A-*`, dont le titulaire est le détenteur des fonds, sont créés à la création de l'événement alors que le détenteur
   vient du contrat : à décider.
