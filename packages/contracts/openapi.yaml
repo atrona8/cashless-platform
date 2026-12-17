@@ -5470,21 +5470,19 @@ paths:
           $ref: '#/components/responses/NotFound'
 
   # ---------------------------------------------------------------- Hors ligne : politique et risque
-  /operators/{operator_id}/events/{event_id}/offline-ceiling:
+  /operators/{operator_id}/offline-ceiling:
     get:
       tags: [Hors ligne]
       operationId: getOfflineCeiling
       x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
-      summary: Lire l'autorisation et les plafonds hors ligne du prestataire pour un événement
+      summary: Lire le plafond hors ligne du prestataire
       description: |
-        Autorisation et plafonds posés par le prestataire pour cet événement (niveau `OPERATOR_CEILING`,
-        `scope_id` = `event_id`, ADR-393) : aucun niveau inférieur (événement, terminal) ne peut les dépasser, et
-        l'organisateur ne peut accepter le hors ligne que si `offline_enabled` vaut `true` ici. Rôles : `OPERATOR_ADMIN` ; lecture
+        Plafond posé par le prestataire (niveau `OPERATOR_CEILING`, `scope_id` = `operator_id`) : aucun niveau
+        inférieur (organisateur, événement, terminal) ne peut le dépasser. Rôles : `OPERATOR_ADMIN` ; lecture
         aussi pour un `ORGANIZER_ADMIN` du prestataire. Prestataire autre que celui de la personne (hors
         `PLATFORM_ADMIN`) : `404` neutre. Un plafond jamais posé est rendu avec `policy` nulle et `version` 0.
       parameters:
         - $ref: '#/components/parameters/OperatorId'
-        - $ref: '#/components/parameters/EventPathId'
         - $ref: '#/components/parameters/RequestId'
         - $ref: '#/components/parameters/AcceptLanguage'
       responses:
@@ -5507,18 +5505,16 @@ paths:
       tags: [Hors ligne]
       operationId: setOfflineCeiling
       x-roles: [OPERATOR_ADMIN]
-      summary: Poser ou effacer l'autorisation et les plafonds hors ligne du prestataire pour un événement
+      summary: Poser ou effacer le plafond hors ligne du prestataire
       description: |
         Deux personnes : la réponse est `202` (action `OFFLINE_LIMITS_CHANGE`) et rien ne change avant
         l'approbation (ADR-305).
-        Remplace le niveau `OPERATOR_CEILING` de l'événement : `offline_enabled` autorise ou non le hors ligne pour
-        l'événement ; sans niveau posé, hors ligne interdit. Concurrence optimiste par `version` (`409 CONFLICT_STATE`,
-        `CL046`). Un corps sans valeur (seulement `version`) efface le niveau. `cash_topup_offline: true` est
+        Remplace le niveau `OPERATOR_CEILING`. Concurrence optimiste par `version` (`409 CONFLICT_STATE`,
+        `CL046`). Un corps sans valeur (seulement `version`) efface le plafond. `cash_topup_offline: true` est
         refusé par le schéma (`422 VALIDATION_FAILED`, `CL047`). Rôle : `OPERATOR_ADMIN`. Prestataire autre que
         celui de la personne (hors `PLATFORM_ADMIN`) : `404` neutre (`CL045`). Journalisé.
       parameters:
         - $ref: '#/components/parameters/OperatorId'
-        - $ref: '#/components/parameters/EventPathId'
         - $ref: '#/components/parameters/IdempotencyKey'
         - $ref: '#/components/parameters/RequestId'
         - $ref: '#/components/parameters/AcceptLanguage'
@@ -5562,6 +5558,98 @@ paths:
         '422':
           $ref: '#/components/responses/Unprocessable'
 
+  /organizers/{organizer_id}/offline-policy:
+    get:
+      tags: [Hors ligne]
+      operationId: getOrganizerOfflinePolicy
+      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
+      summary: Lire la politique hors ligne d'un organisateur
+      description: |
+        Niveau de politique hors ligne posé à ce niveau seulement (une valeur nulle hérite du niveau au-dessus ;
+        `ORGANIZER`). 
+        Rôles : lecture `ORGANIZER_ADMIN` (de l'organisateur ou de l'événement) et `OPERATOR_ADMIN`. Objet d'un autre prestataire ou hors du périmètre de la personne : `404` neutre (jamais
+        `403`, pas d'oracle d'existence). Un niveau jamais posé est rendu avec `policy` entièrement nulle et
+        `version` 0.
+      parameters:
+        - $ref: '#/components/parameters/OrganizerId'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Niveau de politique.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OfflinePolicyLevelView'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Hors ligne]
+      operationId: setOrganizerOfflinePolicy
+      x-roles: [ORGANIZER_ADMIN]
+      summary: Poser ou effacer la politique hors ligne d'un organisateur
+      description: |
+        Deux personnes : la réponse est `202` (action `OFFLINE_LIMITS_CHANGE`) et rien ne change avant
+        l'approbation (ADR-305).
+        Remplace le niveau `ORGANIZER`. Concurrence optimiste : `version` est la version lue ; si elle diffère de la
+        version courante (ou si le niveau existe déjà alors que `version` est absente), `409 CONFLICT_STATE`
+        (SQLSTATE `CL046`). Un corps sans aucune valeur (seulement `version`) efface le niveau. Une valeur
+        nulle ou absente hérite. `cash_topup_offline: true` est refusé par le schéma lui-même
+        (`422 VALIDATION_FAILED`, `CL047`) : aucune recharge en espèces hors ligne (R-02). Le montant d'un niveau
+        plus bas est plafonné, à la lecture de la politique effective, par le niveau du dessus (`capped`, qui ne
+        concerne que les trois montants). 
+        Rôles : écriture `ORGANIZER_ADMIN` de l'organisateur. Objet d'un autre prestataire ou hors du périmètre de la personne : `404` neutre (jamais
+        `403`, `CL045`). Journalisé (historique de la politique, auteur = la personne).
+      parameters:
+        - $ref: '#/components/parameters/OrganizerId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OfflinePolicyLevelUpdate'
+            example:
+              version: 3
+              offline_enabled: true
+              max_per_sale: 20000
+              max_total_per_device: 200000
+      responses:
+        '200':
+          description: "Niveau enregistré (ou effacé : `policy` nulle et `version` 0)."
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OfflinePolicyLevelView'
+        '202':
+          $ref: '#/components/responses/ApprovalRequestAccepted'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
   /events/{event_id}/offline-policy:
     get:
       tags: [Hors ligne]
@@ -5569,7 +5657,7 @@ paths:
       x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
       summary: Lire la politique hors ligne d'un événement
       description: |
-        Niveau de politique hors ligne posé à ce niveau seulement (une valeur nulle hérite de la valeur posée par le prestataire pour l'événement ;
+        Niveau de politique hors ligne posé à ce niveau seulement (une valeur nulle hérite du niveau au-dessus ;
         `EVENT`). La réponse porte aussi `risk` (exposition maximale de l'événement).
         Rôles : lecture `ORGANIZER_ADMIN` (de l'organisateur ou de l'événement) et `OPERATOR_ADMIN`. Objet d'un autre prestataire ou hors du périmètre de la personne : `404` neutre (jamais
         `403`, pas d'oracle d'existence). Un niveau jamais posé est rendu avec `policy` entièrement nulle et
@@ -5606,11 +5694,9 @@ paths:
         version courante (ou si le niveau existe déjà alors que `version` est absente), `409 CONFLICT_STATE`
         (SQLSTATE `CL046`). Un corps sans aucune valeur (seulement `version`) efface le niveau. Une valeur
         nulle ou absente hérite. `cash_topup_offline: true` est refusé par le schéma lui-même
-        (`422 VALIDATION_FAILED`, `CL047`) : aucune recharge en espèces hors ligne (R-02). L'organisateur accepte le hors ligne par
-        `offline_enabled: true`, possible seulement si le prestataire l'a autorisé pour l'événement ; il peut
-        rabaisser les montants, jamais les augmenter : une valeur supérieure à celle du prestataire est refusée
-        (`422 VALIDATION_FAILED`, le `detail` cite le plafond, ADR-393). Si le prestataire baisse ensuite un plafond,
-        la politique effective est rabotée à la lecture (`capped`, qui ne concerne que les trois montants). La réponse porte `risk`, recalculé après l'écriture.
+        (`422 VALIDATION_FAILED`, `CL047`) : aucune recharge en espèces hors ligne (R-02). Le montant d'un niveau
+        plus bas est plafonné, à la lecture de la politique effective, par le niveau du dessus (`capped`, qui ne
+        concerne que les trois montants). La réponse porte `risk`, recalculé après l'écriture.
         Rôles : écriture `ORGANIZER_ADMIN` de l'événement. Objet d'un autre prestataire ou hors du périmètre de la personne : `404` neutre (jamais
         `403`, `CL045`). Journalisé (historique de la politique, auteur = la personne).
       parameters:
@@ -5663,7 +5749,7 @@ paths:
       x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
       summary: Lire la politique hors ligne d'un terminal
       description: |
-        Niveau de politique hors ligne posé à ce niveau seulement (une valeur nulle hérite de la politique de l'événement ;
+        Niveau de politique hors ligne posé à ce niveau seulement (une valeur nulle hérite du niveau au-dessus ;
         `DEVICE`). La réponse porte aussi `effective` (politique effective du terminal, plafond prestataire appliqué).
         Rôles : lecture `ORGANIZER_ADMIN` (de l'organisateur ou de l'événement) et `OPERATOR_ADMIN`. Objet d'un autre prestataire ou hors du périmètre de la personne : `404` neutre (jamais
         `403`, pas d'oracle d'existence). Un niveau jamais posé est rendu avec `policy` entièrement nulle et
@@ -5698,9 +5784,8 @@ paths:
         version courante (ou si le niveau existe déjà alors que `version` est absente), `409 CONFLICT_STATE`
         (SQLSTATE `CL046`). Un corps sans aucune valeur (seulement `version`) efface le niveau. Une valeur
         nulle ou absente hérite. `cash_topup_offline: true` est refusé par le schéma lui-même
-        (`422 VALIDATION_FAILED`, `CL047`) : aucune recharge en espèces hors ligne (R-02). L'organisateur fixe des plafonds propres au
-        terminal, au plus égaux à ceux de l'événement : une valeur supérieure est refusée (`422 VALIDATION_FAILED`,
-        ADR-393) ; à la lecture, le montant est raboté au niveau du dessus si celui-ci a baissé (`capped`, qui ne
+        (`422 VALIDATION_FAILED`, `CL047`) : aucune recharge en espèces hors ligne (R-02). Le montant d'un niveau
+        plus bas est plafonné, à la lecture de la politique effective, par le niveau du dessus (`capped`, qui ne
         concerne que les trois montants). La réponse porte `effective`, recalculée après l'écriture.
         Rôles : écriture `ORGANIZER_ADMIN` ; `OPERATOR_ADMIN` peut aussi couper un terminal (`offline_enabled: false`). Objet d'un autre prestataire ou hors du périmètre de la personne : `404` neutre (jamais
         `403`, `CL045`). Journalisé (historique de la politique, auteur = la personne).
@@ -9914,17 +9999,18 @@ paths:
         '422':
           $ref: '#/components/responses/Unprocessable'
 
-  /operators/{operator_id}/events/{event_id}/contracts:
+  /operators/{operator_id}/organizers/{organizer_id}/contracts:
     get:
       tags: [Organisation]
-      operationId: listEventContracts
+      operationId: listOrganizerContracts
       x-roles: [PLATFORM_ADMIN, OPERATOR_ADMIN, ORGANIZER_ADMIN]
-      summary: Lister les versions du contrat d'un événement
+      summary: Lister les versions du contrat prestataire–organisateur
       description: |
-        Versions du contrat `OPERATOR_ORGANIZER` de l'événement (§4.3). L'organisateur lit le contrat qui lui est soumis ; il ne peut pas en modifier les termes. Rôles : `OPERATOR_ADMIN` ; `ORGANIZER_ADMIN` de l'organisateur de l'événement (lecture).
+        Versions du contrat `OPERATOR_ORGANIZER` de l'organisateur (§4.3). Rôles : `OPERATOR_ADMIN` ;
+        `ORGANIZER_ADMIN` de cet organisateur (lecture).
       parameters:
         - $ref: '#/components/parameters/OperatorId'
-        - $ref: '#/components/parameters/EventPathId'
+        - $ref: '#/components/parameters/OrganizerId'
         - $ref: '#/components/parameters/Cursor'
         - $ref: '#/components/parameters/Limit'
         - $ref: '#/components/parameters/RequestId'
@@ -9946,7 +10032,9 @@ paths:
                     items:
                       $ref: '#/components/schemas/Contract'
                   next_cursor:
-                    type: [string, 'null']
+                    type:
+                      - string
+                      - 'null'
                   has_more:
                     type: boolean
         '401':
@@ -9957,14 +10045,15 @@ paths:
           $ref: '#/components/responses/NotFound'
     post:
       tags: [Organisation]
-      operationId: createEventContract
+      operationId: createOrganizerContract
       x-roles: [OPERATOR_ADMIN]
-      summary: Proposer le contrat d'un événement
+      summary: Créer le contrat prestataire–organisateur
       description: |
-        Crée la version 1 du contrat de l'événement, statut `PROPOSED`, avec la proposition du prestataire (`operator_accepted_at`). `template_id` pré-remplit les termes et les règles de frais depuis un modèle du même pays ; les champs du corps les surchargent. Les règles de frais et commissions (`fee_rules`) sont créées avec le contrat (portée `OPERATOR_CONTRACT`). Événement non accepté par le prestataire : `409 CONFLICT_STATE`. Un contrat existe déjà : `409 CONFLICT_STATE`. Termes hors bornes du profil de législation (`funds_holders_allowed`, `payout_delay_max`, ...) : `422 VALIDATION_FAILED`. Journalisé (`CONTRACT_CREATED`). Rôle : `OPERATOR_ADMIN`.
+        Crée la version 1 du contrat `OPERATOR_ORGANIZER` avec ses champs obligatoires (§4.3). Un contrat existe déjà
+        : `409 CONFLICT_STATE`. Journalisé (`CONTRACT_CREATED`). Rôle : `OPERATOR_ADMIN`.
       parameters:
         - $ref: '#/components/parameters/OperatorId'
-        - $ref: '#/components/parameters/EventPathId'
+        - $ref: '#/components/parameters/OrganizerId'
         - $ref: '#/components/parameters/IdempotencyKey'
         - $ref: '#/components/parameters/RequestId'
         - $ref: '#/components/parameters/AcceptLanguage'
@@ -9973,15 +10062,19 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/EventContractCreate'
+              $ref: '#/components/schemas/OrganizerContractCreate'
       responses:
         '201':
-          description: Contrat proposé (version 1).
+          description: Contrat créé (version 1).
           headers:
             X-Request-Id:
               $ref: '#/components/headers/X-Request-Id'
             Idempotency-Replayed:
               $ref: '#/components/headers/Idempotency-Replayed'
+            Location:
+              description: '`/v1/operators/{operator_id}/organizers/{organizer_id}/contracts`'
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -9998,14 +10091,18 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Unprocessable'
+
   /operators/{operator_id}/contracts/{contract_id}/versions:
     post:
       tags: [Organisation]
-      operationId: createEventContractVersion
+      operationId: createOrganizerContractVersion
       x-roles: [OPERATOR_ADMIN]
-      summary: Proposer une nouvelle version du contrat d'un événement
+      summary: Publier une nouvelle version du contrat prestataire–organisateur
       description: |
-        Après un refus de l'organisateur, le prestataire propose une nouvelle version (`version` + 1). Un contrat ne se modifie jamais. Opération à deux personnes (ADR-74) : `202` avec une demande d'approbation `PENDING`, action `CONTRACT_VERSION`, décidée par un autre `OPERATOR_ADMIN`. `contract_id` doit être la dernière version, au statut `REFUSED` (sinon `409 CONFLICT_STATE`). Rôle : `OPERATOR_ADMIN`.
+        Un contrat ne se modifie jamais : une nouvelle version, avec sa date d'effet. Opération à deux personnes
+        (ADR-74) : `202` avec une demande d'approbation `PENDING`. Action `CONTRACT_VERSION`, décidée par un autre
+        `OPERATOR_ADMIN`. `contract_id` doit être la dernière version (sinon `409 CONFLICT_STATE`). Les événements
+        gardent la version à laquelle ils sont rattachés. Rôle : `OPERATOR_ADMIN`.
       parameters:
         - $ref: '#/components/parameters/OperatorId'
         - $ref: '#/components/parameters/ContractId'
@@ -10017,7 +10114,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/EventContractVersionCreate'
+              $ref: '#/components/schemas/ContractVersionCreate'
       responses:
         '202':
           description: Demande d'approbation créée (`PENDING`).
@@ -10026,6 +10123,10 @@ paths:
               $ref: '#/components/headers/X-Request-Id'
             Idempotency-Replayed:
               $ref: '#/components/headers/Idempotency-Replayed'
+            Location:
+              description: '`/v1/approval-requests/{approval_request_id}`'
+              schema:
+                type: string
           content:
             application/json:
               schema:
@@ -10042,308 +10143,7 @@ paths:
           $ref: '#/components/responses/Conflict'
         '422':
           $ref: '#/components/responses/Unprocessable'
-  /operators/{operator_id}/contracts/{contract_id}/acceptance:
-    post:
-      tags: [Organisation]
-      operationId: acceptEventContract
-      x-roles: [ORGANIZER_ADMIN]
-      summary: Accepter le contrat d'un événement
-      description: |
-        L'organisateur accepte la version `PROPOSED` du contrat (`ACCEPTED`, `organizer_accepted_at`, `valid_from` posée par le système). Le détenteur des fonds est alors recopié dans l'événement et les comptes `A-*` sont rattachés à leur titulaire (SPEC §4.4). Version non `PROPOSED` : `409 CONFLICT_STATE`. Rôle : `ORGANIZER_ADMIN` de l'organisateur de l'événement.
-      parameters:
-        - $ref: '#/components/parameters/OperatorId'
-        - $ref: '#/components/parameters/ContractId'
-        - $ref: '#/components/parameters/IdempotencyKey'
-        - $ref: '#/components/parameters/RequestId'
-        - $ref: '#/components/parameters/AcceptLanguage'
-      responses:
-        '200':
-          description: Contrat accepté.
-          headers:
-            X-Request-Id:
-              $ref: '#/components/headers/X-Request-Id'
-            Idempotency-Replayed:
-              $ref: '#/components/headers/Idempotency-Replayed'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Contract'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/Unprocessable'
-  /operators/{operator_id}/contracts/{contract_id}/refusal:
-    post:
-      tags: [Organisation]
-      operationId: refuseEventContract
-      x-roles: [ORGANIZER_ADMIN]
-      summary: Refuser le contrat d'un événement
-      description: |
-        L'organisateur refuse la version `PROPOSED` (`REFUSED`, motif facultatif). Le prestataire peut alors proposer une nouvelle version. Version non `PROPOSED` : `409 CONFLICT_STATE`. Rôle : `ORGANIZER_ADMIN` de l'organisateur de l'événement.
-      parameters:
-        - $ref: '#/components/parameters/OperatorId'
-        - $ref: '#/components/parameters/ContractId'
-        - $ref: '#/components/parameters/IdempotencyKey'
-        - $ref: '#/components/parameters/RequestId'
-        - $ref: '#/components/parameters/AcceptLanguage'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ContractRefusal'
-      responses:
-        '200':
-          description: Contrat refusé.
-          headers:
-            X-Request-Id:
-              $ref: '#/components/headers/X-Request-Id'
-            Idempotency-Replayed:
-              $ref: '#/components/headers/Idempotency-Replayed'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Contract'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/Unprocessable'
-  /operators/{operator_id}/contract-templates:
-    get:
-      tags: [Organisation]
-      operationId: listContractTemplates
-      x-roles: [OPERATOR_ADMIN]
-      summary: Lister les modèles de contrat
-      description: |
-        Modèles de contrat du prestataire (SPEC §4.3), par pays. Rôle : `OPERATOR_ADMIN`.
-      parameters:
-        - $ref: '#/components/parameters/OperatorId'
-        - $ref: '#/components/parameters/Cursor'
-        - $ref: '#/components/parameters/Limit'
-        - $ref: '#/components/parameters/RequestId'
-        - $ref: '#/components/parameters/AcceptLanguage'
-      responses:
-        '200':
-          description: Page de modèles.
-          headers:
-            X-Request-Id:
-              $ref: '#/components/headers/X-Request-Id'
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [data, has_more]
-                properties:
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/ContractTemplate'
-                  next_cursor:
-                    type: [string, 'null']
-                  has_more:
-                    type: boolean
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    post:
-      tags: [Organisation]
-      operationId: createContractTemplate
-      x-roles: [OPERATOR_ADMIN]
-      summary: Créer un modèle de contrat
-      description: |
-        Crée un modèle propre au prestataire et à un pays, avec un nom (unique par prestataire et par pays). Un modèle n'est pas un contrat et n'engage personne. Rôle : `OPERATOR_ADMIN`.
-      parameters:
-        - $ref: '#/components/parameters/OperatorId'
-        - $ref: '#/components/parameters/IdempotencyKey'
-        - $ref: '#/components/parameters/RequestId'
-        - $ref: '#/components/parameters/AcceptLanguage'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ContractTemplateCreate'
-      responses:
-        '201':
-          description: Modèle créé.
-          headers:
-            X-Request-Id:
-              $ref: '#/components/headers/X-Request-Id'
-            Idempotency-Replayed:
-              $ref: '#/components/headers/Idempotency-Replayed'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ContractTemplate'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/Unprocessable'
-  /operators/{operator_id}/contract-templates/{template_id}:
-    get:
-      tags: [Organisation]
-      operationId: getContractTemplate
-      x-roles: [OPERATOR_ADMIN]
-      summary: Lire un modèle de contrat
-      description: |
-        Rôle : `OPERATOR_ADMIN`.
-      parameters:
-        - $ref: '#/components/parameters/OperatorId'
-        - $ref: '#/components/parameters/TemplateId'
-        - $ref: '#/components/parameters/RequestId'
-        - $ref: '#/components/parameters/AcceptLanguage'
-      responses:
-        '200':
-          description: Modèle.
-          headers:
-            X-Request-Id:
-              $ref: '#/components/headers/X-Request-Id'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ContractTemplate'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    patch:
-      tags: [Organisation]
-      operationId: updateContractTemplate
-      x-roles: [OPERATOR_ADMIN]
-      summary: Modifier un modèle de contrat
-      description: |
-        Un modèle se modifie librement ; aucun contrat déjà créé n'en dépend. Rôle : `OPERATOR_ADMIN`.
-      parameters:
-        - $ref: '#/components/parameters/OperatorId'
-        - $ref: '#/components/parameters/TemplateId'
-        - $ref: '#/components/parameters/IdempotencyKey'
-        - $ref: '#/components/parameters/RequestId'
-        - $ref: '#/components/parameters/AcceptLanguage'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ContractTemplateUpdate'
-      responses:
-        '200':
-          description: Modèle modifié.
-          headers:
-            X-Request-Id:
-              $ref: '#/components/headers/X-Request-Id'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ContractTemplate'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/Unprocessable'
-    delete:
-      tags: [Organisation]
-      operationId: deleteContractTemplate
-      x-roles: [OPERATOR_ADMIN]
-      summary: Supprimer un modèle de contrat
-      description: |
-        Aucun contrat déjà créé n'est touché. Rôle : `OPERATOR_ADMIN`.
-      parameters:
-        - $ref: '#/components/parameters/OperatorId'
-        - $ref: '#/components/parameters/TemplateId'
-        - $ref: '#/components/parameters/RequestId'
-        - $ref: '#/components/parameters/AcceptLanguage'
-      responses:
-        '204':
-          description: Modèle supprimé.
-          headers:
-            X-Request-Id:
-              $ref: '#/components/headers/X-Request-Id'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-  /operators/{operator_id}/contract-templates/{template_id}/duplicates:
-    post:
-      tags: [Organisation]
-      operationId: duplicateContractTemplate
-      x-roles: [OPERATOR_ADMIN]
-      summary: Dupliquer un modèle de contrat
-      description: |
-        Crée un nouveau modèle par duplication, avec un nouveau nom ; la copie n'a plus de lien avec l'original. Rôle : `OPERATOR_ADMIN`.
-      parameters:
-        - $ref: '#/components/parameters/OperatorId'
-        - $ref: '#/components/parameters/TemplateId'
-        - $ref: '#/components/parameters/IdempotencyKey'
-        - $ref: '#/components/parameters/RequestId'
-        - $ref: '#/components/parameters/AcceptLanguage'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ContractTemplateDuplicate'
-      responses:
-        '201':
-          description: Modèle dupliqué.
-          headers:
-            X-Request-Id:
-              $ref: '#/components/headers/X-Request-Id'
-            Idempotency-Replayed:
-              $ref: '#/components/headers/Idempotency-Replayed'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ContractTemplate'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/Unprocessable'
+
   /operators/{operator_id}/merchants:
     get:
       tags: [Organisation]
@@ -10565,13 +10365,14 @@ paths:
     post:
       tags: [Événements]
       operationId: createEvent
-      x-roles: [ORGANIZER_ADMIN]
+      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
       summary: Créer un événement
       description: |
         Dans une seule transaction : l'événement (`DRAFT`), son grand livre et ses comptes fixes (§5.2), la version 1
-        de sa configuration et la ligne d'audit (`EVENT_CREATED`). Le détenteur des fonds n'est pas fourni : il vient du contrat (§4.3, §4.4). Réglage hors bornes (catalogue, maximum du
-        prestataire, profil de législation) : `422 VALIDATION_FAILED`, le `detail` cite la règle (`violations`). Rôle :
-        `ORGANIZER_ADMIN` de l'organisateur ; le prestataire ne crée pas d'événement.
+        de sa configuration et la ligne d'audit (`EVENT_CREATED`). `funds_holder` est obligatoire, sans valeur par
+        défaut (§4.4) ; `THIRD_PARTY` exige `funds_holder_party_id`. Réglage hors bornes (catalogue, maximum du
+        prestataire, profil de législation) : `422 VALIDATION_FAILED`, le `detail` cite la règle (`violations`). Rôles
+        : `ORGANIZER_ADMIN` de l'organisateur, `OPERATOR_ADMIN`.
       parameters:
         - $ref: '#/components/parameters/OperatorId'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -10610,160 +10411,6 @@ paths:
         '422':
           $ref: '#/components/responses/Unprocessable'
 
-  /operators/{operator_id}/events/{event_id}/publication:
-    post:
-      tags: [Événements]
-      operationId: publishEvent
-      x-roles: [ORGANIZER_ADMIN]
-      summary: Publier l'événement vers le prestataire
-      description: |
-        L'organisateur publie son événement `DRAFT` vers son prestataire (`published_at`, SPEC §4.3). Le statut ne change pas. Après la publication, l'identité de l'événement (nom, dates, pays, fuseau) n'est plus modifiable par l'organisateur ; ses réglages le restent. Pas de profil de législation actif dans le pays : `422 VALIDATION_FAILED` (`JURISDICTION_SET`). Déjà publié : `409 CONFLICT_STATE`. Rôle : `ORGANIZER_ADMIN`.
-      parameters:
-        - $ref: '#/components/parameters/OperatorId'
-        - $ref: '#/components/parameters/EventPathId'
-        - $ref: '#/components/parameters/IdempotencyKey'
-        - $ref: '#/components/parameters/RequestId'
-        - $ref: '#/components/parameters/AcceptLanguage'
-      responses:
-        '200':
-          description: Événement publié.
-          headers:
-            X-Request-Id:
-              $ref: '#/components/headers/X-Request-Id'
-            Idempotency-Replayed:
-              $ref: '#/components/headers/Idempotency-Replayed'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Event'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/Unprocessable'
-    delete:
-      tags: [Événements]
-      operationId: withdrawEventPublication
-      x-roles: [ORGANIZER_ADMIN]
-      summary: Retirer la publication de l'événement
-      description: |
-        Retire la publication (`published_at` remis à nul) tant que l'événement est `DRAFT`. Supprime le contrat de l'événement et toutes ses versions ; un contrat qui a été `ACCEPTED` est d'abord archivé en lecture seule. `event.contract_id`, `funds_holder` et `funds_holder_party_id` sont remis à nul. Journalisé. Événement non publié ou déjà `LIVE` : `409 CONFLICT_STATE`. Rôle : `ORGANIZER_ADMIN`.
-      parameters:
-        - $ref: '#/components/parameters/OperatorId'
-        - $ref: '#/components/parameters/EventPathId'
-        - $ref: '#/components/parameters/RequestId'
-        - $ref: '#/components/parameters/AcceptLanguage'
-      responses:
-        '200':
-          description: Publication retirée.
-          headers:
-            X-Request-Id:
-              $ref: '#/components/headers/X-Request-Id'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Event'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/Unprocessable'
-  /operators/{operator_id}/events/{event_id}/acceptance:
-    post:
-      tags: [Événements]
-      operationId: acceptEvent
-      x-roles: [OPERATOR_ADMIN]
-      summary: Accepter l'événement publié
-      description: |
-        Le prestataire accepte l'événement publié par son organisateur (`accepted_at`, SPEC §4.3). Condition pour proposer un contrat. Événement non publié ou déjà accepté : `409 CONFLICT_STATE`. Rôle : `OPERATOR_ADMIN`.
-      parameters:
-        - $ref: '#/components/parameters/OperatorId'
-        - $ref: '#/components/parameters/EventPathId'
-        - $ref: '#/components/parameters/IdempotencyKey'
-        - $ref: '#/components/parameters/RequestId'
-        - $ref: '#/components/parameters/AcceptLanguage'
-      responses:
-        '200':
-          description: Événement accepté.
-          headers:
-            X-Request-Id:
-              $ref: '#/components/headers/X-Request-Id'
-            Idempotency-Replayed:
-              $ref: '#/components/headers/Idempotency-Replayed'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Event'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/Unprocessable'
-  /operators/{operator_id}/events/{event_id}/refusal:
-    post:
-      tags: [Événements]
-      operationId: refuseEvent
-      x-roles: [OPERATOR_ADMIN]
-      summary: Refuser l'événement publié
-      description: |
-        Le prestataire refuse l'événement publié, avec un motif obligatoire (`refusal_reason`, enregistré avec l'auteur et la date). Le refus retire la publication et supprime le contrat de l'événement, comme `withdrawEventPublication`. Motif absent ou vide : `422 VALIDATION_FAILED`. Rôle : `OPERATOR_ADMIN`.
-      parameters:
-        - $ref: '#/components/parameters/OperatorId'
-        - $ref: '#/components/parameters/EventPathId'
-        - $ref: '#/components/parameters/IdempotencyKey'
-        - $ref: '#/components/parameters/RequestId'
-        - $ref: '#/components/parameters/AcceptLanguage'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/EventRefusal'
-      responses:
-        '200':
-          description: Événement refusé, publication retirée.
-          headers:
-            X-Request-Id:
-              $ref: '#/components/headers/X-Request-Id'
-            Idempotency-Replayed:
-              $ref: '#/components/headers/Idempotency-Replayed'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Event'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/Unprocessable'
   /operators/{operator_id}/events/{event_id}:
     get:
       tags: [Événements]
@@ -10903,7 +10550,7 @@ paths:
       summary: Conditions d'un passage de statut
       description: |
         Conditions du passage vers `to` (défaut : statut suivant, §12.1). Source `DATABASE` : calculées par la base,
-        celles que le passage vérifie ; `CONFIGURATION` (vers `LIVE`) : `EVENT_ACCEPTED`, `FUNDS_HOLDER_SET`, `CONTRACT_IN_FORCE`,
+        celles que le passage vérifie ; `CONFIGURATION` (vers `LIVE`) : `FUNDS_HOLDER_SET`, `CONTRACT_IN_FORCE`,
         `JURISDICTION_SET`, `LEDGER_OPEN` ; `EXTERNAL` : conditions tenues par une autre mission (`met = null`,
         `owner_mission`). Rôles : lecture de l'événement.
       parameters:
@@ -16959,14 +16606,6 @@ components:
       schema:
         type: string
         format: uuid
-    TemplateId:
-      name: template_id
-      in: path
-      required: true
-      description: Modèle de contrat du prestataire du chemin (sinon `404`).
-      schema:
-        type: string
-        format: uuid
     ContractId:
       name: contract_id
       in: path
@@ -18075,7 +17714,7 @@ components:
     OfflinePolicyLevel:
       type: object
       description: |
-        Valeurs posées à UN niveau de la hiérarchie (prestataire pour l'événement, événement, terminal). Une
+        Valeurs posées à UN niveau de la hiérarchie (plafond prestataire, organisateur, événement, terminal). Une
         valeur nulle ou absente hérite du niveau au-dessus. Montants en unités mineures, ≥ 0 ; 0 = interdit.
       properties:
         offline_enabled:
@@ -18125,11 +17764,11 @@ components:
       properties:
         level:
           type: string
-          enum: [OPERATOR_CEILING, EVENT, DEVICE]
+          enum: [OPERATOR_CEILING, ORGANIZER, EVENT, DEVICE]
         scope_id:
           type: string
           format: uuid
-          description: Événement (pour `OPERATOR_CEILING` et `EVENT`) ou terminal (pour `DEVICE`).
+          description: Prestataire, organisateur, événement ou terminal (le prestataire pour `OPERATOR_CEILING`).
         policy:
           $ref: '#/components/schemas/OfflinePolicyLevel'
         version:
@@ -22083,7 +21722,7 @@ components:
         `EVENT_SETTINGS_CHANGE` et `EVENT_OPERATOR_SETTINGS_CHANGE` → `updateEvent` (événement `LIVE`, réglages de
         l'organisateur ou du prestataire) ; `PARTICIPATION_CHANGE` → `createParticipation`, `updateParticipation`
         (événement `LIVE`) ; `FEE_RULE_CHANGE` → `createFeeRule`, `replaceFeeRule` (événement `LIVE`) ;
-        `CONTRACT_VERSION` → `createEventContractVersion`. Niveau plateforme (demande sans prestataire, décidée
+        `CONTRACT_VERSION` → `createOrganizerContractVersion`. Niveau plateforme (demande sans prestataire, décidée
         par un autre `PLATFORM_ADMIN`) : `PLATFORM_CONTRACT_VERSION` → `createPlatformContractVersion` ;
         `JURISDICTION_LIMITS_CHANGE` → `createJurisdictionProfileVersion` (plafond réglementaire modifié).
         Bracelets : `TAG_KEY_CREATE` → `requestTagKey` ; `TAG_DEK_ROTATE` → `requestDekRotation` ; `TAG_KEY_RETIRE` →
@@ -22102,7 +21741,7 @@ components:
         Cible 2.0 (ADR-303, ADR-305 ; opérations à ajouter au contrat, SPECIFICATION 2.0 §3.4) : `APP_PSP_SELECTION` →
         `setAppPspSelection` (moyen de l'app du prestataire ; remplacera `EVENT_PSP_SELECTION`) ; `EVENT_SETTLE` et
         `EVENT_CLOSE` → `transitionEventStatus` (vers `SETTLING`, puis `CLOSED`) ; `OFFLINE_LIMITS_CHANGE` →
-        `setOfflineCeiling`, `setEventOfflinePolicy`.
+        `setOfflineCeiling`, `setOrganizerOfflinePolicy`, `setEventOfflinePolicy`.
       enum: [ADJUSTMENT, ANOMALY_RESOLUTION, WAIVE_SEQ_GAP, FORCE_CENTRAL_AUTHORITY, REINSTATE_MEDIA, PAYOUT, DEVICE_JOURNAL_IMPORT, KYC_REVOCATION, PSP_CONFIGURATION, EVENT_PSP_SELECTION,
              WALLET_UNBLOCK, CASH_DEPOSIT,
              EVENT_GO_LIVE, EVENT_SETTINGS_CHANGE, EVENT_OPERATOR_SETTINGS_CHANGE, PARTICIPATION_CHANGE, FEE_RULE_CHANGE,
@@ -23272,9 +22911,8 @@ components:
       type: object
       description: |
         Version d'un contrat (`contract`, §4.3). Jamais modifiée. Champs propres au type : `platform_fee_mode`
-        (`PLATFORM_OPERATOR`) ; les autres (`OPERATOR_ORGANIZER`) : un contrat par événement (`event_id`), négocié
-        (`status`) et accepté par les deux parties. `valid_from` : pour un contrat `OPERATOR_ORGANIZER`, la date
-        d'acceptation par l'organisateur, posée par le système.
+        (`PLATFORM_OPERATOR`) ; `offline_loss_bearer`, `cash_diff_bearer`, `breakage_organizer_bps`
+        (`OPERATOR_ORGANIZER`).
       required: [contract_id, operator_id, kind, counterparty_id, version, valid_from, operator_fee_basis, chargeback_bearer]
       properties:
         contract_id:
@@ -23289,30 +22927,11 @@ components:
           type: string
           format: uuid
           description: Plateforme (`PLATFORM_OPERATOR`) ou organisateur (`OPERATOR_ORGANIZER`).
-        event_id:
-          type: [string, 'null']
-          format: uuid
-          description: Événement couvert (`OPERATOR_ORGANIZER`) ; nul pour `PLATFORM_OPERATOR`.
-        status:
-          anyOf:
-            - $ref: '#/components/schemas/ContractStatus'
-            - type: 'null'
-          description: Nul pour `PLATFORM_OPERATOR`.
         version:
           type: integer
           minimum: 1
         valid_from:
           $ref: '#/components/schemas/Timestamp'
-        operator_accepted_at:
-          anyOf:
-            - $ref: '#/components/schemas/Timestamp'
-            - type: 'null'
-        organizer_accepted_at:
-          anyOf:
-            - $ref: '#/components/schemas/Timestamp'
-            - type: 'null'
-        refusal_reason:
-          type: [string, 'null']
         platform_fee_mode:
           type:
             - string
@@ -23341,38 +22960,23 @@ components:
         chargeback_bearer:
           type: string
           enum: [ORGANIZER, OPERATOR]
-        psp_fee_bearer:
-          anyOf:
-            - $ref: '#/components/schemas/PspFeeBearer'
-            - type: 'null'
-        funds_holder:
-          anyOf:
-            - $ref: '#/components/schemas/FundsHolder'
-            - type: 'null'
-        funds_holder_party_id:
-          type: [string, 'null']
-          format: uuid
-        payout_delay:
-          type: [integer, 'null']
-          minimum: 0
-        payout_day_type:
-          anyOf:
-            - $ref: '#/components/schemas/PayoutDayType'
-            - type: 'null'
-    ContractStatus:
-      type: string
-      enum: [PROPOSED, ACCEPTED, REFUSED]
-    PspFeeBearer:
-      type: string
-      enum: [ORGANIZER, OPERATOR, CUSTOMER]
-    PayoutDayType:
-      type: string
-      enum: [BUSINESS_DAYS, CALENDAR_DAYS]
-      description: Jours ouvrés ou calendaires (valeurs à confirmer, ADR-392).
-    ContractTerms:
+    PlatformContractCreate:
       type: object
-      description: Termes négociables du contrat `OPERATOR_ORGANIZER` (SPEC §4.3), communs au contrat et au modèle.
+      required: [valid_from, platform_fee_mode]
+      additionalProperties: false
       properties:
+        valid_from:
+          $ref: '#/components/schemas/Timestamp'
+        platform_fee_mode:
+          type: string
+          enum: [IN_POOL, INVOICED]
+    OrganizerContractCreate:
+      type: object
+      required: [valid_from, offline_loss_bearer, cash_diff_bearer, breakage_organizer_bps]
+      additionalProperties: false
+      properties:
+        valid_from:
+          $ref: '#/components/schemas/Timestamp'
         offline_loss_bearer:
           type: string
           enum: [ORGANIZER, OPERATOR]
@@ -23391,136 +22995,6 @@ components:
           type: string
           enum: [ORGANIZER, OPERATOR]
           default: ORGANIZER
-        psp_fee_bearer:
-          $ref: '#/components/schemas/PspFeeBearer'
-        funds_holder:
-          $ref: '#/components/schemas/FundsHolder'
-        funds_holder_party_id:
-          type: [string, 'null']
-          format: uuid
-          description: Obligatoire si `funds_holder = THIRD_PARTY`, interdit sinon.
-        payout_delay:
-          type: integer
-          minimum: 0
-          description: Au plus `payout_delay_max` du profil de législation.
-        payout_day_type:
-          $ref: '#/components/schemas/PayoutDayType'
-    ContractFeeRuleInput:
-      type: object
-      description: Règle de frais ou de commission du prestataire, de portée `OPERATOR_CONTRACT` ; `scope_id` est le contrat créé.
-      required: [payer_purpose, beneficiary_purpose, basis, trigger]
-      properties:
-        payer_purpose: {type: string, minLength: 1}
-        beneficiary_purpose: {type: string, minLength: 1}
-        basis:
-          type: string
-          enum: [TOPUP_AMOUNT, SALE_AMOUNT, PER_MEDIA, PER_TERMINAL_DAY, PER_REFUND, FIXED, FEE_AMOUNT]
-        rate_bps: {type: integer, minimum: 0, maximum: 10000, default: 0}
-        fixed_amount: {type: integer, format: int64, minimum: 0, default: 0}
-        min_amount: {type: [integer, 'null'], format: int64, minimum: 0}
-        max_amount: {type: [integer, 'null'], format: int64, minimum: 0}
-        tax_code: {type: [string, 'null']}
-        tax_inclusive: {type: boolean, default: true}
-        trigger:
-          type: string
-          enum: [REALTIME, CLOSING]
-    PlatformContractCreate:
-      type: object
-      required: [valid_from, platform_fee_mode]
-      additionalProperties: false
-      properties:
-        valid_from:
-          $ref: '#/components/schemas/Timestamp'
-        platform_fee_mode:
-          type: string
-          enum: [IN_POOL, INVOICED]
-    EventContractCreate:
-      description: |
-        Proposition du prestataire pour un événement. `template_id` : modèle du même pays ; les champs présents
-        surchargent le modèle. Sans modèle, tous les termes obligatoires (`offline_loss_bearer`, `cash_diff_bearer`,
-        `breakage_organizer_bps`, `funds_holder`, `payout_delay`, `payout_day_type`) sont requis.
-      allOf:
-        - $ref: '#/components/schemas/ContractTerms'
-        - type: object
-          properties:
-            template_id:
-              type: string
-              format: uuid
-            fee_rules:
-              type: array
-              items:
-                $ref: '#/components/schemas/ContractFeeRuleInput'
-    EventContractVersionCreate:
-      description: "Nouvelle version après un refus : tous les termes sont repris, ceux du corps remplacent les précédents."
-      allOf:
-        - $ref: '#/components/schemas/ContractTerms'
-        - type: object
-          properties:
-            fee_rules:
-              type: array
-              items:
-                $ref: '#/components/schemas/ContractFeeRuleInput'
-    ContractRefusal:
-      type: object
-      additionalProperties: false
-      properties:
-        reason:
-          type: string
-          maxLength: 1000
-    EventRefusal:
-      type: object
-      required: [reason]
-      additionalProperties: false
-      properties:
-        reason:
-          type: string
-          minLength: 1
-          maxLength: 1000
-          description: Motif obligatoire du refus de l'événement (SPEC §4.3).
-    ContractTemplate:
-      description: Modèle de contrat du prestataire, par pays (SPEC §4.3).
-      allOf:
-        - $ref: '#/components/schemas/ContractTerms'
-        - type: object
-          required: [template_id, operator_id, name, country_code]
-          properties:
-            template_id: {type: string, format: uuid}
-            operator_id: {type: string, format: uuid}
-            name: {type: string, minLength: 1, maxLength: 200}
-            country_code: {type: string, pattern: '^[A-Z]{2}$'}
-            fee_rules:
-              type: array
-              items:
-                $ref: '#/components/schemas/ContractFeeRuleInput'
-    ContractTemplateCreate:
-      allOf:
-        - $ref: '#/components/schemas/ContractTerms'
-        - type: object
-          required: [name, country_code]
-          properties:
-            name: {type: string, minLength: 1, maxLength: 200}
-            country_code: {type: string, pattern: '^[A-Z]{2}$'}
-            fee_rules:
-              type: array
-              items:
-                $ref: '#/components/schemas/ContractFeeRuleInput'
-    ContractTemplateUpdate:
-      description: Au moins une clé. Le pays d'un modèle ne change pas.
-      allOf:
-        - $ref: '#/components/schemas/ContractTerms'
-        - type: object
-          properties:
-            name: {type: string, minLength: 1, maxLength: 200}
-            fee_rules:
-              type: array
-              items:
-                $ref: '#/components/schemas/ContractFeeRuleInput'
-    ContractTemplateDuplicate:
-      type: object
-      required: [name]
-      additionalProperties: false
-      properties:
-        name: {type: string, minLength: 1, maxLength: 200}
     ContractVersionCreate:
       type: object
       description: |
@@ -23642,7 +23116,13 @@ components:
         `lost_media_policy`, `deposit_cash_return_single_max`, `reversal_window_minutes`. Réglés
         par l'`OPERATOR_ADMIN` : les réglages des terminaux, `tap_replay_window_seconds`, `sync_deadline_hours`,
         `card_*`.
-      required: [event_id, operator_id, organizer_id, name, currency, timezone, status, starts_at, ends_at, contract_id, funds_holder, funds_holder_party_id, identity_mode, activation_modes, lost_media_policy, tap_replay_window_seconds, sync_deadline_hours, card_topup_daily_max_per_card, card_alert_cards_per_wallet, online_connect_timeout_ms, online_total_timeout_ms, online_retries, pending_sync_seconds, reconcile_sync_seconds, heartbeat_seconds, reversal_window_minutes, local_retention_days, ledger_id, config_version_id, country_code, published_at, accepted_at, refusal_reason]
+      required: [event_id, operator_id, organizer_id, name, currency, timezone, status, starts_at, ends_at,
+                 jurisdiction_id, contract_id, funds_holder, funds_holder_party_id, identity_mode,
+                 activation_modes, lost_media_policy, tap_replay_window_seconds,
+                 sync_deadline_hours, card_topup_daily_max_per_card, card_alert_cards_per_wallet,
+                 online_connect_timeout_ms, online_total_timeout_ms, online_retries, pending_sync_seconds,
+                 reconcile_sync_seconds, heartbeat_seconds, reversal_window_minutes, local_retention_days, ledger_id,
+                 config_version_id]
       properties:
         event_id:
           type: string
@@ -23672,39 +23152,17 @@ components:
             - string
             - 'null'
           format: date-time
-        country_code:
-          type: string
-          pattern: '^[A-Z]{2}$'
-          description: Pays de l'événement (ISO 3166-1 alpha-2). Modifiable tant que l'événement est `DRAFT`, non publié et sans contrat accepté (SPEC §4.1).
         jurisdiction_id:
           type: string
           format: uuid
-          readOnly: true
-          description: "Lecture seule : profil de législation actif aujourd'hui dans le pays de l'événement. Non stocké, non modifiable (SPEC §4.1)."
-        published_at:
-          anyOf:
-            - $ref: '#/components/schemas/Timestamp'
-            - type: 'null'
-          description: Publication vers le prestataire (SPEC §4.3).
-        accepted_at:
-          anyOf:
-            - $ref: '#/components/schemas/Timestamp'
-            - type: 'null'
-          description: Acceptation de l'événement par le prestataire.
-        refusal_reason:
-          type: [string, 'null']
-          description: Dernier motif de refus par le prestataire.
         contract_id:
           type:
             - string
             - 'null'
           format: uuid
-          description: Contrat de l'événement, renseigné dès sa proposition ; nul avant, et après un retrait ou un refus.
+          description: Version du contrat prestataire–organisateur applicable.
         funds_holder:
-          anyOf:
-            - $ref: '#/components/schemas/FundsHolder'
-            - type: 'null'
-          description: Recopié du contrat à son acceptation ; nul avant (SPEC §4.4).
+          $ref: '#/components/schemas/FundsHolder'
         funds_holder_party_id:
           type:
             - string
@@ -23792,10 +23250,8 @@ components:
       type: object
       description: |
         Création d'un événement. Les réglages omis prennent la valeur par défaut du schéma. Un `operator_id` reçu est
-        ignoré (prestataire du chemin). Le profil de législation n'est pas fourni : l'événement suit à tout moment le
-        profil actif de son pays (SPEC §4.1) ; un `jurisdiction_id` reçu est refusé (`400`). `currency` n'est pas
-        fournie : c'est la devise du profil du pays. `timezone` est facultatif : par défaut, le fuseau de la capitale.
-      required: [organizer_id, name, country_code]
+        ignoré (prestataire du chemin).
+      required: [organizer_id, name, currency, timezone, jurisdiction_id, funds_holder]
       additionalProperties: false
       properties:
         organizer_id:
@@ -23805,6 +23261,8 @@ components:
           type: string
           minLength: 1
           maxLength: 200
+        currency:
+          $ref: '#/components/schemas/Currency'
         timezone:
           type: string
         starts_at:
@@ -23817,10 +23275,21 @@ components:
             - string
             - 'null'
           format: date-time
-        country_code:
+        jurisdiction_id:
           type: string
-          pattern: '^[A-Z]{2}$'
-          description: Pays de l'événement (ISO 3166-1 alpha-2). Modifiable tant que l'événement est `DRAFT`, non publié et sans contrat accepté (SPEC §4.1).
+          format: uuid
+        contract_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        funds_holder:
+          $ref: '#/components/schemas/FundsHolder'
+        funds_holder_party_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
         identity_mode:
           type: string
           enum: [ANONYMOUS_ALLOWED, ACCOUNT_REQUIRED]
@@ -23845,10 +23314,11 @@ components:
     EventUpdate:
       type: object
       description: |
-        Modification d'un événement ; au moins une clé. Clés de l'`ORGANIZER_ADMIN` : `name`, `starts_at`, `ends_at`, `country_code`, `timezone`,
+        Modification d'un événement ; au moins une clé. Clés de l'`ORGANIZER_ADMIN` : `name`, `starts_at`, `ends_at`,
+        `jurisdiction_id`, `contract_id`, `funds_holder`, `funds_holder_party_id`,
         `identity_mode`, `activation_modes`, `lost_media_policy`, `deposit_cash_return_single_max`,
-        `reversal_window_minutes`. Clés de l'`OPERATOR_ADMIN` : toutes les autres. Le profil de législation (`jurisdiction_id`) n'est pas modifiable (SPEC §4.1). Une fois l'événement publié (`published_at` non nul), l'organisateur ne modifie plus `name`, `starts_at`, `ends_at`, `country_code` ni `timezone` ; ses réglages restent modifiables.
-        L'organisateur de l'événement ne change pas. Pays et fuseau ne se modifient que tant que l'événement est `DRAFT`, non publié et sans contrat accepté. Le prestataire ne modifie ni le nom, ni les dates, ni le pays ou le fuseau. Le champ `issuer` est retiré (ADR-307, ADR-313) : la plateforme est
+        `reversal_window_minutes`. Clés de l'`OPERATOR_ADMIN` : toutes les autres.
+        Devise, fuseau et organisateur ne changent pas ; `funds_holder` seulement en `DRAFT`. Le champ `issuer` est retiré (ADR-307, ADR-313) : la plateforme est
         l'émettrice des UV, et `funds_model` n'est pas modifiable par l'API.
       minProperties: 1
       additionalProperties: false
@@ -23867,12 +23337,21 @@ components:
             - string
             - 'null'
           format: date-time
-        country_code:
+        jurisdiction_id:
           type: string
-          pattern: '^[A-Z]{2}$'
-          description: Changer le pays change la devise (celle du profil du pays) et réapplique le fuseau par défaut (SPEC §4.1).
-        timezone:
-          type: string
+          format: uuid
+        contract_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        funds_holder:
+          $ref: '#/components/schemas/FundsHolder'
+        funds_holder_party_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
         identity_mode:
           type: string
           enum: [ANONYMOUS_ALLOWED, ACCOUNT_REQUIRED]
@@ -23950,7 +23429,7 @@ components:
             `SUSPENSE_ZERO`, `PARTY_POSITIONS_ZERO`, `PAYOUT_PENDING_ZERO`, `POSITIONS_SETTLED`,
             `NO_OPEN_CASH_SESSION`, `CLOSING_STEPS_DONE`, `PSP_RECONCILED` (calculée depuis
             la mission 9b : tous les comptes d'argent du PSP rapprochés). `CONFIGURATION` :
-            `EVENT_ACCEPTED`, `FUNDS_HOLDER_SET`, `CONTRACT_IN_FORCE`, `JURISDICTION_SET`, `LEDGER_OPEN`. `EXTERNAL` :
+            `FUNDS_HOLDER_SET`, `CONTRACT_IN_FORCE`, `JURISDICTION_SET`, `LEDGER_OPEN`. `EXTERNAL` :
             `CASH_DESKS_COUNTED`, `DEVICES_REPORTED`.
         met:
           type:

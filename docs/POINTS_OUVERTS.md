@@ -5117,8 +5117,11 @@ la fiche de la personne (champ de contrat `StaffUser.kc_sync_pending`, ADR-381, 
 ## 20. Revue de la spécification v3 (législation, contrats, événements) : consignation du 17/12/2026
 
 Branche `revue-specification-v3`. La revue a réécrit `SPECIFICATION.md` (§3.2, §4.1 à §4.4, §6.3, §12.1), `PRD.md` §2.2,
-`DECISIONS_ADR.md` (ADR-383 à ADR-392) et `openapi.yaml` (publication et acceptation de l'événement, contrat négocié par
-événement, modèles de contrat, profil de législation par pays). Les points ci-dessous restent à trancher par le porteur ;
+`DECISIONS_ADR.md` (ADR-383 à ADR-393) et proposait une réécriture de `openapi.yaml` (publication et acceptation de
+l'événement, contrat négocié par événement, modèles de contrat, profil de législation par pays, hors ligne par événement).
+Cette réécriture du contrat n'est **pas** fusionnée (17/12/2026, décision du porteur) : sans le code qui l'implémente, elle
+rendait la CI rouge (types générés périmés, gardes du contrat et balayages d'isolement). Elle reste lisible au commit
+`c45dce665` de la branche et sera reprise par la mission qui implémente ce fonctionnement. Les points ci-dessous restent à trancher par le porteur ;
 l'ordre suit la revue de cohérence du 17/12/2026. Aucun n'est un écart de sécurité accepté.
 
 ### Décisions à prendre
@@ -5155,7 +5158,7 @@ l'ordre suit la revue de cohérence du 17/12/2026. Aucun n'est un écart de séc
   `journal_transaction.jurisdiction_profile_id` ; garde de `post_transaction` avant l'acceptation du contrat ; droit de
   suppression retiré sur `jurisdiction_profile`. Les fichiers `.sql` générés ne se modifient pas : passer par les
   générateurs (`gen_tests.py`, `gen_golden.py`, `scenario_reference.json`).
-- **Hors ligne par événement (ADR-393).** Le contrat d'API et la spécification sont à jour ; restent le schéma SQL (`offline_policy.scope_type`, `OPERATOR_CEILING` rattaché à l'événement, `ORGANIZER` retiré, `effective_offline_policy`), le refus d'une valeur supérieure au niveau du dessus, le test de borne, la migration (OP-N362) et les mentions des routes retirées (`getOrganizerOfflinePolicy`, `setOrganizerOfflinePolicy`) dans les documents hors de la liste lue.
+- **Hors ligne par événement (ADR-393).** La spécification est à jour ; le contrat d'API reste à reprendre du commit `c45dce665` ; restent le schéma SQL (`offline_policy.scope_type`, `OPERATOR_CEILING` rattaché à l'événement, `ORGANIZER` retiré, `effective_offline_policy`), le refus d'une valeur supérieure au niveau du dessus, le test de borne, la migration (OP-N362) et les mentions des routes retirées (`getOrganizerOfflinePolicy`, `setOrganizerOfflinePolicy`) dans les documents hors de la liste lue.
 - **Références périmées** à `createOrganizerContractVersion` dans `docs/SPECIFICATION-2.0-CIBLE.md` et
   `docs/DOSSIER-DESIGN-BACKOFFICE.md`.
 - **`PROMPTS-A-ENVOYER.md`** : aucune mission n'a encore été rédigée pour ce nouveau fonctionnement (publication,
