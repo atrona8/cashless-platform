@@ -7316,6 +7316,7 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Statut** : Proposée, 17 décembre 2026 (décision du porteur, branche `revue-specification-v3`).
 - **Contexte.** `event.jurisdiction_id` était obligatoire et fourni à la création (ADR-81, SPEC §4.1). Un organisateur
   pouvait donc rattacher son événement au profil d'un autre pays que le sien.
+- **Révisée** par l'ADR-388 : le lien n'est plus stocké ni figé ; l'événement suit à tout moment le profil actif de son pays.
 - **Décision.** Le profil de législation dépend du pays. Le système relie à l'événement le profil du pays actif à la
   date de l'événement (`starts_at`) ; l'organisateur ne le choisit pas. Sans profil actif, l'événement ne passe pas
   `OPEN`. Le lien est figé à `LIVE`.
@@ -7392,13 +7393,16 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Décision.** Devise et fuseau reçoivent par défaut ceux du pays (devise du pays, fuseau de la capitale :
   `jurisdiction_profile.currency`, `default_timezone`) ; un changement de pays les réapplique. Pays, devise et
   fuseau sont modifiables tant que l'événement est `DRAFT`, non publié et sans contrat accepté. Le profil actif est la
-  version du pays la plus récente dont `valid_from` ≤ date de l'événement ; il est recalculé jusqu'à la publication,
-  puis figé. Le prestataire ne crée pas d'événement et ne modifie pas son nom, ses dates, son pays, sa devise ni son
+  version du pays la plus récente dont `valid_from` ≤ la date ; une version ne peut pas avoir un `valid_from` antérieur
+  à sa création. À tout moment, un événement est soumis au profil actif de son pays d'organisation, retrouvé à la date
+  de chaque opération (`occurred_at`) ; le lien n'est ni stocké ni figé, et une nouvelle version s'applique aussi aux
+  événements `LIVE`, pour les opérations postérieures. Le prestataire ne crée pas d'événement et ne modifie pas son nom, ses dates, son pays, sa devise ni son
   fuseau. L'organisateur lit le contrat soumis et l'accepte ou le refuse, sans en modifier les termes ; le prestataire
   le définit.
 - **Conséquences.** `openapi.yaml` : `createEvent` réservé à `ORGANIZER_ADMIN`, `currency` et `timezone` facultatifs à
   la création, `contract_id` retiré d'`EventCreate` et d'`EventUpdate`, `country_code`, `currency`, `timezone` dans
-  `EventUpdate`. Le profil gagne `currency` et `default_timezone` ; le contrat gagne `event_id`, `status`, `funds_holder`, `funds_holder_party_id`, `operator_accepted_at`, `organizer_accepted_at`. À faire : migration, droits.
+  `EventUpdate`. Le profil gagne `currency` et `default_timezone` ; le contrat gagne `event_id`, `status`, `funds_holder`, `funds_holder_party_id`, `operator_accepted_at`, `organizer_accepted_at`. `event.jurisdiction_id` disparaît (migration) ; `ledger_jurisdiction` retrouve le profil par pays et date. À faire :
+  migration, droits, version du profil gardée par écriture.
 - **Points ouverts.** (1) Le profil a un champ `currency` et ses plafonds sont dans cette devise : reste à décider si la devise de l'événement doit lui être égale. (2) Les comptes
   `A-*`, dont le titulaire est le détenteur des fonds, sont créés à la création de l'événement alors que le détenteur
   vient du contrat : à décider.
