@@ -40,7 +40,7 @@ export const APPROVAL_ACTION_ROLES: Readonly<Record<string, ActionRule>> = {
   DESK_DEBT_WRITEOFF: api('PLATFORM_ADMIN'), // cash-sessions/desk-debt-writeoff-action.ts
   CASH_DEPOSIT: api('ORGANIZER_ADMIN', 'OPERATOR_ADMIN'), // cash-sessions/cash-deposit-action.ts
   WALLET_UNBLOCK: api('OPERATOR_ADMIN'), // 14m (ADR-334) : deux administrateurs du prestataire ; chargebacks/wallet-unblock-action.ts
-  SALE_REVERSAL: api('SUPERVISOR', 'ORGANIZER_ADMIN'), // reversals/sale-reversal-action.ts
+  SALE_REVERSAL: spec('SUPERVISOR', 'ORGANIZER_ADMIN'), // SPEC §3.2 (ADR-122) ; reversals/sale-reversal-action.ts
   EVENT_GO_LIVE: api('ORGANIZER_ADMIN'), // events/status/go-live-action.ts
   EVENT_SETTLE: api('ORGANIZER_ADMIN'), // events/status/closing-actions.ts
   EVENT_CLOSE: api('ORGANIZER_ADMIN'), // events/status/closing-actions.ts

@@ -52,7 +52,22 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 ### 2.2 Configuration, contrats, détenteur des fonds (§4)
 - Cascade plateforme → prestataire → organisateur → événement → participation, versionnée ; bornée par le
   profil de législation (refus à l'enregistrement d'une configuration qui viole la loi). (§4.1)
-- Paramètres : `wallet_scope`, `funds_holder` (choix obligatoire), `issuer`, `identity_mode`, `activation_modes`,
+  Le profil de législation dépend du pays ; à tout moment, l'événement est soumis au profil actif de son pays
+  (personne ne le choisit) ; l'événement porte son pays (`country_code`) et sa devise est celle du profil. (§4.1)
+- Contrat prestataire–organisateur négocié : le prestataire définit et propose le contrat, l'organisateur le lit et
+  l'accepte ou le refuse sans en modifier les termes ; après un refus, le prestataire repropose. Le détenteur des fonds
+  en fait partie. L'événement ne passe `LIVE` que si le contrat est accepté ; une fois `LIVE`, le contrat est figé.
+  Chaque événement a son propre contrat. Le prestataire définit des modèles de contrat nommés par pays, créés par
+  duplication puis édition, et les applique à un événement accepté de ce pays.
+- Cycle de l'événement : seul l'organisateur crée l'événement (`DRAFT`) et le publie vers le prestataire, qui l'accepte
+  ou le refuse (motif obligatoire) ; après publication, l'organisateur ne modifie plus son identité (nom,
+  dates, pays, fuseau) mais garde ses réglages d'exploitation ; il peut retirer la publication. Le retrait et le refus suppriment le contrat. Pays et fuseau sont modifiables tant que
+  l'événement est `DRAFT`, non publié et sans contrat accepté ; la devise se déduit du pays, le fuseau prend par
+  défaut celui de la capitale. Le profil de législation dépend du pays et n'est jamais choisi ; ses plafonds sont en
+  UV. Le profil porte la loi (plafonds, taxes, casse, détenteurs de fonds permis, délai maximal de versement) ; le
+  contrat porte l'accord (détenteur des fonds, responsabilités, délai de versement, frais et commissions). Les UV sont
+  à consommer avant une date butoir fixée au niveau de la plateforme. (§4.1, §4.3, §6.3)
+- Paramètres : `wallet_scope`, `funds_holder` (élément du contrat prestataire–organisateur, choix obligatoire), `issuer`, `identity_mode`, `activation_modes`,
   `spend_order`, `refund_deadline`, `sync_deadline_hours`, plafonds carte, `breakage_destination`, etc. (§4.2)
 - Contrats versionnés `PLATFORM_OPERATOR` et `OPERATOR_ORGANIZER` (porteurs des pertes, part de casse, assiette, contestations). (§4.3)
 - Détenteur des fonds : `ORGANIZER`, `OPERATOR` ou `THIRD_PARTY` ; même modèle comptable. (§4.4)
@@ -185,7 +200,7 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   Recharge PSP testable de bout en bout en développement (10/11/2026) : configurations de démo, secrets de démo du faux coffre, route de simulation du paiement hors contrat, absente en production ; levée par la 12b (OP-N121, ADR-181).
 
 ### 2.6 En ligne, hors ligne, passerelle locale (§9, `sync_protocol.md`)
-- Snapshot signé, plafonds hors ligne par politique (`offline_policy`), refus par défaut. (§9.1 à §9.4)
+- Snapshot signé, plafonds hors ligne par politique (`offline_policy`), refus par défaut. Le prestataire autorise le hors ligne et fixe les plafonds pour chaque événement ; l'organisateur l'accepte ou non, peut rabaisser les plafonds sans les augmenter, et peut fixer des plafonds propres à certains terminaux. (§9.1 à §9.4, ADR-393)
 - Numérotation `seq` par terminal, lots de 500 opérations, registre des numéros, trous de séquence. (§9.5)
 - Conflits à la synchronisation : commerçant garanti, part non couverte en compte d'attente. (§9.6)
 - **Aucune recharge espèces hors ligne** (décision du porteur du 30/10/2026, mission 7) : `cash_topup_offline` est
@@ -1054,9 +1069,9 @@ ADR des patchs renumérotés 243 à 306. Puis :
   configuration PSP, l'administrateur du prestataire saisit les identifiants du fournisseur (et le titulaire des fonds
   dans une liste) ; l'API les dépose dans le coffre et garde la référence. Écart de sécurité consigné (OP-N323 : transit
   du secret, droit de création dans le coffre) ; levée par l'hébergement et la connexion du personnel.
-- **Qui paie les frais PSP (décision du porteur du 11/12/2026, ADR-347)** : `psp_fee_bearer` est choisi par le
-  **prestataire** pour chaque organisateur (et, au besoin, chaque événement), jamais par l'organisateur, qui ne peut plus
-  imputer les frais au prestataire ni aux festivaliers de lui-même.
+- **Qui paie les frais PSP (décision du porteur du 11/12/2026, ADR-347)** : `psp_fee_bearer` est un élément du
+  contrat prestataire–organisateur (ADR-391) : le prestataire le propose, l'organisateur l'accepte ou le refuse sans le
+  modifier, donc il ne peut toujours pas imputer les frais au prestataire ni aux festivaliers de lui-même.
 - **Création des comptes du personnel par le back-office (décision du porteur du 10/12/2026, hors mission, « pour aller
   plus vite »)** : un administrateur (plateforme, prestataire, organisateur) crée le compte de connexion d'une personne
   depuis « Personnel » (nom, e-mail ou téléphone), sans passer par la console Keycloak ni saisir `iss`/`sub`. L'API crée le

@@ -163,8 +163,8 @@ Les personnes sont dans `app_user`, leurs rôles dans `role_assignment` (rôle, 
 | Rôle | Portée | Peut |
 |---|---|---|
 | `PLATFORM_ADMIN` | Plateforme | Gérer les prestataires, les contrats plateforme–prestataire, la redevance, la supervision globale ; écrire les profils de législation (ADR-81) ; configurer le serveur d'identité (ADR-289) et le choix du compte SMS (`sms_operator_choice`, ADR-288) |
-| `OPERATOR_ADMIN` | Prestataire | Gérer ses organisateurs, les contrats, les index de clés, les plafonds maximaux ; lire les profils de législation ; demander et valider les versements dont il est le rôle (prestataire, plateforme : tableau ci-dessous) ; enregistrer le compte d'envoi des e-mails (ADR-287) et le mode SMS du prestataire (ADR-288). Ne crée ni code d'enrôlement (ADR-285), ni commerçant (ADR-284), ni vendeur (ADR-277), ni caissier (ADR-286), et n'attribue ni `SUPERVISOR`, ni `CASHIER`, ni `MERCHANT_ADMIN` (ADR-280) : `403 FORBIDDEN` (ADR-291, décision Q1 du 24/11/2026, `CHANGEMENTS_2.0.md` §12) |
-| `ORGANIZER_ADMIN` | Organisateur | Gérer ses événements, ses commerçants (création, invitation du premier `MERCHANT_ADMIN` d'un commerçant externe, ADR-284), les catalogues, les terminaux et leurs codes d'enrôlement (seul à les créer, ADR-285), la politique hors ligne ; gérer les vendeurs d'un commerçant interne (ADR-277) ; créer, modifier, habiliter, réactiver et retirer les caissiers, et lui seul (ADR-286) ; donner le rôle `SUPERVISOR` sur ses événements (ADR-280) ; débloquer vendeurs et caissiers ; valider les versements ; consulter les relevés |
+| `OPERATOR_ADMIN` | Prestataire | Gérer ses organisateurs ; accepter ou refuser les événements que ses organisateurs publient (motif obligatoire au refus) ; définir, proposer et supprimer des contrats et des modèles de contrat ; ne crée aucun événement ; les index de clés, les plafonds maximaux ; lire les profils de législation ; demander et valider les versements dont il est le rôle (prestataire, plateforme : tableau ci-dessous) ; enregistrer le compte d'envoi des e-mails (ADR-287) et le mode SMS du prestataire (ADR-288). Ne crée ni code d'enrôlement (ADR-285), ni commerçant (ADR-284), ni vendeur (ADR-277), ni caissier (ADR-286), et n'attribue ni `SUPERVISOR`, ni `CASHIER`, ni `MERCHANT_ADMIN` (ADR-280) : `403 FORBIDDEN` (ADR-291, décision Q1 du 24/11/2026, `CHANGEMENTS_2.0.md` §12) |
+| `ORGANIZER_ADMIN` | Organisateur | Créer et gérer ses événements, les publier ou retirer leur publication ; lire le contrat que le prestataire lui soumet pour un événement et l'accepter ou le refuser, sans en modifier les termes ; gérer ses commerçants (création, invitation du premier `MERCHANT_ADMIN` d'un commerçant externe, ADR-284), les catalogues, les terminaux et leurs codes d'enrôlement (seul à les créer, ADR-285), la politique hors ligne ; gérer les vendeurs d'un commerçant interne (ADR-277) ; créer, modifier, habiliter, réactiver et retirer les caissiers, et lui seul (ADR-286) ; donner le rôle `SUPERVISOR` sur ses événements (ADR-280) ; débloquer vendeurs et caissiers ; valider les versements ; consulter les relevés |
 | `SUPERVISOR` | Événement (un ou plusieurs événements d'un même organisateur), jusqu'au passage en `CLOSED` ou un retrait plus tôt (ADR-280) | Sur tous les stands et guichets de son événement, jamais ailleurs. Valider sur place, par jeton d'approbation : annulation hors délai, caution rendue en espèces au-delà du plafond, achat « Autre » au-delà du plafond, sortie de liste noire, fermeture d'une session de caisse, déblocage d'un vendeur ou d'un caissier. Au back-office : lever un trou de séquence, importer le journal d'un terminal révoqué, sortir un bracelet de la liste noire (avec un second valideur), demander une annulation (`SALE_REVERSAL`, ADR-122), fermer une session de caisse (`closeCashSession`), consulter et débloquer vendeurs (`unlockVendor`, ADR-279) et caissiers (`unlockCashier`, ADR-286), prendre en charge les appels des stands (ADR-281). Ne gère ni vendeurs, ni caissiers, ni catalogues, ni commerçants, ni réglages, ni versements. Sur un terminal, il n'agit que par jeton d'approbation |
 | `CASHIER` | Événement, jusqu'au passage en `CLOSED` (ADR-286) | Au guichet (`TOPUP_DESK`) : achats d'UV en espèces et en « Autre », cautions, restitutions, remplacements, identification d'un festivalier (KYC, §6.3), déclaration de perte (`reportMediaLost`, ADR-269), remise en stock d'un bracelet `POOL` (`reassignPoolMedia`, ADR-270). Compte du serveur d'identité sans accès au back-office. Une personne NE DOIT PAS être `CASHIER` et `SUPERVISOR` sur le même événement (contrainte en base, `409 CONFLICT_STATE`) |
 | `MERCHANT_ADMIN` | Commerçant | Consulter ses ventes et relevés ; gérer ses vendeurs (création, habilitation par point de vente, réinitialisation, retrait, déblocage ; ADR-277, ADR-279) ; inviter d'autres administrateurs du commerçant (ADR-284) ; si l'organisateur l'autorise, gérer son catalogue ; régler `vendor_pin_mode` pour sa participation (ADR-277, ADR-291, décision Q2 du 24/11/2026) |
@@ -216,7 +216,7 @@ Les personnes sont dans `app_user`, leurs rôles dans `role_assignment` (rôle, 
 
    Le serveur DOIT vérifier la signature, l'expiration, que le `jti` n'a pas servi, `act` et `act_hash`, `sub` ≠ appelant et le rôle du valideur (`SUPERVISOR` de l'événement seul sur un terminal : l'`ORGANIZER_ADMIN`, sans PIN, n'y est jamais valideur, ADR-362, OP-N336), la liaison du jeton à l'action et au terminal tenue en base (`approval_token_grant`, ADR-362, OP-N335) ; le valideur transmis à la base est le `sub` du jeton. Aucun jeton dont le valideur est la personne connectée sur le terminal. Jeton absent alors qu'il est requis : `403 APPROVAL_REQUIRED`. Jeton invalide, expiré, déjà utilisé, d'une autre action ou de la même personne : `403 APPROVAL_INVALID`. Opérations concernées :
    - caution rendue en espèces au guichet au-delà de `event.deposit_cash_return_single_max` (§7.9) : `releaseMedia` ;
-   - annulation d'une vente hors de la fenêtre du terminal ou d'un autre vendeur (`SUPERVISOR` seul, ADR-122) ;
+   - annulation d'une vente hors de la fenêtre du terminal ou d'un autre vendeur, par jeton sur place (`SUPERVISOR` seul valideur, ADR-122) ;
    - sortie de liste noire faite sur place au guichet (`reinstate_media`, rôle `SUPERVISOR`), quand l'opération sera ajoutée au contrat ;
    - fermeture d'une session de caisse au guichet (`closeCashSession`, ADR-286, ADR-290 K4) ;
    - achat d'UV en « Autre » au-delà de `event.other_payment_supervisor_threshold` (`SUPERVISOR`, ADR-293) ;
@@ -234,8 +234,11 @@ Les personnes sont dans `app_user`, leurs rôles dans `role_assignment` (rôle, 
 | `DEVICE_JOURNAL_IMPORT` | Import du journal d'un terminal révoqué (`importDeviceJournal`) | `SUPERVISOR` |
 | `FORCE_CENTRAL_AUTHORITY` | Reprise forcée de l'autorité de débit (`requestDebitAuthorityChange`, `force = true`) | `OPERATOR_ADMIN` |
 | `KYC_REVOCATION` | Révocation d'une identification (`revokeKycVerification`) | `OPERATOR_ADMIN` ou `ORGANIZER_ADMIN` |
+| `SALE_REVERSAL` | Annulation d'une vente depuis le back-office (`reversePayment`, source `BACKOFFICE`) | Demande : `SUPERVISOR` ou `ORGANIZER_ADMIN` de l'événement de la vente (ADR-122) ; approbation : une seconde personne distincte |
 
 Le changement de plafond hors ligne ou réglementaire et les opérations sur les clés suivent le même flux de back-office ; leur nom d'action DOIT être ajouté à la liste de `approval_request.action` par migration, avec l'opération correspondante.
+
+**Annulation hors délai demandée par le terminal (ADR-333, OP-N303).** Exception au principe de la double validation, écart qui affaiblit un contrôle, accepté par le porteur le 10/12/2026. Le terminal de la vente demande l'annulation en ligne (`createSaleReversalRequest`, session de vendeur ouverte). Un `SUPERVISOR` de l'événement, réauthentifié depuis moins de 300 s, la valide ou la refuse seul (`validateSaleReversalRequest`), sans seconde personne ni plafond de montant. L'écriture est l'inverse exact de la vente ; la demande est refusée hors `LIVE` et la validation hors `LIVE` et `CLOSING`.
 
 **Services techniques et droits KMS** (rôles IAM distincts, §7.4, §13.2) :
 
@@ -257,19 +260,23 @@ La configuration se résout du plus général au plus précis : **plateforme →
 
 Le **profil de législation** (`jurisdiction_profile`, par pays et versionné) fixe des bornes que la cascade NE DOIT PAS franchir. Une configuration qui les viole DOIT être refusée à l'enregistrement, avec un message qui cite la règle. Exemple : si la loi impose un plafond de solde de 200 000 par portefeuille non identifié, un réglage à 500 000 est refusé.
 
+Le profil dépend du pays. Chaque profil appartient à un seul pays et porte un numéro de version. Une version ne peut pas avoir un `valid_from` antérieur à sa date de création : aucune règle légale ne s'applique rétroactivement. Le profil actif à une date est la version du pays la plus récente dont `valid_from` est antérieur ou égal à cette date. **À tout moment, un événement est soumis au profil de législation actif dans son pays d'organisation** (`event.country_code`). Personne ne le choisit ni ne le remplace, et il n'est pas figé sur l'événement : à chaque contrôle (plafonds, taxes, casse, conservation) et à chaque écriture, la base retrouve le profil actif du pays à la date de l'opération (`occurred_at`), et l'écriture garde la version utilisée (`journal_transaction.jurisdiction_profile_id`). La date de référence est celle de `occurred_at` en UTC, comme les limites mensuelles (§6.3). Les versions d'un profil ne sont jamais supprimées ni modifiées : on en ajoute une. Un pays qui a eu un profil actif en a donc toujours un, et un pays sans profil n'accepte aucun événement. Quand une nouvelle version entre en vigueur, elle s'applique donc aussi aux événements déjà `LIVE`, pour les opérations postérieures à son `valid_from`. Un événement sans profil actif dans son pays ne peut être ni publié ni passer `LIVE` (`JURISDICTION_SET` non remplie).
+
+L'événement porte son pays (`event.country_code`, ISO 3166-1 alpha-2, obligatoire à la création), sa devise (`event.currency`) et son fuseau horaire (`event.timezone`). **La devise de l'événement est toujours celle du profil de législation de son pays** (`jurisdiction_profile.currency`) : elle n'est pas saisie, elle se déduit du pays, et un changement de pays change la devise. Les plafonds du profil sont des montants en UV (§6.3). La devise d'un pays est la même dans toutes les versions de son profil. Le fuseau horaire est fixé par défaut à celui de la capitale du pays (`jurisdiction_profile.default_timezone`) ; il est réappliqué quand l'organisateur change le pays, et il peut ensuite le modifier. Pays et fuseau sont modifiables par l'organisateur tant que l'événement est `DRAFT`, non publié et sans contrat accepté ; ensuite ils sont figés. Aucune écriture n'existant avant l'acceptation du contrat (§12.1), changer le pays ne peut jamais toucher des écritures passées.
+
 Chaque transaction DOIT enregistrer la version de configuration qui a servi à la calculer (paramètre `p_config_version` de `post_transaction`, stocké dans `journal_transaction.config_version_id`) ; chaque ligne de frais DOIT enregistrer sa règle (champ `fee_rule_id` de la ligne, stocké dans `posting.fee_rule_id`).
 
 **Qui règle chaque niveau (décisions du porteur du 11/12/2026, ADR-347 et ADR-349)** : la plateforme règle son niveau ;
 le **prestataire** règle le sien **et celui de chacun de ses organisateurs**, toutes clés comprises (l'organisateur lit sa
 configuration, il ne la publie pas) ; à l'événement, chaque clé est réglée par le rôle que désigne le catalogue (les
-paramètres marqués « prestataire » ci-dessous, et `psp_fee_bearer`, par le prestataire ; les autres par l'organisateur).
+paramètres marqués « prestataire » ci-dessous, par le prestataire ; les autres par l'organisateur).
 
 ### 4.2 Paramètres
 
 | Paramètre | Niveau | Valeurs | Défaut | Effet |
 |---|---|---|---|---|
 | `wallet_scope` | Organisateur ou événement | `EVENT`, `ORGANIZER` | `EVENT` | Périmètre du grand livre : un par événement, ou un par organisateur (lieu permanent) |
-| `funds_holder` | Événement | `ORGANIZER`, `OPERATOR`, `THIRD_PARTY` | **Aucun : choix obligatoire** | Titulaire des comptes d'argent (`A-*`), donc qui verse. La colonne `event.funds_holder` fait foi ; ce n'est pas un réglage de la cascade (§4.4) |
+| `funds_holder` | Contrat | `ORGANIZER`, `OPERATOR`, `THIRD_PARTY` | **Aucun : choix obligatoire** | Titulaire des comptes d'argent (`A-*`), donc qui verse. Il est fixé par le contrat `OPERATOR_ORGANIZER` (§4.3) et recopié dans `event.funds_holder`, qui fait foi pour le grand livre ; ce n'est pas un réglage de la cascade (§4.4) |
 | `issuer` | Événement | `ORGANIZER`, `OPERATOR` | `ORGANIZER` | Qui doit les crédits aux festivaliers ; détermine le régime légal |
 | `identity_mode` | Événement | `ANONYMOUS_ALLOWED`, `ACCOUNT_REQUIRED` | `ANONYMOUS_ALLOWED` | Compte festivalier facultatif ou obligatoire dès l'activation |
 | `activation_modes` | Événement | Sous-ensemble de `DESK`, `SELF_APP`, `FIRST_TOPUP` | `{DESK}` | Modes d'activation autorisés (§7.8) |
@@ -280,10 +287,11 @@ paramètres marqués « prestataire » ci-dessous, et `psp_fee_bearer`, par le p
 | `sync_deadline_hours` | Événement (prestataire) | Heures, 1 à 720 | 72 | Date limite de synchronisation = fin de l'événement (`ends_at`, à défaut passage en `CLOSING`) + ce délai (`event_sync_deadline`, ADR-73, §12.1) |
 | `card_topup_daily_max_per_card` | Événement (prestataire) | Montant | 100 000 | Recharge par carte : plafond par carte et par jour (ADR-77, §11.1) |
 | `card_alert_cards_per_wallet` | Événement (prestataire) | Nombre, 2 à 20 | 3 | Alerte `CARD_VELOCITY` à partir de ce nombre de cartes sur un portefeuille (ADR-77) |
-| `psp_fee_bearer` | Événement ; **choisi par le prestataire** pour chaque organisateur (et, au besoin, chaque événement), jamais par l'organisateur (ADR-347) | `ORGANIZER`, `OPERATOR`, `CUSTOMER` | `ORGANIZER` | Compte débité par les frais du prestataire de paiement |
+| `psp_fee_bearer` | Contrat `OPERATOR_ORGANIZER` (§4.3) : proposé par le prestataire, accepté ou refusé par l'organisateur, qui ne peut ni le choisir ni le modifier (ADR-347, ADR-391) | `ORGANIZER`, `OPERATOR`, `CUSTOMER` | `ORGANIZER` | Compte débité par les frais du prestataire de paiement |
 | `breakage_destination` | Législation | `ORGANIZER`, `OPERATOR`, `LEGAL_ACCOUNT` | Selon le profil | Destination de la casse. `ORGANIZER` ou `OPERATOR` : partage selon le contrat ; `LEGAL_ACCOUNT` : compte `L-LEGAL-CASSE` ; `NONE` est retirée (ADR-302, ADR-309) : refusée par la base ; une ligne existante reste lisible |
+| `uv_deadline` | Plateforme | Date | Aucun | Date butoir de consommation des UV, fixée par la plateforme pour tous les événements ; les UV non consommées à cette date passent en casse définitive (§12.1). Le type exact (date fixe ou délai depuis l'émission) reste à confirmer (ADR-389) |
 | `inactivity_breakage_days` | Organisateur (si `wallet_scope = ORGANIZER`) | Jours | Aucun | Casse des portefeuilles durables inactifs |
-| `offline_policy` | Organisateur, événement, terminal | §9.3 | Hors ligne interdit | Autorisation et plafonds du hors ligne |
+| `offline_policy` | Prestataire (autorisation et plafonds par événement), organisateur (acceptation et plafonds de l'événement), terminal | §9.3 | Hors ligne interdit | Autorisation et plafonds du hors ligne |
 | Plafonds réglementaires | Législation | §6.3 | Provisoires, §6.5 et §17.2 | Refus des recharges au-delà |
 | Taxes et arrondis | Législation (`rules`) | Taux en points de base, mode d'arrondi | 18 %, arrondi §5.5 (OP-N3) | Lignes de taxe |
 | Durée de conservation des données | Législation (`rules`) | Jours | Voir OP-N12 | Purge ou anonymisation (§13.5) |
@@ -293,9 +301,34 @@ paramètres marqués « prestataire » ci-dessous, et `psp_fee_bearer`, par le p
 | Contrat (`contract.kind`) | Champs obligatoires | Effet |
 |---|---|---|
 | `PLATFORM_OPERATOR` | `platform_fee_mode` (`IN_POOL` : prélevée dans le pool par écriture `PLATFORM_FEE` ; `INVOICED` : facturée hors grand livre) | Redevance de la plateforme |
-| `OPERATOR_ORGANIZER` | `offline_loss_bearer`, `cash_diff_bearer` (`ORGANIZER` ou `OPERATOR`), `breakage_organizer_bps` (0 à 10 000) ; `operator_fee_basis` (`GROSS` par défaut ; `NET_OF_REFUNDS` gardée au contrat, sans remboursement elle vaut `GROSS`, ADR-309) ; `chargeback_bearer` (`ORGANIZER` par défaut, ou `OPERATOR`) | Qui supporte les pertes hors ligne et les écarts de caisse ; part de la casse revenant à l'organisateur, le reste au prestataire ; assiette des frais du prestataire assis sur les recharges (§5.6, ADR-68) ; qui supporte les contestations carte non couvertes par le solde (ADR-77) |
+| `OPERATOR_ORGANIZER` | `offline_loss_bearer`, `cash_diff_bearer` (`ORGANIZER` ou `OPERATOR`), `breakage_organizer_bps` (0 à 10 000) ; `operator_fee_basis` (`GROSS` par défaut ; `NET_OF_REFUNDS` gardée au contrat, sans remboursement elle vaut `GROSS`, ADR-309) ; `chargeback_bearer` (`ORGANIZER` par défaut, ou `OPERATOR`) ; `psp_fee_bearer` (`ORGANIZER` par défaut, `OPERATOR` ou `CUSTOMER`) ; `funds_holder` (`ORGANIZER`, `OPERATOR` ou `THIRD_PARTY`, sans défaut) et `funds_holder_party_id` (obligatoire si `THIRD_PARTY`, interdit sinon) ; `payout_delay` (nombre de jours) et `payout_day_type` (jours ouvrés ou calendaires), au plus `payout_delay_max` du profil ; `event_id` (l'événement couvert) ; `status` (§4.3) | Qui détient les fonds (§4.4) ; délai de versement ; qui supporte les pertes hors ligne et les écarts de caisse ; part de la casse revenant à l'organisateur, le reste au prestataire ; assiette des frais du prestataire assis sur les recharges (§5.6, ADR-68) ; qui supporte les contestations carte non couvertes par le solde (ADR-77) ; compte débité par les frais du prestataire de paiement (§5.6) |
 
-Les contrats sont versionnés (`version`, `valid_from`). Un contrat ne se modifie pas : on en crée une nouvelle version.
+Les contrats sont versionnés (`version`, `valid_from`). Pour un contrat `OPERATOR_ORGANIZER`, `valid_from` n'est pas saisi : c'est la date d'acceptation par l'organisateur, renseignée par le système. Un contrat ne se modifie pas : on en crée une nouvelle version. Chaque contrat `OPERATOR_ORGANIZER` porte l'événement qu'il couvre (`event_id`), son statut (`status` : `PROPOSED`, `ACCEPTED`, `REFUSED`), le détenteur des fonds (`funds_holder`, `funds_holder_party_id`) et les dates d'acceptation (`operator_accepted_at`, `organizer_accepted_at`).
+
+**Ce que porte le contrat, et ce que porte le profil.** Le profil dit ce que la loi impose ; le contrat dit ce que les parties conviennent.
+- Le **profil** (par pays, posé par la plateforme) porte : la devise, le fuseau de la capitale, les plafonds et limites (en UV), le seuil KYC, les taxes et arrondis (`rules`), la conservation des données, le délai minimal de remboursement, la destination de la casse (`breakage_destination`), les modes d'app permis (`app_modes_allowed`), les détenteurs de fonds permis (`funds_holders_allowed`) et le délai maximal de versement (`payout_delay_max`).
+- Le **contrat** porte : le détenteur des fonds (dans `funds_holders_allowed`), `offline_loss_bearer`, `cash_diff_bearer`, `chargeback_bearer`, `psp_fee_bearer`, `breakage_organizer_bps` (utile seulement si la destination de la casse est `ORGANIZER` ou `OPERATOR`), `operator_fee_basis`, le délai de versement (`payout_delay`, `payout_day_type`, au plus `payout_delay_max`) et **les frais et commissions du prestataire**.
+- Les frais et commissions sont les règles `fee_rule` de portée `OPERATOR_CONTRACT` rattachées au contrat. Elles sont négociées avec lui, figées à `LIVE`, et supprimées avec lui (archivées s'il a été accepté).
+- Le contrat est validé contre le profil quand le prestataire le propose. Le cas d'une nouvelle version du profil qui contredit un contrat déjà accepté reste à décider (ADR-388).
+
+**Négociation du contrat `OPERATOR_ORGANIZER`.** Chaque version a un statut (`contract.status`) : `PROPOSED`, `ACCEPTED` ou `REFUSED`.
+1. Le prestataire (`OPERATOR_ADMIN`) propose une version : statut `PROPOSED`. Sa proposition vaut son acceptation (`operator_accepted_at`).
+2. L'organisateur (`ORGANIZER_ADMIN`) lit le contrat qui lui est soumis, sans pouvoir en modifier aucun terme, et l'accepte (`ACCEPTED`, `organizer_accepted_at`) ou le refuse (`REFUSED`, motif facultatif). Une version décidée ne change plus.
+3. Après un refus, le prestataire propose une nouvelle version (`version` + 1). Les versions refusées restent consultables jusqu'à la suppression du contrat (retrait ou refus de l'événement).
+4. Un contrat est en vigueur seulement si ses deux parties l'ont accepté (`ACCEPTED`).
+5. Un événement ne peut passer de `DRAFT` à `LIVE` que si son contrat est `ACCEPTED`. Une fois l'événement `LIVE`, son contrat ne peut plus être remplacé ni modifié.
+
+**Publication et acceptation de l'événement.** Seul l'organisateur crée un événement ; le prestataire n'en crée jamais et ne modifie ni son nom, ni ses dates, ni son pays ou son fuseau. L'événement est `DRAFT`. L'organisateur le **publie** vers son prestataire (`event.published_at`, sans nouveau statut). Le prestataire l'**accepte** (`event.accepted_at`) ou le **refuse** avec un motif obligatoire (`event.refusal_reason`, non vide, enregistré avec l'auteur et la date). Le refus retire la publication : l'identité de l'événement redevient modifiable et l'organisateur le republie après correction. Après la publication, l'organisateur ne peut plus modifier l'**identité** de l'événement (nom, dates, pays, fuseau). Ses **réglages d'exploitation** (modes d'activation, mode d'identité, politique des bracelets perdus, plafond de caution rendue en espèces, délai d'annulation, etc.) restent modifiables, avant et après `LIVE`, dans les bornes du profil et du prestataire (§4.2). Pour changer l'identité, il retire la publication (`published_at` remis à nul), tant que l'événement est `DRAFT`. Le retrait et le refus suppriment le contrat de l'événement, quel que soit son statut (`PROPOSED`, `ACCEPTED` ou `REFUSED`) et toutes ses versions : l'événement n'a plus de contrat, `event.contract_id`, `event.funds_holder` et `event.funds_holder_party_id` sont remis à nul. Un contrat qui n'a jamais été accepté (`PROPOSED`, `REFUSED`) est supprimé sans archive. Un contrat qui a été `ACCEPTED` est archivé en lecture seule (`contract_archive`) avant sa suppression. Dans les deux cas, la suppression est inscrite au journal d'audit (contrat supprimé, auteur, motif). Après l'acceptation de l'événement, le prestataire définit le contrat à adosser à l'événement (à partir d'un modèle ou à la main), puis le propose ; le profil de législation est celui du pays de l'événement (§4.1) et ne se change pas. `event.contract_id` est renseigné dès que le prestataire propose le contrat ; `event.funds_holder` et `event.funds_holder_party_id` ne sont recopiés qu'à son acceptation (`ACCEPTED`, §4.4). Un contrat ne peut être proposé que pour un événement accepté par le prestataire.
+
+**Un contrat par événement.** Chaque événement a son propre contrat `OPERATOR_ORGANIZER` : un contrat ne couvre jamais deux événements. Le détenteur des fonds, la négociation et le gel à `LIVE` valent donc pour un seul événement.
+
+**Modèles de contrat.** Pour faciliter la saisie, le prestataire (`OPERATOR_ADMIN`) définit des modèles de contrat (`contract_template`), propres à son compte et à un pays (`country_code`).
+- Un modèle a un nom (`name`, obligatoire, unique par prestataire et par pays) et porte les mêmes champs que le contrat (§4.3 ci-dessus), y compris le délai de versement, `psp_fee_bearer` et les règles de frais et commissions du prestataire (copiées en règles `OPERATOR_CONTRACT` du nouveau contrat à l'application), sauf `funds_holder_party_id` si le détenteur est `THIRD_PARTY` et que la partie dépend de l'événement.
+- Le prestataire crée un modèle par duplication d'un modèle existant, puis l'édite : la copie reçoit un nouveau nom et n'a aucun lien avec l'original. Un modèle peut aussi être créé de zéro.
+- Un modèle peut être modifié librement : il n'est pas un contrat et n'engage personne.
+- Le prestataire applique un modèle à un événement accepté dont le pays est celui du modèle (`event.country_code`) : les valeurs du modèle sont copiées dans un nouveau contrat `PROPOSED` de cet événement ; il peut les surcharger dans la même demande, car un contrat proposé ne se modifie plus. Modifier ou supprimer le modèle ensuite ne touche aucun contrat déjà créé.
+
+Ces règles ne visent pas le contrat `PLATFORM_OPERATOR`, qui n'est pas négocié. À la migration, les contrats `OPERATOR_ORGANIZER` existants passent `ACCEPTED` (ADR-384).
 
 ### 4.4 Détenteur des fonds
 
@@ -305,7 +338,7 @@ Les contrats sont versionnés (`version`, `valid_from`). Un contrat ne se modifi
 | `THIRD_PARTY` | Compte cantonné ou établissement agréé, avec mandat (partie de type `THIRD_PARTY`) | Prestataire, selon le grand livre, avec validation de l'organisateur |
 | `ORGANIZER` | Organisateur | Organisateur |
 
-Le détenteur des fonds est la colonne `event.funds_holder`, qui fait foi ; aucune configuration de la cascade ne la remplace. Le modèle comptable est identique dans les trois cas. Seuls changent le titulaire des comptes d'argent et la personne autorisée à initier un versement. Un versement NE DOIT JAMAIS dépasser le droit net du bénéficiaire dans le grand livre. Les identifiants des comptes marchands chez les prestataires de paiement sont rattachés au détenteur des fonds (ADR-70).
+Le détenteur des fonds est un élément du contrat `OPERATOR_ORGANIZER` (§4.3) : il est proposé par le prestataire, accepté ou refusé par l'organisateur, et figé comme le reste du contrat. Quand le contrat est rattaché à l'événement, il est recopié dans `event.funds_holder` (et `funds_holder_party_id`), qui fait foi pour le grand livre ; aucune configuration de la cascade ne le remplace. Il ne se saisit ni ne se modifie sur l'événement. Il n'est connu et recopié dans l'événement qu'à l'acceptation du contrat (`ACCEPTED`), et jamais avant : les comptes d'argent `A-*` sont rattachés à leur titulaire à ce moment, et la base refuse toute écriture sur le grand livre de l'événement jusque-là. Une version `ACCEPTED` est exigée avant `LIVE`. Le modèle comptable est identique dans les trois cas. Seuls changent le titulaire des comptes d'argent et la personne autorisée à initier un versement. Un versement NE DOIT JAMAIS dépasser le droit net du bénéficiaire dans le grand livre. Les identifiants des comptes marchands chez les prestataires de paiement sont rattachés au détenteur des fonds (ADR-70).
 
 **Modèle `PLATFORM` (ADR-313, mission J).** Pour tout grand livre d'événement ouvert après la
 migration `0106` (`ledger.funds_model = 'PLATFORM'`), la plateforme est l'**émetteur** des UV et la
@@ -571,6 +604,13 @@ Chaque refus de la base a un SQLSTATE propre. L'API DOIT traduire le SQLSTATE (j
 | Passage (`tap_id`) déjà utilisé par une autre écriture, ou écriture `ONLINE` plus de `tap_replay_window_seconds` après la lecture | `CL022` | `TAP_UNUSABLE` | Refus ; le terminal relit le bracelet |
 | Demande d'approbation expirée, déjà décidée, ou décidée par son auteur ; passage d'état ou modification interdits (`decide_approval_request`, garde de `approval_request`) | `CL023` | `APPROVAL_INVALID` (409) | Refus ; une demande expirée passe `EXPIRED` (la fonction renvoie NULL, l'API répond 409) ; l'auteur refait une demande si besoin |
 | *(retiré)* `CL024`, annulation de casse ou réclamation tardive hors bornes (`check_late_claim` supprimée) | `CL024` | — | Code réservé, jamais réutilisé |
+| Session de vendeur absente, close, expirée, ouverte sur un autre terminal, ou vendeur désactivé ou bloqué | `CL032` | `VENDOR_SESSION_INVALID` (409) | Refus ; ouvrir une nouvelle session |
+| Lignes de vente refusées : article inconnu, inactif ou d'un autre point de vente ; prix ou taux ni courant ni servi au terminal ; somme différente du montant | `CL034` | `SALE_LINES_INVALID` (422) | Refus ; le terminal se resynchronise |
+| Transaction déjà annulée (contrainte `journal_transaction_reverses_once`) | `CL035` | `ALREADY_REVERSED` (409) | Refus |
+| Transaction non annulable : type, vendeur ou terminal différent | `CL036` | `REVERSAL_NOT_ALLOWED` (422) | Refus |
+| Délai d'annulation du terminal dépassé (`reversal_window_minutes`, §9.8) | aucun (contrôle de l'API) | `REVERSAL_WINDOW_EXPIRED` (409) | Refus |
+| Jeton de QR client inconnu, expiré, déjà utilisé, annulé ou d'un autre événement | aucun | `QR_TOKEN_INVALID` (422) | Refus ; réponse unique, sans dire lequel des cas |
+| Vente ou annulation reçue en synchronisation alors que l'événement est en `SETTLING` ou au-delà (ADR-49) | aucun | `SYNC_DEADLINE_PASSED` | Raison de rejet de l'opération du lot, anomalie `LATE_OFFLINE_SYNC` ; le commerçant reste garanti par une écriture du back-office (`sync_protocol.md` §7.2) |
 | Objet d'un autre prestataire, ou inexistant | `P0002` (`no_data_found`) | `NOT_FOUND` | Même réponse dans les deux cas, sans détail |
 | Écriture manuelle sans seconde personne, type inconnu, contre-passation sans original | `23514` (`check_violation`) | `FORBIDDEN` ou `VALIDATION_FAILED` selon la contrainte | Refus |
 
@@ -598,7 +638,7 @@ Un portefeuille a deux comptes : `WALLET_PAID` (remboursable) et `WALLET_PROMO` 
 
 ### 6.3 Plafonds réglementaires
 
-Le profil de législation porte, tous optionnels :
+Le profil de législation porte, tous optionnels, des montants **en UV** (non en devise) :
 
 | Champ | Portée |
 |---|---|
@@ -1014,11 +1054,17 @@ En ligne, chaque vente est autorisée par le serveur, sur le solde réel. Hors l
 
 ### 9.3 Politique hors ligne
 
-Réglée par l'organisateur **de manière générale, par événement ou par terminal** (`offline_policy`, portées `ORGANIZER`, `EVENT`, `DEVICE`). Un champ vide hérite du niveau au-dessus. Le prestataire fixe des plafonds maximaux (`OPERATOR_CEILING`). La fonction `effective_offline_policy(terminal)` calcule la politique effective et signale le rabotage d'un plafond de montant par le prestataire (`capped`).
+La politique hors ligne se règle **par événement**, sur trois niveaux (`offline_policy`, portées `OPERATOR_CEILING`, `EVENT`, `DEVICE`) :
+
+1. **Prestataire** (`OPERATOR_CEILING`, rattaché à l'événement). Le prestataire (`OPERATOR_ADMIN`) autorise ou non le hors ligne pour l'événement (`offline_enabled`) et fixe les plafonds maximaux de cet événement. Sans plafond posé pour l'événement : hors ligne interdit.
+2. **Organisateur** (`EVENT`). L'organisateur accepte ou non de faire du hors ligne (`offline_enabled`) ; il ne peut l'accepter que si le prestataire l'a autorisé. Un champ vide hérite de la valeur posée par le prestataire pour l'événement. L'organisateur peut **rabaisser** les plafonds, jamais les augmenter : une valeur supérieure à celle du prestataire est refusée à l'écriture (`422 VALIDATION_FAILED`).
+3. **Terminal** (`DEVICE`). L'organisateur peut fixer des plafonds propres à certains terminaux, au plus égaux à ceux de l'événement ; un champ vide hérite de l'événement. Le prestataire peut couper un terminal (`offline_enabled = false`).
+
+Il n'y a pas de réglage général de l'organisateur au-dessus de l'événement (portée `ORGANIZER` retirée, ADR-393). Un terminal vend hors ligne seulement si le prestataire l'autorise, que l'organisateur l'accepte et que le terminal n'est pas coupé. Si le prestataire baisse ensuite un plafond, la politique effective est rabotée au nouveau plafond. La fonction `effective_offline_policy(terminal)` calcule la politique effective et signale le rabotage d'un plafond de montant (`capped`).
 
 | Champ | Valeur si rien n'est réglé |
 |---|---|
-| `offline_enabled` | **Faux** : sans décision explicite, un terminal coupé refuse les ventes |
+| `offline_enabled` | **Faux** : sans autorisation du prestataire pour l'événement et acceptation de l'organisateur, un terminal coupé refuse les ventes |
 | `max_per_sale` | 0 |
 | `max_per_media_per_device` | 0 |
 | `max_total_per_device` | 0 |
@@ -1298,7 +1344,7 @@ Les autres conditions (caisses comptées, PSP rapprochés, terminaux remontés) 
 
 | Statut de l'événement | Grand livre | Types acceptés | Condition pour passer au suivant |
 |---|---|---|---|
-| `DRAFT` | `OPEN` | `PROMO_CREDIT` (préchargements), `DEPOSIT_*` en mode D si le guichet ouvre avant | Configuration complète et valide (détenteur des fonds, contrat, profil de législation) |
+| `DRAFT` | `OPEN` | Aucune écriture tant que le contrat de l'événement n'est pas `ACCEPTED` (la base refuse). Ensuite : `PROMO_CREDIT` (préchargements), `DEPOSIT_*` en mode D si le guichet ouvre avant | Événement publié et accepté par le prestataire ; configuration complète et valide (détenteur des fonds, contrat accepté par le prestataire et l'organisateur §4.3, profil de législation actif dans son pays, §4.1) |
 | `LIVE` | `OPEN` | Tous ; `BREAKAGE` seulement sous la clé du guichet de retour (§7.9) | Décision de l'organisateur |
 | `CLOSING` | `CLOSING` | Synchronisations (`OFFLINE_SYNC`, `EDGE_SYNC`), `REVERSAL`, `CASH_CLOSE`, `DEPOSIT_REFUNDED`, `PROMO_EXPIRY`, `BREAKAGE` du guichet de retour, `CHARGEBACK`, crédits PSP en retard (`PSP_WEBHOOK`) ; la base refuse les recharges et ventes `ONLINE` | Ventes arrêtées ; la remontée des terminaux est contrôlée plus tard, au passage à `SETTLING` (ADR-73) |
 | `RECONCILING` | `CLOSING` | Synchronisations (`OFFLINE_SYNC`, `EDGE_SYNC`) et leurs `REVERSAL`, `CASH_CLOSE`, `CASH_DEPOSIT`, `PSP_SETTLEMENT`, `ANOMALY_RESOLUTION`, `ADJUSTMENT`, `DEPOSIT_REFUNDED`, `PROMO_EXPIRY`, `BREAKAGE` du guichet de retour, `CHARGEBACK` | Autorité de débit `CENTRAL` (base) ; caisses à 0 ; `A-PSP` rapprochés ; `S-ATTENTE` = 0 ; avant la date limite de synchronisation, tous les terminaux à jour (base, ADR-73) |
@@ -1568,7 +1614,7 @@ Deux tables : les valeurs **décidées** (une fiche ADR les fixe ; l'agent les c
 
 | Point | Défaut provisoire | Paramètre | Qui confirme |
 |---|---|---|---|
-| Plafonds réglementaires (ADR-48) | Sénégal : 200 000 XOF par mois non identifié, 2 000 000 identifié ; pas de plafond de solde | `jurisdiction_profile` | Juriste |
+| Plafonds réglementaires (ADR-48) | Sénégal : 200 000 UV par mois non identifié, 2 000 000 identifié ; pas de plafond de solde | `jurisdiction_profile` | Juriste |
 | OP-N3 Taxes, caution acquise, SYSCOHADA | TVA 18 % TTC sur frais et commissions ; caution acquise sans taxe ; correspondance SYSCOHADA indicative (§12.3) | `jurisdiction_profile.rules`, `account_mapping` | Expert-comptable |
 | `sync_deadline_hours` | Décidé (ADR-73) : 72 h après la fin de l'événement, contrôlé au passage à `SETTLING` | `event.sync_deadline_hours`, `event_sync_deadline` | — |
 | OP-N9 Contestations carte | Décidé (ADR-77) : selon le contrat (`chargeback_bearer`, organisateur par défaut) ; contestation tardive non écrite jusqu'à la mission H (OP-N222) | `contract.chargeback_bearer`, `event.card_topup_daily_max_per_card`, `event.card_alert_cards_per_wallet` | — |

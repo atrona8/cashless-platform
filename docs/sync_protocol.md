@@ -71,7 +71,7 @@ Un terminal en `OFFLINE` dont le snapshot devient trop vieux (§4.3) passe en `D
 
 - **ONLINE_CENTRAL** : toutes les opérations vont à l'API centrale.
 - **ONLINE_EDGE** : toutes les opérations marquées `x-edge-available` vont à `debit_authority.edge_base_url`
-  (LAN). Les autres (recharge PSP, QR payé par l'app, remboursement…) restent au central et, pour celles qui
+  (LAN). Les autres (recharge PSP, QR payé par l'app…) restent au central et, pour celles qui
   débitent, sont indisponibles (§9.6).
 - **OFFLINE** : autorisation locale sur snapshot signé (§4, §5), journal local, synchronisation différée.
 - **DEGRADED** : ni réseau ni hors ligne autorisé : le terminal NE DOIT PAS vendre.
@@ -320,7 +320,7 @@ résultat.
 | Annulation `REVERSAL` | oui, uniquement d'une vente **de ce terminal**, non déjà annulée, dans la fenêtre d'annulation `reversal_window_minutes` (défaut 15 min) ; `reverses_seq` (ou `reverses_transaction_id` si la vente a été confirmée en ligne) |
 | Recharge espèces `TOPUP_CASH` | **non permise** : `cash_topup_offline` est toujours faux (contrainte `CL047`, champ gardé et obsolète au contrat) ; un `TOPUP_CASH` dans un lot est rejeté `OFFLINE_NOT_ALLOWED` (détail `TOPUP_CASH`, §7.1, anomalie `NON_COMPLIANT_OPERATION`), sans écriture, les autres opérations du lot étant traitées |
 | Paiement par QR (MERCHANT_QR, CUSTOMER_QR), intention POS tiers (V2, hors périmètre V1) | **non** (toujours en ligne) |
-| Activation, caution, restitution, remplacement, remboursement, rendu d'espèces dues | **non** |
+| Activation, caution, restitution, remplacement | **non** |
 
 ## 6. Transmission des lots
 
@@ -594,7 +594,7 @@ fonction de la V1.
   à chaque bascule par les fonctions de bascule §9.2, §9.3, §9.7, qui appellent la fonction interne
   `set_debit_authority`). L'époque est un **jeton d'exclusion** : toute requête de débit porte
   `X-Authority-Epoch`, tout snapshot et tout lot portent l'époque.
-- Côté central, **tout chemin de débit** (paiement, annulation qui débite, remboursement, caution
+- Côté central, **tout chemin de débit** (paiement, annulation qui débite, caution
   `FROM_BALANCE`, lot hors ligne, intention capturée (V2), QR payé) DOIT, dans sa transaction SQL :
   1. prendre `pg_advisory_xact_lock_shared(k)` avec `k = hashtextextended('debit-authority:' ‖ ledger_id, 0)` ;
   2. relire `ledger.debit_authority` ; si `EDGE` → `409 DEBIT_AUTHORITY_EDGE` ;
@@ -769,10 +769,8 @@ Les opérations suivantes du même bracelet sont traitées normalement (§7.3 : 
 → `REJECTED MEDIA_NOT_IN_SNAPSHOT`).
 
 **Indisponibles pendant EDGE**, refus `409 DEBIT_AUTHORITY_EDGE` : tout prélèvement sur le solde autre qu'une
-vente (caution `FROM_BALANCE`, frais d'activation prélevés sur le solde), remboursement du solde
-(`WALLET_REFUND` ; le rendu d'espèces dues, `refundCashDue`, ne débite aucun portefeuille et reste servi par
-le central),
-restitution d'un bracelet (elle peut exiger un remboursement ou une expiration de crédits offerts), paiement
+vente (caution `FROM_BALANCE`, frais d'activation prélevés sur le solde),
+restitution d'un bracelet (elle peut rendre la caution ou faire expirer des crédits offerts), paiement
 d'un QR commerçant par l'app, QR client, capture d'intention POS tiers (V2, hors périmètre V1). L'app client
 DOIT afficher un solde « provisoire » (`pending_offline_notice`).
 

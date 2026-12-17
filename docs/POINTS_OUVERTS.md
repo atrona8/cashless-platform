@@ -335,6 +335,19 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N351 | Mission AU : **le `MERCHANT_ADMIN` invite, relance et retire les administrateurs de son commerçant** par des opérations dédiées `/merchants/{merchantId}/admins` (MCH-08), décidé par le porteur le 16/12/2026 (ADR-380) | Non | Non | Pas de levée prévue ; tests : balayages `x-roles-cases`, `backoffice-isolation-cases`, intégration de WP16 |
 | OP-N352 | Mission AU : **un `MERCHANT_ADMIN` peut encore être attribué sur un commerçant interne par `grantRole`** (ni la base, `user_scope_check` de 0128, ni `grantRole` ne vérifient le type ; ADR-284 : pas d'administrateur propre) ; les opérations MCH-08 de WP16 refusent déjà ce cas (`404`), décision du porteur du 16/12/2026 | Non | Non | Levée par une mission ultérieure (refus dans `grantRole` et/ou garde en base) ; tests : intégration de WP16 (commerçant interne) |
 | OP-N353 | Mission AU : **les caisses du superviseur (SUP-09, CU-19) restent à 3 clics** au lieu de deux (NFR-001, SC-003) : la barre ne les propose que depuis une page d'événement ; dette de navigation acceptée par le porteur le 16/12/2026, sans effet sur la sécurité | Non | Non | Mission ultérieure : la coque ou l'accueil SUP-01 connaît l'événement du superviseur ; test : `test/ui/nav/two-clicks.test.ts` (fige 3, échoue si l'écart change) |
+| OP-N354 | Revue de la spécification v3 : **grand livre créé avec l'événement**, alors que le détenteur des fonds n'est connu qu'à l'acceptation du contrat (`ledger.funds_holder_id` non nul, `Event.ledger_id` requis, `createEvent`) ; conseil : créer le grand livre à l'acceptation | Oui (schéma SQL, `createEvent`) | Oui | Porteur du projet |
+| OP-N355 | Revue v3 : **`wallet_scope = ORGANIZER`** (un grand livre pour plusieurs événements) face à un contrat, un détenteur et une devise par événement ; conseil : même pays et même détenteur pour tous les événements d'un grand livre d'organisateur | Oui (schéma SQL) | Oui | Porteur du projet |
+| OP-N356 | Revue v3 : **pays de l'organisateur et pays de l'événement** (`party.country_code`, `event.country_code`) sans règle entre eux ; un prestataire peut-il opérer dans tous les pays ayant un profil ? | Non | Oui | Porteur du projet |
+| OP-N357 | Revue v3 : **retrait ou refus d'un événement déjà accepté qui a des écritures** (préchargements après l'acceptation du contrat) ; jusqu'à quand le prestataire peut refuser (ADR-390) | Oui (`withdrawEventPublication`, `refuseEvent`) | Oui | Porteur du projet |
+| OP-N358 | Revue v3 : **contrat accepté contredit par une nouvelle version du profil de législation** (ADR-388) | Non | Oui | Porteur du projet, avec le juriste |
+| OP-N359 | Revue v3 : **nature de `uv_deadline`** : date fixe ou délai depuis l'émission (ADR-389) | Oui (réglage de la plateforme) | Oui | Porteur du projet |
+| OP-N360 | Revue v3 : **taux UV/devise hors XOF** : 1 UV = 1 FCFA n'est posé que pour la base XOF ; plafonds du profil en UV (ADR-389) | Non | Oui (hors XOF) | Porteur du projet |
+| OP-N361 | Revue v3 : **approbation à deux personnes (ADR-74) conservée sur les nouvelles versions de contrat** après un refus (`createEventContractVersion`, action `CONTRACT_VERSION`) ; la retirer affaiblirait un contrôle de sécurité : décision du porteur avant tout codage | Non | Non | Porteur du projet |
+| OP-N362 | Revue v3 (ADR-393) : **migration des politiques hors ligne existantes** vers le plafond du prestataire par événement (le plafond posé aujourd'hui par prestataire, et le niveau `ORGANIZER` retiré) ; conseil : recopier le plafond du prestataire sur chaque événement existant, et la politique `ORGANIZER` dans chaque événement qui n'a pas sa propre valeur | Oui (migration) | Oui | Porteur du projet |
+| OP-N363 | Revue des ventes : **annulation hors ligne**, le serveur doit-il contrôler la fenêtre de 15 min et le vendeur à la synchronisation ? (`sync_protocol.md` §5.4 et §7.2 ne contrôlent que l'existence de la vente visée ; en ligne la fenêtre est comptée depuis l'enregistrement par la base) | Oui (traitement des lots) | Oui | Porteur du projet |
+| OP-N364 | Revue des ventes : **vente hors ligne dont les lignes de catalogue sont invalides** (prix ou taux périmé, somme différente du montant) : accepter avec anomalie, rejeter (`SALE_LINES_INVALID`, commerçant non garanti) ou accepter au montant seul | Oui (traitement des lots) | Oui | Porteur du projet |
+| OP-N365 | Revue des ventes : **code HTTP de `REVERSAL_NOT_ALLOWED` (`CL036`)** : 422 dans le catalogue d'erreurs et `reversePayment`, 409 dans `createSaleReversalRequest` et `validateSaleReversalRequest` | Non | Non | Porteur du projet |
+| OP-N366 | Revue des ventes : **statuts d'événement où une annulation de vente faite en ligne est refusée** (demande du terminal : `LIVE` seul ; validation : `LIVE` et `CLOSING` ; back-office à deux personnes : rien d'écrit ; §12.1 et `sync_protocol.md` §7.2 : refus dès `SETTLING`) | Oui (`reversePayment`, demandes d'annulation) | Non | Porteur du projet |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -5100,3 +5113,69 @@ Aucun nouvel écart : chaque constat est levé, avec le test qui échoue s'il re
 
 **Question A8** (voir ADR-379) : tranchée par le porteur le 16/12/2026, la marque « à synchroniser » est affichée dans
 la fiche de la personne (champ de contrat `StaffUser.kc_sync_pending`, ADR-381, lot WP18) ; aucun écart nouveau.
+
+## 20. Revue de la spécification v3 (législation, contrats, événements) : consignation du 17/12/2026
+
+Branche `revue-specification-v3`. La revue a réécrit `SPECIFICATION.md` (§3.2, §4.1 à §4.4, §6.3, §12.1), `PRD.md` §2.2,
+`DECISIONS_ADR.md` (ADR-383 à ADR-393) et proposait une réécriture de `openapi.yaml` (publication et acceptation de
+l'événement, contrat négocié par événement, modèles de contrat, profil de législation par pays, hors ligne par événement).
+Cette réécriture du contrat n'est **pas** fusionnée (17/12/2026, décision du porteur) : sans le code qui l'implémente, elle
+rendait la CI rouge (types générés périmés, gardes du contrat et balayages d'isolement). Elle reste lisible au commit
+`c45dce665` de la branche et sera reprise par la mission qui implémente ce fonctionnement. Les points ci-dessous restent à trancher par le porteur ;
+l'ordre suit la revue de cohérence du 17/12/2026. Aucun n'est un écart de sécurité accepté.
+
+### Décisions à prendre
+
+- **OP-N354, grand livre créé avec l'événement.** `createEvent` crée le grand livre à la création, mais le détenteur des
+  fonds vient du contrat et n'est connu qu'à l'acceptation (§4.4). `ledger.funds_holder_id` est non nul et `Event.ledger_id`
+  est requis. Conseil : créer le grand livre à l'acceptation du contrat, `ledger_id` nul avant.
+- **OP-N355, portefeuille d'organisateur.** Avec `wallet_scope = ORGANIZER`, un seul grand livre couvre plusieurs
+  événements ; il a un détenteur et une devise, alors que le détenteur vient du contrat de chaque événement et la devise de
+  son pays. Conseil : tous les événements d'un même grand livre d'organisateur ont le même pays et le même détenteur.
+- **OP-N356, pays.** Aucune règle ne relie le pays de l'organisateur (`party.country_code`) à celui de l'événement, ni ne dit
+  si un prestataire opère dans tous les pays qui ont un profil.
+- **OP-N357, événement accepté avec écritures.** Après l'acceptation du contrat, les préchargements (`PROMO_CREDIT`) sont
+  permis en `DRAFT`. Faut-il refuser le retrait de la publication, et le refus par le prestataire, dès qu'il existe des
+  écritures ? Jusqu'à quand le prestataire peut-il refuser un événement déjà accepté ? (ADR-390)
+- **OP-N358, profil nouveau et contrat accepté.** Une nouvelle version du profil peut contredire un contrat `ACCEPTED`
+  (délai de versement, détenteur permis). Le contrat est validé contre le profil seulement à la proposition. (ADR-388)
+- **OP-N359, `uv_deadline`.** Date fixe posée par la plateforme, ou délai depuis l'émission de chaque UV. (ADR-389)
+- **OP-N360, taux hors XOF.** Les plafonds du profil sont en UV ; le taux UV/devise n'est défini que pour XOF.
+- **OP-N361, approbation à deux personnes.** Conservée sur `createEventContractVersion` (réponse 202, ADR-74). Garder,
+  ou la retirer ? Retirer un contrôle de sécurité exige la décision du porteur avant d'être codé.
+
+### Travaux non faits (pas des décisions)
+
+- **Profil dans l'API.** `JurisdictionProfile` et `JurisdictionProfileCreate` n'ont ni `currency`, ni `default_timezone`,
+  ni `funds_holders_allowed`, ni `payout_delay_max` ; la règle « `valid_from` jamais antérieur à la création » n'y figure pas.
+- **Parties du contrat.** Rien n'impose que `operator_id` et `counterparty_id` soient le prestataire et l'organisateur de
+  l'événement.
+- **SPEC §3.1** dit encore que l'événement porte la devise et le détenteur des fonds ; ils viennent du profil et du contrat.
+- **Schéma SQL et migration** : `event.jurisdiction_id` retiré ; `event.country_code`, `published_at`, `accepted_at`,
+  `refusal_reason` ; colonnes de `contract` (`event_id`, `status`, `funds_holder`, `funds_holder_party_id`, `psp_fee_bearer`,
+  `payout_delay`, `payout_day_type`, dates d'acceptation) ; tables `contract_template` et `contract_archive` ;
+  `jurisdiction_profile.currency`, `default_timezone`, `funds_holders_allowed`, `payout_delay_max` ;
+  `journal_transaction.jurisdiction_profile_id` ; garde de `post_transaction` avant l'acceptation du contrat ; droit de
+  suppression retiré sur `jurisdiction_profile`. Les fichiers `.sql` générés ne se modifient pas : passer par les
+  générateurs (`gen_tests.py`, `gen_golden.py`, `scenario_reference.json`).
+- **Hors ligne par événement (ADR-393).** La spécification est à jour ; le contrat d'API reste à reprendre du commit `c45dce665` ; restent le schéma SQL (`offline_policy.scope_type`, `OPERATOR_CEILING` rattaché à l'événement, `ORGANIZER` retiré, `effective_offline_policy`), le refus d'une valeur supérieure au niveau du dessus, le test de borne, la migration (OP-N362) et les mentions des routes retirées (`getOrganizerOfflinePolicy`, `setOrganizerOfflinePolicy`) dans les documents hors de la liste lue.
+- **Références périmées** à `createOrganizerContractVersion` dans `docs/SPECIFICATION-2.0-CIBLE.md` et
+  `docs/DOSSIER-DESIGN-BACKOFFICE.md`.
+- **`PROMPTS-A-ENVOYER.md`** : aucune mission n'a encore été rédigée pour ce nouveau fonctionnement (publication,
+  contrat négocié, modèles, profil par pays).
+
+### Revue des ventes : points à trancher (17/12/2026)
+
+Corrigés le 17/12/2026 sans décision à prendre : SPEC §3.4 alignée sur ADR-122 et ADR-333, erreurs de vente ajoutées
+au §5.7, vocabulaire du remboursement retiré de `sync_protocol.md`. Restent à trancher :
+
+- **OP-N363, annulation hors ligne.** Conseil : contrôler à la synchronisation la fenêtre (heure du terminal corrigée),
+  le terminal et le vendeur ; rejet `REVERSAL_WINDOW_EXPIRED` ou `REVERSAL_NOT_ALLOWED`. Autres choix : interdire
+  l'annulation hors ligne, ou la garder sans contrôle (écart qui affaiblit un contrôle : entrée, ADR et test de borne).
+- **OP-N364, lignes de catalogue d'une vente hors ligne.** Conseil : accepter la vente et ses lignes telles que reçues,
+  avec une anomalie, car le terminal a affiché le prix et le commerçant est garanti. Autres choix : rejeter, ou accepter
+  au montant seul (détail par article perdu).
+- **OP-N365, `REVERSAL_NOT_ALLOWED`.** Conseil : 422 partout, en corrigeant les deux opérations de demande d'annulation.
+- **OP-N366, annulation et statut de l'événement.** Conseil : `LIVE` et `CLOSING` (aligné sur §12.1), refus dès
+  `RECONCILING` sauf les annulations venues d'une synchronisation, demande du terminal acceptée aussi en `CLOSING`.
+  Autres choix : `LIVE` seul, ou jusqu'à `RECONCILING`.
