@@ -7381,4 +7381,4 @@ Décision du porteur : 10/12/2026 ADR-341.
   faire : colonne `event.published_at`, opérations « publier », « retirer la publication » et « renvoyer » (motif), droits.
 - **Décision du porteur (17/12/2026).** Un événement renvoyé ou dont la publication est retirée n'a pas de contrat.
 - **Décision du porteur (17/12/2026).** Un contrat jamais accepté n'est pas archivé. Un contrat qui a été accepté
-  l'est (`contract_archive`, lecture seule) : déduction de l'ADR, à confirmer.
+  l'est (`contract_archive`, lecture seule) : confirmé par le porteur le 17/12/2026.
