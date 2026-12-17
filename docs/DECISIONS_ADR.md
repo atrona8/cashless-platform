@@ -361,6 +361,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-389 | Revue spécification v3 : plafonds du profil en UV, date butoir des UV fixée par la plateforme, répartition profil de législation / contrat | Proposée, 17 décembre 2026 |
 | ADR-390 | Revue spécification v3 : aucune écriture sur le grand livre d'un événement avant l'acceptation de son contrat | Proposée, 17 décembre 2026 |
 | ADR-391 | Revue spécification v3 : `psp_fee_bearer` devient un élément du contrat prestataire–organisateur | Proposée, 17 décembre 2026 |
+| ADR-392 | Revue spécification v3 : version du profil gardée par écriture, profil permanent, `valid_from` du contrat, API des contrats par événement | Proposée, 17 décembre 2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7314,7 +7315,7 @@ Décision du porteur : 10/12/2026 ADR-341.
   inversion du test 13. **Bloque la production : non.**
 - **Report.** `POINTS_OUVERTS.md` (OP-N352), `PRD.md` §2.10, `PROMPTS-A-ENVOYER.md` (mission AU, WP16 et WP19).
 
-## ADR-383 — Revue spécification v3 : profil de législation relié automatiquement à l'événement
+## ADR-383 — Revue spécification v3 : le profil de législation dépend du pays et n'est choisi par personne
 
 - **Statut** : Proposée, 17 décembre 2026 (décision du porteur, branche `revue-specification-v3`).
 - **Contexte.** `event.jurisdiction_id` était obligatoire et fourni à la création (ADR-81, SPEC §4.1). Un organisateur
@@ -7460,3 +7461,19 @@ Décision du porteur : 10/12/2026 ADR-341.
   de la clé de la cascade, migration.
 - **Écarté.** Supprimer la portée `EVENT` de `fee_rule` : elle porte les frais de l'organisateur envers ses
   commerçants et les festivaliers, et ne fait pas doublon avec `OPERATOR_CONTRACT`.
+
+## ADR-392 — Revue spécification v3 : cohérence profil, contrat et API
+
+- **Statut** : Proposée, 17 décembre 2026 (revue de cohérence du 17/12/2026, branche `revue-specification-v3`).
+- **Décision.** (1) Chaque écriture garde la version du profil de législation utilisée
+  (`journal_transaction.jurisdiction_profile_id`), retrouvée à la date de `occurred_at` en UTC. (2) Les versions d'un
+  profil ne sont jamais supprimées ni modifiées ; un pays sans profil n'accepte aucun événement. (3) Pour un contrat
+  `OPERATOR_ORGANIZER`, `valid_from` est la date d'acceptation par l'organisateur, posée par le système
+  (hypothèse à confirmer). (4) `event.contract_id` est renseigné à la proposition ; `funds_holder` et
+  `funds_holder_party_id` sont recopiés à l'acceptation. (5) Les modèles de contrat portent aussi le délai de
+  versement, `psp_fee_bearer` et les règles de frais. (6) L'API des contrats est par événement, plus par organisateur : le prestataire propose le contrat en une demande
+  (termes, modèle éventuel, règles de frais), l'organisateur l'accepte ou le refuse ; l'événement se publie, se
+  retire, s'accepte et se refuse par des routes dédiées. Les nouvelles versions après refus gardent l'approbation à deux
+  personnes (ADR-74). Valeurs de `payout_day_type` (`BUSINESS_DAYS`, `CALENDAR_DAYS`) à confirmer.
+- **Conséquences.** SPEC §4.1, §4.3 ; `openapi.yaml` ; annexe des plafonds en UV. À faire : colonne
+  `journal_transaction.jurisdiction_profile_id`, droit de suppression retiré sur `jurisdiction_profile`, migration.
