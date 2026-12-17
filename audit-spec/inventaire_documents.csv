@@ -1,0 +1,37 @@
+fichier;type;version;date;statut;rang_d'autorité;remarques
+docs/SPECIFICATION.md;spécification normative;révision v3;2026-12-17;À_METTRE_À_JOUR;2;"revue v3 appliquée à §3.2, §4, §6.3, §9.3, §12.1 ; §0.2 compteurs en dur ; §3.1 obsolète"
+packages/ledger-sql/schema_grand_livre_cashless.sql;schéma SQL de référence;;2026-12-17;À_METTRE_À_JOUR;2;"en retard sur les ADR ; migration de la revue v3 non faite"
+packages/contracts/openapi.yaml;contrat d'API;;2026-12-17;À_METTRE_À_JOUR;2;"revue v3 appliquée ; corrections ventes en attente (OP-N365)"
+docs/sync_protocol.md;protocole hors ligne;v1;2026-12-17;À_METTRE_À_JOUR;2;annulation hors ligne et lignes de vente à décider (OP-N363, N364)
+PRD.md;besoin et missions;;2026-12-17;RÉFÉRENCE;3;"§2.2 enrichi ; absent de §0.3"
+docs/DECISIONS_ADR.md;registre des décisions;388 fiches;2026-12-17;RÉFÉRENCE;hors rang;"statuts à normaliser ; sans rang dans §0.3"
+docs/POINTS_OUVERTS.md;points ouverts;;2026-12-17;RÉFÉRENCE;hors rang;"579 Ko ; §20 revue v3"
+README.md;kit de départ;;2026-12-17;À_METTRE_À_JOUR;hors rang;état des points ouverts et ordre de lecture périmés
+CLAUDE.md;consignes du projet;;2026-12-17;RÉFÉRENCE;hors rang;règles de priorité, sécurité, nouveaux besoins
+PROMPTS-A-ENVOYER.md;missions à envoyer;55 missions;2026-12-17;À_METTRE_À_JOUR;hors rang;"non lu en détail ; sans la mission de la revue v3"
+docs/SPECIFICATION-2.0-CIBLE.md;cible sans valeur normative (ADR-307);2.0;2026-12-17;À_METTRE_À_JOUR;hors rang;"état d'incorporation inconnu ; contredit la revue v3"
+docs/CHANGEMENTS_2.0.md;écarts SPEC 1.2 vers 2.0;;2026-12-17;À_METTRE_À_JOUR;hors rang;non normatif
+docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md;synthèse produit SPEC 2.0;;2026-12-17;À_METTRE_À_JOUR;hors rang;"non normatif ; numéros d'ADR prévus"
+docs/DOSSIER-DESIGN-BACKOFFICE.md;dossier de design du back-office;2026-11-17;2026-11-24;DUPLIQUÉ;hors rang;"copie d'un document en ligne ; routes périmées"
+docs/ANALYSE-IMPACT-REGLEMENTAIRE.md;analyse d'impact (OP-B3);;2026-12-01;RÉFÉRENCE;hors rang;ne tranche aucune question juridique
+docs/REVUE_COHERENCE.md;revue n° 1;2026-09-30;2026-09-30;OBSOLÈTE;hors rang;archivée
+docs/REVUE_COHERENCE_2.md;revue n° 2;2026-10-02;2026-10-02;OBSOLÈTE;hors rang;"appliquée ; questions tranchées"
+docs/00-README-onboarding.md;point d'entrée;;2026-12-17;À_METTRE_À_JOUR;hors rang;renvoie à 06-docs-status
+docs/01-product-overview.md;synthèse produit;;2026-12-17;À_METTRE_À_JOUR;hors rang;avant la revue v3
+docs/02-use-case-diagram.md;cas d'usage;;2026-12-17;À_METTRE_À_JOUR;hors rang;avant la revue v3
+docs/03-context-diagram.md;contexte;;2026-12-17;RÉFÉRENCE;hors rang;
+docs/04-architecture-diagram.md;architecture;;2026-12-17;À_METTRE_À_JOUR;hors rang;avant la revue v3
+docs/05-sequence-diagrams.md;séquences;;2026-12-17;À_METTRE_À_JOUR;hors rang;avant la revue v3
+docs/06-docs-status.md;registre de fraîcheur;;2026-12-17;RÉFÉRENCE;hors rang;254 Ko
+docs/07-api-reference.md;référence d'API;;2026-12-17;À_METTRE_À_JOUR;hors rang;routes retirées par ADR-393
+docs/08-pile-logicielle.md;pile logicielle;;2026-12-17;RÉFÉRENCE;hors rang;
+docs/09-class-diagram.md;diagramme de classes;;2026-12-17;À_METTRE_À_JOUR;hors rang;cite OPERATOR_CEILING par prestataire
+docs/copie-2026-10-23/;copie figée des documents;2026-10-23;2026-10-23;OBSOLÈTE;hors rang;à archiver (Q-D00-04)
+docs/SERVICES-EXTERNES.md;services externes;;2026-12-17;INDÉTERMINÉ;hors rang;non lu
+docs/comportement-utilisateurs.md;comportement des utilisateurs;;2026-12-17;INDÉTERMINÉ;hors rang;non lu
+docs/REPONSE-ENDPOINTS-BACKOFFICE-9B.md;réponse d'endpoints;;2026-12-17;INDÉTERMINÉ;hors rang;non lu
+docs/i18n/glossaire.md;glossaire des traductions du back-office;;2026-12-17;RÉFÉRENCE;hors rang;distinct de l'annexe A de la SPEC
+docs/*.docx (12 fichiers);fiches de mission et notes Word;;2026-12-17;INDÉTERMINÉ;hors rang;non lus
+docs/passation-* (31 dossiers);fiches de passation par mission;;2026-12-17;INDÉTERMINÉ;hors rang;non lus
+"docs/spec-index.json ; docs/docs-state.json";index et état générés;;2026-12-16;RÉFÉRENCE;hors rang;générés par spec-kitty-docs-maintain
+kitty-specs/ (35 missions);spécifications de mission (FR-xxx);;;INDÉTERMINÉ;hors rang;lecture à autoriser (Q-D00-08)
