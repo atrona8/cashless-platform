@@ -352,6 +352,8 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-380 | Mission AU : le `MERCHANT_ADMIN` invite, relance et retire les administrateurs de son commerçant par des opérations dédiées (MCH-08) | Acceptée, 16 décembre 2026 ; écart consigné : OP-N351 |
 | ADR-381 | Mission AU : la marque « à synchroniser » (`kc_sync_pending`) est affichée dans la fiche de la personne, champ en lecture seule ajouté à `StaffUser` (question A8) | Acceptée, 16 décembre 2026 ; aucun écart de sécurité nouveau |
 | ADR-382 | Mission AU : `grantRole` peut encore attribuer `MERCHANT_ADMIN` sur un commerçant interne (dette OP-N352 ; MCH-08 le refuse déjà) | Acceptée, 16 décembre 2026 ; écart de sécurité accepté (OP-N352) |
+| ADR-383 | Revue spécification v3 : le profil de législation dépend du pays et le profil actif à la date de l'événement est relié automatiquement à l'événement | Proposée, 17 décembre 2026 |
+| ADR-384 | Revue spécification v3 : contrat prestataire–organisateur négocié (proposé, accepté ou refusé), accepté par les deux parties avant `LIVE`, figé ensuite | Proposée, 17 décembre 2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7304,3 +7306,30 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Levée.** Mission ultérieure : refus dans `grantRole` (même `404`) et/ou garde en base (migration nouvelle), puis
   inversion du test 13. **Bloque la production : non.**
 - **Report.** `POINTS_OUVERTS.md` (OP-N352), `PRD.md` §2.10, `PROMPTS-A-ENVOYER.md` (mission AU, WP16 et WP19).
+
+## ADR-383 — Revue spécification v3 : profil de législation relié automatiquement à l'événement
+
+- **Statut** : Proposée, 17 décembre 2026 (décision du porteur, branche `revue-specification-v3`).
+- **Contexte.** `event.jurisdiction_id` était obligatoire et fourni à la création (ADR-81, SPEC §4.1). Un organisateur
+  pouvait donc rattacher son événement au profil d'un autre pays que le sien.
+- **Décision.** Le profil de législation dépend du pays. Le système relie à l'événement le profil du pays actif à la
+  date de l'événement (`starts_at`) ; l'organisateur ne le choisit pas. Sans profil actif, l'événement ne passe pas
+  `OPEN`. Le lien est figé à `LIVE`.
+- **Conséquences.** SPEC §4.1 et tableau des statuts, PRD §2.2 et `openapi.yaml` (`EventCreate`, `EventUpdate`) mis à
+  jour. À faire : migration (le schéma impose encore `jurisdiction_id NOT NULL` fourni à l'insertion) et code.
+- **Pays.** L'événement porte `country_code` (obligatoire, fixé à la création, non modifiable) ; la décision du porteur du 17/12/2026 lève le point ouvert sur la colonne de pays.
+
+## ADR-384 — Revue spécification v3 : négociation du contrat prestataire–organisateur
+
+- **Statut** : Proposée, 17 décembre 2026 (décision du porteur, branche `revue-specification-v3`).
+- **Contexte.** SPEC §4.3 disait seulement qu'un contrat est versionné et ne se modifie pas. Aucun statut, aucune
+  acceptation, aucun lien avec le passage de l'événement à `LIVE`.
+- **Décision.** `contract.status` : `PROPOSED`, `ACCEPTED`, `REFUSED`. Le prestataire propose (sa proposition vaut son
+  acceptation) ; l'organisateur accepte ou refuse ; après un refus, le prestataire propose une version suivante. Pas de
+  `LIVE` sans contrat `ACCEPTED`. Contrat figé dès que l'événement est `LIVE`. L'événement porte `country_code`.
+- **Conséquences.** SPEC §4.1, §4.3 et tableau des statuts, PRD §2.2 mis à jour. À faire : migration (colonnes
+  `contract.status`, `operator_accepted_at`, `organizer_accepted_at`, `event.country_code`, contrôle dans
+  `set_event_status`, immutabilité à `LIVE`), opérations OpenAPI (proposer, accepter, refuser), droits des rôles.
+- **Décisions du porteur (17/12/2026).** Le contrat `PLATFORM_OPERATOR` n'est pas négocié. Les contrats existants
+  passent `ACCEPTED` à la migration. La proposition du prestataire vaut son acceptation.
+- **Reste à décider.** Le droit d'accepter pour `ORGANIZER_ADMIN` (SPEC §3.2).

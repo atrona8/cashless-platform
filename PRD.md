@@ -52,6 +52,11 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 ### 2.2 Configuration, contrats, détenteur des fonds (§4)
 - Cascade plateforme → prestataire → organisateur → événement → participation, versionnée ; bornée par le
   profil de législation (refus à l'enregistrement d'une configuration qui viole la loi). (§4.1)
+  Le profil de législation dépend du pays ; le profil actif à la date de l'événement est relié automatiquement à
+  l'événement (l'organisateur ne le choisit pas) ; l'événement porte son pays (`country_code`). (§4.1)
+- Contrat prestataire–organisateur négocié : le prestataire propose, l'organisateur accepte ou refuse, le prestataire
+  repropose après un refus. L'événement ne passe `LIVE` que si le contrat est accepté ; une fois `LIVE`, le contrat est
+  figé. (§4.3)
 - Paramètres : `wallet_scope`, `funds_holder` (choix obligatoire), `issuer`, `identity_mode`, `activation_modes`,
   `spend_order`, `refund_deadline`, `sync_deadline_hours`, plafonds carte, `breakage_destination`, etc. (§4.2)
 - Contrats versionnés `PLATFORM_OPERATOR` et `OPERATOR_ORGANIZER` (porteurs des pertes, part de casse, assiette, contestations). (§4.3)

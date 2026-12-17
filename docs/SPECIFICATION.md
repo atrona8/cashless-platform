@@ -255,7 +255,7 @@ Les tables d'utilisateurs, de rôles et de journal d'audit sont à créer (§14.
 
 La configuration se résout du plus général au plus précis : **plateforme → prestataire → organisateur → événement → participation du commerçant**. La valeur la plus précise l'emporte. Chaque niveau est versionné (`config_version` : `scope_type`, `scope_id`, `version`, `valid_from`, `settings`).
 
-Le **profil de législation** (`jurisdiction_profile`, par pays et versionné) fixe des bornes que la cascade NE DOIT PAS franchir. Une configuration qui les viole DOIT être refusée à l'enregistrement, avec un message qui cite la règle. Exemple : si la loi impose un plafond de solde de 200 000 par portefeuille non identifié, un réglage à 500 000 est refusé.
+Le **profil de législation** (`jurisdiction_profile`, par pays et versionné) fixe des bornes que la cascade NE DOIT PAS franchir. Il dépend du pays : chaque profil appartient à un seul pays, et un pays a au plus une version active à une date donnée. L'événement porte son pays (`event.country_code`, ISO 3166-1 alpha-2, obligatoire à la création, fixé par l'organisateur, non modifiable après la création). L'organisateur NE choisit PAS le profil. Le système relie automatiquement à l'événement le profil de son pays qui est actif à la date de l'événement (`starts_at`). Sans date de début, la date du jour sert de référence jusqu'à ce que `starts_at` soit fixée, puis le lien est recalculé. Un événement sans profil actif à cette date ne peut pas passer `LIVE` (`JURISDICTION_SET` non remplie). Une fois l'événement `LIVE`, le lien est figé : une nouvelle version du profil ne s'applique pas aux événements déjà `LIVE`. Une configuration qui les viole DOIT être refusée à l'enregistrement, avec un message qui cite la règle. Exemple : si la loi impose un plafond de solde de 200 000 par portefeuille non identifié, un réglage à 500 000 est refusé.
 
 Chaque transaction DOIT enregistrer la version de configuration qui a servi à la calculer (paramètre `p_config_version` de `post_transaction`, stocké dans `journal_transaction.config_version_id`) ; chaque ligne de frais DOIT enregistrer sa règle (champ `fee_rule_id` de la ligne, stocké dans `posting.fee_rule_id`).
 
@@ -296,6 +296,15 @@ paramètres marqués « prestataire » ci-dessous, et `psp_fee_bearer`, par le p
 | `OPERATOR_ORGANIZER` | `offline_loss_bearer`, `cash_diff_bearer` (`ORGANIZER` ou `OPERATOR`), `breakage_organizer_bps` (0 à 10 000) ; `operator_fee_basis` (`GROSS` par défaut ; `NET_OF_REFUNDS` gardée au contrat, sans remboursement elle vaut `GROSS`, ADR-309) ; `chargeback_bearer` (`ORGANIZER` par défaut, ou `OPERATOR`) | Qui supporte les pertes hors ligne et les écarts de caisse ; part de la casse revenant à l'organisateur, le reste au prestataire ; assiette des frais du prestataire assis sur les recharges (§5.6, ADR-68) ; qui supporte les contestations carte non couvertes par le solde (ADR-77) |
 
 Les contrats sont versionnés (`version`, `valid_from`). Un contrat ne se modifie pas : on en crée une nouvelle version.
+
+**Négociation du contrat `OPERATOR_ORGANIZER`.** Chaque version a un statut (`contract.status`) : `PROPOSED`, `ACCEPTED` ou `REFUSED`.
+1. Le prestataire (`OPERATOR_ADMIN`) propose une version : statut `PROPOSED`. Sa proposition vaut son acceptation (`operator_accepted_at`).
+2. L'organisateur (`ORGANIZER_ADMIN`) l'accepte (`ACCEPTED`, `organizer_accepted_at`) ou la refuse (`REFUSED`, motif facultatif). Une version décidée ne change plus.
+3. Après un refus, le prestataire propose une nouvelle version (`version` + 1). Les versions refusées restent consultables.
+4. Un contrat est en vigueur seulement si ses deux parties l'ont accepté (`ACCEPTED`).
+5. Un événement ne peut passer de `DRAFT` à `LIVE` que si son contrat est `ACCEPTED`. Une fois l'événement `LIVE`, son contrat ne peut plus être remplacé ni modifié ; une nouvelle version ne s'applique qu'aux événements à venir.
+
+Ces règles ne visent pas le contrat `PLATFORM_OPERATOR`, qui n'est pas négocié. À la migration, les contrats `OPERATOR_ORGANIZER` existants passent `ACCEPTED` (ADR-384).
 
 ### 4.4 Détenteur des fonds
 
@@ -1298,7 +1307,7 @@ Les autres conditions (caisses comptées, PSP rapprochés, terminaux remontés) 
 
 | Statut de l'événement | Grand livre | Types acceptés | Condition pour passer au suivant |
 |---|---|---|---|
-| `DRAFT` | `OPEN` | `PROMO_CREDIT` (préchargements), `DEPOSIT_*` en mode D si le guichet ouvre avant | Configuration complète et valide (détenteur des fonds, contrat, profil de législation) |
+| `DRAFT` | `OPEN` | `PROMO_CREDIT` (préchargements), `DEPOSIT_*` en mode D si le guichet ouvre avant | Configuration complète et valide (détenteur des fonds, contrat accepté par le prestataire et l'organisateur §4.3, profil de législation du pays, actif à la date de l'événement et relié automatiquement, §4.1) |
 | `LIVE` | `OPEN` | Tous ; `BREAKAGE` seulement sous la clé du guichet de retour (§7.9) | Décision de l'organisateur |
 | `CLOSING` | `CLOSING` | Synchronisations (`OFFLINE_SYNC`, `EDGE_SYNC`), `REVERSAL`, `CASH_CLOSE`, `DEPOSIT_REFUNDED`, `PROMO_EXPIRY`, `BREAKAGE` du guichet de retour, `CHARGEBACK`, crédits PSP en retard (`PSP_WEBHOOK`) ; la base refuse les recharges et ventes `ONLINE` | Ventes arrêtées ; la remontée des terminaux est contrôlée plus tard, au passage à `SETTLING` (ADR-73) |
 | `RECONCILING` | `CLOSING` | Synchronisations (`OFFLINE_SYNC`, `EDGE_SYNC`) et leurs `REVERSAL`, `CASH_CLOSE`, `CASH_DEPOSIT`, `PSP_SETTLEMENT`, `ANOMALY_RESOLUTION`, `ADJUSTMENT`, `DEPOSIT_REFUNDED`, `PROMO_EXPIRY`, `BREAKAGE` du guichet de retour, `CHARGEBACK` | Autorité de débit `CENTRAL` (base) ; caisses à 0 ; `A-PSP` rapprochés ; `S-ATTENTE` = 0 ; avant la date limite de synchronisation, tous les terminaux à jour (base, ADR-73) |

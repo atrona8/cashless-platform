@@ -23152,6 +23152,10 @@ components:
             - string
             - 'null'
           format: date-time
+        country_code:
+          type: string
+          pattern: '^[A-Z]{2}$'
+          description: Pays de l'événement (ISO 3166-1 alpha-2). Fixé à la création, non modifiable (SPEC §4.1).
         jurisdiction_id:
           type: string
           format: uuid
@@ -23250,8 +23254,9 @@ components:
       type: object
       description: |
         Création d'un événement. Les réglages omis prennent la valeur par défaut du schéma. Un `operator_id` reçu est
-        ignoré (prestataire du chemin).
-      required: [organizer_id, name, currency, timezone, jurisdiction_id, funds_holder]
+        ignoré (prestataire du chemin). Le profil de législation n'est pas fourni : le serveur relie à l'événement le
+        profil du pays de l'événement actif à `starts_at` (SPEC §4.1) ; un `jurisdiction_id` reçu est refusé (`400`).
+      required: [organizer_id, name, currency, timezone, country_code, funds_holder]
       additionalProperties: false
       properties:
         organizer_id:
@@ -23275,9 +23280,10 @@ components:
             - string
             - 'null'
           format: date-time
-        jurisdiction_id:
+        country_code:
           type: string
-          format: uuid
+          pattern: '^[A-Z]{2}$'
+          description: Pays de l'événement (ISO 3166-1 alpha-2). Fixé à la création, non modifiable (SPEC §4.1).
         contract_id:
           type:
             - string
@@ -23315,7 +23321,7 @@ components:
       type: object
       description: |
         Modification d'un événement ; au moins une clé. Clés de l'`ORGANIZER_ADMIN` : `name`, `starts_at`, `ends_at`,
-        `jurisdiction_id`, `contract_id`, `funds_holder`, `funds_holder_party_id`,
+        `contract_id`, `funds_holder`, `funds_holder_party_id`,
         `identity_mode`, `activation_modes`, `lost_media_policy`, `deposit_cash_return_single_max`,
         `reversal_window_minutes`. Clés de l'`OPERATOR_ADMIN` : toutes les autres.
         Devise, fuseau et organisateur ne changent pas ; `funds_holder` seulement en `DRAFT`. Le champ `issuer` est retiré (ADR-307, ADR-313) : la plateforme est
@@ -23337,9 +23343,6 @@ components:
             - string
             - 'null'
           format: date-time
-        jurisdiction_id:
-          type: string
-          format: uuid
         contract_id:
           type:
             - string
