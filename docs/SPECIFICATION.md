@@ -304,6 +304,14 @@ Les contrats sont versionnés (`version`, `valid_from`). Un contrat ne se modifi
 4. Un contrat est en vigueur seulement si ses deux parties l'ont accepté (`ACCEPTED`).
 5. Un événement ne peut passer de `DRAFT` à `LIVE` que si son contrat est `ACCEPTED`. Une fois l'événement `LIVE`, son contrat ne peut plus être remplacé ni modifié ; une nouvelle version ne s'applique qu'aux événements à venir.
 
+**Un contrat par événement.** Chaque événement a son propre contrat `OPERATOR_ORGANIZER` : un contrat ne couvre jamais deux événements. Le détenteur des fonds, la négociation et le gel à `LIVE` valent donc pour un seul événement.
+
+**Modèles de contrat.** Pour faciliter la saisie, le prestataire (`OPERATOR_ADMIN`) définit des modèles de contrat (`contract_template`), propres à son compte et à un pays (`country_code`).
+- Un modèle a un nom (`name`, obligatoire, unique par prestataire et par pays) et porte les mêmes champs que le contrat (§4.3 ci-dessus), sauf `funds_holder_party_id` si le détenteur est `THIRD_PARTY` et que la partie dépend de l'événement.
+- Le prestataire crée un modèle par duplication d'un modèle existant, puis l'édite : la copie reçoit un nouveau nom et n'a aucun lien avec l'original. Un modèle peut aussi être créé de zéro.
+- Un modèle peut être modifié librement : il n'est pas un contrat et n'engage personne.
+- Le prestataire applique un modèle à un événement de son pays (`event.country_code` = pays du modèle) : les valeurs du modèle sont copiées dans un nouveau contrat `PROPOSED` de cet événement, qu'il peut ajuster avant de le proposer. Modifier ou supprimer le modèle ensuite ne touche aucun contrat déjà créé.
+
 Ces règles ne visent pas le contrat `PLATFORM_OPERATOR`, qui n'est pas négocié. À la migration, les contrats `OPERATOR_ORGANIZER` existants passent `ACCEPTED` (ADR-384).
 
 ### 4.4 Détenteur des fonds

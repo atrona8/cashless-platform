@@ -355,6 +355,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-383 | Revue spécification v3 : le profil de législation dépend du pays et le profil actif à la date de l'événement est relié automatiquement à l'événement | Proposée, 17 décembre 2026 |
 | ADR-384 | Revue spécification v3 : contrat prestataire–organisateur négocié (proposé, accepté ou refusé), accepté par les deux parties avant `LIVE`, figé ensuite | Proposée, 17 décembre 2026 |
 | ADR-385 | Revue spécification v3 : le détenteur des fonds est un élément du contrat prestataire–organisateur, recopié dans l'événement | Proposée, 17 décembre 2026 |
+| ADR-386 | Revue spécification v3 : un contrat par événement ; modèles de contrat nommés par pays, créés par duplication puis édition | Proposée, 17 décembre 2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7347,4 +7348,17 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Conséquences.** SPEC §4.2, §4.3, §4.4, PRD §2.2, `openapi.yaml` (`EventCreate`, `EventUpdate`) mis à jour. À faire :
   migration (colonnes du contrat ; `event.funds_holder` nul tant qu'aucun contrat n'est rattaché, ou recopie par
   déclencheur), reprise des contrats et événements existants, condition `FUNDS_HOLDER_SET` à rattacher au contrat.
-- **Point ouvert.** Un contrat couvre-t-il plusieurs événements ? Si oui, tous ont le même détenteur de fonds.
+- **Point ouvert levé par l'ADR-386** : un contrat par événement.
+
+## ADR-386 — Revue spécification v3 : un contrat par événement et modèles de contrat
+
+- **Statut** : Proposée, 17 décembre 2026 (décision du porteur, branche `revue-specification-v3`).
+- **Contexte.** Le contrat est négocié (ADR-384) et porte le détenteur des fonds (ADR-385). Le saisir à la main pour
+  chaque événement est long, et un contrat partagé entre événements brouillerait la négociation et le gel à `LIVE`.
+- **Décision.** Chaque événement a son contrat. Le prestataire tient des modèles de contrat (`contract_template`) par
+  pays, avec un nom, créés de zéro ou par duplication puis édition d'un modèle existant. Appliquer un modèle à un
+  événement du même pays copie ses valeurs dans un contrat `PROPOSED` ; le modèle et le contrat restent indépendants.
+- **Conséquences.** SPEC §4.3 et PRD §2.2 mis à jour. À faire : table `contract_template` (isolée par prestataire),
+  opérations OpenAPI (créer, dupliquer, modifier, lister, appliquer), droits d'`OPERATOR_ADMIN`.
+- **Point ouvert.** « Demande d'événement » n'existe pas dans les documents : j'ai compris la création d'un événement
+  (`DRAFT`). Un objet « demande » distinct serait à ajouter.
