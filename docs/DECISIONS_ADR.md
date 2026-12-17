@@ -7424,7 +7424,7 @@ Décision du porteur : 10/12/2026 ADR-341.
   plus par défaut dans le profil.
 - **Conséquences.** SPEC §4.2 (ligne `uv_deadline`), §4.3, §6.3 ; PRD §2.2. À faire : colonnes `funds_holders_allowed`
   et `payout_delay_max` du profil, `payout_delay` et `payout_day_type` du contrat, rattachement des `fee_rule` au
-  contrat de l'événement, suppression du défaut de versement dans le profil (ADR-?, §4.2 d'origine), migration.
+  contrat de l'événement, suppression du défaut de versement porté par le profil (ADR-306, question 4), migration.
 - **Points ouverts.** (1) `uv_deadline` est-elle une date fixe, ou un délai depuis l'émission ? (2) Le taux UV/devise
   (1 UV = 1 FCFA, base XOF, §5.7) est fixe : quel taux pour un pays dont la devise n'est pas le XOF ? (3) Un contrat
   accepté qui contredit une nouvelle version du profil.
