@@ -23338,7 +23338,9 @@ components:
         jurisdiction_id:
           type: string
           format: uuid
-          description: Réservé à l'`OPERATOR_ADMIN`, avant `LIVE` : remplace le profil de législation relié automatiquement (SPEC §4.1). Journalisé.
+          description: |
+            Réservé à l'`OPERATOR_ADMIN`, avant `LIVE` : remplace le profil de législation relié automatiquement
+            (SPEC §4.1). Journalisé.
         contract_id:
           type:
             - string
