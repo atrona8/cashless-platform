@@ -352,7 +352,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-380 | Mission AU : le `MERCHANT_ADMIN` invite, relance et retire les administrateurs de son commerçant par des opérations dédiées (MCH-08) | Acceptée, 16 décembre 2026 ; écart consigné : OP-N351 |
 | ADR-381 | Mission AU : la marque « à synchroniser » (`kc_sync_pending`) est affichée dans la fiche de la personne, champ en lecture seule ajouté à `StaffUser` (question A8) | Acceptée, 16 décembre 2026 ; aucun écart de sécurité nouveau |
 | ADR-382 | Mission AU : `grantRole` peut encore attribuer `MERCHANT_ADMIN` sur un commerçant interne (dette OP-N352 ; MCH-08 le refuse déjà) | Acceptée, 16 décembre 2026 ; écart de sécurité accepté (OP-N352) |
-| ADR-383 | Revue spécification v3 : le profil de législation dépend du pays et le profil actif à la date de l'événement est relié automatiquement à l'événement | Proposée, 17 décembre 2026 |
+| ADR-383 | Revue spécification v3 : le profil de législation dépend du pays et n'est choisi par personne (révisée par l'ADR-388) | Proposée, 17 décembre 2026 |
 | ADR-384 | Revue spécification v3 : contrat prestataire–organisateur négocié (proposé, accepté ou refusé), accepté par les deux parties avant `LIVE`, figé ensuite | Proposée, 17 décembre 2026 |
 | ADR-385 | Revue spécification v3 : le détenteur des fonds est un élément du contrat prestataire–organisateur, recopié dans l'événement | Proposée, 17 décembre 2026 |
 | ADR-386 | Revue spécification v3 : un contrat par événement ; modèles de contrat nommés par pays, créés par duplication puis édition | Proposée, 17 décembre 2026 |
@@ -7317,12 +7317,11 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Contexte.** `event.jurisdiction_id` était obligatoire et fourni à la création (ADR-81, SPEC §4.1). Un organisateur
   pouvait donc rattacher son événement au profil d'un autre pays que le sien.
 - **Révisée** par l'ADR-388 : le lien n'est plus stocké ni figé ; l'événement suit à tout moment le profil actif de son pays.
-- **Décision.** Le profil de législation dépend du pays. Le système relie à l'événement le profil du pays actif à la
-  date de l'événement (`starts_at`) ; l'organisateur ne le choisit pas. Sans profil actif, l'événement ne passe pas
-  `OPEN`. Le lien est figé à `LIVE`.
+- **Décision.** Le profil de législation dépend du pays et n'est choisi par personne. Les modalités du lien
+  (profil actif à tout moment, sans rétroactivité) sont celles de l'ADR-388.
 - **Conséquences.** SPEC §4.1 et tableau des statuts, PRD §2.2 et `openapi.yaml` (`EventCreate`, `EventUpdate`) mis à
-  jour. À faire : migration (le schéma impose encore `jurisdiction_id NOT NULL` fourni à l'insertion) et code.
-- **Pays.** L'événement porte `country_code` (obligatoire, fixé à la création, non modifiable) ; la décision du porteur du 17/12/2026 lève le point ouvert sur la colonne de pays.
+  jour. À faire : migration (`event.jurisdiction_id` disparaît) et code.
+- **Pays.** L'événement porte `country_code` (obligatoire ; modifiable avant publication, ADR-388).
 
 ## ADR-384 — Revue spécification v3 : négociation du contrat prestataire–organisateur
 
@@ -7390,19 +7389,20 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Statut** : Proposée, 17 décembre 2026 (décisions du porteur, branche `revue-specification-v3`).
 - **Contexte.** Pays, devise et fuseau étaient saisis à la création et non modifiables ; le prestataire pouvait créer
   des événements ; l'organisateur n'avait aucun droit sur le contrat.
-- **Décision.** Devise et fuseau reçoivent par défaut ceux du pays (devise du pays, fuseau de la capitale :
-  `jurisdiction_profile.currency`, `default_timezone`) ; un changement de pays les réapplique. Pays, devise et
-  fuseau sont modifiables tant que l'événement est `DRAFT`, non publié et sans contrat accepté. Le profil actif est la
+- **Décision.** La devise de l'événement est toujours celle du profil de son pays
+  (`jurisdiction_profile.currency`), identique dans toutes les versions du profil : elle se déduit du pays, sans
+  saisie. Le fuseau reçoit par défaut celui de la capitale (`default_timezone`) ; un changement de pays le réapplique.
+  Pays et fuseau sont modifiables tant que l'événement est `DRAFT`, non publié et sans contrat accepté. Le profil actif est la
   version du pays la plus récente dont `valid_from` ≤ la date ; une version ne peut pas avoir un `valid_from` antérieur
   à sa création. À tout moment, un événement est soumis au profil actif de son pays d'organisation, retrouvé à la date
   de chaque opération (`occurred_at`) ; le lien n'est ni stocké ni figé, et une nouvelle version s'applique aussi aux
-  événements `LIVE`, pour les opérations postérieures. Le prestataire ne crée pas d'événement et ne modifie pas son nom, ses dates, son pays, sa devise ni son
+  événements `LIVE`, pour les opérations postérieures. Le prestataire ne crée pas d'événement et ne modifie pas son nom, ses dates, son pays ni son
   fuseau. L'organisateur lit le contrat soumis et l'accepte ou le refuse, sans en modifier les termes ; le prestataire
   le définit.
-- **Conséquences.** `openapi.yaml` : `createEvent` réservé à `ORGANIZER_ADMIN`, `currency` et `timezone` facultatifs à
+- **Conséquences.** `openapi.yaml` : `createEvent` réservé à `ORGANIZER_ADMIN`, `currency` retirée de la création et de la modification (déduite du pays), `timezone` facultatif à
   la création, `contract_id` retiré d'`EventCreate` et d'`EventUpdate`, `country_code`, `currency`, `timezone` dans
   `EventUpdate`. Le profil gagne `currency` et `default_timezone` ; le contrat gagne `event_id`, `status`, `funds_holder`, `funds_holder_party_id`, `operator_accepted_at`, `organizer_accepted_at`. `event.jurisdiction_id` disparaît (migration) ; `ledger_jurisdiction` retrouve le profil par pays et date. À faire :
   migration, droits, version du profil gardée par écriture.
-- **Points ouverts.** (1) Le profil a un champ `currency` et ses plafonds sont dans cette devise : reste à décider si la devise de l'événement doit lui être égale. (2) Les comptes
+- **Points ouverts.** (1) Le profil a un champ `currency` et ses plafonds sont dans cette devise : la devise de l'événement lui est égale (décision du porteur, 17/12/2026). (2) Les comptes
   `A-*`, dont le titulaire est le détenteur des fonds, sont créés à la création de l'événement alors que le détenteur
   vient du contrat : à décider.

@@ -23253,9 +23253,9 @@ components:
       type: object
       description: |
         Création d'un événement. Les réglages omis prennent la valeur par défaut du schéma. Un `operator_id` reçu est
-        ignoré (prestataire du chemin). Le profil de législation n'est pas fourni : le serveur relie à l'événement le
-        profil du pays de l'événement actif à `starts_at` (SPEC §4.1) ; un `jurisdiction_id` reçu est refusé (`400`).
-        `currency` et `timezone` sont facultatifs : par défaut, la devise du pays et le fuseau de sa capitale (SPEC §4.1).
+        ignoré (prestataire du chemin). Le profil de législation n'est pas fourni : l'événement suit à tout moment le
+        profil actif de son pays (SPEC §4.1) ; un `jurisdiction_id` reçu est refusé (`400`). `currency` n'est pas
+        fournie : c'est la devise du profil du pays. `timezone` est facultatif : par défaut, le fuseau de la capitale.
       required: [organizer_id, name, country_code]
       additionalProperties: false
       properties:
@@ -23266,8 +23266,6 @@ components:
           type: string
           minLength: 1
           maxLength: 200
-        currency:
-          $ref: '#/components/schemas/Currency'
         timezone:
           type: string
         starts_at:
@@ -23308,10 +23306,10 @@ components:
     EventUpdate:
       type: object
       description: |
-        Modification d'un événement ; au moins une clé. Clés de l'`ORGANIZER_ADMIN` : `name`, `starts_at`, `ends_at`, `country_code`, `currency`, `timezone`,
+        Modification d'un événement ; au moins une clé. Clés de l'`ORGANIZER_ADMIN` : `name`, `starts_at`, `ends_at`, `country_code`, `timezone`,
         `identity_mode`, `activation_modes`, `lost_media_policy`, `deposit_cash_return_single_max`,
         `reversal_window_minutes`. Clés de l'`OPERATOR_ADMIN` : toutes les autres. Le profil de législation (`jurisdiction_id`) n'est pas modifiable (SPEC §4.1). L'organisateur ne modifie plus l'événement une fois publié (`published_at` non nul).
-        L'organisateur de l'événement ne change pas. Pays, devise et fuseau ne se modifient que tant que l'événement est `DRAFT`, non publié et sans contrat accepté. Le prestataire ne modifie ni le nom, ni les dates, ni le pays, la devise ou le fuseau. Le champ `issuer` est retiré (ADR-307, ADR-313) : la plateforme est
+        L'organisateur de l'événement ne change pas. Pays et fuseau ne se modifient que tant que l'événement est `DRAFT`, non publié et sans contrat accepté. Le prestataire ne modifie ni le nom, ni les dates, ni le pays ou le fuseau. Le champ `issuer` est retiré (ADR-307, ADR-313) : la plateforme est
         l'émettrice des UV, et `funds_model` n'est pas modifiable par l'API.
       minProperties: 1
       additionalProperties: false
@@ -23333,9 +23331,7 @@ components:
         country_code:
           type: string
           pattern: '^[A-Z]{2}$'
-          description: Changer le pays réapplique la devise et le fuseau par défaut du pays (SPEC §4.1).
-        currency:
-          $ref: '#/components/schemas/Currency'
+          description: Changer le pays change la devise (celle du profil du pays) et réapplique le fuseau par défaut (SPEC §4.1).
         timezone:
           type: string
         identity_mode:

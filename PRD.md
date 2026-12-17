@@ -52,8 +52,8 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 ### 2.2 Configuration, contrats, détenteur des fonds (§4)
 - Cascade plateforme → prestataire → organisateur → événement → participation, versionnée ; bornée par le
   profil de législation (refus à l'enregistrement d'une configuration qui viole la loi). (§4.1)
-  Le profil de législation dépend du pays ; le profil actif à la date de l'événement est relié automatiquement à
-  l'événement (l'organisateur ne le choisit pas) ; l'événement porte son pays (`country_code`). (§4.1)
+  Le profil de législation dépend du pays ; à tout moment, l'événement est soumis au profil actif de son pays
+  (personne ne le choisit) ; l'événement porte son pays (`country_code`) et sa devise est celle du profil. (§4.1)
 - Contrat prestataire–organisateur négocié : le prestataire définit et propose le contrat, l'organisateur le lit et
   l'accepte ou le refuse sans en modifier les termes ; après un refus, le prestataire repropose. Le détenteur des fonds
   en fait partie. L'événement ne passe `LIVE` que si le contrat est accepté ; une fois `LIVE`, le contrat est figé.
@@ -61,9 +61,9 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   duplication puis édition, et les applique à un événement accepté de ce pays.
 - Cycle de l'événement : seul l'organisateur crée l'événement (`DRAFT`) et le publie vers le prestataire, qui l'accepte
   ou le refuse (motif obligatoire) ; après publication, l'organisateur ne le modifie plus mais peut retirer la
-  publication. Le retrait et le refus suppriment le contrat. Pays, devise et fuseau sont modifiables tant que
-  l'événement est `DRAFT`, non publié et sans contrat accepté ; devise et fuseau prennent par défaut ceux du pays
-  (capitale). Le profil de législation dépend du pays et n'est jamais choisi. (§4.1, §4.3)
+  publication. Le retrait et le refus suppriment le contrat. Pays et fuseau sont modifiables tant que
+  l'événement est `DRAFT`, non publié et sans contrat accepté ; la devise se déduit du pays, le fuseau prend par
+  défaut celui de la capitale. Le profil de législation dépend du pays et n'est jamais choisi. (§4.1, §4.3)
 - Paramètres : `wallet_scope`, `funds_holder` (élément du contrat prestataire–organisateur, choix obligatoire), `issuer`, `identity_mode`, `activation_modes`,
   `spend_order`, `refund_deadline`, `sync_deadline_hours`, plafonds carte, `breakage_destination`, etc. (§4.2)
 - Contrats versionnés `PLATFORM_OPERATOR` et `OPERATOR_ORGANIZER` (porteurs des pertes, part de casse, assiette, contestations). (§4.3)
