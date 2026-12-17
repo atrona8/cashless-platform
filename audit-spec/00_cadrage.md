@@ -6,7 +6,7 @@ Date : 17/12/2026. Branche : `revue-specification-v3`, point de départ `ca11bca
 
 | Sujet | Décision |
 |---|---|
-| Lecture du code | **Oui, en lecture seule, tout le code** (`apps/`, `packages/`, `tools/`). Jamais d'écriture, de formatage ni de compilation avec effet de bord. |
+| Lecture du code | **Non** (décision du 17/12/2026 à 17:16, qui remplace une première réponse « oui, en lecture seule »). Aucun fichier de `apps/`, `packages/` (hors les documents de la liste) ni `tools/` n'est lu. Tout écart document/code est `INDÉTERMINÉ` ; pas de fichier `ecarts_spec_code.csv`. |
 | Rigueur | **Standard** : sections clés de chaque domaine, constats BLOQUANT et MAJEUR détaillés, MINEUR groupés. |
 | Domaines | **Appliquer** : D02, D03, D04, D05, D06, D08, D09, D10, D13, D14, D16. **Allégé** : D00, D01, D07, D11, D12, D15. **D17** en dernier. |
 | Fichiers hors liste autorisés | `README.md`, `CLAUDE.md`, `docs/SPECIFICATION-2.0-CIBLE.md`, `docs/DOSSIER-DESIGN-BACKOFFICE.md`, `docs/REVUE_COHERENCE.md`, `docs/REVUE_COHERENCE_2.md`, `docs/01` à `docs/09`, `docs/ANALYSE-IMPACT-REGLEMENTAIRE.md`. |
@@ -37,7 +37,7 @@ Hypothèses prises sans question (à corriger si fausses) :
 `docs/` : 78 entrées dont une documentation continue (`01` à `09`), des revues de cohérence (`REVUE_COHERENCE*.md`), `ANALYSE-IMPACT-REGLEMENTAIRE.md`, `SPECIFICATION-2.0-CIBLE.md`, `DOSSIER-DESIGN-BACKOFFICE.md`, des fiches de mission `.docx`.
 `kitty-specs/` : 35 missions. `PROMPTS-A-ENVOYER.md` : découpage des missions.
 
-### Code (lecture seule)
+### Code (NON LU : liste indicative établie par comptage de fichiers, sans en lire le contenu)
 
 | Dossier | Fichiers (ts, tsx, sql, py, dart) | Contenu |
 |---|---|---|
@@ -45,7 +45,7 @@ Hypothèses prises sans question (à corriger si fausses) :
 | `packages/` | 1 382 | `ledger-sql` (123 migrations, tests pgTAP, générateurs), `contracts` (OpenAPI), autres |
 | `tools/` | 33 | CI locale, outils |
 
-Les apps mobiles (terminal Android, app festivalier) ne sont pas dans les dossiers listés ; à confirmer en D00.
+Les apps mobiles (terminal Android, app festivalier) ne sont pas dans les dossiers listés ; à confirmer en D00. Le code n'étant pas lu, D11, D13 et D16 ne peuvent pas dire quel module porte quelle exigence : la carte du code reste à produire plus tard.
 
 ## 3. Déjà acquis, à ne pas refaire
 
@@ -53,11 +53,11 @@ Voir la section 2 du prompt : législation, contrat et cycle de l'événement (A
 
 ## 4. Règles de travail confirmées
 
-1. Jamais de modification du code, ni des `.sql` générés de `packages/ledger-sql/`.
+1. Jamais de lecture ni de modification du code, ni des `.sql` générés de `packages/ledger-sql/` (seul `schema_grand_livre_cashless.sql` est lu, comme document).
 2. Jamais de modification des documents sources pendant l'audit.
 3. Tout écart qui affaiblit la sécurité est soumis à toi avant d'entrer dans une décision.
 4. Priorité en cas de contradiction : tests exécutables > schéma SQL, `openapi.yaml`, `sync_protocol.md` > SPEC > PRD (§0.3).
-5. Le code est une preuve de comportement actuel : en cas d'écart, tu décides qui fait foi.
+5. Le code n'est pas lu : les écarts document/code sont marqués `INDÉTERMINÉ` et les tests exécutables cités par les documents ne sont pas vérifiés.
 
 ## 5. Prochaine étape
 
