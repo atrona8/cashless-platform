@@ -4,7 +4,7 @@ Dernière mise à jour : 17/12/2026. Code non lu. Rigueur standard.
 
 | Domaine | Niveau | Statut |
 |---|---|---|
-| D00 État des lieux | Allégé | **Questions envoyées** (Q-D00-01 à Q-D00-08) |
+| D00 État des lieux | Allégé | **Répondu** : 5 décisions, 3 questions à investiguer |
 | D01 Rôles et droits | Allégé | À faire |
 | D02 Glossaire et modèle de domaine | Appliquer | À faire |
 | D03 Règles métier | Appliquer | À faire |
@@ -24,5 +24,5 @@ Dernière mise à jour : 17/12/2026. Code non lu. Rigueur standard.
 | D17 Synthèse | Appliquer | À faire |
 
 Constats ouverts : 1 BLOQUANT, 6 MAJEUR, 3 MINEUR, 2 INFO.
-Questions en attente : 8 (D00). Points déjà consignés à reprendre : OP-N354 à OP-N366.
-Prochaine action : réponses aux questions D00, puis D01 et D02.
+Questions à investiguer : Q-D00-05, Q-D00-06, Q-D00-08. Décisions : D-001 à D-005. Points consignés à reprendre : OP-N354 à OP-N366.
+Prochaine action : D01 (allégé), puis D02.

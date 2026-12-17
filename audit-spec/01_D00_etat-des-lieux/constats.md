@@ -12,7 +12,7 @@ Domaine : état des lieux documentaire et hiérarchie des sources. Niveau : all�
 - impact: Le schéma SQL est en retard sur les ADR (SPEC §14.2). Par §0.3 il l'emporte donc sur la SPEC et les ADR : une IA suivrait `event.jurisdiction_id NOT NULL` contre la SPEC v3.
 - recommandation: Fixer une règle unique qui range les ADR « Acceptée » et dit ce qui se passe quand le schéma est en retard.
 - question_liée: Q-D00-01
-- statut: OUVERT
+- statut: EN_ATTENTE_APPLICATION
 
 ### C-D00-002
 - type: INCOHÉRENCE
@@ -36,7 +36,7 @@ Domaine : état des lieux documentaire et hiérarchie des sources. Niveau : all�
 - impact: Contrôle de cohérence faux ou impossible ; l'IA croit à un état que la CI ne confirme pas.
 - recommandation: Remplacer les nombres par une référence à la sortie de la CI.
 - question_liée: Q-D00-07
-- statut: OUVERT
+- statut: EN_ATTENTE_APPLICATION
 
 ### C-D00-004
 - type: DUPLIQUÉ
@@ -48,7 +48,7 @@ Domaine : état des lieux documentaire et hiérarchie des sources. Niveau : all�
 - impact: Une IA qui lit la copie applique des règles retirées depuis.
 - recommandation: Marquer le dossier obsolète et l'exclure des lectures.
 - question_liée: Q-D00-04
-- statut: OUVERT
+- statut: EN_ATTENTE_APPLICATION
 
 ### C-D00-005
 - type: INCOHÉRENCE
@@ -60,7 +60,7 @@ Domaine : état des lieux documentaire et hiérarchie des sources. Niveau : all�
 - impact: Deux « cibles » du produit coexistent ; une IA peut incorporer une section périmée.
 - recommandation: Dire si elle est incorporée, à archiver, ou à resynchroniser.
 - question_liée: Q-D00-03
-- statut: OUVERT
+- statut: EN_ATTENTE_APPLICATION
 
 ### C-D00-006
 - type: RISQUE
@@ -96,7 +96,7 @@ Domaine : état des lieux documentaire et hiérarchie des sources. Niveau : all�
 - impact: On ne sait pas quelles décisions sont en vigueur ; confusion de numéros.
 - recommandation: Normaliser le statut (Acceptée, Proposée, Remplacée) et la date dans un champ à part.
 - question_liée: Q-D00-02
-- statut: OUVERT
+- statut: EN_ATTENTE_APPLICATION
 
 ### C-D00-009
 - type: DUPLIQUÉ
