@@ -359,6 +359,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-387 | Revue spécification v3 : l'organisateur publie l'événement ; le prestataire l'accepte ou le refuse (motif obligatoire) ; le retrait ou le refus supprime le contrat | Proposée, 17 décembre 2026 |
 | ADR-388 | Revue spécification v3 : pays, devise et fuseau par défaut et modifiables avant publication ; le prestataire ne crée pas d'événement ; droits sur le contrat | Proposée, 17 décembre 2026 |
 | ADR-389 | Revue spécification v3 : plafonds du profil en UV, date butoir des UV fixée par la plateforme, répartition profil de législation / contrat | Proposée, 17 décembre 2026 |
+| ADR-390 | Revue spécification v3 : aucune écriture sur le grand livre d'un événement avant l'acceptation de son contrat | Proposée, 17 décembre 2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7405,9 +7406,7 @@ Décision du porteur : 10/12/2026 ADR-341.
   la création, `contract_id` retiré d'`EventCreate` et d'`EventUpdate`, `country_code`, `currency`, `timezone` dans
   `EventUpdate`. Le profil gagne `currency` et `default_timezone` ; le contrat gagne `event_id`, `status`, `funds_holder`, `funds_holder_party_id`, `operator_accepted_at`, `organizer_accepted_at`. `event.jurisdiction_id` disparaît (migration) ; `ledger_jurisdiction` retrouve le profil par pays et date. À faire :
   migration, droits, version du profil gardée par écriture.
-- **Points ouverts.** (1) Le profil a un champ `currency` et ses plafonds sont dans cette devise : la devise de l'événement lui est égale (décision du porteur, 17/12/2026). (2) Les comptes
-  `A-*`, dont le titulaire est le détenteur des fonds, sont créés à la création de l'événement alors que le détenteur
-  vient du contrat : à décider.
+- **Points ouverts.** (1) Le profil a un champ `currency` et ses plafonds sont dans cette devise : la devise de l'événement lui est égale (décision du porteur, 17/12/2026). (2) Levé par l'ADR-390.
 
 ## ADR-389 — Revue spécification v3 : plafonds en UV, date butoir des UV, profil et contrat
 
@@ -7429,3 +7428,18 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Points ouverts.** (1) `uv_deadline` est-elle une date fixe, ou un délai depuis l'émission ? (2) Le taux UV/devise
   (1 UV = 1 FCFA, base XOF, §5.7) est fixe : quel taux pour un pays dont la devise n'est pas le XOF ? (3) Un contrat
   accepté qui contredit une nouvelle version du profil.
+
+## ADR-390 — Revue spécification v3 : pas d'écriture avant l'acceptation du contrat
+
+- **Statut** : Proposée, 17 décembre 2026 (décision du porteur, branche `revue-specification-v3`).
+- **Contexte.** `DRAFT` acceptait des écritures (`PROMO_CREDIT`, `DEPOSIT_*`) alors que pays et devise restent
+  modifiables avant l'acceptation du contrat (ADR-388), et que le détenteur des fonds, titulaire des comptes `A-*`,
+  ne vient que du contrat (ADR-385).
+- **Décision.** Tant que le contrat de l'événement n'est pas `ACCEPTED`, la base refuse toute écriture sur son grand
+  livre. Après l'acceptation, et jusqu'à `LIVE`, `PROMO_CREDIT` et `DEPOSIT_*` en mode D restent permis. Le détenteur
+  des fonds est recopié dans l'événement, et les comptes `A-*` rattachés à leur titulaire, à l'acceptation.
+- **Conséquences.** SPEC §4.1, §4.4 et tableau des statuts. À faire : garde dans `post_transaction`, rattachement des
+  comptes `A-*` à l'acceptation, retrait d'un contrat accepté (le grand livre est alors vide ou doit le rester :
+  décider du cas où des écritures existent déjà).
+- **Point ouvert.** Un contrat `ACCEPTED` puis supprimé par un retrait de publication alors que des écritures existent
+  (préchargements) : le retrait doit-il être refusé dans ce cas ?
