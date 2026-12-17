@@ -60,7 +60,7 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   par duplication puis édition, et les applique à un événement de ce pays. L'organisateur crée l'événement (`DRAFT`) puis
   le publie vers le prestataire, qui définit le contrat ; le profil de législation n'est jamais choisi. Après publication,
   l'organisateur ne modifie plus l'événement, mais peut retirer la publication. Le prestataire peut renvoyer l'événement à l'organisateur avec un motif
-  obligatoire. (§4.1, §4.3)
+  obligatoire. Le retrait de la publication et le renvoi suppriment le contrat de l'événement. (§4.1, §4.3)
 - Paramètres : `wallet_scope`, `funds_holder` (élément du contrat prestataire–organisateur, choix obligatoire), `issuer`, `identity_mode`, `activation_modes`,
   `spend_order`, `refund_deadline`, `sync_deadline_hours`, plafonds carte, `breakage_destination`, etc. (§4.2)
 - Contrats versionnés `PLATFORM_OPERATOR` et `OPERATOR_ORGANIZER` (porteurs des pertes, part de casse, assiette, contestations). (§4.3)
