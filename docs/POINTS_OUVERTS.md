@@ -343,6 +343,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N359 | Revue v3 : **nature de `uv_deadline`** : date fixe ou délai depuis l'émission (ADR-389) | Oui (réglage de la plateforme) | Oui | Porteur du projet |
 | OP-N360 | Revue v3 : **taux UV/devise hors XOF** : 1 UV = 1 FCFA n'est posé que pour la base XOF ; plafonds du profil en UV (ADR-389) | Non | Oui (hors XOF) | Porteur du projet |
 | OP-N361 | Revue v3 : **approbation à deux personnes (ADR-74) conservée sur les nouvelles versions de contrat** après un refus (`createEventContractVersion`, action `CONTRACT_VERSION`) ; la retirer affaiblirait un contrôle de sécurité : décision du porteur avant tout codage | Non | Non | Porteur du projet |
+| OP-N362 | Revue v3 (ADR-393) : **migration des politiques hors ligne existantes** vers le plafond du prestataire par événement (le plafond posé aujourd'hui par prestataire, et le niveau `ORGANIZER` retiré) ; conseil : recopier le plafond du prestataire sur chaque événement existant, et la politique `ORGANIZER` dans chaque événement qui n'a pas sa propre valeur | Oui (migration) | Oui | Porteur du projet |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -5150,6 +5151,7 @@ l'ordre suit la revue de cohérence du 17/12/2026. Aucun n'est un écart de séc
   `journal_transaction.jurisdiction_profile_id` ; garde de `post_transaction` avant l'acceptation du contrat ; droit de
   suppression retiré sur `jurisdiction_profile`. Les fichiers `.sql` générés ne se modifient pas : passer par les
   générateurs (`gen_tests.py`, `gen_golden.py`, `scenario_reference.json`).
+- **Hors ligne par événement (ADR-393).** Le contrat d'API et la spécification sont à jour ; restent le schéma SQL (`offline_policy.scope_type`, `OPERATOR_CEILING` rattaché à l'événement, `ORGANIZER` retiré, `effective_offline_policy`), le refus d'une valeur supérieure au niveau du dessus, le test de borne, la migration (OP-N362) et les mentions des routes retirées (`getOrganizerOfflinePolicy`, `setOrganizerOfflinePolicy`) dans les documents hors de la liste lue.
 - **Références périmées** à `createOrganizerContractVersion` dans `docs/SPECIFICATION-2.0-CIBLE.md` et
   `docs/DOSSIER-DESIGN-BACKOFFICE.md`.
 - **`PROMPTS-A-ENVOYER.md`** : aucune mission n'a encore été rédigée pour ce nouveau fonctionnement (publication,

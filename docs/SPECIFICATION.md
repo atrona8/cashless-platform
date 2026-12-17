@@ -291,7 +291,7 @@ paramètres marqués « prestataire » ci-dessous, par le prestataire ; les autr
 | `breakage_destination` | Législation | `ORGANIZER`, `OPERATOR`, `LEGAL_ACCOUNT` | Selon le profil | Destination de la casse. `ORGANIZER` ou `OPERATOR` : partage selon le contrat ; `LEGAL_ACCOUNT` : compte `L-LEGAL-CASSE` ; `NONE` est retirée (ADR-302, ADR-309) : refusée par la base ; une ligne existante reste lisible |
 | `uv_deadline` | Plateforme | Date | Aucun | Date butoir de consommation des UV, fixée par la plateforme pour tous les événements ; les UV non consommées à cette date passent en casse définitive (§12.1). Le type exact (date fixe ou délai depuis l'émission) reste à confirmer (ADR-389) |
 | `inactivity_breakage_days` | Organisateur (si `wallet_scope = ORGANIZER`) | Jours | Aucun | Casse des portefeuilles durables inactifs |
-| `offline_policy` | Organisateur, événement, terminal | §9.3 | Hors ligne interdit | Autorisation et plafonds du hors ligne |
+| `offline_policy` | Prestataire (autorisation et plafonds par événement), organisateur (acceptation et plafonds de l'événement), terminal | §9.3 | Hors ligne interdit | Autorisation et plafonds du hors ligne |
 | Plafonds réglementaires | Législation | §6.3 | Provisoires, §6.5 et §17.2 | Refus des recharges au-delà |
 | Taxes et arrondis | Législation (`rules`) | Taux en points de base, mode d'arrondi | 18 %, arrondi §5.5 (OP-N3) | Lignes de taxe |
 | Durée de conservation des données | Législation (`rules`) | Jours | Voir OP-N12 | Purge ou anonymisation (§13.5) |
@@ -1054,11 +1054,17 @@ En ligne, chaque vente est autorisée par le serveur, sur le solde réel. Hors l
 
 ### 9.3 Politique hors ligne
 
-Réglée par l'organisateur **de manière générale, par événement ou par terminal** (`offline_policy`, portées `ORGANIZER`, `EVENT`, `DEVICE`). Un champ vide hérite du niveau au-dessus. Le prestataire fixe des plafonds maximaux (`OPERATOR_CEILING`). La fonction `effective_offline_policy(terminal)` calcule la politique effective et signale le rabotage d'un plafond de montant par le prestataire (`capped`).
+La politique hors ligne se règle **par événement**, sur trois niveaux (`offline_policy`, portées `OPERATOR_CEILING`, `EVENT`, `DEVICE`) :
+
+1. **Prestataire** (`OPERATOR_CEILING`, rattaché à l'événement). Le prestataire (`OPERATOR_ADMIN`) autorise ou non le hors ligne pour l'événement (`offline_enabled`) et fixe les plafonds maximaux de cet événement. Sans plafond posé pour l'événement : hors ligne interdit.
+2. **Organisateur** (`EVENT`). L'organisateur accepte ou non de faire du hors ligne (`offline_enabled`) ; il ne peut l'accepter que si le prestataire l'a autorisé. Un champ vide hérite de la valeur posée par le prestataire pour l'événement. L'organisateur peut **rabaisser** les plafonds, jamais les augmenter : une valeur supérieure à celle du prestataire est refusée à l'écriture (`422 VALIDATION_FAILED`).
+3. **Terminal** (`DEVICE`). L'organisateur peut fixer des plafonds propres à certains terminaux, au plus égaux à ceux de l'événement ; un champ vide hérite de l'événement. Le prestataire peut couper un terminal (`offline_enabled = false`).
+
+Il n'y a pas de réglage général de l'organisateur au-dessus de l'événement (portée `ORGANIZER` retirée, ADR-393). Un terminal vend hors ligne seulement si le prestataire l'autorise, que l'organisateur l'accepte et que le terminal n'est pas coupé. Si le prestataire baisse ensuite un plafond, la politique effective est rabotée au nouveau plafond. La fonction `effective_offline_policy(terminal)` calcule la politique effective et signale le rabotage d'un plafond de montant (`capped`).
 
 | Champ | Valeur si rien n'est réglé |
 |---|---|
-| `offline_enabled` | **Faux** : sans décision explicite, un terminal coupé refuse les ventes |
+| `offline_enabled` | **Faux** : sans autorisation du prestataire pour l'événement et acceptation de l'organisateur, un terminal coupé refuse les ventes |
 | `max_per_sale` | 0 |
 | `max_per_media_per_device` | 0 |
 | `max_total_per_device` | 0 |

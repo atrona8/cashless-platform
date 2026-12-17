@@ -200,7 +200,7 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   Recharge PSP testable de bout en bout en développement (10/11/2026) : configurations de démo, secrets de démo du faux coffre, route de simulation du paiement hors contrat, absente en production ; levée par la 12b (OP-N121, ADR-181).
 
 ### 2.6 En ligne, hors ligne, passerelle locale (§9, `sync_protocol.md`)
-- Snapshot signé, plafonds hors ligne par politique (`offline_policy`), refus par défaut. (§9.1 à §9.4)
+- Snapshot signé, plafonds hors ligne par politique (`offline_policy`), refus par défaut. Le prestataire autorise le hors ligne et fixe les plafonds pour chaque événement ; l'organisateur l'accepte ou non, peut rabaisser les plafonds sans les augmenter, et peut fixer des plafonds propres à certains terminaux. (§9.1 à §9.4, ADR-393)
 - Numérotation `seq` par terminal, lots de 500 opérations, registre des numéros, trous de séquence. (§9.5)
 - Conflits à la synchronisation : commerçant garanti, part non couverte en compte d'attente. (§9.6)
 - **Aucune recharge espèces hors ligne** (décision du porteur du 30/10/2026, mission 7) : `cash_topup_offline` est

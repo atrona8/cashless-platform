@@ -362,6 +362,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-390 | Revue spécification v3 : aucune écriture sur le grand livre d'un événement avant l'acceptation de son contrat | Proposée, 17 décembre 2026 |
 | ADR-391 | Revue spécification v3 : `psp_fee_bearer` devient un élément du contrat prestataire–organisateur | Proposée, 17 décembre 2026 |
 | ADR-392 | Revue spécification v3 : version du profil gardée par écriture, profil permanent, `valid_from` du contrat, API des contrats par événement | Proposée, 17 décembre 2026 |
+| ADR-393 | Revue spécification v3 : hors ligne autorisé par le prestataire pour chaque événement, accepté par l'organisateur, plafonds rabaissés seulement | Proposée, 17 décembre 2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7477,3 +7478,11 @@ Décision du porteur : 10/12/2026 ADR-341.
   personnes (ADR-74). Valeurs de `payout_day_type` (`BUSINESS_DAYS`, `CALENDAR_DAYS`) à confirmer.
 - **Conséquences.** SPEC §4.1, §4.3 ; `openapi.yaml` ; annexe des plafonds en UV. À faire : colonne
   `journal_transaction.jurisdiction_profile_id`, droit de suppression retiré sur `jurisdiction_profile`, migration.
+
+## ADR-393 — Revue spécification v3 : hors ligne autorisé par le prestataire, accepté par l'organisateur
+
+- **Statut** : Proposée, 17 décembre 2026 (décision du porteur, revue de cohérence sur les ventes, branche `revue-specification-v3`). Remplace la hiérarchie à trois niveaux de l'organisateur (général, événement, terminal) de la SPEC §9.3 ; touche ADR-305 (action `OFFLINE_LIMITS_CHANGE`).
+- **Décision.** (1) Le prestataire autorise ou non le hors ligne **pour chaque événement** et fixe les plafonds maximaux de cet événement (niveau `OPERATOR_CEILING`, rattaché à l'événement, et non plus au prestataire en général). (2) L'organisateur accepte ou non de faire du hors ligne pour l'événement (`EVENT`, `offline_enabled`) ; il peut rabaisser les plafonds, jamais les augmenter ; un champ vide hérite de la valeur du prestataire pour l'événement. (3) L'organisateur peut fixer des plafonds propres à certains terminaux (`DEVICE`), au plus égaux à ceux de l'événement. (4) Le réglage général de l'organisateur (portée `ORGANIZER`) est retiré. (5) Hors ligne interdit tant que le prestataire n'a rien posé pour l'événement. (6) Les changements de plafond restent à deux personnes (`OFFLINE_LIMITS_CHANGE`, ADR-74). (7) Le prestataire peut toujours couper un terminal.
+- **Raison.** Le prestataire porte le risque de perte hors ligne ; il décide donc le principe et les maximums, événement par événement, et l'organisateur ne peut que s'y tenir ou se restreindre.
+- **Risque.** Renforce le contrôle (autorisation du prestataire ajoutée) ; aucun écart de sécurité. Une valeur supérieure refusée à l'écriture, et rabotée à la lecture si le prestataire baisse après coup.
+- **Conséquences.** SPEC §4.2, §9.3 ; PRD §2.6 ; `openapi.yaml` : `getOfflineCeiling` et `setOfflineCeiling` passent à `/operators/{operator_id}/events/{event_id}/offline-ceiling`, `getOrganizerOfflinePolicy` et `setOrganizerOfflinePolicy` retirées. À faire : `offline_policy.scope_type` (`OPERATOR_CEILING` pointe l'événement, `ORGANIZER` retirée), `effective_offline_policy`, refus d'une valeur supérieure au niveau du dessus, migration des politiques existantes (OP-N362). Test à écrire : l'organisateur ne peut pas augmenter un plafond ni activer le hors ligne sans l'autorisation du prestataire.
