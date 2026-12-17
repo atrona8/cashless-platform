@@ -358,6 +358,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-386 | Revue spécification v3 : un contrat par événement ; modèles de contrat nommés par pays, créés par duplication puis édition | Proposée, 17 décembre 2026 |
 | ADR-387 | Revue spécification v3 : l'organisateur publie l'événement ; le prestataire l'accepte ou le refuse (motif obligatoire) ; le retrait ou le refus supprime le contrat | Proposée, 17 décembre 2026 |
 | ADR-388 | Revue spécification v3 : pays, devise et fuseau par défaut et modifiables avant publication ; le prestataire ne crée pas d'événement ; droits sur le contrat | Proposée, 17 décembre 2026 |
+| ADR-389 | Revue spécification v3 : plafonds du profil en UV, date butoir des UV fixée par la plateforme, répartition profil de législation / contrat | Proposée, 17 décembre 2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7406,3 +7407,24 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Points ouverts.** (1) Le profil a un champ `currency` et ses plafonds sont dans cette devise : la devise de l'événement lui est égale (décision du porteur, 17/12/2026). (2) Les comptes
   `A-*`, dont le titulaire est le détenteur des fonds, sont créés à la création de l'événement alors que le détenteur
   vient du contrat : à décider.
+
+## ADR-389 — Revue spécification v3 : plafonds en UV, date butoir des UV, profil et contrat
+
+- **Statut** : Proposée, 17 décembre 2026 (décisions du porteur, branche `revue-specification-v3`).
+- **Contexte.** Les plafonds du profil étaient sans unité (ADR-388). Les frais, le délai de versement et le détenteur
+  des fonds n'avaient pas de place claire entre profil et contrat.
+- **Décision.** (1) Tous les plafonds du profil (`max_wallet_balance`, `unidentified_max_balance`, limites mensuelles)
+  sont en UV. (2) Les UV sont à consommer avant une date butoir (`uv_deadline`) fixée par un réglage de niveau
+  plateforme ; les UV restantes passent en casse définitive. (3) Le profil porte la loi : devise, fuseau, plafonds,
+  taxes, conservation, délai minimal de remboursement, destination de la casse, modes d'app permis, détenteurs de
+  fonds permis (`funds_holders_allowed`), délai maximal de versement (`payout_delay_max`). (4) Le contrat porte
+  l'accord : détenteur des fonds (dans la liste permise), qui supporte pertes hors ligne, écarts de caisse et
+  contestations, part de casse, assiette des frais, délai de versement (`payout_delay`, `payout_day_type`) et les
+  frais et commissions du prestataire (`fee_rule` de portée `OPERATOR_CONTRACT`). (5) Le délai de versement ne figure
+  plus par défaut dans le profil.
+- **Conséquences.** SPEC §4.2 (ligne `uv_deadline`), §4.3, §6.3 ; PRD §2.2. À faire : colonnes `funds_holders_allowed`
+  et `payout_delay_max` du profil, `payout_delay` et `payout_day_type` du contrat, rattachement des `fee_rule` au
+  contrat de l'événement, suppression du défaut de versement dans le profil (ADR-?, §4.2 d'origine), migration.
+- **Points ouverts.** (1) `uv_deadline` est-elle une date fixe, ou un délai depuis l'émission ? (2) Le taux UV/devise
+  (1 UV = 1 FCFA, base XOF, §5.7) est fixe : quel taux pour un pays dont la devise n'est pas le XOF ? (3) Un contrat
+  accepté qui contredit une nouvelle version du profil.

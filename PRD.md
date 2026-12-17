@@ -63,7 +63,10 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   ou le refuse (motif obligatoire) ; après publication, l'organisateur ne le modifie plus mais peut retirer la
   publication. Le retrait et le refus suppriment le contrat. Pays et fuseau sont modifiables tant que
   l'événement est `DRAFT`, non publié et sans contrat accepté ; la devise se déduit du pays, le fuseau prend par
-  défaut celui de la capitale. Le profil de législation dépend du pays et n'est jamais choisi. (§4.1, §4.3)
+  défaut celui de la capitale. Le profil de législation dépend du pays et n'est jamais choisi ; ses plafonds sont en
+  UV. Le profil porte la loi (plafonds, taxes, casse, détenteurs de fonds permis, délai maximal de versement) ; le
+  contrat porte l'accord (détenteur des fonds, responsabilités, délai de versement, frais et commissions). Les UV sont
+  à consommer avant une date butoir fixée au niveau de la plateforme. (§4.1, §4.3, §6.3)
 - Paramètres : `wallet_scope`, `funds_holder` (élément du contrat prestataire–organisateur, choix obligatoire), `issuer`, `identity_mode`, `activation_modes`,
   `spend_order`, `refund_deadline`, `sync_deadline_hours`, plafonds carte, `breakage_destination`, etc. (§4.2)
 - Contrats versionnés `PLATFORM_OPERATOR` et `OPERATOR_ORGANIZER` (porteurs des pertes, part de casse, assiette, contestations). (§4.3)
