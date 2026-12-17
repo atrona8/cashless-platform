@@ -7373,7 +7373,8 @@ Décision du porteur : 10/12/2026 ADR-341.
   l'événement est créé par l'organisateur. Il manquait l'étape qui les relie.
 - **Décision.** L'organisateur crée l'événement (`DRAFT`) et le publie (`event.published_at`) ; le statut ne change pas.
   Le prestataire l'accepte (`event.accepted_at`) ou le refuse avec un motif obligatoire (`event.refusal_reason`) ; le
-  refus retire la publication. Après publication, l'organisateur ne modifie plus l'événement ; il peut retirer la
+  refus retire la publication. Après publication, l'organisateur ne modifie plus l'identité de l'événement (nom, dates, pays,
+  fuseau) ; ses réglages d'exploitation restent modifiables (décision du porteur, 17/12/2026). Il peut retirer la
   publication tant qu'il est `DRAFT`. Le retrait et le refus suppriment le contrat (toutes ses versions) et vident
   `contract_id`, `funds_holder` et `funds_holder_party_id` de l'événement. Un contrat jamais accepté est supprimé sans
   archive ; un contrat qui a été accepté est archivé en lecture seule (`contract_archive`). La suppression est

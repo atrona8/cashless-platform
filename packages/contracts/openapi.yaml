@@ -23308,7 +23308,7 @@ components:
       description: |
         Modification d'un événement ; au moins une clé. Clés de l'`ORGANIZER_ADMIN` : `name`, `starts_at`, `ends_at`, `country_code`, `timezone`,
         `identity_mode`, `activation_modes`, `lost_media_policy`, `deposit_cash_return_single_max`,
-        `reversal_window_minutes`. Clés de l'`OPERATOR_ADMIN` : toutes les autres. Le profil de législation (`jurisdiction_id`) n'est pas modifiable (SPEC §4.1). L'organisateur ne modifie plus l'événement une fois publié (`published_at` non nul).
+        `reversal_window_minutes`. Clés de l'`OPERATOR_ADMIN` : toutes les autres. Le profil de législation (`jurisdiction_id`) n'est pas modifiable (SPEC §4.1). Une fois l'événement publié (`published_at` non nul), l'organisateur ne modifie plus `name`, `starts_at`, `ends_at`, `country_code` ni `timezone` ; ses réglages restent modifiables.
         L'organisateur de l'événement ne change pas. Pays et fuseau ne se modifient que tant que l'événement est `DRAFT`, non publié et sans contrat accepté. Le prestataire ne modifie ni le nom, ni les dates, ni le pays ou le fuseau. Le champ `issuer` est retiré (ADR-307, ADR-313) : la plateforme est
         l'émettrice des UV, et `funds_model` n'est pas modifiable par l'API.
       minProperties: 1

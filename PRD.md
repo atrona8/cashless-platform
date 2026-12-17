@@ -60,8 +60,8 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   Chaque événement a son propre contrat. Le prestataire définit des modèles de contrat nommés par pays, créés par
   duplication puis édition, et les applique à un événement accepté de ce pays.
 - Cycle de l'événement : seul l'organisateur crée l'événement (`DRAFT`) et le publie vers le prestataire, qui l'accepte
-  ou le refuse (motif obligatoire) ; après publication, l'organisateur ne le modifie plus mais peut retirer la
-  publication. Le retrait et le refus suppriment le contrat. Pays et fuseau sont modifiables tant que
+  ou le refuse (motif obligatoire) ; après publication, l'organisateur ne modifie plus son identité (nom,
+  dates, pays, fuseau) mais garde ses réglages d'exploitation ; il peut retirer la publication. Le retrait et le refus suppriment le contrat. Pays et fuseau sont modifiables tant que
   l'événement est `DRAFT`, non publié et sans contrat accepté ; la devise se déduit du pays, le fuseau prend par
   défaut celui de la capitale. Le profil de législation dépend du pays et n'est jamais choisi ; ses plafonds sont en
   UV. Le profil porte la loi (plafonds, taxes, casse, détenteurs de fonds permis, délai maximal de versement) ; le
