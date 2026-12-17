@@ -7380,5 +7380,5 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Conséquences.** SPEC §4.1, §4.3 et tableau des statuts, PRD §2.2, `openapi.yaml` (`EventUpdate`) mis à jour. À
   faire : colonne `event.published_at`, opérations « publier », « retirer la publication » et « renvoyer » (motif), droits.
 - **Décision du porteur (17/12/2026).** Un événement renvoyé ou dont la publication est retirée n'a pas de contrat.
-- **Point ouvert.** Le contrat supprimé ne laisse que l'entrée du journal d'audit : suffisant pour les versions
-  refusées, ou faut-il les archiver ?
+- **Décision du porteur (17/12/2026).** Un contrat jamais accepté n'est pas archivé. Un contrat qui a été accepté
+  l'est (`contract_archive`, lecture seule) : déduction de l'ADR, à confirmer.
