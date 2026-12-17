@@ -356,7 +356,8 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-384 | Revue spécification v3 : contrat prestataire–organisateur négocié (proposé, accepté ou refusé), accepté par les deux parties avant `LIVE`, figé ensuite | Proposée, 17 décembre 2026 |
 | ADR-385 | Revue spécification v3 : le détenteur des fonds est un élément du contrat prestataire–organisateur, recopié dans l'événement | Proposée, 17 décembre 2026 |
 | ADR-386 | Revue spécification v3 : un contrat par événement ; modèles de contrat nommés par pays, créés par duplication puis édition | Proposée, 17 décembre 2026 |
-| ADR-387 | Revue spécification v3 : l'organisateur publie l'événement `DRAFT` vers le prestataire, qui définit le contrat et peut changer le profil de législation | Proposée, 17 décembre 2026 |
+| ADR-387 | Revue spécification v3 : l'organisateur publie l'événement ; le prestataire l'accepte ou le refuse (motif obligatoire) ; le retrait ou le refus supprime le contrat | Proposée, 17 décembre 2026 |
+| ADR-388 | Revue spécification v3 : pays, devise et fuseau par défaut et modifiables avant publication ; le prestataire ne crée pas d'événement ; droits sur le contrat | Proposée, 17 décembre 2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7364,21 +7365,40 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Point ouvert.** « Demande d'événement » n'existe pas dans les documents : j'ai compris la création d'un événement
   (`DRAFT`). Un objet « demande » distinct serait à ajouter.
 
-## ADR-387 — Revue spécification v3 : publication de l'événement vers le prestataire
+## ADR-387 — Revue spécification v3 : publication, acceptation et refus de l'événement
 
-- **Statut** : Proposée, 17 décembre 2026 (décision du porteur, branche `revue-specification-v3`).
-- **Contexte.** L'organisateur crée l'événement, mais le contrat (ADR-384, ADR-386) et le profil de législation
-  (ADR-383) relèvent du prestataire. Il manquait l'étape qui lui transmet l'événement.
-- **Décision.** Création en `DRAFT`. L'organisateur publie l'événement (`event.published_at`) ; le statut reste
-  `DRAFT`, aucune valeur n'est ajoutée à `event_status`. Après publication, le prestataire définit le contrat ; le profil de
-  législation dépend du pays où l'événement est organisé et n'est choisi par personne (ADR-383). Après publication,
-  l'organisateur ne modifie plus l'événement ; il peut retirer la publication tant que l'événement est `DRAFT`. Le prestataire peut renvoyer l'événement à
-  l'organisateur, avec un motif obligatoire (`event.return_reason`) : la publication est retirée.
-  Le retrait et le renvoi suppriment le contrat de l'événement (toutes ses versions) ; la suppression est journalisée.
-  Pas de
-  contrat proposé avant publication ; pas de `LIVE` sans publication.
-- **Conséquences.** SPEC §4.1, §4.3 et tableau des statuts, PRD §2.2, `openapi.yaml` (`EventUpdate`) mis à jour. À
-  faire : colonne `event.published_at`, opérations « publier », « retirer la publication » et « renvoyer » (motif), droits.
-- **Décision du porteur (17/12/2026).** Un événement renvoyé ou dont la publication est retirée n'a pas de contrat.
-- **Décision du porteur (17/12/2026).** Un contrat jamais accepté n'est pas archivé. Un contrat qui a été accepté
-  l'est (`contract_archive`, lecture seule) : confirmé par le porteur le 17/12/2026.
+- **Statut** : Proposée, 17 décembre 2026 (décisions du porteur, branche `revue-specification-v3`).
+- **Contexte.** Le contrat (ADR-384, ADR-386) et le profil de législation (ADR-383) relèvent du prestataire, mais
+  l'événement est créé par l'organisateur. Il manquait l'étape qui les relie.
+- **Décision.** L'organisateur crée l'événement (`DRAFT`) et le publie (`event.published_at`) ; le statut ne change pas.
+  Le prestataire l'accepte (`event.accepted_at`) ou le refuse avec un motif obligatoire (`event.refusal_reason`) ; le
+  refus retire la publication. Après publication, l'organisateur ne modifie plus l'événement ; il peut retirer la
+  publication tant qu'il est `DRAFT`. Le retrait et le refus suppriment le contrat (toutes ses versions) et vident
+  `contract_id`, `funds_holder` et `funds_holder_party_id` de l'événement. Un contrat jamais accepté est supprimé sans
+  archive ; un contrat qui a été accepté est archivé en lecture seule (`contract_archive`). La suppression est
+  journalisée. Pas de contrat proposé avant l'acceptation de l'événement ; pas de `LIVE` sans événement publié et
+  accepté.
+- **Conséquences.** SPEC §3.2, §4.1, §4.3 et tableau des statuts, PRD §2.2, `openapi.yaml` mis à jour. À faire :
+  colonnes `event.published_at`, `accepted_at`, `refusal_reason`, opérations « publier », « retirer la publication »,
+  « accepter » et « refuser » l'événement, table `contract_archive`.
+- **Suite.** ADR-388 (pays, devise, fuseau, rôles). L'opération « renvoyer » d'une version précédente est remplacée
+  par « refuser ».
+
+## ADR-388 — Revue spécification v3 : pays, devise, fuseau et rôles
+
+- **Statut** : Proposée, 17 décembre 2026 (décisions du porteur, branche `revue-specification-v3`).
+- **Contexte.** Pays, devise et fuseau étaient saisis à la création et non modifiables ; le prestataire pouvait créer
+  des événements ; l'organisateur n'avait aucun droit sur le contrat.
+- **Décision.** Devise et fuseau reçoivent par défaut ceux du pays (devise du pays, fuseau de la capitale :
+  `jurisdiction_profile.default_currency`, `default_timezone`) ; un changement de pays les réapplique. Pays, devise et
+  fuseau sont modifiables tant que l'événement est `DRAFT`, non publié et sans contrat accepté. Le profil actif est la
+  version du pays la plus récente dont `valid_from` ≤ date de l'événement ; il est recalculé jusqu'à la publication,
+  puis figé. Le prestataire ne crée pas d'événement et ne modifie pas son nom, ses dates, son pays, sa devise ni son
+  fuseau. L'organisateur lit le contrat soumis et l'accepte ou le refuse, sans en modifier les termes ; le prestataire
+  le définit.
+- **Conséquences.** `openapi.yaml` : `createEvent` réservé à `ORGANIZER_ADMIN`, `currency` et `timezone` facultatifs à
+  la création, `contract_id` retiré d'`EventCreate` et d'`EventUpdate`, `country_code`, `currency`, `timezone` dans
+  `EventUpdate`. À faire : colonnes du profil, migration, droits.
+- **Points ouverts.** (1) Les plafonds du profil n'ont pas de devise : à lier à `default_currency`. (2) Les comptes
+  `A-*`, dont le titulaire est le détenteur des fonds, sont créés à la création de l'événement alors que le détenteur
+  vient du contrat : à décider.

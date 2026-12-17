@@ -10365,13 +10365,13 @@ paths:
     post:
       tags: [Événements]
       operationId: createEvent
-      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
+      x-roles: [ORGANIZER_ADMIN]
       summary: Créer un événement
       description: |
         Dans une seule transaction : l'événement (`DRAFT`), son grand livre et ses comptes fixes (§5.2), la version 1
         de sa configuration et la ligne d'audit (`EVENT_CREATED`). Le détenteur des fonds n'est pas fourni : il vient du contrat (§4.3, §4.4). Réglage hors bornes (catalogue, maximum du
-        prestataire, profil de législation) : `422 VALIDATION_FAILED`, le `detail` cite la règle (`violations`). Rôles
-        : `ORGANIZER_ADMIN` de l'organisateur, `OPERATOR_ADMIN`.
+        prestataire, profil de législation) : `422 VALIDATION_FAILED`, le `detail` cite la règle (`violations`). Rôle :
+        `ORGANIZER_ADMIN` de l'organisateur ; le prestataire ne crée pas d'événement.
       parameters:
         - $ref: '#/components/parameters/OperatorId'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -23255,7 +23255,8 @@ components:
         Création d'un événement. Les réglages omis prennent la valeur par défaut du schéma. Un `operator_id` reçu est
         ignoré (prestataire du chemin). Le profil de législation n'est pas fourni : le serveur relie à l'événement le
         profil du pays de l'événement actif à `starts_at` (SPEC §4.1) ; un `jurisdiction_id` reçu est refusé (`400`).
-      required: [organizer_id, name, currency, timezone, country_code]
+        `currency` et `timezone` sont facultatifs : par défaut, la devise du pays et le fuseau de sa capitale (SPEC §4.1).
+      required: [organizer_id, name, country_code]
       additionalProperties: false
       properties:
         organizer_id:
@@ -23282,12 +23283,7 @@ components:
         country_code:
           type: string
           pattern: '^[A-Z]{2}$'
-          description: Pays de l'événement (ISO 3166-1 alpha-2). Fixé à la création, non modifiable (SPEC §4.1).
-        contract_id:
-          type:
-            - string
-            - 'null'
-          format: uuid
+          description: Pays de l'événement (ISO 3166-1 alpha-2). Modifiable tant que l'événement est `DRAFT`, non publié et sans contrat accepté (SPEC §4.1).
         identity_mode:
           type: string
           enum: [ANONYMOUS_ALLOWED, ACCOUNT_REQUIRED]
@@ -23312,11 +23308,10 @@ components:
     EventUpdate:
       type: object
       description: |
-        Modification d'un événement ; au moins une clé. Clés de l'`ORGANIZER_ADMIN` : `name`, `starts_at`, `ends_at`,
-        `contract_id`,
+        Modification d'un événement ; au moins une clé. Clés de l'`ORGANIZER_ADMIN` : `name`, `starts_at`, `ends_at`, `country_code`, `currency`, `timezone`,
         `identity_mode`, `activation_modes`, `lost_media_policy`, `deposit_cash_return_single_max`,
         `reversal_window_minutes`. Clés de l'`OPERATOR_ADMIN` : toutes les autres. Le profil de législation (`jurisdiction_id`) n'est pas modifiable (SPEC §4.1). L'organisateur ne modifie plus l'événement une fois publié (`published_at` non nul).
-        Devise, fuseau et organisateur ne changent pas. Le champ `issuer` est retiré (ADR-307, ADR-313) : la plateforme est
+        L'organisateur de l'événement ne change pas. Pays, devise et fuseau ne se modifient que tant que l'événement est `DRAFT`, non publié et sans contrat accepté. Le prestataire ne modifie ni le nom, ni les dates, ni le pays, la devise ou le fuseau. Le champ `issuer` est retiré (ADR-307, ADR-313) : la plateforme est
         l'émettrice des UV, et `funds_model` n'est pas modifiable par l'API.
       minProperties: 1
       additionalProperties: false
@@ -23335,11 +23330,14 @@ components:
             - string
             - 'null'
           format: date-time
-        contract_id:
-          type:
-            - string
-            - 'null'
-          format: uuid
+        country_code:
+          type: string
+          pattern: '^[A-Z]{2}$'
+          description: Changer le pays réapplique la devise et le fuseau par défaut du pays (SPEC §4.1).
+        currency:
+          $ref: '#/components/schemas/Currency'
+        timezone:
+          type: string
         identity_mode:
           type: string
           enum: [ANONYMOUS_ALLOWED, ACCOUNT_REQUIRED]
