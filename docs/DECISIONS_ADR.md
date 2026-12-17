@@ -7372,9 +7372,9 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Décision.** Création en `DRAFT`. L'organisateur publie l'événement (`event.published_at`) ; le statut reste
   `DRAFT`, aucune valeur n'est ajoutée à `event_status`. Après publication, le prestataire définit le contrat ; le profil de
   législation dépend du pays où l'événement est organisé et n'est choisi par personne (ADR-383). Après publication,
-  l'organisateur ne modifie plus l'événement ; il peut retirer la publication tant que l'événement est `DRAFT`. Pas de
+  l'organisateur ne modifie plus l'événement ; il peut retirer la publication tant que l'événement est `DRAFT`. Le prestataire peut renvoyer l'événement à
+  l'organisateur, avec un motif obligatoire (`event.return_reason`) : la publication est retirée. Pas de
   contrat proposé avant publication ; pas de `LIVE` sans publication.
 - **Conséquences.** SPEC §4.1, §4.3 et tableau des statuts, PRD §2.2, `openapi.yaml` (`EventUpdate`) mis à jour. À
-  faire : colonne `event.published_at`, opérations « publier » et « retirer la publication », droits.
-- **Points ouverts.** (1) Le prestataire peut-il renvoyer l'événement à l'organisateur ? (2) Effet du retrait de la
-  publication sur un contrat déjà proposé ou accepté.
+  faire : colonne `event.published_at`, opérations « publier », « retirer la publication » et « renvoyer » (motif), droits.
+- **Point ouvert.** Effet du retrait ou du renvoi sur un contrat déjà proposé ou accepté (annulé, ou conservé).
