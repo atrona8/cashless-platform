@@ -344,6 +344,10 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N360 | Revue v3 : **taux UV/devise hors XOF** : 1 UV = 1 FCFA n'est posé que pour la base XOF ; plafonds du profil en UV (ADR-389) | Non | Oui (hors XOF) | Porteur du projet |
 | OP-N361 | Revue v3 : **approbation à deux personnes (ADR-74) conservée sur les nouvelles versions de contrat** après un refus (`createEventContractVersion`, action `CONTRACT_VERSION`) ; la retirer affaiblirait un contrôle de sécurité : décision du porteur avant tout codage | Non | Non | Porteur du projet |
 | OP-N362 | Revue v3 (ADR-393) : **migration des politiques hors ligne existantes** vers le plafond du prestataire par événement (le plafond posé aujourd'hui par prestataire, et le niveau `ORGANIZER` retiré) ; conseil : recopier le plafond du prestataire sur chaque événement existant, et la politique `ORGANIZER` dans chaque événement qui n'a pas sa propre valeur | Oui (migration) | Oui | Porteur du projet |
+| OP-N363 | Revue des ventes : **annulation hors ligne**, le serveur doit-il contrôler la fenêtre de 15 min et le vendeur à la synchronisation ? (`sync_protocol.md` §5.4 et §7.2 ne contrôlent que l'existence de la vente visée ; en ligne la fenêtre est comptée depuis l'enregistrement par la base) | Oui (traitement des lots) | Oui | Porteur du projet |
+| OP-N364 | Revue des ventes : **vente hors ligne dont les lignes de catalogue sont invalides** (prix ou taux périmé, somme différente du montant) : accepter avec anomalie, rejeter (`SALE_LINES_INVALID`, commerçant non garanti) ou accepter au montant seul | Oui (traitement des lots) | Oui | Porteur du projet |
+| OP-N365 | Revue des ventes : **code HTTP de `REVERSAL_NOT_ALLOWED` (`CL036`)** : 422 dans le catalogue d'erreurs et `reversePayment`, 409 dans `createSaleReversalRequest` et `validateSaleReversalRequest` | Non | Non | Porteur du projet |
+| OP-N366 | Revue des ventes : **statuts d'événement où une annulation de vente faite en ligne est refusée** (demande du terminal : `LIVE` seul ; validation : `LIVE` et `CLOSING` ; back-office à deux personnes : rien d'écrit ; §12.1 et `sync_protocol.md` §7.2 : refus dès `SETTLING`) | Oui (`reversePayment`, demandes d'annulation) | Non | Porteur du projet |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -5156,3 +5160,19 @@ l'ordre suit la revue de cohérence du 17/12/2026. Aucun n'est un écart de séc
   `docs/DOSSIER-DESIGN-BACKOFFICE.md`.
 - **`PROMPTS-A-ENVOYER.md`** : aucune mission n'a encore été rédigée pour ce nouveau fonctionnement (publication,
   contrat négocié, modèles, profil par pays).
+
+### Revue des ventes : points à trancher (17/12/2026)
+
+Corrigés le 17/12/2026 sans décision à prendre : SPEC §3.4 alignée sur ADR-122 et ADR-333, erreurs de vente ajoutées
+au §5.7, vocabulaire du remboursement retiré de `sync_protocol.md`. Restent à trancher :
+
+- **OP-N363, annulation hors ligne.** Conseil : contrôler à la synchronisation la fenêtre (heure du terminal corrigée),
+  le terminal et le vendeur ; rejet `REVERSAL_WINDOW_EXPIRED` ou `REVERSAL_NOT_ALLOWED`. Autres choix : interdire
+  l'annulation hors ligne, ou la garder sans contrôle (écart qui affaiblit un contrôle : entrée, ADR et test de borne).
+- **OP-N364, lignes de catalogue d'une vente hors ligne.** Conseil : accepter la vente et ses lignes telles que reçues,
+  avec une anomalie, car le terminal a affiché le prix et le commerçant est garanti. Autres choix : rejeter, ou accepter
+  au montant seul (détail par article perdu).
+- **OP-N365, `REVERSAL_NOT_ALLOWED`.** Conseil : 422 partout, en corrigeant les deux opérations de demande d'annulation.
+- **OP-N366, annulation et statut de l'événement.** Conseil : `LIVE` et `CLOSING` (aligné sur §12.1), refus dès
+  `RECONCILING` sauf les annulations venues d'une synchronisation, demande du terminal acceptée aussi en `CLOSING`.
+  Autres choix : `LIVE` seul, ou jusqu'à `RECONCILING`.
