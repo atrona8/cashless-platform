@@ -7370,11 +7370,11 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Contexte.** L'organisateur crée l'événement, mais le contrat (ADR-384, ADR-386) et le profil de législation
   (ADR-383) relèvent du prestataire. Il manquait l'étape qui lui transmet l'événement.
 - **Décision.** Création en `DRAFT`. L'organisateur publie l'événement (`event.published_at`) ; le statut reste
-  `DRAFT`, aucune valeur n'est ajoutée à `event_status`. Après publication, le prestataire définit le contrat et peut
-  remplacer le profil de législation relié automatiquement, jusqu'à `LIVE` (changement journalisé). Pas de contrat
-  proposé avant publication ; pas de `LIVE` sans publication.
+  `DRAFT`, aucune valeur n'est ajoutée à `event_status`. Après publication, le prestataire définit le contrat ; le profil de
+  législation dépend du pays où l'événement est organisé et n'est choisi par personne (ADR-383). Après publication,
+  l'organisateur ne modifie plus l'événement ; il peut retirer la publication tant que l'événement est `DRAFT`. Pas de
+  contrat proposé avant publication ; pas de `LIVE` sans publication.
 - **Conséquences.** SPEC §4.1, §4.3 et tableau des statuts, PRD §2.2, `openapi.yaml` (`EventUpdate`) mis à jour. À
-  faire : colonne `event.published_at`, opération « publier », journal du changement de profil, droits.
-- **Points ouverts.** (1) L'organisateur peut-il modifier l'événement ou retirer la publication après publication ?
-  (2) Le prestataire peut-il renvoyer l'événement à l'organisateur ? (3) Le profil de remplacement doit-il être du
-  même pays que l'événement ?
+  faire : colonne `event.published_at`, opérations « publier » et « retirer la publication », droits.
+- **Points ouverts.** (1) Le prestataire peut-il renvoyer l'événement à l'organisateur ? (2) Effet du retrait de la
+  publication sur un contrat déjà proposé ou accepté.
