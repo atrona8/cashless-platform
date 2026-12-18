@@ -18,11 +18,11 @@ Domaine : rôles et droits. Niveau : allégé. Code non lu. Date : 18/12/2026. S
 - type: INCOHÉRENCE
 - sévérité: MAJEUR
 - confiance: FAIT
-- localisation: docs/SPECIFICATION.md §3.4 (premier point ; action `PAYOUT`) ; packages/contracts/openapi.yaml `confirmPayout`
+- localisation: docs/SPECIFICATION.md §3.4 et §11.4 point 5 ; ADR-214 ; packages/contracts/openapi.yaml `confirmPayout`
 - critère_violé: Cohérente
-- description: La SPEC exige deux personnes pour l'initiation ET la confirmation manuelle d'un versement. Le contrat répond `200` immédiatement à `confirmPayout`, sans demande d'approbation ni seconde personne. Aucun ADR ni point ouvert trouvé sur cet écart. Comportement du code : INDÉTERMINÉ.
-- impact: Écart de sécurité : une seule personne peut déclarer payé un versement qui ne l'est pas, ou en échec un versement payé. Par §0.3, le contrat l'emporte.
-- recommandation: Trancher, puis aligner le contrat ou consigner l'écart (ADR et point ouvert).
+- description: La SPEC se contredit. §3.4 exige deux personnes pour la confirmation manuelle d'un versement. §11.4, amendé par l'ADR-214 (17/11/2026), laisse `PAYOUT_CONFIRMED` à une personne et exige pour `PAYOUT_FAILED` une personne distincte du préparateur et du valideur. Le contrat suit l'ADR-214, mais ne décrit pas la règle de l'échec. (Constat corrigé le 18/12/2026 : sa première version disait à tort qu'aucun ADR ne couvrait ce point.)
+- impact: Une IA peut coder l'une ou l'autre règle. Une personne seule peut déclarer payé un versement qui ne l'est pas.
+- recommandation: Confirmer l'ADR-214 ou le remplacer, puis aligner §3.4, §11.4 et la description du contrat.
 - question_liée: Q-D01-01
 - statut: EN_ATTENTE_APPLICATION
 

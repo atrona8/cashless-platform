@@ -5,7 +5,7 @@ Rien n'est appliqué avant la phase 3.
 | Source | Fichier | Section | Correction |
 |---|---|---|---|
 | C-D01-001 | docs/SPECIFICATION.md | §3.4 | Tableau complet des 29 actions, avec opération et rôles |
-| D-009 | packages/contracts/openapi.yaml | `confirmPayout` | Opération à deux personnes |
+| D-009 | docs/SPECIFICATION.md ; docs/DECISIONS_ADR.md ; packages/contracts/openapi.yaml | §11.4 ; nouvel ADR qui modifie ADR-214 ; `confirmPayout` | Deux personnes pour un versement payé comme en échec |
 | D-010 | packages/contracts/openapi.yaml | `createDeviceEnrollmentCode` | `ORGANIZER_ADMIN` seul |
 | C-D01-004 | packages/contracts/openapi.yaml | `closeCashSession`, `createApprovalToken` | Jeton d'approbation sur le terminal ; opération ajoutée à la liste fermée |
 | D-011 | docs/SPECIFICATION.md ; docs/DECISIONS_ADR.md ; docs/POINTS_OUVERTS.md | §3.2, §4.3 ; ADR-384 | Une personne réauthentifiée ; limite consignée |

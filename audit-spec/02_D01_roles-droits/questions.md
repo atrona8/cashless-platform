@@ -1,8 +1,8 @@
 # D01 — Questions
 
 ### Q-D01-01
-- question: Confirmer à la main un versement : une ou deux personnes ? (C-D01-002)
-- options: A. Deux personnes, comme la SPEC : le contrat est aligné (`202` et approbation) | B. Une personne réauthentifiée, écart consigné (ADR et point ouvert) | C. Je ne sais pas
+- question: Un versement payé hors système : qui enregistre « payé » ? Question reposée le 18/12/2026 : la première version omettait l'ADR-214. (C-D01-002)
+- options: A. Une personne, comme l'ADR-214 (un échec reste à une personne distincte) ; §3.4 corrigé | B. Deux personnes : l'ADR-214 est remplacé, §11.4 et le contrat changent | C. Je ne sais pas
 - recommandation: A
 - constat_lié: C-D01-002
 - statut: RÉPONDU
