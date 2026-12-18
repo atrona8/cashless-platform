@@ -17,15 +17,15 @@ Dernière mise à jour : 18/12/2026. Code non lu. Rigueur standard.
 | D10 Vie privée, légal | Appliquer | **Répondu** : 5 constats, 2 décisions ; avis du juriste attendu |
 | D11 Architecture | Allégé | **Répondu** : 3 constats, 1 décision |
 | D12 Exploitation | Allégé | **Répondu** : 3 constats, 2 décisions |
-| D13 Tests | Appliquer | À faire |
-| D14 Migration | Appliquer | À faire |
+| D13 Tests | Appliquer | **Répondu** : 4 constats |
+| D14 Migration | Appliquer | **Répondu** : 3 constats, 2 décisions |
 | D15 Risques | Allégé | À faire |
 | D16 Préparation pour une IA | Appliquer | À faire |
 | D17 Synthèse | Appliquer | À faire |
 
-Constats, D00 à D12 : 6 BLOQUANT (C-D00-001 corrigé par D-001, ADR-394 ; C-D02-001 tranché par D-013, à appliquer ; C-D04-001 tranché par D-022, à appliquer et à faire relire par le juriste ; C-D07-001 tranché par D-031, à appliquer ; C-D09-001 tranché par D-035, mission à écrire ; C-D10-001, juriste à choisir), 67 MAJEUR, 18 MINEUR, 3 INFO.
-Questions à investiguer : Q-D09-03 (auditeur externe). Décisions : D-001 à D-042 (D-023 et D-027 annulées, D-013 et D-016 révisées le 18/12/2026 : les choix de la PR #73 sont gardés) (D-009 remplace en partie ADR-214). Points consignés à reprendre : OP-N356, N358, N360 et N361. Tranchés : N354, N355, N357, N359, N362, N363, N364, N366 (D-014 à D-025) ; N365 l'était déjà (ADR-123).
-Prochaine action : D13 et D14.
+Constats, D00 à D14 : 7 BLOQUANT (C-D00-001 corrigé par D-001, ADR-394 ; C-D02-001 tranché par D-013, à appliquer ; C-D04-001 tranché par D-022, à appliquer et à faire relire par le juriste ; C-D07-001 tranché par D-031, à appliquer ; C-D09-001 tranché par D-035, mission à écrire ; C-D10-001, juriste à choisir ; C-D13-001 tranché par D-043, à coder), 72 MAJEUR, 19 MINEUR, 3 INFO.
+Questions à investiguer : Q-D09-03 (auditeur externe). Décisions : D-001 à D-044 (D-023 et D-027 annulées, D-013 et D-016 révisées le 18/12/2026 : les choix de la PR #73 sont gardés) (D-009 remplace en partie ADR-214). Points consignés à reprendre : OP-N356, N358, N360 et N361. Tranchés : N354, N355, N357, N359, N362, N363, N364, N366 (D-014 à D-025) ; N365 l'était déjà (ADR-123).
+Prochaine action : D15 à D17.
 
 ## Décisions appliquées avant la phase 3
 
