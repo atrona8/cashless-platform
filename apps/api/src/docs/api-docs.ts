@@ -83,15 +83,19 @@ function send(res: Response, type: string, body: string | Buffer, secured: boole
   res.send(body);
 }
 
+/** `API_DOCS=0` ferme `/docs` hors production aussi (démo publique). En production, elle l'est toujours. */
+export const apiDocsEnabled = (env: NodeJS.ProcessEnv = process.env): boolean =>
+  env.API_DOCS !== '0';
+
 /**
  * Monte `/docs` sur l'application, avant `listen`/`init` (le routeur de Nest répondrait sinon 404 le premier).
- * En production : ne monte rien. Rend vrai si les routes sont montées.
+ * En production, ou avec `API_DOCS=0` : ne monte rien. Rend vrai si les routes sont montées.
  */
 export function mountApiDocs(
   app: INestApplication,
   config: Pick<AppConfig, 'production'>,
 ): boolean {
-  if (config.production) return false;
+  if (config.production || !apiDocsEnabled()) return false;
   const contract = readFileSync(contractPath());
   const express = app.getHttpAdapter().getInstance() as {
     get(path: string, handler: (req: Request, res: Response) => void): void;
