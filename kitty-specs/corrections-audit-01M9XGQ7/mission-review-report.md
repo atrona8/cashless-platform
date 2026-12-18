@@ -40,7 +40,7 @@ d'acceptation (28/28 « pass »), le passage final du banc d'audit (45 tests, 44
 | FR-023 compte miroir rattrapé (ADR-378, ADR-379) | `staff-mirror-reconcile.spec.ts`, `tests_au_corrections.sql` §5 bis | ADEQUATE |
 | FR-024 réactivation rattrapée, marque « à synchroniser » | `user-lifecycle.spec.ts`, `tests_au_corrections.sql` | ADEQUATE ; borne de la pose (RISK-2) |
 | FR-025 PIN rejouable après une coupure | `vendor-pin-idempotency.spec.ts`, `vendor-pin-call-replay.spec.ts` | ADEQUATE ; RISK-3 |
-| FR-026 liste noire, autorité de débit, guichet | CU-19, rapport d'audit | PARTIAL : le lien de la recherche d'un bracelet vers sa fiche manque (OP-N354) |
+| FR-026 liste noire, autorité de débit, guichet | CU-19, rapport d'audit | PARTIAL : le lien de la recherche d'un bracelet vers sa fiche manque (OP-N367) |
 | FR-027 carte et branche des maquettes | commit de WP, rapport | ADEQUATE (non revérifié en détail) |
 | FR-028 revérification des 31 scénarios | `RESULTATS.md` | ADEQUATE avec limites nommées |
 | NFR-001 deux clics | `two-clicks.test.ts` | PARTIAL (SUP-09, OP-N353) |
@@ -94,13 +94,13 @@ l'organisateur parent. En revanche `merchant-admins.service.ts:160` exige bien u
 Les deux règles ne sont donc pas identiques entre vendeurs et administrateurs. L'effet est borné (même organisateur,
 même prestataire, 404 ailleurs) mais le texte de l'ADR est inexact. Proposition : corriger l'ADR-377 (ou aligner
 le code) à la prochaine mission qui factorise la règle (condition déjà consignée : test pgTAP lecture contre
-écriture). Voir OP-N356.
+écriture). Voir OP-N369.
 
 ### DRIFT-3 : références d'ADR et textes de scénarios
 **Gravité** : LOW. (a) `vendor-pin-idempotency.ts` cite ADR-378, qui traite de la recherche par identifiant ; la
 décision R-05 n'a pas d'ADR propre (elle figure dans `architecture-notes.md`). (b) Le rapport relève des textes de
 scénario périmés : CU-05 (2 étapes au lieu de 4), CU-11 (libellé du refus d'auteur), CU-06 et CU-15 (« en attente de
-[nom] » non affiché). Voir OP-N356.
+[nom] » non affiché). Voir OP-N369.
 
 ### DRIFT-4 : NFR-001 non tenue pour SUP-09
 **Gravité** : LOW, consigné (OP-N353, test qui fige 3 clics).
@@ -123,17 +123,17 @@ Condition de levée écrite : passer `p_actor` à la prochaine migration de `use
 **Gravité** : LOW. Le cache `{status, code, scope, expiresAt}` (10 min, 10 000 entrées) ne contient aucun secret
 (le code relu le confirme : pas de condensat du corps). Mais avec plusieurs instances du processus ou après un
 redémarrage, un rejeu retombe sur le comportement d'avant (essai recompté). Pas d'ADR ni d'OP propre : à consigner
-dans OP-N356. **Fichier à faire relire.**
+dans OP-N369. **Fichier à faire relire.**
 
 ### RISK-4 : scénarios restés partiels au banc
 **Gravité** : MEDIUM pour la confiance, sans effet sur le code. CU-28 (`ISSUANCE_COVERAGE_GAP` jamais produite :
 accepté par le porteur le 16/12/2026), CU-10 (enrôlement par attestation), CU-13 (blocage par anomalie non joué),
 CU-14 (clôture sans versement), CU-21, CU-29, CU-31 ; CU-24 en `fixme` (mission G). Le blocage du règlement par une
-anomalie ouverte n'est donc prouvé que par les tests d'intégration. Voir OP-N357.
+anomalie ouverte n'est donc prouvé que par les tests d'intégration. Voir OP-N370.
 
 ### RISK-5 : refus de production du seed du banc sans test, `a11y-PLT.json` non résumé
 **Gravité** : LOW. `seed-activite.ts` refuse `config.production` mais seul `guards.sh` est testé. Le tableau
-d'accessibilité renvoie à `a11y-PLT.json` pour les « autres violations » de PLT sans les chiffrer. Voir OP-N357.
+d'accessibilité renvoie à `a11y-PLT.json` pour les « autres violations » de PLT sans les chiffrer. Voir OP-N370.
 
 ### RISK-6 : 10 transitions `force` dans le journal de statut
 **Gravité** : LOW. Cohérent avec la consigne du porteur (`--force` autorisé pour les seuls artefacts du runtime) ;
@@ -145,11 +145,11 @@ aucun arbitrage ni auto-approbation. Non vérifié transition par transition.
 
 | Défaut (RESULTATS.md) | Repris avant cette revue ? | Consignation |
 |---|---|---|
-| Recherche d'un bracelet sans lien vers sa fiche (SUP-06) | Non (FR-026 demandait ce lien) | OP-N354 |
-| « Le solde est insuffisant. » à la confirmation d'un versement, sans consigne | Non | OP-N354 |
-| Versement au prestataire : un seul lot à la fois ; lot Wave refusé sans compte Wave au grand livre | Non | OP-N355 |
-| Clés brutes dans la fiche d'un profil de législation ; 27 codes d'audit sans libellé | Non (« antérieurs ») | OP-N356 |
-| CU-02 pas d'état invité ; CU-06 et CU-15 sans nom attendu ; textes de scénario périmés | Non | OP-N356 |
+| Recherche d'un bracelet sans lien vers sa fiche (SUP-06) | Non (FR-026 demandait ce lien) | OP-N367 |
+| « Le solde est insuffisant. » à la confirmation d'un versement, sans consigne | Non | OP-N367 |
+| Versement au prestataire : un seul lot à la fois ; lot Wave refusé sans compte Wave au grand livre | Non | OP-N368 |
+| Clés brutes dans la fiche d'un profil de législation ; 27 codes d'audit sans libellé | Non (« antérieurs ») | OP-N369 |
+| CU-02 pas d'état invité ; CU-06 et CU-15 sans nom attendu ; textes de scénario périmés | Non | OP-N369 |
 | UX-047 autorité de débit | Oui (mission « passerelle locale (V2) », Q-E) | déjà rattaché |
 | CU-16 calendrier des versements ; CU-21 grand livre de l'app ; CU-24 | Oui (missions F, H, G) | déjà rattachés |
 
@@ -173,7 +173,7 @@ aucun arbitrage ni auto-approbation. Non vérifié transition par transition.
 **PASS WITH NOTES.** Les 28 exigences sont couvertes, l'acceptation est 28/28, le contrat et les balayages
 d'isolement sont verts, tous les écarts de sécurité ont leur ADR, leur OP, leur test et leur report dans `PRD.md` et
 `PROMPTS-A-ENVOYER.md`, et aucun faux n'est atteignable en production. Aucun constat CRITICAL ni HIGH. Les notes :
-l'inexactitude d'ADR-377 (DRIFT-2), les défauts du banc laissés sans mission (OP-N354 à OP-N357, consignés par cette
+l'inexactitude d'ADR-377 (DRIFT-2), les défauts du banc laissés sans mission (OP-N367 à OP-N370, consignés par cette
 revue, à rattacher à une mission par le porteur) et la relecture humaine des sept fichiers ci-dessus.
 
 ## Rappel de rétrospective
