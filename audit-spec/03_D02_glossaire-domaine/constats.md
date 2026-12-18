@@ -96,7 +96,7 @@ Domaine : glossaire et modèle de domaine. Niveau : appliquer. Code non lu. Date
 - impact: Un modèle de domaine tiré de ce fichier est faux. D-001 donne la priorité aux ADR, mais ne dit pas où lire le schéma à jour.
 - recommandation: Produire depuis les migrations un schéma consolidé en lecture seule ; détail en D05.
 - question_liée: aucune
-- statut: OUVERT
+- statut: EN_ATTENTE_APPLICATION
 
 ### C-D02-009
 - type: INCOHÉRENCE
