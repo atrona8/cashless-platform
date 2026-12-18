@@ -2254,6 +2254,7 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 - [x] Décision du porteur (16/12/2026, WP07) : SUP-09 (CU-19) à 3 clics accepté comme dette de navigation ; **à reprendre par une mission ultérieure** : la coque ou SUP-01 connaît l'événement du superviseur (OP-N353)
 - [x] WP07 approuvé (16/12/2026)
 - [x] WP19 (16/12/2026) : OP-N352 a son ADR propre (**ADR-382**, règle 3) et son test (13 de `merchant-admins-write.spec.ts`) ; UX-013 et UX-047 rattachés à une mission nommée (rapport `docs/audit-ui-ux/`)
+- [x] Revue post-fusion de AU (16/12/2026, PR #72, PASS WITH NOTES) : défauts du banc laissés ouverts consignés sous **OP-N367 à OP-N370**, à confier à une mission de finition ou à F ; rapport `kitty-specs/corrections-audit-01M9XGQ7/mission-review-report.md`
 - [ ] spec-kitty next --agent claude --mission [slug réel]
 - [ ] /spec-kitty.review --mission [slug réel]
 - [ ] /spec-kitty.accept --mission [slug réel]
