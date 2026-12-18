@@ -12,9 +12,7 @@
 | D-018 | `Anomaly.kind` | Un type de plus | Non |
 | D-019 | `createSaleReversalRequest`, `reversePayment` | Statuts permis : `LIVE` et `CLOSING` | À vérifier |
 | D-022 | événement | Annulation et liste des soldes à rembourser | Non |
-| D-023 | événement | Changement de dates proposé et accepté | Non |
 | D-025, ADR-393 | politique hors ligne | Réglage par événement ; routes de l'organisateur retirées | Oui |
-| D-027 | contrat d'un événement | Statut « retiré » | Non |
 | D-029 | `DeviceConfig`, ouverture de session | Version minimale de l'application | Non |
 | C-D03-007 | `createFeeRule`, `replaceFeeRule` | `OPERATOR_CONTRACT` refusé dès `LIVE` | Oui (prestataire) |
 | C-D03-010 | deux demandes d'annulation | `REVERSAL_NOT_ALLOWED` en 422 (ADR-123) | Oui |
