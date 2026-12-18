@@ -12,6 +12,8 @@ Date : 17/12/2026. Branche : `revue-specification-v3`, point de départ `ca11bca
 | Fichiers hors liste autorisés | `README.md`, `CLAUDE.md`, `docs/SPECIFICATION-2.0-CIBLE.md`, `docs/DOSSIER-DESIGN-BACKOFFICE.md`, `docs/REVUE_COHERENCE.md`, `docs/REVUE_COHERENCE_2.md`, `docs/01` à `docs/09`, `docs/ANALYSE-IMPACT-REGLEMENTAIRE.md`. |
 | Autres fichiers | Demander avant de lire (par exemple `PROMPTS-A-ENVOYER.md`, `kitty-specs/`, `docs/Mission-*.docx`, `docs/SERVICES-EXTERNES.md`, `docs/comportement-utilisateurs.md`). |
 
+Ajout du 18/12/2026 (D-008) : `PROMPTS-A-ENVOYER.md` et les `spec.md` de `kitty-specs/` sont autorisés en lecture.
+
 Hypothèses prises sans question (à corriger si fausses) :
 
 - **Éléments gelés** : la vision du produit, le périmètre V1 (passerelle locale reportée en V2, ADR-304), le modèle de fonds `PLATFORM` (1 UV = 1 FCFA, base XOF), l'absence de remboursement du solde (ADR-302, ADR-309) et le modèle économique (frais en `fee_rule`).

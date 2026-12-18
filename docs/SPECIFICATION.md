@@ -17,6 +17,7 @@
 | 1.2 | 2 décembre 2026 (mission B) | Plus aucun remboursement de solde (ADR-302, ADR-307, ADR-309) : casse définitive, guichet de retour sans remboursement ni espèces dues, cycle `… SETTLING → CLOSED` sans fenêtre de remboursement, recharge au guichet refusée au plafond (§3.2, §4.2, §5, §6.3, §6.5, §7.9, §8.5, §11.4, §12.1, §12.2, §14.3). Passages des missions 9a, 9b (partie tardive) et 9c retirés. |
 | 1.2 | 2 décembre 2026 (mission A) | Passerelle locale reportée en V2 (ADR-304, ADR-307, ADR-308) : V1 sans passerelle, autorité toujours au central (§1.2, §1.3, §9), hors ligne des stands limité aux ventes et annulations, recharge en espèces hors ligne non permise (§6, §9.2), §9.7 marqué V2, garde `CL070` (§14.1). Seuls les passages de la passerelle et du hors ligne de `SPECIFICATION-2.0-CIBLE.md` sont reportés. |
 | 1.2 | 13 décembre 2026 (mission E) | « Qui gère qui », connexion du personnel et jeton d'approbation (§3.2 à §3.4, reportés de `SPECIFICATION-2.0-CIBLE.md`) : l'`OPERATOR_ADMIN` perd `SUPERVISOR`, `CASHIER`, `MERCHANT_ADMIN`, la création de commerçants et de vendeurs ; `SUPERVISOR` et `CASHIER` en portée `EVENT` seule ; session du caissier liée au terminal, PIN dans un royaume dédié, jeton d'approbation lié à l'action (ADR-358 à ADR-370). |
+| 1.2 | 18 décembre 2026 (audit, D-001) | Règle de priorité (§0.3) : un ADR « Acceptée » postérieur au schéma prime sur lui ; rang du PRD et des ADR « Proposée » écrits (ADR-394). |
 
 ## 0. Comment utiliser ce document
 
@@ -53,6 +54,9 @@ L'agent DOIT traiter les fichiers normatifs comme faisant partie de la spécific
 1. Les tests exécutables (pgTAP, cas du moteur, vecteurs) font foi.
 2. Puis `schema_grand_livre_cashless.sql`, `openapi.yaml` et `sync_protocol.md`.
 3. Puis ce document.
+4. Puis `PRD.md`.
+
+**ADR et schéma (ADR-394).** Un ADR « Acceptée » postérieur au schéma prime sur lui : le schéma en retard est un défaut, corrigé par une migration qui cite l'ADR. Un ADR « Proposée » n'a aucun rang. Les ADR-243 à ADR-306 (SPEC 2.0) restent sans effet tant que leurs sections ne sont pas reportées dans ce document (ADR-307, point 2).
 
 L'agent qui constate une contradiction NE DOIT PAS choisir en silence. Il DOIT la signaler (issue ou commentaire de PR) et appliquer la règle ci-dessus en attendant.
 
