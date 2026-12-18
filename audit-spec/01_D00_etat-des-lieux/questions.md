@@ -35,14 +35,14 @@ Réponses attendues par lots de 4.
 - options: A. Oui : une ou plusieurs missions (schéma SQL et migration, API, documents), reportées dans PROMPTS-A-ENVOYER.md à la phase 3 | B. Non : mise à jour des documents seulement, sans mission | C. Je ne sais pas
 - recommandation: A
 - constat_lié: C-D00-006 ; C-D00-010
-- statut: À_INVESTIGUER
+- statut: RÉPONDU
 
 ### Q-D00-06
 - question: Comment identifier les exigences de la SPEC ? (C-D00-007)
 - options: A. Registre séparé (matrice de traçabilité) avec identifiants stables par règle, SPEC inchangée | B. Identifiants dans le corps de la SPEC | C. Pas d'identifiants, on s'appuie sur ADR, OP et CL | D. Je ne sais pas
 - recommandation: A
 - constat_lié: C-D00-007
-- statut: À_INVESTIGUER
+- statut: RÉPONDU
 
 ### Q-D00-07
 - question: Que faire des comptages écrits en dur (assertions, transactions, cas, opérations) ? (C-D00-003)
@@ -56,5 +56,5 @@ Réponses attendues par lots de 4.
 - options: A. Oui, les deux | B. Seulement PROMPTS-A-ENVOYER.md | C. Non | D. Je ne sais pas
 - recommandation: A
 - constat_lié: C-D00-007
-- statut: À_INVESTIGUER
+- statut: RÉPONDU
 

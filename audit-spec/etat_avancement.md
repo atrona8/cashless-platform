@@ -5,7 +5,7 @@ Dernière mise à jour : 18/12/2026. Code non lu. Rigueur standard.
 | Domaine | Niveau | Statut |
 |---|---|---|
 | D00 État des lieux | Allégé | **Répondu** : 8 décisions, aucune question ouverte |
-| D01 Rôles et droits | Allégé | À faire |
+| D01 Rôles et droits | Allégé | **Répondu** : 9 constats, 4 décisions |
 | D02 Glossaire et modèle de domaine | Appliquer | À faire |
 | D03 Règles métier | Appliquer | À faire |
 | D04 Cas limites | Appliquer | À faire |
@@ -23,9 +23,9 @@ Dernière mise à jour : 18/12/2026. Code non lu. Rigueur standard.
 | D16 Préparation pour une IA | Appliquer | À faire |
 | D17 Synthèse | Appliquer | À faire |
 
-Constats ouverts : 1 BLOQUANT, 6 MAJEUR, 3 MINEUR, 2 INFO.
-Questions à investiguer : aucune. Décisions : D-001 à D-008. Points consignés à reprendre : OP-N354 à OP-N366.
-Prochaine action : D01 (allégé), puis D02.
+Constats, D00 et D01 : 1 BLOQUANT (corrigé par D-001, ADR-394), 13 MAJEUR, 5 MINEUR, 2 INFO.
+Questions à investiguer : aucune. Décisions : D-001 à D-012. Points consignés à reprendre : OP-N354 à OP-N366.
+Prochaine action : D02.
 
 ## Décisions appliquées avant la phase 3
 
