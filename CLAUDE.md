@@ -81,8 +81,10 @@ Vaut pour toutes les missions, quel que soit le degré d'autonomie accordé par 
 Avant toute mission, lire `README.md` (kit de départ, à la racine) puis `docs/SPECIFICATION.md`. En cas de
 contradiction, appliquer la règle de priorité de `SPECIFICATION.md` §0.3 (tests exécutables > schéma SQL,
 `openapi.yaml`, `sync_protocol.md` > SPECIFICATION > `PRD.md`) et signaler la contradiction, sans choisir en
-silence. Ne jamais modifier les fichiers `.sql` générés de `packages/ledger-sql/` : modifier les générateurs
-(`gen_tests.py`, `gen_golden.py`) ou `scenario_reference.json`.
+silence. Un ADR « Acceptée » postérieur au schéma prime sur lui : le schéma en retard est un défaut, corrigé par une
+migration qui cite l'ADR (ADR-394). Un ADR « Proposée » n'a aucun rang ; les ADR-243 à 306 (SPEC 2.0) restent sans
+effet tant qu'ils ne sont pas reportés dans `SPECIFICATION.md`. Ne jamais modifier les fichiers `.sql` générés de
+`packages/ledger-sql/` : modifier les générateurs (`gen_tests.py`, `gen_golden.py`) ou `scenario_reference.json`.
 
 ## Erreurs répétées des agents et ce qui les empêche (skill `/correct`)
 

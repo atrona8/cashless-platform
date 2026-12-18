@@ -7,6 +7,7 @@ Lire dans cet ordre :
 3. `docs/DECISIONS_ADR.md` : pourquoi (à consulter avant de remettre une règle en cause).
 4. `docs/sync_protocol.md` et `packages/contracts/openapi.yaml` : protocole hors ligne et contrat d'API (normatifs).
 5. `docs/REVUE_COHERENCE_2.md` : revue de cohérence n° 2 du 2 octobre 2026 (partie A appliquée au schéma, aux tests et aux documents ; questions Q1 à Q6 toutes tranchées). `docs/REVUE_COHERENCE.md` (n° 1, 30 septembre 2026) est archivée.
+6. `PRD.md` : le besoin et le périmètre. `CLAUDE.md` : règles de travail des agents. `docs/00-README-onboarding.md` : documentation continue du projet.
 
 Vérifier l'environnement :
 
@@ -161,4 +162,4 @@ Ne jamais modifier les `.sql` générés de `packages/ledger-sql/` : modifier le
 | `python3 packages/tag-format/vecteurs_test_bracelet.py` | Vecteurs du bracelet du kit |
 | `npm run vectors -w @cashless/tag-format` | Fige ces vecteurs dans `vectors/vectors.json` (`--check` pour contrôler) ; exige le module `cryptography` |
 
-Règle : en cas de contradiction, les tests font foi (SPECIFICATION §0.3). On modifie les générateurs (`gen_tests.py`, `gen_golden.py`) ou `scenario_reference.json`, jamais les fichiers `.sql` générés.
+Règle : en cas de contradiction, les tests font foi (SPECIFICATION §0.3) ; un ADR « Acceptée » postérieur au schéma prime sur le schéma, qui se corrige par migration (ADR-394). On modifie les générateurs (`gen_tests.py`, `gen_golden.py`) ou `scenario_reference.json`, jamais les fichiers `.sql` générés.

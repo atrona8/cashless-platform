@@ -1,6 +1,6 @@
 # Décisions d'architecture (ADR) — système cashless multi-tenant
 
-Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fiche par décision. Il n'est pas normatif : ce qu'il faut implémenter est dans `SPECIFICATION.md`.
+Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fiche par décision. Il n'est pas normatif : ce qu'il faut implémenter est dans `SPECIFICATION.md`. Une exception : un ADR « Acceptée » postérieur au schéma prime sur lui (SPEC §0.3, ADR-394).
 
 **Règles du registre.**
 
@@ -295,7 +295,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-288 | SMS : compte de la plateforme ou du prestataire, facturation par lots | Acceptée, 23 novembre 2026 |
 | ADR-289 | Un seul serveur d'identité, configuré par la plateforme | Acceptée, 23 novembre 2026 |
 | ADR-290 | Réconciliation du 23/11/2026 : décisions K1 à K11 et M1 | Acceptée, 23 novembre 2026 |
-| ADR-291 | SPEC 2.0, §0 à §4 : décisions du porteur des 24 et 25/11/2026 (Q1, Q2, Q4, Q5) | Acceptée, 24 et 25 novembre 2026 ; Modifiée par ADR-307 |
+| ADR-291 | SPEC 2.0, §0 à §4 : décisions du porteur des 24 et 25/11/2026 (Q1, Q2, Q4, Q5) | Acceptée, 24 et 25 novembre 2026 ; Modifiée par ADR-307, ADR-394 |
 | ADR-292 | Achats d'UV : app et borne encaissées par le prestataire, guichet en « Espèces » ou « Autre » | Acceptée, 25 novembre 2026 |
 | ADR-293 | Moyen « Autre » au guichet : seuil, preuve, plafond et comptage | Acceptée, 25 novembre 2026, valeurs confirmées le 26 novembre 2026 |
 | ADR-294 | Deux détenteurs d'argent par événement, compensation entre prestataire et organisateur | Acceptée, 25 novembre 2026 ; **remplacée par ADR-313** (grands livres `PLATFORM`) |
@@ -309,9 +309,9 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-302 | Simplification : pas de borne, pas de remboursement, portefeuille de l'app permanent | Acceptée, 27 novembre 2026 |
 | ADR-303 | Moyens de paiement de l'app réglés par le prestataire, sans choix par événement | Acceptée, 27 novembre 2026 |
 | ADR-304 | Simplifications des parcours et passerelle locale reportée en V2 | Acceptée, 30 novembre 2026 |
-| ADR-305 | Revue de cohérence n° 5 : priorité de la SPEC, activation, caution, clôture, portefeuille de l'app | Acceptée, 30 novembre 2026 ; Modifiée par ADR-307 |
+| ADR-305 | Revue de cohérence n° 5 : priorité de la SPEC, activation, caution, clôture, portefeuille de l'app | Acceptée, 30 novembre 2026 ; Modifiée par ADR-307, ADR-394 |
 | ADR-306 | Questions restantes : usages de l'app selon le pays (P8), achat au guichet, délai et validation des versements, rappels | Acceptée, 30 novembre 2026 |
-| ADR-307 | SPEC 2.0 : incorporée au fur et à mesure, cible séparée, numérotation continue, retraits du contrat autorisés, retrait de la 9c | Acceptée, 1er décembre 2026 |
+| ADR-307 | SPEC 2.0 : incorporée au fur et à mesure, cible séparée, numérotation continue, retraits du contrat autorisés, retrait de la 9c | Acceptée, 1er décembre 2026 ; Modifiée par ADR-394 |
 | ADR-308 | Passerelle locale reportée en V2 : garde en base, interrupteur de test par prestataire, refus de démarrer, contrat, CI | Acceptée, 2 décembre 2026 (mission A) |
 | ADR-309 | Retrait des remboursements de solde : garde sur l'historique, contestation tardive retirée, casse au guichet de retour | Acceptée, 2 décembre 2026 (mission B, implémentée et relue le 02/12/2026, acceptée (925e665e) et consolidée sur feat/retrait-remboursements (b81e66bd) le 02/12/2026, non fusionnée dans main) |
 | ADR-313 | Plateforme émettrice et détentrice des fonds, conversion explicite en UV, dette du guichet, versement unique au prestataire | Acceptée, 3 décembre 2026 (mission J, plan) ; remplace ADR-294 ; modifie ADR-70, ADR-298 |
@@ -352,17 +352,18 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-380 | Mission AU : le `MERCHANT_ADMIN` invite, relance et retire les administrateurs de son commerçant par des opérations dédiées (MCH-08) | Acceptée, 16 décembre 2026 ; écart consigné : OP-N351 |
 | ADR-381 | Mission AU : la marque « à synchroniser » (`kc_sync_pending`) est affichée dans la fiche de la personne, champ en lecture seule ajouté à `StaffUser` (question A8) | Acceptée, 16 décembre 2026 ; aucun écart de sécurité nouveau |
 | ADR-382 | Mission AU : `grantRole` peut encore attribuer `MERCHANT_ADMIN` sur un commerçant interne (dette OP-N352 ; MCH-08 le refuse déjà) | Acceptée, 16 décembre 2026 ; écart de sécurité accepté (OP-N352) |
-| ADR-383 | Revue spécification v3 : le profil de législation dépend du pays et n'est choisi par personne (révisée par l'ADR-388) | Proposée, 17 décembre 2026 |
-| ADR-384 | Revue spécification v3 : contrat prestataire–organisateur négocié (proposé, accepté ou refusé), accepté par les deux parties avant `LIVE`, figé ensuite | Proposée, 17 décembre 2026 |
-| ADR-385 | Revue spécification v3 : le détenteur des fonds est un élément du contrat prestataire–organisateur, recopié dans l'événement | Proposée, 17 décembre 2026 |
-| ADR-386 | Revue spécification v3 : un contrat par événement ; modèles de contrat nommés par pays, créés par duplication puis édition | Proposée, 17 décembre 2026 |
-| ADR-387 | Revue spécification v3 : l'organisateur publie l'événement ; le prestataire l'accepte ou le refuse (motif obligatoire) ; le retrait ou le refus supprime le contrat | Proposée, 17 décembre 2026 |
-| ADR-388 | Revue spécification v3 : pays, devise et fuseau par défaut et modifiables avant publication ; le prestataire ne crée pas d'événement ; droits sur le contrat | Proposée, 17 décembre 2026 |
-| ADR-389 | Revue spécification v3 : plafonds du profil en UV, date butoir des UV fixée par la plateforme, répartition profil de législation / contrat | Proposée, 17 décembre 2026 |
-| ADR-390 | Revue spécification v3 : aucune écriture sur le grand livre d'un événement avant l'acceptation de son contrat | Proposée, 17 décembre 2026 |
-| ADR-391 | Revue spécification v3 : `psp_fee_bearer` devient un élément du contrat prestataire–organisateur | Proposée, 17 décembre 2026 |
+| ADR-383 | Revue spécification v3 : le profil de législation dépend du pays et n'est choisi par personne (révisée par l'ADR-388) | Acceptée, décision du porteur du 17/12/2026 |
+| ADR-384 | Revue spécification v3 : contrat prestataire–organisateur négocié (proposé, accepté ou refusé), accepté par les deux parties avant `LIVE`, figé ensuite | Acceptée, décision du porteur du 17/12/2026 |
+| ADR-385 | Revue spécification v3 : le détenteur des fonds est un élément du contrat prestataire–organisateur, recopié dans l'événement | Acceptée, décision du porteur du 17/12/2026 |
+| ADR-386 | Revue spécification v3 : un contrat par événement ; modèles de contrat nommés par pays, créés par duplication puis édition | Acceptée, décision du porteur du 17/12/2026 |
+| ADR-387 | Revue spécification v3 : l'organisateur publie l'événement ; le prestataire l'accepte ou le refuse (motif obligatoire) ; le retrait ou le refus supprime le contrat | Acceptée, décision du porteur du 17/12/2026 |
+| ADR-388 | Revue spécification v3 : pays, devise et fuseau par défaut et modifiables avant publication ; le prestataire ne crée pas d'événement ; droits sur le contrat | Acceptée, décision du porteur du 17/12/2026 |
+| ADR-389 | Revue spécification v3 : plafonds du profil en UV, date butoir des UV fixée par la plateforme, répartition profil de législation / contrat | Acceptée, décision du porteur du 17/12/2026 |
+| ADR-390 | Revue spécification v3 : aucune écriture sur le grand livre d'un événement avant l'acceptation de son contrat | Acceptée, décision du porteur du 17/12/2026 |
+| ADR-391 | Revue spécification v3 : `psp_fee_bearer` devient un élément du contrat prestataire–organisateur | Acceptée, décision du porteur du 17/12/2026 |
 | ADR-392 | Revue spécification v3 : version du profil gardée par écriture, profil permanent, `valid_from` du contrat, API des contrats par événement | Proposée, 17 décembre 2026 |
-| ADR-393 | Revue spécification v3 : hors ligne autorisé par le prestataire pour chaque événement, accepté par l'organisateur, plafonds rabaissés seulement | Proposée, 17 décembre 2026 |
+| ADR-393 | Revue spécification v3 : hors ligne autorisé par le prestataire pour chaque événement, accepté par l'organisateur, plafonds rabaissés seulement | Acceptée, décision du porteur du 17/12/2026 |
+| ADR-394 | Priorité des sources : un ADR accepté postérieur au schéma prime sur lui (audit, D-001) | Acceptée, décision du porteur du 17/12/2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7318,7 +7319,7 @@ Décision du porteur : 10/12/2026 ADR-341.
 
 ## ADR-383 — Revue spécification v3 : le profil de législation dépend du pays et n'est choisi par personne
 
-- **Statut** : Proposée, 17 décembre 2026 (décision du porteur, branche `revue-specification-v3`).
+- **Statut** : Acceptée, décision du porteur du 17/12/2026 (décision du porteur, branche `revue-specification-v3`).
 - **Contexte.** `event.jurisdiction_id` était obligatoire et fourni à la création (ADR-81, SPEC §4.1). Un organisateur
   pouvait donc rattacher son événement au profil d'un autre pays que le sien.
 - **Révisée** par l'ADR-388 : le lien n'est plus stocké ni figé ; l'événement suit à tout moment le profil actif de son pays.
@@ -7330,7 +7331,7 @@ Décision du porteur : 10/12/2026 ADR-341.
 
 ## ADR-384 — Revue spécification v3 : négociation du contrat prestataire–organisateur
 
-- **Statut** : Proposée, 17 décembre 2026 (décision du porteur, branche `revue-specification-v3`).
+- **Statut** : Acceptée, décision du porteur du 17/12/2026 (décision du porteur, branche `revue-specification-v3`).
 - **Contexte.** SPEC §4.3 disait seulement qu'un contrat est versionné et ne se modifie pas. Aucun statut, aucune
   acceptation, aucun lien avec le passage de l'événement à `LIVE`.
 - **Décision.** `contract.status` : `PROPOSED`, `ACCEPTED`, `REFUSED`. Le prestataire propose (sa proposition vaut son
@@ -7345,7 +7346,7 @@ Décision du porteur : 10/12/2026 ADR-341.
 
 ## ADR-385 — Revue spécification v3 : le détenteur des fonds fait partie du contrat
 
-- **Statut** : Proposée, 17 décembre 2026 (décision du porteur, branche `revue-specification-v3`).
+- **Statut** : Acceptée, décision du porteur du 17/12/2026 (décision du porteur, branche `revue-specification-v3`).
 - **Contexte.** `event.funds_holder` était choisi à la création de l'événement (SPEC §4.4, ADR-81). C'est pourtant un
   enjeu entre prestataire et organisateur : titulaire des comptes d'argent et personne qui initie les versements.
 - **Décision.** `contract.funds_holder` et `contract.funds_holder_party_id` (obligatoire si `THIRD_PARTY`) rejoignent le
@@ -7359,7 +7360,7 @@ Décision du porteur : 10/12/2026 ADR-341.
 
 ## ADR-386 — Revue spécification v3 : un contrat par événement et modèles de contrat
 
-- **Statut** : Proposée, 17 décembre 2026 (décision du porteur, branche `revue-specification-v3`).
+- **Statut** : Acceptée, décision du porteur du 17/12/2026 (décision du porteur, branche `revue-specification-v3`).
 - **Contexte.** Le contrat est négocié (ADR-384) et porte le détenteur des fonds (ADR-385). Le saisir à la main pour
   chaque événement est long, et un contrat partagé entre événements brouillerait la négociation et le gel à `LIVE`.
 - **Décision.** Chaque événement a son contrat. Le prestataire tient des modèles de contrat (`contract_template`) par
@@ -7372,7 +7373,7 @@ Décision du porteur : 10/12/2026 ADR-341.
 
 ## ADR-387 — Revue spécification v3 : publication, acceptation et refus de l'événement
 
-- **Statut** : Proposée, 17 décembre 2026 (décisions du porteur, branche `revue-specification-v3`).
+- **Statut** : Acceptée, décision du porteur du 17/12/2026 (décisions du porteur, branche `revue-specification-v3`).
 - **Contexte.** Le contrat (ADR-384, ADR-386) et le profil de législation (ADR-383) relèvent du prestataire, mais
   l'événement est créé par l'organisateur. Il manquait l'étape qui les relie.
 - **Décision.** L'organisateur crée l'événement (`DRAFT`) et le publie (`event.published_at`) ; le statut ne change pas.
@@ -7392,7 +7393,7 @@ Décision du porteur : 10/12/2026 ADR-341.
 
 ## ADR-388 — Revue spécification v3 : pays, devise, fuseau et rôles
 
-- **Statut** : Proposée, 17 décembre 2026 (décisions du porteur, branche `revue-specification-v3`).
+- **Statut** : Acceptée, décision du porteur du 17/12/2026 (décisions du porteur, branche `revue-specification-v3`).
 - **Contexte.** Pays, devise et fuseau étaient saisis à la création et non modifiables ; le prestataire pouvait créer
   des événements ; l'organisateur n'avait aucun droit sur le contrat.
 - **Décision.** La devise de l'événement est toujours celle du profil de son pays
@@ -7413,7 +7414,7 @@ Décision du porteur : 10/12/2026 ADR-341.
 
 ## ADR-389 — Revue spécification v3 : plafonds en UV, date butoir des UV, profil et contrat
 
-- **Statut** : Proposée, 17 décembre 2026 (décisions du porteur, branche `revue-specification-v3`).
+- **Statut** : Acceptée, décision du porteur du 17/12/2026 (décisions du porteur, branche `revue-specification-v3`).
 - **Contexte.** Les plafonds du profil étaient sans unité (ADR-388). Les frais, le délai de versement et le détenteur
   des fonds n'avaient pas de place claire entre profil et contrat.
 - **Décision.** (1) Tous les plafonds du profil (`max_wallet_balance`, `unidentified_max_balance`, limites mensuelles)
@@ -7434,7 +7435,7 @@ Décision du porteur : 10/12/2026 ADR-341.
 
 ## ADR-390 — Revue spécification v3 : pas d'écriture avant l'acceptation du contrat
 
-- **Statut** : Proposée, 17 décembre 2026 (décision du porteur, branche `revue-specification-v3`).
+- **Statut** : Acceptée, décision du porteur du 17/12/2026 (décision du porteur, branche `revue-specification-v3`).
 - **Contexte.** `DRAFT` acceptait des écritures (`PROMO_CREDIT`, `DEPOSIT_*`) alors que pays et devise restent
   modifiables avant l'acceptation du contrat (ADR-388), et que le détenteur des fonds, titulaire des comptes `A-*`,
   ne vient que du contrat (ADR-385).
@@ -7449,7 +7450,7 @@ Décision du porteur : 10/12/2026 ADR-341.
 
 ## ADR-391 — Revue spécification v3 : `psp_fee_bearer` dans le contrat
 
-- **Statut** : Proposée, 17 décembre 2026 (décision du porteur, branche `revue-specification-v3`). Révise l'ADR-347
+- **Statut** : Acceptée, décision du porteur du 17/12/2026 (décision du porteur, branche `revue-specification-v3`). Révise l'ADR-347
   sur ce seul point.
 - **Contexte.** `psp_fee_bearer` était réglé par le prestataire seul (ADR-347) pour empêcher l'organisateur de reporter
   les frais sur le prestataire ou les festivaliers. Les frais et commissions sont désormais dans le contrat (ADR-389),
@@ -7481,8 +7482,26 @@ Décision du porteur : 10/12/2026 ADR-341.
 
 ## ADR-393 — Revue spécification v3 : hors ligne autorisé par le prestataire, accepté par l'organisateur
 
-- **Statut** : Proposée, 17 décembre 2026 (décision du porteur, revue de cohérence sur les ventes, branche `revue-specification-v3`). Remplace la hiérarchie à trois niveaux de l'organisateur (général, événement, terminal) de la SPEC §9.3 ; touche ADR-305 (action `OFFLINE_LIMITS_CHANGE`).
+- **Statut** : Acceptée, décision du porteur du 17/12/2026 (décision du porteur, revue de cohérence sur les ventes, branche `revue-specification-v3`). Remplace la hiérarchie à trois niveaux de l'organisateur (général, événement, terminal) de la SPEC §9.3 ; touche ADR-305 (action `OFFLINE_LIMITS_CHANGE`).
 - **Décision.** (1) Le prestataire autorise ou non le hors ligne **pour chaque événement** et fixe les plafonds maximaux de cet événement (niveau `OPERATOR_CEILING`, rattaché à l'événement, et non plus au prestataire en général). (2) L'organisateur accepte ou non de faire du hors ligne pour l'événement (`EVENT`, `offline_enabled`) ; il peut rabaisser les plafonds, jamais les augmenter ; un champ vide hérite de la valeur du prestataire pour l'événement. (3) L'organisateur peut fixer des plafonds propres à certains terminaux (`DEVICE`), au plus égaux à ceux de l'événement. (4) Le réglage général de l'organisateur (portée `ORGANIZER`) est retiré. (5) Hors ligne interdit tant que le prestataire n'a rien posé pour l'événement. (6) Les changements de plafond restent à deux personnes (`OFFLINE_LIMITS_CHANGE`, ADR-74). (7) Le prestataire peut toujours couper un terminal.
 - **Raison.** Le prestataire porte le risque de perte hors ligne ; il décide donc le principe et les maximums, événement par événement, et l'organisateur ne peut que s'y tenir ou se restreindre.
 - **Risque.** Renforce le contrôle (autorisation du prestataire ajoutée) ; aucun écart de sécurité. Une valeur supérieure refusée à l'écriture, et rabotée à la lecture si le prestataire baisse après coup.
 - **Conséquences.** SPEC §4.2, §9.3 ; PRD §2.6 ; `openapi.yaml` : `getOfflineCeiling` et `setOfflineCeiling` passent à `/operators/{operator_id}/events/{event_id}/offline-ceiling`, `getOrganizerOfflinePolicy` et `setOrganizerOfflinePolicy` retirées. À faire : `offline_policy.scope_type` (`OPERATOR_CEILING` pointe l'événement, `ORGANIZER` retirée), `effective_offline_policy`, refus d'une valeur supérieure au niveau du dessus, migration des politiques existantes (OP-N362). Test à écrire : l'organisateur ne peut pas augmenter un plafond ni activer le hors ligne sans l'autorisation du prestataire.
+
+## ADR-394 — Priorité des sources : un ADR accepté postérieur au schéma prime sur lui
+
+- **Statut** : Acceptée, décision du porteur du 17/12/2026 (audit de la spécification, question Q-D00-01 = A, décision D-001). Modifie ADR-291 (décision Q4), ADR-305 (point 1, R1) et ADR-307 (point 1).
+- **Contexte.** Trois règles de priorité coexistaient (constat C-D00-001, bloquant) : SPEC §0.3 et `CLAUDE.md` (tests > schéma, contrat, protocole > SPEC), ADR-305 R1 (SPEC au premier rang) et ADR-307 (R1 suspendue jusqu'à l'incorporation de la SPEC 2.0). Aucune ne disait quoi faire quand le schéma est en retard sur une décision acceptée.
+- **Décision.**
+  1. L'ordre de la SPEC §0.3 est conservé : tests exécutables > schéma SQL, `openapi.yaml`, `sync_protocol.md` > SPEC > `PRD.md`.
+  2. Un ADR « Acceptée » postérieur au schéma prime sur lui. Un schéma en retard est un défaut, corrigé par une migration qui cite l'ADR.
+  3. Un ADR « Proposée » n'a aucun rang.
+  4. La règle R1 d'ADR-305 (SPEC au premier rang) est remplacée et ne prendra pas effet.
+- **Limites.**
+  - Les ADR-243 à ADR-306 (SPEC 2.0) restent sans effet tant que leurs sections ne sont pas reportées dans `SPECIFICATION.md` (ADR-307, point 2, inchangé). La SPEC 2.0 cible est abandonnée (D-003) ; le tri de ces ADR est prévu au domaine D17 de l'audit.
+  - La primauté porte sur le schéma seulement. Un écart entre un ADR accepté et `openapi.yaml`, `sync_protocol.md` ou un test se signale, sans choisir en silence.
+  - Accepter ADR-383 à 391 et 393 (D-002) n'autorise pas à coder les points qui bloquent le code (OP-N354, N355, N357, N359, N362, N363, N364, N366) : ils se tranchent d'abord.
+  - Un écart qui affaiblit la sécurité reste soumis au porteur avant d'être codé (`CLAUDE.md`).
+- **Conséquences.** SPEC §0.3, `CLAUDE.md` (« Sources normatives ») et `README.md` mis à jour. Aucun code, aucune migration dans cette étape.
+- **Alternatives écartées.** Garder §0.3 telle quelle, le schéma en retard primant jusqu'à la migration (B) ; appliquer ADR-305 R1 tout de suite (C).
+- **Références.** ADR-291, ADR-305, ADR-307 ; `audit-spec/registre_decisions.csv` (D-001, D-002).

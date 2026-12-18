@@ -26,3 +26,12 @@ Dernière mise à jour : 17/12/2026. Code non lu. Rigueur standard.
 Constats ouverts : 1 BLOQUANT, 6 MAJEUR, 3 MINEUR, 2 INFO.
 Questions à investiguer : Q-D00-05, Q-D00-06, Q-D00-08. Décisions : D-001 à D-005. Points consignés à reprendre : OP-N354 à OP-N366.
 Prochaine action : D01 (allégé), puis D02.
+
+## Décisions appliquées avant la phase 3
+
+Exception au gel des documents sources, accordée par le porteur le 18/12/2026, pour ces deux décisions seulement :
+
+- **D-001** : règle de priorité (SPEC §0.3, `CLAUDE.md`, `README.md`, ADR-394).
+- **D-002** : ADR-383 à 391 et 393 « Acceptée » ; ADR-392 reste « Proposée ». Le statut manquant d'ADR-154 et d'ADR-182 à 188 reste à demander.
+
+D-003, D-004 et D-005 attendent la fin de l'audit.
