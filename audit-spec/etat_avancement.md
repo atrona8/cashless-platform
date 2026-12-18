@@ -12,7 +12,7 @@ Dernière mise à jour : 18/12/2026. Code non lu. Rigueur standard.
 | D05 Données | Appliquer | **Répondu** : 9 constats, 3 décisions |
 | D06 Interfaces | Appliquer | **Répondu** : 6 constats, 2 décisions |
 | D07 UX, i18n | Allégé | **Répondu** : 4 constats, 2 décisions |
-| D08 Non fonctionnel | Appliquer | À faire |
+| D08 Non fonctionnel | Appliquer | **Répondu** : 6 constats, 2 décisions |
 | D09 Sécurité | Appliquer | À faire |
 | D10 Vie privée, légal | Appliquer | À faire |
 | D11 Architecture | Allégé | À faire |
@@ -23,9 +23,9 @@ Dernière mise à jour : 18/12/2026. Code non lu. Rigueur standard.
 | D16 Préparation pour une IA | Appliquer | À faire |
 | D17 Synthèse | Appliquer | À faire |
 
-Constats, D00 à D07 : 4 BLOQUANT (C-D00-001 corrigé par D-001, ADR-394 ; C-D02-001 tranché par D-013, à appliquer ; C-D04-001 tranché par D-022, à appliquer et à faire relire par le juriste ; C-D07-001 tranché par D-031, à appliquer), 49 MAJEUR, 14 MINEUR, 2 INFO.
-Questions à investiguer : aucune. Décisions : D-001 à D-032 (D-009 remplace en partie ADR-214). Points consignés à reprendre : OP-N356, N358, N360 et N361. Tranchés : N354, N355, N357, N359, N362, N363, N364, N366 (D-014 à D-025) ; N365 l'était déjà (ADR-123).
-Prochaine action : D08.
+Constats, D00 à D08 : 4 BLOQUANT (C-D00-001 corrigé par D-001, ADR-394 ; C-D02-001 tranché par D-013, à appliquer ; C-D04-001 tranché par D-022, à appliquer et à faire relire par le juriste ; C-D07-001 tranché par D-031, à appliquer), 53 MAJEUR, 16 MINEUR, 2 INFO.
+Questions à investiguer : aucune. Décisions : D-001 à D-034 (D-009 remplace en partie ADR-214). Points consignés à reprendre : OP-N356, N358, N360 et N361. Tranchés : N354, N355, N357, N359, N362, N363, N364, N366 (D-014 à D-025) ; N365 l'était déjà (ADR-123).
+Prochaine action : D09.
 
 ## Décisions appliquées avant la phase 3
 
