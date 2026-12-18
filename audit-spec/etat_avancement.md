@@ -8,7 +8,7 @@ Dernière mise à jour : 18/12/2026. Code non lu. Rigueur standard.
 | D01 Rôles et droits | Allégé | **Répondu** : 9 constats, 4 décisions |
 | D02 Glossaire et modèle de domaine | Appliquer | **Répondu** : 10 constats, 3 décisions |
 | D03 Règles métier | Appliquer | **Répondu** : 10 constats, 6 décisions |
-| D04 Cas limites | Appliquer | À faire |
+| D04 Cas limites | Appliquer | **Répondu** : 9 constats, 4 décisions |
 | D05 Données | Appliquer | À faire |
 | D06 Interfaces | Appliquer | À faire |
 | D07 UX, i18n | Allégé | À faire |
@@ -23,9 +23,9 @@ Dernière mise à jour : 18/12/2026. Code non lu. Rigueur standard.
 | D16 Préparation pour une IA | Appliquer | À faire |
 | D17 Synthèse | Appliquer | À faire |
 
-Constats, D00 à D03 : 2 BLOQUANT (C-D00-001 corrigé par D-001, ADR-394 ; C-D02-001 tranché par D-013, à appliquer), 29 MAJEUR, 8 MINEUR, 2 INFO.
-Questions à investiguer : aucune. Décisions : D-001 à D-021 (D-009 remplace en partie ADR-214). Points consignés à reprendre : OP-N356, N358, N360, N361 et N362. Tranchés : N354, N355, N357, N359, N363, N364, N366 (D-014 à D-021) ; N365 l'était déjà (ADR-123).
-Prochaine action : D04.
+Constats, D00 à D04 : 3 BLOQUANT (C-D00-001 corrigé par D-001, ADR-394 ; C-D02-001 tranché par D-013, à appliquer ; C-D04-001 tranché par D-022, à appliquer et à faire relire par le juriste), 36 MAJEUR, 9 MINEUR, 2 INFO.
+Questions à investiguer : aucune. Décisions : D-001 à D-025 (D-009 remplace en partie ADR-214). Points consignés à reprendre : OP-N356, N358, N360 et N361. Tranchés : N354, N355, N357, N359, N362, N363, N364, N366 (D-014 à D-025) ; N365 l'était déjà (ADR-123).
+Prochaine action : D05.
 
 ## Décisions appliquées avant la phase 3
 

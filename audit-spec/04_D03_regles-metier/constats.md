@@ -20,9 +20,9 @@ Domaine : règles métier. Niveau : appliquer. Code non lu. Date : 18/12/2026. S
 - confiance: FAIT
 - localisation: docs/sync_protocol.md §5.4, §7.2 ; docs/SPECIFICATION.md §9.8 ; OP-N363
 - critère_violé: Complète
-- description: Hors ligne, le terminal limite l'annulation à ses propres ventes et à 15 minutes. À la synchronisation, le serveur ne contrôle que l'existence de la vente : ni la fenêtre, ni le terminal, ni le vendeur.
+- description: Hors ligne, le terminal limite l'annulation à ses propres ventes et à 15 minutes. À la synchronisation, le serveur contrôle que la vente existe et vient du même terminal (§11, cas 24 : `REVERSAL_TARGET_NOT_FOUND`), mais ni la fenêtre ni le vendeur. (Corrigé le 18/12/2026 : la première version disait le terminal non contrôlé.)
 - impact: Écart de contrôle : un terminal modifié peut annuler d'anciennes ventes, au détriment du commerçant, en contournant le superviseur exigé en ligne.
-- recommandation: Contrôler les trois règles à la synchronisation, avec l'heure corrigée du terminal.
+- recommandation: Ajouter le contrôle de la fenêtre (heure corrigée du terminal) et du vendeur.
 - question_liée: Q-D03-02
 - statut: EN_ATTENTE_APPLICATION
 
