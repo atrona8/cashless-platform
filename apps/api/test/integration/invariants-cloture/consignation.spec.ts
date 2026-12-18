@@ -217,7 +217,8 @@ describe('consignation de la mission 12b-1', () => {
     // Mission AU : OP-N345 à OP-N347 (reprise de la PR #68, ADR-373 à ADR-375), OP-N348 et OP-N349 (ADR-377,
     // ADR-378), OP-N350 et OP-N351 (ADR-379, ADR-380), OP-N352 et OP-N353 (dettes de WP16 et de WP07) ; consignés par
     // `consignation-au.spec.ts`.
-    expect(rows.filter((r) => Number(r.slice(4)) > 353)).toEqual([]);
+    // Revue de la spécification v3 (PR #73) : OP-N354 à OP-N366 (§20, ADR-383 à ADR-393).
+    expect(rows.filter((r) => Number(r.slice(4)) > 366)).toEqual([]);
   });
 
   it.each(OPS_12B1)('%s : ligne du tableau, fiche du §16 et reprise par un ADR', (op) => {

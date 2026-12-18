@@ -352,6 +352,17 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-380 | Mission AU : le `MERCHANT_ADMIN` invite, relance et retire les administrateurs de son commerçant par des opérations dédiées (MCH-08) | Acceptée, 16 décembre 2026 ; écart consigné : OP-N351 |
 | ADR-381 | Mission AU : la marque « à synchroniser » (`kc_sync_pending`) est affichée dans la fiche de la personne, champ en lecture seule ajouté à `StaffUser` (question A8) | Acceptée, 16 décembre 2026 ; aucun écart de sécurité nouveau |
 | ADR-382 | Mission AU : `grantRole` peut encore attribuer `MERCHANT_ADMIN` sur un commerçant interne (dette OP-N352 ; MCH-08 le refuse déjà) | Acceptée, 16 décembre 2026 ; écart de sécurité accepté (OP-N352) |
+| ADR-383 | Revue spécification v3 : le profil de législation dépend du pays et n'est choisi par personne (révisée par l'ADR-388) | Proposée, 17 décembre 2026 |
+| ADR-384 | Revue spécification v3 : contrat prestataire–organisateur négocié (proposé, accepté ou refusé), accepté par les deux parties avant `LIVE`, figé ensuite | Proposée, 17 décembre 2026 |
+| ADR-385 | Revue spécification v3 : le détenteur des fonds est un élément du contrat prestataire–organisateur, recopié dans l'événement | Proposée, 17 décembre 2026 |
+| ADR-386 | Revue spécification v3 : un contrat par événement ; modèles de contrat nommés par pays, créés par duplication puis édition | Proposée, 17 décembre 2026 |
+| ADR-387 | Revue spécification v3 : l'organisateur publie l'événement ; le prestataire l'accepte ou le refuse (motif obligatoire) ; le retrait ou le refus supprime le contrat | Proposée, 17 décembre 2026 |
+| ADR-388 | Revue spécification v3 : pays, devise et fuseau par défaut et modifiables avant publication ; le prestataire ne crée pas d'événement ; droits sur le contrat | Proposée, 17 décembre 2026 |
+| ADR-389 | Revue spécification v3 : plafonds du profil en UV, date butoir des UV fixée par la plateforme, répartition profil de législation / contrat | Proposée, 17 décembre 2026 |
+| ADR-390 | Revue spécification v3 : aucune écriture sur le grand livre d'un événement avant l'acceptation de son contrat | Proposée, 17 décembre 2026 |
+| ADR-391 | Revue spécification v3 : `psp_fee_bearer` devient un élément du contrat prestataire–organisateur | Proposée, 17 décembre 2026 |
+| ADR-392 | Revue spécification v3 : version du profil gardée par écriture, profil permanent, `valid_from` du contrat, API des contrats par événement | Proposée, 17 décembre 2026 |
+| ADR-393 | Revue spécification v3 : hors ligne autorisé par le prestataire pour chaque événement, accepté par l'organisateur, plafonds rabaissés seulement | Proposée, 17 décembre 2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7304,3 +7315,174 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Levée.** Mission ultérieure : refus dans `grantRole` (même `404`) et/ou garde en base (migration nouvelle), puis
   inversion du test 13. **Bloque la production : non.**
 - **Report.** `POINTS_OUVERTS.md` (OP-N352), `PRD.md` §2.10, `PROMPTS-A-ENVOYER.md` (mission AU, WP16 et WP19).
+
+## ADR-383 — Revue spécification v3 : le profil de législation dépend du pays et n'est choisi par personne
+
+- **Statut** : Proposée, 17 décembre 2026 (décision du porteur, branche `revue-specification-v3`).
+- **Contexte.** `event.jurisdiction_id` était obligatoire et fourni à la création (ADR-81, SPEC §4.1). Un organisateur
+  pouvait donc rattacher son événement au profil d'un autre pays que le sien.
+- **Révisée** par l'ADR-388 : le lien n'est plus stocké ni figé ; l'événement suit à tout moment le profil actif de son pays.
+- **Décision.** Le profil de législation dépend du pays et n'est choisi par personne. Les modalités du lien
+  (profil actif à tout moment, sans rétroactivité) sont celles de l'ADR-388.
+- **Conséquences.** SPEC §4.1 et tableau des statuts, PRD §2.2 et `openapi.yaml` (`EventCreate`, `EventUpdate`) mis à
+  jour. À faire : migration (`event.jurisdiction_id` disparaît) et code.
+- **Pays.** L'événement porte `country_code` (obligatoire ; modifiable avant publication, ADR-388).
+
+## ADR-384 — Revue spécification v3 : négociation du contrat prestataire–organisateur
+
+- **Statut** : Proposée, 17 décembre 2026 (décision du porteur, branche `revue-specification-v3`).
+- **Contexte.** SPEC §4.3 disait seulement qu'un contrat est versionné et ne se modifie pas. Aucun statut, aucune
+  acceptation, aucun lien avec le passage de l'événement à `LIVE`.
+- **Décision.** `contract.status` : `PROPOSED`, `ACCEPTED`, `REFUSED`. Le prestataire propose (sa proposition vaut son
+  acceptation) ; l'organisateur accepte ou refuse ; après un refus, le prestataire propose une version suivante. Pas de
+  `LIVE` sans contrat `ACCEPTED`. Contrat figé dès que l'événement est `LIVE`. L'événement porte `country_code`.
+- **Conséquences.** SPEC §4.1, §4.3 et tableau des statuts, PRD §2.2 mis à jour. À faire : migration (colonnes
+  `contract.status`, `operator_accepted_at`, `organizer_accepted_at`, `event.country_code`, contrôle dans
+  `set_event_status`, immutabilité à `LIVE`), opérations OpenAPI (proposer, accepter, refuser), droits des rôles.
+- **Décisions du porteur (17/12/2026).** Le contrat `PLATFORM_OPERATOR` n'est pas négocié. Les contrats existants
+  passent `ACCEPTED` à la migration. La proposition du prestataire vaut son acceptation.
+- **Reste à décider.** Le droit d'accepter pour `ORGANIZER_ADMIN` (SPEC §3.2).
+
+## ADR-385 — Revue spécification v3 : le détenteur des fonds fait partie du contrat
+
+- **Statut** : Proposée, 17 décembre 2026 (décision du porteur, branche `revue-specification-v3`).
+- **Contexte.** `event.funds_holder` était choisi à la création de l'événement (SPEC §4.4, ADR-81). C'est pourtant un
+  enjeu entre prestataire et organisateur : titulaire des comptes d'argent et personne qui initie les versements.
+- **Décision.** `contract.funds_holder` et `contract.funds_holder_party_id` (obligatoire si `THIRD_PARTY`) rejoignent le
+  contrat `OPERATOR_ORGANIZER` : négociés comme lui (ADR-384), figés à `LIVE`. Rattaché à l'événement, ils sont
+  recopiés dans `event.funds_holder` / `funds_holder_party_id`, qui restent la colonne de référence du grand livre.
+  L'API de l'événement ne les reçoit plus.
+- **Conséquences.** SPEC §4.2, §4.3, §4.4, PRD §2.2, `openapi.yaml` (`EventCreate`, `EventUpdate`) mis à jour. À faire :
+  migration (colonnes du contrat ; `event.funds_holder` nul tant qu'aucun contrat n'est rattaché, ou recopie par
+  déclencheur), reprise des contrats et événements existants, condition `FUNDS_HOLDER_SET` à rattacher au contrat.
+- **Point ouvert levé par l'ADR-386** : un contrat par événement.
+
+## ADR-386 — Revue spécification v3 : un contrat par événement et modèles de contrat
+
+- **Statut** : Proposée, 17 décembre 2026 (décision du porteur, branche `revue-specification-v3`).
+- **Contexte.** Le contrat est négocié (ADR-384) et porte le détenteur des fonds (ADR-385). Le saisir à la main pour
+  chaque événement est long, et un contrat partagé entre événements brouillerait la négociation et le gel à `LIVE`.
+- **Décision.** Chaque événement a son contrat. Le prestataire tient des modèles de contrat (`contract_template`) par
+  pays, avec un nom, créés de zéro ou par duplication puis édition d'un modèle existant. Appliquer un modèle à un
+  événement du même pays copie ses valeurs dans un contrat `PROPOSED` ; le modèle et le contrat restent indépendants.
+- **Conséquences.** SPEC §4.3 et PRD §2.2 mis à jour. À faire : table `contract_template` (isolée par prestataire),
+  opérations OpenAPI (créer, dupliquer, modifier, lister, appliquer), droits d'`OPERATOR_ADMIN`.
+- **Point ouvert.** « Demande d'événement » n'existe pas dans les documents : j'ai compris la création d'un événement
+  (`DRAFT`). Un objet « demande » distinct serait à ajouter.
+
+## ADR-387 — Revue spécification v3 : publication, acceptation et refus de l'événement
+
+- **Statut** : Proposée, 17 décembre 2026 (décisions du porteur, branche `revue-specification-v3`).
+- **Contexte.** Le contrat (ADR-384, ADR-386) et le profil de législation (ADR-383) relèvent du prestataire, mais
+  l'événement est créé par l'organisateur. Il manquait l'étape qui les relie.
+- **Décision.** L'organisateur crée l'événement (`DRAFT`) et le publie (`event.published_at`) ; le statut ne change pas.
+  Le prestataire l'accepte (`event.accepted_at`) ou le refuse avec un motif obligatoire (`event.refusal_reason`) ; le
+  refus retire la publication. Après publication, l'organisateur ne modifie plus l'identité de l'événement (nom, dates, pays,
+  fuseau) ; ses réglages d'exploitation restent modifiables (décision du porteur, 17/12/2026). Il peut retirer la
+  publication tant qu'il est `DRAFT`. Le retrait et le refus suppriment le contrat (toutes ses versions) et vident
+  `contract_id`, `funds_holder` et `funds_holder_party_id` de l'événement. Un contrat jamais accepté est supprimé sans
+  archive ; un contrat qui a été accepté est archivé en lecture seule (`contract_archive`). La suppression est
+  journalisée. Pas de contrat proposé avant l'acceptation de l'événement ; pas de `LIVE` sans événement publié et
+  accepté.
+- **Conséquences.** SPEC §3.2, §4.1, §4.3 et tableau des statuts, PRD §2.2, `openapi.yaml` mis à jour. À faire :
+  colonnes `event.published_at`, `accepted_at`, `refusal_reason`, opérations « publier », « retirer la publication »,
+  « accepter » et « refuser » l'événement, table `contract_archive`.
+- **Suite.** ADR-388 (pays, devise, fuseau, rôles). L'opération « renvoyer » d'une version précédente est remplacée
+  par « refuser ».
+
+## ADR-388 — Revue spécification v3 : pays, devise, fuseau et rôles
+
+- **Statut** : Proposée, 17 décembre 2026 (décisions du porteur, branche `revue-specification-v3`).
+- **Contexte.** Pays, devise et fuseau étaient saisis à la création et non modifiables ; le prestataire pouvait créer
+  des événements ; l'organisateur n'avait aucun droit sur le contrat.
+- **Décision.** La devise de l'événement est toujours celle du profil de son pays
+  (`jurisdiction_profile.currency`), identique dans toutes les versions du profil : elle se déduit du pays, sans
+  saisie. Le fuseau reçoit par défaut celui de la capitale (`default_timezone`) ; un changement de pays le réapplique.
+  Pays et fuseau sont modifiables tant que l'événement est `DRAFT`, non publié et sans contrat accepté. Le profil actif est la
+  version du pays la plus récente dont `valid_from` ≤ la date ; une version ne peut pas avoir un `valid_from` antérieur
+  à sa création. À tout moment, un événement est soumis au profil actif de son pays d'organisation, retrouvé à la date
+  de chaque opération (`occurred_at`) ; le lien n'est ni stocké ni figé, et une nouvelle version s'applique aussi aux
+  événements `LIVE`, pour les opérations postérieures. Le prestataire ne crée pas d'événement et ne modifie pas son nom, ses dates, son pays ni son
+  fuseau. L'organisateur lit le contrat soumis et l'accepte ou le refuse, sans en modifier les termes ; le prestataire
+  le définit.
+- **Conséquences.** `openapi.yaml` : `createEvent` réservé à `ORGANIZER_ADMIN`, `currency` retirée de la création et de la modification (déduite du pays), `timezone` facultatif à
+  la création, `contract_id` retiré d'`EventCreate` et d'`EventUpdate`, `country_code`, `currency`, `timezone` dans
+  `EventUpdate`. Le profil gagne `currency` et `default_timezone` ; le contrat gagne `event_id`, `status`, `funds_holder`, `funds_holder_party_id`, `operator_accepted_at`, `organizer_accepted_at`. `event.jurisdiction_id` disparaît (migration) ; `ledger_jurisdiction` retrouve le profil par pays et date. À faire :
+  migration, droits, version du profil gardée par écriture.
+- **Points ouverts.** (1) Le profil a un champ `currency` et ses plafonds sont dans cette devise : la devise de l'événement lui est égale (décision du porteur, 17/12/2026). (2) Levé par l'ADR-390.
+
+## ADR-389 — Revue spécification v3 : plafonds en UV, date butoir des UV, profil et contrat
+
+- **Statut** : Proposée, 17 décembre 2026 (décisions du porteur, branche `revue-specification-v3`).
+- **Contexte.** Les plafonds du profil étaient sans unité (ADR-388). Les frais, le délai de versement et le détenteur
+  des fonds n'avaient pas de place claire entre profil et contrat.
+- **Décision.** (1) Tous les plafonds du profil (`max_wallet_balance`, `unidentified_max_balance`, limites mensuelles)
+  sont en UV. (2) Les UV sont à consommer avant une date butoir (`uv_deadline`) fixée par un réglage de niveau
+  plateforme ; les UV restantes passent en casse définitive. (3) Le profil porte la loi : devise, fuseau, plafonds,
+  taxes, conservation, délai minimal de remboursement, destination de la casse, modes d'app permis, détenteurs de
+  fonds permis (`funds_holders_allowed`), délai maximal de versement (`payout_delay_max`). (4) Le contrat porte
+  l'accord : détenteur des fonds (dans la liste permise), qui supporte pertes hors ligne, écarts de caisse et
+  contestations, part de casse, assiette des frais, délai de versement (`payout_delay`, `payout_day_type`) et les
+  frais et commissions du prestataire (`fee_rule` de portée `OPERATOR_CONTRACT`). (5) Le délai de versement ne figure
+  plus par défaut dans le profil.
+- **Conséquences.** SPEC §4.2 (ligne `uv_deadline`), §4.3, §6.3 ; PRD §2.2. À faire : colonnes `funds_holders_allowed`
+  et `payout_delay_max` du profil, `payout_delay` et `payout_day_type` du contrat, rattachement des `fee_rule` au
+  contrat de l'événement, suppression du défaut de versement porté par le profil (ADR-306, question 4), migration.
+- **Points ouverts.** (1) `uv_deadline` est-elle une date fixe, ou un délai depuis l'émission ? (2) Le taux UV/devise
+  (1 UV = 1 FCFA, base XOF, §5.7) est fixe : quel taux pour un pays dont la devise n'est pas le XOF ? (3) Un contrat
+  accepté qui contredit une nouvelle version du profil.
+
+## ADR-390 — Revue spécification v3 : pas d'écriture avant l'acceptation du contrat
+
+- **Statut** : Proposée, 17 décembre 2026 (décision du porteur, branche `revue-specification-v3`).
+- **Contexte.** `DRAFT` acceptait des écritures (`PROMO_CREDIT`, `DEPOSIT_*`) alors que pays et devise restent
+  modifiables avant l'acceptation du contrat (ADR-388), et que le détenteur des fonds, titulaire des comptes `A-*`,
+  ne vient que du contrat (ADR-385).
+- **Décision.** Tant que le contrat de l'événement n'est pas `ACCEPTED`, la base refuse toute écriture sur son grand
+  livre. Après l'acceptation, et jusqu'à `LIVE`, `PROMO_CREDIT` et `DEPOSIT_*` en mode D restent permis. Le détenteur
+  des fonds est recopié dans l'événement, et les comptes `A-*` rattachés à leur titulaire, à l'acceptation.
+- **Conséquences.** SPEC §4.1, §4.4 et tableau des statuts. À faire : garde dans `post_transaction`, rattachement des
+  comptes `A-*` à l'acceptation, retrait d'un contrat accepté (le grand livre est alors vide ou doit le rester :
+  décider du cas où des écritures existent déjà).
+- **Point ouvert.** Un contrat `ACCEPTED` puis supprimé par un retrait de publication alors que des écritures existent
+  (préchargements) : le retrait doit-il être refusé dans ce cas ?
+
+## ADR-391 — Revue spécification v3 : `psp_fee_bearer` dans le contrat
+
+- **Statut** : Proposée, 17 décembre 2026 (décision du porteur, branche `revue-specification-v3`). Révise l'ADR-347
+  sur ce seul point.
+- **Contexte.** `psp_fee_bearer` était réglé par le prestataire seul (ADR-347) pour empêcher l'organisateur de reporter
+  les frais sur le prestataire ou les festivaliers. Les frais et commissions sont désormais dans le contrat (ADR-389),
+  avec les autres choix « qui supporte » (`offline_loss_bearer`, `cash_diff_bearer`, `chargeback_bearer`).
+- **Décision.** `psp_fee_bearer` (`ORGANIZER`, `OPERATOR`, `CUSTOMER`, défaut `ORGANIZER`) est un champ du contrat
+  `OPERATOR_ORGANIZER`. Le prestataire le propose ; l'organisateur l'accepte ou le refuse sans le modifier, donc
+  l'objectif de l'ADR-347 est conservé. Il est figé à `LIVE` avec le contrat.
+- **Conséquences.** SPEC §4.2, §4.3 ; PRD. Le prestataire ne change plus ce choix en cours d'événement ; il réutilise
+  un modèle de contrat pour l'appliquer à plusieurs événements. À faire : colonne `contract.psp_fee_bearer`, retrait
+  de la clé de la cascade, migration.
+- **Écarté.** Supprimer la portée `EVENT` de `fee_rule` : elle porte les frais de l'organisateur envers ses
+  commerçants et les festivaliers, et ne fait pas doublon avec `OPERATOR_CONTRACT`.
+
+## ADR-392 — Revue spécification v3 : cohérence profil, contrat et API
+
+- **Statut** : Proposée, 17 décembre 2026 (revue de cohérence du 17/12/2026, branche `revue-specification-v3`).
+- **Décision.** (1) Chaque écriture garde la version du profil de législation utilisée
+  (`journal_transaction.jurisdiction_profile_id`), retrouvée à la date de `occurred_at` en UTC. (2) Les versions d'un
+  profil ne sont jamais supprimées ni modifiées ; un pays sans profil n'accepte aucun événement. (3) Pour un contrat
+  `OPERATOR_ORGANIZER`, `valid_from` est la date d'acceptation par l'organisateur, posée par le système
+  (hypothèse à confirmer). (4) `event.contract_id` est renseigné à la proposition ; `funds_holder` et
+  `funds_holder_party_id` sont recopiés à l'acceptation. (5) Les modèles de contrat portent aussi le délai de
+  versement, `psp_fee_bearer` et les règles de frais. (6) L'API des contrats est par événement, plus par organisateur : le prestataire propose le contrat en une demande
+  (termes, modèle éventuel, règles de frais), l'organisateur l'accepte ou le refuse ; l'événement se publie, se
+  retire, s'accepte et se refuse par des routes dédiées. Les nouvelles versions après refus gardent l'approbation à deux
+  personnes (ADR-74). Valeurs de `payout_day_type` (`BUSINESS_DAYS`, `CALENDAR_DAYS`) à confirmer.
+- **Conséquences.** SPEC §4.1, §4.3 ; `openapi.yaml` ; annexe des plafonds en UV. À faire : colonne
+  `journal_transaction.jurisdiction_profile_id`, droit de suppression retiré sur `jurisdiction_profile`, migration.
+
+## ADR-393 — Revue spécification v3 : hors ligne autorisé par le prestataire, accepté par l'organisateur
+
+- **Statut** : Proposée, 17 décembre 2026 (décision du porteur, revue de cohérence sur les ventes, branche `revue-specification-v3`). Remplace la hiérarchie à trois niveaux de l'organisateur (général, événement, terminal) de la SPEC §9.3 ; touche ADR-305 (action `OFFLINE_LIMITS_CHANGE`).
+- **Décision.** (1) Le prestataire autorise ou non le hors ligne **pour chaque événement** et fixe les plafonds maximaux de cet événement (niveau `OPERATOR_CEILING`, rattaché à l'événement, et non plus au prestataire en général). (2) L'organisateur accepte ou non de faire du hors ligne pour l'événement (`EVENT`, `offline_enabled`) ; il peut rabaisser les plafonds, jamais les augmenter ; un champ vide hérite de la valeur du prestataire pour l'événement. (3) L'organisateur peut fixer des plafonds propres à certains terminaux (`DEVICE`), au plus égaux à ceux de l'événement. (4) Le réglage général de l'organisateur (portée `ORGANIZER`) est retiré. (5) Hors ligne interdit tant que le prestataire n'a rien posé pour l'événement. (6) Les changements de plafond restent à deux personnes (`OFFLINE_LIMITS_CHANGE`, ADR-74). (7) Le prestataire peut toujours couper un terminal.
+- **Raison.** Le prestataire porte le risque de perte hors ligne ; il décide donc le principe et les maximums, événement par événement, et l'organisateur ne peut que s'y tenir ou se restreindre.
+- **Risque.** Renforce le contrôle (autorisation du prestataire ajoutée) ; aucun écart de sécurité. Une valeur supérieure refusée à l'écriture, et rabotée à la lecture si le prestataire baisse après coup.
+- **Conséquences.** SPEC §4.2, §9.3 ; PRD §2.6 ; `openapi.yaml` : `getOfflineCeiling` et `setOfflineCeiling` passent à `/operators/{operator_id}/events/{event_id}/offline-ceiling`, `getOrganizerOfflinePolicy` et `setOrganizerOfflinePolicy` retirées. À faire : `offline_policy.scope_type` (`OPERATOR_CEILING` pointe l'événement, `ORGANIZER` retirée), `effective_offline_policy`, refus d'une valeur supérieure au niveau du dessus, migration des politiques existantes (OP-N362). Test à écrire : l'organisateur ne peut pas augmenter un plafond ni activer le hors ligne sans l'autorisation du prestataire.
