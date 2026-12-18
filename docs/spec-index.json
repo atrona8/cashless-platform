@@ -3109,7 +3109,7 @@
   {
     "mission": "corrections-audit-01M9XGQ7",
     "titre_cas_usage": "Corrections issues de l'audit UI/UX du back-office",
-    "statut": "implémentée, revue (19 lots approuvés le 16/12/2026), acceptée et consolidée sur feat/corrections-audit (squash ae4b3bdf9) le 16/12/2026, PR vers main ouverte",
+    "statut": "implémentée, revue (19 lots approuvés le 16/12/2026), acceptée et consolidée sur feat/corrections-audit (squash ae4b3bdf9) le 16/12/2026, fusionnée dans main (PR #72, 16/12/2026)",
     "user_stories": [
       {
         "titre": "Chaque administrateur invite et retire ses administrateurs",

@@ -348,6 +348,10 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N364 | Revue des ventes : **vente hors ligne dont les lignes de catalogue sont invalides** (prix ou taux périmé, somme différente du montant) : accepter avec anomalie, rejeter (`SALE_LINES_INVALID`, commerçant non garanti) ou accepter au montant seul | Oui (traitement des lots) | Oui | Porteur du projet |
 | OP-N365 | Revue des ventes : **code HTTP de `REVERSAL_NOT_ALLOWED` (`CL036`)** : 422 dans le catalogue d'erreurs et `reversePayment`, 409 dans `createSaleReversalRequest` et `validateSaleReversalRequest` | Non | Non | Porteur du projet |
 | OP-N366 | Revue des ventes : **statuts d'événement où une annulation de vente faite en ligne est refusée** (demande du terminal : `LIVE` seul ; validation : `LIVE` et `CLOSING` ; back-office à deux personnes : rien d'écrit ; §12.1 et `sync_protocol.md` §7.2 : refus dès `SETTLING`) | Oui (`reversePayment`, demandes d'annulation) | Non | Porteur du projet |
+| OP-N367 | Revue post-fusion de AU : **recherche d'un bracelet sans lien vers sa fiche** (SUP-06, alors que le poste de supervision renvoie à la fiche pour la réintégration) et **message « Le solde est insuffisant. »** à la confirmation d'un versement sans consigne (défauts trouvés par WP19) | Non | Non | À rattacher à une mission par le porteur ; test à écrire avec la correction (scénarios CU-19 et CU-16) |
+| OP-N368 | Revue post-fusion de AU : **le versement au prestataire solde exactement ses droits regroupés (un seul lot à la fois)** et **un lot en Wave est refusé à l'exécution si le grand livre n'a pas de compte Wave** (WP19) | Non | Non | À rattacher à la mission F (calendrier des versements) ou à une mission de finition ; test : scénario CU-16 |
+| OP-N369 | Revue post-fusion de AU : **textes et règles à aligner** : clés brutes de la fiche d'un profil de législation, 27 codes d'audit sans libellé, pas d'état « invité » (CU-02), nom attendu absent (CU-06, CU-15), textes de scénario périmés (CU-05, CU-11) ; ADR-377 dit « au moins une participation `INTERNAL` » alors que le code n'exige que l'absence d'`EXTERNAL` pour les vendeurs ; idempotence de `vendor-pin` en mémoire du processus, sans ADR propre | Non | Non | Mission de finition ; corriger l'ADR-377 ou aligner le code avec le test pgTAP lecture contre écriture (ADR-377) |
+| OP-N370 | Revue post-fusion de AU : **limites du banc d'audit** : CU-28 (`ISSUANCE_COVERAGE_GAP`, accepté 16/12/2026), CU-10, CU-13, CU-14, CU-29, CU-31 partiels ; écritures directes en base du banc (consignées) ; refus de production de `seed-activite.ts` sans test propre ; `a11y-PLT.json` non résumé | Non | Non | Pas de levée prévue pour CU-28 ; ajouter un test du refus de production du seed |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -5096,6 +5100,13 @@ l'accueil SUP-01 n'en est pas une. Le corriger demande que la coque (ou SUP-01) 
 superviseur, hors du périmètre de WP07. **Décision du porteur du 16/12/2026** : dette de navigation acceptée pour AU,
 consignée ici et reportée à une mission ultérieure ; le rapport de WP15 note CU-19 à 3 clics. Aucun effet sur la
 sécurité. Test : `apps/back-office/test/ui/nav/two-clicks.test.ts` fige 3 clics et échoue si l'écart change.
+**Bloque la production : non.**
+
+### OP-N367 à OP-N370 — Défauts du banc d'audit laissés ouverts (revue post-fusion de AU, 16 décembre 2026)
+
+Consignés par la revue post-fusion de la mission AU (`kitty-specs/corrections-audit-01M9XGQ7/mission-review-report.md`) : les
+défauts de l'application relevés par le passage final de WP19 (`docs/audit-ui-ux/resultats-2026-12-16/RESULTATS.md`) et
+qu'aucune mission ne reprenait. Aucun n'affaiblit la sécurité. Le rattachement à une mission nommée revient au porteur.
 **Bloque la production : non.**
 
 ### Suites de la revue de la mission E (RISK-1 à RISK-4, DRIFT-1, DRIFT-2) : closes par la mission AU (16 décembre 2026)

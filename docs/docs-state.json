@@ -254,19 +254,20 @@
       "spec_index_a_jour": true
     },
     "corrections-audit-01M9XGQ7": {
-      "statut": "implémentée, revue : 19 lots approuvés le 16/12/2026, non fusionnée (ni acceptée ni consolidée) ; ADR-377 à ADR-382, OP-N348 à OP-N353",
-      "verifie_le": "2026-12-16T21:38:59Z",
+      "statut": "fusionnée dans main (PR #72, 16/12/2026, 65f54e630) ; revue post-fusion faite (PASS WITH NOTES) ; ADR-377 à ADR-382, OP-N348 à OP-N353, OP-N367 à OP-N370",
+      "verifie_le": "2026-12-16T23:30:00Z",
       "addendum_plan_applique": true,
       "addendum_review_applique": true,
-      "spec_index_a_jour": true
+      "spec_index_a_jour": true,
+      "revue_post_fusion": "kitty-specs/corrections-audit-01M9XGQ7/mission-review-report.md"
     }
   },
   "derniere_passe": {
-    "date": "2026-12-15T18:00:00Z",
-    "declencheur": "jalon review terminée de la mission E (personnel-droits-01M9R1ES)",
+    "date": "2026-12-16T23:30:00Z",
+    "declencheur": "jalon fusion dans main (PR #72) et revue post-fusion de la mission AU (corrections-audit-01M9XGQ7)",
     "dossiers_kitty_specs": 36,
     "cles_missions": 36,
-    "resultat": "Addendum post-review appliqué : docs locaux et 3 diagrammes /illustre recalés sur le code de la lane n, 01, 02, 04, 05, 07 et 09 (03 et 08 non touchés), spec-index.json, ligne de journal de 06. Autres missions non réinterrogées.",
+    "resultat": "Statuts de AU recalés (fusionnée dans main, PR #72) dans 01, 02, 04, 05, 07 et spec-index.json ; revue post-fusion PASS WITH NOTES ; OP-N367 à OP-N370 ; ligne de journal de 06.",
     "reste_a_faire": "Rattrapage de la prose des documents globaux 01, 02, 04, 05, 07, 09 et des lignes de 06 pour les 12 missions désormais dans main (statut « non mergée » encore écrit) : audit périodique ou passe dédiée. Mission K : accept, consolidation, reports de la lane a (PRD, PROMPTS, ADR, points ouverts), dettes d'idempotence et de RLS de la purge à consigner."
   }
 }
