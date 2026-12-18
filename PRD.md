@@ -521,6 +521,8 @@ interface commune ; types TypeScript et Dart générés depuis `openapi.yaml`.
   `set_config('app.operator_id', …, true)` par transaction ; idempotence partout ; types générés ; région paramétrable ; UTC.
 - **Performance** (§15) : 200 terminaux, 50 ventes/s site, 20/s stand, démontrés à deux fois ; serveur seul p95 ≤ 200 ms ;
   bout en bout p95 ≤ 1,2 s ; transaction SQL ≤ 60 s.
+- **Bonnes pratiques** de performance et de sécurité : `docs/10-charte-performance-securite.md` (proposée le 18/12/2026, guide
+  sans rang normatif).
 - **Sécurité** (§13) : RLS forcée, KMS, rôles IAM séparés, Keystore, SQLCipher, scellement externe, audit externe avant pilote.
 - **Réglementaire** : instrument à usage limité (ADR-48, sous condition d'avis juridique) ; plafonds BCEAO provisoires ;
   TVA 18 % provisoire ; SYSCOHADA indicatif ; données en `eu-west-3` provisoirement.
@@ -1109,6 +1111,9 @@ ADR des patchs renumérotés 243 à 306. Puis :
   de la base, aucun INSERT direct dans le grand livre ni date corrigée après coup (grand livre immuable, tolérance
   d'horloge de 120 s, §9.6) ; PSP simulés seulement ; données personnelles fictives ; refus en production (règle 2).
   La base de l'API partagée n'est pas touchée ; bascule à la demande du porteur.
+- CP. Charte performance et sécurité (demande du porteur du 18/12/2026) : meilleures pratiques par domaine, état du projet
+  et priorités, dans `docs/10-charte-performance-securite.md` (proposée, à valider). Lots qui en découlent, non démarrés :
+  robustesse de l'API face à une coupure de PostgreSQL, banc de charge et mesures (§15), limite de débit générale.
 - K. Profil de l'utilisateur (besoin du porteur du 02/12/2026) : date de naissance, sexe, téléphone vérifié, adresse,
   photo facultative ; amende la minimisation de la SPEC 2.0 §13.5 (ADR à écrire) ; après I ; avis du juriste avant la
   production.

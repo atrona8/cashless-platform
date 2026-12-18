@@ -2556,6 +2556,27 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 
 ---
 
+## Mission CP — Charte performance et sécurité (demande du porteur du 18/12/2026)
+
+> Besoin : une charte des meilleures pratiques pour la vitesse et la sécurité du système, tirée de recherches sur l'état
+> de l'art, domaine par domaine. **Première version écrite le 18/12/2026**, hors boucle Spec Kitty (document seul, aucun
+> code) : `docs/10-charte-performance-securite.md`, 10 domaines, à valider par le
+> porteur. Les lots ci-dessous appliquent ses constats ; aucun ne démarre sans son accord.
+>
+> **Constat principal (NODE-1)** : aucun pool de connexions de `apps/api` n'a de gestionnaire `error` ; une coupure de
+> PostgreSQL sur une connexion au repos arrête le processus (essai isolé du 18/12/2026). À corriger avant l'hébergement.
+
+- [x] Recherches et première version de la charte
+- [ ] Validation de la charte par le porteur
+- [ ] /spec-kitty.specify Robustesse de l'API (charte NODE-1, NODE-2, NODE-3, CI-4) : l'API survit à un redémarrage ou à une bascule de PostgreSQL, échoue vite quand la base est saturée, et fixe ses délais HTTP
+- [ ] /spec-kitty.plan Gestionnaire `error` et `connectionTimeoutMillis` sur tous les pools, par une fabrique unique et un test d'architecture qui refuse tout `new Pool` ailleurs ; test qui coupe les connexions pendant que l'API tourne ; aucun changement du contrat
+- [ ] /spec-kitty.specify Banc de charge et mesures (SPEC §15, ADR-45, ADR-60 ; charte MES-1 à MES-3) : test à débit imposé, métriques et traces, puis réponse aux points « à mesurer » de la charte
+- [ ] /spec-kitty.plan Outil de charge et dépendances d'observabilité à soumettre au porteur (ADR-78) ; données de taille réaliste ; rôle applicatif ; machine sans autre activité
+- [ ] /spec-kitty.specify Limite de débit générale (charte API-4 ; `docs/08-pile-logicielle.md` §4) : emplacement des compteurs partagés à décider par le porteur
+- [ ] /spec-kitty.tasks, puis implement, review et accept pour chaque lot
+
+---
+
 ## Modèle — mission non prévue dans le découpage initial
 
 > Quand un nouveau besoin fonctionnel est décidé en cours de route plutôt que planifié ici dès l'origine, ajoute
