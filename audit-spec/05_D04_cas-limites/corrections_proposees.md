@@ -5,7 +5,7 @@ Rien n'est appliqué avant la phase 3.
 | Source | Fichier | Section | Correction |
 |---|---|---|---|
 | D-022 | docs/SPECIFICATION.md ; docs/DECISIONS_ADR.md ; PRD.md ; PROMPTS-A-ENVOYER.md | §6.5 règle 3, §8.5, §12.1 ; nouvel ADR qui modifie ADR-302 | Un événement peut être annulé. Les soldes payés sont alors remboursés hors du système, à partir d'une liste produite par celui-ci. Seule exception à la règle sans remboursement (ADR-302). |
-| D-023 | docs/SPECIFICATION.md ; docs/DECISIONS_ADR.md ; PRD.md ; PROMPTS-A-ENVOYER.md | §4.3, §12.1 ; modifie ADR-387 | Les dates d'un événement accepté peuvent changer (report ou prolongation) : l'organisateur propose, le prestataire accepte, le contrat est gardé. |
+| D-023 | docs/SPECIFICATION.md | §4.3 ; ADR-387 inchangé | **Annulée le 18/12/2026.** Les dates restent figées dès la publication (ADR-387, choix de la revue v3 gardé). Un report passe par le retrait de l'événement ; une prolongation n'est pas prévue. |
 | D-024 | docs/SPECIFICATION.md | §4.2, §12.1 | « Dernier événement fréquenté » (D-021) : celui de la dernière vente ; à défaut, celui de la dernière recharge. |
 | D-025 | docs/DECISIONS_ADR.md ; docs/POINTS_OUVERTS.md | ADR-393 ; OP-N362 | Les plafonds hors ligne en vigueur sont recopiés dans chaque événement non clos, au passage au réglage par événement. Tranche OP-N362. |
 | C-D04-005 | docs/SPECIFICATION.md | §4.3, §12.1 | Conditions du retrait, grand livre verrouillé puis recréé |

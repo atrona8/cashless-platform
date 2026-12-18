@@ -15,3 +15,7 @@ Suites à traiter en D04 :
 
 - D-020 : sort du grand livre après le retrait (réutilisé, archivé ou fermé), et des bracelets préchargés ou des cautions en espèces déjà prises.
 - D-021 : définition du dernier événement fréquenté ; cas d'un portefeuille rechargé mais jamais dépensé ; destinataire si le contrat de cet événement est clos.
+
+Révision du 18/12/2026, le même jour : Q-D03-01 remplacée. La date butoir vient du directeur : remise à zéro des UV de tous les événements passés le 31 janvier (D-016 révisée). Q-D03-07 ajoutée.
+
+Q-D03-07 : A. Au règlement ; la date de remise à zéro est réglable, 31 janvier par défaut (D-016).

@@ -5,7 +5,7 @@ Rien n'est appliqué avant la phase 3.
 | Source | Fichier | Section | Correction |
 |---|---|---|---|
 | D-026 | docs/SPECIFICATION.md ; README.md ; CLAUDE.md ; docs/DECISIONS_ADR.md | §0.2, §0.3, §14 ; ADR-394 | Un schéma consolidé est produit depuis les migrations, en lecture seule ; la CI échoue s'il est périmé. Le schéma d'origine n'est plus une référence normative. |
-| D-027 | docs/SPECIFICATION.md ; docs/DECISIONS_ADR.md ; PRD.md | §4.3 ; modifie ADR-387 | Le contrat d'un événement retiré ou refusé est gardé et marqué « retiré », avec ses versions et ses motifs de refus. |
+| D-027 | docs/SPECIFICATION.md | §4.3 ; ADR-387 inchangé | **Annulée le 18/12/2026.** Le retrait ou le refus supprime le contrat ; un contrat déjà accepté est archivé en lecture seule (ADR-387, choix de la revue v3 gardé). |
 | D-028 | PRD.md ; PROMPTS-A-ENVOYER.md ; docs/POINTS_OUVERTS.md | nouvelle mission ; OP-N328 | Une mission dédiée porte l'anonymisation des comptes festivaliers, avant le premier événement réel. |
 | C-D05-004 | docs/SPECIFICATION.md | §13.5 | Tableau de conservation par catégorie (valeurs : D10) |
 | C-D05-005 | docs/SPECIFICATION.md | §5.3, §12.1 | Type d'écriture de l'annulation (D-022) |
