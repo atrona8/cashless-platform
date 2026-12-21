@@ -27,9 +27,9 @@ bracelet ──rattachement──▶ portefeuille ──▶ compte festivalier (
 | Prestataire (`OPERATOR_ADMIN`) | Fournit bracelets et terminaux, lots, configuration, approbations ; unité d'isolation des données | Back-office |
 | Plateforme (`PLATFORM_ADMIN`) | Éditeur du logiciel, redevance sur chaque prestataire | Back-office, commandes d'exploitation |
 
-**Vocabulaire utile.**
+**Vocabulaire utile** (définitions : `docs/SPECIFICATION.md`, annexe A).
 
-- **Portefeuille** : deux comptes, crédits payés (remboursables) et crédits offerts (jamais remboursables). Par défaut,
+- **Portefeuille** : deux comptes, crédits payés et crédits offerts, aucun remboursable (ADR-302). Par défaut,
   les crédits offerts partent en premier.
 - **Code de rattachement** : 10 caractères imprimés sous un QR sur chaque bracelet public (`K7QM-4XH9RT`). Il sert à
   rattacher le bracelet à un compte et à consulter le solde sans compte.

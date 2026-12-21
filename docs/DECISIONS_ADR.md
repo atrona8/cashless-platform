@@ -7360,6 +7360,7 @@ Décision du porteur : 10/12/2026 ADR-341.
   migration (colonnes du contrat ; `event.funds_holder` nul tant qu'aucun contrat n'est rattaché, ou recopie par
   déclencheur), reprise des contrats et événements existants, condition `FUNDS_HOLDER_SET` à rattacher au contrat.
 - **Point ouvert levé par l'ADR-386** : un contrat par événement.
+- **Précisée le 18/12/2026 (audit, D-013), avec l'ADR-313.** En modèle `PLATFORM`, `funds_holder` désigne le seul détenteur du guichet, titulaire de `A-CAISSE-*` et de `A-TRANSIT`. L'argent reçu en ligne, la banque et les UV restent à la plateforme, qui seule verse (SPEC §4.4).
 
 ## ADR-386 — Revue spécification v3 : un contrat par événement et modèles de contrat
 

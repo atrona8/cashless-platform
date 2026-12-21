@@ -20,10 +20,10 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 
 **Utilisateurs cibles.**
 - Prestataires cashless (opérateurs, unité d'isolation des données) qui fournissent bracelets et terminaux.
-- Organisateurs d'événements, émetteurs des crédits par défaut.
+- Organisateurs d'événements.
 - Commerçants (internes et externes) et leurs vendeurs.
 - Festivaliers, anonymes ou avec un compte.
-- La plateforme, éditeur du logiciel, qui perçoit une redevance sur chaque prestataire. (§3.1)
+- La plateforme, éditeur du logiciel, émetteur des UV, qui perçoit une redevance sur chaque prestataire. (§3.1)
 
 **Proposition de valeur.**
 - Le festivalier charge un portefeuille (mobile money, carte, espèces), paie avec un bracelet NFC ou un QR code,
@@ -67,13 +67,13 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   UV. Le profil porte la loi (plafonds, taxes, casse, détenteurs de fonds permis, délai maximal de versement) ; le
   contrat porte l'accord (détenteur des fonds, responsabilités, délai de versement, frais et commissions). Les UV sont
   à consommer avant une date butoir fixée au niveau de la plateforme. (§4.1, §4.3, §6.3)
-- Paramètres : `wallet_scope`, `funds_holder` (élément du contrat prestataire–organisateur, choix obligatoire), `issuer`, `identity_mode`, `activation_modes`,
+- Paramètres : `wallet_scope`, `funds_holder` (élément du contrat prestataire–organisateur, choix obligatoire ; détenteur du guichet), `identity_mode`, `activation_modes`,
   `spend_order`, `refund_deadline`, `sync_deadline_hours`, plafonds carte, `breakage_destination`, etc. (§4.2)
 - Contrats versionnés `PLATFORM_OPERATOR` et `OPERATOR_ORGANIZER` (porteurs des pertes, part de casse, assiette, contestations). (§4.3)
-- Détenteur des fonds : `ORGANIZER`, `OPERATOR` ou `THIRD_PARTY` ; même modèle comptable. (§4.4)
+- Détenteur du guichet (`funds_holder`) : `ORGANIZER`, `OPERATOR` ou `THIRD_PARTY` ; l'argent en ligne et les UV restent à la plateforme. Le grand livre est créé à l'acceptation du contrat. (§4.4)
 
 ### 2.3 Portefeuilles (§6)
-- Portefeuille séparé du support ; comptes payé (remboursable) et offert (non remboursable). (§6.1)
+- Portefeuille séparé du support ; comptes payé et offert, aucun remboursable. (§6.1)
 - Ordre de consommation `PROMO_FIRST` / `PAID_FIRST`. (§6.2)
 - Plafonds réglementaires ; niveau d'identification calculé (KYC au guichet, 4 derniers caractères de la pièce). (§6.3)
 - Plusieurs devises : un portefeuille par devise sur un même bracelet. (§6.4)
@@ -568,9 +568,7 @@ interface commune ; types TypeScript et Dart générés depuis `openapi.yaml`.
 
 ## 7. Glossaire métier
 
-Repris de SPECIFICATION, annexe A : pool, prestataire, détenteur des fonds, émetteur, casse, compte chaud,
-compte de contrepartie, snapshot, marge de recharge, droit net, position soldée, passage (`tap_id`),
-espèces dues, passerelle, époque d'autorité, `seq`, PSP, HT/TTC. Les définitions font foi dans l'annexe A.
+Une seule référence : `docs/SPECIFICATION.md`, annexe A. Aucune définition n'est recopiée ici.
 
 ## 8. Découpage anticipé en missions
 
