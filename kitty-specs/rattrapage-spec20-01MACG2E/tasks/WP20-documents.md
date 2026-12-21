@@ -39,7 +39,7 @@ authoritative_surface: docs/
 create_intent:
 - docs/notes/equipe-terminal-mission-C.md
 - docs/notes/equipe-terminal-mission-RS.md
-execution_mode: planning_artifact
+execution_mode: code_change
 model: sonnet
 owned_files:
 - docs/07-api-reference.md
