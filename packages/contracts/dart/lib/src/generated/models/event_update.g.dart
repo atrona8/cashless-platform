@@ -7,6 +7,10 @@ part of 'event_update.dart';
 // **************************************************************************
 
 EventUpdate _$EventUpdateFromJson(Map<String, dynamic> json) => EventUpdate(
+  otherPaymentProofThreshold:
+      (json['other_payment_proof_threshold'] as num?)?.toInt() ?? 10000,
+  otherPaymentSupervisorThreshold:
+      (json['other_payment_supervisor_threshold'] as num?)?.toInt() ?? 50000,
   name: json['name'] as String?,
   startsAt: json['starts_at'] == null
       ? null
@@ -60,6 +64,9 @@ Map<String, dynamic> _$EventUpdateToJson(EventUpdate instance) =>
       'activation_modes': instance.activationModes,
       'lost_media_policy': instance.lostMediaPolicy,
       'deposit_cash_return_single_max': instance.depositCashReturnSingleMax,
+      'other_payment_proof_threshold': instance.otherPaymentProofThreshold,
+      'other_payment_supervisor_threshold':
+          instance.otherPaymentSupervisorThreshold,
       'reversal_window_minutes': instance.reversalWindowMinutes,
       'tap_replay_window_seconds': instance.tapReplayWindowSeconds,
       'sync_deadline_hours': instance.syncDeadlineHours,

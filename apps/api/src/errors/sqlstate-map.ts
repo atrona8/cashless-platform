@@ -119,6 +119,19 @@ export const SQLSTATE_MAP: Readonly<Record<string, MappedProblem>> = {
   CL090: { code: 'ACTIVATION_CODE_INVALID', status: 401 },
   CL091: { code: 'APPROVAL_INVALID', status: 403 },
   CL092: { code: 'CONFLICT_STATE', status: 409 },
+  // Mission RS (migrations 0136 à 0141, rattrapage de la SPEC 2.0 ; ADR-351, ADR-413) : CL093 achat « Autre » non
+  // admis (hors PLATFORM, hors ligne) ; CL094 preuve exigée ; CL095 jeton du superviseur exigé ; CL096 total déclaré
+  // manquant ; CL097 caution figée ; CL098 transition de versement refusée ; CL099 même personne ; CL100 jour fermé
+  // verrouillé ; CL101 redevance sans versement lié.
+  CL093: { code: 'OTHER_PAYMENT_NOT_ALLOWED', status: 409 },
+  CL094: { code: 'OTHER_PAYMENT_PROOF_REQUIRED', status: 422 },
+  CL095: { code: 'APPROVAL_REQUIRED', status: 403 },
+  CL096: { code: 'OTHER_COUNT_MISSING', status: 409 },
+  CL097: { code: 'DEPOSIT_FROZEN', status: 409 },
+  CL098: { code: 'PAYOUT_TRANSITION_REFUSED', status: 409 },
+  CL099: { code: 'PAYOUT_SAME_PERSON', status: 409 },
+  CL100: { code: 'CLOSED_DAY_LOCKED', status: 409 },
+  CL101: { code: 'ROYALTY_PAYOUT_MISMATCH', status: 409 },
   P0002: { code: 'NOT_FOUND', status: 404 },
   // FR-024 : seul usage prévu en V1, le terminal révoqué (`open_offline_batch`,
   // `record_device_heartbeat`, `assert_device_active`). Le SQLSTATE seul ne distingue pas un refus

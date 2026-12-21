@@ -4,7 +4,7 @@
   "materialized_at": "2026-12-21T19:35:03.032725+00:00",
   "mission_number": "",
   "mission_slug": "rattrapage-spec20-01MACG2E",
-  "mission_type": "",
+  "mission_type": "software-dev",
   "schema_version": 2,
   "summary": {
     "approved": 5,

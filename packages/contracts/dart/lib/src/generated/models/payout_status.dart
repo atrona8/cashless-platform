@@ -11,7 +11,11 @@ enum PayoutStatus {
   @JsonValue('CONFIRMED')
   confirmed('CONFIRMED'),
   @JsonValue('FAILED')
-  failed('FAILED');
+  failed('FAILED'),
+  @JsonValue('PREPARED')
+  prepared('PREPARED'),
+  @JsonValue('BLOCKED')
+  blocked('BLOCKED');
 
   const PayoutStatus(this.json);
 
