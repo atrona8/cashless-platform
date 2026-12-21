@@ -1,7 +1,7 @@
 {
-  "event_count": 4,
-  "last_event_id": "01MACHTPYJJBCA6V83SQVHRJJJ",
-  "materialized_at": "2026-12-21T14:59:27.826954+00:00",
+  "event_count": 5,
+  "last_event_id": "01MACHTSW6FG76C2NABXYK0C26",
+  "materialized_at": "2026-12-21T14:59:30.823027+00:00",
   "mission_number": "",
   "mission_slug": "rattrapage-spec20-01MACG2E",
   "mission_type": "",
@@ -15,7 +15,7 @@
     "for_review": 0,
     "in_progress": 0,
     "in_review": 0,
-    "planned": 4
+    "planned": 5
   },
   "work_packages": {
     "WP01": {
@@ -45,6 +45,13 @@
       "lane": "planned",
       "last_event_id": "01MACHTPYJJBCA6V83SQVHRJJJ",
       "last_transition_at": "2026-12-21T14:59:27.826954+00:00"
+    },
+    "WP05": {
+      "actor": "finalize-tasks",
+      "force_count": 0,
+      "lane": "planned",
+      "last_event_id": "01MACHTSW6FG76C2NABXYK0C26",
+      "last_transition_at": "2026-12-21T14:59:30.823027+00:00"
     }
   }
 }
