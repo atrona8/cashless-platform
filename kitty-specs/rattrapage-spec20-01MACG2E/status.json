@@ -29,6 +29,9 @@
       "last_event_id": "01MACKS3YR711BWCR63P7C26VA",
       "last_transition_at": "2026-12-21T15:33:32.760482+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Inventaire : 116 lignes, 49 à décider, 67 écarts connus, 6 corrections qui affaiblissent la sécurité. ARRET : aucune ligne alignée avant la décision du porteur, ligne par ligne (FR-002)."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 53383,
