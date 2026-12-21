@@ -163,7 +163,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-151 | Mission 7 : changement ordinaire visible en 60 s plus la boucle, écart consigné (OP-N98) | Acceptée, 4 novembre 2026 |
 | ADR-152 | Mission 7 : migrations hors plan de performance de WP21 (0052, 0054 à 0057) | Acceptée, 4 novembre 2026 ; consignée par WP21 |
 | ADR-153 | Documentation interactive de l'API : Swagger UI par CDN, hors production seulement | Acceptée, 5 novembre 2026 |
-| ADR-154 | CORS ouvert à toutes les origines, hors production seulement | Statut non écrit dans la fiche (à compléter) |
+| ADR-154 | CORS ouvert à toutes les origines, hors production seulement | Acceptée, 5 novembre 2026 |
 | ADR-155 | Mission 8 : clés de la passerelle simulées jusqu'à la mission 12b (OP-N100) | Acceptée, 5 novembre 2026 |
 | ADR-156 | Mission 8 : jetons d'appareil signés par une clé propre à la passerelle (OP-N101) | Acceptée, 5 novembre 2026 |
 | ADR-157 | Mission 8 : renouvellement du jeton d'appareil sans rotation sur la passerelle (OP-N102) | Acceptée, 5 novembre 2026 |
@@ -186,13 +186,13 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-174 | Mission 8 : droits du rôle `cashless_edge` pour la réception des lots (WP13) | Acceptée, 9 novembre 2026 |
 | ADR-180 | Authentification des festivaliers par code, servie avant la mission 10a ; code rendu en en-tête par le faux envoyeur (OP-N120) | Acceptée, 10 novembre 2026 |
 | ADR-181 | Secrets PSP de démo et simulation du paiement par le festivalier, hors production (OP-N121) | Acceptée, 10 novembre 2026 |
-| ADR-182 | Mission 8 : preuve du bracelet au central, `edge_tap_proof` (WP13) | Statut non écrit dans la fiche (à compléter) |
-| ADR-183 | Mission 8 : lecture des bracelets à sceller pour le travailleur de colis (WP15) | Statut non écrit dans la fiche (à compléter) |
-| ADR-184 | Mission 8 : clé de contenu des colis de mots de passe dérivée, sans état (WP15) | Statut non écrit dans la fiche (à compléter) |
-| ADR-185 | Mission 8 : ordre de dépense répliqué vers la passerelle | Statut non écrit dans la fiche (à compléter) |
-| ADR-186 | Mission 8 : purge des secrets de la passerelle, effacement incomplet consigné (WP24) | Statut non écrit dans la fiche (à compléter) |
-| ADR-187 | Mission 8 : lot de la passerelle sans opération pour verser un ordre de purge | Statut non écrit dans la fiche (à compléter) |
-| ADR-188 | Mission 8 : `pack_verified` des ventes relayées cru par le central, sans preuve vérifiable | Statut non écrit dans la fiche (à compléter) |
+| ADR-182 | Mission 8 : preuve du bracelet au central, `edge_tap_proof` (WP13) | Acceptée, 10 novembre 2026 |
+| ADR-183 | Mission 8 : lecture des bracelets à sceller pour le travailleur de colis (WP15) | Acceptée, 10 novembre 2026 |
+| ADR-184 | Mission 8 : clé de contenu des colis de mots de passe dérivée, sans état (WP15) | Acceptée, 10 novembre 2026 |
+| ADR-185 | Mission 8 : ordre de dépense répliqué vers la passerelle | Acceptée, 10 novembre 2026 |
+| ADR-186 | Mission 8 : purge des secrets de la passerelle, effacement incomplet consigné (WP24) | Acceptée, 11 novembre 2026 |
+| ADR-187 | Mission 8 : lot de la passerelle sans opération pour verser un ordre de purge | Acceptée, 11 novembre 2026 |
+| ADR-188 | Mission 8 : `pack_verified` des ventes relayées cru par le central, sans preuve vérifiable | Acceptée, 12 novembre 2026 |
 | ADR-189 | Mission 9a : contre-passation d'un `WALLET_REFUND` de source `BACKOFFICE` acceptée partout où `WALLET_REFUND` l'est ; renforcements de la mission | Acceptée (décision du porteur du 13/11/2026) |
 | ADR-190 | Mission 9a : seuil de la seconde personne au guichet appliqué au cumul des espèces sorties | Acceptée (renforcement, décision du porteur du 16/11/2026) |
 | ADR-191 | Mission 9a : `FAILED` refusé au proposant et à l'exécutant ; une seule personne habilitée recrédite (OP-N126) | Acceptée (décision du porteur du 16/11/2026) ; ouvert, levée proposée : 9b |
@@ -2621,6 +2621,7 @@ décrites ci-dessous ; l'ouverture de session passe par le processus `vendor-pin
 
 ## ADR-154 — CORS ouvert à toutes les origines, hors production seulement
 
+- **Statut** : Acceptée, 5 novembre 2026 (statut écrit le 21/12/2026, confirmé par le porteur ; audit, D-002).
 - **Décision du porteur (05/11/2026).** Pour partager un serveur de développement (tunnel ngrok) avec des clients web,
   `CORS_ALLOW_ALL=1` pose `Access-Control-Allow-Origin: *`. Sans le réglage, aucun en-tête CORS.
 - **Risque.** N'importe quel site peut appeler ce serveur depuis un navigateur. Pas d'envoi de cookies (`credentials`
@@ -2908,6 +2909,7 @@ Décision du porteur : 09/11/2026 ADR-174
 
 Décision du porteur : 10/11/2026 ADR-182
 
+- **Statut** : Acceptée, 10 novembre 2026 (statut écrit le 21/12/2026, confirmé par le porteur ; audit, D-002).
 - **Contexte.** La liste de la décision 39 (ADR-174) ne prévoyait pas de lecture de l'empreinte de signature
   d'originalité du bracelet : sans elle, le central ne peut pas poser `tap.signature_verified` à la réception d'un lot
   de la passerelle, et toute vente par bracelet faite sur la passerelle reste inutilisable.
@@ -2923,6 +2925,7 @@ Décision du porteur : 10/11/2026 ADR-182
 
 Décision du porteur : 10/11/2026 ADR-183
 
+- **Statut** : Acceptée, 10 novembre 2026 (statut écrit le 21/12/2026, confirmé par le porteur ; audit, D-002).
 - **Contexte.** Le travailleur de colis de mots de passe (T068) tourne sous `cashless_tagkeys`, qui n'a aucun droit sur
   `media_batch`, `media_assignment` ni `wallet` : il ne peut pas lister les bracelets d'un événement.
 - **Décision.** Option (a) : une fonction de lecture étroite en migration `0067` (`SECURITY DEFINER`,
@@ -2935,6 +2938,7 @@ Décision du porteur : 10/11/2026 ADR-183
 
 Décision du porteur : 10/11/2026 ADR-184
 
+- **Statut** : Acceptée, 10 novembre 2026 (statut écrit le 21/12/2026, confirmé par le porteur ; audit, D-002).
 - **Contexte.** Le central ne garde pas la clé de contenu d'un colis une fois scellée pour la clé d'accord de la
   passerelle (il ne la rouvre pas : il la recalcule, puisqu'il détient la clé de données du prestataire), et
   `deposit_edge_pwd_pack_key` refuse une seconde clé pour la même clé d'accord. Correction du 10/11/2026 après la
@@ -2953,6 +2957,7 @@ Décision du porteur : 10/11/2026 ADR-184
 
 Décision du porteur : 10/11/2026 ADR-185
 
+- **Statut** : Acceptée, 10 novembre 2026 (statut écrit le 21/12/2026, confirmé par le porteur ; audit, D-002).
 - **Contexte.** Le central règle `spend_order` (`PROMO_FIRST` ou `PAID_FIRST`) par événement ; la passerelle applique
   `PROMO_FIRST` en dur, faute de champ au contrat : la répartition payé/offert d'un événement `PAID_FIRST` diverge au
   rejeu.
@@ -2965,6 +2970,7 @@ Décision du porteur : 10/11/2026 ADR-185
 
 Décision du porteur : 11/11/2026 ADR-186
 
+- **Statut** : Acceptée, 11 novembre 2026 (statut écrit le 21/12/2026, confirmé par le porteur ; audit, D-002).
 - **Contexte.** Le compte rendu de WP24 laisse trois limites à la purge : WAL et blocs libres non effacés (seul le
   chiffrement du disque protège), tables d'ajout seul non vidées, purge hors de la transaction de la file.
 - **Décision.** Les trois limites sont consignées (OP-N118), sans correction dans la mission 8. Corrigés dans WP24 :
@@ -2978,6 +2984,7 @@ Décision du porteur : 11/11/2026 ADR-186
 
 Décision du porteur : 11/11/2026 ADR-187
 
+- **Statut** : Acceptée, 11 novembre 2026 (statut écrit le 21/12/2026, confirmé par le porteur ; audit, D-002).
 - **Contexte.** La décision 48 veut l'ordre de purge manuelle versé au central avant la destruction. Or
   `/edge/sync-batches` exige au moins une opération et la purge exige une file vide : aucun lot ne peut porter l'ordre.
 - **Décision.** Ajout rétrocompatible sous `/edge/*` (WP25) : un lot sans opération est accepté s'il porte des
@@ -2995,6 +3002,7 @@ Décision du porteur : 11/11/2026 ADR-187
 
 Décision du porteur : 12/11/2026 ADR-188
 
+- **Statut** : Acceptée, 12 novembre 2026 (statut écrit le 21/12/2026, confirmé par le porteur ; audit, D-002).
 - **Contexte.** Revue post-fusion de la mission 8 (constat C1). Le central reprend `tap.pack_verified` d'une vente relayée par la
   passerelle (« colis de mots de passe du bracelet lu ») sans pouvoir le vérifier : seule la passerelle détient la clé des
   colis, par conception. Gardes SQL `0070`, `0061`, `0064` ; reprise dans `edge-sync.writer.ts`.
