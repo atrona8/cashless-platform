@@ -58,6 +58,10 @@ claude). Lis ensuite la fiche commune `docs/passation-RS/fiche-implementation.md
 > **Les corrections E4 de `interfaces-guichet.md` §0 (11/12/2026) priment sur ce prompt** (dernières définitions,
 > fonctions d'écriture, répartition des fichiers, frais sur `TOPUP_OTHER`).
 
+> **Mission RS** : prompt repris de la mission C (11/12/2026). Les numéros de ligne et les comptes (opérations du
+> contrat, tests) sont indicatifs : la mission 14o et les audits ont changé `openapi.yaml` et plusieurs fichiers depuis.
+> Revérifie-les avant de t'y fier.
+
 ## Objective
 
 Une session de caisse ne ferme que si le caissier a déclaré, au dernier comptage, un total pour chaque moyen « Autre »

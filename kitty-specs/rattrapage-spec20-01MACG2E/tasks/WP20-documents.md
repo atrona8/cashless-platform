@@ -74,6 +74,10 @@ claude). Lis ensuite la fiche commune `docs/passation-RS/fiche-implementation.md
 > **Les corrections E4 de `interfaces-guichet.md` §0 (11/12/2026) priment sur ce prompt** (dernières définitions,
 > fonctions d'écriture, répartition des fichiers, frais sur `TOPUP_OTHER`).
 
+> **Mission RS** : prompt repris de la mission C (11/12/2026). Les numéros de ligne et les comptes (opérations du
+> contrat, tests) sont indicatifs : la mission 14o et les audits ont changé `openapi.yaml` et plusieurs fichiers depuis.
+> Revérifie-les avant de t'y fier.
+
 ## Objective
 
 La SPEC courante et la SPEC 2.0 cible décrivent le guichet du modèle plateforme tel que WP03 à WP11 le livrent : `createDeskTopup`,
@@ -104,31 +108,14 @@ l'app terminal annoncent le retrait de `createCashTopup` avant la fusion. Les AD
 - Pas de nouvelle décision, pas de nouvel écart de sécurité : si un document que tu aligne révèle un affaiblissement non consigné,
   arrête-toi sur ce point et décris-le à l'orchestrateur (règle du 13/10/2026).
 
-## Subtask T057 : `SPECIFICATION.md` et SPEC 2.0 cible
+## Subtask T057 : vérifier la SPEC (écrite par WP02)
 
-- **But** : les deux SPEC disent la même chose que le code.
-- Méthode : `grep -n "createCashTopup\|TOPUP_CASH\|CASH_CLOSE\|desk_debt\|DESK_DEBT_OPEN\|issuance_coverage\|A-AUTRE\|OTHER_PAYMENT\|TOPUP_OTHER
-  \|CL07[0-9]\|CL08" docs/SPECIFICATION.md docs/archive/SPECIFICATION-2.0-CIBLE.md` ; traite chaque occurrence par une décision écrite dans la note de lane.
-- **SPEC courante** (`SPECIFICATION.md`) : §5.3 (tableau des types : ajouter `TOPUP_OTHER` ; `CASH_CLOSE` : lignes en `PLATFORM`, voir
-  `interfaces-guichet.md` §1.4) ; paragraphe « Achats d'UV en modèle `PLATFORM` » (l. ~388-395 : `TOPUP_OTHER` ajouté aux trois listes de la garde de
-  conversion, quatre gardes), l. ~442 (blocage `CLOSING`), l. ~503 et ~524 (assiette de la redevance et plafonds : `TOPUP_OTHER` y entre ou
-  non, **selon le code**), §6.3 plafonds au guichet (l. ~583 : « Autre » refusé en entier, sans découpage, comme les espèces), §9
-  (« jamais hors ligne », l. ~1001 : achat « Autre » ajouté), §11.2 (l. ~1164-1175 : déclaration par moyen au comptage, refus `CL096`, dette
-  qui compte `A-AUTRE-*` ; dépôt inchangé en droits ; message), §11.3 (comptes « Autre » rapprochés, écarts, perte confirmée `OTHER_PAYMENT_LOSS`),
-  table des codes d'erreur (CL093 à CL082, `interfaces-guichet.md` §1.5), API (§10 : `createDeskTopup`, les trois lectures et la demande), schéma (§14 : tables
-  `other_payment`, `receipt_photo`, `cash_session_other_count`, vues, colonnes de l'événement), valeurs par défaut (§17 : 10 000, 50 000 et leurs
-  plafonds), photo (§13 : chiffrement, rôles de lecture, effacement 90 jours, `RECEIPT_KEYRING`), historique des versions en tête du document.
-- **SPEC 2.0 cible** : §4.4 (tableau l. ~414 : guichet « espèces et Autre » en `PLATFORM` : l'argent est chez la plateforme jusqu'au dépôt, pas
-  chez le détenteur des fonds ; la phrase de `LEGACY` est gardée) ; §5.1 (G9 et `holder_position` : « hors modèle `PLATFORM` ») ; §5.2 (`A-DETENTEUR-*`
-  idem, `A-AUTRE-*` : titulaire = détenteur du guichet, `ensure_other_payment_account`, `allow_negative` faux) ; §5.3 (`TOPUP_OTHER` : lignes
-  `A-AUTRE` → `C-CONVERSION` → `L-WAL-P` ; `CASH_CLOSE` : `A-TRANSIT`) ; tableau des refus (l. 597 et 727 : **remplacer** `CL066` /
-  `OFFLINE_NOT_ALLOWED` 403 par `CL093` / `OTHER_PAYMENT_NOT_ALLOWED` 409 pour le guichet, E2 et E3 de `interfaces-guichet.md`, et ajouter CL094 à CL082 ;
-  mentionne que la collision `CL066` d'OP-N219 est levée pour C) ; §8.5 (l. 1192-1196) ; §11.2 (l. 1442-1456 : `A-TRANSIT` à la place de
-  `A-DETENTEUR`, une dette unique), §11.3, §11.5 (compensation : « non codée pour `PLATFORM` », ADR-351 point 1) ; annexes S20, S28-S29, tableau de
-  l. 1828 (`CASH_DEPOSIT` : `A-TRANSIT` en `PLATFORM`).
-- Vérifications : aucune phrase ne dit plus qu'un achat « Autre » se fait hors ligne ou en `LEGACY` ; aucune ne laisse `A-DETENTEUR`/G9/compensation
-  applicables à `PLATFORM` ; les deux seuils et leurs plafonds figurent avec leurs défauts ; les numéros d'ADR cités existent (351 et 352).
-- Piège : la SPEC cible emploie `createDeskTopup` depuis la mission 5 ; ne la « corrige » pas là où elle est déjà juste.
+- **But** : vérifier que `docs/SPECIFICATION.md` et la note d'archive de `docs/archive/SPECIFICATION-2.0-CIBLE.md`, écrites
+  par **WP02** avant le code, disent ce que le code fait vraiment. Ce lot **ne modifie pas** ces deux fichiers (ils
+  appartiennent à WP02).
+- Méthode : `grep -n "createCashTopup\|TOPUP_OTHER\|A-AUTRE\|OTHER_PAYMENT\|CL09[3-9]\|CL10[01]\|confirmed_breakage\|PREPARED\|BLOCKED\|payout_delay\|enrollment_max" docs/SPECIFICATION.md`,
+  puis comparaison au code de RS ; chaque écart est signalé à l'orchestrateur (fichier, ligne, code, phrase proposée),
+  qui le corrige par un commit sur `feat/rattrapage-spec20` avant la PR.
 
 ## Subtask T058 : référence d'API et note à l'équipe de l'app terminal
 

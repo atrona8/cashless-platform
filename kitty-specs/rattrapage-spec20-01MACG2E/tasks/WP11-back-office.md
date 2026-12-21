@@ -12,7 +12,9 @@ requirement_refs:
 - NFR-007
 planning_base_branch: feat/rattrapage-spec20
 merge_target_branch: feat/rattrapage-spec20
-branch_strategy: Planning artifacts for this mission were generated on feat/rattrapage-spec20. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/rattrapage-spec20 unless the human explicitly redirects the landing branch.
+branch_strategy: Planning artifacts for this mission were generated on feat/rattrapage-spec20. During /spec-kitty.implement
+  this WP may branch from a dependency-specific base, but completed changes must merge back into feat/rattrapage-spec20 unless
+  the human explicitly redirects the landing branch.
 subtasks:
 - T053
 - T054
@@ -55,6 +57,7 @@ owned_files:
 - apps/back-office/test/ui/finance/**
 - apps/back-office/test/ui/field-inventory/mission-c.json
 - apps/back-office/src/generated/audit-codes.ts
+- apps/back-office/test/ui/approvals/action-roles.test.ts
 role: implementer
 ---
 # Work Package Prompt: WP11 : Back-office
@@ -84,6 +87,10 @@ claude). Lis ensuite la fiche commune `docs/passation-RS/fiche-implementation.md
 
 > **Les corrections E4 de `interfaces-guichet.md` §0 (11/12/2026) priment sur ce prompt** (dernières définitions,
 > fonctions d'écriture, répartition des fichiers, frais sur `TOPUP_OTHER`).
+
+> **Mission RS** : prompt repris de la mission C (11/12/2026). Les numéros de ligne et les comptes (opérations du
+> contrat, tests) sont indicatifs : la mission 14o et les audits ont changé `openapi.yaml` et plusieurs fichiers depuis.
+> Revérifie-les avant de t'y fier.
 
 ## Objective
 
@@ -181,7 +188,8 @@ Tout nouveau texte existe en fr, en, es, it et pt.
   deux seuils, les deux plafonds) au format de `wp20.json` : `screen`, `file`, `field`, `nature` (`montant` ou `texte-libre`),
   `control` (`nombre` ou `libre`), `source` (opération du contrat), `justification` obligatoire pour un champ `libre`. `coverage.test.ts`
   et `field-inventory.test.ts` verts : le second **refuse `libre` pour un champ qui est un paramètre ou une énumération du contrat**.
-- Relais : `operations.ts` : `listOtherPaymentGaps: get('/ledgers/{ledger_id}/other-payments/gaps', ['ledger_id'], PAGE)`,
+- Relais : **déclarés par WP06** dans `src/server/bff/operations.ts` (fichier de WP06 dans la mission RS) ; vérifier et
+  utiliser, signaler un manque : `listOtherPaymentGaps: get('/ledgers/{ledger_id}/other-payments/gaps', ['ledger_id'], PAGE)`,
   `getOtherPaymentReceipt: get('/other-payments/{other_payment_id}/receipt', ['other_payment_id'])`, `requestOtherPaymentLoss:
   post('/ledgers/{ledger_id}/other-payments/{other_payment_id}/loss/approval-requests', ['ledger_id','other_payment_id'])` ;
   l'en-tête du fichier et `src/lib/api/types.ts` : « 180 opérations ». `createDeskTopup` n'est **pas** relayé (terminal seul).
@@ -202,8 +210,9 @@ Tout nouveau texte existe en fr, en, es, it et pt.
 
 - Code et tests commités ; `tsc`, `eslint`, `prettier --check`, `i18n:status` verts ; retouches hors carte listées ; note : la
   régénération de `audit-codes.ts` reste à faire après WP07.
-- Compte rendu : fichiers à faire relire par une personne : `receipt-viewer.tsx` (affichage d'une donnée personnelle) et
-  `src/server/bff/operations.ts` (liste fermée du relais).
+- Compte rendu : fichiers à faire relire par une personne : `receipt-viewer.tsx` (affichage d'une donnée personnelle).
+- **Action à deux `OTHER_PAYMENT_LOSS`** : WP02 l'ajoute au tableau de SPEC §3.4, que lit
+  `test/ui/approvals/action-roles.test.ts` (fichier de ce lot) : l'aligner, et vérifier `action-roles-drift.test.ts`.
 
 ## Risques et points de sécurité
 

@@ -265,6 +265,7 @@
         "apps/back-office/src/features/event-settings/messages.pt.json",
         "apps/back-office/src/features/finance/**",
         "apps/back-office/src/generated/audit-codes.ts",
+        "apps/back-office/test/ui/approvals/action-roles.test.ts",
         "apps/back-office/test/ui/field-inventory/mission-c.json",
         "apps/back-office/test/ui/finance/**"
       ],
@@ -500,12 +501,12 @@
       "parallel_group": 8
     }
   ],
-  "computed_at": "2026-12-21T15:00:18.164187+00:00",
+  "computed_at": "2026-12-21T15:03:39.445669+00:00",
   "computed_from": "dependency_graph+ownership",
   "planning_artifact_wps": [
     "WP01",
     "WP02",
     "WP21"
   ],
-  "planning_commit_sha": "2b8bc96fd047043d33bffa8326b904dc85820fa6"
+  "planning_commit_sha": "d6bc4d771d3a5166a44b7fe34121ac6c67cc6daf"
 }

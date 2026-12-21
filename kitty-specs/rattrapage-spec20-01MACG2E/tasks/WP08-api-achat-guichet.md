@@ -100,6 +100,10 @@ claude). Lis ensuite la fiche commune `docs/passation-RS/fiche-implementation.md
 > **Les corrections E4 de `interfaces-guichet.md` §0 (11/12/2026) priment sur ce prompt** (dernières définitions,
 > fonctions d'écriture, répartition des fichiers, frais sur `TOPUP_OTHER`).
 
+> **Mission RS** : prompt repris de la mission C (11/12/2026). Les numéros de ligne et les comptes (opérations du
+> contrat, tests) sont indicatifs : la mission 14o et les audits ont changé `openapi.yaml` et plusieurs fichiers depuis.
+> Revérifie-les avant de t'y fier.
+
 ## Objective
 
 Une seule opération, `POST /topups/desk` (`createDeskTopup`), sert les moyens `CASH` (comportement **identique** à
@@ -122,8 +126,8 @@ route disparaît (changement en masse). Aucun achat « Autre » hors ligne, hors
   `record_other_payment(...)` ajoutée par WP03 (lis sa signature dans `0136`) ; il n'y a aucun `INSERT` direct ;
   (b) `attach_cash_tx` ne s'applique pas à `TOPUP_OTHER` (aucune ligne sur `A-CAISSE`) : la session est portée par
   `other_payment.cash_session_id` et `metadata.cash_session_id` ; (c) `apps/api/test/support/cash-fixtures.ts` écrit
-  `/topups/cash` : renommé ici ; (d) messages : `apps/api/src/http/messages.{fr,en}.json` (le `satisfies` est dans
-  `language.ts`) ; (e) autres lecteurs de `TOPUP_CASH` à compléter ou à signaler selon le typecheck et les tests :
+  `/topups/cash` : renommé ici ; (d) messages : `apps/api/src/http/messages.{fr,en}.json` et `language.ts` sont à WP06 (déjà
+  remplis ; ne pas les écrire) ; (e) autres lecteurs de `TOPUP_CASH` à compléter ou à signaler selon le typecheck et les tests :
   `customer-app/me.service.ts:40`, `statements/statement-categories.ts:94` (libellés), `statements/account-mappings.service.ts:22`,
   `operator-console/operator-console.sql.ts:27`, `closing/calculators/operator-fee.ts:28`. Pour ce dernier, la base de la
   redevance du prestataire exclurait les achats « Autre » : **décision d'argent, ne la tranche pas** ; décris-la au
@@ -201,7 +205,9 @@ route disparaît (changement en masse). Aucun achat « Autre » hors ligne, hors
 
 ## Subtask T040 : codes d'erreur, messages, `status-matrix`, `debit-paths`
 
-- `sqlstate-map.ts` (après `:103`) : `CL093` → `OTHER_PAYMENT_NOT_ALLOWED` (409), `CL094` → `OTHER_PAYMENT_PROOF_REQUIRED`
+- **Inscrits par WP06** (propriétaire, dans la mission RS, de `sqlstate-map.ts`, `language.ts` et
+  `http/messages.{fr,en}.json`) : vérifier la présence de ce qui suit ; s'il en manque, **le signaler, ne pas l'écrire**.
+  `sqlstate-map.ts` (après `:103`) : `CL093` → `OTHER_PAYMENT_NOT_ALLOWED` (409), `CL094` → `OTHER_PAYMENT_PROOF_REQUIRED`
   (422), `CL095` → `APPROVAL_REQUIRED` (403), `CL096` → `OTHER_COUNT_MISSING` (409), `CL082` → `CONFLICT_STATE` (409) ;
   `RECEIPT_INVALID` (422) vient de l'API (WP07). Messages fr et en de `interfaces-guichet.md` §1.5 dans
   `http/messages.{fr,en}.json` ; le `satisfies` de `language.ts` doit faire échouer le typecheck si l'un manque.

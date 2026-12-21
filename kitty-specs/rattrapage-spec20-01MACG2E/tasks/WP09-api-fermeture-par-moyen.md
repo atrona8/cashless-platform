@@ -65,6 +65,10 @@ claude). Lis ensuite la fiche commune `docs/passation-RS/fiche-implementation.md
 > **Les corrections E4 de `interfaces-guichet.md` §0 (11/12/2026) priment sur ce prompt** (dernières définitions,
 > fonctions d'écriture, répartition des fichiers, frais sur `TOPUP_OTHER`).
 
+> **Mission RS** : prompt repris de la mission C (11/12/2026). Les numéros de ligne et les comptes (opérations du
+> contrat, tests) sont indicatifs : la mission 14o et les audits ont changé `openapi.yaml` et plusieurs fichiers depuis.
+> Revérifie-les avant de t'y fier.
+
 ## Objective
 
 Le caissier déclare, à l'aveugle, ce qu'il a reçu pour chaque moyen « Autre » en même temps que ses espèces comptées. Le
