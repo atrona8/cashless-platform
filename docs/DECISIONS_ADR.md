@@ -368,6 +368,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-397 | Résultat d'un versement à deux personnes, payé comme en échec ; modifie ADR-214 (audit, D-009) | Acceptée, décision du porteur du 18/12/2026 ; à coder (mission v3) |
 | ADR-398 | Acceptation du contrat par un seul `ORGANIZER_ADMIN` réauthentifié ; avertissement si un seul administrateur (audit, D-011, D-012) | Acceptée, décision du porteur du 18/12/2026 ; à coder (mission v3) |
 | ADR-399 | Événement annulé : soldes payés remboursés hors du système ; seule exception à ADR-302 (audit, D-022) | Acceptée, décision du porteur du 18/12/2026 ; modalités ouvertes (OP-N373), pas codée |
+| ADR-400 | Le schéma réel est le résultat des migrations ; schéma consolidé produit et contrôlé par la CI ; modifie ADR-394 (audit, D-026) | Acceptée, décision du porteur du 18/12/2026 ; outil à écrire (mission « modèle unique ») |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7562,3 +7563,11 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Conséquences.** Nouveau statut d'événement et nouvelle écriture (migration, contrat), dans la petite mission « annulation d'un événement », après la mission v3 (D-046).
 - **Risque d'ici là.** Un événement annulé ne peut pas être traité par le système. Bloque le premier événement réel.
 - **Alternative écartée.** Garder la casse, comme pour un événement terminé.
+
+## ADR-400 — Le schéma réel est le résultat des migrations
+
+- **Statut** : Acceptée, décision du porteur du 18/12/2026 (audit, Q-D05-01, décision D-026). Précise ADR-394 : au rang « schéma SQL » de la SPEC §0.3, on lit le schéma réel.
+- **Contexte.** Le schéma réel est la somme de `schema_grand_livre_cashless.sql` et de plus de 120 migrations. Le fichier d'origine, resté « normatif », garde des types et des tables retirés et en ignore de nouveaux (constats C-D02-008 et C-D05-001).
+- **Décision.** (1) Le fichier d'origine n'est plus une référence normative ; il reste le point de départ des migrations et ne se modifie pas. (2) Un schéma consolidé est produit depuis les migrations, en lecture seule. (3) La CI échoue s'il est périmé.
+- **À écrire (mission « modèle unique »).** L'outil de production, le fichier et l'étape de CI. D'ici là, lire les migrations.
+- **Alternative écartée.** Tenir le fichier d'origine à jour à la main.

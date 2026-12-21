@@ -35,7 +35,7 @@ L'agent DOIT traiter les fichiers normatifs comme faisant partie de la spécific
 
 | Fichier | Emplacement dans le kit | Rôle | Statut |
 |---|---|---|---|
-| `schema_grand_livre_cashless.sql` | `packages/ledger-sql/` | Schéma PostgreSQL de référence : tables, contraintes, déclencheurs, fonctions, vues, RLS | Normatif. Point de départ des migrations ; toute évolution passe par une migration et garde les tests verts |
+| `schema_grand_livre_cashless.sql` | `packages/ledger-sql/` | Schéma PostgreSQL de référence : tables, contraintes, déclencheurs, fonctions, vues, RLS | **Historique**, plus normatif (ADR-400) : point de départ des migrations. Le schéma réel est le résultat de toutes les migrations ; toute évolution passe par une migration et garde les tests verts |
 | `roles.sql` | `packages/ledger-sql/` | Rôle applicatif `cashless_app` : droits (écriture du grand livre et des registres seulement par les fonctions, colonnes protégées), durées de transaction | Normatif. Exécuté après le schéma, en CI comme en production |
 | `tests_grand_livre_cashless.sql` | `packages/ledger-sql/` | Assertions pgTAP sur les règles du schéma | Normatif. DOIT passer en CI à chaque commit |
 | `scenario_reference.json` | `packages/ledger-sql/` | Scénario de bout en bout : soldes attendus en fin de festival et en fin de clôture, puis passage de l'événement en `CLOSED` et du grand livre en `LOCKED` | Normatif. **Source** du scénario |
@@ -54,7 +54,7 @@ Les nombres d'assertions, de transactions et de cas ne sont pas écrits ici : la
 ### 0.3 Règle de priorité en cas de contradiction
 
 1. Les tests exécutables (pgTAP, cas du moteur, vecteurs) font foi.
-2. Puis `schema_grand_livre_cashless.sql`, `openapi.yaml` et `sync_protocol.md`.
+2. Puis le **schéma réel** (résultat des migrations de `packages/ledger-sql/migrations/`, et non `schema_grand_livre_cashless.sql`, ADR-400), `openapi.yaml` et `sync_protocol.md`.
 3. Puis ce document.
 4. Puis `PRD.md`.
 
@@ -297,7 +297,7 @@ Le **profil de législation** (`jurisdiction_profile`, par pays et versionné) f
 
 Le profil dépend du pays. Chaque profil appartient à un seul pays et porte un numéro de version. Une version ne peut pas avoir un `valid_from` antérieur à sa date de création : aucune règle légale ne s'applique rétroactivement. Le profil actif à une date est la version du pays la plus récente dont `valid_from` est antérieur ou égal à cette date. **À tout moment, un événement est soumis au profil de législation actif dans son pays d'organisation** (`event.country_code`). Personne ne le choisit ni ne le remplace, et il n'est pas figé sur l'événement : à chaque contrôle (plafonds, taxes, casse, conservation) et à chaque écriture, la base retrouve le profil actif du pays à la date de l'opération (`occurred_at`), et l'écriture garde la version utilisée (`journal_transaction.jurisdiction_profile_id`). La date de référence est celle de `occurred_at` en UTC, comme les limites mensuelles (§6.3). Les versions d'un profil ne sont jamais supprimées ni modifiées : on en ajoute une. Un pays qui a eu un profil actif en a donc toujours un, et un pays sans profil n'accepte aucun événement. Quand une nouvelle version entre en vigueur, elle s'applique donc aussi aux événements déjà `LIVE`, pour les opérations postérieures à son `valid_from`. Un événement sans profil actif dans son pays ne peut être ni publié ni passer `LIVE` (`JURISDICTION_SET` non remplie).
 
-L'événement porte son pays (`event.country_code`, ISO 3166-1 alpha-2, obligatoire à la création), sa devise (`event.currency`) et son fuseau horaire (`event.timezone`). **La devise de l'événement est toujours celle du profil de législation de son pays** (`jurisdiction_profile.currency`) : elle n'est pas saisie, elle se déduit du pays, et un changement de pays change la devise. Les plafonds du profil sont des montants en UV (§6.3). La devise d'un pays est la même dans toutes les versions de son profil. Le fuseau horaire est fixé par défaut à celui de la capitale du pays (`jurisdiction_profile.default_timezone`) ; il est réappliqué quand l'organisateur change le pays, et il peut ensuite le modifier. Pays et fuseau sont modifiables par l'organisateur tant que l'événement est `DRAFT`, non publié et sans contrat accepté ; ensuite ils sont figés. Aucune écriture n'existant avant l'acceptation du contrat (§12.1), changer le pays ne peut jamais toucher des écritures passées.
+L'événement porte son pays (`event.country_code`, ISO 3166-1 alpha-2, obligatoire à la création), sa devise (`event.currency`) et son fuseau horaire (`event.timezone`). **La devise de l'événement est toujours celle du profil de législation de son pays** (`jurisdiction_profile.currency`) : elle n'est pas saisie, elle se déduit du pays, et un changement de pays change la devise. Les plafonds du profil sont des montants en UV (§6.3). La devise d'un pays est la même dans toutes les versions de son profil. Tant que la valeur d'une UV n'est fixée que pour le franc CFA (OP-N360), un profil dont la devise n'est ni XOF ni XAF DOIT être refusé : l'exposant de la devise changerait les plafonds d'un facteur 100 (audit, C-D05-007 ; garde à coder par la mission v3). Le fuseau horaire est fixé par défaut à celui de la capitale du pays (`jurisdiction_profile.default_timezone`) ; il est réappliqué quand l'organisateur change le pays, et il peut ensuite le modifier. Pays et fuseau sont modifiables par l'organisateur tant que l'événement est `DRAFT`, non publié et sans contrat accepté ; ensuite ils sont figés. Aucune écriture n'existant avant l'acceptation du contrat (§12.1), changer le pays ne peut jamais toucher des écritures passées.
 
 Chaque transaction DOIT enregistrer la version de configuration qui a servi à la calculer (paramètre `p_config_version` de `post_transaction`, stocké dans `journal_transaction.config_version_id`) ; chaque ligne de frais DOIT enregistrer sa règle (champ `fee_rule_id` de la ligne, stocké dans `posting.fee_rule_id`).
 
@@ -1419,7 +1419,7 @@ Si `wallet_scope = ORGANIZER`, un grand livre couvre plusieurs événements : il
 
 **Remise à zéro annuelle (`uv_deadline`, audit, D-016).** Une fois par an, à la date réglée par la plateforme (31 janvier par défaut), les UV qui restent sur des événements terminés passent en casse. Cela vise surtout les portefeuilles communs, puisque le règlement a déjà vidé les autres. Un portefeuille dont le dernier événement fréquenté n'est pas terminé n'est pas touché. L'écriture est un `BREAKAGE`, au plus une par portefeuille et par an, et ne s'annule pas. **À coder par la mission v3.**
 
-**Événement annulé (audit, D-022 ; ADR-399).** Un événement peut être annulé. Les soldes **payés** sont alors remboursés aux festivaliers **hors du système**, à partir d'une liste que celui-ci produit. C'est la seule exception à la règle sans remboursement (§6.5). L'annulation solde les portefeuilles par une écriture et mène l'événement à un état final propre. Rien n'est codé, et ces points restent à décider avant de le faire (OP-N373, avec le juriste) : statuts de départ, qui annule (deux personnes), qui paie, type d'écriture, sort des crédits offerts, des cautions, des ventes déjà faites et des bracelets anonymes. L'agent NE DOIT PAS choisir à la place du porteur.
+**Événement annulé (audit, D-022 ; ADR-399).** Un événement peut être annulé. Les soldes **payés** sont alors remboursés aux festivaliers **hors du système**, à partir d'une liste que celui-ci produit. C'est la seule exception à la règle sans remboursement (§6.5). L'annulation solde les portefeuilles par un **type d'écriture propre**, accepté seulement dans ce statut (ni `WALLET_REFUND`, qui reste refusé, ni `BREAKAGE`, qui enregistrerait une perte), et mène l'événement à un état final propre. Rien n'est codé, et ces points restent à décider avant de le faire (OP-N373, avec le juriste) : statuts de départ, qui annule (deux personnes), qui paie, comptes de l'écriture, sort des crédits offerts, des cautions, des ventes déjà faites et des bracelets anonymes. L'agent NE DOIT PAS choisir à la place du porteur.
 
 **Droit de place** (ADR-40). Chaque participation d'un commerçant externe a un mode, choisi par l'organisateur (`merchant_participation.pitch_fee_mode`, défaut `DEDUCT_OR_DEBT`) :
 
@@ -1544,8 +1544,25 @@ Appareil rooté, attestation invalide ou application altérée : révocation. Co
 
 ### 13.5 Données personnelles
 
-- Minimisation : un festivalier anonyme n'a aucune donnée personnelle ; un compte a un numéro de téléphone vérifié. Amendée par ADR-353 : un compte festivalier et une personne du personnel ont un profil (date de naissance, sexe, ville, quartier, photo facultative) ; le festivalier anonyme n'a toujours aucune donnée personnelle.
-- Durée de conservation des historiques des festivaliers identifiés : paramètre du profil de législation (`rules.retention_days`). À l'échéance, les données personnelles sont anonymisées ; les écritures comptables sont conservées, sans lien nominatif. Valeurs : OP-N12.
+- Minimisation (ADR-353) : un festivalier anonyme n'a aucune donnée personnelle. Un compte a un numéro de téléphone vérifié et un profil (date de naissance, sexe, ville, quartier, photo facultative) ; une personne du personnel a le même profil.
+- Durée de conservation des historiques des festivaliers identifiés : paramètre du profil de législation (`rules.retention_days`). À l'échéance, les données personnelles sont anonymisées ; les écritures comptables sont conservées, sans lien nominatif. Valeurs : OP-N12. **Pas encore codé pour le numéro et l'historique du compte** (seul le profil est anonymisé) : une mission dédiée le fait avant le premier événement réel (audit, D-028, OP-N328).
+- **Aucune donnée personnelle dans `memo` ni `metadata`** d'une écriture (nom, téléphone, e-mail) : ces champs sont scellés (§13.7), et les effacer ensuite romprait la chaîne. Un test DOIT le vérifier (audit, C-D05-008 ; mission d'anonymisation).
+- **Restauration d'une sauvegarde** : les anonymisations faites après la date de la sauvegarde DOIVENT être rejouées avant la remise en service.
+
+| Donnée | Finalité | Durée | À l'échéance |
+|---|---|---|---|
+| Compte festivalier (numéro, historique nominatif) | Compte, paiements | 13 mois après la dernière activité (OP-N12, à confirmer) | Anonymisation ; à coder (D-028) |
+| Profil festivalier et personnel | ADR-353 | `rules.retention_days` | Champs et photo effacés |
+| Écritures comptables, sans nom | Obligation comptable | 5 ans (OP-N12, à confirmer) | — |
+| Identification (KYC, 4 derniers caractères) | Plafonds réglementaires | **À fixer** (juriste) | À fixer |
+| Personnel et vendeurs | Droits, traçabilité | **À fixer** (juriste) | À fixer |
+| Journal d'audit | Traçabilité | **À fixer** (juriste) | À fixer |
+| Codes à usage unique | Connexion | **À fixer** (technique) | Purge |
+| Notifications WhatsApp (corps bruts) | Preuve d'envoi | 30 jours (ADR-343, OP-N319) | Purge |
+| Photo d'un reçu « Autre » | Rapprochement | 90 jours après le rapprochement (ADR-352) ; sans limite si jamais rapproché (OP-N325) | Effacement |
+| Journal local d'un terminal | Reprise | 7 à 30 jours après acquittement (§9.8) | Effacement par l'app |
+
+Les durées « à fixer » bloquent la production.
 - Localisation des données : région paramétrable ; `eu-west-3` (Paris) à titre provisoire (ADR-65).
 
 ### 13.6 Audit de sécurité externe
@@ -1559,7 +1576,7 @@ La CI DOIT échouer sur une faille connue, élevée ou critique, d'une dépendan
 
 ### 13.7 Scellement du journal
 
-Toutes les 5 minutes, une tâche DOIT parcourir la vue `ledgers_to_seal` (grands livres qui ont des lignes après leur dernier scellement, **quel que soit leur statut**, `LOCKED` compris, car un grand livre verrouillé peut encore recevoir des écritures de scellement) et sceller chacun (ADR-46), par `seal_ledger(grand_livre)` :
+Toutes les 5 minutes, une tâche DOIT parcourir la vue `ledgers_to_seal` (grands livres qui ont des lignes après leur dernier scellement, **quel que soit leur statut**, `LOCKED` compris : un grand livre verrouillé ne reçoit plus d'écriture (§5.7), mais ses dernières lignes peuvent rester à sceller) et sceller chacun (ADR-46), par `seal_ledger(grand_livre)` :
 
 1. **Plage.** Du dernier `posting.id` scellé + 1 jusqu'à `W` = plus grand `posting.id` du grand livre dont la transaction a été enregistrée (`recorded_at`) il y a plus de 5 minutes. Sans nouvelle ligne, rien n'est scellé.
 2. **Durée maximale d'une transaction SQL : 60 s** (ADR-55). Le rôle applicatif DOIT avoir `transaction_timeout = 60s` (PostgreSQL 17), `statement_timeout = 30s` et `idle_in_transaction_session_timeout = 10s`. Les tâches d'exploitation (migrations, scellement, exports) utilisent un autre rôle et NE DOIVENT PAS écrire au grand livre. En filet de sécurité, une tâche de surveillance DOIT, toutes les 10 s, repérer dans `pg_stat_activity` toute transaction du rôle applicatif ouverte depuis plus de 60 s, l'interrompre (`pg_terminate_backend`) et lever une alerte. Avec un délai d'au moins deux fois cette durée, aucune écriture ne peut encore apparaître sous `W` après le scellement. Un délai trop court ne perd rien en silence : l'écriture tardive fait échouer la vérification (alerte).
@@ -1571,6 +1588,8 @@ Toutes les 5 minutes, une tâche DOIT parcourir la vue `ledgers_to_seal` (grands
 Le scellement n'intervient pas dans l'écriture des transactions et ne ralentit pas les ventes. Un grand livre qui passe `LOCKED` reçoit un scellement final (`seal_ledger(grand_livre, interval '0')`, appelé par `lock_settled_ledger`).
 
 ## 14. Compléments de schéma
+
+Cette section sert d'index vers les tables principales. Le schéma réel se lit dans les migrations, puis dans le schéma consolidé quand il existera (ADR-400).
 
 ### 14.1 Déjà dans le schéma de référence
 
@@ -1593,9 +1612,9 @@ Les éléments critiques du protocole hors ligne, de la passerelle et du scellem
 | — | Passages et marge de recharge | `register_tap` (renvoie `tap_id`), `consume_tap`, `wallet_topup_headroom` | §7.6, §8.5 |
 | — | `approval_request` (schéma, section 18h) | Demandes d'approbation du back-office (ADR-74) : action (liste fermée), objet visé, paramètres figés, auteur, expiration 24 h, statut (`PENDING`, `APPROVED`, `REJECTED`, `EXPIRED`, `EXECUTED`, `FAILED`), valideur ≠ auteur, transaction exécutée ou raison de l'échec ; `decide_approval_request` ; garde (contenu figé, passages permis) ; `CL023` | §3.2 |
 
-### 14.2 À implémenter par l'agent
+### 14.2 Livrés par migration
 
-L'agent DOIT ajouter les éléments suivants par migrations, avec la RLS forcée, `operator_id` et des tests pgTAP pour chaque contrainte.
+Toutes ces tables existent (vérifié le 21/12/2026). Une table nouvelle s'ajoute par migration, avec la RLS forcée, `operator_id` et des tests pgTAP pour chaque contrainte.
 
 | # | Élément | Contenu minimal | Utilisé par |
 |---|---|---|---|
@@ -1613,7 +1632,7 @@ L'agent DOIT ajouter les éléments suivants par migrations, avec la RLS forcée
 | S26b | `event_psp_selection` | Par événement et par moyen : configuration S26 retenue (clé `(event_id, method)`). Contrôles à l'écriture, en base (déclencheur ou contrainte) : la configuration appartient à l'organisateur de l'événement, est `ACTIVE`, et son titulaire = `ledger.funds_holder_id` de l'événement. Sans ligne : configuration par défaut de l'organisateur, soumise au même contrôle au moment de la recharge (sinon `PSP_NOT_CONFIGURED`). Changement pendant `LIVE` : auteur et valideur ; il ne vaut que pour les recharges suivantes | §11.1 |
 | S22 | `account_mapping` | Entité, `purpose`, type de transaction, compte légal, version | §12.3 |
 
-Les noms sont indicatifs ; les contenus minimaux sont normatifs.
+Les contenus minimaux sont normatifs ; pour les colonnes exactes, lire la migration.
 
 S23 et S16 : retirés (numéros non réutilisés ; S16, `refund_request`, par la mission B, ADR-309, §14.3).
 
@@ -1621,7 +1640,7 @@ S23 et S16 : retirés (numéros non réutilisés ; S16, `refund_request`, par la
 
 - S15 : `payment_intent`, `webhook_endpoint`, `webhook_delivery`. Intention (montant, devise, point de vente, capture, statut, transaction, expiration, référence externe) ; abonnement (URL, secret, événements) ; envois (boîte d'envoi, tentatives, reprise exponentielle). Utilisé par §8.4.
 
-### 14.3 À retirer par migration (mission B, ADR-309)
+### 14.3 Retirés par migration (mission B, ADR-309)
 
 | Retrait | Remplacé par | Source |
 |---|---|---|
@@ -1650,7 +1669,7 @@ Valeurs d'énumération PostgreSQL, colonnes d'historique (`event.refund_deadlin
 
 La V1 est acceptée quand :
 
-1. Les deux suites pgTAP passent en CI sous PostgreSQL 17 (400 et 64 assertions ; le scénario va jusqu'à `CLOSED` et `LOCKED`), ainsi que les tests pgTAP des compléments du §14.2.
+1. Les deux suites pgTAP passent en CI sous PostgreSQL 17 (le scénario va jusqu'à `CLOSED` et `LOCKED`), ainsi que les tests pgTAP des compléments du §14.2.
 2. Les 19 cas du moteur (§5.5) passent en tests unitaires TypeScript.
 3. Le scénario de référence rejoué par l'API donne exactement les soldes attendus, et un second rejeu ne crée rien.
 4. Les apps Flutter et le serveur produisent et vérifient les vecteurs du format B, de la dérivation et du chiffrement.

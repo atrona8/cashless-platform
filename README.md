@@ -163,4 +163,4 @@ Ne jamais modifier les `.sql` générés de `packages/ledger-sql/` : modifier le
 | `python3 packages/tag-format/vecteurs_test_bracelet.py` | Vecteurs du bracelet du kit |
 | `npm run vectors -w @cashless/tag-format` | Fige ces vecteurs dans `vectors/vectors.json` (`--check` pour contrôler) ; exige le module `cryptography` |
 
-Règle : en cas de contradiction, les tests font foi (SPECIFICATION §0.3) ; un ADR « Acceptée » postérieur au schéma prime sur le schéma, qui se corrige par migration (ADR-394). On modifie les générateurs (`gen_tests.py`, `gen_golden.py`) ou `scenario_reference.json`, jamais les fichiers `.sql` générés.
+Règle : en cas de contradiction, les tests font foi (SPECIFICATION §0.3) ; le schéma de référence est le résultat des migrations, pas `schema_grand_livre_cashless.sql` (ADR-400) ; un ADR « Acceptée » postérieur au schéma prime sur le schéma, qui se corrige par migration (ADR-394). On modifie les générateurs (`gen_tests.py`, `gen_golden.py`) ou `scenario_reference.json`, jamais les fichiers `.sql` générés.
