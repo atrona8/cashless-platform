@@ -27,9 +27,9 @@ en partie double, de l'argent encaissé et dû à chaque intervenant (§1.1).
 ## Personas
 | Persona | Objectifs | Frustrations actuelles |
 |---|---|---|
-| Festivalier (`CUSTOMER`, ou anonyme) | Payer vite, connaître son solde, récupérer son reste à la fin | Files d'attente aux caisses, soldes perdus, remboursement opaque |
+| Festivalier (`CUSTOMER`, ou anonyme) | Payer vite, connaître son solde | Files d'attente aux caisses, solde non dépensé perdu à la fin (ADR-302) |
 | Vendeur (`VENDOR`) | Encaisser en une seconde, même sans réseau | Terminal qui refuse quand le réseau tombe |
-| Caissier de guichet (`CASHIER`) | Recharger, poser une caution, rembourser, remplacer un bracelet | Erreurs de caisse, contrôle à deux personnes lourd |
+| Caissier de guichet (`CASHIER`) | Recharger, poser et rendre une caution, remplacer un bracelet | Erreurs de caisse, contrôle à deux personnes lourd |
 | Commerçant (`MERCHANT_ADMIN`) | Être payé de toutes ses ventes, hors ligne comprises | Ventes hors ligne contestées, relevés incomplets |
 | Organisateur (`ORGANIZER_ADMIN`, `SUPERVISOR`) | Configurer l'événement, maîtriser le risque hors ligne, clôturer et verser | Clôture longue, écarts entre caisses, PSP et ventes |
 | Prestataire cashless (`OPERATOR_ADMIN`) | Fournir bracelets et terminaux à plusieurs organisateurs, isolés entre eux | Données mélangées, clés de bracelets exposées |

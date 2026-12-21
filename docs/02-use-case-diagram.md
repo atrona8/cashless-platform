@@ -30,7 +30,7 @@ flowchart LR
     U4((Consulter son solde))
     U5((Rattacher un bracelet))
     U6((Déclarer une perte))
-    U7((Demander un remboursement))
+    U7((Rendre son bracelet et reprendre sa caution))
     U8((Encaisser une vente))
     U9((Annuler une vente))
     U10((Recharger en espèces))

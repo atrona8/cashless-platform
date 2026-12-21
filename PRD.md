@@ -27,7 +27,7 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 
 **Proposition de valeur.**
 - Le festivalier charge un portefeuille (mobile money, carte, espèces), paie avec un bracelet NFC ou un QR code,
-  et récupère son solde à la fin.
+  sans attente ; ce qu'il ne dépense pas est perdu à la fin de l'événement (ADR-302).
 - Le système tient une comptabilité en partie double par réserve d'argent (pool), calcule les frais de chaque
   intervenant et prépare les versements. (§1.1)
 - Les ventes continuent hors ligne dans des plafonds qui bornent la perte (la passerelle locale sur site est reportée en V2, ADR-304). (§9)

@@ -369,6 +369,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-398 | Acceptation du contrat par un seul `ORGANIZER_ADMIN` réauthentifié ; avertissement si un seul administrateur (audit, D-011, D-012) | Acceptée, décision du porteur du 18/12/2026 ; à coder (mission v3) |
 | ADR-399 | Événement annulé : soldes payés remboursés hors du système ; seule exception à ADR-302 (audit, D-022) | Acceptée, décision du porteur du 18/12/2026 ; modalités ouvertes (OP-N373), pas codée |
 | ADR-400 | Le schéma réel est le résultat des migrations ; schéma consolidé produit et contrôlé par la CI ; modifie ADR-394 (audit, D-026) | Acceptée, décision du porteur du 18/12/2026 ; outil à écrire (mission « modèle unique ») |
+| ADR-401 | Le festivalier est informé du non-remboursement par les conditions générales seulement (audit, D-031) | Acceptée, décision du porteur du 18/12/2026, risque accepté |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7571,3 +7572,13 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Décision.** (1) Le fichier d'origine n'est plus une référence normative ; il reste le point de départ des migrations et ne se modifie pas. (2) Un schéma consolidé est produit depuis les migrations, en lecture seule. (3) La CI échoue s'il est périmé.
 - **À écrire (mission « modèle unique »).** L'outil de production, le fichier et l'étape de CI. D'ici là, lire les migrations.
 - **Alternative écartée.** Tenir le fichier d'origine à jour à la main.
+
+## ADR-401 — Non-remboursement : information par les conditions générales seulement
+
+- **Statut** : Acceptée, décision du porteur du 18/12/2026 (audit, Q-D07-01, décision D-031).
+- **Contexte.** Plusieurs documents promettaient encore que le festivalier « récupère son solde à la fin », l'inverse de la règle en vigueur (ADR-302 ; constat C-D07-001, bloquant). Aucun n'exigeait de l'informer avant l'achat.
+- **Décision.** (1) La promesse est retirée de tous les documents ; aucun écran ni message ne promet un remboursement. (2) L'information passe par les conditions générales, à accepter dans l'app.
+- **Risque accepté.** Le festivalier peut découvrir la perte à la fin : litiges, risque au titre de l'information du consommateur. Un festivalier anonyme au guichet n'accepte aucune condition (OP-N374).
+- **Raison.** Choix du porteur ; la recommandation était une mention avant chaque achat d'UV.
+- **Levée.** Avis du juriste (`audit-spec/11_D10_vie-privee-legal/questions_juriste.md`), avant le premier événement réel ; conditions générales à rédiger.
+- **Test à écrire (application festivalier).** Aucun achat d'UV sans conditions acceptées.

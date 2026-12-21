@@ -6,8 +6,8 @@
 
 ## Vue d'ensemble
 
-Le festivalier charge un portefeuille (mobile money, carte, espèces), paie avec un bracelet NFC ou un QR code, puis
-récupère son solde à la fin. Le système tient une comptabilité exacte de chaque franc et continue de vendre quand le
+Le festivalier charge un portefeuille (mobile money, carte, espèces), paie avec un bracelet NFC ou un QR code, et
+perd ce qu'il n'a pas dépensé à la fin de l'événement (ADR-302). Le système tient une comptabilité exacte de chaque franc et continue de vendre quand le
 réseau tombe. Lancement au Sénégal, en XOF.
 
 **Le bracelet n'est qu'un identifiant ; l'argent est dans le portefeuille.** Un bracelet perdu se remplace, le solde reste.
@@ -18,8 +18,8 @@ bracelet ──rattachement──▶ portefeuille ──▶ compte festivalier (
 
 | Acteur | Rôle dans le système | Outil |
 | --- | --- | --- |
-| Festivalier (`CUSTOMER`) | Recharge, paie, consulte, se fait rembourser ; anonyme ou avec un compte | Bracelet, app festivalier (Flutter) |
-| Caissier (`CASHIER`) | Recharge et rembourse au guichet, identifie un festivalier, remplace un bracelet | Terminal en mode guichet |
+| Festivalier (`CUSTOMER`) | Recharge, paie, consulte ; anonyme ou avec un compte | Bracelet, app festivalier (Flutter) |
+| Caissier (`CASHIER`) | Recharge et rend les cautions au guichet, identifie un festivalier, remplace un bracelet | Terminal en mode guichet |
 | Superviseur (`SUPERVISOR`) | Seconde personne au guichet, fermeture de caisse, annulation de vente hors fenêtre | Terminal (jeton sur place) |
 | Vendeur (`VENDOR`) | Encaisse les ventes, se connecte par PIN | Terminal en mode caisse |
 | Commerçant (`MERCHANT_ADMIN`) | Gère ses vendeurs, éventuellement son catalogue, reçoit ses versements | Back-office |
@@ -41,7 +41,7 @@ bracelet ──rattachement──▶ portefeuille ──▶ compte festivalier (
 ## Parcours du festivalier
 
 Le festivalier peut tout faire avec son seul bracelet, sans compte ; le compte dans l'app ajoute la recharge en ligne,
-le paiement par QR, la déclaration de perte et le remboursement à distance.
+le paiement par QR, et la déclaration de perte.
 
 ### 1. Obtenir et activer son bracelet
 
@@ -121,20 +121,13 @@ relève ses plafonds.
    écriture comptable.
 4. Bracelet retrouvé : réactivé ou retiré selon la règle de l'organisateur.
 
-### 9. Être remboursé
+### 9. Rendre son bracelet
 
-Seuls les crédits payés sont remboursables ; les crédits offerts expirent.
+Le solde ne se rembourse pas (ADR-302) : ni en espèces, ni par Wave ou Orange Money, ni par carte, ni par virement.
+**Au guichet de retour**, l'ordre est imposé : caution rendue en espèces si elle a été payée à part, crédits offerts expirés,
+solde restant perdu, puis restitution du bracelet. Le terminal affiche ce qui sera perdu avant de valider.
 
-| Canal | Qui le demande | Déroulement |
-| --- | --- | --- |
-| Espèces au guichet | Tout porteur du bracelet, même anonyme | En rendant le bracelet : le caissier le lit, le serveur enchaîne caution, crédits offerts, solde et restitution ; seconde personne au-delà de 50 000 XOF (réglable) |
-| Espèces au guichet sans rendre le bracelet (mission 9c, en cours) | Tout porteur du bracelet, même anonyme | Seulement si le prestataire l'autorise et l'organisateur l'active ; montant choisi débité du solde payé, espèces remises moins les frais ; seconde personne quand le cumul du jour du portefeuille dépasse le seuil |
-| Wave ou Orange Money vers son numéro vérifié | Le festivalier, dans l'app | Demande, approbation par deux personnes, paiement manuel hors système, confirmation |
-| Wave ou Orange Money vers un autre numéro | Le festivalier, dans l'app | Code envoyé au nouveau numéro ; le titulaire peut confirmer ou bloquer ; sans réponse, la demande part après 48 h |
-| Virement bancaire | Le back-office seulement (gros montant) | Même circuit à deux personnes |
-
-Pas de remboursement par carte. **Au guichet de retour**, l'ordre est imposé : caution rendue, crédits offerts expirés,
-solde payé remboursé, espèces dues rendues, puis restitution du bracelet (qui exige un solde nul).
+Seule exception : si l'événement est annulé, les soldes payés sont remboursés hors du système (ADR-399, pas encore codé).
 
 ## Parcours au guichet et en caisse
 
@@ -145,7 +138,7 @@ elle est refusée.
 **Session de caisse.**
 
 1. Un caissier ou un superviseur ouvre la session de caisse sur le terminal ; une seule session ouverte par terminal.
-2. Il encaisse recharges et remboursements ; chaque opération est rattachée à la session.
+2. Il encaisse les recharges et rend les cautions ; chaque opération est rattachée à la session.
 3. Un caissier ou un superviseur enregistre le comptage. La fermeture est faite par un superviseur qui n'a fait aucun
    comptage de la session ; l'écart est imputé au payeur prévu au contrat.
 
@@ -153,8 +146,6 @@ elle est refusée.
 | --- | --- | --- |
 | Recharge espèces | Caissier ou superviseur | Session de caisse ouverte exigée ; plafonds réglementaires du portefeuille ; caution due prélevée ensuite. Le plafond de 500 000 XOF par recharge ne vaut que pour la passerelle locale pendant une coupure |
 | Recharge Wave, Orange Money, carte | Caissier ou superviseur | Crédit à la confirmation du prestataire de paiement |
-| Remboursement espèces avec restitution | Caissier ; superviseur au-delà du seuil | Guichet de retour ; seul jusqu'à 50 000 XOF (réglable), seconde personne au-delà, seuil comparé au total des espèces sorties |
-| Remboursement espèces sans restitution (9c, en cours) | Caissier ou superviseur | Permis par le prestataire et activé par l'organisateur ; bracelet gardé actif ; frais à chaque rendu ; seconde personne au cumul du jour du portefeuille |
 | Activation (`DESK`) | Caissier ou superviseur | Bracelet remis puis rattaché à un portefeuille (créé anonyme si besoin) ; frais d'activation et caution éventuels encaissés |
 | Confirmation de rattachement | Caissier ou superviseur | Lit le bracelet, scanne ou saisit le code imprimé, puis saisit le code de confirmation affiché dans l'app (5 essais) ; impossible pendant une coupure |
 | Remplacement de bracelet | Caissier ou superviseur | Ancien bracelet actif ou suspendu ; nouveau bracelet neuf ; même organisateur ; la caution suit |
@@ -175,7 +166,7 @@ elle est refusée.
 3. À l'exécution, une identification déjà révoquée est refusée (`409`).
 4. Les plafonds du portefeuille redescendent au niveau non identifié.
 
-**Seconde personne sur place.** Au-delà d'un seuil (remboursement espèces, espèces dues), un superviseur présent valide
+**Seconde personne sur place.** Au-delà d'un seuil (caution rendue en espèces), un superviseur présent valide
 avec un jeton d'approbation sur le terminal ; il ne peut pas être l'auteur de l'opération.
 
 ## Parcours du vendeur et du commerçant
@@ -196,9 +187,9 @@ n'est pas couverte par le solde du festivalier.
 | --- | --- | --- |
 | `CATALOG_POS` | Caisse à catalogue d'articles | Bracelet (Android), QR |
 | `KEYPAD_TPE` | Saisie libre d'un montant | Bracelet (Android), QR |
-| `TOPUP_DESK` | Guichet de recharge et de remboursement | Espèces, Wave, Orange Money, carte |
+| `TOPUP_DESK` | Guichet de recharge et de retour des bracelets | Espèces, Wave, Orange Money, carte |
 
-Un téléphone personnel encaisse en ligne seulement : ni hors ligne, ni recharge, ni remboursement.
+Un téléphone personnel encaisse en ligne seulement : ni hors ligne, ni recharge, ni caution.
 
 **Ouvrir sa session de vendeur.**
 
@@ -231,7 +222,7 @@ des routes, les manques étant confiés à la mission 11b.
 
 1. `DRAFT` : configuration (points de vente, catalogues, commerçants, modes d'activation, mode d'identité, plafonds hors
    ligne, prestataires de paiement).
-2. `LIVE` : ventes, recharges, remboursements.
+2. `LIVE` : ventes, recharges, retours de bracelets.
 3. `CLOSING` : plus d'enrôlement de caisses ; les guichets restent ouverts.
 4. `RECONCILING` : rapprochement ligne à ligne des relevés (prestataires de paiement, banque, caisses).
 5. `SETTLING` : calcul et versement des parts de chaque intervenant.
@@ -281,7 +272,7 @@ même recharge passe.
 **Ce que le système ne permet jamais.**
 
 - Aucun transfert de solde entre festivaliers (sauf remplacement de son propre bracelet).
-- Aucun retrait, sauf remboursement ; aucun intérêt.
+- Aucun retrait ni remboursement de solde ; aucun intérêt.
 - Aucun débit d'un portefeuille bloqué ou clôturé (`WALLET_BLOCKED`).
 - L'app festivalier ne lit jamais la puce du bracelet.
 
@@ -328,7 +319,7 @@ ne peut donc encore s'en servir en production.
   n'est en attente (OP-N168).
 - **Rotation du secret des codes** : après une rotation, tous les codes déjà imprimés sont refusés jusqu'à la
   réémission et la réimpression ; un changement du secret sans hausse de sa version n'est pas détecté (OP-N172).
-- **Remboursement** : manuel en V1 (paiement hors système) ; pas de remboursement par carte.
+- **Remboursement** : aucun, sauf un événement annulé, hors du système (ADR-399, modalités ouvertes).
 - **Espèces hors ligne** : impossibles sans passerelle locale.
 
 **Hors périmètre V1.** Contrôle d'accès et billetterie, portail web festivalier, caisses tierces (V2), versements

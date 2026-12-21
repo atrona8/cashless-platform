@@ -4,7 +4,7 @@
 |---|---|
 | Statut | Normatif. Ce document dit ce que l'agent DOIT implémenter. Il ne contient ni historique ni justification : les raisons sont dans `DECISIONS_ADR.md`, les questions non tranchées dans `POINTS_OUVERTS.md`. |
 | Version | 1.2 — 2 octobre 2026 |
-| Langue du code | Identifiants, tables, types et codes d'erreur en anglais ; textes d'interface en français et en anglais. |
+| Langue du code | Identifiants, tables, types et codes d'erreur en anglais ; textes d'interface en cinq langues (§15). |
 
 **Journal des modifications.**
 
@@ -74,7 +74,7 @@ Chaque point ouvert a un identifiant dans `POINTS_OUVERTS.md` :
 
 ### 1.1 Ce que le système fait
 
-Un système de paiement fermé (cashless) pour des événements (festivals, concerts) et des lieux (cinémas, hôtels, supermarchés). Un festivalier charge de l'argent sur un portefeuille, paie avec un bracelet NFC ou un QR code, et récupère son solde à la fin. Le système tient la comptabilité en partie double de chaque réserve d'argent, calcule les frais de chaque intervenant et prépare les versements.
+Un système de paiement fermé (cashless) pour des événements (festivals, concerts) et des lieux (cinémas, hôtels, supermarchés). Un festivalier charge de l'argent sur un portefeuille, et paie avec un bracelet NFC ou un QR code. Ce qu'il ne dépense pas est perdu à la fin de l'événement (§6.5) ; seule une caution peut lui être rendue. Le système tient la comptabilité en partie double de chaque réserve d'argent, calcule les frais de chaque intervenant et prépare les versements.
 
 ### 1.2 Composants à livrer
 
@@ -727,7 +727,7 @@ Le système est conçu pour que les crédits restent un **instrument à usage li
 2. **Pas de transfert entre festivaliers.** Aucune API, aucun écran ne permet de transférer un solde d'un portefeuille à un autre, sauf le rattachement d'un bracelet de remplacement au même portefeuille (§7.8).
 3. **Pas de retrait ni de remboursement.** Aucun retrait d'espèces ni de mobile money, aucun remboursement de solde d'un bracelet (ADR-302, ADR-309). Seule la caution rendue (§7.9) sort de l'argent vers le festivalier. Une seule exception, hors du système : un événement annulé (§12.1, ADR-399).
 4. **Pas de rémunération ni de crédit.** Un solde ne produit aucun intérêt ; un portefeuille ne passe jamais en négatif (hors part non couverte du hors ligne, portée par le compte d'attente).
-5. **Durée limitée.** Les UV non dépensées passent en casse définitive au règlement de l'événement (§12.1). Un portefeuille commun à plusieurs événements (`wallet_scope = ORGANIZER`) n'est pas touché par le règlement : il est remis à zéro à la date annuelle `uv_deadline` (§4.2).
+5. **Durée limitée.** Le festivalier en est informé par les conditions générales seulement (ADR-401, OP-N374) ; aucun écran, message ni document NE DOIT promettre un remboursement. Les UV non dépensées passent en casse définitive au règlement de l'événement (§12.1). Un portefeuille commun à plusieurs événements (`wallet_scope = ORGANIZER`) n'est pas touché par le règlement : il est remis à zéro à la date annuelle `uv_deadline` (§4.2).
 6. **Plafonds paramétrables** par profil de législation (§6.3), sans valeur codée en dur.
 7. **Réversibilité.** Si le juriste conclut que l'exemption ne s'applique pas, le détenteur des fonds (§4.4, ADR-11) DOIT pouvoir être un établissement agréé partenaire sans changer le grand livre ni les API.
 
@@ -1069,7 +1069,7 @@ Capture : en V1, seule la capture automatique (`AUTOMATIC`) existe : la vente es
 
 **App festivalier** (ADR-42) :
 
-- **Compte** : uniquement par numéro de téléphone (format E.164) vérifié par code à usage unique. Envoi (ADR-66) : WhatsApp d'abord ; si la livraison n'est pas confirmée en 10 s ou si le numéro n'a pas WhatsApp, le même code part par SMS, avec un fournisseur SMS principal et un fournisseur de repli (bascule si la livraison n'est pas confirmée en 20 s). L'app propose toujours « Recevoir par SMS ». Délais réglables par la plateforme ; un seul code valide par défi, quel que soit le canal. Pas de connexion par Google ou Apple. Changer de téléphone = se reconnecter avec le même numéro. Le numéro vérifié est aussi celui des remboursements mobile money.
+- **Compte** : uniquement par numéro de téléphone (format E.164) vérifié par code à usage unique. Envoi (ADR-66) : WhatsApp d'abord ; si la livraison n'est pas confirmée en 10 s ou si le numéro n'a pas WhatsApp, le même code part par SMS, avec un fournisseur SMS principal et un fournisseur de repli (bascule si la livraison n'est pas confirmée en 20 s). L'app propose toujours « Recevoir par SMS ». Délais réglables par la plateforme ; un seul code valide par défi, quel que soit le canal. Pas de connexion par Google ou Apple. Changer de téléphone = se reconnecter avec le même numéro.
 - **Rattacher un bracelet** : par le QR ou le code imprimé (§7.8) ; si le bracelet contient déjà de l'argent, confirmation au guichet (ADR-57). L'app festivalier NE DOIT JAMAIS lire la puce ni demander le mot de passe d'un bracelet : le mot de passe n'est remis qu'aux terminaux enrôlés, sinon n'importe qui pourrait obtenir de quoi copier un bracelet en connaissant seulement son UID.
 - **Bracelet perdu** : la déclaration dans l'app suspend le bracelet **immédiatement** (`SUSPENDED`, nouveau snapshot en moins de 5 s). L'app propose aussitôt de payer par QR client en attendant, si le téléphone a du réseau (ADR-64) ; sinon, le festivalier va au guichet pour un nouveau bracelet. Le nouveau bracelet, remis au guichet, reprend le même portefeuille (`replace_media`), sans écriture comptable. La déclaration reste possible au guichet.
 - **Sans compte** (bracelet anonyme) : consultation en **lecture seule** du solde et des 10 derniers mouvements, en scannant le QR ou en saisissant le code imprimé (`POST /public/balance-lookups`). Aucune autre action : recharge en ligne, perte et paiement QR exigent un compte, dont la création rattache le bracelet. Dès que le bracelet est rattaché à un compte, la consultation par code est refusée (même réponse qu'un code inconnu) : il faut se connecter. La consultation ne consomme pas le code de rattachement ; elle est limitée à 20 par code et 60 par adresse IP, par heure.
@@ -1675,7 +1675,8 @@ Valeurs d'énumération PostgreSQL, colonnes d'historique (`event.refund_deadlin
 | Lecture NFC | Deux niveaux par modèle de téléphone, mesurés par le banc (ADR-39). « Recommandé » : 95 % des lectures en 300 ms ou moins et au plus 2 % d'échecs au premier essai. « Toléré » : 500 ms et 5 %. Le back-office DOIT tenir la liste des modèles avec leur niveau et signaler à l'organisateur un terminal enrôlé dont le modèle est « toléré » ou non testé. **Mise en œuvre (mission 11b, ADR-235).** La liste est tenue par la plateforme (table de plateforme, sans prestataire ; lecture par tous les administrateurs, écriture par `PLATFORM_ADMIN` seul) : fabricant, modèle, niveau (`RECOMMENDED` ou `TOLERATED`) et date de mesure. Le niveau d'un terminal est **calculé à la lecture** : `RECOMMENDED`, `TOLERATED`, ou `UNTESTED` si son modèle n'est pas dans la liste ou n'est pas connu. Le modèle est **déclaré par le terminal** (champ facultatif `device_model` à l'enrôlement et au signal de vie) : il est informatif et **non vérifié**, et le niveau ne refuse jamais un enrôlement ni l'usage d'un terminal |
 | Disponibilité | L'API centrale DEVRAIT viser 99,9 % pendant les événements `LIVE`. Pendant une coupure, les stands vendent hors ligne dans leurs limites ; le guichet et les paiements par QR s'arrêtent (passerelle en V2, ADR-304) |
 | Volumétrie | `posting` DEVRAIT être partitionné par grand livre ou par mois au-delà de quelques millions de lignes |
-| Langues | Toutes les interfaces en français et en anglais |
+| Langues | Cinq langues dans toutes les interfaces : français, anglais, espagnol, italien, portugais (ADR-249, ADR-276). Français par défaut et en repli. Relecture par une personne de langue maternelle avant la production (OP-N298). Message envoyé (SMS, WhatsApp, e-mail) : langue de l'application au moment de la demande, sinon celle de l'événement, sinon le français ; aujourd'hui les notifications du personnel partent en français seulement (OP-N315) |
+| Accessibilité | WCAG 2.1 niveau AA pour l'app festivalier, le back-office et l'app des terminaux (audit, D-032), contrôlé automatiquement dans chaque application. Défauts connus à corriger au back-office : contraste (OP-N251) et focus des dialogues (OP-N259) |
 | Observabilité | Journaux structurés avec `X-Request-Id`, métriques (latence, erreurs, taille des files hors ligne), alertes des contrôles §12.2 |
 | Sauvegardes | Sauvegardes chiffrées, copiées dans une seconde région, restauration testée |
 

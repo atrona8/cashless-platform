@@ -17,7 +17,7 @@
 C4Context
     title Contexte système — Cashless Platform
 
-    Person(fest, "Festivalier", "Paie, recharge, se fait rembourser")
+    Person(fest, "Festivalier", "Achète des UV, paie, consulte son solde")
     Person(staff, "Staff terrain", "Vendeurs, caissiers, superviseurs")
     Person(admins, "Administrateurs", "Plateforme, prestataire, organisateur, commerçant")
 
