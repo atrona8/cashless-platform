@@ -17,6 +17,9 @@ requirement_refs:
 planning_base_branch: feat/rattrapage-spec20
 merge_target_branch: feat/rattrapage-spec20
 branch_strategy: Planning artifacts for this mission were generated on feat/rattrapage-spec20. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/rattrapage-spec20 unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-rattrapage-spec20-01MACG2E
+base_commit: c209ad1c36dba013272abfad7a65b615e93318f2
+created_at: '2026-12-21T15:38:28.038615+00:00'
 subtasks:
 - T027
 - T028
