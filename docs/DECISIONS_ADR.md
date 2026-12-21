@@ -373,6 +373,8 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-402 | Panne grave pendant `LIVE` : 5 minutes de données perdues au plus, reprise en 1 heure ; trois événements simultanés ; complète ADR-45 (audit, D-033, D-034) | Acceptée, décisions du porteur du 18/12/2026 ; à prouver |
 | ADR-403 | Double authentification obligatoire des administrateurs (audit, D-036) | Acceptée, décision du porteur du 18/12/2026 ; à configurer (mission d'hébergement) |
 | ADR-404 | Fermeture du compte et copie des données sur demande au support, sans écran dans l'app (audit, D-039) | Acceptée, décision du porteur du 18/12/2026, risque accepté |
+| ADR-405 | Alertes critiques envoyées à une personne d'astreinte, seconde personne après 10 minutes ; modifie ADR-198 (audit, D-041) | Acceptée, décision du porteur du 18/12/2026 ; à coder |
+| ADR-406 | Deux environnements, démo et production, sans recette (audit, D-042) | Acceptée, décision du porteur du 18/12/2026, risque accepté |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7610,3 +7612,19 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Raison.** Choix du porteur ; la recommandation était un écran dans l'app.
 - **Levée.** Vérifier les règles des magasins avant la publication (mission de l'app festivalier) ; ajouter l'écran si elles l'exigent ou si le juriste le demande.
 - **À écrire.** Procédure de support (preuve d'identité, délai, trace), avec l'outil d'anonymisation (D-028).
+
+## ADR-405 — Alertes critiques envoyées à une personne d'astreinte
+
+- **Statut** : Acceptée, décision du porteur du 18/12/2026 (audit, Q-D12-01, décision D-041). **Renforcement.** Modifie ADR-198 ; lève OP-N132 une fois codée.
+- **Contexte.** Les alertes s'écrivent dans un journal et n'atteignent personne. L'écart devait finir avec la mission 12b, close depuis.
+- **Décision.** Les alertes critiques partent par WhatsApp et e-mail à la personne d'astreinte ; sans accusé de réception en 10 minutes, une seconde est prévenue.
+- **Conséquences.** S'appuie sur le processus `notifier`. Deux personnes à désigner. Le test de borne d'OP-N132 est à inverser. Mission d'hébergement, ou petite mission avant elle.
+
+## ADR-406 — Deux environnements : démo et production
+
+- **Statut** : Acceptée, décision du porteur du 18/12/2026 (audit, Q-D12-02, décision D-042).
+- **Décision.** Pas d'environnement de recette. La recette, le test de charge, le test d'intrusion et l'essai de restauration se font sur la production avant son ouverture, puis ses données sont effacées.
+- **Risque accepté (OP-N376).** Le premier essai en configuration réelle se fait en production. Après l'ouverture, une correction n'est plus essayée nulle part en configuration de production.
+- **Raison.** Choix du porteur ; la recommandation était trois environnements.
+- **Levée.** À revoir après le premier événement réel, ou à la première correction urgente difficile à essayer.
+- **Contrôles.** Les faux refusent le démarrage en production (`CLAUDE.md`, règle 2) ; aucune clé ni donnée partagée avec la démo ; effacement des données de recette vérifié avant l'ouverture.

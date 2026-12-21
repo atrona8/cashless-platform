@@ -1484,6 +1484,16 @@ Le passage d'un statut au suivant DOIT être refusé tant que ses conditions ne 
 
 Tâches planifiées ; tout échec DOIT déclencher une alerte à l'exploitation.
 
+**Envoi des alertes (audit, D-041 ; ADR-405).** Une alerte **critique** part par WhatsApp et par e-mail à la personne d'astreinte de la plateforme, qui en accuse réception ; sans accusé en 10 minutes, une seconde personne est prévenue. Les autres alertes s'affichent au back-office. À coder : aujourd'hui les alertes n'atteignent personne (OP-N132). Les deux personnes sont à désigner.
+
+| Alerte | Niveau (proposé en phase 3) |
+|---|---|
+| Grand livre déséquilibré, solde en cache faux, compte du mauvais côté | Critique |
+| Scellement rompu ou absent, transaction interrompue après 60 s | Critique |
+| Processus arrêté, base ou serveur d'identité injoignable | Critique |
+| Webhook PSP abandonné, écart PSP pendant `LIVE` | Critique |
+| Terminal sans nouvelle, trou de séquence, écart de caisse, versement de plus de 48 h | Back-office |
+
 | Contrôle | Source | Fréquence |
 |---|---|---|
 | Somme des comptes d'un grand livre = 0 | `ledger_invariant.must_be_zero` | 5 min pendant `LIVE` |
@@ -1716,6 +1726,10 @@ Valeurs d'énumération PostgreSQL, colonnes d'historique (`event.refund_deadlin
 **Modèles de téléphone, réalisation** (ligne « Lecture NFC »). **Mise en œuvre (mission 11b, ADR-235).** La liste est tenue par la plateforme (table de plateforme, sans prestataire ; lecture par tous les administrateurs, écriture par `PLATFORM_ADMIN` seul) : fabricant, modèle, niveau (`RECOMMENDED` ou `TOLERATED`) et date de mesure. Le niveau d'un terminal est **calculé à la lecture** : `RECOMMENDED`, `TOLERATED`, ou `UNTESTED` si son modèle n'est pas dans la liste ou n'est pas connu. Le modèle est **déclaré par le terminal** (champ facultatif `device_model` à l'enrôlement et au signal de vie) : il est informatif et **non vérifié**, et le niveau ne refuse jamais un enrôlement ni l'usage d'un terminal
 
 **Mesures à faire** (mission 13, liste unique) : latence réseau depuis Dakar, **dès maintenant**, car elle peut changer la région (OP-N11) ; lots de 5 000 bracelets (OP-N61) ; import de l'imprimeur (OP-N66) ; verrou des essais de PIN (OP-N80) ; plusieurs instances et recherches (OP-N193, OP-N195, OP-N205) ; ralentissement des lots hors ligne qui s'enchaînent (`docs/10-charte-performance-securite.md`).
+
+**Environnements (audit, D-042 ; ADR-406).** Deux : la démo (mode développement, données fictives) et la production, sans environnement de recette. La recette de la V1, le test de charge, le test d'intrusion et l'essai de restauration se font sur la production avant son ouverture ; ses données sont ensuite effacées. Les clés, comptes et données de la démo NE DOIVENT JAMAIS servir en production.
+
+**Guide d'exploitation.** Il DOIT exister et avoir été essayé avant le premier événement réel : mise en service, migration, retour arrière, restauration, arrêt d'urgence, suivi d'un jour d'événement, fiches d'incident (§13.6). Sans lui, la reprise en 1 heure ne peut pas être tenue.
 
 ## 16. Critères d'acceptation
 
