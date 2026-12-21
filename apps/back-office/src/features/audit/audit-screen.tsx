@@ -78,7 +78,7 @@ interface Choice {
 }
 const toChoiceOption = (c: Choice): ComboboxOption => ({
   value: c.id,
-  label: c.name ? `${c.name} · ${c.id.slice(0, 8)}` : c.id.slice(0, 8),
+  label: c.name || c.id.slice(0, 8),
   hint: c.id.slice(0, 8),
 });
 

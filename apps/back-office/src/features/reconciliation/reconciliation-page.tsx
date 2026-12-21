@@ -25,7 +25,7 @@ const TABS = [
 
 const toOption = (e: EventRow): ComboboxOption => ({
   value: e.event_id,
-  label: `${e.name} · ${e.event_id.slice(0, 8)}`,
+  label: e.name,
 });
 
 /** OPE-16 (prestataire) et ORG-22 (organisateur, `?event=`) : l'API ne rend que les événements permis. */

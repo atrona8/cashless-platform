@@ -19,7 +19,7 @@ import { effectText } from './effects';
 import { PayloadSummary } from './payload-summary';
 import { APPROVALS_MESSAGES, enumLabel } from './messages';
 import { ObjectLabel } from '@/components/object-label';
-import type { ObjectType } from '@/lib/names/types';
+import { TARGET_TYPES } from './target-types';
 
 export function ApprovalDetail({ approvalRequestId }: { approvalRequestId: string }) {
   return (
@@ -28,16 +28,6 @@ export function ApprovalDetail({ approvalRequestId }: { approvalRequestId: strin
     </RequireOperation>
   );
 }
-
-const TARGET_TYPES: Record<string, ObjectType> = {
-  EVENT_GO_LIVE: 'event',
-  EVENT_SETTINGS_CHANGE: 'event',
-  EVENT_OPERATOR_SETTINGS_CHANGE: 'event',
-  EVENT_PSP_SELECTION: 'event',
-  FEE_RULE_CHANGE: 'event',
-  PARTICIPATION_CHANGE: 'event',
-  WAIVE_SEQ_GAP: 'device',
-};
 
 /** Objet visé : son nom quand l'action le désigne par un type lisible, sinon 8 caractères (identifiant au survol). */
 function TargetLabel({ action, id }: { action: string; id: string }) {

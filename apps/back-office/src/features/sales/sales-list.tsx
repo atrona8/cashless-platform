@@ -24,8 +24,7 @@ import { formatDateTime } from '@/lib/format';
 import { localToUtcIso } from '@/features/events/zoned';
 import { useEvent } from '@/features/events/use-event';
 import { salesMessages } from './messages';
-import { ShortId } from './short-id';
-import { ObjectLabel } from '@/components/object-label';
+import { NamedId } from './short-id';
 import { useSaleFilterData } from './use-sale-filters';
 
 type SaleRow = Ok<'listEventSales'>['data'][number];
@@ -53,12 +52,6 @@ function NoEvent() {
       </Banner>
     </>
   );
-}
-
-/** « nom · 8 car. » quand le nom est connu, sinon l'identifiant abrégé. */
-function NamedId({ id, name }: { id: string | null | undefined; name?: string }) {
-  if (!id || !name) return <ShortId id={id} />;
-  return <span title={id}>{`${name} · ${id.slice(0, 8)}`}</span>;
 }
 
 function slug(text: string): string {
@@ -111,14 +104,14 @@ function SalesTable({ eventId }: { eventId: string }) {
     { header: t('col.amount'), value: (s) => Number(s.amount) },
     {
       header: t('col.pos'),
-      value: (s) => (s.pos_id ? (filters.posNames.get(s.pos_id) ?? s.pos_id) : null),
+      value: (s) => s.pos_name ?? s.pos_id,
     },
-    { header: t('col.merchant'), value: (s) => s.merchant_id },
+    { header: t('col.merchant'), value: (s) => s.merchant_name ?? s.merchant_id },
     {
       header: t('col.vendor'),
-      value: (s) => (s.vendor_id ? (filters.vendorNames.get(s.vendor_id) ?? s.vendor_id) : null),
+      value: (s) => s.vendor_name ?? s.vendor_id,
     },
-    { header: t('col.device'), value: (s) => s.device_id },
+    { header: t('col.device'), value: (s) => s.device_name ?? s.device_id },
     { header: t('col.channel'), value: (s) => t(`channel.${s.channel}`) },
     { header: t('col.status'), value: (s) => t(`status.${s.status}`) },
   ];
@@ -289,42 +282,22 @@ function SalesTable({ eventId }: { eventId: string }) {
             {
               key: 'pos',
               header: t('col.pos'),
-              cell: (s) => (
-                <NamedId
-                  id={s.pos_id}
-                  name={s.pos_id ? filters.posNames.get(s.pos_id) : undefined}
-                />
-              ),
+              cell: (s) => <NamedId id={s.pos_id} name={s.pos_name} />,
             },
             {
               key: 'merchant',
               header: t('col.merchant'),
-              cell: (s) =>
-                s.merchant_id ? (
-                  <ObjectLabel type="merchant" id={s.merchant_id} />
-                ) : (
-                  <ShortId id={s.merchant_id} />
-                ),
+              cell: (s) => <NamedId id={s.merchant_id} name={s.merchant_name} />,
             },
             {
               key: 'vendor',
               header: t('col.vendor'),
-              cell: (s) => (
-                <NamedId
-                  id={s.vendor_id}
-                  name={s.vendor_id ? filters.vendorNames.get(s.vendor_id) : undefined}
-                />
-              ),
+              cell: (s) => <NamedId id={s.vendor_id} name={s.vendor_name} />,
             },
             {
               key: 'device',
               header: t('col.device'),
-              cell: (s) =>
-                s.device_id ? (
-                  <ObjectLabel type="device" id={s.device_id} />
-                ) : (
-                  <ShortId id={s.device_id} />
-                ),
+              cell: (s) => <NamedId id={s.device_id} name={s.device_name} />,
             },
             { key: 'channel', header: t('col.channel'), cell: (s) => t(`channel.${s.channel}`) },
             {

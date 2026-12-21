@@ -126,6 +126,9 @@ const CLOSING_STEPS = [
   'PROMO_EXPIRY',
 ] as const;
 
+/** Période d'un graphe d'événement. */
+const CHART_PERIOD = ['period', 'from', 'to'];
+
 export const BFF_OPERATIONS = {
   getStaffProfile: { method: 'GET', path: '/staff/me', pathParams: [], query: [] },
   listEvents: {
@@ -709,6 +712,15 @@ export const BFF_OPERATIONS = {
     'operator_id',
     'user_id',
   ]),
+  // --- Mission 14o (ADR-409) : graphes d'un événement ---
+  getEventActivityChart: get(
+    '/events/{event_id}/charts/activity',
+    ['event_id'],
+    [...CHART_PERIOD, 'granularity', 'merchant_id'],
+  ),
+  getEventRankingsChart: get('/events/{event_id}/charts/rankings', ['event_id'], [...CHART_PERIOD]),
+  getEventTopupsChart: get('/events/{event_id}/charts/topups', ['event_id'], [...CHART_PERIOD]),
+  getEventFieldChart: get('/events/{event_id}/charts/field', ['event_id'], [...CHART_PERIOD]),
   getEventAudienceStats: get('/events/{event_id}/audience-stats', ['event_id']),
   // --- Mission AU, WP06 : 27 opérations du contrat (25 de interfaces.md §1 + `getOfflineCeiling` et `getOrganizerOfflinePolicy`), relayées avant tout écran. Le relais ne juge
   // d'aucun droit. `202` (demande à deux) relayé tel quel pour les écritures qui le déclarent. ---

@@ -24,6 +24,7 @@ import { MISSION_14H_OPERATIONS } from '../../support/mission-14h-operations';
 import { MISSION_14I_OPERATIONS } from '../../support/mission-14i-operations';
 import { MISSION_14K_CONTRACT_OPERATIONS } from '../../support/mission-14k-operations';
 import { MISSION_14M_CONTRACT_OPERATIONS } from '../../support/mission-14m-operations';
+import { MISSION_14O_OPERATIONS } from '../../support/mission-14o-operations';
 import { MISSION_AU_MERCHANT_ADMINS_OPERATIONS } from '../../support/mission-au-merchant-admins-operations';
 import { MISSION_K_OPERATIONS } from '../../support/mission-k-operations';
 import { OPERATOR_CONSOLE_OPERATIONS } from './operator-console-isolation-cases/registry';
@@ -93,6 +94,8 @@ function missionRoutes(): Route[] {
       .filter(
         (method) => !MISSION_14M_CONTRACT_OPERATIONS.includes(operations[method]!.operationId!),
       )
+      // Mission 14o (ADR-409) : les quatre graphes d'un événement, liste figée ; cas `event-charts.cases.ts`.
+      .filter((method) => !MISSION_14O_OPERATIONS.includes(operations[method]!.operationId!))
       // Mission K : 23 opérations (profil), liste figée ; preuves dédiées (`profile.cases.ts`).
       .filter((method) => !MISSION_K_OPERATIONS.includes(operations[method]!.operationId!))
       // Mission AU, WP16, ADR-380 : `inviteMerchantAdmin`, `resendMerchantAdminInvitation`, `removeMerchantAdmin`, liste

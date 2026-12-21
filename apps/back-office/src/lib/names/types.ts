@@ -7,4 +7,6 @@ export type ObjectType =
   | 'jurisdiction'
   | 'user'
   | 'device'
-  | 'media_batch';
+  | 'media_batch'
+  | 'pos'
+  | 'participation';

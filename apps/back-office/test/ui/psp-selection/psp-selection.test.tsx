@@ -55,7 +55,7 @@ async function chooseWave() {
   const box = (await screen.findAllByRole('combobox'))[0]!;
   await user.click(box);
   const list = await screen.findByRole('listbox');
-  await user.click(within(list).getByRole('option', { name: /Wave · 00000000/ }));
+  await user.click(within(list).getByRole('option', { name: /Wave/ }));
   return user;
 }
 
@@ -122,7 +122,7 @@ describe('choix de PSP par événement', () => {
     renderWithShell(<PspSelection eventId={EVENT} />, { roles: ['OPERATOR_ADMIN'] });
     await screen.findByText(/Lecture seule/);
     expect(screen.queryByRole('button', { name: 'Enregistrer le choix' })).not.toBeInTheDocument();
-    expect(await screen.findByText(/Choix actuel : Wave · 00000000/)).toBeInTheDocument();
+    expect(await screen.findByText(/Choix actuel : Wave/)).toBeInTheDocument();
     await waitFor(() => expect(post).not.toHaveBeenCalled());
   });
 

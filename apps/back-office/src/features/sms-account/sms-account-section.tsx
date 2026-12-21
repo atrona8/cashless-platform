@@ -27,7 +27,7 @@ interface OperatorRow {
 }
 const operatorOption = (o: OperatorRow): ComboboxOption => ({
   value: o.operator_id,
-  label: `${o.legal_name} · ${o.operator_id.slice(0, 8)}`,
+  label: o.legal_name,
 });
 
 export function SmsAccountSection() {

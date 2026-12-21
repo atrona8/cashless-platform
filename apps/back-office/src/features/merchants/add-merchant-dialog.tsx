@@ -22,7 +22,7 @@ type Merchant = components['schemas']['Merchant'];
 type Created = Ok<'createParticipation'> | { approval_request_id: string };
 const merchantOption = (m: Merchant) => ({
   value: m.merchant_id,
-  label: `${m.legal_name} · ${m.merchant_id.slice(0, 8)}`,
+  label: m.legal_name,
 });
 
 export type AddOutcome = { kind: 'created' } | { kind: 'pending'; approvalRequestId: string };

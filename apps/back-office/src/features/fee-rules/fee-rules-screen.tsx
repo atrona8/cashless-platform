@@ -141,8 +141,11 @@ function FeeRules() {
               cell: (r) => (
                 <>
                   {enumLabel(t, 'scope', r.scope_type)} ·{' '}
-                  {r.scope_type === 'EVENT' ? (
-                    <ObjectLabel type="event" id={r.scope_id} />
+                  {r.scope_type === 'EVENT' || r.scope_type === 'PARTICIPATION' ? (
+                    <ObjectLabel
+                      type={r.scope_type === 'EVENT' ? 'event' : 'participation'}
+                      id={r.scope_id}
+                    />
                   ) : (
                     <span title={r.scope_id}>{r.scope_id.slice(0, 8)}</span>
                   )}

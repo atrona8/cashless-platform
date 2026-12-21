@@ -4,7 +4,7 @@ jest.mock('@/lib/api/bff-client', () => {
   return { ...actual, bffGet: jest.fn(), bffPost: jest.fn() };
 });
 
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { ApiFailure, bffGet } from '@/lib/api/bff-client';
 import { EventDetail } from '@/features/events/event-detail';
 import { renderWithShell } from '../support/render';
@@ -67,9 +67,9 @@ function reads(
 beforeEach(() => mockGet.mockReset());
 
 describe('vue d’ensemble 14g', () => {
-  it('graphique des ventes par heure sur 3 heures, lecture VALID', async () => {
+  it('superviseur (sans les graphes) : ventes par heure sur la liste bornée, lecture VALID', async () => {
     reads();
-    renderWithShell(<EventDetail eventId={EV.event_id} />, { roles: ['ORGANIZER_ADMIN'] });
+    renderWithShell(<EventDetail eventId={EV.event_id} />, { roles: ['SUPERVISOR'] });
     expect(await screen.findByRole('img', { name: /3/ })).toBeInTheDocument();
     expect(mockGet).toHaveBeenCalledWith(
       'listEventSales',
@@ -79,10 +79,27 @@ describe('vue d’ensemble 14g', () => {
 
   it('plafond : 10 pages pleines affichent la mention', async () => {
     reads({ sales: () => page([sale(10, 1)], true) });
-    renderWithShell(<EventDetail eventId={EV.event_id} />, { roles: ['ORGANIZER_ADMIN'] });
+    renderWithShell(<EventDetail eventId={EV.event_id} />, { roles: ['SUPERVISOR'] });
     await screen.findByRole('img', { name: /1/ });
     expect(mockGet.mock.calls.filter((c) => c[0] === 'listEventSales')).toHaveLength(10);
     expect(await screen.findByText(/500/)).toBeInTheDocument();
+  });
+
+  it('organisateur : ventes par les totaux de l’API, aucune liste de ventes lue', async () => {
+    reads();
+    renderWithShell(<EventDetail eventId={EV.event_id} />, { roles: ['ORGANIZER_ADMIN'] });
+    await screen.findByText('Festival Test');
+    await waitFor(() =>
+      expect(mockGet).toHaveBeenCalledWith('getEventActivityChart', {
+        event_id: EV.event_id,
+        period: 'EVENT',
+      }),
+    );
+    expect(mockGet.mock.calls.some((c) => c[0] === 'listEventSales')).toBe(false);
+    expect(screen.getByRole('link', { name: 'Graphes' })).toHaveAttribute(
+      'href',
+      `/fr/events/${EV.event_id}/charts`,
+    );
   });
 
   it('« À traiter » : anomalies et condition non remplie, avec leurs liens', async () => {

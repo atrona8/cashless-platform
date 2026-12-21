@@ -211,8 +211,11 @@ export function FeeRuleForm({
         {replacing ? (
           <p className="text-sm text-ink2">
             {t('field.object')} :{' '}
-            {rule.scope_type === 'EVENT' ? (
-              <ObjectLabel type="event" id={rule.scope_id} />
+            {rule.scope_type === 'EVENT' || rule.scope_type === 'PARTICIPATION' ? (
+              <ObjectLabel
+                type={rule.scope_type === 'EVENT' ? 'event' : 'participation'}
+                id={rule.scope_id}
+              />
             ) : (
               <span className="font-mono" title={rule.scope_id}>
                 {rule.scope_id.slice(0, 8)}

@@ -50,11 +50,11 @@ interface EventRow {
 }
 const organizerOption = (o: OrganizerRow) => ({
   value: o.organizer_id,
-  label: `${o.legal_name} · ${o.organizer_id.slice(0, 8)}`,
+  label: o.legal_name,
 });
 const eventOption = (e: EventRow) => ({
   value: e.event_id,
-  label: `${e.name} · ${e.event_id.slice(0, 8)}`,
+  label: e.name,
 });
 
 function fieldFailure(pointer: string, message: string): ApiFailure {

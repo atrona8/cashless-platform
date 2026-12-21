@@ -62,7 +62,7 @@ function asChoices(
     if (typeof id !== 'string' || !id) continue;
     const raw = rec[nameKey];
     const name = typeof raw === 'string' && raw ? raw : id;
-    out.push({ id, name, label: `${name} · ${id.slice(0, 8)}` });
+    out.push({ id, name, label: name });
   }
   return out.sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
 }

@@ -24,6 +24,7 @@ import { ProfileVaultModule } from './profile/vault/profile-photo-vault';
 import { ProfileSelfModule } from './profile/self/profile-self.module';
 import { ProfileSupportModule } from './profile/support/profile-support.module';
 import { AudienceStatsModule } from './profile/stats/audience-stats.module';
+import { EventChartsModule } from './event-charts/event-charts.module';
 import { ProblemFilter } from './errors/problem.filter';
 import { EventsModule } from './events/events.module';
 import { HealthModule } from './health/health.controller';
@@ -101,6 +102,8 @@ import { WorkerRegistry } from './processes/worker';
     // Mission K (WP08) : lecture du profil par le support, statistiques du public d'un événement.
     ProfileSupportModule,
     AudienceStatsModule,
+    // Graphes d'un événement (mission 14o, ADR-409) : lectures seulement.
+    EventChartsModule,
     // Authentification des festivaliers par code à usage unique (faux envoyeur jusqu'à la mission 12b).
     CustomerAuthModule,
     // Mission K (lot WP07) : téléphone vérifié par code (festivalier et personnel).

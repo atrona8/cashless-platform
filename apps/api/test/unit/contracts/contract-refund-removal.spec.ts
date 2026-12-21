@@ -7,6 +7,7 @@
 // dont les ajouts sont déjà dans la cible. Base absente : le test ÉCHOUE (il ne passe jamais en silence).
 import { withoutAuditAu1 } from './audit-au1-strip';
 import { withoutAuditAuMerchantAdmins } from './audit-au-merchant-admins-strip';
+import { withoutMission14o } from './mission-14o-strip';
 import { withoutAuditAuKcSync } from './audit-au-kc-sync-strip';
 import { withoutAuditAuVendors } from './audit-au-vendors-strip';
 import { withoutAuditAu3 } from './audit-au3-strip';
@@ -397,7 +398,9 @@ const next = withoutContractStep1(
                   withoutAuditAu1(
                     withoutAuditAuMerchantAdmins(
                       withoutAuditAuVendors(
-                        withoutAuditAuKcSync(parse(readFileSync(join(ROOT, CONTRACT), 'utf8'))),
+                        withoutAuditAuKcSync(
+                          withoutMission14o(parse(readFileSync(join(ROOT, CONTRACT), 'utf8'))),
+                        ),
                       ),
                     ),
                   ),

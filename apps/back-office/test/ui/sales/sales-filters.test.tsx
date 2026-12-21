@@ -31,6 +31,10 @@ const sale = (n: number, over: Record<string, unknown> = {}) => ({
   merchant_id: MERCHANT_ID,
   vendor_id: VENDOR_ID,
   device_id: 'dddddddd-1111-4111-8111-aaaaaaaaaaaa',
+  pos_name: 'Bar nord',
+  merchant_name: 'Chez Awa',
+  vendor_name: 'Awa',
+  device_name: 'Poste 1',
   source: 'ONLINE',
   channel: 'NFC',
   status: 'VALID',
@@ -87,9 +91,7 @@ describe('filtres de la liste des ventes', () => {
     expect(calls('listVendors').length).toBeGreaterThan(0);
     // La colonne affiche le nom connu.
     expect(
-      (await screen.findAllByTitle(POS_A)).some((e) =>
-        /Bar nord · pppppppp/.test(e.textContent ?? ''),
-      ),
+      (await screen.findAllByTitle(POS_A)).some((e) => /Bar nord/.test(e.textContent ?? '')),
     ).toBe(true);
   });
 
@@ -133,7 +135,7 @@ describe('export CSV', () => {
     });
 
   it('en-tête exact et une ligne par vente chargée, sans donnée de festivalier', async () => {
-    route(page([sale(1), sale(2, { status: 'REVERSED', pos_id: POS_B })]));
+    route(page([sale(1), sale(2, { status: 'REVERSED', pos_id: POS_B, pos_name: 'Zèbre' })]));
     renderWithShell(<SalesList eventId={EVENT_ID} />, { roles: ['OPERATOR_ADMIN'] });
     await userEvent.click(await screen.findByRole('combobox', { name: 'Vendeur' }));
     await screen.findByRole('option', { name: 'Awa' });
@@ -144,7 +146,7 @@ describe('export CSV', () => {
     const lines = text.trim().split('\r\n');
     expect(lines[0]).toBe('Date;Montant;Point de vente;Commerçant;Vendeur;Terminal;Canal;Statut');
     expect(lines).toHaveLength(3);
-    expect(lines[1]).toContain(';1500;Bar nord;' + MERCHANT_ID + ';Awa;');
+    expect(lines[1]).toContain(';1500;Bar nord;Chez Awa;Awa;Poste 1;');
     expect(lines[2]).toContain(';Zèbre;');
     expect(lines[2]).toContain(';Annulée');
     expect(calls('listEventSales').length).toBe(before);
@@ -165,26 +167,34 @@ describe('export CSV', () => {
   });
 });
 
-describe('détail : vendeur nommé', () => {
-  it('prestataire : nom et identifiant abrégé', async () => {
-    route(null);
-    renderWithShell(<SaleDetail transactionId={sale(1).transaction_id} />, {
-      roles: ['OPERATOR_ADMIN'],
-    });
-    expect(await screen.findByText('Awa · vvvvvvvv')).toBeInTheDocument();
-    expect(calls('listVendors')[0]?.[1]).toEqual(
-      expect.objectContaining({ merchant_id: MERCHANT_ID }),
-    );
+describe('noms rendus avec la vente (ADR-410)', () => {
+  it.each(['ORGANIZER_ADMIN', 'SUPERVISOR'] as const)(
+    '%s : liste, le vendeur, le point de vente, le commerçant et le terminal par leur nom',
+    async (role) => {
+      route(page([sale(1)]));
+      renderWithShell(<SalesList eventId={EVENT_ID} />, { roles: [role] });
+      expect(await screen.findByTitle(VENDOR_ID)).toHaveTextContent(/^Awa$/);
+      expect(screen.getByTitle(POS_A)).toHaveTextContent(/^Bar nord$/);
+      expect(screen.getByTitle(MERCHANT_ID)).toHaveTextContent(/^Chez Awa$/);
+      expect(screen.getByText('Poste 1')).toBeInTheDocument();
+      expect(calls('getMerchant')).toHaveLength(0);
+      expect(calls('getDevice')).toHaveLength(0);
+    },
+  );
+
+  it('sans nom : identifiant court, jamais une cellule vide', async () => {
+    route(page([sale(1, { vendor_name: null })]));
+    renderWithShell(<SalesList eventId={EVENT_ID} />, { roles: ['SUPERVISOR'] });
+    expect(await screen.findByTitle(VENDOR_ID)).toHaveTextContent('vvvvvvvv');
   });
 
-  it('organisateur : nom du vendeur lu par listVendors (ADR-377)', async () => {
+  it('détail : noms de la vente, sans lecture de la liste des vendeurs', async () => {
     route(null);
     renderWithShell(<SaleDetail transactionId={sale(1).transaction_id} />, {
-      roles: ['ORGANIZER_ADMIN'],
+      roles: ['SUPERVISOR'],
     });
-    expect(await screen.findByText('Awa · vvvvvvvv')).toBeInTheDocument();
-    expect(calls('listVendors')[0]?.[1]).toEqual(
-      expect.objectContaining({ merchant_id: MERCHANT_ID }),
-    );
+    expect(await screen.findByText('Awa')).toHaveAttribute('title', VENDOR_ID);
+    expect(screen.getByText('Bar nord')).toBeInTheDocument();
+    expect(calls('listVendors')).toHaveLength(0);
   });
 });

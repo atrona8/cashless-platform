@@ -1614,6 +1614,26 @@
       "source": "apps/api/src/profile/stats/audience-stats.controller.ts:20",
       "note": "access.actor(req, ['ORGANIZER_ADMIN', 'OPERATOR_ADMIN']) ; ADR-355"
     },
+    "getEventActivityChart": {
+      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN", "MERCHANT_ADMIN"],
+      "source": "apps/api/src/event-charts/event-charts.controller.ts:12",
+      "note": "mission 14o, ADR-409 ; merchantScopeOf : ventes de ses commerçants participants seulement"
+    },
+    "getEventRankingsChart": {
+      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN", "MERCHANT_ADMIN"],
+      "source": "apps/api/src/event-charts/event-charts.controller.ts:18",
+      "note": "mission 14o, ADR-409 ; merchantScopeOf : ventes de ses commerçants participants seulement"
+    },
+    "getEventTopupsChart": {
+      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
+      "source": "apps/api/src/event-charts/event-charts.controller.ts:24",
+      "note": "mission 14o, ADR-409 ; WIDE_ROLES ; un commerçant : 403"
+    },
+    "getEventFieldChart": {
+      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
+      "source": "apps/api/src/event-charts/event-charts.controller.ts:30",
+      "note": "mission 14o, ADR-409 ; WIDE_ROLES ; un commerçant : 403"
+    },
     "enableUser": {
       "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
       "source": "apps/api/src/identity/users/users.controller.ts:90",

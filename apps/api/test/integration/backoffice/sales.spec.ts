@@ -101,6 +101,46 @@ describe('ventes du back-office', () => {
     expect([...times].sort().reverse()).toEqual(times);
   });
 
+  it('ADR-410 : noms des objets rendus à tous les lecteurs ; du vendeur, le nom seulement, fiche toujours fermée', async () => {
+    // Vendeur et participation posés en `replica` : lus seulement (le jeu n'a pas de créateur).
+    await withOwner(async (db) => {
+      await db.query('BEGIN');
+      await db.query('SET LOCAL session_replication_role = replica');
+      await db.query(
+        `INSERT INTO vendor (id, operator_id, merchant_id, display_name, created_by)
+         VALUES ($1, $2, $3, 'Awa Test', $1)`,
+        [fx.vendors[0], w.ops.a, fx.merchants[0]],
+      );
+      await db.query(
+        `UPDATE merchant_participation SET link_type = 'EXTERNAL' WHERE merchant_id = $1`,
+        [fx.merchants[0]],
+      );
+      await db.query('COMMIT');
+    });
+    for (const who of [w.operatorAdminA, w.organizerAdminA, w.supervisorA, merchantAdmin0]) {
+      const rows = await all(who, `&vendor_id=${fx.vendors[0]}`);
+      expect(rows.length).toBeGreaterThan(0);
+      for (const r of rows) {
+        expect(r.vendor_name).toBe('Awa Test');
+        expect(r.pos_name).toMatch(/^PDV /);
+        expect(r.merchant_name).toMatch(/^Commerçant /);
+        expect(r.device_name).toMatch(/^S-/);
+        // Borne d'OP-N377 : aucun autre champ du vendeur n'apparaît dans une vente.
+        expect(Object.keys(r).filter((k) => k.startsWith('vendor'))).toEqual([
+          'vendor_id',
+          'vendor_name',
+        ]);
+      }
+      const one = await detail(who, String(rows[0]!.transaction_id));
+      expect(one.body.vendor_name).toBe('Awa Test');
+      expect(contractViolations('SaleDetail', one.body)).toEqual([]);
+    }
+    const card = await request(app.getHttpServer())
+      .get(`/v1/vendors/${fx.vendors[0]}`)
+      .set('Authorization', `Bearer ${w.supervisorA.token}`);
+    expect(card.status).toBe(403);
+  });
+
   it.each([
     ['organisateur', () => w.organizerAdminA],
     ['superviseur de l’organisateur', () => w.supervisorA],
@@ -263,7 +303,7 @@ describe('ventes du back-office', () => {
     );
   });
 
-  it('minimisation : aucune clé ni valeur de portefeuille, bracelet, nom, numéro ou courriel', async () => {
+  it('minimisation : aucune clé ni valeur de portefeuille, bracelet, numéro ou courriel ; seuls noms : les quatre d’ADR-410', async () => {
     const wallet = w.ids.walletA;
     const bodies = [
       (await list(w.operatorAdminA, '?limit=200')).body,
@@ -271,12 +311,13 @@ describe('ventes du back-office', () => {
       (await detail(w.operatorAdminA, fx.reversedId)).body,
     ];
     const names = ['Commerçant', 'Organisateur', 'Événement'];
-    const seen: string[] = [];
+    const allowed = ['pos_name', 'merchant_name', 'vendor_name', 'device_name'];
+    const seen = new Set<string>();
     const walk = (v: unknown, key = ''): void => {
       if (Array.isArray(v)) return v.forEach((x) => walk(x, key));
       if (v !== null && typeof v === 'object') {
         for (const [k, x] of Object.entries(v)) {
-          seen.push(k);
+          seen.add(k);
           walk(x, k);
         }
         return;
@@ -285,12 +326,12 @@ describe('ventes du back-office', () => {
       expect(text).not.toMatch(/\+\d{8,}/);
       expect(text).not.toMatch(/@/);
       expect(text).not.toBe(wallet);
-      for (const n of names) expect(text).not.toContain(n);
+      if (!allowed.includes(key)) for (const n of names) expect(text).not.toContain(n);
     };
     bodies.forEach((b) => walk(b));
-    expect(seen.filter((k) => /wallet|media|bracelet|phone|email|name|customer/i.test(k))).toEqual(
-      [],
-    );
+    expect(
+      [...seen].filter((k) => /wallet|media|bracelet|phone|email|name|customer/i.test(k)).sort(),
+    ).toEqual([...allowed].sort());
     expect(JSON.stringify(bodies)).not.toContain(wallet);
   });
 

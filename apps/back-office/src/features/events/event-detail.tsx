@@ -76,6 +76,14 @@ function EventDetailBody({ eventId }: { eventId: string }) {
       icon: 'smartphone',
     });
 
+  if (can('getEventActivityChart'))
+    links.push({
+      key: 'charts',
+      href: `/${locale}/events/${encodeURIComponent(ev.event_id)}/charts`,
+      label: t('links.charts'),
+      icon: 'layout-dashboard',
+    });
+
   if (can('getEventAudienceStats'))
     links.push({
       key: 'aud',

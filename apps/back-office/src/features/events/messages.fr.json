@@ -173,6 +173,7 @@
   "config.levelName.EVENT": "l'événement",
   "config.levelName.PARTICIPATION": "la participation du commerçant",
   "links.audience": "Public",
+  "links.charts": "Graphes",
   "admins.single": "Cet organisateur n'a pas deux administrateurs actifs. La mise en service, le règlement et la clôture demandent deux personnes : ajoutez un second administrateur avant l'événement.",
   "choice.version": "version {n}",
   "choice.since": "depuis le {date}",

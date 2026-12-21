@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { holdsActionRole, rolesForAction } from './action-roles';
+import { TARGET_TYPES } from './target-types';
+import { useObjectName } from '@/lib/names/use-object-name';
 import { canDecide } from './can-decide';
 import { PayloadSummary } from './payload-summary';
 import { COHERENCE_MESSAGES } from '@/features/coherence/messages';
@@ -52,6 +54,11 @@ export function DecisionPanel({ request }: { request: ApprovalRequest }) {
   const [stale, setStale] = useState(false);
 
   const expired = new Date(request.expires_at).getTime() <= Date.now();
+  const targetType = TARGET_TYPES[request.action];
+  const targetName = useObjectName(
+    targetType ?? 'event',
+    targetType && request.target_id ? request.target_id : '',
+  );
   const decidable = request.status === 'PENDING' && !expired;
   const mine = request.requested_by === staff.profile.user_id;
   const canApprove = staff.can('approveApprovalRequest');
@@ -67,7 +74,7 @@ export function DecisionPanel({ request }: { request: ApprovalRequest }) {
   };
   const vars = {
     action: enumLabel(t, 'action', request.action),
-    target: request.target_id ? request.target_id.slice(0, 8) : t('none'),
+    target: targetName ?? (request.target_id ? request.target_id.slice(0, 8) : t('none')),
   };
 
   return (

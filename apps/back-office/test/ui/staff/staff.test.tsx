@@ -188,7 +188,7 @@ describe('personnel (ORG-11)', () => {
       const labels = within(await screen.findByRole('listbox'))
         .getAllByRole('option')
         .map((o) => o.textContent);
-      expect(labels).toEqual(['Alpha Live · aaaaaaaa', 'Zèbre Productions · bbbbbbbb']);
+      expect(labels).toEqual(['Alpha Live', 'Zèbre Productions']);
       expect(get).toHaveBeenCalledWith(
         'listOrganizers',
         expect.objectContaining({ operator_id: OP }),
@@ -216,14 +216,14 @@ describe('personnel (ORG-11)', () => {
       const { user } = await open('SUPERVISOR', 'EVENT', ORGANIZER.roles);
       await user.click(await screen.findByRole('combobox', { name: 'Événement' }));
       expect(
-        await screen.findByRole('option', { name: 'Festival Dakar · 44444444' }),
+        await screen.findByRole('option', { name: 'Festival Dakar' }),
       ).toBeInTheDocument();
       // Aucun rôle d'événement sur un événement clos : il n'est pas proposé.
       expect(screen.queryByRole('option', { name: /Festival Clos/ })).toBeNull();
       await pick('Rôle', ROLE_LABEL.MERCHANT_ADMIN!);
       await user.click(await screen.findByRole('combobox', { name: 'Commerçant' }));
       expect(
-        await screen.findByRole('option', { name: 'Chez Awa · cccccccc' }),
+        await screen.findByRole('option', { name: 'Chez Awa' }),
       ).toBeInTheDocument();
       expect(get).toHaveBeenCalledWith(
         'listMerchants',

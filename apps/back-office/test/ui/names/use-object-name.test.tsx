@@ -22,7 +22,7 @@ describe('NFR-004 : une lecture par objet', () => {
         ))}
       </>,
     );
-    expect(await screen.findByText('E00000050 · 00000050')).toBeInTheDocument();
+    expect(await screen.findByText('E00000050')).toBeInTheDocument();
     expect(get.mock.calls.length).toBeLessThanOrEqual(50);
     expect(get).toHaveBeenCalledTimes(50);
   });
@@ -36,7 +36,7 @@ describe('NFR-004 : une lecture par objet', () => {
         ))}
       </>,
     );
-    await waitFor(() => expect(screen.getAllByText('Gala · 00000001')).toHaveLength(10));
+    await waitFor(() => expect(screen.getAllByText('Gala')).toHaveLength(10));
     expect(get).toHaveBeenCalledTimes(1);
   });
 
@@ -54,8 +54,8 @@ describe('NFR-004 : une lecture par objet', () => {
         <ObjectLabel type="user" id={uuid(2)} />
       </>,
     );
-    expect(await screen.findByText('Moussa · 00000002')).toBeInTheDocument();
-    expect(screen.getByText('Awa · 00000001')).toBeInTheDocument();
+    expect(await screen.findByText('Moussa')).toBeInTheDocument();
+    expect(screen.getByText('Awa')).toBeInTheDocument();
     expect(get).toHaveBeenCalledTimes(1);
   });
 
@@ -91,7 +91,7 @@ describe('NFR-007 : aucune fuite', () => {
       has_more: false,
     });
     const { container, queryClient } = renderWithShell(<ObjectLabel type="user" id={uuid(1)} />);
-    expect(await screen.findByText('Awa Diop · 00000001')).toBeInTheDocument();
+    expect(await screen.findByText('Awa Diop')).toBeInTheDocument();
     const html = container.innerHTML;
     expect(html).not.toContain('awa@example.org');
     expect(html).not.toContain('+221700000000');

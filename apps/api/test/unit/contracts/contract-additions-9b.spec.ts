@@ -2,6 +2,7 @@
 // par le porteur le 17/11/2026, et ne modifie rien d'existant. Base : contrat de la fin de la 9a.
 import { withoutAuditAu1 } from './audit-au1-strip';
 import { withoutAuditAuMerchantAdmins } from './audit-au-merchant-admins-strip';
+import { withoutMission14o } from './mission-14o-strip';
 import { withoutAuditAuKcSync } from './audit-au-kc-sync-strip';
 import { withoutAuditAuVendors } from './audit-au-vendors-strip';
 import { withoutAuditAu3 } from './audit-au3-strip';
@@ -60,7 +61,9 @@ const next = withoutContractStep1(
                   withoutAuditAu1(
                     withoutAuditAuMerchantAdmins(
                       withoutAuditAuVendors(
-                        withoutAuditAuKcSync(parse(readFileSync(join(ROOT, CONTRACT), 'utf8'))),
+                        withoutAuditAuKcSync(
+                          withoutMission14o(parse(readFileSync(join(ROOT, CONTRACT), 'utf8'))),
+                        ),
                       ),
                     ),
                   ),

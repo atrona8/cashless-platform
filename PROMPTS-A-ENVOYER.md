@@ -2048,6 +2048,9 @@ vendeurs et le catalogue : la mission les ajoute.
 > ventes** (droit nouveau, borné à son commerce, décision du porteur). Export **CSV et Excel** de chaque graphe. **Lot unique rapide,
 > hors boucle Spec Kitty** (décision du porteur), relecture complète du code avant la PR. Aujourd'hui la fiche n'a que
 > les ventes par heure, calculées par le navigateur sur une liste bornée : les totaux passent au serveur.
+>
+> Ajout du porteur le même jour : **le nom au lieu de l'identifiant** partout où un objet a un nom (vendeurs de `/sales` d'abord).
+> Le nom du vendeur est rendu à tous ceux qui voient la vente (ADR-410, OP-N377 : à soumettre au juriste, puis mission AF si besoin).
 
 - [ ] /spec-kitty.specify Graphes d'un événement au back-office : ventes et recharges dans le temps (montant, nombre, annulations, panier moyen, heures de pointe) ; classement et évolution des commerçants, points de vente et articles ; recharges par moyen et paiements en ligne échoués ; UV vendues, dépensées et restantes, bracelets actifs, terminaux et ventes hors ligne, anomalies.
 - [ ] /spec-kitty.plan Totaux calculés par l'API, jamais dans le navigateur ; heures dans le fuseau de l'événement ; annulations déduites ; aucune donnée personnelle ; requêtes bornées et mesurées sur un gros événement ; `contract-baseline.json` avec la décision du porteur ; graphes accessibles (tableau de repli, WCAG 2.1 AA), cinq langues, thème clair et sombre ; dépendance de graphes nouvelle à soumettre au porteur (ADR-78), sinon SVG comme `hourly-bars.tsx`.

@@ -15,8 +15,7 @@ import type { Ok } from '@/lib/api/types';
 import { useLocale, useT } from '@/lib/i18n';
 import { useEvent } from '@/features/events/use-event';
 import { salesMessages } from './messages';
-import { ShortId } from './short-id';
-import { useVendorName } from './use-sale-filters';
+import { NamedId } from './short-id';
 import { ObjectLabel } from '@/components/object-label';
 import { SaleCancellation } from './sale-cancellation';
 import { PaymentCard } from './payment-card';
@@ -39,7 +38,6 @@ function SaleDetailBody({ transactionId }: { transactionId: string }) {
     queryFn: () => bffGet<Ok<'getSale'>>('getSale', { transaction_id: transactionId }),
   });
   const event = useEvent(q.data?.event_id);
-  const vendorName = useVendorName(q.data?.merchant_id, q.data?.vendor_id);
   if (q.error) return <ErrorBanner error={q.error} onRetry={() => void q.refetch()} />;
   const s = q.data;
   if (!s) return <Loading />;
@@ -72,31 +70,12 @@ function SaleDetailBody({ transactionId }: { transactionId: string }) {
               },
               { label: t('col.channel'), value: t(`channel.${s.channel}`) },
               { label: t('detail.source'), value: t(`source.${s.source}`) },
-              {
-                label: t('col.device'),
-                value: s.device_id ? (
-                  <ObjectLabel type="device" id={s.device_id} />
-                ) : (
-                  <ShortId id={s.device_id} />
-                ),
-              },
-              {
-                label: t('col.vendor'),
-                value:
-                  s.vendor_id && vendorName ? (
-                    <span title={s.vendor_id}>{`${vendorName} · ${s.vendor_id.slice(0, 8)}`}</span>
-                  ) : (
-                    <ShortId id={s.vendor_id} />
-                  ),
-              },
-              { label: t('col.pos'), value: <ShortId id={s.pos_id} /> },
+              { label: t('col.device'), value: <NamedId id={s.device_id} name={s.device_name} /> },
+              { label: t('col.vendor'), value: <NamedId id={s.vendor_id} name={s.vendor_name} /> },
+              { label: t('col.pos'), value: <NamedId id={s.pos_id} name={s.pos_name} /> },
               {
                 label: t('col.merchant'),
-                value: s.merchant_id ? (
-                  <ObjectLabel type="merchant" id={s.merchant_id} />
-                ) : (
-                  <ShortId id={s.merchant_id} />
-                ),
+                value: <NamedId id={s.merchant_id} name={s.merchant_name} />,
               },
               {
                 label: t('detail.event'),

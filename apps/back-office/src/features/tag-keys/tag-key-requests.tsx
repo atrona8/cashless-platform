@@ -27,7 +27,7 @@ interface EventRow {
 }
 const eventOption = (e: EventRow) => ({
   value: e.event_id,
-  label: `${e.name} · ${e.event_id.slice(0, 8)}`,
+  label: e.name,
 });
 const SCOPES = ['SHARED', 'DEDICATED'] as const;
 const EVENT_POINTER = '/dedicated_event_id';

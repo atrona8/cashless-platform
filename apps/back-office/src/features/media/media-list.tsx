@@ -28,7 +28,7 @@ interface BatchRow {
 }
 const batchOption = (b: BatchRow) => ({
   value: b.batch_id,
-  label: `${b.print_order_ref ? `${b.print_order_ref} · ` : ''}${b.batch_id.slice(0, 8)}`,
+  label: b.print_order_ref || b.batch_id.slice(0, 8),
 });
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

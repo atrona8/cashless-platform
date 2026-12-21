@@ -931,7 +931,9 @@ ADR des patchs renumérotés 243 à 306. Puis :
   classement des commerçants, points de vente et articles, les recharges par moyen et leurs échecs, et l'état du terrain (UV
   vendues, dépensées, restantes ; bracelets ; terminaux ; ventes hors ligne ; anomalies). Totaux calculés par l'API sur tout
   l'événement, dans son fuseau horaire ; lecture seule, aucune donnée personnelle ; export CSV et Excel. L'administrateur d'un
-  commerçant voit les graphes de ses propres ventes, et d'aucun autre commerçant. Passe avant MU.
+  commerçant voit les graphes de ses propres ventes, et d'aucun autre commerçant. Passe avant MU. Le même lot affiche
+  les objets par leur nom et non par leur identifiant ; le nom du vendeur est visible par tous ceux qui voient la vente
+  (ADR-410, OP-N377).
 - **Back-office, lectures et droits pour les écrans manquants (mission 14h, décision du porteur du 08/12/2026)** :
   le commerçant lit les événements où il participe par une opération dédiée (tableau de bord, ventes, relevés) ; le
   superviseur lit les terminaux de son événement (droit élargi en lecture seule, borné à l'événement) et voit les

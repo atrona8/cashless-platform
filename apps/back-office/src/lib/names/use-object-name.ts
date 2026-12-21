@@ -25,6 +25,10 @@ function pathParams(type: ObjectType, id: string, operatorId: string): Params | 
       return operatorId ? { operator_id: operatorId, organizer_id: id } : null;
     case 'merchant':
       return operatorId ? { operator_id: operatorId, merchant_id: id } : null;
+    case 'pos':
+      return operatorId ? { operator_id: operatorId, pos_id: id } : null;
+    case 'participation':
+      return operatorId ? { operator_id: operatorId, participation_id: id } : null;
     case 'device':
       return { device_id: id };
     case 'media_batch':
@@ -60,7 +64,8 @@ async function readName(type: ObjectType, id: string, operatorId: string): Promi
   );
   for (const field of source.fields) {
     const value = res[field];
-    if (typeof value === 'string' && value.trim() !== '') return value;
+    if (typeof value === 'string' && value.trim() !== '')
+      return type === 'participation' ? readName('merchant', value, operatorId) : value;
   }
   return '';
 }

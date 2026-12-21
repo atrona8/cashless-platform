@@ -90,7 +90,7 @@ const posts = (op: string) => post.mock.calls.filter((c) => c[0] === op);
 describe('liste ORG-06', () => {
   it('rend les participations avec libellés et lien vers les points de vente', async () => {
     const { container } = renderWithShell(<MerchantsScreen eventId={EV} />, ORGANIZER);
-    expect(await screen.findByText(/Bar du Fleuve · 55555555/)).toBeInTheDocument();
+    expect(await screen.findByText(/Bar du Fleuve/)).toBeInTheDocument();
     expect(screen.getByText(/Externe/)).toBeInTheDocument();
     expect(screen.getByText(/5\s?000/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Points de vente et catalogue/ })).toHaveAttribute(

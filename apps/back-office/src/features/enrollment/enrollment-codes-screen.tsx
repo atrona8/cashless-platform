@@ -71,7 +71,7 @@ function CodesList() {
             {
               key: 'pos',
               header: t('col.pos'),
-              cell: (c) => (c.pos_id ? <span title={c.pos_id}>{c.pos_id.slice(0, 8)}</span> : none),
+              cell: (c) => (c.pos_id ? <ObjectLabel type="pos" id={c.pos_id} /> : none),
             },
             { key: 'mode', header: t('col.mode'), cell: (c) => label('mode', c.app_mode) },
             { key: 'kind', header: t('col.kind'), cell: (c) => label('kind', c.kind) },
