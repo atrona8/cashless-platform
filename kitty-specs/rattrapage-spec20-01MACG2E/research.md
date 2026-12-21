@@ -51,10 +51,11 @@ telle quelle, numéros renumérotés).
 - **Rationale**: résumé validé par le porteur ; la 14m comptait depuis `ends_at` et escaladait au 4e rappel.
 
 ## R-08 — Enrôlement
-- **Decision**: réglages au niveau `OPERATOR` (6 par défaut, 3 à 20 ; alerte 20, 5 à 200) lus par
-  `enrollment_attempts_exceeded` ; borne haute 20 ≥ l'actuel 10 : un prestataire peut élargir l'essai jusqu'à 20.
-- **Rationale**: ADR-285. **À signaler au porteur au lot** : relever à 20 élargit la limite actuelle (10) ; proposer
-  une borne haute de 10 si le porteur préfère ne rien élargir.
+- **Decision**: réglages au niveau `OPERATOR` : `enrollment_max_failures_per_hour` 6 par défaut, **3 à 10** (décision du
+  porteur `DM-01MACH926V50BT9M2G62QKSQ82` : aucun élargissement par rapport au seuil fixe actuel de 10) ;
+  `enrollment_alert_failures_per_hour` 20, 5 à 200 ; lus par `enrollment_attempts_exceeded`. Écart avec ADR-285 (3 à 20) :
+  renforcement, consigné dans un ADR au lot des documents.
+- **Rationale**: une borne à 20 aurait permis plus d'essais qu'aujourd'hui.
 
 ## R-09 — Inventaire (A)
 - **Decision**: une ligne par règle normative contredite ; sources : SPEC §0 à §17, `openapi.yaml`, schéma réel (base

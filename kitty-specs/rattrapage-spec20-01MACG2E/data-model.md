@@ -25,5 +25,5 @@ Guichet « Autre » (C) : voir `data-model-guichet.md` (repris de C, migrations 
 
 ## G — Rappels et enrôlement (`0141`)
 - `event_reminder` : échéance calculée depuis `event_status_history.changed_at` de l'état courant ; rang ; escalade au 4e.
-- Réglages `OPERATOR` : `enrollment_max_failures_per_hour` (6 ; 3 à 20), `enrollment_alert_failures_per_hour` (20 ; 5 à 200).
+- Réglages `OPERATOR` : `enrollment_max_failures_per_hour` (6 ; 3 à 10, décision du porteur DM-01MACH926V50BT9M2G62QKSQ82), `enrollment_alert_failures_per_hour` (20 ; 5 à 200).
 - `OperatorDashboard.alerts` : nouveaux types `CLOSING_LATE`, `PAYOUT_BLOCKED`, `ENROLLMENT_FAILURES`.

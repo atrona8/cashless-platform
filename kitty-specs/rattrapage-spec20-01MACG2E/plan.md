@@ -22,6 +22,9 @@ toute la SPEC soumis avant alignement), `DM-01MACG58AZ30WDQVCZAJ7DVB5J` (casse :
 - `DM-01MACGMQEFC7D4CC0YF2H06Y0Z` : une ligne de redevance ne passe `PAID` qu'avec un versement au bénéficiaire
   `PLATFORM` du même événement et du même montant ; second paiement refusé.
 
+**Décisions des lots (porteur, 21/12/2026)** : `DM-01MACH8TSRFVC8F2SV9SK5J22G` (changements du contrat acceptés,
+`contracts/contract-delta.md`), `DM-01MACH926V50BT9M2G62QKSQ82` (enrôlement : 3 à 10 échecs par heure, 6 par défaut).
+
 **Décisions reprises de la mission C (11/12/2026)** : photo chiffrée en base (ADR-352, OP-N324), lecture par
 `ORGANIZER_ADMIN` et `OPERATOR_ADMIN` sous audit, seuils de l'organisateur sous plafond du prestataire, dépôt inchangé
 en droits (ADR-351), changements du contrat de C acceptés (`contracts/contract-delta-guichet.md`).
@@ -247,14 +250,14 @@ docs/SPECIFICATION.md, DECISIONS_ADR.md, POINTS_OUVERTS.md, 07-api-reference.md 
 
 - **Purpose**: cadence depuis l'entrée dans l'état, escalade après 3, arrêt à `CLOSED`, alertes de retard dans
   `getOperatorDashboard`, textes en cinq langues, réglages `enrollment_max_failures_per_hour` (6, 3 à 20) et
-  `enrollment_alert_failures_per_hour` (20, 5 à 200) avec alerte au prestataire ; vérifier `OFFLINE_LIMITS_CHANGE`.
+  `enrollment_alert_failures_per_hour` (20, 5 à 200) avec alerte au prestataire ; borne haute 10 du premier (décision `DM-01MACH926V50BT9M2G62QKSQ82`) ; vérifier `OFFLINE_LIMITS_CHANGE`.
 - **Relevant requirements**: FR-401, FR-402, FR-403, FR-404, NFR-006, SC-006
 - **Affected surfaces**: migration `0141` (`ops_issue_closing_reminders` redéfinie, réglages d'enrôlement,
   `enrollment_attempts_exceeded`), `notifier/messages.ts` (es, it, pt), `operator-console/*`, `devices/enrollment/*`,
   `offline/policy/*`, back-office `operator-dashboard`, `offline-policy`
 - **Sequencing/depends-on**: lot du contrat (tableau de bord)
 - **Risks**: la cadence de la 14m change (décision du porteur au résumé de RS) ; seuil fixe de 10 échecs remplacé par un
-  réglage : un réglage plus haut que 10 élargit l'essai : borne 20 gardée, test de borne.
+  réglage borné à 10 (décision du porteur) : test de borne qui échoue au-delà de 10.
 
 ### IC-X — Contrat, documents et dettes
 

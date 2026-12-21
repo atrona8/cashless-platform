@@ -1,4 +1,10 @@
-# Interfaces entre lots : mission C (`guichet-deux-detenteurs-01M9K9KD`)
+> **Mission RS (21/12/2026)** : fichier repris de la mission C, numéros de lot, de sous-tâche, d'exigence, de
+> migration et de code d'erreur renumérotés. **Changement de répartition** : `apps/api/src/errors/sqlstate-map.ts`,
+> `apps/api/src/http/language.ts` et `apps/back-office/src/server/bff/operations.ts` appartiennent désormais au lot du
+> contrat **WP06**, qui y inscrit les codes et opérations de toute la mission (C, D, F, G) ; WP08 et WP11 ne les touchent
+> plus. Les numéros de ligne cités datent du 11/12/2026 : à revérifier.
+
+# Interfaces entre lots : mission C (`rattrapage-spec20-01MACG2E`)
 
 **Fait foi** sur les noms, signatures, codes, messages, chemins et la répartition des fichiers communs. Un écart se
 signale dans la note du lot ; il ne se tranche jamais en silence. `M/` = `packages/ledger-sql/migrations/`.
@@ -7,42 +13,42 @@ signale dans la note du lot ; il ne se tranche jamais en silence. `M/` = `packag
 
 - **E1** : trois migrations au lieu d'une (`0136` achat, `0137` fermeture et dette, `0138` photo, écarts, perte), une
   par lot de base, pour que les lots n'aient aucun fichier commun. Les droits des trois sont dans `post-roles.sql`,
-  tenu par WP03 seul.
+  tenu par WP05 seul.
 - **E2** : codes d'erreur de la base CL093 à CL082 (§1.5) ; aucun autre.
 - **E3** : `OTHER_PAYMENT_NOT_ALLOWED` couvre aussi la source non `ONLINE` (hors ligne, passerelle).
 
 - **E4 (corrections après rédaction des prompts, 11/12/2026, priment sur §1 à §3)** :
   1. Dernières définitions : `post_transaction` et `issuance_coverage` = `M/0110` (garde 5 de la caution comprise),
      pas `M/0107` ; `begin_cash_close` = `M/0059:347` ; `check_wallet_limits` (dernière définition à retrouver) compte
-     `TOPUP_OTHER` avec `TOPUP` et `TOPUP_CASH` (sinon l'achat « Autre » échappe aux plafonds, FR-006) : WP01.
-  2. `finish_cash_close` est aussi redéfinie par WP02 (transit = compté + déclarés ; « rien à écrire » seulement si
+     `TOPUP_OTHER` avec `TOPUP` et `TOPUP_CASH` (sinon l'achat « Autre » échappe aux plafonds, FR-106) : WP03.
+  2. `finish_cash_close` est aussi redéfinie par WP04 (transit = compté + déclarés ; « rien à écrire » seulement si
      tout est nul).
   3. `cash_session_count` a pour clé `(cash_session_id, count_no)` : `cash_session_other_count` porte
      `(cash_session_id, count_no, other_method)`.
   4. Écritures par fonctions `SECURITY DEFINER` (aucun `INSERT` direct à `cashless_app`) : `record_other_payment(...)`
-     (WP01) et `record_other_counts(...)` (WP02) ; WP03 les accorde.
+     (WP03) et `record_other_counts(...)` (WP04) ; WP05 les accorde.
   5. `TOPUP_OTHER` n'est pas rattaché par `attach_cash_tx` (qui exige une ligne `A-CAISSE`) : le rattachement à la
      session est `other_payment.cash_session_id`.
-  6. `receipt_photo` porte `operator_id` (RLS) ; `purge_receipt_photos` est accordée à `cashless_maint` seul ; WP03
+  6. `receipt_photo` porte `operator_id` (RLS) ; `purge_receipt_photos` est accordée à `cashless_maint` seul ; WP05
      prouve qu'elle traverse la RLS forcée, sinon s'arrête et le signale.
-  7. Messages fr/en des `ProblemCode` nouveaux (`apps/api/src/http/messages.fr.json`, `messages.en.json`) : **WP04**,
-     dans le même commit que le contrat (le `satisfies` de `language.ts` ne rougit jamais) ; WP05 garde
+  7. Messages fr/en des `ProblemCode` nouveaux (`apps/api/src/http/messages.fr.json`, `messages.en.json`) : **WP06**,
+     dans le même commit que le contrat (le `satisfies` de `language.ts` ne rougit jamais) ; WP08 garde
      `sqlstate-map.ts`.
   8. Contrôle de stabilité : l'ensemble épinglé des opérations `x-edge-available` remplace `createCashTopup` par
-     `createDeskTopup` (16 opérations, aucune ajoutée ni retirée ; `check.mjs` et `check.test.mjs`) : WP04. La
-     passerelle ne sert jamais le moyen `OTHER` (WP09).
+     `createDeskTopup` (16 opérations, aucune ajoutée ni retirée ; `check.mjs` et `check.test.mjs`) : WP06. La
+     passerelle ne sert jamais le moyen `OTHER` (WP19).
   9. **Décision du porteur du 11/12/2026** : `TOPUP_OTHER` entre dans l'assiette `TOPUP_AMOUNT` des frais du
-     prestataire (`apps/api/src/closing/calculators/operator-fee.ts:28`) ; WP05 aussi : totaux de la console
+     prestataire (`apps/api/src/closing/calculators/operator-fee.ts:28`) ; WP08 aussi : totaux de la console
      (`operator-console/operator-console.sql.ts:27`, « Autre » à part des espèces) et correspondances de l'export
      (`statements/account-mappings.service.ts:22`).
-  10. Idempotence : WP05 prouve qu'un rejeu de la même clé avec un autre `other_method`, un autre montant ou une autre
+  10. Idempotence : WP08 prouve qu'un rejeu de la même clé avec un autre `other_method`, un autre montant ou une autre
       preuve est refusé (empreinte de la requête entière) ; le contenu chaîné de `sync_protocol.md` §3.3 n'est pas
       changé (l'achat « Autre » n'est jamais hors ligne).
   11. `getDeskDebt` n'expose pas `in_other_accounts` (absent du contrat) ; `outstanding` le comprend.
   12. Fichiers sans lot, rattachés : `tools/demo-data/seed-backoffice-demo.ts`, `tools/demo-data/seed-platform-demo.ts`, `apps/gateway/test/**`,
-      `apps/api/test/unit/idempotency/device-key-offline.spec.ts` → WP09 ; `docs/02-use-case-diagram.md`,
-      `docs/spec-index.json` → WP11 ; `.github/CI.md` → WP09 ; `apps/back-office/src/generated/audit-codes.ts` (régénéré
-      après WP06, `RECEIPT_VIEWED`) → WP10, qui dépend donc aussi de WP06.
+      `apps/api/test/unit/idempotency/device-key-offline.spec.ts` → WP19 ; `docs/02-use-case-diagram.md`,
+      `docs/spec-index.json` → WP20 ; `.github/CI.md` → WP19 ; `apps/back-office/src/generated/audit-codes.ts` (régénéré
+      après WP07, `RECEIPT_VIEWED`) → WP11, qui dépend donc aussi de WP07.
   13. Arbitrages des rédacteurs retenus : superviseur revérifié en base (`cash_actor_allowed`, renforcement) ; photo
       obligatoire quand `proof_kind = PHOTO` (contrôle différé) ; un jeton de superviseur présenté sous le seuil est
       vérifié et consommé ; un moyen entièrement contre-passé exige une déclaration à 0 ; un total déclaré pour un
@@ -50,7 +56,7 @@ signale dans la note du lot ; il ne se tranche jamais en silence. `M/` = `packag
 
 ## 1. Base
 
-### 1.1 `0136_desk_other_payment.sql` (WP01)
+### 1.1 `0136_desk_other_payment.sql` (WP03)
 
 - `journal_transaction_type_check` refaite `NOT VALID` depuis `M/0107:22-29`, + `TOPUP_OTHER`.
 - `post_transaction` : **dernière définition `M/0107` reprise mot à mot**, seules changent :
@@ -77,7 +83,7 @@ signale dans la note du lot ; il ne se tranche jamais en silence. `M/` = `packag
   `amount > proof_threshold` sans `proof_kind` → `CL094` ; `amount > supervisor_threshold` sans `approved_by` → `CL095` ;
   `approved_by = created_by` → `CL095` ; la transaction `tx_id` doit être un `TOPUP_OTHER` de même montant.
 
-### 1.2 `0137_cash_close_by_method.sql` (WP02)
+### 1.2 `0137_cash_close_by_method.sql` (WP04)
 
 - Table `cash_session_other_count (count_id uuid → cash_session_count, other_method text, declared_amount bigint ≥ 0,
   PK (count_id, other_method))`, RLS et immuabilité comme `cash_session_count`.
@@ -90,7 +96,7 @@ signale dans la note du lot ; il ne se tranche jamais en silence. `M/` = `packag
   `in_other_accounts`.
 - Condition `DESK_DEBT_OPEN` (`closing_new_conditions`, `M/0107`, bloc `p_to = 'SETTLING'`) : même somme.
 
-### 1.3 `0138_receipts_gaps_loss.sql` (WP03)
+### 1.3 `0138_receipts_gaps_loss.sql` (WP05)
 
 - Table `receipt_photo` (`data-model.md`) ; `SELECT` de `ciphertext` refusé à `cashless_app` (droits par colonne) ;
   écriture par `store_receipt_photo(p_other_payment uuid, p_ciphertext bytea, p_kid text, p_media_type text, p_size int,
@@ -130,28 +136,28 @@ signale dans la note du lot ; il ne se tranche jamais en silence. `M/` = `packag
 | CL082 | `CONFLICT_STATE` (existant) | 409 | message existant |
 | — (API) | `RECEIPT_INVALID` (nouveau) | 422 | « Photo du reçu refusée (format ou taille). » / "Receipt photo rejected (format or size)." |
 
-`sqlstate-map.ts` et `apps/api/src/http/language.ts` : WP05 seul.
+`sqlstate-map.ts` et `apps/api/src/http/language.ts` : WP08 seul.
 
-## 2. Contrat (WP04, `contracts/contract-delta.md` fait foi)
+## 2. Contrat (WP06, `contracts/contract-delta.md` fait foi)
 
 Énumération `OtherMethod` : `WAVE | ORANGE_MONEY | CARD_TPE | BANK_TRANSFER | OTHER`. Schémas : `DeskTopupRequest`,
 `DeskTopupResult`, `OtherPaymentProof` (`oneOf` par `kind`), `OtherCountLine`, `OtherPaymentGap`,
 `OtherPaymentLossRequest`. Opérations : `createDeskTopup` (`POST /topups/desk`), `listOtherPaymentGaps`
 (`GET /ledgers/{ledger_id}/other-payments/gaps`), `getOtherPaymentReceipt`
 (`GET /other-payments/{other_payment_id}/receipt`), `requestOtherPaymentLoss`
-(`POST /ledgers/{ledger_id}/other-payments/{other_payment_id}/loss/approval-requests`). WP04 seul touche
+(`POST /ledgers/{ledger_id}/other-payments/{other_payment_id}/loss/approval-requests`). WP06 seul touche
 `openapi.yaml`, le code généré (TS, Dart, `apps/back-office/src/generated/`), `contract-baseline.json`,
 `tools/contract-stability/x-roles/roles.json`, `check.test.mjs`.
 
 ## 3. Serveur
 
-### 3.1 Coffre des photos (WP06) : `apps/api/src/receipts/`
+### 3.1 Coffre des photos (WP07) : `apps/api/src/receipts/`
 
 - `receipt-vault.ts` : `sealReceipt(clear: Buffer, aad: { operatorId, otherPaymentId }): { ciphertext: Buffer, kid }`,
   `openReceipt(...)`, format et AAD (`CASHLESS/RECEIPT/v1|<operator_id>|<other_payment_id>`) d'`iban-vault.ts`.
 - `receipt-format.ts` : `checkReceipt(base64): { bytes, mediaType }` (JPEG `FF D8 FF`, PNG `89 50 4E 47`, ≤ 2 097 152
   octets décodés) ; sinon `RECEIPT_INVALID`.
-- `ReceiptsService.store(tx, otherPaymentId, operatorId, base64)` : appelé par WP05 dans la transaction de l'achat.
+- `ReceiptsService.store(tx, otherPaymentId, operatorId, base64)` : appelé par WP08 dans la transaction de l'achat.
 - Configuration (`apps/api/src/config/config.ts`) : `RECEIPT_KEYRING`, `RECEIPT_ACTIVE_KID` ; production sans eux →
   démarrage refusé.
 - Route `getOtherPaymentReceipt`, audit `RECEIPT_VIEWED` ; travail `receipt-purge.worker.ts` (processus de
@@ -161,18 +167,18 @@ signale dans la note du lot ; il ne se tranche jamais en silence. `M/` = `packag
 
 | Fichier | Lot |
 |---|---|
-| `apps/api/src/errors/sqlstate-map.ts`, `apps/api/src/http/language.ts` | WP05 |
-| `apps/api/src/ledger/builders/registry.ts`, `ledger/types.ts`, `ledger/status-matrix.ts`, `builders/festival/topup.ts` | WP05 |
-| `apps/api/src/ledger/builders/closing/cash.ts` | WP07 |
-| `apps/api/src/ledger/builders/closing/backoffice.ts` | WP08 |
-| `apps/api/src/configuration/settings-catalog.ts`, `configuration/messages.ts`, `provisional-defaults.ts` | WP05 |
-| `apps/api/src/config/config.ts`, `processes/maintenance.module.ts` | WP06 |
-| `apps/api/src/app.module.ts` (import des modules nouveaux) | WP05 (module desk) ; WP06 et WP08 : retouche hors carte d'une ligne, signalée |
-| `apps/api/test/integration/end-to-end/x-roles-cases/*`, `device-auth-cases/*` | WP09 |
+| `apps/api/src/errors/sqlstate-map.ts`, `apps/api/src/http/language.ts` | WP08 |
+| `apps/api/src/ledger/builders/registry.ts`, `ledger/types.ts`, `ledger/status-matrix.ts`, `builders/festival/topup.ts` | WP08 |
+| `apps/api/src/ledger/builders/closing/cash.ts` | WP09 |
+| `apps/api/src/ledger/builders/closing/backoffice.ts` | WP10 |
+| `apps/api/src/configuration/settings-catalog.ts`, `configuration/messages.ts`, `provisional-defaults.ts` | WP08 |
+| `apps/api/src/config/config.ts`, `processes/maintenance.module.ts` | WP07 |
+| `apps/api/src/app.module.ts` (import des modules nouveaux) | WP08 (module desk) ; WP07 et WP10 : retouche hors carte d'une ligne, signalée |
+| `apps/api/test/integration/end-to-end/x-roles-cases/*`, `device-auth-cases/*` | WP19 |
 
 ## 4. Changement en masse
 
 `occurrence_map.yaml` fait foi. Le dossier `apps/api/src/topups/cash/` devient `apps/api/src/topups/desk/`
 (`desk-topup.controller.ts`, `desk-topup.service.ts`, `desk-topup.dto.ts`, `desk-topup.module.ts`) ; les suites
 `apps/api/test/integration/topups/cash-topup*.spec.ts` et `cash-desk-guard.spec.ts` deviennent
-`desk-topup*.spec.ts`, `desk-guard.spec.ts` (WP05). Passerelle : WP09.
+`desk-topup*.spec.ts`, `desk-guard.spec.ts` (WP08). Passerelle : WP19.
