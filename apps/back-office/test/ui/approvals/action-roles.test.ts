@@ -1,4 +1,4 @@
-// WP20 : la table « action -> rôles » du back-office suit le tableau de `docs/SPECIFICATION.md` §3.2. Toute dérive
+// WP20 : la table « action -> rôles » du back-office suit le tableau de `docs/SPECIFICATION.md` §3.4. Toute dérive
 // (action ajoutée ou retirée à la SPEC, rôle changé d'un côté seulement) fait échouer ce test.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -18,7 +18,7 @@ const ROLES = [
   'MERCHANT_ADMIN',
 ];
 
-/** Lignes du tableau « Action | Opération | Rôle exigé » de §3.2 : actions (codes en majuscules) et rôles cités. */
+/** Lignes du tableau « Action | Opération | Rôle exigé » de §3.4 : actions (codes en majuscules) et rôles cités. */
 function specRows(): Array<{ actions: string[]; roles: string[]; line: string }> {
   const text = readFileSync(SPEC, 'utf8');
   const start = text.indexOf('| Action | Opération | Rôle exigé');

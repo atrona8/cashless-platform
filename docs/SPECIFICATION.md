@@ -262,7 +262,7 @@ Les personnes sont dans `app_user`, leurs rôles dans `role_assignment` (rôle, 
 |---|---|---|
 | `PAYOUT` | Versement : initiation et résultat (`confirmPayout`, ADR-397) | Selon le bénéficiaire (ADR-204) : `ORGANIZER_ADMIN` pour les commerçants et l'organisateur, `OPERATOR_ADMIN` pour le prestataire et la plateforme ; un lot mixte exige les deux rôles chez l'auteur et chez le valideur |
 | `ADJUSTMENT`, `ANOMALY_RESOLUTION` | Écriture manuelle (`source = BACKOFFICE`), indemnisation d'un commerçant | Rôle de l'opération (back-office, à ajouter au contrat) |
-| `PSP_CONFIGURATION` | Activation ou suspension d'une configuration PSP (`requestPspConfigurationChange`, S26) | `OPERATOR_ADMIN` ; si le titulaire est la plateforme, seule la décision d'un `PLATFORM_ADMIN` l'active (ADR-313, précision E5) |
+| `PSP_CONFIGURATION` | Activation ou suspension d'une configuration PSP (`requestPspConfigurationChange`, S26). Si le titulaire est la plateforme, un administrateur du prestataire ne peut ni la créer ni demander son activation (ADR-313, précision E5 ; OP-N237) | `OPERATOR_ADMIN` |
 | `EVENT_PSP_SELECTION` | Changement de configuration PSP d'un événement pendant `LIVE` (`setEventPspSelection`, S26b) | `ORGANIZER_ADMIN` |
 | `APP_PSP_SELECTION` | Moyen de paiement de l'app du prestataire (`setAppPspSelection`, à ajouter au contrat) | À fixer avec l'opération |
 | `REINSTATE_MEDIA` | Sortie de liste noire depuis le back-office (`requestMediaReinstatement`) | `SUPERVISOR` |
@@ -278,7 +278,7 @@ Les personnes sont dans `app_user`, leurs rôles dans `role_assignment` (rôle, 
 | `EVENT_SETTINGS_CHANGE` | Réglages de l'organisateur, événement `LIVE` (`updateEvent`) | `ORGANIZER_ADMIN` |
 | `EVENT_OPERATOR_SETTINGS_CHANGE` | Réglages du prestataire, événement `LIVE` (`updateEvent`) | `OPERATOR_ADMIN` |
 | `PARTICIPATION_CHANGE` | Participation d'un commerçant, événement `LIVE` (`createParticipation`, `updateParticipation`) | `ORGANIZER_ADMIN` |
-| `FEE_RULE_CHANGE` | Règle de frais, événement `LIVE` (`createFeeRule`, `replaceFeeRule`) | Rôle qui possède la règle (`x-roles` de l'opération) |
+| `FEE_RULE_CHANGE` | Règle de frais de l'organisateur, événement `LIVE` (`createFeeRule`, `replaceFeeRule`) | `ORGANIZER_ADMIN` |
 | `CONTRACT_VERSION` | Nouvelle version du contrat d'un organisateur (`createOrganizerContractVersion`) | `OPERATOR_ADMIN` |
 | `PLATFORM_CONTRACT_VERSION` | Nouvelle version du contrat plateforme–prestataire (`createPlatformContractVersion`) | `PLATFORM_ADMIN` |
 | `JURISDICTION_LIMITS_CHANGE` | Plafond réglementaire modifié (`createJurisdictionProfileVersion`) | `PLATFORM_ADMIN` |
