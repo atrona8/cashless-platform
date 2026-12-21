@@ -211,43 +211,26 @@ describe('caution d’un bracelet', () => {
       ).toEqual([{ n: 1 }]);
       await sound();
 
-      // Rendu : recréditée sur le portefeuille, une seule fois, sur présentation du bracelet.
-      const refundKey = randomUUID();
-      const body = { tap: tapBody(m, next()) };
-      const refunded = await post(desk(), `/v1/media/${m.id}/deposit/refund`, body, refundKey);
-      expect(refunded.status).toBe(200);
-      expect(refunded.body).toEqual({
-        status: 'REFUNDED',
-        amount: 2000,
-        mode: 'FROM_BALANCE',
-        transaction_id: expect.any(String),
-      });
+      // Rendu : jamais, en mode C (ADR-412, ADR-411 ; SPEC §7.9) : la caution est le prix du bracelet. L'attente
+      // d'origine (recréditée au portefeuille) est réécrite ; 409 DEPOSIT_NOT_REFUNDABLE, rien n'est écrit.
+      const refundBody = { tap: tapBody(m, next()) };
+      const countRefund = () =>
+        rows(`SELECT count(*)::int AS n FROM journal_transaction WHERE media_id = $1`, [m.id]);
+      const txBefore = await countRefund();
+      const refused = await post(desk(), `/v1/media/${m.id}/deposit/refund`, refundBody);
+      expect(refused.status).toBe(409);
+      expect(refused.body.code).toBe('DEPOSIT_NOT_REFUNDABLE');
+      expect(await countRefund()).toEqual(txBefore);
+      expect(await state(m)).toEqual({ deposit_status: 'HELD', held: 2000 });
       expect(await rows('SELECT wallet_spendable($1)::int AS s', [walletId])).toEqual([
-        { s: 5000 },
+        { s: 3000 },
       ]);
-      const replay = await post(desk(), `/v1/media/${m.id}/deposit/refund`, body, refundKey);
-      expect(replay.headers['idempotency-replayed']).toBe('true');
-      expect(replay.body).toEqual(refunded.body);
-      const again = await post(desk(), `/v1/media/${m.id}/deposit/refund`, {
-        tap: tapBody(m, next()),
-      });
-      expect(again.body).toMatchObject({ status: 'REFUNDED' });
       expect(
         await rows(
           `SELECT count(*)::int AS n FROM journal_transaction WHERE type = 'DEPOSIT_REFUNDED' AND idempotency_key LIKE $1`,
           [`deposit-refund:${m.id}:%`],
         ),
-      ).toEqual([{ n: 1 }]);
-      expect(await rows('SELECT wallet_spendable($1)::int AS s', [walletId])).toEqual([
-        { s: 5000 },
-      ]);
-      // La lecture présentée a servi à cette écriture, et à elle seule.
-      expect(
-        await rows(
-          `SELECT count(*)::int AS n FROM media_tap WHERE media_id = $1 AND transaction_id = $2`,
-          [m.id, refunded.body.transaction_id],
-        ),
-      ).toEqual([{ n: 1 }]);
+      ).toEqual([{ n: 0 }]);
       await sound();
     });
 

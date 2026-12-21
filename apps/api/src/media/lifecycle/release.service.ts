@@ -37,6 +37,8 @@ export interface ReleaseChain {
   approve: ((client: TxClient) => Promise<string>) | null;
   /** `cash_session_id` du corps, s'il y en a un : doit être la session ouverte du terminal. */
   cashSessionId: string | null;
+  /** Casse confirmée par le guichet (UV, ADR-412) : `null` si le corps n'en porte pas. */
+  confirmedBreakage: number | null;
 }
 
 export interface ReleaseResult {
@@ -74,11 +76,12 @@ export class ReleaseService {
       status: string;
       deposit_status: string;
       deposit_held: bigint;
+      deposit_mode: string | null;
       assignments: number;
     }>(
-      `SELECT m.status, m.deposit_status, m.deposit_held,
+      `SELECT m.status, m.deposit_status, m.deposit_held, b.deposit_mode,
               (SELECT count(*)::int FROM media_assignment x WHERE x.media_id = m.id) AS assignments
-         FROM media m WHERE m.id = $1`,
+         FROM media m LEFT JOIN media_batch b ON b.id = m.batch_id WHERE m.id = $1`,
       [mediaId],
     );
     return rows[0]!;
@@ -92,6 +95,18 @@ export class ReleaseService {
       [mediaId],
     );
     return rows;
+  }
+
+  /** Somme des soldes payés (`WALLET_PAID`) des portefeuilles donnés : ce qui passera en casse. */
+  private async paidBalance(client: TxClient, wallets: WalletRow[]): Promise<bigint> {
+    if (wallets.length === 0) return 0n;
+    const { rows } = await client.query<{ paid: bigint }>(
+      `SELECT coalesce(-sum(ab.balance), 0)::bigint AS paid
+         FROM account a JOIN account_balance ab ON ab.account_id = a.id
+        WHERE a.wallet_id = ANY($1::uuid[]) AND a.purpose = 'WALLET_PAID'`,
+      [wallets.map((w) => w.wallet_id)],
+    );
+    return BigInt(rows[0]!.paid);
   }
 
   async release(
@@ -122,6 +137,14 @@ export class ReleaseService {
     const before = await this.wallets(client, mediaId);
     if (before.some((w) => w.debit_authority === 'EDGE'))
       throw new ProblemException('DEBIT_AUTHORITY_EDGE');
+    // Caution de mode C (`FROM_BALANCE`) : le prix du bracelet, jamais rendue (ADR-412) ; refus avant toute écriture,
+    // quelle que soit la casse confirmée.
+    if (
+      chain.refundDepositBy &&
+      media.deposit_status === 'HELD' &&
+      media.deposit_mode === 'FROM_BALANCE'
+    )
+      throw new ProblemException('DEPOSIT_NOT_REFUNDABLE');
     // Caution détenue sans demande de rendu : refus avant toute écriture (rien n'est versé en casse pour rien).
     if (media.deposit_status === 'HELD' && !chain.refundDepositBy)
       throw counterRefusal('release.deposit_held', language, 'DEPOSIT_OUTSTANDING', 409, {
@@ -214,6 +237,16 @@ export class ReleaseService {
         occurredAt: new Date(),
         payload: { walletId: w.wallet_id },
       });
+
+    // Casse confirmée (ADR-412, FR-203) : comparée au solde payé réel, lu sous les verrous ci-dessus, AVANT toute
+    // écriture (caution rendue, crédits offerts, casse) : un refus ne laisse rien. Seuls les portefeuilles du grand
+    // livre du terminal passent en casse ici ; la caution `SEPARATE` ne touche pas le solde payé et celle de mode C
+    // ne se rend plus (`DEPOSIT_NOT_REFUNDABLE`), donc ce solde est celui qui passera en casse.
+    const passing = await this.paidBalance(client, settleable);
+    if (passing > 0n && chain.confirmedBreakage === null)
+      throw new ProblemException('BREAKAGE_CONFIRMATION_REQUIRED');
+    if (chain.confirmedBreakage !== null && BigInt(chain.confirmedBreakage) !== passing)
+      throw new ProblemException('BREAKAGE_MISMATCH');
 
     // 1. Caution détenue (`refund_deposit_by`), seule somme qui sort. Seuil de la seconde personne sur les espèces
     // de la caution seule (`deposit_cash_return_single_max`), contrôlé avant l'écriture ; au-delà (`>`), un jeton est exigé.

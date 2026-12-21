@@ -191,7 +191,12 @@ describe('restitution d’un bracelet', () => {
     expect(wrongSession.body.rule).toBe('cash.session_mismatch');
     expect(await status(m.id)).toBe('ACTIVE');
     const key = randomUUID();
-    const body = { tap: tapBody(m, next()), cash_session_id: session.sessionId };
+    // ADR-411 : la SPEC prime ; le guichet confirme la casse (2 500 payés restants).
+    const body = {
+      tap: tapBody(m, next()),
+      cash_session_id: session.sessionId,
+      confirmed_breakage: 2500,
+    };
     const released = await post(path, body, { key });
     expect(released.status).toBe(200);
     expect(released.body).toMatchObject({

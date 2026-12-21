@@ -88,10 +88,11 @@ const MISSION_6_CONTROLLERS = [
  */
 const MISSION_9A_RELEASE = {
   file: 'apps/api/src/media/lifecycle/release.controller.ts',
-  maxAdded: 46,
+  // 46 + 4 (mission RS, WP13 : lecture de `confirmed_breakage`, ADR-412).
+  maxAdded: 50,
   maxRemoved: 8,
   scope:
-    /^\s*(\?\s*null|:\s*\{)$|cash_?session|CashSession|\bused\b|\bdone\b|refund_?deposit_?by|chain|approv|Approval|onsite|operationId|role:|optional:|scope:|cashMovement|payment|Payment|parsed|audit|AuditService|TxClient|release\.no_chaining|CASH|invalid|SUPERVISOR|requestDevice|Idempotency/i,
+    /^\s*(\?\s*null|:\s*\{)$|cash_?session|CashSession|\bused\b|\bdone\b|refund_?deposit_?by|confirmed_?breakage|chain|approv|Approval|onsite|operationId|role:|optional:|scope:|cashMovement|payment|Payment|parsed|audit|AuditService|TxClient|release\.no_chaining|CASH|invalid|SUPERVISOR|requestDevice|Idempotency/i,
 };
 
 function git(...args: string[]): string {

@@ -147,6 +147,8 @@ export class DepositService {
     const row = await this.row(client, mediaId);
     if (row.deposit_status === 'REFUNDED')
       return { state: await this.state(client, mediaId), transactionId: null };
+    // Mode C (`FROM_BALANCE`) : le prix du bracelet, jamais rendu (ADR-302 point 6, ADR-412) ; refus avant toute écriture.
+    if (row.deposit_mode === 'FROM_BALANCE') throw new ProblemException('DEPOSIT_NOT_REFUNDABLE');
     if (row.deposit_status !== 'HELD' && row.deposit_status !== 'DUE')
       throw conflict(`Aucune caution à rendre sur ce bracelet (${row.deposit_status}).`);
     if (!row.ledger_id || !row.currency) throw new ProblemException('MEDIA_NOT_ACTIVATED');

@@ -29,6 +29,9 @@ import {
 
 const CASH = { method: 'CASH' };
 
+// Mission RS (WP13) : le guichet confirme la casse (`confirmed_breakage`, ADR-412) ; les appels qui laissent un solde
+// payé le portent désormais (la SPEC prime sur l'ancien contrat, ADR-411). Les refus propres à la casse sont dans
+// `release-confirmed-breakage.spec.ts`.
 describe('guichet de retour enchaîné', () => {
   let w: MediaWorld;
   let app: INestApplication;
@@ -248,6 +251,7 @@ describe('guichet de retour enchaîné', () => {
       tap: tapBody(m, next()),
       refund_deposit_by: CASH,
       cash_session_id: session.sessionId,
+      confirmed_breakage: 2500,
     };
     const res = await post(m, body, { key });
     expect(res.status).toBe(200);
@@ -299,7 +303,8 @@ describe('guichet de retour enchaîné', () => {
     await sound();
   });
 
-  it('caution FROM_BALANCE : rendue au portefeuille avant la casse, qui prend le solde grossi ; aucune espèce ne sort', async () => {
+  it('caution FROM_BALANCE (mode C) : jamais rendue, 409 DEPOSIT_NOT_REFUNDABLE, rien d’écrit (ADR-412, ADR-411)', async () => {
+    // Réécrit : l'attente d'origine (caution recréditée au portefeuille puis passée en casse) contredit la SPEC §7.9.
     const { m } = await prepare(batches.fromBalance, 2000);
     const taken = await request(app.getHttpServer())
       .post(`/v1/media/${m.id}/deposit`)
@@ -314,25 +319,28 @@ describe('guichet de retour enchaîné', () => {
       [m.id],
     );
     expect(spendable[0]!.s).toBe(1500);
-    const res = await post(m, { tap: tapBody(m, next()), refund_deposit_by: CASH });
-    expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({
-      media_status: 'RELEASED',
-      deposit_refund_transaction_id: expect.any(String),
-      promo_expiry_transaction_id: null,
-      cash_to_hand_back: 0,
-    });
-    expect(await deposit(m)).toBe('REFUNDED');
-    const written = (await txs(m)).filter((t) => ['DEPOSIT_REFUNDED', 'BREAKAGE'].includes(t.type));
-    // La caution (500) est recréditée AVANT la casse : celle-ci prend 1 500 + 500.
-    expect(written.map((t) => t.type)).toEqual(['DEPOSIT_REFUNDED', 'BREAKAGE']);
-    expect((await breakageLines(written[1]!.id)).WALLET_PAID).toBe(2000);
+    const before = await txCount(m);
+    // Avec ou sans casse confirmée, le refus du rendu vient d'abord : rien n'est écrit.
+    for (const confirmed of [{}, { confirmed_breakage: 1500 }, { confirmed_breakage: 2000 }]) {
+      const res = await post(m, { tap: tapBody(m, next()), refund_deposit_by: CASH, ...confirmed });
+      expect(res.status).toBe(409);
+      expect(res.body.code).toBe('DEPOSIT_NOT_REFUNDABLE');
+    }
+    expect(await deposit(m)).toBe('HELD');
+    expect(await status(m)).toBe('ACTIVE');
+    expect(await txCount(m)).toBe(before);
+    expect(
+      await rows<{ s: number }>(
+        `SELECT wallet_spendable(wallet_id)::int AS s FROM media WHERE id = $1`,
+        [m.id],
+      ),
+    ).toEqual([{ s: 1500 }]);
     await sound();
   });
 
   it('étapes sans objet : ni promo, ni caution, ni solde (aucune écriture de montant nul, aucune casse) ; solde nul accepté', async () => {
     const { m } = await prepare(batches.plain, 1200);
-    const res = await post(m, { tap: tapBody(m, next()) });
+    const res = await post(m, { tap: tapBody(m, next()), confirmed_breakage: 1200 });
     expect(res.status).toBe(200);
     // Sans caution à rendre, la caisse n'est pas en jeu : pas de `cash_session_id` dans la réponse.
     expect(res.body).toEqual({
@@ -371,7 +379,7 @@ describe('guichet de retour enchaîné', () => {
 
   it('la session de caisse n’est exigée que pour la caution : un bracelet sans caution se restitue sur un terminal sans caisse ouverte', async () => {
     const { m } = await prepare(batches.plain, 900);
-    const res = await post(m, {}, { device: noSession });
+    const res = await post(m, { confirmed_breakage: 900 }, { device: noSession });
     expect(res.status).toBe(200);
     expect(res.body.cash_session_id).toBeUndefined();
     expect((await txs(m)).map((t) => t.type)).toEqual(['BREAKAGE']);
@@ -388,7 +396,7 @@ describe('guichet de retour enchaîné', () => {
       await setMax(5000);
       try {
         const { m } = await prepare(batches.big, 12000);
-        const body = { refund_deposit_by: CASH };
+        const body = { refund_deposit_by: CASH, confirmed_breakage: 12000 };
         const before = await txCount(m);
         const none = await post(m, body);
         expect(none.status).toBe(403);
@@ -436,7 +444,10 @@ describe('guichet de retour enchaîné', () => {
       await setMax(6000);
       try {
         const exact = await prepare(batches.big, 50000);
-        const res = await post(exact.m, { refund_deposit_by: CASH });
+        const res = await post(exact.m, {
+          refund_deposit_by: CASH,
+          confirmed_breakage: 50000,
+        });
         expect(res.status).toBe(200);
         expect(res.body.cash_to_hand_back).toBe(6000);
         const written = await txs(exact.m);
@@ -454,7 +465,7 @@ describe('guichet de retour enchaîné', () => {
 
     it('un jeton présenté mais inutile n’est pas consommé : valideur nul sur la caution sous le seuil', async () => {
       const small = await prepare(batches.separate, 800);
-      const body = { refund_deposit_by: CASH };
+      const body = { refund_deposit_by: CASH, confirmed_breakage: 800 };
       const token = await approval(supervisorEvent, small.m, body);
       const ok = await post(small.m, body, { token });
       expect(ok.status).toBe(200);
@@ -544,7 +555,7 @@ describe('guichet de retour enchaîné', () => {
         return original.call(this, client, command, options);
       });
       try {
-        const res = await post(m, { refund_deposit_by: CASH });
+        const res = await post(m, { refund_deposit_by: CASH, confirmed_breakage: 1500 });
         expect(res.status).toBe(500);
       } finally {
         spy.mockRestore();
@@ -590,7 +601,7 @@ describe('guichet de retour enchaîné', () => {
         );
       });
       const before = await txCount(m);
-      const res = await post(m, { refund_deposit_by: CASH });
+      const res = await post(m, { refund_deposit_by: CASH, confirmed_breakage: 1500 });
       expect(res.status).toBe(409);
       expect(res.body).toMatchObject({ code: 'BALANCE_OUTSTANDING', rule: 'release.balance' });
       expect(await deposit(m)).toBe('HELD');
@@ -611,7 +622,7 @@ describe('guichet de retour enchaîné', () => {
 
     it('settle_balance (retiré) : champ ignoré comme tout champ inconnu, le solde passe en casse, rien ne sort', async () => {
       const { m } = await prepare(batches.plain, 700);
-      const res = await post(m, { settle_balance: CASH });
+      const res = await post(m, { settle_balance: CASH, confirmed_breakage: 700 });
       expect(res.status).toBe(200);
       expect(res.body.cash_to_hand_back).toBe(0);
       expect((await txs(m)).map((t) => t.type)).toEqual(['BREAKAGE']);
@@ -619,7 +630,7 @@ describe('guichet de retour enchaîné', () => {
 
     it('refund_deposit_by avec un solde : la caution est rendue, le solde passe en casse (plus de refus BALANCE_OUTSTANDING)', async () => {
       const withBalance = await prepare(batches.big, 1500);
-      const ok = await post(withBalance.m, { refund_deposit_by: CASH });
+      const ok = await post(withBalance.m, { refund_deposit_by: CASH, confirmed_breakage: 1500 });
       expect(ok.status).toBe(200);
       expect(ok.body).toMatchObject({
         deposit_refund_transaction_id: expect.any(String),
@@ -636,7 +647,7 @@ describe('guichet de retour enchaîné', () => {
     it('appels simultanés (même clé, puis clés différentes) : une seule série d’écritures', async () => {
       const { m } = await prepare(batches.separate, 2000);
       const key = randomUUID();
-      const body = { refund_deposit_by: CASH };
+      const body = { refund_deposit_by: CASH, confirmed_breakage: 2000 };
       const same = await Promise.all(Array.from({ length: 5 }, () => post(m, body, { key })));
       for (const res of same) expect([200, 409]).toContain(res.status);
       expect(same.filter((r) => r.status === 200).length).toBeGreaterThan(0);
