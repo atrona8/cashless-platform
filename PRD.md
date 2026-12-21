@@ -806,6 +806,7 @@ OP-N46, OP-N50 et OP-N54 proposées par l'agent et confirmées par le porteur le
     bord du prestataire, action à deux `OFFLINE_LIMITS_CHANGE`, réglages `enrollment_*_failures_per_hour` ;
   - alignement d'ADR-411 : inventaire des contradictions entre la SPEC et les tests, le schéma et le contrat (hors règles « à
     coder » d'une autre mission), puis tests et code alignés sur la SPEC.
+  Écart accepté au plan (ADR-413, OP-N378) : versement validé par une seule personne de la plateforme, levé par HE.
   Abandonnés et non repris : deux détenteurs et compensation, versements par bénéficiaire, « un bracelet = un événement » au
   sens strict, borne. Hors RS : H (avis du juriste), I et applications mobiles. Le collaborateur prépare d'autres changements :
   ils viendront après RS.
