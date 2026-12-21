@@ -37,17 +37,19 @@ L'agent DOIT traiter les fichiers normatifs comme faisant partie de la spécific
 |---|---|---|---|
 | `schema_grand_livre_cashless.sql` | `packages/ledger-sql/` | Schéma PostgreSQL de référence : tables, contraintes, déclencheurs, fonctions, vues, RLS | Normatif. Point de départ des migrations ; toute évolution passe par une migration et garde les tests verts |
 | `roles.sql` | `packages/ledger-sql/` | Rôle applicatif `cashless_app` : droits (écriture du grand livre et des registres seulement par les fonctions, colonnes protégées), durées de transaction | Normatif. Exécuté après le schéma, en CI comme en production |
-| `tests_grand_livre_cashless.sql` | `packages/ledger-sql/` | 400 assertions pgTAP sur les règles du schéma | Normatif. DOIT passer en CI à chaque commit |
-| `scenario_reference.json` | `packages/ledger-sql/` | Scénario de bout en bout : 48 transactions, soldes attendus en fin de festival et en fin de clôture, puis passage de l'événement en `CLOSED` et du grand livre en `LOCKED` | Normatif. **Source** du scénario |
-| `scenario_reference_test.sql` | `packages/ledger-sql/` | Rejeu pgTAP du scénario (64 assertions, jusqu'à la clôture et au verrouillage), généré depuis le JSON | Normatif. DOIT passer en CI |
+| `tests_grand_livre_cashless.sql` | `packages/ledger-sql/` | Assertions pgTAP sur les règles du schéma | Normatif. DOIT passer en CI à chaque commit |
+| `scenario_reference.json` | `packages/ledger-sql/` | Scénario de bout en bout : soldes attendus en fin de festival et en fin de clôture, puis passage de l'événement en `CLOSED` et du grand livre en `LOCKED` | Normatif. **Source** du scénario |
+| `scenario_reference_test.sql` | `packages/ledger-sql/` | Rejeu pgTAP du scénario (jusqu'à la clôture et au verrouillage), généré depuis le JSON | Normatif. DOIT passer en CI |
 | `gen_tests.py`, `gen_golden.py` | `packages/ledger-sql/` | Générateurs des deux suites pgTAP | Modifier le générateur (ou le JSON), jamais le fichier généré |
-| `moteur_ecritures_reference.py` | `packages/ledger-sql/` | Calculs de référence : arrondis, frais, taxes, partages (19 cas) | Normatif. Les mêmes cas DOIVENT exister en tests TypeScript |
+| `moteur_ecritures_reference.py` | `packages/ledger-sql/` | Calculs de référence : arrondis, frais, taxes, partages | Normatif. Les mêmes cas DOIVENT exister en tests TypeScript |
 | `openapi.yaml` | `packages/contracts/` | Contrat de l'API (OpenAPI 3.1 ; opérations V2 et webhooks sortants V2 marqués `x-release: V2`) | Normatif. Source des types partagés |
 | `sync_protocol.md` | `docs/` | Protocole hors ligne, lots, passerelle locale, bascule d'autorité | Normatif |
 | `vecteurs_test_bracelet.py` | `packages/tag-format/` | Vecteurs du format de bracelet, de la dérivation et du chiffrement | Normatif. Les implémentations TypeScript et Dart DOIVENT les reproduire |
 | `ledger-tests.yml` | `.github/workflows/` | CI : charge le schéma et lance `pg_prove` sur les deux suites | Outil |
 | `nfc-bench/` | `tools/` | Banc de mesure NFC (Kotlin, Flutter) et protocole de test terrain | Prototype, non testé sur appareil |
 | `modele_comptable_cashless.xlsx` | `reference/` | Tableur illustratif ; `gen_golden.py --from-xlsx` peut en régénérer le JSON | Non normatif |
+
+Les nombres d'assertions, de transactions et de cas ne sont pas écrits ici : la sortie de la CI fait foi (audit, D-005).
 
 ### 0.3 Règle de priorité en cas de contradiction
 

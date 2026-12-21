@@ -142,9 +142,9 @@ Le socle représente plus de la moitié du code de l'API et environ la moitié d
 
 ## 8. Revalidation contre la SPEC 2.0 (01/12/2026)
 
-La SPEC 2.0 (reçue le 30/11/2026, cible sans valeur normative : `docs/SPECIFICATION-2.0-CIBLE.md`, ADR-307) répond
+La SPEC 2.0 (reçue le 30/11/2026, cible sans valeur normative : `docs/archive/SPECIFICATION-2.0-CIBLE.md`, ADR-307) répond
 aux questions du §6. Les jugements du §3 sont repris ci-dessous ; ils servent à cadrer les missions A à I
-(`PROMPTS-A-ENVOYER.md`, `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.3).
+(`PROMPTS-A-ENVOYER.md`, `docs/archive/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.3).
 
 ### 8.1 Réponses de la SPEC 2.0 aux questions du §6
 

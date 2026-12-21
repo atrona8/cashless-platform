@@ -7,19 +7,20 @@ Lire dans cet ordre :
 3. `docs/DECISIONS_ADR.md` : pourquoi (à consulter avant de remettre une règle en cause).
 4. `docs/sync_protocol.md` et `packages/contracts/openapi.yaml` : protocole hors ligne et contrat d'API (normatifs).
 5. `docs/REVUE_COHERENCE_2.md` : revue de cohérence n° 2 du 2 octobre 2026 (partie A appliquée au schéma, aux tests et aux documents ; questions Q1 à Q6 toutes tranchées). `docs/REVUE_COHERENCE.md` (n° 1, 30 septembre 2026) est archivée.
+   Ne pas lire `docs/archive/` : documents obsolètes, gardés pour l'historique.
 6. `PRD.md` : le besoin et le périmètre. `CLAUDE.md` : règles de travail des agents. `docs/00-README-onboarding.md` : documentation continue du projet.
 
 Vérifier l'environnement :
 
 ```bash
 cd packages/ledger-sql
-python3 moteur_ecritures_reference.py                      # 19 cas OK
+python3 moteur_ecritures_reference.py                      # tous les cas OK
 createdb cashless && psql -d cashless -v ON_ERROR_STOP=1 -f schema_grand_livre_cashless.sql -f roles.sql
-pg_prove -d cashless tests_grand_livre_cashless.sql scenario_reference_test.sql   # 464 assertions (400 + 64)
+pg_prove -d cashless tests_grand_livre_cashless.sql scenario_reference_test.sql   # toutes les assertions passent
 python3 ../tag-format/vecteurs_test_bracelet.py            # vecteurs du bracelet
 ```
 
-Le scénario de référence (64 assertions) rejoue l'événement complet jusqu'à la clôture (`CLOSED`) et au verrouillage du grand livre (`LOCKED`).
+Le scénario de référence rejoue l'événement complet jusqu'à la clôture (`CLOSED`) et au verrouillage du grand livre (`LOCKED`).
 
 ## Scripts du projet
 
@@ -73,7 +74,7 @@ API sur `PORT`, défaut 80, tunnel ngrok ; options `--fond`, `--redemarrer` ; va
 | `npm run migrate -w @cashless/ledger-sql` | Applique les migrations du grand livre, puis `roles.sql` et `post-roles.sql`, en une transaction. Connexion propriétaire : `DATABASE_URL_OWNER` |
 | `npm run bootstrap-admin -w @cashless/ledger-sql -- --issuer <iss> --subject <sub> --name <nom>` | Crée le premier administrateur de la plateforme (idempotent). Options `--email`, `--phone` |
 | `npm run reset-db -w @cashless/ledger-sql` | Recrée la base `PGDATABASE` (défaut `cashless_test`), migrations et rôles compris |
-| `npm run test:pgtap -w @cashless/ledger-sql` | Suites pgTAP de référence (400 + 64 assertions) puis celles de `tests/*.sql`. Exige `pg_prove` |
+| `npm run test:pgtap -w @cashless/ledger-sql` | Suites pgTAP de référence puis celles de `tests/*.sql`. Exige `pg_prove` |
 | `npm run db:create -w @cashless/back-office` | Crée la base `cashless_bo` et le rôle `cashless_bo_app` (idempotent, refusé si `BO_ENV=production`). Variable : `BO_SESSION_DATABASE_ADMIN_URL` |
 | `npm run db:migrate -w @cashless/back-office` | Migrations de `apps/back-office/db/migrations` puis `grants.sql`. Variable : `BO_SESSION_DATABASE_OWNER_URL` |
 | `python3 tools/dev-db/build_pgtap.py <source pgTAP> <share/extension> <système>` | Construit l'extension pgTAP sans `make` ; appelé par `setup.sh`, pas à la main |
@@ -158,7 +159,7 @@ Ne jamais modifier les `.sql` générés de `packages/ledger-sql/` : modifier le
 | `python3 packages/ledger-sql/gen_tests.py` | Génère `tests_grand_livre_cashless.sql` |
 | `python3 packages/ledger-sql/gen_golden.py` | Génère `scenario_reference_test.sql` depuis `scenario_reference.json` |
 | `npm run check:generated -w @cashless/ledger-sql` | Échoue si les suites pgTAP commitées diffèrent de ce que produisent les générateurs |
-| `python3 packages/ledger-sql/moteur_ecritures_reference.py` | Calculs de référence du moteur d'écritures (19 cas) |
+| `python3 packages/ledger-sql/moteur_ecritures_reference.py` | Calculs de référence du moteur d'écritures |
 | `python3 packages/tag-format/vecteurs_test_bracelet.py` | Vecteurs du bracelet du kit |
 | `npm run vectors -w @cashless/tag-format` | Fige ces vecteurs dans `vectors/vectors.json` (`--check` pour contrôler) ; exige le module `cryptography` |
 

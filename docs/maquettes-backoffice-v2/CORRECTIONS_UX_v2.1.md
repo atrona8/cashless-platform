@@ -69,7 +69,7 @@ La partie 4 compte 17 lignes et 23 codes d'action.
 
 ## 5. Numéros d'ADR
 
-Les renvois d'ADR de `screens.json` suivent la numérotation du dépôt : les anciens ADR-233 à ADR-296 deviennent ADR-243 à ADR-306 (en-tête de `docs/SPECIFICATION-2.0-CIBLE.md`). Les ADR 1 à 232 ne changent pas. Le PDF de la carte et le PDF annoté citent encore l'ancienne numérotation, par exemple « ADR-296 » pour l'actuel ADR-306 : à renuméroter à leur prochaine édition.
+Les renvois d'ADR de `screens.json` suivent la numérotation du dépôt : les anciens ADR-233 à ADR-296 deviennent ADR-243 à ADR-306 (en-tête de `docs/archive/SPECIFICATION-2.0-CIBLE.md`). Les ADR 1 à 232 ne changent pas. Le PDF de la carte et le PDF annoté citent encore l'ancienne numérotation, par exemple « ADR-296 » pour l'actuel ADR-306 : à renuméroter à leur prochaine édition.
 
 ## 6. Textes alignés
 

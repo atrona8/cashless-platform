@@ -1,3 +1,5 @@
+> **OBSOLÈTE, archivé le 21/12/2026.** La SPEC 2.0 cible est abandonnée (décision du porteur du 17/12/2026, D-003). La SPEC en vigueur est [`SPECIFICATION.md`](../SPECIFICATION.md). Ce qui en est gardé, porté par une mission ou abandonné : `audit-spec/18_D17_synthese/`, tri validé par le porteur (D-045). Ne pas lire pour implémenter.
+
 # Changements prévus du produit — SPEC 2.0 reçue le 30/11/2026
 
 | | |

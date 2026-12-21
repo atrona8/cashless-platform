@@ -4865,16 +4865,16 @@ parce que compromise, sans borne codée).
   9. **K9, code public du prestataire.** Table `operator_public_code` du dépôt gardée.
   10. **K10, authentification des terminaux.** Trois preuves d'ADR-107 gardées ; la clé de signature des requêtes peut rester dans le stockage matériel ordinaire si StrongBox est trop lente ; le banc NFC mesure ce coût.
   11. **K11, code Dart.** Types produits par le générateur du dépôt (`generate-dart.sh`) ; client mince écrit par chaque app sur `ApiTransport` ; aucun type écrit à la main.
-  12. **M1, spécification.** Une SPEC 2.0 consolidée : la 1.2, plus les changements des ADR-78 à 232, les amendements des missions (`kitty-specs/*/spec.md`) et les ADR-243 à 290 ; chaque passage modifié cite son ADR ; `docs/CHANGEMENTS_2.0.md` liste les écarts avec la 1.2.
+  12. **M1, spécification.** Une SPEC 2.0 consolidée : la 1.2, plus les changements des ADR-78 à 232, les amendements des missions (`kitty-specs/*/spec.md`) et les ADR-243 à 290 ; chaque passage modifié cite son ADR ; `docs/archive/CHANGEMENTS_2.0.md` liste les écarts avec la 1.2.
 - **Conséquences.** Aucune décision déjà codée dans le dépôt n'est défaite. Les ajouts au contrat et au schéma sont reportés dans la SPEC 2.0, `openapi.yaml` et de nouvelles migrations. Condition à vérifier au choix du serveur d'identité : RFC 8705.
 - **Alternatives écartées.** Pour chaque point, les options écartées sont dans `claude/RECONCILIATION_conflits.md` du projet Cashless.
-- **Références.** ADR-74, ADR-93, ADR-106, ADR-107, ADR-113, ADR-117, ADR-121, ADR-217, ADR-222 ; ADR-243 à ADR-289 ; `docs/adr_renumbering.yaml`, `docs/CHANGEMENTS_2.0.md`.
+- **Références.** ADR-74, ADR-93, ADR-106, ADR-107, ADR-113, ADR-117, ADR-121, ADR-217, ADR-222 ; ADR-243 à ADR-289 ; `docs/adr_renumbering.yaml`, `docs/archive/CHANGEMENTS_2.0.md`.
 
 > Note du 26/11/2026 : la phrase « aucune décision déjà codée dans le dépôt n'est défaite » souffre une exception, décidée par Fadel le 24/11/2026 (ADR-291, Q1) : les droits de l'`OPERATOR_ADMIN` sur les commerçants, vendeurs, superviseurs et caissiers, et la portée `ORGANIZER` de `SUPERVISOR` et `CASHIER`, sont retirés (renforcement).
 
 ## ADR-291 — SPEC 2.0, §0 à §4 : décisions du porteur des 24 et 25/11/2026 (Q1, Q2, Q4, Q5)
 
-- **Statut** : Acceptée, 24 et 25 novembre 2026 (décisions de Fadel, une par une, sur les questions de `docs/CHANGEMENTS_2.0.md` §6). Modifie ADR-82 (exception nommée) ; précise ADR-264, ADR-277, ADR-280, ADR-284, ADR-286 ; fait exception à ADR-290 (« aucune décision déjà codée n'est défaite ») pour Q1.
+- **Statut** : Acceptée, 24 et 25 novembre 2026 (décisions de Fadel, une par une, sur les questions de `docs/archive/CHANGEMENTS_2.0.md` §6). Modifie ADR-82 (exception nommée) ; précise ADR-264, ADR-277, ADR-280, ADR-284, ADR-286 ; fait exception à ADR-290 (« aucune décision déjà codée n'est défaite ») pour Q1.
 - **Contexte.** La rédaction des §0 à §4 de la SPEC 2.0 a relevé cinq contradictions ou trous entre les sources (ADR contre contrat du dépôt, ADR contre ADR, SPEC 1.2 contre ADR). La règle de §0.3 interdit de trancher en silence. Q3 (qui initie un versement) a été remplacée par une décision plus large (ADR-295 et ADR-296).
 - **Décision.**
   1. **Q1, option A — droits du prestataire sur le personnel des événements.** L'`ORGANIZER_ADMIN` seul crée les commerçants, crée et gère les caissiers, et attribue `SUPERVISOR` et `CASHIER` ; les vendeurs sont créés par le `MERCHANT_ADMIN` du commerçant, ou par l'`ORGANIZER_ADMIN` pour un commerçant interne. L'`OPERATOR_ADMIN` reçoit `403 FORBIDDEN` pour ces actions et pour l'attribution de `MERCHANT_ADMIN`. `SUPERVISOR` et `CASHIER` ne s'attribuent qu'avec la portée `EVENT`, un événement à la fois ; la portée `ORGANIZER` est refusée pour ces deux rôles (`422 VALIDATION_FAILED`).
@@ -4886,7 +4886,7 @@ parce que compromise, sans borne codée).
   - Q2 : le catalogue des réglages porte un second rôle pour `vendor_pin_mode` au niveau participation, et le test des bornes du catalogue le couvre.
   - Q5 : deux colonnes de `event` avec `CHECK`, servies dans `DeviceConfig.terminal_settings` (SPEC §9.8, à écrire).
 - **Alternatives écartées.** Q1 : dépôt gardé et ADR-280, 286 corrigées (B) ; restriction limitée à `SUPERVISOR` et `CASHIER` (C). Q2 : organisateur seul (B) ; demande validée par l'organisateur (C). Q4 : la SPEC modifiée dans le même commit que chaque ADR (B) ; ADR sans effet avant la révision de la SPEC (C). Q5 : valeurs fixes non réglables (B).
-- **Références.** SPEC §0.3, §3.2, §3.3, §4.1, §4.2 ; `docs/CHANGEMENTS_2.0.md` §6 ; ADR-82, ADR-264, ADR-277, ADR-280, ADR-284, ADR-286, ADR-290 ; openapi `grantRole`, `createMerchant`, `createVendor`.
+- **Références.** SPEC §0.3, §3.2, §3.3, §4.1, §4.2 ; `docs/archive/CHANGEMENTS_2.0.md` §6 ; ADR-82, ADR-264, ADR-277, ADR-280, ADR-284, ADR-286, ADR-290 ; openapi `grantRole`, `createMerchant`, `createVendor`.
 
 ## ADR-292 — Achats d'UV : app et borne encaissées par le prestataire, guichet en « Espèces » ou « Autre »
 
@@ -4938,7 +4938,7 @@ parce que compromise, sans borne codée).
 
 ## ADR-295 — Versements programmés : délais en cascade, départ, calendrier des jours ouvrés
 
-- **Statut** : Acceptée, 24 et 25 novembre 2026 (décisions de Fadel, V1 à V4, V6, V12, V14, V15). Modifie SPEC §1.3 (« versements automatiques hors V1 ») et §11.4 (versements préparés à la main) ; remplace la question Q3 de `docs/CHANGEMENTS_2.0.md`.
+- **Statut** : Acceptée, 24 et 25 novembre 2026 (décisions de Fadel, V1 à V4, V6, V12, V14, V15). Modifie SPEC §1.3 (« versements automatiques hors V1 ») et §11.4 (versements préparés à la main) ; remplace la question Q3 de `docs/archive/CHANGEMENTS_2.0.md`.
 - **Contexte.** Dans le dépôt (ADR-204), une personne prépare un lot de versements et une seconde le valide. Le porteur veut que chacun sache à l'avance quand il est payé, selon une politique fixée par celui qui le paie.
 - **Décision.**
   1. **Préparation automatique.** À sa date, le système prépare lui-même le versement, du droit disponible du bénéficiaire. Le virement reste fait hors du système, par une personne du détenteur de l'argent, qui le confirme (option B). Pas de virement par l'API d'un PSP en V1.
@@ -5125,19 +5125,19 @@ parce que compromise, sans borne codée).
 
 ## ADR-307 — SPEC 2.0 : incorporée au fur et à mesure, cible séparée, numérotation continue, retraits du contrat autorisés, retrait de la 9c
 
-Décisions du porteur du 01/12/2026, consignées à l'étape 0 de la SPEC 2.0 (`docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §7 et §8.1).
+Décisions du porteur du 01/12/2026, consignées à l'étape 0 de la SPEC 2.0 (`docs/archive/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §7 et §8.1).
 
 - **Statut** : Acceptée, 1er décembre 2026. Modifie ADR-291 (décision Q4, règle de priorité) et ADR-305 (point 1, R1 = C) : leur règle de priorité ne s'applique pas tant que la SPEC 2.0 n'est pas incorporée.
 - **Contexte.** La SPEC 2.0 (patchs reçus le 30/11/2026, PR #31) part de `main` du 23/11/2026 (`4ea39d7`), antérieur aux missions 9c, 11b, 12b-1 et 12b-2. Elle place la SPEC au premier rang (ADR-305, R1) et reprend les numéros ADR-233 à 296, déjà pris dans `main`. Le code, les tests et le contrat suivent encore la SPEC 1.2.
 - **Décision.**
-  1. **Incorporation au fur et à mesure.** La SPEC 2.0 ne passe pas immédiatement au-dessus des tests et du contrat : l'ordre de `CLAUDE.md` reste valable (tests exécutables > schéma, contrat, protocole > SPEC > `PRD.md`). Elle entre dans le dépôt comme **cible**, dans `docs/SPECIFICATION-2.0-CIBLE.md`, **sans valeur normative**. `docs/SPECIFICATION.md` reste la SPEC en vigueur. Chaque mission de la refonte (A à I, `PROMPTS-A-ENVOYER.md`) reporte ses sections dans `SPECIFICATION.md` et aligne tests, schéma et contrat **dans la même mission**.
+  1. **Incorporation au fur et à mesure.** La SPEC 2.0 ne passe pas immédiatement au-dessus des tests et du contrat : l'ordre de `CLAUDE.md` reste valable (tests exécutables > schéma, contrat, protocole > SPEC > `PRD.md`). Elle entre dans le dépôt comme **cible**, dans `docs/archive/SPECIFICATION-2.0-CIBLE.md`, **sans valeur normative**. `docs/SPECIFICATION.md` reste la SPEC en vigueur. Chaque mission de la refonte (A à I, `PROMPTS-A-ENVOYER.md`) reporte ses sections dans `SPECIFICATION.md` et aligne tests, schéma et contrat **dans la même mission**.
   2. **ADR de la SPEC 2.0.** Ils entrent au registre comme décisions acceptées, **sans effet avant l'incorporation** de leurs sections dans `SPECIFICATION.md`. La règle 4 du §0.3 de la SPEC 2.0 (ADR applicables dès leur acceptation) est écartée jusque-là. Les mentions « Modifiée par ADR-2xx/30x » portées sur des ADR antérieurs prennent effet à la même condition.
   3. **Numérotation continue.** Les ADR de `main` (jusqu'à ADR-242) ne bougent pas ; ceux des patchs, 233 à 296, deviennent **243 à 306** (+10), dans `DECISIONS_ADR.md`, `SPECIFICATION-2.0-CIBLE.md`, `CHANGEMENTS_2.0.md` et `adr_renumbering.yaml`. ADR-307 est le premier numéro libre ensuite.
   4. **Retraits du contrat autorisés**, par exception à la consigne du 05/11/2026, pour la seule liste « À retirer » de `CHANGEMENTS-PRODUIT-SPEC-2.0.md` §5.1. Chaque mission met à jour `contract-baseline.json` en citant cet ADR ; les équipes clientes sont prévenues avant la fusion. Cette autorisation ne vaut pas accord sur les points de sécurité du §7.4 du même document, soumis au porteur au plan de chaque mission (règle du 13/10/2026).
   5. **Retrait de la mission 9c** (rendu partiel en espèces, ADR-233 et ADR-234) avec les remboursements de solde, dans la mission B.
 - **Conséquences.** Aucun code, aucun test ni aucun contrat ne change à cette étape. Les numéros de migration de la SPEC 2.0 (à partir de `0100`, déjà pris) sont remplacés au premier numéro libre par chaque mission. OP-B3 et `ANALYSE-IMPACT-REGLEMENTAIRE.md` sont à revalider. L'avis écrit du juriste reste requis pour tout mode de l'app autre que `NONE` en production.
 - **Alternatives écartées.** SPEC 2.0 au premier rang dès son entrée (R1 = C appliqué tout de suite : la SPEC contredirait le code jusqu'à la fin des missions A à I) ; remplacer `SPECIFICATION.md` immédiatement ; renuméroter les ADR de `main` (233 à 242).
-- **Références.** ADR-48, ADR-233, ADR-234, ADR-291, ADR-305 ; `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` ; `docs/CHANGEMENTS_2.0.md` ; `docs/adr_renumbering.yaml` ; OP-B3.
+- **Références.** ADR-48, ADR-233, ADR-234, ADR-291, ADR-305 ; `docs/archive/CHANGEMENTS-PRODUIT-SPEC-2.0.md` ; `docs/archive/CHANGEMENTS_2.0.md` ; `docs/adr_renumbering.yaml` ; OP-B3.
 - **Report.** `PROMPTS-A-ENVOYER.md` (missions A à I) et `PRD.md`.
 
 Décision du porteur : 01/12/2026 ADR-307
@@ -7102,7 +7102,7 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Levée.** Garde dans la base exigeant la demande `APPROVED` ; condition : `set_event_status` et
   `set_offline_policy` refusent un appel sans elle.
 - **Report.** `PRD.md` §2.10, `PROMPTS-A-ENVOYER.md` (mission AU, reprise de la PR #68).
-- **Références.** ADR-82, ADR-305 ; `docs/SPECIFICATION-2.0-CIBLE.md` §3.4 (inchangée).
+- **Références.** ADR-82, ADR-305 ; `docs/archive/SPECIFICATION-2.0-CIBLE.md` §3.4 (inchangée).
 
 ## ADR-374 — Audit AU-3 : l'organisateur désactive son personnel et tout administrateur le voit (15 décembre 2026)
 

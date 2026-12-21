@@ -378,7 +378,7 @@ Aucun depuis le 2 octobre 2026 (OP-B1 : ADR-70 ; OP-B2 : ADR-66).
 - **Levée** : nouvelles specs publiées, ADR qui remplace ou modifie ADR-48, puis mise à jour de `SPECIFICATION.md`,
   `PRD.md` et `PROMPTS-A-ENVOYER.md`.
 - **État au 01/12/2026** : nouvelles specs reçues (SPEC 2.0, 30/11/2026), entrées comme cible sans valeur normative
-  (`docs/SPECIFICATION-2.0-CIBLE.md`, ADR-307) ; ADR-48 (réseau limité) gardé par la SPEC 2.0, sous la même condition
+  (`docs/archive/SPECIFICATION-2.0-CIBLE.md`, ADR-307) ; ADR-48 (réseau limité) gardé par la SPEC 2.0, sous la même condition
   d'avis juridique ; le portefeuille de l'app et tout mode de l'app autre que `NONE` restent fermés en production sans
   l'avis écrit du juriste. Missions de la refonte : A à I (`PROMPTS-A-ENVOYER.md`). La levée de « bloque le code »
   pour ces missions reste à confirmer par le porteur ; `ANALYSE-IMPACT-REGLEMENTAIRE.md` revalidé contre la SPEC
@@ -5170,7 +5170,7 @@ l'ordre suit la revue de cohérence du 17/12/2026. Aucun n'est un écart de séc
   suppression retiré sur `jurisdiction_profile`. Les fichiers `.sql` générés ne se modifient pas : passer par les
   générateurs (`gen_tests.py`, `gen_golden.py`, `scenario_reference.json`).
 - **Hors ligne par événement (ADR-393).** La spécification est à jour ; le contrat d'API reste à reprendre du commit `c45dce665` ; restent le schéma SQL (`offline_policy.scope_type`, `OPERATOR_CEILING` rattaché à l'événement, `ORGANIZER` retiré, `effective_offline_policy`), le refus d'une valeur supérieure au niveau du dessus, le test de borne, la migration (OP-N362) et les mentions des routes retirées (`getOrganizerOfflinePolicy`, `setOrganizerOfflinePolicy`) dans les documents hors de la liste lue.
-- **Références périmées** à `createOrganizerContractVersion` dans `docs/SPECIFICATION-2.0-CIBLE.md` et
+- **Références périmées** à `createOrganizerContractVersion` dans `docs/archive/SPECIFICATION-2.0-CIBLE.md` et
   `docs/DOSSIER-DESIGN-BACKOFFICE.md`.
 - **`PROMPTS-A-ENVOYER.md`** : aucune mission n'a encore été rédigée pour ce nouveau fonctionnement (publication,
   contrat négocié, modèles, profil par pays).

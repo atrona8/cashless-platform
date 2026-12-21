@@ -7,10 +7,10 @@
 > Chaque section renvoie à la section normative (`§n`) qui porte le détail complet.
 >
 > **SPEC 2.0 (cible, ADR-307, décision du porteur du 01/12/2026).** La SPEC 2.0 reçue le 30/11/2026 est dans
-> `docs/SPECIFICATION-2.0-CIBLE.md`, **sans valeur normative** : ce PRD et `SPECIFICATION.md` décrivent encore la V1
+> `docs/archive/SPECIFICATION-2.0-CIBLE.md`, **sans valeur normative** : ce PRD et `SPECIFICATION.md` décrivent encore la V1
 > en vigueur. Les changements (plus de remboursement de solde, deux détenteurs, guichet sans PSP, un bracelet par
 > événement, versements préparés, passerelle en V2, grand livre et modes de l'app par pays) sont incorporés par les
-> missions A à I (§8 ; synthèse : `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md`).
+> missions A à I (§8 ; synthèse : `docs/archive/CHANGEMENTS-PRODUIT-SPEC-2.0.md`).
 
 ## 1. Vision produit
 
@@ -787,7 +787,7 @@ OP-N46, OP-N50 et OP-N54 proposées par l'agent et confirmées par le porteur le
   OP-N71) et réglage de `DEVICE_REQUEST_AUTHORITIES` (ADR-113).
 
 Refonte SPEC 2.0, décidée par le porteur le 01/12/2026 (ADR-307 ; commandes dans `PROMPTS-A-ENVOYER.md`, ordre
-et dépendances dans `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.3). Étape 0, documentation seulement : SPEC 2.0 en cible,
+et dépendances dans `docs/archive/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.3). Étape 0, documentation seulement : SPEC 2.0 en cible,
 ADR des patchs renumérotés 243 à 306. Puis :
 
 - A. Passerelle locale reportée en V2 (garde en base, contrat marqué V2, `sync_protocol.md` aligné) ; mission
