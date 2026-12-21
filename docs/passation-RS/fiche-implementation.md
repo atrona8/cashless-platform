@@ -157,3 +157,16 @@ grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son �
 - Consignes héritées de l'analyse de la mission C (11/12/2026) : voir `docs/passation-C/fiche-implementation.md`, même
   section ; elles valent pour WP03 à WP11 (numéros de lot de RS : C-WP01→WP03, WP02→WP04, WP03→WP05, WP04→WP06,
   WP06→WP07, WP05→WP08, WP07→WP09, WP08→WP10, WP10→WP11, WP09→WP19, WP11→WP20).
+- **Relecture de WP06 (21/12/2026)** :
+  - **WP19** : corriger la description de `createDeskTopup` dans `openapi.yaml`, qui dit « Remplace `createDeskTopup` »
+    au lieu de `createCashTopup`, puis régénérer avec `npm run generate` et `generate:dart`. Balayer aussi
+    `/topups/cash` dans `tools/demo-data/seed-*.ts`, `tools/audit-ui/seed-activite.ts` et
+    `tools/activite-simulee/generer.ts`.
+  - **WP15** : dans le contrat, `confirmPayout` reste ouvert aux rôles du cas LEGACY. Le serveur réserve donc à
+    `PLATFORM_ADMIN` le versement `PLATFORM`, et un test le prouve.
+  - **WP11 et WP16** : `tsc` du back-office (`approvals/effects.ts` : `OTHER_PAYMENT_LOSS` ;
+    `finance/payouts-tab.tsx` : `PREPARED`, `BLOCKED`) ; relais de `getOtherPaymentReceipt` dans le back-office (WP11) ;
+    décomptes « 241 » (`operations.ts`) et « 235 » (`lib/api/types.ts`).
+- **Pgtap complet** : `tests_9b_rights`, `tests_14k_rights` et `tests_refund_drops` échouent sur le cluster partagé, parce
+  que le rôle `cashless_bo_app` y existe sans venir du dépôt. Ce n'est pas un défaut du lot. L'orchestrateur rejoue ces
+  suites sur un cluster propre avant la PR.
