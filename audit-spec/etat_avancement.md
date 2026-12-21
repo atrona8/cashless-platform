@@ -13,8 +13,8 @@ Dernière mise à jour : 19/12/2026. Code non lu. Rigueur standard.
 | D06 Interfaces | Appliquer | **Répondu** : 6 constats, 2 décisions |
 | D07 UX, i18n | Allégé | **Questions envoyées** : 8 constats (7 MAJEUR, 1 MINEUR groupé), 8 questions (Q-D07-01 à 08), en attente de réponse |
 | D08 Non fonctionnel | Appliquer | **Questions envoyées** : 7 constats (6 MAJEUR, 1 MINEUR groupé), 7 questions (Q-D08-01 à 07), en attente de réponse |
-| D09 Sécurité | Appliquer | **Questions envoyées** : 8 constats (7 MAJEUR, 1 MINEUR groupé), 8 questions (Q-D09-01 à 08), en attente de réponse |
-| D10 Vie privée, légal | Appliquer | **Questions envoyées** : 8 constats (7 MAJEUR, 1 MINEUR groupé), 8 questions (Q-D10-01 à 08), en attente de réponse |
+| D09 Sécurité | Appliquer | **Répondu le 21/12/2026** : 7 questions sur 8 (D-031 à D-037) ; Q-D09-04 non tranchée |
+| D10 Vie privée et légal | Appliquer | **Répondu le 21/12/2026** : 8 questions sur 8 (D-038 à D-045) |
 | D11 Architecture | Allégé | **Questions envoyées** : 4 constats (3 MAJEUR, 1 MINEUR groupé), 3 questions (Q-D11-01 à 03), en attente de réponse |
 | D12 Exploitation | Allégé | **Questions envoyées** : 5 constats (4 MAJEUR, 1 MINEUR groupé), 5 questions (Q-D12-01 à 05), en attente de réponse |
 | D13 Tests | Appliquer | **Questions envoyées** : 5 constats (4 MAJEUR, 1 MINEUR groupé), 5 questions (Q-D13-01 à 05), en attente de réponse |

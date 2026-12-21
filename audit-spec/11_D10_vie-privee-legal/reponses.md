@@ -1,3 +1,3 @@
 # D10 — Réponses
 
-En attente des réponses du porteur (questions envoyées le 19/12/2026).
+Réponses du porteur du 21/12/2026. Les huit questions ont reçu la réponse A (recommandée) : Q-D10-01 à 08, décisions D-038 à D-045.
