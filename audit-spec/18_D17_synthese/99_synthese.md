@@ -5,7 +5,7 @@ Date : 19/12/2026. Code non lu. Documents sources non modifiés. Écrit uniqueme
 ## 1. Chiffres
 
 - 122 constats : 3 BLOQUANT, 94 MAJEUR, 23 MINEUR, 2 INFO (D00 à D16).
-- 83 questions : 30 répondues (D00 à D06), 53 en attente (D07 à D16).
+- 83 questions : 81 répondues, 2 non tranchées (Q-D08-06, Q-D09-04). 78 décisions (D-001 à D-078), mises à jour le 21/12/2026.
 - Aucun domaine n'a de constat sans question, sauf les constats MINEUR groupés (traités en phase 3).
 - Matrice constat → question → statut : `matrice_tracabilite.csv`.
 
@@ -47,7 +47,7 @@ Aucun constat ne remet en cause la vision, le modèle économique, les UV ou le 
 
 ## 7. Avant la phase 3
 
-Conditions du prompt de mise à jour : tous les domaines clos, constats BLOQUANT résolus ou acceptés, tout écart tranché, socle documentaire validé, et votre accord explicite. Aucune n'est remplie pour D07 à D16, qui attendent vos réponses.
+Conditions du prompt de mise à jour : tous les domaines clos, constats BLOQUANT résolus ou acceptés, tout écart tranché, socle documentaire validé, et votre accord explicite. Les domaines D07 à D16 sont répondus ; restent deux questions non tranchées, D-050 à confirmer, les versions mobiles minimales à fournir et la validation du socle documentaire.
 
 ## 8. Ordre de réponse proposé
 

@@ -1,6 +1,6 @@
 # État d'avancement
 
-Dernière mise à jour : 19/12/2026. Code non lu. Rigueur standard.
+Dernière mise à jour : 21/12/2026. Code non lu. Rigueur standard.
 
 | Domaine | Niveau | Statut |
 |---|---|---|
@@ -18,14 +18,14 @@ Dernière mise à jour : 19/12/2026. Code non lu. Rigueur standard.
 | D11 Architecture | Allégé | **Répondu le 21/12/2026** : 3 questions sur 3 (D-049 à D-051) ; D-050 à confirmer |
 | D12 Exploitation | Allégé | **Répondu le 21/12/2026** : 5 questions sur 5 (D-065 à D-068) |
 | D13 Tests | Appliquer | **Répondu le 21/12/2026** : 5 questions sur 5 (D-069 à D-072) |
-| D14 Migration | Appliquer | **Questions envoyées** : 4 constats (3 MAJEUR, 1 MINEUR groupé), 3 questions (Q-D14-01 à 03), en attente de réponse |
-| D15 Risques | Allégé | **Questions envoyées** : 4 constats (3 MAJEUR, 1 MINEUR groupé), 3 questions (Q-D15-01 à 03), en attente de réponse |
+| D14 Migration | Appliquer | **Répondu le 21/12/2026** : 3 questions sur 3 (D-073 à D-075) |
+| D15 Risques | Allégé | **Répondu le 21/12/2026** : 3 questions sur 3 (D-076 à D-078) |
 | D16 Préparation pour une IA | Appliquer | **Répondu le 21/12/2026** : 3 questions sur 3 (D-046 à D-048) |
-| D17 Synthèse | Appliquer | **Faite** : `18_D17_synthese/99_synthese.md`, `matrice_tracabilite.csv` (à rejouer après les réponses) |
+| D17 Synthèse | Appliquer | **Faite** (`18_D17_synthese/99_synthese.md`, `matrice_tracabilite.csv` rejouée le 21/12/2026) |
 
-Constats, D00 à D16 : 122 au total : 3 BLOQUANT (C-D00-001 corrigé par D-001, ADR-394 ; C-D02-001 tranché par D-013, à appliquer ; C-D04-001 tranché par D-022, à appliquer et à faire relire par le juriste), 94 MAJEUR, 23 MINEUR, 2 INFO. Questions : 83, dont 30 répondues et 53 en attente.
+Constats, D00 à D16 : 122 au total : 3 BLOQUANT (C-D00-001 corrigé par D-001, ADR-394 ; C-D02-001 tranché par D-013, à appliquer ; C-D04-001 tranché par D-022, à appliquer et à faire relire par le juriste), 94 MAJEUR, 23 MINEUR, 2 INFO. Questions : 83, dont 81 répondues et 2 non tranchées (Q-D08-06, Q-D09-04). Décisions : 78 (D-001 à D-078).
 Questions à investiguer : aucune. Décisions : D-001 à D-030 (D-009 remplace en partie ADR-214). Points consignés à reprendre : OP-N356, N358, N360 et N361. Tranchés : N354, N355, N357, N359, N362, N363, N364, N366 (D-014 à D-025) ; N365 l'était déjà (ADR-123).
-Prochaine action : réponses du porteur attendues pour D07 à D16 (53 questions, ordre conseillé dans `99_synthese.md` §8). Ensuite : décisions D-031 et suivantes, `corrections_proposees.md`, puis le prompt de mise à jour sur accord explicite.
+Prochaine action : trancher Q-D08-06 et Q-D09-04, confirmer D-050 (spécification 2.0 et ADR-307), fournir les versions minimales d'Android et d'iOS (D-062), puis valider le socle documentaire et décider de la phase 3 (prompt de mise à jour des documents).
 
 ## Décisions appliquées avant la phase 3
 

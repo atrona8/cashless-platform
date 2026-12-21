@@ -1,3 +1,3 @@
 # D14 — Réponses
 
-En attente des réponses du porteur (questions envoyées le 19/12/2026).
+Réponses du porteur du 21/12/2026 : A, A, A (D-073 à D-075).
