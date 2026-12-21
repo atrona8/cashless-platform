@@ -481,6 +481,12 @@ garanti, §7.1 étape 4).
 | `batch_event_id` du snapshot ≠ événement du terminal | `MEDIA_WRONG_EVENT` |
 | `pack_verified ≠ true` | `PACK_NOT_VERIFIED` |
 | annulation sans vente cible valide | `REVERSAL_TARGET_NOT_FOUND` / `ALREADY_REVERSED` |
+| annulation au-delà de `reversal_window_minutes` après la vente (les deux heures corrigées) — *mission v3* | `REVERSAL_WINDOW_EXPIRED` |
+| annulation par un autre vendeur que celui de la vente — *mission v3* | `REVERSAL_NOT_ALLOWED` |
+
+Les deux dernières lignes sont décidées (audit, D-017, 18/12/2026 ; renforcement) et pas encore codées : aujourd'hui le
+serveur ne contrôle ni la fenêtre ni le vendeur. Une vente d'un autre terminal est déjà refusée
+(`REVERSAL_TARGET_NOT_FOUND`, §11 cas 24).
 
 Un rejet pour non-conformité ouvre une anomalie `NON_COMPLIANT_OPERATION` ; la perte éventuelle est traitée
 hors protocole (le commerçant n'est pas garanti par I4) ; la partie qui porte la perte dépend de qui a fourni le
@@ -521,6 +527,10 @@ date ouverte, §11 cas 16).
 | portefeuille `BLOCKED`/`CLOSED` | 0 | montant | `ACCEPTED_WITH_SHORTFALL` / `WALLET_BLOCKED` |
 | tap `UNKNOWN` ou `NOT_ACTIVATED` | — | — | `REJECTED` / `MEDIA_NOT_IN_SNAPSHOT` (le terminal n'aurait pas dû autoriser) |
 | tap `WRONG_EVENT` | — | — | `REJECTED` / `MEDIA_WRONG_EVENT` |
+
+**Lignes de catalogue invalides** (prix ou taxe ni courants ni servis au terminal, somme différente du montant ; audit,
+D-018, *mission v3*). Si le terminal est conforme, la vente est acceptée pour son montant, avec ses lignes telles que
+reçues, et ouvre une anomalie `SALE_LINES_MISMATCH` : le terminal a affiché ce prix, le commerçant est garanti.
 
 Les anomalies sont soldées par une transaction `ANOMALY_RESOLUTION` (back-office, deux personnes) au débit
 du porteur de perte contractuel (`contract.offline_loss_bearer`), cf. scénario transaction 25.

@@ -7441,7 +7441,8 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Conséquences.** SPEC §4.2 (ligne `uv_deadline`), §4.3, §6.3 ; PRD §2.2. À faire : colonnes `funds_holders_allowed`
   et `payout_delay_max` du profil, `payout_delay` et `payout_day_type` du contrat, rattachement des `fee_rule` au
   contrat de l'événement, suppression du défaut de versement porté par le profil (ADR-306, question 4), migration.
-- **Points ouverts.** (1) `uv_deadline` est-elle une date fixe, ou un délai depuis l'émission ? (2) Le taux UV/devise
+- **Tranché le 18/12/2026 (audit, D-016).** `uv_deadline` est un jour et un mois, 31 janvier par défaut, avec un passage annuel. Les UV non dépensées passent d'abord en casse au règlement de l'événement ; la date annuelle balaie ce qui reste. Le réglage `inactivity_breakage_days`, qui faisait double emploi, est retiré.
+- **Points ouverts.** (1) Tranché ci-dessus. (2) Le taux UV/devise
   (1 UV = 1 FCFA, base XOF, §5.7) est fixe : quel taux pour un pays dont la devise n'est pas le XOF ? (3) Un contrat
   accepté qui contredit une nouvelle version du profil.
 
@@ -7457,8 +7458,8 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Conséquences.** SPEC §4.1, §4.4 et tableau des statuts. À faire : garde dans `post_transaction`, rattachement des
   comptes `A-*` à l'acceptation, retrait d'un contrat accepté (le grand livre est alors vide ou doit le rester :
   décider du cas où des écritures existent déjà).
-- **Point ouvert.** Un contrat `ACCEPTED` puis supprimé par un retrait de publication alors que des écritures existent
-  (préchargements) : le retrait doit-il être refusé dans ce cas ?
+- **Point tranché le 18/12/2026 (audit, D-020).** Le retrait et le refus d'un événement accepté restent possibles avant
+  `LIVE` si toutes ses écritures ont été annulées et tous ses soldes sont à zéro (SPEC §4.3).
 
 ## ADR-391 — Revue spécification v3 : `psp_fee_bearer` dans le contrat
 

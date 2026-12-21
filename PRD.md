@@ -44,10 +44,10 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 - Moteur NestJS : un constructeur par type, unique appelant de `post_transaction` (seul point d'écriture en base),
   sauf cinq fonctions SQL (`take_deposit`, `refund_deposit`, `forfeit_deposit`, `refund_cash_due`, `preload_media`). (§5.4, §2.2)
 - Calculs : entiers en unités mineures, arrondi demi vers l'extérieur, un arrondi par frais, taxe extraite une
-  fois par transaction et par bénéficiaire ; 19 cas normatifs. (§5.5)
+  fois par transaction et par bénéficiaire ; cas normatifs. (§5.5)
 - Règles de frais (`fee_rule`) pour les quatre flux ; assiette `GROSS` ou `NET_OF_REFUNDS`. (§5.6)
 - Erreurs métier : SQLSTATE `CL001` à `CL024` traduits en `ProblemCode` stables (RFC 9457). (§5.7)
-- Scénario de référence de 48 transactions à rejouer par l'API, jusqu'à `CLOSED` et `LOCKED`. (§5.8)
+- Scénario de référence à rejouer par l'API, jusqu'à `CLOSED` et `LOCKED`. (§5.8)
 
 ### 2.2 Configuration, contrats, détenteur des fonds (§4)
 - Cascade plateforme → prestataire → organisateur → événement → participation, versionnée ; bornée par le
@@ -65,8 +65,9 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   l'événement est `DRAFT`, non publié et sans contrat accepté ; la devise se déduit du pays, le fuseau prend par
   défaut celui de la capitale. Le profil de législation dépend du pays et n'est jamais choisi ; ses plafonds sont en
   UV. Le profil porte la loi (plafonds, taxes, casse, détenteurs de fonds permis, délai maximal de versement) ; le
-  contrat porte l'accord (détenteur des fonds, responsabilités, délai de versement, frais et commissions). Les UV sont
-  à consommer avant une date butoir fixée au niveau de la plateforme. (§4.1, §4.3, §6.3)
+  contrat porte l'accord (détenteur des fonds, responsabilités, délai de versement, frais et commissions). Les UV non dépensées sont
+  perdues au règlement de l'événement ; une remise à zéro annuelle, à une date réglée par la plateforme (31 janvier par
+  défaut), vide les portefeuilles communs. (§4.1, §4.3, §6.3)
 - Paramètres : `wallet_scope`, `funds_holder` (élément du contrat prestataire–organisateur, choix obligatoire ; détenteur du guichet), `identity_mode`, `activation_modes`,
   `spend_order`, `refund_deadline`, `sync_deadline_hours`, plafonds carte, `breakage_destination`, etc. (§4.2)
 - Contrats versionnés `PLATFORM_OPERATOR` et `OPERATOR_ORGANIZER` (porteurs des pertes, part de casse, assiette, contestations). (§4.3)
