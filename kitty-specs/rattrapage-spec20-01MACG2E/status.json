@@ -1,10 +1,10 @@
 {
-  "event_count": 35,
-  "last_event_id": "01MACKZVGC3W0NQGK4BZAQM51M",
-  "materialized_at": "2026-12-21T15:37:13.485046+00:00",
+  "event_count": 39,
+  "last_event_id": "01MACM2CXZZ7AE6A691V9EMBH1",
+  "materialized_at": "2026-12-21T15:38:36.796948+00:00",
   "mission_number": "",
   "mission_slug": "rattrapage-spec20-01MACG2E",
-  "mission_type": "",
+  "mission_type": "software-dev",
   "schema_version": 2,
   "summary": {
     "approved": 1,
@@ -13,9 +13,9 @@
     "claimed": 0,
     "done": 0,
     "for_review": 0,
-    "in_progress": 0,
+    "in_progress": 2,
     "in_review": 1,
-    "planned": 19
+    "planned": 17
   },
   "work_packages": {
     "WP01": {
@@ -79,11 +79,20 @@
       }
     },
     "WP03": {
-      "actor": "finalize-tasks",
+      "actor": "claude",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
-      "lane": "planned",
-      "last_event_id": "01MACHTM19Y522M26SP176AMXM",
-      "last_transition_at": "2026-12-21T14:59:24.841321+00:00"
+      "implementer_of_record": "claude",
+      "lane": "in_progress",
+      "last_event_id": "01MACM2CXZZ7AE6A691V9EMBH1",
+      "last_transition_at": "2026-12-21T15:38:36.796948+00:00",
+      "model": "__resolved_model_absent__",
+      "provider": "__resolved_provider_absent__",
+      "role": "implementer",
+      "shell_pid": 73204,
+      "shell_pid_created_at": "1797867473.95056"
     },
     "WP04": {
       "actor": "finalize-tasks",
@@ -100,11 +109,20 @@
       "last_transition_at": "2026-12-21T14:59:30.823027+00:00"
     },
     "WP06": {
-      "actor": "finalize-tasks",
+      "actor": "claude",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
-      "lane": "planned",
-      "last_event_id": "01MACHTWSYFQSH1V2NM6F72ESK",
-      "last_transition_at": "2026-12-21T14:59:33.822675+00:00"
+      "implementer_of_record": "claude",
+      "lane": "in_progress",
+      "last_event_id": "01MACM24ZJJR6BA5019EF1P1VA",
+      "last_transition_at": "2026-12-21T15:38:28.655579+00:00",
+      "model": "__resolved_model_absent__",
+      "provider": "__resolved_provider_absent__",
+      "role": "implementer",
+      "shell_pid": 73196,
+      "shell_pid_created_at": "1797867472.381768"
     },
     "WP07": {
       "actor": "finalize-tasks",
