@@ -1,7 +1,7 @@
 {
-  "event_count": 71,
-  "last_event_id": "01MAD1XNRE6PQC3SSETSJ38SS5",
-  "materialized_at": "2026-12-21T19:40:42.069761+00:00",
+  "event_count": 74,
+  "last_event_id": "01MAD37XEX1ZQ5PF712EQ02P4K",
+  "materialized_at": "2026-12-21T20:03:46.269363+00:00",
   "mission_number": "",
   "mission_slug": "rattrapage-spec20-01MACG2E",
   "mission_type": "software-dev",
@@ -12,9 +12,9 @@
     "canceled": 0,
     "claimed": 0,
     "done": 0,
-    "for_review": 0,
-    "in_progress": 2,
-    "in_review": 0,
+    "for_review": 1,
+    "in_progress": 0,
+    "in_review": 1,
     "planned": 13
   },
   "work_packages": {
@@ -128,14 +128,24 @@
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
-      "lane": "in_progress",
-      "last_event_id": "01MAD1XNRE6PQC3SSETSJ38SS5",
-      "last_transition_at": "2026-12-21T19:40:42.069761+00:00",
+      "lane": "in_review",
+      "last_event_id": "01MAD37XEX1ZQ5PF712EQ02P4K",
+      "last_transition_at": "2026-12-21T20:03:46.269363+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "0137 (commit 364ac2975). Ecarts a interfaces-guichet 1.2 : (1) begin_cash_close repris de 0059:347 (garde d2 et verrou terminal gardes), seul ajout c2 (CL096 sur le dernier comptage) ; (2) cle (cash_session_id,count_no,other_method) ; (3) finish_cash_close redefinie depuis 0036 (0040 ne la redefinit pas) : sans ecriture seulement si tout est nul, transit = compte + declares, total par moyen, aucune ligne sur un moyen non utilise ; (4) record_other_counts ajoutee (GRANT EXECUTE a poser par WP05 : record_other_counts, cash_session_other_totals) ; (5) attendu lu par other_payment.cash_session_id + contre-passations (reverses_id), jamais account_balance. Choix : moyen entierement contre-passe exige une declaration a 0 (CL096 sinon) ; trigger d'immuabilite (renforcement leger) ; comptage deja declare : CL001 ; acteur/comptage d'un autre : P0002. desk_debt : colonne in_other_accounts en fin, security_invoker garde ; closing_new_conditions repris de 0107 + A-AUTRE-%. Aucune autre definition de dette >= 0106 (API non touchee). Retouches hors carte : tests_offline_rights.sql (liste de tables + cash_session_other_count), tests_platform_views_payout.sql (colonne in_other_accounts, ADR-351/411). Mutations verifiees (14 + CL096, dernier comptage, transit, par moyen, ligne parasite, sans ecriture, filtres desk_debt et DESK_DEBT_OPEN, OPEN, immuabilite, security_invoker...). pgTAP complet : seuls 9b_rights, 14k_rights, refund_drops echouent (cluster partage, connu). A faire relire par une personne : begin/finish_cash_close."
+      ],
       "provider": "__resolved_provider_absent__",
-      "role": "implementer",
-      "shell_pid": 22776,
-      "shell_pid_created_at": "1797882020.778897"
+      "role": "reviewer",
+      "shell_pid": 30955,
+      "shell_pid_created_at": "1797883417.051997",
+      "subtasks": {
+        "T016": "done",
+        "T017": "done",
+        "T018": "done",
+        "T019": "done",
+        "T020": "done"
+      }
     },
     "WP05": {
       "actor": "finalize-tasks",
@@ -256,14 +266,24 @@
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
-      "lane": "in_progress",
-      "last_event_id": "01MAD1N54F7BEHD8B9ED0TACSP",
-      "last_transition_at": "2026-12-21T19:36:02.903826+00:00",
+      "lane": "for_review",
+      "last_event_id": "01MAD2BJ10C5VTA96HN7Z0SP6D",
+      "last_transition_at": "2026-12-21T19:48:17.056393+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Casse confirmee (confirmed_breakage, 409 BREAKAGE_MISMATCH / 422 BREAKAGE_CONFIRMATION_REQUIRED) comparee au solde paye reel avant toute ecriture ; rendu caution mode C refuse (409 DEPOSIT_NOT_REFUNDABLE) ; DEPOSIT_FROZEN couvert par test (CL097 deja mappe par WP06/WP12). Hors carte: media-port-swap.spec.ts (borne SC-007 46->50 lignes), no-balance-refund.spec.ts (confirmed_breakage, ADR-411). Mutations verifiees (4). Tests ADR-411/412 reecrits: release-chaining caution FROM_BALANCE, deposit.spec rendu mode C. Limite: bracelet mode C HELD non restituable (release_media exige caution non HELD)."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 20255,
-      "shell_pid_created_at": "1797881740.294276"
+      "shell_pid_created_at": "1797881740.294276",
+      "subtasks": {
+        "T067": "done",
+        "T068": "done",
+        "T069": "done",
+        "T070": "done",
+        "T071": "done"
+      }
     },
     "WP14": {
       "actor": "finalize-tasks",
