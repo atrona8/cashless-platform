@@ -1,7 +1,7 @@
 {
-  "event_count": 33,
-  "last_event_id": "01MACKT5KXQ3BSMCTM6A0ETW7E",
-  "materialized_at": "2026-12-21T15:34:07.229160+00:00",
+  "event_count": 34,
+  "last_event_id": "01MACKZ40J6B03B8RNBR9A1SVW",
+  "materialized_at": "2026-12-21T15:36:49.426971+00:00",
   "mission_number": "",
   "mission_slug": "rattrapage-spec20-01MACG2E",
   "mission_type": "",
@@ -12,9 +12,9 @@
     "canceled": 0,
     "claimed": 0,
     "done": 0,
-    "for_review": 1,
+    "for_review": 0,
     "in_progress": 0,
-    "in_review": 1,
+    "in_review": 2,
     "planned": 19
   },
   "work_packages": {
@@ -45,15 +45,15 @@
       }
     },
     "WP02": {
-      "actor": "user",
-      "agent": null,
+      "actor": "claude",
+      "agent": "claude",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "implementer_of_record": "claude",
-      "lane": "for_review",
-      "last_event_id": "01MACKT5KXQ3BSMCTM6A0ETW7E",
-      "last_transition_at": "2026-12-21T15:34:07.229160+00:00",
+      "lane": "in_review",
+      "last_event_id": "01MACKZ40J6B03B8RNBR9A1SVW",
+      "last_transition_at": "2026-12-21T15:36:49.426971+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "SPEC 1.4 (suite) : règles de C, D, F, G écrites (commit f4237d225). Tableau FR->section dans le compte rendu. A relancer apres ce lot : Jest back-office action-roles.test.ts (nouvelle ligne OTHER_PAYMENT_LOSS du tableau 3.4 : WP11 ajoute l'entree dans APPROVAL_ACTION_ROLES). Points au porteur : portee de enrollment_max_failures_per_hour (code seul), rappels d'un evenement LIVE apres sa fin, alerte 48 h sur PREPARED, LEGACY sans ADR-397.",
@@ -67,9 +67,9 @@
         "reviewer": "claude",
         "verdict": "changes_requested"
       },
-      "role": "implementer",
-      "shell_pid": null,
-      "shell_pid_created_at": null,
+      "role": "reviewer",
+      "shell_pid": 72491,
+      "shell_pid_created_at": "1797867398.566807",
       "subtasks": {
         "T006": "done",
         "T007": "done",
