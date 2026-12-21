@@ -316,3 +316,11 @@ AL-077 et AL-078 (écarts connus, ADR-315, OP-N237) restent hors plan : aucune m
 
 L'orchestrateur relance `/spec-kitty.tasks` pour créer les lots de code (FR-003, SC-001) à partir des §3 et §4, et décide si L1 devient un
 lot de RS (WP22, documents) ou rejoint la mission d'alignement.
+
+## 9. Réserves de la relecture (21/12/2026), à appliquer à la création des lots
+
+1. **LEGACY (ADR-412)** : L6 (AL-042) et L7 (AL-047) portent « PLATFORM seulement, LEGACY inchangé », comme L5.
+   L'extension de L6 aux grands livres LEGACY reste une question au porteur.
+2. **L0** cite aussi AL-052 (OP à ouvrir) et OP-N227 (levé par L7) ; ces consignations se font dans L0, pas dans WP20.
+3. **Ordre** : L4a vient après L16 dans la chaîne `post-roles.sql` ; le schéma du §3 est à corriger en conséquence.
+4. **L8** : borner `ttl_seconds` à 60 rétrécit le contrat (pas rétrocompatible) ; à présenter ainsi au porteur.
