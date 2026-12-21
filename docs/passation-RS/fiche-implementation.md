@@ -178,3 +178,7 @@ grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son �
     L'API passe donc le caissier authentifié, jamais une valeur du corps de la requête, et consomme le jeton d'approbation
     une seule fois. Un test couvre chacun des deux points. Si l'usage unique ne peut pas être garanti côté API, le
     signaler à l'orchestrateur avant de coder : une garde en base serait alors nécessaire.
+- **WP19, suites rouges depuis le contrat de WP06** (constat de WP13) : `media-isolation`, `device-isolation` et
+  `device-auth-matrix` (décompte « 50 opérations » et cas de route), `edge-routes-named`, `debit-authority` (liste des
+  opérations) et `test/unit/contracts` (contrat 12b-1, `receivePspWebhook`). WP19 les aligne.
+- **WP05, droits de WP04** : `GRANT EXECUTE` sur `record_other_counts` et `cash_session_other_totals` dans `post-roles.sql`.
