@@ -287,7 +287,8 @@
       "last_transition_at": "2026-12-21T20:09:45.656669+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Casse confirmee (confirmed_breakage, 409 BREAKAGE_MISMATCH / 422 BREAKAGE_CONFIRMATION_REQUIRED) comparee au solde paye reel avant toute ecriture ; rendu caution mode C refuse (409 DEPOSIT_NOT_REFUNDABLE) ; DEPOSIT_FROZEN couvert par test (CL097 deja mappe par WP06/WP12). Hors carte: media-port-swap.spec.ts (borne SC-007 46->50 lignes), no-balance-refund.spec.ts (confirmed_breakage, ADR-411). Mutations verifiees (4). Tests ADR-411/412 reecrits: release-chaining caution FROM_BALANCE, deposit.spec rendu mode C. Limite: bracelet mode C HELD non restituable (release_media exige caution non HELD)."
+        "Casse confirmee (confirmed_breakage, 409 BREAKAGE_MISMATCH / 422 BREAKAGE_CONFIRMATION_REQUIRED) comparee au solde paye reel avant toute ecriture ; rendu caution mode C refuse (409 DEPOSIT_NOT_REFUNDABLE) ; DEPOSIT_FROZEN couvert par test (CL097 deja mappe par WP06/WP12). Hors carte: media-port-swap.spec.ts (borne SC-007 46->50 lignes), no-balance-refund.spec.ts (confirmed_breakage, ADR-411). Mutations verifiees (4). Tests ADR-411/412 reecrits: release-chaining caution FROM_BALANCE, deposit.spec rendu mode C. Limite: bracelet mode C HELD non restituable (release_media exige caution non HELD).",
+        "Relecture WP13 : casse confirmee comparee sous verrous avant ecriture, mode C jamais rendu (ADR-415), Jest cible 87/87, tsc 0, mutations M1 (5 rouges), M2, M4 (1 rouge chacune), M3 (5 rouges)"
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
