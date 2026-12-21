@@ -1,6 +1,6 @@
 # D15 — Constats
 
-Domaine : risques, hypothèses, dépendances. Niveau : allégé. Code non lu. Date : 19/12/2026. Sources lues : `docs/POINTS_OUVERTS.md` (§7, OP-N11, N231, N315, N324 à N329), `CLAUDE.md`.
+Domaine : risques, hypothèses, dépendances. Niveau : allégé. Code non lu. Date : 19/12/2026. Sources lues : `docs/SERVICES-EXTERNES.md` (lu le 21/12/2026), `docs/POINTS_OUVERTS.md` (§7, OP-N11, N231, N315, N324 à N329), `CLAUDE.md`.
 
 Points sains : les écarts de sécurité acceptés sont consignés avec ADR et OP ; les actions préalables à la production sont listées avec responsable et échéance.
 
@@ -31,12 +31,12 @@ Points sains : les écarts de sécurité acceptés sont consignés avec ADR et O
 ### C-D15-003
 - type: RISQUE
 - sévérité: MAJEUR
-- confiance: INFÉRENCE
-- localisation: docs/POINTS_OUVERTS.md OP-N11 (région AWS), OP-N327, OP-N328 ; docs/SERVICES-EXTERNES.md (non lu : permission demandée)
+- confiance: FAIT
+- localisation: docs/SERVICES-EXTERNES.md §1, §2.7 à 2.13, §5 (lu le 21/12/2026 avec l'accord du porteur) ; docs/POINTS_OUVERTS.md OP-N11, OP-N327, OP-N328
 - critère_violé: Complète
-- description: Dépendances externes sans plan de repli décrit : fournisseurs SMS et WhatsApp (OP-N315), prestataires de paiement (Wave, Orange Money, PayDunya, Stripe), fournisseur de bracelets, région AWS provisoire. Que devient une vente en cas de panne d'un prestataire de paiement pendant un événement ? Le contenu de `docs/SERVICES-EXTERNES.md` n'a pas été lu.
-- impact: Une panne d'un seul fournisseur arrête des recharges sans consigne pour le guichet.
-- recommandation: Après lecture autorisée de `SERVICES-EXTERNES.md` : tableau fournisseur, rôle, repli, contact, échéance de décision.
+- description: Le document liste 23 services et prévoit un repli pour un seul : les codes à usage unique (WhatsApp, puis SMS principal à 10 s, puis SMS de repli). Rien n'est écrit pour une panne d'un prestataire de paiement (Wave, Orange Money, PayDunya, Stripe), de la base RDS, de KMS ou du serveur d'identité en plein événement. Un prestataire de paiement non autorisé répond 503 aux recharges, sans consigne pour le guichet. Aucun des services n'est essayé contre le vrai service ; Orange Money, SMS, WhatsApp, serveur d'identité, matériel de la passerelle et banque restent des faux. Le document porte l'état au 27/11/2026 (pas de date de revue).
+- impact: Une panne d'un seul fournisseur arrête des recharges sans consigne pour le guichet ; l'état des services est vieux d'un mois.
+- recommandation: Ajouter au document un tableau par service : repli, consigne au guichet, contact, délai de décision, et une date de relevé.
 - question_liée: Q-D15-03
 - statut: EN_ATTENTE_RÉPONSE
 

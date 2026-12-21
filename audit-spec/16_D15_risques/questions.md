@@ -15,8 +15,9 @@
 - statut: EN_ATTENTE
 
 ### Q-D15-03
-- question: Autorisez-vous la lecture de `docs/SERVICES-EXTERNES.md` ? (C-D15-003)
-- options: A. Oui, lecture seule | B. Non | C. Je ne sais pas
+- question: Que doit faire le guichet quand un prestataire de paiement tombe en panne pendant un événement ? (C-D15-003)
+- options: A. Basculer sur un autre prestataire configuré, sinon recharger en espèces seulement, avec une consigne écrite et un contact par fournisseur | B. Espèces seulement, sans bascule entre prestataires | C. Je ne sais pas
 - recommandation: A
 - constat_lié: C-D15-003
 - statut: EN_ATTENTE
+
