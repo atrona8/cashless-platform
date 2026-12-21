@@ -179,6 +179,9 @@
       "last_event_id": "01MACMA0W2E6CZ9CSBTJDJ0ABV",
       "last_transition_at": "2026-12-21T15:42:46.658425+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "0139 + tests_deposit_freeze (16 ok); mutations: DRAFT retiré (échec 3-5...), contrôle de NEW.event_id retiré (échec 11,14,15); aucune retouche hors carte; garde sur état hors DRAFT, published_at = RV"
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 74524,
