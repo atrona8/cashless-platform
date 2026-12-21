@@ -383,6 +383,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-411 | La SPEC passe au premier rang de la règle de priorité (R1 de la SPEC 2.0) ; tests, schéma et contrat alignés sur elle ; modifie ADR-307 et ADR-394 | Acceptée, décision du porteur du 21/12/2026, risque accepté |
 | ADR-412 | Mission RS : restes de C, D, F et G de la SPEC 2.0 en une mission, avec le code, avant MU ; modifie l'ordre d'ADR-408 et de D-046 | Acceptée, décision du porteur du 21/12/2026, risque accepté |
 | ADR-413 | Versement unique préparé par le système, validé par une personne de la plateforme ; la plateforme agit sur le versement, le prestataire le lit ; redevance liée à un versement `PLATFORM` (mission RS, OP-N378) | Acceptée, décision du porteur du 21/12/2026, risque accepté |
+| ADR-414 | Rappels de clôture par e-mail et notification du back-office seulement ; SMS et WhatsApp retirés de ces rappels (mission RS) ; modifie ADR-335 | Acceptée, décision du porteur du 21/12/2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7713,3 +7714,10 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Test de borne.** La validation est refusée à toute personne qui n'est pas `PLATFORM_ADMIN`, à tout montant supérieur au justificatif et à tout bénéficiaire hors `OPERATOR`, `PLATFORM`, `LEGAL` ; la préparation est refusée à toute personne ; le résultat validé par la personne qui l'a saisi est refusé (mission RS, lot des versements).
 - **À faire relire par une personne** : la fonction de préparation, `settle_payout`, les droits de `cashless_maint` et `cashless_platform`.
 
+## ADR-414 — Rappels de clôture par e-mail et notification du back-office seulement
+
+- **Statut** : Acceptée, décision du porteur du 21/12/2026 (mission RS). **Modifie ADR-335** : le SMS n'est plus un canal des rappels de clôture ni de leur escalade ; WhatsApp non plus (mission W). Revient aux canaux de l'ADR-306, point 1.
+- **Contexte.** ADR-335 (10/12/2026) avait ajouté le SMS à ces rappels, puis la mission W WhatsApp. Le cadrage de RS écrivait « aucun SMS » par hypothèse ; la contradiction a été soumise au porteur.
+- **Décision.** Un rappel ou une escalade crée une notification du back-office et un e-mail, rien d'autre. Le processus `notifier`, les comptes SMS et WhatsApp et les codes à usage unique ne changent pas.
+- **Risque.** Un organisateur qui ne lit ni ses e-mails ni le back-office ne voit pas le retard ; l'escalade aux `OPERATOR_ADMIN` après trois rappels le limite. Aucun affaiblissement de la sécurité.
+- **Portée par** : mission RS, WP17. **Test** : un rappel et une escalade ne créent aucune livraison `SMS` ni `WHATSAPP`.
