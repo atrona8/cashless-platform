@@ -1041,6 +1041,7 @@ Le SDK tiers (`packages/nfc-sdk`) est reporté en V2 (ADR-43).
 - **Téléphone personnel** (`device.personal_phone`) : hors ligne interdit, pas de recharge, pas de caution ; encaissement en ligne seulement.
 - **Enrôlement, sans MDM** (ADR-69). Le système n'utilise pas d'outil de gestion de flotte. L'app s'installe depuis le magasin d'applications (ou par distribution privée) ; le back-office affiche un code d'enrôlement à usage unique en QR, que l'app scanne (ou qu'on saisit), lié à l'événement, au point de vente et au mode. Les terminaux dédiés sont verrouillés sur l'app par l'épinglage d'écran d'Android. Sans effacement à distance, un terminal perdu ou volé est **révoqué** (`REVOKED`) : sa clé n'est plus acceptée, il ne reçoit plus de snapshot ni de clé de contenu, et son stockage local est chiffré (SQLCipher, clé dans le Keystore). À la première ouverture, l'app crée sa paire de clés de signature (ECDSA P-256) dans l'Android Keystore (StrongBox si disponible) ou la Secure Enclave, et une paire d'accord de clé (ECDH P-256) ; puis elle s'enregistre (`POST /device-enrollments`). Un `serial` NE DOIT JAMAIS être partagé par deux terminaux actifs : la base impose l'unicité du `serial` parmi les terminaux non révoqués, car un ré-enrôlement réutilise le `serial` de l'ancien terminal révoqué (`sync_protocol.md` §3.1). Pas d'intégration MDM (ADR-69) ; l'indicateur `device.personal_phone` reste obligatoire pour les téléphones personnels.
 - **Vendeurs.** Connexion au terminal par code PIN ; chaque vente est attribuée au vendeur.
+- **Version minimale de l'application (audit, D-029).** La plateforme fixe la version minimale de l'app des terminaux, servie dans `DeviceConfig` et comparée à la version envoyée au signal de vie (`app_version`). En dessous, le terminal est averti ; après un délai (à fixer), il ne peut plus **ouvrir** de session (code d'erreur propre). Une session en cours n'est jamais coupée, et les lots en attente sont toujours acceptés. **À coder par la mission v3.**
 - **Révocation.** Un terminal `SUSPENDED` PEUT encore envoyer ses lots mais NE DOIT plus autoriser d'opération. Un terminal `REVOKED` est refusé ; son journal est importé par le back-office.
 - **Stockage local.** Journal, snapshot, compteur de séquence et exposition dans une base SQLCipher dont la clé est enveloppée par une clé AES-GCM de l'Android Keystore ; `journal_mode = WAL`, `synchronous = FULL`.
 
@@ -1218,11 +1219,24 @@ Réglages de fonctionnement des terminaux (ADR-61) : colonnes de `event`, borné
 - Erreurs : `application/problem+json` (RFC 9457) avec un champ `code` pris dans l'énumération `ProblemCode`. Les codes sont stables : on en ajoute, on n'en change jamais le sens.
 - Pagination par curseur (`cursor`, `limit`).
 - `X-Request-Id` sur toutes les requêtes et réponses.
-- Langue des messages : `Accept-Language` (`fr`, `en`). Cet en-tête est à ajouter aux paramètres communs du contrat.
+- Langue des messages : `Accept-Language` ; langues et repli au §15.
+- **Codes d'erreur** : la liste de référence est `ProblemCode` du contrat. Le §5.7 ne détaille que ceux du moteur d'écritures. Une erreur imprévue rend `500 INTERNAL_ERROR`, sans détail.
+- **Version du contrat** (`info.version`) : mineure à chaque ajout, majeure à chaque rupture. Elle est restée à 1.0.0 jusqu'ici ; la mission v3 livre en une seule version tous les changements décidés pendant l'audit (D-030), annoncés aux équipes clientes. Liste : `audit-spec/07_D06_interfaces/changements_contrat.md`.
+- **Limite de débit générale** : `429` avec `Retry-After`, sur toutes les opérations ; valeurs au §15. Elle s'ajoute aux limites propres à certaines opérations (codes, connexions, recherches). À coder.
 
 ### 10.2 Idempotence
 
-- En-tête `Idempotency-Key` **obligatoire** sur toute opération qui écrit (`IDEMPOTENCY_KEY_REQUIRED` sinon).
+- En-tête `Idempotency-Key` **obligatoire** sur toute opération qui écrit (`IDEMPOTENCY_KEY_REQUIRED` sinon), sauf la liste fermée ci-dessous, vérifiée par un test (`idempotency-exceptions.spec.ts`) :
+
+| Opérations sans clé (V1) | Raison |
+|---|---|
+| `getMediaAuthKey`, `lookupBalanceByClaimCode`, `searchCustomerByPhone` | Lectures par `POST` : la valeur cherchée ne doit pas figurer dans l'adresse |
+| `createTap` | La lecture porte sa propre identité (compteur du bracelet, §7.6) |
+| `postDeviceHeartbeat`, `ackOfflineSnapshot` | Dernier état connu : un renvoi ne change rien |
+| `enrollDevice`, `refreshDeviceToken`, `requestCustomerOtp`, `exchangeCustomerOtp`, `refreshCustomerToken` | Code ou jeton à usage unique ou limité, avant toute session |
+| `receivePspWebhook`, `receiveWhatsAppWebhook` | L'appelant est un tiers ; identité de l'événement reçu |
+| `createPlatformAdmin`, `upsertPhoneModel`, `deletePhoneModel` | Niveau plateforme : le magasin d'idempotence est rangé par prestataire |
+
 - Terminaux : clé `<serial>:<seq>` (§9.5), écrite telle quelle dans `journal_transaction.idempotency_key`. Exception : la clé `Idempotency-Key` d'un lot (`POST /offline-batches`, `POST /edge/sync-batches`) est son `batch_id` ; chaque opération du lot garde sa propre clé. Webhooks PSP : `<psp>:<identifiant du paiement>` (par exemple `wave:WV-88121`). Autres clients : clé libre (UUID recommandé), que le serveur préfixe (`app:`, `pos:<client_id>:`, `bo:`).
 - Même clé et même contenu : réponse d'origine, en-tête `Idempotency-Replayed: true`. Même clé et contenu différent : `IDEMPOTENCY_KEY_REUSED`. Requête encore en cours : `IDEMPOTENCY_KEY_IN_PROGRESS`.
 - Une réponse d'erreur 4xx est enregistrée et rejouée à l'identique, sauf les refus transitoires de la liste fermée `DEBIT_AUTHORITY_EDGE` et `DEBIT_AUTHORITY_MOVING` : rien n'est écrit, la clé est relâchée et un nouvel essai avec la même clé s'exécute (ADR-124). Une erreur 5xx relâche aussi la clé.
@@ -1261,7 +1275,7 @@ Le prestataire de la session est déduit de l'identité authentifiée, jamais d'
 
 Les opérations qu'un terminal peut aussi appeler sur la passerelle portent l'extension `x-edge-available`.
 
-Il manque au contrat, et l'agent DOIT ajouter : les endpoints du back-office (organisateurs, événements, participations, catalogues, lots, politiques hors ligne, clôture, versements, relevés, exports). Ils suivent les mêmes conventions.
+Les opérations du back-office (organisateurs, événements, participations, catalogues, lots, clôture, versements, relevés, exports) sont au contrat et suivent les mêmes conventions.
 
 ## 11. Argent réel : encaissements, caisses, rapprochements, versements
 
