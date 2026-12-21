@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Statut | Normatif. Ce document dit ce que l'agent DOIT implémenter. Il ne contient ni historique ni justification : les raisons sont dans `DECISIONS_ADR.md`, les questions non tranchées dans `POINTS_OUVERTS.md`. |
-| Version | 1.2 — 2 octobre 2026 |
+| Version | 1.3 — 21 décembre 2026 |
 | Langue du code | Identifiants, tables, types et codes d'erreur en anglais ; textes d'interface en cinq langues (§15). |
 
 **Journal des modifications.**
@@ -18,6 +18,7 @@
 | 1.2 | 2 décembre 2026 (mission A) | Passerelle locale reportée en V2 (ADR-304, ADR-307, ADR-308) : V1 sans passerelle, autorité toujours au central (§1.2, §1.3, §9), hors ligne des stands limité aux ventes et annulations, recharge en espèces hors ligne non permise (§6, §9.2), §9.7 marqué V2, garde `CL070` (§14.1). Seuls les passages de la passerelle et du hors ligne de `SPECIFICATION-2.0-CIBLE.md` sont reportés. |
 | 1.2 | 13 décembre 2026 (mission E) | « Qui gère qui », connexion du personnel et jeton d'approbation (§3.2 à §3.4, reportés de `SPECIFICATION-2.0-CIBLE.md`) : l'`OPERATOR_ADMIN` perd `SUPERVISOR`, `CASHIER`, `MERCHANT_ADMIN`, la création de commerçants et de vendeurs ; `SUPERVISOR` et `CASHIER` en portée `EVENT` seule ; session du caissier liée au terminal, PIN dans un royaume dédié, jeton d'approbation lié à l'action (ADR-358 à ADR-370). |
 | 1.2 | 18 décembre 2026 (audit, D-001) | Règle de priorité (§0.3) : un ADR « Acceptée » postérieur au schéma prime sur lui ; rang du PRD et des ADR « Proposée » écrits (ADR-394). |
+| 1.3 | 21 décembre 2026 (phase 3 de l'audit) | Décisions D-001 à D-046 reportées dans tout le document. Principaux changements : modèle de fonds et création du grand livre (§4.4), actions à deux personnes (§3.4), casse et remise à zéro annuelle (§12.1), caution (§7.9), conservation (§13.5), exigences chiffrées (§15), critères d'acceptation (§16), glossaire (annexe A). Les règles décidées et pas encore codées portent la mention « à coder ». ADR-397 à ADR-408. |
 
 ## 0. Comment utiliser ce document
 
@@ -58,7 +59,7 @@ Les nombres d'assertions, de transactions et de cas ne sont pas écrits ici : la
 3. Puis ce document.
 4. Puis `PRD.md`.
 
-**ADR et schéma (ADR-394).** Un ADR « Acceptée » postérieur au schéma prime sur lui : le schéma en retard est un défaut, corrigé par une migration qui cite l'ADR. Un ADR « Proposée » n'a aucun rang. Les ADR-243 à ADR-306 (SPEC 2.0) restent sans effet tant que leurs sections ne sont pas reportées dans ce document (ADR-307, point 2).
+**ADR et schéma (ADR-394).** Un ADR « Acceptée » postérieur au schéma prime sur lui : le schéma en retard est un défaut, corrigé par une migration qui cite l'ADR. Un ADR « Proposée » n'a aucun rang. Les ADR-243 à ADR-306 (SPEC 2.0) sont triés par l'ADR-408 : en vigueur, portés par une mission, ou abandonnés ; en cas de doute, ce document l'emporte.
 
 L'agent qui constate une contradiction NE DOIT PAS choisir en silence. Il DOIT la signaler (issue ou commentaire de PR) et appliquer la règle ci-dessus en attendant.
 

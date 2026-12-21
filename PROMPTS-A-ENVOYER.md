@@ -20,7 +20,23 @@ pour la procédure.
 
 ---
 
-## Feuille de route révisée (29/10/2026, décision du porteur)
+## Feuille de route en vigueur (18/12/2026, décision du porteur, D-046)
+
+Détail : `audit-spec/18_D17_synthese/ordre_de_travail.md`. Elle remplace celle du 29/10/2026, gardée ci-dessous pour l'historique.
+
+| Étape | Mission | Dépend de |
+|---|---|---|
+| 1 | Phase 3 de l'audit (documents) ; démarches du porteur : juriste, comptable, auditeur, accès Wave, Orange Money et SMS | — |
+| 2 | **MU** Modèle unique | Étape 1 |
+| 3 | **RV** Revue v3 ; **HE** Hébergement (peut avancer en même temps) | MU ; région confirmée pour HE |
+| 4 | Applications mobiles (10b, 12) contre le contrat de RV ; petites missions : **CT**, **AF**, **EA**, D, C, F | RV |
+| 5 | 13 Recette V1, puis test d'intrusion | Étapes 2 à 4, avis du juriste |
+
+Aucune règle d'argent nouvelle avant la fin de MU : sinon elle s'écrit deux fois. Mission H suspendue jusqu'à l'avis du juriste.
+
+---
+
+## Feuille de route révisée (29/10/2026, décision du porteur) — remplacée, historique
 
 Deux principes, décidés le 29/10/2026 au lancement de la mission 7 :
 
@@ -1065,6 +1081,9 @@ vendeurs et le catalogue : la mission les ajoute.
 > normative (`docs/archive/SPECIFICATION-2.0-CIBLE.md`) ; elle est incorporée mission par mission. Étape 0 (documentation seulement) : PR #31
 > (ADR des patchs renumérotés 243 à 306, ADR-307, synthèse `docs/archive/CHANGEMENTS-PRODUIT-SPEC-2.0.md`). Ordre et
 > dépendances : `CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.3. Toujours bloquant : avis écrit du juriste (OP-B3).
+>
+> **SPEC 2.0 abandonnée comme cible le 17/12/2026 (D-003) ; tri validé le 18/12/2026 (D-045, ADR-408).** Les missions C, D, F, G, H
+> et I ne se lancent plus telles quelles : lire la note en tête de chacune, qui l'emporte sur ses commandes.
 
 ## Mission A — Passerelle locale reportée en V2 (SPEC 2.0)
 
@@ -1162,6 +1181,8 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ## Mission C — Guichet et deux détenteurs (SPEC 2.0)
 
+> **Tri du 18/12/2026 (D-045)** : gardée (moyen « Autre », seuils, preuve, superviseur, comptage) ; deux détenteurs et compensation abandonnés. À lancer après RV, qui change le même contrat.
+
 > Dépend de : B, J (compte de la plateforme et écriture de conversion, besoin du porteur du 02/12/2026).
 
 > **Hérité de la mission J (ADR-313, livré le 04/12/2026)** : `TOPUP_OTHER` suit le modèle de dette
@@ -1203,6 +1224,8 @@ vendeurs et le catalogue : la mission les ajoute.
 ---
 
 ## Mission D — Bracelet, activation et caution (SPEC 2.0)
+
+> **Tri du 18/12/2026 (D-045)** : à réécrire, petite. Garder : caution rendue en espèces seulement et mode C jamais rendu (SPECIFICATION §7.9), caution figée après la publication, confirmation de casse vérifiée par le serveur (OP-N225, bloque la production). Abandonner : « un bracelet = un événement » au sens strict, contraire aux portefeuilles communs.
 
 > Dépend de : B.
 
@@ -1276,6 +1299,8 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ## Mission F — Versements et compensation (SPEC 2.0)
 
+> **Tri du 18/12/2026 (D-045)** : à réécrire, après RV. Garder : versement préparé selon le délai du contrat, jours ouvrés, contestation, deux personnes (ADR-397), rapprochement de la redevance. Abandonner : compensation entre détenteurs et versements par bénéficiaire.
+
 > **Audit UI/UX (15/12/2026)** : le lien « Justificatif » du versement unique (UX-023) est **passé à la mission AU** ; F garde le `403` opposé au `PLATFORM_ADMIN` (OP-N237) et le reste de son périmètre.
 >
 > Dépend de : C.
@@ -1320,6 +1345,8 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ## Mission G — Clôture à deux et rappels (SPEC 2.0)
 
+> **Tri du 18/12/2026 (D-045)** : règlement et clôture à deux déjà livrés (ADR-373). Restent les rappels et l'escalade au prestataire, à regrouper avec les alertes d'astreinte (HE, ADR-405). `liaison_drift` sans objet.
+
 > **Audit UI/UX (15/12/2026)** : les écrans des plafonds hors ligne du prestataire et de la politique de l'organisateur (UX-015) et le bloc « Terminaux à remonter » de la clôture ORG-17 (UX-019) sont **passés à la mission AU**, avec la règle à deux livrée par la reprise de la PR #68 (AU-1) ; G garde les rappels, l'escalade, `liaison_drift`, les alertes d'OPE-01 et recadre `EVENT_SETTLE`/`EVENT_CLOSE` sur ce que la PR #68 a livré.
 >
 > Dépend de : F.
@@ -1343,6 +1370,8 @@ vendeurs et le catalogue : la mission les ajoute.
 ---
 
 ## Mission H — Grand livre de l'app et modes par pays (SPEC 2.0)
+
+> **Tri du 18/12/2026 (D-045)** : **suspendue jusqu'à l'avis écrit du juriste.** La contestation tardive (OP-N222) en sort : mission CT.
 
 > **Audit UI/UX (15/12/2026)** : le message de `APP_USE_NOT_ALLOWED` (UX-040) et l'**écran** des actions à deux du grand livre de l'app dans OPE-12 (UX-024) sont **passés à la mission AU** ; H garde les **opérations du serveur** de ces actions, dont l'écran d'AU dépend.
 >
@@ -1384,6 +1413,8 @@ vendeurs et le catalogue : la mission les ajoute.
 ---
 
 ## Mission I — App festivalier (SPEC 2.0)
+
+> **Tri du 18/12/2026 (D-045)** : à recadrer avec l'application festivalier, après l'avis du juriste. Garder : code PIN de paiement, messages, cinq langues, liste publique des événements. Abandonner ce qui dépend du portefeuille de l'app.
 
 > Dépend de : H.
 
@@ -2266,6 +2297,10 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 
 ## Mission 13 — Recette V1
 
+> **Audit (21/12/2026)** : critères et preuves dans SPECIFICATION §16 ; mesures à faire au §15 ; recette sur la production avant son
+> ouverture (ADR-406) ; liste de ce qui bloque : `audit-spec/18_D17_synthese/avant_premier_evenement_reel.md`. Les dettes « mission
+> d'hébergement » citées ci-dessous sont portées par la mission **HE**.
+
 > **Hérité de la mission C (11/12/2026, ADR-351, ADR-352 ; OP-N324, OP-N325)** : **mission d'hébergement** : clé des photos
 > de reçus « Autre » (`RECEIPT_KEYRING`) à passer sous KMS (OP-N324, écart de sécurité accepté) ; **recette** : durée maximale
 > de garde d'une photo d'achat jamais rapproché à fixer avec le juriste (OP-N325) ; relecture humaine de
@@ -2526,6 +2561,90 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 - [ ] spec-kitty merge --mission [slug réel]
 
 ---
+
+## Mission MU — Modèle d'argent unique (audit, D-043, ADR-407 ; écrite le 21/12/2026)
+
+> Dépend de : phase 3 de l'audit. Première mission de code. Aucun changement du contrat d'API attendu.
+>
+> **Fichiers d'argent à faire relire par une personne** : `post_transaction`, vues de position et de versement, générateurs.
+
+- [ ] /spec-kitty.specify Retrait du modèle `LEGACY` (ADR-407 ; SPECIFICATION §4.4, §5.2, §5.3, §5.8, §11.4, §12.1, §16) : un seul modèle de fonds, `PLATFORM` ; `scenario_reference.json` réécrit dans ce modèle et dans l'ordre de clôture d'ADR-309 ; `L-ESP-A-RENDRE` et autres restes retirés ; schéma consolidé produit depuis les migrations, en lecture seule, avec une étape de CI qui échoue s'il est périmé (ADR-400) ; base de démo régénérée.
+- [ ] /spec-kitty.plan Migration au premier numéro libre ; `.sql` générés jamais modifiés à la main (`gen_tests.py`, `gen_golden.py`, `scenario_reference.json`) ; prouver d'abord que le nouveau scénario échoue sur l'ancien ordre ; colonne `funds_model` : la retirer ou la figer à une valeur, à décider au plan ; aucune reprise de données (aucun événement réel).
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel : modele-unique-…]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty merge --mission [slug réel]
+
+## Mission RV — Revue v3 : contrat négocié, publication, hors ligne par événement (audit, D-006, D-030 ; écrite le 21/12/2026)
+
+> Dépend de : MU. **Une seule version du contrat d'API**, annoncée aux équipes clientes ; liste :
+> `audit-spec/07_D06_interfaces/changements_contrat.md` ; texte de départ au commit `c45dce665`. Grosse mission : la découper au plan.
+>
+> **Droits retirés, un test de refus pour chacun** (C-D01-007) : création d'événement par le prestataire ; politique hors ligne
+> générale de l'organisateur ; code d'enrôlement par l'`OPERATOR_ADMIN` (D-010) ; frais `OPERATOR_CONTRACT` dès `LIVE`.
+
+- [ ] /spec-kitty.specify Règles marquées « à coder par la mission v3 » dans SPECIFICATION et `sync_protocol.md` : publication, acceptation et refus de l'événement, contrat négocié et modèles (ADR-383 à 391) ; grand livre créé à l'acceptation (§4.4) ; grand livre commun (§4.2, §12.1) ; remise à zéro annuelle `uv_deadline` ; hors ligne par événement avec reprise des plafonds (ADR-393) ; résultat d'un versement à deux personnes (ADR-397) ; acceptation par un seul administrateur réauthentifié et avertissement si un seul administrateur (ADR-398) ; statuts d'annulation d'une vente (§3.4) ; annulations hors ligne contrôlées et lignes de vente invalides (`sync_protocol.md` §7.2, §7.3) ; jeton d'approbation pour fermer une caisse au guichet (§3.4) ; version minimale de l'app des terminaux (§8.2) ; `REVERSAL_NOT_ALLOWED` en 422 (ADR-123) ; profils hors XOF et XAF refusés (§4.1).
+- [ ] /spec-kitty.plan Contrat d'abord, avec `contract-baseline.json` et la décision du porteur ; version majeure de `info.version` ; une migration par sujet ; confirmer ADR-392 (encore « Proposée ») avant de coder ; tests de borne d'OP-N371 et OP-N372 ; écrans du back-office en cinq langues ; durée de réauthentification de 300 s à confirmer.
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel : revue-v3-…]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty merge --mission [slug réel]
+
+## Mission HE — Hébergement et production (audit, D-035 ; écrite le 21/12/2026)
+
+> Dépend de : région confirmée (mesure de latence depuis Dakar, OP-N11 ; avis du juriste). **Obligatoire avant tout argent réel.**
+>
+> **Dettes de sécurité levées, chacune avec son test** : OP-N41 et N73 (KMS des bracelets et des terminaux), N43 (identité du
+> festivalier), N45 (aiguillage), N89 (signature des snapshots), N131 (copie externe des scellements), N133 (propriétaire des
+> `ops_*`), N155 (IBAN), N271 (clé SMTP), N278 (anti-SSRF), N321 (clés réelles de la démo à retirer), N322 (compte de service
+> Keycloak limité), N323 (droits du coffre), N324 et N326 (clés des photos). Aussi : N132 (alertes) et N376 (recette en production).
+
+- [ ] /spec-kitty.specify Mise en production (SPECIFICATION §2.3, §3.3, §12.2, §13, §15 ; ADR-402, ADR-403, ADR-405, ADR-406) : clés au KMS, coffre et droits IAM séparés ; aiguillage vers les 12 processus ; double authentification des administrateurs ; sauvegarde continue, base de secours et seconde région ; alertes critiques à deux personnes d'astreinte ; guide d'exploitation et fiches d'incident ; configuration PSP au nom de la plateforme (OP-N237).
+- [ ] /spec-kitty.plan Commencer par la liste des dettes et leur test de levée ; `PRODUCTION_ENABLED_SERVICES` service par service, après l'essai réel de chacun ; essai de restauration chronométré ; délai de connexion HTTP accordé avec le répartiteur (ADR-396) ; coût à soumettre au porteur avant toute ressource payante ; visibilité du dépôt à revoir.
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel : hebergement-…]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty merge --mission [slug réel]
+
+## Mission CT — Contestation de carte tardive (audit, D-045 ; OP-N222 ; écrite le 21/12/2026)
+
+> Dépend de : RV. Sortie de la mission H, qui est suspendue. Bloque la production si la carte est ouverte.
+
+- [ ] /spec-kitty.specify Une contestation reçue après le verrouillage du grand livre n'est écrite nulle part (SPECIFICATION §12.1, OP-N222, ADR-309) : décider où elle s'écrit et qui la paie, sans rouvrir un grand livre `LOCKED`.
+- [ ] /spec-kitty.plan Soumettre les options au porteur au plan (créance hors grand livre, grand livre de la plateforme) ; aucun webhook abandonné en silence.
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel : contestation-tardive-…]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty merge --mission [slug réel]
+
+## Mission AF — Anonymisation des comptes festivaliers (audit, D-028, D-039 ; OP-N328, OP-N375 ; écrite le 21/12/2026)
+
+> Dépend de : durées confirmées par le juriste (OP-N12) ; le code peut partir avec la valeur provisoire de 13 mois.
+> Obligatoire avant le premier événement réel.
+
+- [ ] /spec-kitty.specify Anonymiser le numéro et l'historique nominatif d'un compte à l'échéance, ou sur demande au support (SPECIFICATION §13.5, ADR-404) ; écritures gardées sans lien nominatif ; export des données d'une personne ; règle « aucune donnée personnelle dans `memo` ni `metadata` » avec son test ; purge des codes à usage unique.
+- [ ] /spec-kitty.plan Tâche du processus `maintenance` ; ne jamais modifier une ligne scellée (§13.7) ; rejouer les anonymisations après une restauration ; procédure de support écrite ; vérifier les règles des magasins d'applications.
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel : anonymisation-festivaliers-…]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty merge --mission [slug réel]
+
+## Mission EA — Événement annulé (audit, D-022, ADR-399 ; OP-N373 ; écrite le 21/12/2026)
+
+> Dépend de : RV, **réponses du porteur et du juriste à OP-N373**. Ne pas lancer avant.
+
+- [ ] /spec-kitty.specify Annuler un événement et rembourser les soldes payés hors du système, depuis une liste produite par celui-ci (SPECIFICATION §12.1, ADR-399).
+- [ ] /spec-kitty.plan Nouveau statut et type d'écriture propre ; annulation à deux personnes ; ne pas rouvrir `WALLET_REFUND` ; liste des soldes sans donnée personnelle superflue ; bracelets anonymes selon la décision.
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel : evenement-annule-…]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty merge --mission [slug réel]
 
 ## Mission KA — Contrôle d'âge à la vente (sorti de la mission K par le porteur le 12/12/2026)
 

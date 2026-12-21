@@ -789,6 +789,18 @@ OP-N46, OP-N50 et OP-N54 proposées par l'agent et confirmées par le porteur le
   les appareils cibles ; à la mise en production, purge des lignes `api_idempotency` antérieures à T + 720 h (OP-N54,
   OP-N71) et réglage de `DEVICE_REQUEST_AUTHORITIES` (ADR-113).
 
+**Missions issues de l'audit (21/12/2026 ; commandes dans `PROMPTS-A-ENVOYER.md`, ordre validé le 18/12/2026, D-046)** :
+
+- MU. Modèle d'argent unique : retrait de `LEGACY`, scénario de référence réécrit, schéma consolidé (ADR-407, ADR-400).
+- RV. Revue v3 : publication et contrat négocié, hors ligne par événement, et tous les changements du contrat d'API de l'audit.
+- HE. Hébergement et production : dettes de sécurité levées, second facteur, reprise en 1 heure, alertes, guide d'exploitation.
+  Obligatoire avant tout argent réel.
+- CT. Contestation de carte tardive (OP-N222). AF. Anonymisation des comptes festivaliers (OP-N328). EA. Événement annulé
+  (ADR-399, après les réponses à OP-N373).
+- Applications mobiles : non commencées ; elles partent du contrat d'API de RV. Mission H suspendue jusqu'à l'avis du juriste.
+
+*Historique ci-dessous. SPEC 2.0 abandonnée comme cible (D-003) ; C, D, F, G et I sont recadrées par le tri du 18/12/2026 (ADR-408).*
+
 Refonte SPEC 2.0, décidée par le porteur le 01/12/2026 (ADR-307 ; commandes dans `PROMPTS-A-ENVOYER.md`, ordre
 et dépendances dans `docs/archive/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.3). Étape 0, documentation seulement : SPEC 2.0 en cible,
 ADR des patchs renumérotés 243 à 306. Puis :

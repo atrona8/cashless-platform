@@ -247,70 +247,70 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-240 | Mission 12b-1 : limites et écarts relevés (OP-N204 à OP-N211) | Acceptée |
 | ADR-241 | Mission 12b-2 : autorité des terminaux et signataire des jetons d'appareil sur AWS KMS, décisions du porteur du 30/11/2026 | Acceptée |
 | ADR-242 | Mission 12b-2 : limites et écarts relevés (OP-N214 à OP-N217) | Acceptée |
-| ADR-243 | App festivalier : une seule app, habillée selon l'événement | Acceptée, 17 novembre 2026 |
-| ADR-244 | App festivalier : prestataire retrouvé depuis le code imprimé, ou choisi dans la liste des événements | Acceptée, 17 novembre 2026 |
-| ADR-245 | App festivalier : code PIN de paiement vérifié par le serveur, sans biométrie en V1 | Acceptée, 17 novembre 2026 |
-| ADR-246 | App festivalier : messages par WhatsApp ou SMS, sans notifications de l'app en V1 | Acceptée, 17 novembre 2026 |
-| ADR-247 | App festivalier : page du PSP dans un onglet de navigateur par-dessus l'app, retour par lien du domaine | Acceptée, 17 novembre 2026 |
-| ADR-248 | App festivalier sans réseau : dernier état connu, déclaration de perte mise en file | Acceptée, 17 novembre 2026 |
-| ADR-249 | App festivalier en cinq langues : français, anglais, espagnol, italien, portugais | Acceptée, 17 novembre 2026 ; Modifiée par ADR-276 |
-| ADR-250 | App festivalier publiée par une société de la plateforme | Acceptée, 17 novembre 2026 |
-| ADR-251 | App festivalier : neuf modules, réalisés dans l'ordre, contre un serveur simulé | Acceptée, 17 novembre 2026 |
-| ADR-252 | Borne de recharge en libre-service (`SELF_TOPUP_KIOSK`), sans espèces, toujours en ligne | Acceptée |
-| ADR-253 | Borne : appareil dédié, bracelet identifié par lecture NFC seulement | Acceptée |
-| ADR-254 | Borne : solde affiché, recharge suivie jusqu'à son état final, écran effacé | Acceptée ; Modifiée par ADR-278 |
-| ADR-255 | Recharge PSP lancée avec une lecture (`tap_id`), une recharge par lecture | Acceptée ; Modifiée par ADR-292 |
-| ADR-256 | Borne : limites contre les abus, côté serveur | Acceptée |
-| ADR-257 | Borne : maintenance par code à usage unique signé | Acceptée |
-| ADR-258 | App terminal : neuf modules | Acceptée |
-| ADR-259 | App terminal : ordre de réalisation, simulateur de puce, faux serveur | Acceptée |
-| ADR-260 | Générateur Dart maison du contrat | Abandonnée le 23/11/2026, remplacée par ADR-290 (K11) |
-| ADR-261 | Client Dart sur un transport abstrait `ApiTransport` | Acceptée ; Modifiée par ADR-290 |
-| ADR-262 | Authentification par la pile réseau native et jeton lié | Acceptée ; Modifiée par ADR-290 |
-| ADR-263 | État de l'app : un Bloc par automate | Acceptée |
-| ADR-264 | Connexion du personnel : vendeurs sur le terminal, caissiers et superviseurs en ligne | Acceptée ; Modifiée par ADR-290 |
-| ADR-265 | Jeton d'approbation sur place (`createApprovalToken`) | Acceptée ; Modifiée par ADR-290 |
-| ADR-266 | Verrouillage : app propriétaire de l'appareil sur la borne, épinglage ailleurs | Acceptée |
-| ADR-267 | Type d'appareil cohérent avec le mode, contrôlé par la base | Acceptée |
-| ADR-268 | Reçus : affichés partout, imprimés au guichet en option | Acceptée |
-| ADR-269 | Déclaration de perte au guichet | Acceptée ; Modifiée par ADR-290 |
-| ADR-270 | Remise en stock d'un bracelet `POOL` au guichet | Acceptée ; Modifiée par ADR-290 |
-| ADR-271 | Confiance dans le serveur : autorité de certification de la plateforme seule | Acceptée |
-| ADR-272 | App terminal sur Android seulement en V1 | Remplacée par ADR-290 |
-| ADR-273 | Langues : six langues, arabe compris | Acceptée ; Modifiée par ADR-276 |
-| ADR-274 | Libellés du catalogue : français obligatoire, traductions facultatives | Acceptée ; Modifiée par ADR-276 |
-| ADR-275 | Unité affichée : UV pour le solde et les paiements, FCFA pour l'argent réel (« 1 UV = 1 FCFA ») | Acceptée, 18 novembre 2026, complétée les 22 et 23 novembre 2026 |
-| ADR-276 | App terminal en cinq langues, sans arabe ; langue choisie à l'enrôlement, préférence de chaque personne | Acceptée, 22 novembre 2026 |
-| ADR-277 | Vendeurs : habilitation par point de vente, PIN tiré ou choisi, code d'activation | Acceptée, 22 novembre 2026 |
-| ADR-278 | Verrouillage par inactivité, et déverrouillage d'une session pendant une coupure | Acceptée, 22 novembre 2026 |
-| ADR-279 | Déblocage d'un vendeur | Acceptée, 22 novembre 2026, adaptée le 23 novembre 2026 |
-| ADR-280 | Superviseurs rattachés à l'organisateur, habilités par événement | Acceptée, 22 novembre 2026 |
-| ADR-281 | Appel d'un superviseur depuis un stand ou un guichet | Acceptée, 22 novembre 2026 |
-| ADR-282 | Historique et export des transactions sur le terminal | Acceptée, 22 novembre 2026 |
-| ADR-283 | Écrans « Mon compte » et « État du terminal » | Acceptée, 22 novembre 2026 |
-| ADR-284 | Commerçants rattachés à l'organisateur | Acceptée, 22 novembre 2026 |
-| ADR-285 | Code d'enrôlement des terminaux : 8 caractères, créé par l'organisateur | Acceptée, 22 novembre 2026 |
-| ADR-286 | Caissiers : compte en ligne géré par l'organisateur | Acceptée, 23 novembre 2026 |
-| ADR-287 | E-mails envoyés par le compte de messagerie du prestataire | Acceptée, 23 novembre 2026 |
-| ADR-288 | SMS : compte de la plateforme ou du prestataire, facturation par lots | Acceptée, 23 novembre 2026 |
-| ADR-289 | Un seul serveur d'identité, configuré par la plateforme | Acceptée, 23 novembre 2026 |
-| ADR-290 | Réconciliation du 23/11/2026 : décisions K1 à K11 et M1 | Acceptée, 23 novembre 2026 |
-| ADR-291 | SPEC 2.0, §0 à §4 : décisions du porteur des 24 et 25/11/2026 (Q1, Q2, Q4, Q5) | Acceptée, 24 et 25 novembre 2026 ; Modifiée par ADR-307, ADR-394 |
-| ADR-292 | Achats d'UV : app et borne encaissées par le prestataire, guichet en « Espèces » ou « Autre » | Acceptée, 25 novembre 2026 |
-| ADR-293 | Moyen « Autre » au guichet : seuil, preuve, plafond et comptage | Acceptée, 25 novembre 2026, valeurs confirmées le 26 novembre 2026 |
-| ADR-294 | Deux détenteurs d'argent par événement, compensation entre prestataire et organisateur | Acceptée, 25 novembre 2026 ; **remplacée par ADR-313** (grands livres `PLATFORM`) |
-| ADR-295 | Versements programmés : délais en cascade, départ, calendrier des jours ouvrés | Acceptée, 24 et 25 novembre 2026 |
-| ADR-296 | Versements : validation, confirmation, échec et blocage | Acceptée, 24 et 25 novembre 2026 |
-| ADR-297 | Contestation d'un versement vers le haut, selon la confiance | Acceptée, 25 novembre 2026, durée confirmée le 26 novembre 2026 |
-| ADR-298 | Grand livre : comptes du moyen « Autre », type `TOPUP_OTHER`, compensation entre détenteurs | Acceptée, 26 novembre 2026 |
-| ADR-299 | Caution payée à part (mode D) : espèces seulement, rendue en espèces | Acceptée, 26 novembre 2026 |
-| ADR-300 | Configurations PSP du prestataire, moyens activés événement par événement | Acceptée, 27 novembre 2026 ; point 2 remplacé par ADR-303 |
-| ADR-301 | Remboursement par virement bancaire payé par le prestataire | Acceptée, 27 novembre 2026 ; sans objet depuis ADR-302 |
-| ADR-302 | Simplification : pas de borne, pas de remboursement, portefeuille de l'app permanent | Acceptée, 27 novembre 2026 |
-| ADR-303 | Moyens de paiement de l'app réglés par le prestataire, sans choix par événement | Acceptée, 27 novembre 2026 |
-| ADR-304 | Simplifications des parcours et passerelle locale reportée en V2 | Acceptée, 30 novembre 2026 |
-| ADR-305 | Revue de cohérence n° 5 : priorité de la SPEC, activation, caution, clôture, portefeuille de l'app | Acceptée, 30 novembre 2026 ; Modifiée par ADR-307, ADR-394 |
-| ADR-306 | Questions restantes : usages de l'app selon le pays (P8), achat au guichet, délai et validation des versements, rappels | Acceptée, 30 novembre 2026 |
+| ADR-243 | App festivalier : une seule app, habillée selon l'événement | Acceptée, 17 novembre 2026 ; tri ADR-408 : gardée pour les applications mobiles |
+| ADR-244 | App festivalier : prestataire retrouvé depuis le code imprimé, ou choisi dans la liste des événements | Acceptée, 17 novembre 2026 ; tri ADR-408 : gardée pour les applications mobiles |
+| ADR-245 | App festivalier : code PIN de paiement vérifié par le serveur, sans biométrie en V1 | Acceptée, 17 novembre 2026 ; tri ADR-408 : gardée pour les applications mobiles |
+| ADR-246 | App festivalier : messages par WhatsApp ou SMS, sans notifications de l'app en V1 | Acceptée, 17 novembre 2026 ; tri ADR-408 : gardée pour les applications mobiles |
+| ADR-247 | App festivalier : page du PSP dans un onglet de navigateur par-dessus l'app, retour par lien du domaine | Acceptée, 17 novembre 2026 ; tri ADR-408 : gardée pour les applications mobiles |
+| ADR-248 | App festivalier sans réseau : dernier état connu, déclaration de perte mise en file | Acceptée, 17 novembre 2026 ; tri ADR-408 : gardée pour les applications mobiles |
+| ADR-249 | App festivalier en cinq langues : français, anglais, espagnol, italien, portugais | Acceptée, 17 novembre 2026 ; Modifiée par ADR-276 ; tri ADR-408 : gardée pour les applications mobiles |
+| ADR-250 | App festivalier publiée par une société de la plateforme | Acceptée, 17 novembre 2026 ; tri ADR-408 : gardée pour les applications mobiles |
+| ADR-251 | App festivalier : neuf modules, réalisés dans l'ordre, contre un serveur simulé | Acceptée, 17 novembre 2026 ; tri ADR-408 : gardée pour les applications mobiles |
+| ADR-252 | Borne de recharge en libre-service (`SELF_TOPUP_KIOSK`), sans espèces, toujours en ligne | Acceptée ; tri ADR-408 : **abandonnée** |
+| ADR-253 | Borne : appareil dédié, bracelet identifié par lecture NFC seulement | Acceptée ; tri ADR-408 : **abandonnée** |
+| ADR-254 | Borne : solde affiché, recharge suivie jusqu'à son état final, écran effacé | Acceptée ; Modifiée par ADR-278 ; tri ADR-408 : **abandonnée** |
+| ADR-255 | Recharge PSP lancée avec une lecture (`tap_id`), une recharge par lecture | Acceptée ; Modifiée par ADR-292 ; tri ADR-408 : **abandonnée** |
+| ADR-256 | Borne : limites contre les abus, côté serveur | Acceptée ; tri ADR-408 : **abandonnée** |
+| ADR-257 | Borne : maintenance par code à usage unique signé | Acceptée ; tri ADR-408 : **abandonnée** |
+| ADR-258 | App terminal : neuf modules | Acceptée ; tri ADR-408 : gardée pour les applications mobiles |
+| ADR-259 | App terminal : ordre de réalisation, simulateur de puce, faux serveur | Acceptée ; tri ADR-408 : gardée pour les applications mobiles |
+| ADR-260 | Générateur Dart maison du contrat | Abandonnée le 23/11/2026, remplacée par ADR-290 (K11) ; tri ADR-408 : **abandonnée** |
+| ADR-261 | Client Dart sur un transport abstrait `ApiTransport` | Acceptée ; Modifiée par ADR-290 ; tri ADR-408 : gardée pour les applications mobiles |
+| ADR-262 | Authentification par la pile réseau native et jeton lié | Acceptée ; Modifiée par ADR-290 ; tri ADR-408 : gardée pour les applications mobiles |
+| ADR-263 | État de l'app : un Bloc par automate | Acceptée ; tri ADR-408 : gardée pour les applications mobiles |
+| ADR-264 | Connexion du personnel : vendeurs sur le terminal, caissiers et superviseurs en ligne | Acceptée ; Modifiée par ADR-290 ; tri ADR-408 : gardée pour les applications mobiles |
+| ADR-265 | Jeton d'approbation sur place (`createApprovalToken`) | Acceptée ; Modifiée par ADR-290 ; tri ADR-408 : en vigueur |
+| ADR-266 | Verrouillage : app propriétaire de l'appareil sur la borne, épinglage ailleurs | Acceptée ; tri ADR-408 : gardée pour les applications mobiles |
+| ADR-267 | Type d'appareil cohérent avec le mode, contrôlé par la base | Acceptée ; tri ADR-408 : gardée pour les applications mobiles |
+| ADR-268 | Reçus : affichés partout, imprimés au guichet en option | Acceptée ; tri ADR-408 : gardée pour les applications mobiles |
+| ADR-269 | Déclaration de perte au guichet | Acceptée ; Modifiée par ADR-290 ; tri ADR-408 : en vigueur |
+| ADR-270 | Remise en stock d'un bracelet `POOL` au guichet | Acceptée ; Modifiée par ADR-290 ; tri ADR-408 : en vigueur |
+| ADR-271 | Confiance dans le serveur : autorité de certification de la plateforme seule | Acceptée ; tri ADR-408 : gardée pour les applications mobiles |
+| ADR-272 | App terminal sur Android seulement en V1 | Remplacée par ADR-290 ; tri ADR-408 : **abandonnée** |
+| ADR-273 | Langues : six langues, arabe compris | Acceptée ; Modifiée par ADR-276 ; tri ADR-408 : **abandonnée** |
+| ADR-274 | Libellés du catalogue : français obligatoire, traductions facultatives | Acceptée ; Modifiée par ADR-276 ; tri ADR-408 : gardée pour les applications mobiles |
+| ADR-275 | Unité affichée : UV pour le solde et les paiements, FCFA pour l'argent réel (« 1 UV = 1 FCFA ») | Acceptée, 18 novembre 2026, complétée les 22 et 23 novembre 2026 ; tri ADR-408 : en vigueur |
+| ADR-276 | App terminal en cinq langues, sans arabe ; langue choisie à l'enrôlement, préférence de chaque personne | Acceptée, 22 novembre 2026 ; tri ADR-408 : gardée pour les applications mobiles |
+| ADR-277 | Vendeurs : habilitation par point de vente, PIN tiré ou choisi, code d'activation | Acceptée, 22 novembre 2026 ; tri ADR-408 : en vigueur |
+| ADR-278 | Verrouillage par inactivité, et déverrouillage d'une session pendant une coupure | Acceptée, 22 novembre 2026 ; tri ADR-408 : en vigueur |
+| ADR-279 | Déblocage d'un vendeur | Acceptée, 22 novembre 2026, adaptée le 23 novembre 2026 ; tri ADR-408 : en vigueur |
+| ADR-280 | Superviseurs rattachés à l'organisateur, habilités par événement | Acceptée, 22 novembre 2026 ; tri ADR-408 : en vigueur |
+| ADR-281 | Appel d'un superviseur depuis un stand ou un guichet | Acceptée, 22 novembre 2026 ; tri ADR-408 : en vigueur |
+| ADR-282 | Historique et export des transactions sur le terminal | Acceptée, 22 novembre 2026 ; tri ADR-408 : gardée pour les applications mobiles |
+| ADR-283 | Écrans « Mon compte » et « État du terminal » | Acceptée, 22 novembre 2026 ; tri ADR-408 : gardée pour les applications mobiles |
+| ADR-284 | Commerçants rattachés à l'organisateur | Acceptée, 22 novembre 2026 ; tri ADR-408 : en vigueur |
+| ADR-285 | Code d'enrôlement des terminaux : 8 caractères, créé par l'organisateur | Acceptée, 22 novembre 2026 ; tri ADR-408 : en vigueur |
+| ADR-286 | Caissiers : compte en ligne géré par l'organisateur | Acceptée, 23 novembre 2026 ; tri ADR-408 : en vigueur |
+| ADR-287 | E-mails envoyés par le compte de messagerie du prestataire | Acceptée, 23 novembre 2026 ; tri ADR-408 : en vigueur |
+| ADR-288 | SMS : compte de la plateforme ou du prestataire, facturation par lots | Acceptée, 23 novembre 2026 ; tri ADR-408 : en vigueur |
+| ADR-289 | Un seul serveur d'identité, configuré par la plateforme | Acceptée, 23 novembre 2026 ; tri ADR-408 : en vigueur |
+| ADR-290 | Réconciliation du 23/11/2026 : décisions K1 à K11 et M1 | Acceptée, 23 novembre 2026 ; tri ADR-408 : en vigueur |
+| ADR-291 | SPEC 2.0, §0 à §4 : décisions du porteur des 24 et 25/11/2026 (Q1, Q2, Q4, Q5) | Acceptée, 24 et 25 novembre 2026 ; Modifiée par ADR-307, ADR-394 ; tri ADR-408 : en vigueur |
+| ADR-292 | Achats d'UV : app et borne encaissées par le prestataire, guichet en « Espèces » ou « Autre » | Acceptée, 25 novembre 2026 ; tri ADR-408 : portée par une mission |
+| ADR-293 | Moyen « Autre » au guichet : seuil, preuve, plafond et comptage | Acceptée, 25 novembre 2026, valeurs confirmées le 26 novembre 2026 ; tri ADR-408 : en partie en vigueur (ce que la SPEC a repris) |
+| ADR-294 | Deux détenteurs d'argent par événement, compensation entre prestataire et organisateur | Acceptée, 25 novembre 2026 ; **remplacée par ADR-313** (grands livres `PLATFORM`) ; tri ADR-408 : **abandonnée** |
+| ADR-295 | Versements programmés : délais en cascade, départ, calendrier des jours ouvrés | Acceptée, 24 et 25 novembre 2026 ; tri ADR-408 : portée par une mission |
+| ADR-296 | Versements : validation, confirmation, échec et blocage | Acceptée, 24 et 25 novembre 2026 ; tri ADR-408 : portée par une mission |
+| ADR-297 | Contestation d'un versement vers le haut, selon la confiance | Acceptée, 25 novembre 2026, durée confirmée le 26 novembre 2026 ; tri ADR-408 : portée par une mission |
+| ADR-298 | Grand livre : comptes du moyen « Autre », type `TOPUP_OTHER`, compensation entre détenteurs | Acceptée, 26 novembre 2026 ; tri ADR-408 : portée par une mission |
+| ADR-299 | Caution payée à part (mode D) : espèces seulement, rendue en espèces | Acceptée, 26 novembre 2026 ; tri ADR-408 : portée par une mission |
+| ADR-300 | Configurations PSP du prestataire, moyens activés événement par événement | Acceptée, 27 novembre 2026 ; point 2 remplacé par ADR-303 ; tri ADR-408 : **abandonnée** |
+| ADR-301 | Remboursement par virement bancaire payé par le prestataire | Acceptée, 27 novembre 2026 ; sans objet depuis ADR-302 ; tri ADR-408 : **abandonnée** |
+| ADR-302 | Simplification : pas de borne, pas de remboursement, portefeuille de l'app permanent | Acceptée, 27 novembre 2026 ; tri ADR-408 : en partie en vigueur (ce que la SPEC a repris) |
+| ADR-303 | Moyens de paiement de l'app réglés par le prestataire, sans choix par événement | Acceptée, 27 novembre 2026 ; tri ADR-408 : portée par une mission |
+| ADR-304 | Simplifications des parcours et passerelle locale reportée en V2 | Acceptée, 30 novembre 2026 ; tri ADR-408 : en partie en vigueur (ce que la SPEC a repris) |
+| ADR-305 | Revue de cohérence n° 5 : priorité de la SPEC, activation, caution, clôture, portefeuille de l'app | Acceptée, 30 novembre 2026 ; Modifiée par ADR-307, ADR-394 ; tri ADR-408 : en partie en vigueur (ce que la SPEC a repris) |
+| ADR-306 | Questions restantes : usages de l'app selon le pays (P8), achat au guichet, délai et validation des versements, rappels | Acceptée, 30 novembre 2026 ; tri ADR-408 : en partie en vigueur (ce que la SPEC a repris) |
 | ADR-307 | SPEC 2.0 : incorporée au fur et à mesure, cible séparée, numérotation continue, retraits du contrat autorisés, retrait de la 9c | Acceptée, 1er décembre 2026 ; Modifiée par ADR-394 |
 | ADR-308 | Passerelle locale reportée en V2 : garde en base, interrupteur de test par prestataire, refus de démarrer, contrat, CI | Acceptée, 2 décembre 2026 (mission A) |
 | ADR-309 | Retrait des remboursements de solde : garde sur l'historique, contestation tardive retirée, casse au guichet de retour | Acceptée, 2 décembre 2026 (mission B, implémentée et relue le 02/12/2026, acceptée (925e665e) et consolidée sur feat/retrait-remboursements (b81e66bd) le 02/12/2026, non fusionnée dans main) |
@@ -377,6 +377,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-405 | Alertes critiques envoyées à une personne d'astreinte, seconde personne après 10 minutes ; modifie ADR-198 (audit, D-041) | Acceptée, décision du porteur du 18/12/2026 ; à coder |
 | ADR-406 | Deux environnements, démo et production, sans recette (audit, D-042) | Acceptée, décision du porteur du 18/12/2026, risque accepté |
 | ADR-407 | Modèle `LEGACY` retiré, scénario de référence réécrit en `PLATFORM`, production sur base neuve ; modifie ADR-313 (audit, D-043) | Acceptée, décision du porteur du 18/12/2026 ; à coder (mission « modèle unique ») |
+| ADR-408 | Tri des ADR-243 à 306 et des missions restantes de la SPEC 2.0 ; fin de la réserve d'ADR-307 (audit, D-003, D-044, D-045) | Acceptée, décision du porteur du 18/12/2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7649,3 +7650,14 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Conséquences.** Mission « modèle unique », avant toute règle d'argent nouvelle (D-046) : générateurs, gardes, vues, tests, base de démo régénérée. D'ici là, le scénario reste une référence pour les calculs, pas pour le détenteur des fonds ni pour l'ordre de clôture.
 - **À faire relire par une personne** : tous les fichiers d'argent touchés.
 - **Alternative écartée.** Garder les deux modèles : chaque règle s'écrit et se teste deux fois.
+
+## ADR-408 — Tri des ADR de la SPEC 2.0
+
+- **Statut** : Acceptée, décisions du porteur des 17 et 18/12/2026 (audit, D-003, D-044, D-045). Met fin à la réserve d'ADR-307 (point 2) : chaque ADR de 243 à 306 est désormais en vigueur, porté par une mission, ou abandonné.
+- **En vigueur, déjà repris dans la SPEC (17)** : 265, 269, 270, 275, 277, 278, 279, 280, 281, 284, 285, 286, 287, 288, 289, 290, 291. Exception : ADR-285 garde un code d'enrôlement de 12 caractères tant que ses limites d'essais ne sont pas livrées (D-010).
+- **En partie en vigueur, pour ce que la SPEC a repris (5)** : 293, 302, 304, 305, 306.
+- **Gardés pour les applications mobiles (23)**, sans effet avant leur lancement : 243, 244, 245, 246, 247, 248, 249, 250, 251, 258, 259, 261, 262, 263, 264, 266, 267, 268, 271, 274, 276, 282, 283.
+- **Portés par une mission (7)**, sans effet avant elle : 292, 295, 296, 297, 298, 299, 303.
+- **Abandonnés (12)** : 252, 253, 254, 255, 256, 257, 260, 272, 273, 294, 300, 301.
+- **Missions.** C gardée, après RV ; D et F réécrites ; G regroupée avec les alertes ; H suspendue jusqu'à l'avis du juriste ; I recadrée avec l'application festivalier. Détail : `audit-spec/18_D17_synthese/`.
+- **En cas de doute**, la SPEC l'emporte sur ces ADR.
