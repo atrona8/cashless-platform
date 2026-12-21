@@ -27,9 +27,9 @@ en partie double, de l'argent encaissé et dû à chaque intervenant (§1.1).
 ## Personas
 | Persona | Objectifs | Frustrations actuelles |
 |---|---|---|
-| Festivalier (`CUSTOMER`, ou anonyme) | Payer vite, connaître son solde, récupérer son reste à la fin | Files d'attente aux caisses, soldes perdus, remboursement opaque |
+| Festivalier (`CUSTOMER`, ou anonyme) | Payer vite, connaître son solde | Files d'attente aux caisses, solde non dépensé perdu à la fin (ADR-302) |
 | Vendeur (`VENDOR`) | Encaisser en une seconde, même sans réseau | Terminal qui refuse quand le réseau tombe |
-| Caissier de guichet (`CASHIER`) | Recharger, poser une caution, rembourser, remplacer un bracelet | Erreurs de caisse, contrôle à deux personnes lourd |
+| Caissier de guichet (`CASHIER`) | Recharger, poser et rendre une caution, remplacer un bracelet | Erreurs de caisse, contrôle à deux personnes lourd |
 | Commerçant (`MERCHANT_ADMIN`) | Être payé de toutes ses ventes, hors ligne comprises | Ventes hors ligne contestées, relevés incomplets |
 | Organisateur (`ORGANIZER_ADMIN`, `SUPERVISOR`) | Configurer l'événement, maîtriser le risque hors ligne, clôturer et verser | Clôture longue, écarts entre caisses, PSP et ventes |
 | Prestataire cashless (`OPERATOR_ADMIN`) | Fournir bracelets et terminaux à plusieurs organisateurs, isolés entre eux | Données mélangées, clés de bracelets exposées |
@@ -207,24 +207,10 @@ consignation). La mission 6 (recharges, caisses et PSP) est mergée, dans `main`
 - Variantes, remises et stock au catalogue.
 
 ## Glossaire métier
-(Source : `SPECIFICATION.md`, annexe A, qui fait foi.)
+Les termes du domaine sont définis dans [`SPECIFICATION.md`](SPECIFICATION.md), annexe A, seule référence. Ci-dessous, seulement les termes du hors ligne qu'elle ne détaille pas.
 
 | Terme | Définition |
 |---|---|
-| Pool | Réserve d'argent réel dans une devise, avec la liste des droits sur cet argent ; un grand livre |
-| Prestataire | Opérateur cashless ; unité d'isolation des données (tenant) |
-| Détenteur des fonds | Titulaire des comptes d'argent d'un événement |
-| Émetteur | Partie qui doit les crédits aux festivaliers |
-| Casse | Soldes non réclamés à l'échéance du délai de remboursement |
-| Compte chaud | Compte à très fort volume, sans solde en cache ni verrou |
-| Compte de contrepartie | Sous-compte de droit à solde normal débiteur (charges, versements reçus) |
-| Snapshot | Liste signée des bracelets et soldes envoyée aux terminaux pour le hors ligne |
-| Marge de recharge | Montant qu'une recharge peut encore créditer sans dépasser le plafond de solde ni le plafond mensuel |
-| Droit net | Somme de tous les comptes de droits d'une partie dans un grand livre |
-| Position soldée | Droit net nul pour une partie titulaire ; solde nul pour un compte sans titulaire |
-| Passage (`tap_id`) | Lecture d'un bracelet enregistrée ; sert à une seule écriture |
-| Espèces dues | Espèces encaissées hors ligne au-delà d'un plafond, à rendre au client |
-| Passerelle | Serveur local d'un site qui peut prendre l'autorité de débit pendant une coupure |
 | Version (de snapshot) | Numéro strictement croissant d'un snapshot, par grand livre ; calculé par la base (mission 7) |
 | `FULL` / `DELTA` | Snapshot complet / changements depuis la version précédente (mission 7) |
 | Politique hors ligne | Réglage par organisateur, événement ou terminal : hors ligne permis, plafonds, âge maximal du snapshot ; la recharge espèces hors ligne est toujours interdite (mission 7) |

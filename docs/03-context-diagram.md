@@ -17,7 +17,7 @@
 C4Context
     title Contexte système — Cashless Platform
 
-    Person(fest, "Festivalier", "Paie, recharge, se fait rembourser")
+    Person(fest, "Festivalier", "Achète des UV, paie, consulte son solde")
     Person(staff, "Staff terrain", "Vendeurs, caissiers, superviseurs")
     Person(admins, "Administrateurs", "Plateforme, prestataire, organisateur, commerçant")
 
@@ -51,7 +51,7 @@ C4Context
 
 | Acteur / système | Type | Rôle vis-à-vis du système |
 |---|---|---|
-| Festivalier | Personne | Charge un portefeuille, paie par bracelet NFC (Android) ou QR, récupère son solde ; anonyme ou avec compte |
+| Festivalier | Personne | Charge un portefeuille, paie par bracelet NFC (Android) ou QR ; anonyme ou avec compte |
 | Staff terrain (`VENDOR`, `CASHIER`, `SUPERVISOR`) | Personne | Encaisse, recharge, gère cautions et bracelets, valide en seconde personne |
 | Administrateurs (`PLATFORM_ADMIN`, `OPERATOR_ADMIN`, `ORGANIZER_ADMIN`, `MERCHANT_ADMIN`) | Personne | Configurent, supervisent, clôturent, versent, consultent les relevés |
 | PSP (Wave Business, Orange Money, PayDunya, Stripe) | Système externe | Encaissent les recharges ; webhooks signés ; relevés à rapprocher. **Mission 6 (relue le 29/10/2026) : interface commune et un faux par fournisseur seulement, refusés au démarrage en production ; adaptateurs réels dans une mission dédiée dès les accès de test (OP-N81, ADR-131)** ; **mission 12b-1 (review du 27/11/2026, code livré) : adaptateurs conformes pour Wave, PayDunya et Stripe, jamais essayés en réel, refusés en production tant que la liste est vide ; Orange Money hors périmètre (documentation non publique, portail Sonatel par compte)** |

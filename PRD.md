@@ -7,10 +7,10 @@
 > Chaque section renvoie à la section normative (`§n`) qui porte le détail complet.
 >
 > **SPEC 2.0 (cible, ADR-307, décision du porteur du 01/12/2026).** La SPEC 2.0 reçue le 30/11/2026 est dans
-> `docs/SPECIFICATION-2.0-CIBLE.md`, **sans valeur normative** : ce PRD et `SPECIFICATION.md` décrivent encore la V1
+> `docs/archive/SPECIFICATION-2.0-CIBLE.md`, **sans valeur normative** : ce PRD et `SPECIFICATION.md` décrivent encore la V1
 > en vigueur. Les changements (plus de remboursement de solde, deux détenteurs, guichet sans PSP, un bracelet par
 > événement, versements préparés, passerelle en V2, grand livre et modes de l'app par pays) sont incorporés par les
-> missions A à I (§8 ; synthèse : `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md`).
+> missions A à I (§8 ; synthèse : `docs/archive/CHANGEMENTS-PRODUIT-SPEC-2.0.md`).
 
 ## 1. Vision produit
 
@@ -20,14 +20,14 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 
 **Utilisateurs cibles.**
 - Prestataires cashless (opérateurs, unité d'isolation des données) qui fournissent bracelets et terminaux.
-- Organisateurs d'événements, émetteurs des crédits par défaut.
+- Organisateurs d'événements.
 - Commerçants (internes et externes) et leurs vendeurs.
 - Festivaliers, anonymes ou avec un compte.
-- La plateforme, éditeur du logiciel, qui perçoit une redevance sur chaque prestataire. (§3.1)
+- La plateforme, éditeur du logiciel, émetteur des UV, qui perçoit une redevance sur chaque prestataire. (§3.1)
 
 **Proposition de valeur.**
 - Le festivalier charge un portefeuille (mobile money, carte, espèces), paie avec un bracelet NFC ou un QR code,
-  et récupère son solde à la fin.
+  sans attente ; ce qu'il ne dépense pas est perdu à la fin de l'événement (ADR-302).
 - Le système tient une comptabilité en partie double par réserve d'argent (pool), calcule les frais de chaque
   intervenant et prépare les versements. (§1.1)
 - Les ventes continuent hors ligne dans des plafonds qui bornent la perte (la passerelle locale sur site est reportée en V2, ADR-304). (§9)
@@ -44,10 +44,10 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 - Moteur NestJS : un constructeur par type, unique appelant de `post_transaction` (seul point d'écriture en base),
   sauf cinq fonctions SQL (`take_deposit`, `refund_deposit`, `forfeit_deposit`, `refund_cash_due`, `preload_media`). (§5.4, §2.2)
 - Calculs : entiers en unités mineures, arrondi demi vers l'extérieur, un arrondi par frais, taxe extraite une
-  fois par transaction et par bénéficiaire ; 19 cas normatifs. (§5.5)
+  fois par transaction et par bénéficiaire ; cas normatifs. (§5.5)
 - Règles de frais (`fee_rule`) pour les quatre flux ; assiette `GROSS` ou `NET_OF_REFUNDS`. (§5.6)
 - Erreurs métier : SQLSTATE `CL001` à `CL024` traduits en `ProblemCode` stables (RFC 9457). (§5.7)
-- Scénario de référence de 48 transactions à rejouer par l'API, jusqu'à `CLOSED` et `LOCKED`. (§5.8)
+- Scénario de référence à rejouer par l'API, jusqu'à `CLOSED` et `LOCKED`. (§5.8)
 
 ### 2.2 Configuration, contrats, détenteur des fonds (§4)
 - Cascade plateforme → prestataire → organisateur → événement → participation, versionnée ; bornée par le
@@ -65,19 +65,22 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   l'événement est `DRAFT`, non publié et sans contrat accepté ; la devise se déduit du pays, le fuseau prend par
   défaut celui de la capitale. Le profil de législation dépend du pays et n'est jamais choisi ; ses plafonds sont en
   UV. Le profil porte la loi (plafonds, taxes, casse, détenteurs de fonds permis, délai maximal de versement) ; le
-  contrat porte l'accord (détenteur des fonds, responsabilités, délai de versement, frais et commissions). Les UV sont
-  à consommer avant une date butoir fixée au niveau de la plateforme. (§4.1, §4.3, §6.3)
-- Paramètres : `wallet_scope`, `funds_holder` (élément du contrat prestataire–organisateur, choix obligatoire), `issuer`, `identity_mode`, `activation_modes`,
+  contrat porte l'accord (détenteur des fonds, responsabilités, délai de versement, frais et commissions). Les UV non dépensées sont
+  perdues au règlement de l'événement ; une remise à zéro annuelle, à une date réglée par la plateforme (31 janvier par
+  défaut), vide les portefeuilles communs. (§4.1, §4.3, §6.3)
+- Paramètres : `wallet_scope`, `funds_holder` (élément du contrat prestataire–organisateur, choix obligatoire ; détenteur du guichet), `identity_mode`, `activation_modes`,
   `spend_order`, `refund_deadline`, `sync_deadline_hours`, plafonds carte, `breakage_destination`, etc. (§4.2)
 - Contrats versionnés `PLATFORM_OPERATOR` et `OPERATOR_ORGANIZER` (porteurs des pertes, part de casse, assiette, contestations). (§4.3)
-- Détenteur des fonds : `ORGANIZER`, `OPERATOR` ou `THIRD_PARTY` ; même modèle comptable. (§4.4)
+- Détenteur du guichet (`funds_holder`) : `ORGANIZER`, `OPERATOR` ou `THIRD_PARTY` ; l'argent en ligne et les UV restent à la plateforme. Le grand livre est créé à l'acceptation du contrat. (§4.4)
 
 ### 2.3 Portefeuilles (§6)
-- Portefeuille séparé du support ; comptes payé (remboursable) et offert (non remboursable). (§6.1)
+- Portefeuille séparé du support ; comptes payé et offert, aucun remboursable. (§6.1)
 - Ordre de consommation `PROMO_FIRST` / `PAID_FIRST`. (§6.2)
 - Plafonds réglementaires ; niveau d'identification calculé (KYC au guichet, 4 derniers caractères de la pièce). (§6.3)
 - Plusieurs devises : un portefeuille par devise sur un même bracelet. (§6.4)
 - Règles du réseau limité (pas de transfert, ni retrait ni remboursement de solde, pas d'intérêt, durée limitée). (§6.5)
+- Événement annulé : soldes payés remboursés hors du système, depuis une liste produite par celui-ci ; seule exception
+  au non-remboursement ; modalités à préciser avec le juriste (ADR-399, OP-N373). (§12.1)
 
 ### 2.4 Bracelets NFC (§7)
 - MIFARE Ultralight EV1, format B 1.0 (28 octets, CRC), identité opaque, aucun montant sur la puce. (§7.1, §7.2)
@@ -159,7 +162,7 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 - **[Retiré par la mission B, ADR-307 et ADR-309 : historique, plus aucun remboursement de solde.]** Remboursement partiel
   en espèces au guichet **sans restitution du bracelet** (décision du porteur du 23/11/2026,
   mission 9c) : tout ou partie du solde payé rendu en espèces, bracelet gardé actif, **permis ou non par l'organisateur**
-  pour chaque événement (désactivé par défaut) ; seconde personne au-delà de `event.cash_refund_single_max` ; crédits
+  pour chaque événement (désactivé par défaut) ; seconde personne au-delà de `event.deposit_cash_return_single_max` ; crédits
   offerts et caution non touchés. Aujourd'hui le solde ne se rend en espèces qu'à la restitution (`releaseMedia`) : écart
   avec SPECIFICATION §8.5 relevé le 23/11/2026, résolu par cette mission (route et réglage nouveaux, soumis au porteur).
   Réalise ADR-53 (point 3) ; seuil de la seconde personne appliqué au cumul des rendus partiels (ADR-190).
@@ -570,9 +573,7 @@ interface commune ; types TypeScript et Dart générés depuis `openapi.yaml`.
 
 ## 7. Glossaire métier
 
-Repris de SPECIFICATION, annexe A : pool, prestataire, détenteur des fonds, émetteur, casse, compte chaud,
-compte de contrepartie, snapshot, marge de recharge, droit net, position soldée, passage (`tap_id`),
-espèces dues, passerelle, époque d'autorité, `seq`, PSP, HT/TTC. Les définitions font foi dans l'annexe A.
+Une seule référence : `docs/SPECIFICATION.md`, annexe A. Aucune définition n'est recopiée ici.
 
 ## 8. Découpage anticipé en missions
 
@@ -788,8 +789,20 @@ OP-N46, OP-N50 et OP-N54 proposées par l'agent et confirmées par le porteur le
   les appareils cibles ; à la mise en production, purge des lignes `api_idempotency` antérieures à T + 720 h (OP-N54,
   OP-N71) et réglage de `DEVICE_REQUEST_AUTHORITIES` (ADR-113).
 
+**Missions issues de l'audit (21/12/2026 ; commandes dans `PROMPTS-A-ENVOYER.md`, ordre validé le 18/12/2026, D-046)** :
+
+- MU. Modèle d'argent unique : retrait de `LEGACY`, scénario de référence réécrit, schéma consolidé (ADR-407, ADR-400).
+- RV. Revue v3 : publication et contrat négocié, hors ligne par événement, et tous les changements du contrat d'API de l'audit.
+- HE. Hébergement et production : dettes de sécurité levées, second facteur, reprise en 1 heure, alertes, guide d'exploitation.
+  Obligatoire avant tout argent réel.
+- CT. Contestation de carte tardive (OP-N222). AF. Anonymisation des comptes festivaliers (OP-N328). EA. Événement annulé
+  (ADR-399, après les réponses à OP-N373).
+- Applications mobiles : non commencées ; elles partent du contrat d'API de RV. Mission H suspendue jusqu'à l'avis du juriste.
+
+*Historique ci-dessous. SPEC 2.0 abandonnée comme cible (D-003) ; C, D, F, G et I sont recadrées par le tri du 18/12/2026 (ADR-408).*
+
 Refonte SPEC 2.0, décidée par le porteur le 01/12/2026 (ADR-307 ; commandes dans `PROMPTS-A-ENVOYER.md`, ordre
-et dépendances dans `docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.3). Étape 0, documentation seulement : SPEC 2.0 en cible,
+et dépendances dans `docs/archive/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.3). Étape 0, documentation seulement : SPEC 2.0 en cible,
 ADR des patchs renumérotés 243 à 306. Puis :
 
 - A. Passerelle locale reportée en V2 (garde en base, contrat marqué V2, `sync_protocol.md` aligné) ; mission

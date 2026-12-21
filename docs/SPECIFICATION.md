@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Statut | Normatif. Ce document dit ce que l'agent DOIT implémenter. Il ne contient ni historique ni justification : les raisons sont dans `DECISIONS_ADR.md`, les questions non tranchées dans `POINTS_OUVERTS.md`. |
-| Version | 1.2 — 2 octobre 2026 |
-| Langue du code | Identifiants, tables, types et codes d'erreur en anglais ; textes d'interface en français et en anglais. |
+| Version | 1.3 — 21 décembre 2026 |
+| Langue du code | Identifiants, tables, types et codes d'erreur en anglais ; textes d'interface en cinq langues (§15). |
 
 **Journal des modifications.**
 
@@ -18,6 +18,7 @@
 | 1.2 | 2 décembre 2026 (mission A) | Passerelle locale reportée en V2 (ADR-304, ADR-307, ADR-308) : V1 sans passerelle, autorité toujours au central (§1.2, §1.3, §9), hors ligne des stands limité aux ventes et annulations, recharge en espèces hors ligne non permise (§6, §9.2), §9.7 marqué V2, garde `CL070` (§14.1). Seuls les passages de la passerelle et du hors ligne de `SPECIFICATION-2.0-CIBLE.md` sont reportés. |
 | 1.2 | 13 décembre 2026 (mission E) | « Qui gère qui », connexion du personnel et jeton d'approbation (§3.2 à §3.4, reportés de `SPECIFICATION-2.0-CIBLE.md`) : l'`OPERATOR_ADMIN` perd `SUPERVISOR`, `CASHIER`, `MERCHANT_ADMIN`, la création de commerçants et de vendeurs ; `SUPERVISOR` et `CASHIER` en portée `EVENT` seule ; session du caissier liée au terminal, PIN dans un royaume dédié, jeton d'approbation lié à l'action (ADR-358 à ADR-370). |
 | 1.2 | 18 décembre 2026 (audit, D-001) | Règle de priorité (§0.3) : un ADR « Acceptée » postérieur au schéma prime sur lui ; rang du PRD et des ADR « Proposée » écrits (ADR-394). |
+| 1.3 | 21 décembre 2026 (phase 3 de l'audit) | Décisions D-001 à D-046 reportées dans tout le document. Principaux changements : modèle de fonds et création du grand livre (§4.4), actions à deux personnes (§3.4), casse et remise à zéro annuelle (§12.1), caution (§7.9), conservation (§13.5), exigences chiffrées (§15), critères d'acceptation (§16), glossaire (annexe A). Les règles décidées et pas encore codées portent la mention « à coder ». ADR-397 à ADR-408. |
 
 ## 0. Comment utiliser ce document
 
@@ -35,13 +36,13 @@ L'agent DOIT traiter les fichiers normatifs comme faisant partie de la spécific
 
 | Fichier | Emplacement dans le kit | Rôle | Statut |
 |---|---|---|---|
-| `schema_grand_livre_cashless.sql` | `packages/ledger-sql/` | Schéma PostgreSQL de référence : tables, contraintes, déclencheurs, fonctions, vues, RLS | Normatif. Point de départ des migrations ; toute évolution passe par une migration et garde les tests verts |
+| `schema_grand_livre_cashless.sql` | `packages/ledger-sql/` | Schéma PostgreSQL de référence : tables, contraintes, déclencheurs, fonctions, vues, RLS | **Historique**, plus normatif (ADR-400) : point de départ des migrations. Le schéma réel est le résultat de toutes les migrations ; toute évolution passe par une migration et garde les tests verts |
 | `roles.sql` | `packages/ledger-sql/` | Rôle applicatif `cashless_app` : droits (écriture du grand livre et des registres seulement par les fonctions, colonnes protégées), durées de transaction | Normatif. Exécuté après le schéma, en CI comme en production |
-| `tests_grand_livre_cashless.sql` | `packages/ledger-sql/` | 400 assertions pgTAP sur les règles du schéma | Normatif. DOIT passer en CI à chaque commit |
-| `scenario_reference.json` | `packages/ledger-sql/` | Scénario de bout en bout : 48 transactions, soldes attendus en fin de festival et en fin de clôture, puis passage de l'événement en `CLOSED` et du grand livre en `LOCKED` | Normatif. **Source** du scénario |
-| `scenario_reference_test.sql` | `packages/ledger-sql/` | Rejeu pgTAP du scénario (64 assertions, jusqu'à la clôture et au verrouillage), généré depuis le JSON | Normatif. DOIT passer en CI |
+| `tests_grand_livre_cashless.sql` | `packages/ledger-sql/` | Assertions pgTAP sur les règles du schéma | Normatif. DOIT passer en CI à chaque commit |
+| `scenario_reference.json` | `packages/ledger-sql/` | Scénario de bout en bout : soldes attendus en fin de festival et en fin de clôture, puis passage de l'événement en `CLOSED` et du grand livre en `LOCKED` | Normatif. **Source** du scénario |
+| `scenario_reference_test.sql` | `packages/ledger-sql/` | Rejeu pgTAP du scénario (jusqu'à la clôture et au verrouillage), généré depuis le JSON | Normatif. DOIT passer en CI |
 | `gen_tests.py`, `gen_golden.py` | `packages/ledger-sql/` | Générateurs des deux suites pgTAP | Modifier le générateur (ou le JSON), jamais le fichier généré |
-| `moteur_ecritures_reference.py` | `packages/ledger-sql/` | Calculs de référence : arrondis, frais, taxes, partages (19 cas) | Normatif. Les mêmes cas DOIVENT exister en tests TypeScript |
+| `moteur_ecritures_reference.py` | `packages/ledger-sql/` | Calculs de référence : arrondis, frais, taxes, partages | Normatif. Les mêmes cas DOIVENT exister en tests TypeScript |
 | `openapi.yaml` | `packages/contracts/` | Contrat de l'API (OpenAPI 3.1 ; opérations V2 et webhooks sortants V2 marqués `x-release: V2`) | Normatif. Source des types partagés |
 | `sync_protocol.md` | `docs/` | Protocole hors ligne, lots, passerelle locale, bascule d'autorité | Normatif |
 | `vecteurs_test_bracelet.py` | `packages/tag-format/` | Vecteurs du format de bracelet, de la dérivation et du chiffrement | Normatif. Les implémentations TypeScript et Dart DOIVENT les reproduire |
@@ -49,14 +50,16 @@ L'agent DOIT traiter les fichiers normatifs comme faisant partie de la spécific
 | `nfc-bench/` | `tools/` | Banc de mesure NFC (Kotlin, Flutter) et protocole de test terrain | Prototype, non testé sur appareil |
 | `modele_comptable_cashless.xlsx` | `reference/` | Tableur illustratif ; `gen_golden.py --from-xlsx` peut en régénérer le JSON | Non normatif |
 
+Les nombres d'assertions, de transactions et de cas ne sont pas écrits ici : la sortie de la CI fait foi (audit, D-005).
+
 ### 0.3 Règle de priorité en cas de contradiction
 
 1. Les tests exécutables (pgTAP, cas du moteur, vecteurs) font foi.
-2. Puis `schema_grand_livre_cashless.sql`, `openapi.yaml` et `sync_protocol.md`.
+2. Puis le **schéma réel** (résultat des migrations de `packages/ledger-sql/migrations/`, et non `schema_grand_livre_cashless.sql`, ADR-400), `openapi.yaml` et `sync_protocol.md`.
 3. Puis ce document.
 4. Puis `PRD.md`.
 
-**ADR et schéma (ADR-394).** Un ADR « Acceptée » postérieur au schéma prime sur lui : le schéma en retard est un défaut, corrigé par une migration qui cite l'ADR. Un ADR « Proposée » n'a aucun rang. Les ADR-243 à ADR-306 (SPEC 2.0) restent sans effet tant que leurs sections ne sont pas reportées dans ce document (ADR-307, point 2).
+**ADR et schéma (ADR-394).** Un ADR « Acceptée » postérieur au schéma prime sur lui : le schéma en retard est un défaut, corrigé par une migration qui cite l'ADR. Un ADR « Proposée » n'a aucun rang. Les ADR-243 à ADR-306 (SPEC 2.0) sont triés par l'ADR-408 : en vigueur, portés par une mission, ou abandonnés ; en cas de doute, ce document l'emporte.
 
 L'agent qui constate une contradiction NE DOIT PAS choisir en silence. Il DOIT la signaler (issue ou commentaire de PR) et appliquer la règle ci-dessus en attendant.
 
@@ -72,7 +75,7 @@ Chaque point ouvert a un identifiant dans `POINTS_OUVERTS.md` :
 
 ### 1.1 Ce que le système fait
 
-Un système de paiement fermé (cashless) pour des événements (festivals, concerts) et des lieux (cinémas, hôtels, supermarchés). Un festivalier charge de l'argent sur un portefeuille, paie avec un bracelet NFC ou un QR code, et récupère son solde à la fin. Le système tient la comptabilité en partie double de chaque réserve d'argent, calcule les frais de chaque intervenant et prépare les versements.
+Un système de paiement fermé (cashless) pour des événements (festivals, concerts) et des lieux (cinémas, hôtels, supermarchés). Un festivalier charge de l'argent sur un portefeuille, et paie avec un bracelet NFC ou un QR code. Ce qu'il ne dépense pas est perdu à la fin de l'événement (§6.5) ; seule une caution peut lui être rendue. Le système tient la comptabilité en partie double de chaque réserve d'argent, calcule les frais de chaque intervenant et prépare les versements.
 
 ### 1.2 Composants à livrer
 
@@ -106,17 +109,20 @@ Le dépôt DOIT suivre cette arborescence :
 ```text
 /apps/api              NestJS : API publique, API terminaux, moteur d'écritures, synchronisation, tâches
 /apps/gateway          Passerelle locale (réutilise les modules de l'API) : V2, gardée désactivée (ADR-304)
-/apps/backoffice       Next.js : plateforme, prestataire, organisateur, commerçant
+/apps/back-office      Next.js : plateforme, prestataire, organisateur, commerçant
 /apps/terminal         Flutter : caisse catalogue, TPE clavier, recharge (TPE associé : V2, ADR-43)
 /apps/customer         Flutter : app festivalier
 /packages/contracts    openapi.yaml et types générés (TypeScript, Dart)
 /packages/ledger-sql   schéma, migrations, tests pgTAP et générateurs
+/packages/shared-rules règles partagées entre l'API et les outils
 /packages/tag-format   format B, CRC, dérivation, vecteurs de test (TypeScript et Dart)
 /docs                  SPECIFICATION.md, DECISIONS_ADR.md, POINTS_OUVERTS.md, sync_protocol.md
 /tools/nfc-bench       banc de mesure NFC (prototype)
 /reference             tableur illustratif (non normatif)
 /.github/workflows     CI
 ```
+
+**Applications mobiles : non commencées (audit, D-040).** `/apps/terminal` et `/apps/customer` n'existent pas dans le dépôt. La V1 n'est donc pas complète, et c'est son premier chemin critique. Elles partiront du contrat d'API de la mission v3. Avant de les lancer, écrire où vit leur code, qui les tient, la version du contrat suivie et les règles à prouver à la recette (hors ligne, NFC, perte affichée au guichet).
 
 Éléments V2 (ADR-43), qui NE DOIVENT PAS être créés en V1 : `/packages/nfc-sdk` (SDK de lecture pour les caisses tierces) et le mode TPE associé de `/apps/terminal`.
 
@@ -130,6 +136,27 @@ Le dépôt DOIT suivre cette arborescence :
 6. **Région paramétrable.** La région AWS DOIT être un paramètre de déploiement, par prestataire. Les sauvegardes DOIVENT être copiées dans une seconde région. Région retenue à titre provisoire : **Paris (`eu-west-3`)** (ADR-65), sous réserve de la mesure de latence depuis Dakar et de l'avis du juriste ; la seconde région des sauvegardes reste à choisir. Le code NE DOIT PAS supposer une région particulière.
 7. **Horodatage.** Toutes les dates sont stockées en `timestamptz` UTC. L'affichage utilise `event.timezone`.
 
+### 2.3 Processus de l'API
+
+Un seul code, plusieurs processus aux droits séparés : chacun a son rôle de base et ne reçoit que ses secrets. Commandes : `README.md`. **Un processus oublié au déploiement arrête sa fonction sans erreur visible.**
+
+| Processus | Rôle | Base | Appelé par |
+|---|---|---|---|
+| API publique | Toutes les routes, sauf celles ci-dessous | `DATABASE_URL_APP`, `DATABASE_URL_PLATFORM` | Internet, par l'aiguillage |
+| `tag-keys` | `POST /media/auth-keys` | `DATABASE_URL_TAGKEYS` | Internet, par l'aiguillage |
+| `personalization` | Personnalisation des bracelets | `DATABASE_URL_PERSO` | Poste de personnalisation |
+| `vendor-pin` | Vérification du PIN des vendeurs | `DATABASE_URL_PIN` | API publique seulement, écoute locale |
+| `maintenance` | Purges, scellement, contrôles, alertes, rappels | `DATABASE_URL_MAINT` | Planifié |
+| `psp-poller` | Interrogation des PSP | `DATABASE_URL_APP` | Planifié |
+| `snapshot-content` | Contenu des snapshots | `DATABASE_URL_SNAPCONTENT` | Planifié |
+| `snapshot-signer` | Signature des snapshots | `DATABASE_URL_SNAPSIGN` | Permanent |
+| `tag-check` | Contrôle quotidien des mots de passe de bracelets | `DATABASE_URL_TAGCHECK` | Quotidien |
+| `notifier` | Notifications | `DATABASE_URL_NOTIFIER` | Planifié |
+| `key-admin` | Administration des clés | `DATABASE_URL_KEYADMIN` | Exploitant, à la main |
+| `edge` | Passerelle | `DATABASE_URL_EDGE` | V2 ; refuse de démarrer en production |
+
+L'aiguillage des requêtes vers le bon processus (OP-N45), les fréquences et le schéma de déploiement sont à écrire par la mission d'hébergement ; ils bloquent la production.
+
 ## 3. Acteurs, entités et droits
 
 ### 3.1 Hiérarchie
@@ -140,18 +167,21 @@ flowchart TD
   P --> O2[Prestataire cashless<br/>tenant]
   O1 --> G1[Organisateur]
   G1 --> E1[Événement<br/>devise, configuration]
-  E1 --> M1[Commerçant interne]
-  E1 --> M2[Commerçant externe]
+  G1 --> M1[Commerçant interne]
+  G1 --> M2[Commerçant externe]
+  E1 -.participation.-> M1
+  E1 -.participation.-> M2
   M2 --> POS[Point de vente<br/>terminaux]
 ```
 
 | Entité | Table | Rattachement | Rôle |
 |---|---|---|---|
-| Plateforme | `party` (`PLATFORM`) | Racine | Éditeur du logiciel ; perçoit une redevance sur chaque prestataire |
+| Plateforme | `party` (`PLATFORM`) | Racine | Éditeur du logiciel ; **émetteur des UV** et titulaire de l'argent reçu en ligne et en banque (ADR-313) ; perçoit une redevance sur chaque prestataire |
 | Prestataire | `party` (`OPERATOR`) | Plateforme | **Unité d'isolation (tenant).** Fournit bracelets et terminaux ; perçoit ses frais |
-| Organisateur | `party` (`ORGANIZER`) | Prestataire | Émetteur des crédits par défaut ; perçoit commissions, droits de place, frais festivaliers, casse |
-| Événement | `event` | Organisateur | Porte la devise, la configuration, le détenteur des fonds |
-| Commerçant | `party` (`MERCHANT`) | Prestataire | Participe à des événements via `merchant_participation` (`INTERNAL` ou `EXTERNAL`) |
+| Organisateur | `party` (`ORGANIZER`) | Prestataire | Perçoit commissions, droits de place, frais festivaliers, casse |
+| Événement | `event` | Organisateur | Porte le pays (dont la devise se déduit, §4.1), la configuration, et le détenteur du guichet recopié du contrat (§4.4) |
+| Tiers | `party` (`THIRD_PARTY`) | Prestataire | Établissement agréé ou compte cantonné, si le contrat le désigne détenteur du guichet (§4.4) |
+| Commerçant | `party` (`MERCHANT`) | Organisateur (ADR-284, ADR-372) | Participe à des événements via `merchant_participation` (`INTERNAL` ou `EXTERNAL`) |
 | Point de vente | `point_of_sale` | Participation | Porte les terminaux |
 | Terminal | `device` | Prestataire, affecté à un événement et un point de vente | Encaisse |
 | Festivalier | `party` (`CUSTOMER`), facultatif | Prestataire | Titulaire d'un ou plusieurs portefeuilles |
@@ -176,7 +206,7 @@ Les personnes sont dans `app_user`, leurs rôles dans `role_assignment` (rôle, 
 | `CUSTOMER` | Prestataire (`customer_identity`, non attribuable par `grantRole`) | App festivalier : portefeuille de l'app (achat d'UV, envoi vers un bracelet), soldes, historique, paiement QR, perte ; paiement et envoi confirmés par son code PIN (ADR-245, ADR-302) |
 | `PERSONALIZER` | Prestataire | Poste de personnalisation des bracelets, et rien d'autre : seul à appeler `registerPersonalizedMedia` et `associateClaimCode` (ADR-85) |
 
-**Qui attribue quoi** (`grantRole`, `revokeRole`). `PLATFORM_ADMIN` → `OPERATOR_ADMIN` ; `OPERATOR_ADMIN` → `OPERATOR_ADMIN`, `ORGANIZER_ADMIN` et `PERSONALIZER` dans son prestataire (ADR-305) ; `ORGANIZER_ADMIN` → `SUPERVISOR` et `CASHIER` sur ses événements (ADR-280, ADR-286), `MERCHANT_ADMIN` sur ses commerçants. Personne ne s'attribue de rôle ni n'élargit ses propres droits ; le dernier `PLATFORM_ADMIN` ne peut pas être retiré. `SUPERVISOR` et `CASHIER` ne s'attribuent qu'avec la portée `EVENT`, un événement à la fois ; la portée `ORGANIZER` est refusée pour ces deux rôles (`422 VALIDATION_FAILED`). Les vendeurs sont créés par le `MERCHANT_ADMIN` du commerçant, ou par l'`ORGANIZER_ADMIN` pour un commerçant interne (ADR-291, décision Q1 du 24/11/2026). Le contrat et le code sont alignés sur cette table (mission E, ADR-370) ; la portée `EVENT` de `SUPERVISOR` et `CASHIER` est imposée par l'API, la contrainte en base restant large (ADR-358, OP-N331).
+**Qui attribue quoi** (`grantRole`, `revokeRole`). `PLATFORM_ADMIN` → `OPERATOR_ADMIN` ; `OPERATOR_ADMIN` → `OPERATOR_ADMIN`, `ORGANIZER_ADMIN` et `PERSONALIZER` dans son prestataire (ADR-305) ; `ORGANIZER_ADMIN` → `SUPERVISOR` et `CASHIER` sur ses événements (ADR-280, ADR-286), `MERCHANT_ADMIN` sur ses commerçants ; `MERCHANT_ADMIN` → `MERCHANT_ADMIN` du même commerçant (ADR-380). Personne ne s'attribue de rôle ni n'élargit ses propres droits ; le dernier `PLATFORM_ADMIN` ne peut pas être retiré. `SUPERVISOR` et `CASHIER` ne s'attribuent qu'avec la portée `EVENT`, un événement à la fois ; la portée `ORGANIZER` est refusée pour ces deux rôles (`422 VALIDATION_FAILED`). Les vendeurs sont créés par le `MERCHANT_ADMIN` du commerçant, ou par l'`ORGANIZER_ADMIN` pour un commerçant interne (ADR-291, décision Q1 du 24/11/2026). Le contrat et le code sont alignés sur cette table (mission E, ADR-370) ; la portée `EVENT` de `SUPERVISOR` et `CASHIER` est imposée par l'API, la contrainte en base restant large (ADR-358, OP-N331).
 
 **Serveur d'identité** (ADR-289, ADR-290 K3, K4). Un seul pour toute la plateforme ; les comptes de chaque prestataire y sont séparés par `operator_id`. Il DOIT permettre : un compte sans e-mail obligatoire ; le code d'activation et ses trois méthodes d'envoi (`IN_PERSON`, `SMS`, `EMAIL`) ; la connexion par nom et PIN depuis un terminal authentifié ; le blocage après 5 PIN faux ; la révocation immédiate ; des rôles par événement ; des jetons de session liés au terminal par l'API, en base (ADR-361, OP-N334 : la liaison par certificat, RFC 8705, reste une cible), sans compte de service autre que ceux listés (ADR-359, OP-N332) ; le PIN du personnel est vérifié dans un royaume dédié, par échange direct (ADR-360, OP-N333). Il est le seul émetteur des jetons de personne et des jetons d'approbation ; l'API ne signe ni les uns ni les autres.
 
@@ -188,6 +218,7 @@ Les personnes sont dans `app_user`, leurs rôles dans `role_assignment` (rôle, 
 | Caissier | Guichet | En ligne seulement, `createStaffSession` : l'API fait vérifier le PIN par le serveur d'identité et rend le jeton délivré par celui-ci, lié au terminal en base (`staff_session`, ADR-361), 12 h au plus ; il passe ensuite dans `X-Staff-Authorization` (ADR-113, ADR-286, ADR-290 K3) | Par le serveur d'identité. Le guichet reçoit `DeviceConfig.cashiers` (identifiant, nom, état `ACTIVE`, `TO_ACTIVATE` ou `LOCKED` avec l'heure de fin), sans empreinte | Comme le vendeur |
 | Superviseur | Tout terminal de son événement | Jamais de session : jeton d'approbation (`createApprovalToken`, ADR-265) | Par le serveur d'identité | Aucune approbation sans réseau |
 
+- **Double authentification (ADR-403).** Un second facteur est obligatoire pour `PLATFORM_ADMIN`, `OPERATOR_ADMIN` et `ORGANIZER_ADMIN`, configuré à la première connexion dans le serveur d'identité ; sans lui, pas de session. Perte du téléphone : remise à zéro à deux personnes. La démo n'est pas concernée. À configurer (mission d'hébergement) : aujourd'hui un mot de passe suffit.
 - **PIN.** 6 chiffres. Les PIN trop simples sont refusés (`422 PIN_TOO_WEAK`) : six chiffres identiques, suites croissantes ou décroissantes, et une liste de refus d'au moins 20 codes courants tenue par le serveur (ADR-277, ADR-286).
 - **Choix du PIN d'un vendeur** (`vendor_pin_mode`, §4.2, ADR-277). `GENERATED` (défaut) : le serveur tire le PIN à la création et à chaque réinitialisation, l'affiche une seule fois à l'administrateur ; le vendeur ne le change pas. `SELF_CHOSEN` : le vendeur est créé sans PIN ; le serveur tire un code d'activation de 8 chiffres (usage unique, 72 h, 5 essais), affiché une seule fois ; à sa première connexion, en ligne, le vendeur saisit ce code puis choisit son PIN (`activateVendor`) ; il PEUT ensuite le changer en ligne (`changeVendorPin`, un ancien PIN faux compte comme un essai faux). L'administrateur ne tape jamais le PIN d'un vendeur (`VendorCreate.pin` retiré). Un changement de mode vaut pour les créations et réinitialisations suivantes.
 - **Premier accès d'un caissier** (`cashier_access_method`, ADR-286). Code d'activation de 8 chiffres (usage unique, 72 h, 5 essais), vérifié en ligne, jamais envoyé aux guichets, remis en personne au back-office ou envoyé par SMS (ADR-288) ou e-mail (ADR-287). `resendCashierAccess` en envoie un nouveau, annule le précédent et retire le PIN existant.
@@ -201,7 +232,7 @@ Les personnes sont dans `app_user`, leurs rôles dans `role_assignment` (rôle, 
 
 **Double validation.** Les actions suivantes DOIVENT être validées par une seconde personne, distincte de l'auteur, et journalisées (auteur, valideur, date, avant, après) :
 
-- versement (initiation) et confirmation manuelle d'un versement (`payout.approved_by`, distinct de `initiated_by`) ;
+- versement (initiation), et résultat d'un versement, payé comme en échec (§11.4, ADR-397) ;
 - écriture manuelle (`source = BACKOFFICE` : `ADJUSTMENT`, `ANOMALY_RESOLUTION`, indemnisation d'un commerçant) ; la base exige `approved_by` différent de `created_by` ;
 - changement de plafond hors ligne ou réglementaire ;
 - création, rotation ou retrait d'une clé ;
@@ -209,7 +240,7 @@ Les personnes sont dans `app_user`, leurs rôles dans `role_assignment` (rôle, 
 - sortie de liste noire (`reinstate_media`, refusée par la base si auteur = valideur) ;
 - levée d'un trou de séquence (`waive_seq_gap`, opération `waiveSeqGap` ; contrainte du registre) ;
 - reprise forcée de l'autorité de débit (`force_central_authority`) ;
-- caution rendue en espèces au guichet au-delà de `event.cash_refund_single_max` (§7.9, ADR-53).
+- caution rendue en espèces au guichet au-delà de `event.deposit_cash_return_single_max` (§7.9, ADR-53).
 
 **Transport de la seconde validation par l'API (ADR-74).** Le valideur vient toujours d'une authentification de la seconde personne. L'API NE DOIT JAMAIS prendre le valideur dans le corps de la requête : un champ `approved_by` reçu est ignoré. La base exige toujours valideur ≠ auteur (contraintes existantes). Deux mécanismes, selon le lieu :
 
@@ -227,22 +258,49 @@ Les personnes sont dans `app_user`, leurs rôles dans `role_assignment` (rôle, 
    - déblocage d'un vendeur (`unlockVendor`, ADR-279) ou d'un caissier (`unlockCashier`, ADR-286) sur le terminal bloqué.
 2. **Au back-office : demande puis approbation** (asynchrone). L'appel d'une opération à deux personnes ne l'exécute pas : il crée une demande (`approval_request`, schéma section 18h : action, objet visé, paramètres exacts figés, auteur, expiration 24 h) et répond `202 Accepted` avec la demande `PENDING`. Une seconde personne connectée l'approuve (`POST /approval-requests/{id}/approve`) ou la refuse (`POST /approval-requests/{id}/reject`, note obligatoire). À l'approbation, le serveur appelle `decide_approval_request(demande, sub de SA session, true, note)`, puis exécute l'action une seule fois, avec ce valideur et les paramètres figés ; la demande passe `EXECUTED` (avec le résultat) ou `FAILED` (avec la raison). Demande expirée, déjà décidée ou décidée par son auteur : `CL023`, `409 APPROVAL_INVALID`. Le valideur DOIT avoir le rôle exigé pour l'action, sur la même portée (sinon `403 FORBIDDEN`). Actions (`approval_request.action`) :
 
-| Action | Opération | Rôle exigé (auteur et valideur) |
+| Action | Opération | Rôle exigé (auteur et valideur, deux personnes distinctes) |
 |---|---|---|
-| `PAYOUT` | Versement : initiation et confirmation manuelle | Selon le bénéficiaire (amendé le 17/11/2026, ADR-204) : `ORGANIZER_ADMIN` pour les commerçants et l'organisateur, `OPERATOR_ADMIN` pour le prestataire et la plateforme ; un lot mixte exige les deux rôles chez l'auteur et chez le valideur |
+| `PAYOUT` | Versement : initiation et résultat (`confirmPayout`, ADR-397) | Selon le bénéficiaire (ADR-204) : `ORGANIZER_ADMIN` pour les commerçants et l'organisateur, `OPERATOR_ADMIN` pour le prestataire et la plateforme ; un lot mixte exige les deux rôles chez l'auteur et chez le valideur |
 | `ADJUSTMENT`, `ANOMALY_RESOLUTION` | Écriture manuelle (`source = BACKOFFICE`), indemnisation d'un commerçant | Rôle de l'opération (back-office, à ajouter au contrat) |
-| `PSP_CONFIGURATION` | Activation d'une configuration PSP (S26) | Rôle de l'opération (back-office) |
-| `EVENT_PSP_SELECTION` | Changement de configuration PSP d'un événement pendant `LIVE` (S26b) | `ORGANIZER_ADMIN` |
-| `REINSTATE_MEDIA` | Sortie de liste noire depuis le back-office (`reinstate_media`) | `SUPERVISOR` |
+| `PSP_CONFIGURATION` | Activation ou suspension d'une configuration PSP (`requestPspConfigurationChange`, S26). Si le titulaire est la plateforme, un administrateur du prestataire ne peut ni la créer ni demander son activation (ADR-313, précision E5 ; OP-N237) | `OPERATOR_ADMIN` |
+| `EVENT_PSP_SELECTION` | Changement de configuration PSP d'un événement pendant `LIVE` (`setEventPspSelection`, S26b) | `ORGANIZER_ADMIN` |
+| `APP_PSP_SELECTION` | Moyen de paiement de l'app du prestataire (`setAppPspSelection`, à ajouter au contrat) | À fixer avec l'opération |
+| `REINSTATE_MEDIA` | Sortie de liste noire depuis le back-office (`requestMediaReinstatement`) | `SUPERVISOR` |
 | `WAIVE_SEQ_GAP` | Levée d'un trou de séquence (`waiveSeqGap`) | `SUPERVISOR` |
 | `DEVICE_JOURNAL_IMPORT` | Import du journal d'un terminal révoqué (`importDeviceJournal`) | `SUPERVISOR` |
-| `FORCE_CENTRAL_AUTHORITY` | Reprise forcée de l'autorité de débit (`requestDebitAuthorityChange`, `force = true`) | `OPERATOR_ADMIN` |
+| `FORCE_CENTRAL_AUTHORITY` | Reprise forcée de l'autorité de débit (`requestDebitAuthorityChange`, `force = true` ; V2) | `OPERATOR_ADMIN` |
 | `KYC_REVOCATION` | Révocation d'une identification (`revokeKycVerification`) | `OPERATOR_ADMIN` ou `ORGANIZER_ADMIN` |
 | `SALE_REVERSAL` | Annulation d'une vente depuis le back-office (`reversePayment`, source `BACKOFFICE`) | Demande : `SUPERVISOR` ou `ORGANIZER_ADMIN` de l'événement de la vente (ADR-122) ; approbation : une seconde personne distincte |
+| `WALLET_UNBLOCK` | Déblocage d'un portefeuille (`requestWalletUnblock`) | `OPERATOR_ADMIN` |
+| `CASH_DEPOSIT` | Dépôt d'espèces en banque (`requestCashDeposit`) | `OPERATOR_ADMIN` ou `ORGANIZER_ADMIN` |
+| `DESK_DEBT_WRITEOFF` | Passage en créance de la dette du guichet (`requestDeskDebtWriteoff`, ADR-313) | `PLATFORM_ADMIN` |
+| `EVENT_GO_LIVE`, `EVENT_SETTLE`, `EVENT_CLOSE` | Passage de l'événement à `LIVE`, `SETTLING`, `CLOSED` (`transitionEventStatus`, ADR-373) | `ORGANIZER_ADMIN` |
+| `EVENT_SETTINGS_CHANGE` | Réglages de l'organisateur, événement `LIVE` (`updateEvent`) | `ORGANIZER_ADMIN` |
+| `EVENT_OPERATOR_SETTINGS_CHANGE` | Réglages du prestataire, événement `LIVE` (`updateEvent`) | `OPERATOR_ADMIN` |
+| `PARTICIPATION_CHANGE` | Participation d'un commerçant, événement `LIVE` (`createParticipation`, `updateParticipation`) | `ORGANIZER_ADMIN` |
+| `FEE_RULE_CHANGE` | Règle de frais de l'organisateur, événement `LIVE` (`createFeeRule`, `replaceFeeRule`) | `ORGANIZER_ADMIN` |
+| `CONTRACT_VERSION` | Nouvelle version du contrat d'un organisateur (`createOrganizerContractVersion`) | `OPERATOR_ADMIN` |
+| `PLATFORM_CONTRACT_VERSION` | Nouvelle version du contrat plateforme–prestataire (`createPlatformContractVersion`) | `PLATFORM_ADMIN` |
+| `JURISDICTION_LIMITS_CHANGE` | Plafond réglementaire modifié (`createJurisdictionProfileVersion`) | `PLATFORM_ADMIN` |
+| `OFFLINE_LIMITS_CHANGE` | Plafonds hors ligne (`setOfflineCeiling`, `setEventOfflinePolicy` ; ADR-373, ADR-393) | `OPERATOR_ADMIN` pour le plafond du prestataire, `ORGANIZER_ADMIN` pour l'événement |
+| `TAG_KEY_CREATE`, `TAG_DEK_ROTATE`, `TAG_KEY_RETIRE` | Clés des bracelets (`requestTagKey`, `requestDekRotation`, `requestTagKeyRetirement`) | `OPERATOR_ADMIN` |
 
-Le changement de plafond hors ligne ou réglementaire et les opérations sur les clés suivent le même flux de back-office ; leur nom d'action DOIT être ajouté à la liste de `approval_request.action` par migration, avec l'opération correspondante.
+La liste fermée est `ApprovalAction` du contrat ; une action nouvelle s'y ajoute avec la migration de `approval_request.action` et une ligne ici.
 
-**Annulation hors délai demandée par le terminal (ADR-333, OP-N303).** Exception au principe de la double validation, écart qui affaiblit un contrôle, accepté par le porteur le 10/12/2026. Le terminal de la vente demande l'annulation en ligne (`createSaleReversalRequest`, session de vendeur ouverte). Un `SUPERVISOR` de l'événement, réauthentifié depuis moins de 300 s, la valide ou la refuse seul (`validateSaleReversalRequest`), sans seconde personne ni plafond de montant. L'écriture est l'inverse exact de la vente ; la demande est refusée hors `LIVE` et la validation hors `LIVE` et `CLOSING`.
+**Un seul administrateur (ADR-398, OP-N372).** Ces actions supposent deux comptes actifs du même rôle. Un organisateur ou un prestataire qui n'a qu'un administrateur actif voit un avertissement au back-office ; rien n'est bloqué avant `LIVE`. Le second compte NE DOIT PAS être fictif : il désigne une autre personne.
+
+**Annulation hors délai demandée par le terminal (ADR-333, OP-N303).** Exception au principe de la double validation, écart qui affaiblit un contrôle, accepté par le porteur le 10/12/2026. Le terminal de la vente demande l'annulation en ligne (`createSaleReversalRequest`, session de vendeur ouverte). Un `SUPERVISOR` de l'événement, réauthentifié depuis moins de 300 s, la valide ou la refuse seul (`validateSaleReversalRequest`), sans seconde personne ni plafond de montant. L'écriture est l'inverse exact de la vente ; la demande et la validation sont refusées hors `LIVE` et `CLOSING`.
+
+**Statuts où une vente s'annule (audit, D-019).** En ligne, quelle que soit la voie (terminal, demande hors délai, back-office) : `LIVE` et `CLOSING` seulement. En `RECONCILING`, seules passent les annulations venues d'une synchronisation. Dès `SETTLING` : aucune. **À coder par la mission v3.** Aujourd'hui, la demande du terminal est refusée hors `LIVE` et le back-office ne contrôle pas le statut.
+
+**Acteurs non humains** (`x-roles` du contrat).
+
+| Acteur | Qui | Accès |
+|---|---|---|
+| `DEVICE` | Terminal enrôlé, authentifié par son certificat et son jeton (§8, §10.3) | Opérations du terminal, dans son événement et son point de vente |
+| `GATEWAY` | Passerelle locale | V2 seulement (ADR-304) ; aucun accès en V1 |
+| `PUBLIC` | Appelant sans compte : webhook signé d'un PSP, demande de code | Seulement les opérations marquées ainsi, chacune avec son propre contrôle |
+| Détenteur des fonds `THIRD_PARTY` | Établissement ou compte cantonné (§4.4) | Aucun compte ni accès décrit en V1 |
 
 **Services techniques et droits KMS** (rôles IAM distincts, §7.4, §13.2) :
 
@@ -254,7 +312,6 @@ Le changement de plafond hors ligne ou réglementaire et les opérations sur les
 | Service du contrôle quotidien (échantillon, §7.4) | `kms:GenerateMac` sur la clé de dérivation et `kms:Decrypt` sur la clé d'emballage, pour recalculer et comparer |
 | Service de signature | Signature des snapshots (`kms:Sign`) |
 
-Les tables d'utilisateurs, de rôles et de journal d'audit sont à créer (§14.2).
 
 ## 4. Configuration
 
@@ -266,7 +323,7 @@ Le **profil de législation** (`jurisdiction_profile`, par pays et versionné) f
 
 Le profil dépend du pays. Chaque profil appartient à un seul pays et porte un numéro de version. Une version ne peut pas avoir un `valid_from` antérieur à sa date de création : aucune règle légale ne s'applique rétroactivement. Le profil actif à une date est la version du pays la plus récente dont `valid_from` est antérieur ou égal à cette date. **À tout moment, un événement est soumis au profil de législation actif dans son pays d'organisation** (`event.country_code`). Personne ne le choisit ni ne le remplace, et il n'est pas figé sur l'événement : à chaque contrôle (plafonds, taxes, casse, conservation) et à chaque écriture, la base retrouve le profil actif du pays à la date de l'opération (`occurred_at`), et l'écriture garde la version utilisée (`journal_transaction.jurisdiction_profile_id`). La date de référence est celle de `occurred_at` en UTC, comme les limites mensuelles (§6.3). Les versions d'un profil ne sont jamais supprimées ni modifiées : on en ajoute une. Un pays qui a eu un profil actif en a donc toujours un, et un pays sans profil n'accepte aucun événement. Quand une nouvelle version entre en vigueur, elle s'applique donc aussi aux événements déjà `LIVE`, pour les opérations postérieures à son `valid_from`. Un événement sans profil actif dans son pays ne peut être ni publié ni passer `LIVE` (`JURISDICTION_SET` non remplie).
 
-L'événement porte son pays (`event.country_code`, ISO 3166-1 alpha-2, obligatoire à la création), sa devise (`event.currency`) et son fuseau horaire (`event.timezone`). **La devise de l'événement est toujours celle du profil de législation de son pays** (`jurisdiction_profile.currency`) : elle n'est pas saisie, elle se déduit du pays, et un changement de pays change la devise. Les plafonds du profil sont des montants en UV (§6.3). La devise d'un pays est la même dans toutes les versions de son profil. Le fuseau horaire est fixé par défaut à celui de la capitale du pays (`jurisdiction_profile.default_timezone`) ; il est réappliqué quand l'organisateur change le pays, et il peut ensuite le modifier. Pays et fuseau sont modifiables par l'organisateur tant que l'événement est `DRAFT`, non publié et sans contrat accepté ; ensuite ils sont figés. Aucune écriture n'existant avant l'acceptation du contrat (§12.1), changer le pays ne peut jamais toucher des écritures passées.
+L'événement porte son pays (`event.country_code`, ISO 3166-1 alpha-2, obligatoire à la création), sa devise (`event.currency`) et son fuseau horaire (`event.timezone`). **La devise de l'événement est toujours celle du profil de législation de son pays** (`jurisdiction_profile.currency`) : elle n'est pas saisie, elle se déduit du pays, et un changement de pays change la devise. Les plafonds du profil sont des montants en UV (§6.3). La devise d'un pays est la même dans toutes les versions de son profil. Tant que la valeur d'une UV n'est fixée que pour le franc CFA (OP-N360), un profil dont la devise n'est ni XOF ni XAF DOIT être refusé : l'exposant de la devise changerait les plafonds d'un facteur 100 (audit, C-D05-007 ; garde à coder par la mission v3). Le fuseau horaire est fixé par défaut à celui de la capitale du pays (`jurisdiction_profile.default_timezone`) ; il est réappliqué quand l'organisateur change le pays, et il peut ensuite le modifier. Pays et fuseau sont modifiables par l'organisateur tant que l'événement est `DRAFT`, non publié et sans contrat accepté ; ensuite ils sont figés. Aucune écriture n'existant avant l'acceptation du contrat (§12.1), changer le pays ne peut jamais toucher des écritures passées.
 
 Chaque transaction DOIT enregistrer la version de configuration qui a servi à la calculer (paramètre `p_config_version` de `post_transaction`, stocké dans `journal_transaction.config_version_id`) ; chaque ligne de frais DOIT enregistrer sa règle (champ `fee_rule_id` de la ligne, stocké dans `posting.fee_rule_id`).
 
@@ -279,13 +336,12 @@ paramètres marqués « prestataire » ci-dessous, par le prestataire ; les autr
 
 | Paramètre | Niveau | Valeurs | Défaut | Effet |
 |---|---|---|---|---|
-| `wallet_scope` | Organisateur ou événement | `EVENT`, `ORGANIZER` | `EVENT` | Périmètre du grand livre : un par événement, ou un par organisateur (lieu permanent) |
-| `funds_holder` | Contrat | `ORGANIZER`, `OPERATOR`, `THIRD_PARTY` | **Aucun : choix obligatoire** | Titulaire des comptes d'argent (`A-*`), donc qui verse. Il est fixé par le contrat `OPERATOR_ORGANIZER` (§4.3) et recopié dans `event.funds_holder`, qui fait foi pour le grand livre ; ce n'est pas un réglage de la cascade (§4.4) |
-| `issuer` | Événement | `ORGANIZER`, `OPERATOR` | `ORGANIZER` | Qui doit les crédits aux festivaliers ; détermine le régime légal |
+| `wallet_scope` | Organisateur ou événement | `EVENT`, `ORGANIZER` | `EVENT` | Périmètre du grand livre : un par événement, ou un par organisateur (lieu permanent). `ORGANIZER` n'est permis que si tous les événements du grand livre ont le même pays et le même détenteur du guichet (audit, D-015, ex OP-N355 ; garde en base à coder par la mission v3) |
+| `funds_holder` | Contrat | `ORGANIZER`, `OPERATOR`, `THIRD_PARTY` | **Aucun : choix obligatoire** | En modèle `PLATFORM` : détenteur du guichet, titulaire de `A-CAISSE-<série>` et de `A-TRANSIT` (§4.4) ; il ne verse pas. Il est fixé par le contrat `OPERATOR_ORGANIZER` (§4.3) et recopié dans `event.funds_holder`, qui fait foi pour le grand livre ; ce n'est pas un réglage de la cascade (§4.4) |
 | `identity_mode` | Événement | `ANONYMOUS_ALLOWED`, `ACCOUNT_REQUIRED` | `ANONYMOUS_ALLOWED` | Compte festivalier facultatif ou obligatoire dès l'activation |
 | `activation_modes` | Événement | Sous-ensemble de `DESK`, `SELF_APP`, `FIRST_TOPUP` | `{DESK}` | Modes d'activation autorisés (§7.8) |
 | `lost_media_policy` | Événement | `END_OF_LIFE`, `REACTIVATE` | `END_OF_LIFE` | Sort d'un bracelet perdu puis retrouvé |
-| `cash_refund_single_max` | Événement (colonne `event.cash_refund_single_max`) ; réglé par l'organisateur, dans la limite d'un maximum fixé par le prestataire | Montant ≥ 0 (unités mineures) | 50 000 XOF | Caution rendue en espèces au guichet : une seule personne jusqu'à ce montant, deux au-delà (§7.9, ADR-53) |
+| `deposit_cash_return_single_max` | Événement (colonne `event.deposit_cash_return_single_max`) ; réglé par l'organisateur, dans la limite d'un maximum fixé par le prestataire | Montant ≥ 0 (unités mineures) | 50 000 XOF | Caution rendue en espèces au guichet : une seule personne jusqu'à ce montant, deux au-delà (§7.9, ADR-53) |
 | `tap_replay_window_seconds` | Événement | 0 à 600 s (0 = désactivé) | 120 s | Délai dans lequel un renvoi réseau de la même lecture est reconnu (§7.6, ADR-50) |
 | `spend_order` | Événement | `PROMO_FIRST`, `PAID_FIRST` | `PROMO_FIRST` | Ordre de débit entre crédits offerts et payés |
 | `sync_deadline_hours` | Événement (prestataire) | Heures, 1 à 720 | 72 | Date limite de synchronisation = fin de l'événement (`ends_at`, à défaut passage en `CLOSING`) + ce délai (`event_sync_deadline`, ADR-73, §12.1) |
@@ -293,9 +349,8 @@ paramètres marqués « prestataire » ci-dessous, par le prestataire ; les autr
 | `card_alert_cards_per_wallet` | Événement (prestataire) | Nombre, 2 à 20 | 3 | Alerte `CARD_VELOCITY` à partir de ce nombre de cartes sur un portefeuille (ADR-77) |
 | `psp_fee_bearer` | Contrat `OPERATOR_ORGANIZER` (§4.3) : proposé par le prestataire, accepté ou refusé par l'organisateur, qui ne peut ni le choisir ni le modifier (ADR-347, ADR-391) | `ORGANIZER`, `OPERATOR`, `CUSTOMER` | `ORGANIZER` | Compte débité par les frais du prestataire de paiement |
 | `breakage_destination` | Législation | `ORGANIZER`, `OPERATOR`, `LEGAL_ACCOUNT` | Selon le profil | Destination de la casse. `ORGANIZER` ou `OPERATOR` : partage selon le contrat ; `LEGAL_ACCOUNT` : compte `L-LEGAL-CASSE` ; `NONE` est retirée (ADR-302, ADR-309) : refusée par la base ; une ligne existante reste lisible |
-| `uv_deadline` | Plateforme | Date | Aucun | Date butoir de consommation des UV, fixée par la plateforme pour tous les événements ; les UV non consommées à cette date passent en casse définitive (§12.1). Le type exact (date fixe ou délai depuis l'émission) reste à confirmer (ADR-389) |
-| `inactivity_breakage_days` | Organisateur (si `wallet_scope = ORGANIZER`) | Jours | Aucun | Casse des portefeuilles durables inactifs |
-| `offline_policy` | Prestataire (autorisation et plafonds par événement), organisateur (acceptation et plafonds de l'événement), terminal | §9.3 | Hors ligne interdit | Autorisation et plafonds du hors ligne |
+| `uv_deadline` | Plateforme | Jour et mois | 31 janvier | Remise à zéro annuelle : ce jour-là, les UV encore présentes des événements terminés, portefeuilles communs compris, passent en casse définitive. Un événement non terminé n'est pas touché (§12.1 ; audit, D-016, qui précise ADR-389). **À coder par la mission v3.** |
+| `offline_policy` | Prestataire (autorisation et plafonds par événement), organisateur (acceptation et plafonds de l'événement), terminal | §9.3 | Hors ligne interdit | Autorisation et plafonds du hors ligne. Au passage à ce réglage par événement, les plafonds en vigueur sont recopiés dans chaque événement non clos : la valeur effective de chaque terminal ne change pas (audit, D-025) |
 | Plafonds réglementaires | Législation | §6.3 | Provisoires, §6.5 et §17.2 | Refus des recharges au-delà |
 | Taxes et arrondis | Législation (`rules`) | Taux en points de base, mode d'arrondi | 18 %, arrondi §5.5 (OP-N3) | Lignes de taxe |
 | Durée de conservation des données | Législation (`rules`) | Jours | Voir OP-N12 | Purge ou anonymisation (§13.5) |
@@ -305,24 +360,34 @@ paramètres marqués « prestataire » ci-dessous, par le prestataire ; les autr
 | Contrat (`contract.kind`) | Champs obligatoires | Effet |
 |---|---|---|
 | `PLATFORM_OPERATOR` | `platform_fee_mode` (`IN_POOL` : prélevée dans le pool par écriture `PLATFORM_FEE` ; `INVOICED` : facturée hors grand livre) | Redevance de la plateforme |
-| `OPERATOR_ORGANIZER` | `offline_loss_bearer`, `cash_diff_bearer` (`ORGANIZER` ou `OPERATOR`), `breakage_organizer_bps` (0 à 10 000) ; `operator_fee_basis` (`GROSS` par défaut ; `NET_OF_REFUNDS` gardée au contrat, sans remboursement elle vaut `GROSS`, ADR-309) ; `chargeback_bearer` (`ORGANIZER` par défaut, ou `OPERATOR`) ; `psp_fee_bearer` (`ORGANIZER` par défaut, `OPERATOR` ou `CUSTOMER`) ; `funds_holder` (`ORGANIZER`, `OPERATOR` ou `THIRD_PARTY`, sans défaut) et `funds_holder_party_id` (obligatoire si `THIRD_PARTY`, interdit sinon) ; `payout_delay` (nombre de jours) et `payout_day_type` (jours ouvrés ou calendaires), au plus `payout_delay_max` du profil ; `event_id` (l'événement couvert) ; `status` (§4.3) | Qui détient les fonds (§4.4) ; délai de versement ; qui supporte les pertes hors ligne et les écarts de caisse ; part de la casse revenant à l'organisateur, le reste au prestataire ; assiette des frais du prestataire assis sur les recharges (§5.6, ADR-68) ; qui supporte les contestations carte non couvertes par le solde (ADR-77) ; compte débité par les frais du prestataire de paiement (§5.6) |
+| `OPERATOR_ORGANIZER` | `offline_loss_bearer`, `cash_diff_bearer` (`ORGANIZER` ou `OPERATOR`), `breakage_organizer_bps` (0 à 10 000) ; `operator_fee_basis` (`GROSS` par défaut ; `NET_OF_REFUNDS` gardée au contrat, sans remboursement elle vaut `GROSS`, ADR-309) ; `chargeback_bearer` (`ORGANIZER` par défaut, ou `OPERATOR`) ; `psp_fee_bearer` (`ORGANIZER` par défaut, `OPERATOR` ou `CUSTOMER`) ; `funds_holder` (`ORGANIZER`, `OPERATOR` ou `THIRD_PARTY`, sans défaut) et `funds_holder_party_id` (obligatoire si `THIRD_PARTY`, interdit sinon) ; `payout_delay` (nombre de jours) et `payout_day_type` (jours ouvrés ou calendaires), au plus `payout_delay_max` du profil ; `event_id` (l'événement couvert) ; `status` (§4.3) | Qui tient les espèces du guichet (§4.4) ; délai de versement (engagement entre les parties, exécuté hors du système en modèle `PLATFORM`, §11.4) ; qui supporte les pertes hors ligne et les écarts de caisse ; part de la casse revenant à l'organisateur, le reste au prestataire ; assiette des frais du prestataire assis sur les recharges (§5.6, ADR-68) ; qui supporte les contestations carte non couvertes par le solde (ADR-77) ; compte débité par les frais du prestataire de paiement (§5.6) |
 
 Les contrats sont versionnés (`version`, `valid_from`). Pour un contrat `OPERATOR_ORGANIZER`, `valid_from` n'est pas saisi : c'est la date d'acceptation par l'organisateur, renseignée par le système. Un contrat ne se modifie pas : on en crée une nouvelle version. Chaque contrat `OPERATOR_ORGANIZER` porte l'événement qu'il couvre (`event_id`), son statut (`status` : `PROPOSED`, `ACCEPTED`, `REFUSED`), le détenteur des fonds (`funds_holder`, `funds_holder_party_id`) et les dates d'acceptation (`operator_accepted_at`, `organizer_accepted_at`).
 
 **Ce que porte le contrat, et ce que porte le profil.** Le profil dit ce que la loi impose ; le contrat dit ce que les parties conviennent.
-- Le **profil** (par pays, posé par la plateforme) porte : la devise, le fuseau de la capitale, les plafonds et limites (en UV), le seuil KYC, les taxes et arrondis (`rules`), la conservation des données, le délai minimal de remboursement, la destination de la casse (`breakage_destination`), les modes d'app permis (`app_modes_allowed`), les détenteurs de fonds permis (`funds_holders_allowed`) et le délai maximal de versement (`payout_delay_max`).
+- Le **profil** (par pays, posé par la plateforme) porte : la devise, le fuseau de la capitale, les plafonds et limites (en UV), le seuil KYC, les taxes et arrondis (`rules`), la conservation des données, la destination de la casse (`breakage_destination`), les modes d'app permis (`app_modes_allowed`), les détenteurs de fonds permis (`funds_holders_allowed`) et le délai maximal de versement (`payout_delay_max`).
 - Le **contrat** porte : le détenteur des fonds (dans `funds_holders_allowed`), `offline_loss_bearer`, `cash_diff_bearer`, `chargeback_bearer`, `psp_fee_bearer`, `breakage_organizer_bps` (utile seulement si la destination de la casse est `ORGANIZER` ou `OPERATOR`), `operator_fee_basis`, le délai de versement (`payout_delay`, `payout_day_type`, au plus `payout_delay_max`) et **les frais et commissions du prestataire**.
-- Les frais et commissions sont les règles `fee_rule` de portée `OPERATOR_CONTRACT` rattachées au contrat. Elles sont négociées avec lui, figées à `LIVE`, et supprimées avec lui (archivées s'il a été accepté).
-- Le contrat est validé contre le profil quand le prestataire le propose. Le cas d'une nouvelle version du profil qui contredit un contrat déjà accepté reste à décider (ADR-388).
+- Les frais et commissions sont les règles `fee_rule` de portée `OPERATOR_CONTRACT` rattachées au contrat. Elles sont négociées avec lui, figées à `LIVE`, et supprimées avec lui (archivées s'il a été accepté). Dès `LIVE`, `createFeeRule` et `replaceFeeRule` DOIVENT refuser la portée `OPERATOR_CONTRACT` ; `FEE_RULE_CHANGE` (§3.4) ne sert qu'aux frais de l'organisateur. **À coder par la mission v3.**
+- Le contrat est validé contre le profil quand le prestataire le propose. Une nouvelle version du profil peut contredire un contrat déjà accepté (détenteur interdit, délai trop long) : la loi l'emporte. Avant `LIVE`, le contrat touché est signalé et DOIT être renégocié ; le passage à `LIVE` est refusé d'ici là. Pour un événement déjà `LIVE`, la règle attend l'avis du juriste (OP-N358).
 
 **Négociation du contrat `OPERATOR_ORGANIZER`.** Chaque version a un statut (`contract.status`) : `PROPOSED`, `ACCEPTED` ou `REFUSED`.
 1. Le prestataire (`OPERATOR_ADMIN`) propose une version : statut `PROPOSED`. Sa proposition vaut son acceptation (`operator_accepted_at`).
-2. L'organisateur (`ORGANIZER_ADMIN`) lit le contrat qui lui est soumis, sans pouvoir en modifier aucun terme, et l'accepte (`ACCEPTED`, `organizer_accepted_at`) ou le refuse (`REFUSED`, motif facultatif). Une version décidée ne change plus.
+2. L'organisateur (`ORGANIZER_ADMIN`, une seule personne, réauthentifiée depuis moins de 300 s ; décision journalisée ; ADR-398, OP-N371) lit le contrat qui lui est soumis, sans pouvoir en modifier aucun terme, et l'accepte (`ACCEPTED`, `organizer_accepted_at`) ou le refuse (`REFUSED`, motif facultatif). Une version décidée ne change plus.
 3. Après un refus, le prestataire propose une nouvelle version (`version` + 1). Les versions refusées restent consultables jusqu'à la suppression du contrat (retrait ou refus de l'événement).
 4. Un contrat est en vigueur seulement si ses deux parties l'ont accepté (`ACCEPTED`).
 5. Un événement ne peut passer de `DRAFT` à `LIVE` que si son contrat est `ACCEPTED`. Une fois l'événement `LIVE`, son contrat ne peut plus être remplacé ni modifié.
 
-**Publication et acceptation de l'événement.** Seul l'organisateur crée un événement ; le prestataire n'en crée jamais et ne modifie ni son nom, ni ses dates, ni son pays ou son fuseau. L'événement est `DRAFT`. L'organisateur le **publie** vers son prestataire (`event.published_at`, sans nouveau statut). Le prestataire l'**accepte** (`event.accepted_at`) ou le **refuse** avec un motif obligatoire (`event.refusal_reason`, non vide, enregistré avec l'auteur et la date). Le refus retire la publication : l'identité de l'événement redevient modifiable et l'organisateur le republie après correction. Après la publication, l'organisateur ne peut plus modifier l'**identité** de l'événement (nom, dates, pays, fuseau). Ses **réglages d'exploitation** (modes d'activation, mode d'identité, politique des bracelets perdus, plafond de caution rendue en espèces, délai d'annulation, etc.) restent modifiables, avant et après `LIVE`, dans les bornes du profil et du prestataire (§4.2). Pour changer l'identité, il retire la publication (`published_at` remis à nul), tant que l'événement est `DRAFT`. Le retrait et le refus suppriment le contrat de l'événement, quel que soit son statut (`PROPOSED`, `ACCEPTED` ou `REFUSED`) et toutes ses versions : l'événement n'a plus de contrat, `event.contract_id`, `event.funds_holder` et `event.funds_holder_party_id` sont remis à nul. Un contrat qui n'a jamais été accepté (`PROPOSED`, `REFUSED`) est supprimé sans archive. Un contrat qui a été `ACCEPTED` est archivé en lecture seule (`contract_archive`) avant sa suppression. Dans les deux cas, la suppression est inscrite au journal d'audit (contrat supprimé, auteur, motif). Après l'acceptation de l'événement, le prestataire définit le contrat à adosser à l'événement (à partir d'un modèle ou à la main), puis le propose ; le profil de législation est celui du pays de l'événement (§4.1) et ne se change pas. `event.contract_id` est renseigné dès que le prestataire propose le contrat ; `event.funds_holder` et `event.funds_holder_party_id` ne sont recopiés qu'à son acceptation (`ACCEPTED`, §4.4). Un contrat ne peut être proposé que pour un événement accepté par le prestataire.
+| État de la version | Vers | Par | Condition |
+|---|---|---|---|
+| (aucun) | `PROPOSED` | `OPERATOR_ADMIN` | Événement accepté par le prestataire, contrat conforme au profil |
+| `PROPOSED` | `ACCEPTED` | `ORGANIZER_ADMIN` | Réauthentification récente (ADR-398) ; crée le grand livre (§4.4) |
+| `PROPOSED` | `REFUSED` | `ORGANIZER_ADMIN` | Motif facultatif ; le prestataire peut proposer la version suivante |
+| `PROPOSED`, `REFUSED` | supprimée | Retrait ou refus de l'événement | Sans archive |
+| `ACCEPTED` | archivée puis supprimée | Retrait ou refus de l'événement avant `LIVE` | Conditions du retrait (§12.1) |
+
+Toute autre transition est interdite ; en particulier `ACCEPTED` et `REFUSED` ne redeviennent jamais `PROPOSED`.
+
+**Publication et acceptation de l'événement.** Seul l'organisateur crée un événement ; le prestataire n'en crée jamais et ne modifie ni son nom, ni ses dates, ni son pays ou son fuseau. L'événement est `DRAFT`. L'organisateur le **publie** vers son prestataire (`event.published_at`, sans nouveau statut). Le prestataire l'**accepte** (`event.accepted_at`) ou le **refuse** avec un motif obligatoire (`event.refusal_reason`, non vide, enregistré avec l'auteur et la date). Le refus retire la publication : l'identité de l'événement redevient modifiable et l'organisateur le republie après correction. Après la publication, l'organisateur ne peut plus modifier l'**identité** de l'événement (nom, dates, pays, fuseau) : un report passe par le retrait de la publication, et une prolongation n'est pas prévue (audit, D-023 annulée, choix d'ADR-387 gardé). Si un événement dure plus longtemps que prévu, seul `sync_deadline_hours` allonge le délai de synchronisation. Ses **réglages d'exploitation** (modes d'activation, mode d'identité, politique des bracelets perdus, plafond de caution rendue en espèces, délai d'annulation, etc.) restent modifiables, avant et après `LIVE`, dans les bornes du profil et du prestataire (§4.2). Pour changer l'identité, il retire la publication (`published_at` remis à nul), tant que l'événement est `DRAFT`. **Écritures déjà faites (audit, D-020)** : un événement accepté qui a des écritures (préchargements, cautions) ne peut être retiré ou refusé que si elles ont toutes été annulées et qu'aucun solde, aucune caution détenue ni aucune caisse n'est différent de zéro ; sinon `409`. Le grand livre est en ajout seul : il est alors verrouillé (`LOCKED`) et ne ressert jamais ; l'acceptation suivante en crée un nouveau. Les bracelets déjà activés sont rendus au stock (`POOL`) ou retirés. **À coder par la mission v3.** Le retrait et le refus suppriment le contrat de l'événement, quel que soit son statut (`PROPOSED`, `ACCEPTED` ou `REFUSED`) et toutes ses versions : l'événement n'a plus de contrat, `event.contract_id`, `event.funds_holder` et `event.funds_holder_party_id` sont remis à nul. Un contrat qui n'a jamais été accepté (`PROPOSED`, `REFUSED`) est supprimé sans archive. Un contrat qui a été `ACCEPTED` est archivé en lecture seule (`contract_archive`) avant sa suppression. Dans les deux cas, la suppression est inscrite au journal d'audit (contrat supprimé, auteur, motif). Après l'acceptation de l'événement, le prestataire définit le contrat à adosser à l'événement (à partir d'un modèle ou à la main), puis le propose ; le profil de législation est celui du pays de l'événement (§4.1) et ne se change pas. `event.contract_id` est renseigné dès que le prestataire propose le contrat ; `event.funds_holder` et `event.funds_holder_party_id` ne sont recopiés qu'à son acceptation (`ACCEPTED`, §4.4). Un contrat ne peut être proposé que pour un événement accepté par le prestataire.
 
 **Un contrat par événement.** Chaque événement a son propre contrat `OPERATOR_ORGANIZER` : un contrat ne couvre jamais deux événements. Le détenteur des fonds, la négociation et le gel à `LIVE` valent donc pour un seul événement.
 
@@ -332,28 +397,27 @@ Les contrats sont versionnés (`version`, `valid_from`). Pour un contrat `OPERAT
 - Un modèle peut être modifié librement : il n'est pas un contrat et n'engage personne.
 - Le prestataire applique un modèle à un événement accepté dont le pays est celui du modèle (`event.country_code`) : les valeurs du modèle sont copiées dans un nouveau contrat `PROPOSED` de cet événement ; il peut les surcharger dans la même demande, car un contrat proposé ne se modifie plus. Modifier ou supprimer le modèle ensuite ne touche aucun contrat déjà créé.
 
-Ces règles ne visent pas le contrat `PLATFORM_OPERATOR`, qui n'est pas négocié. À la migration, les contrats `OPERATOR_ORGANIZER` existants passent `ACCEPTED` (ADR-384).
+Ces règles ne visent pas le contrat `PLATFORM_OPERATOR`, qui n'est pas négocié. À la migration, les contrats `OPERATOR_ORGANIZER` existants passent `ACCEPTED` (ADR-384), et le contrat en vigueur est copié pour chaque événement non clos, puisque chacun a désormais le sien (audit, C-D14-003). Utile à la démo seulement : la production part d'une base neuve (ADR-407).
 
 ### 4.4 Détenteur des fonds
 
-| `funds_holder` | Titulaire des comptes `A-*` | Qui peut initier un versement |
-|---|---|---|
-| `OPERATOR` | Prestataire | Prestataire, qui se paie en premier |
-| `THIRD_PARTY` | Compte cantonné ou établissement agréé, avec mandat (partie de type `THIRD_PARTY`) | Prestataire, selon le grand livre, avec validation de l'organisateur |
-| `ORGANIZER` | Organisateur | Organisateur |
+**Modèle `PLATFORM` (ADR-313, ADR-385, audit D-013), seul modèle des événements nouveaux.**
 
-Le détenteur des fonds est un élément du contrat `OPERATOR_ORGANIZER` (§4.3) : il est proposé par le prestataire, accepté ou refusé par l'organisateur, et figé comme le reste du contrat. Quand le contrat est rattaché à l'événement, il est recopié dans `event.funds_holder` (et `funds_holder_party_id`), qui fait foi pour le grand livre ; aucune configuration de la cascade ne le remplace. Il ne se saisit ni ne se modifie sur l'événement. Il n'est connu et recopié dans l'événement qu'à l'acceptation du contrat (`ACCEPTED`), et jamais avant : les comptes d'argent `A-*` sont rattachés à leur titulaire à ce moment, et la base refuse toute écriture sur le grand livre de l'événement jusque-là. Une version `ACCEPTED` est exigée avant `LIVE`. Le modèle comptable est identique dans les trois cas. Seuls changent le titulaire des comptes d'argent et la personne autorisée à initier un versement. Un versement NE DOIT JAMAIS dépasser le droit net du bénéficiaire dans le grand livre. Les identifiants des comptes marchands chez les prestataires de paiement sont rattachés au détenteur des fonds (ADR-70).
+| Argent ou droit | Titulaire |
+|---|---|
+| UV des festivaliers | La plateforme en est l'**émetteur** : elle les doit |
+| Argent reçu en ligne et en banque (`A-PSP-<canal>`, `A-BANQUE`) | Plateforme ; les comptes marchands des PSP sont à son nom |
+| Espèces du guichet (`A-CAISSE-<série>`, `A-TRANSIT`) | **Détenteur du guichet**, désigné par le contrat ; leur solde est sa **dette** envers la plateforme (§11.2) |
 
-**Modèle `PLATFORM` (ADR-313, mission J).** Pour tout grand livre d'événement ouvert après la
-migration `0106` (`ledger.funds_model = 'PLATFORM'`), la plateforme est l'**émetteur** des UV et la
-**titulaire** des comptes d'argent `A-BANQUE` et `A-PSP-<canal>` ; les comptes marchands des PSP
-sont à son nom. `event.funds_holder` désigne alors le **détenteur du guichet**, titulaire de
-`A-CAISSE-<série>` et de `A-TRANSIT` : leur solde est sa **dette** envers la plateforme (§11.2). Les
-droits des commerçants, de l'organisateur et du prestataire forment un seul versement au prestataire
-(§11.4). Les grands livres antérieurs (`LEGACY`) gardent les règles de ce paragraphe sans changement
-; `event.funds_model` et `ledger.funds_model` sont immuables après l'ouverture du grand livre. L'API
-de création d'événement pose toujours `PLATFORM`. Le champ `issuer` du contrat est retiré (ADR-307).
-Concentration des fonds chez la plateforme : écart accepté (OP-N236) ; production fermée (OP-B3).
+`funds_holder` désigne donc le détenteur du guichet, et rien d'autre : `OPERATOR` (le prestataire), `ORGANIZER` (l'organisateur) ou `THIRD_PARTY` (compte cantonné ou établissement agréé, avec mandat). Il est un élément du contrat `OPERATOR_ORGANIZER` (§4.3) : proposé par le prestataire, accepté ou refusé par l'organisateur, figé comme le reste du contrat. Il ne se saisit ni ne se modifie sur l'événement, et aucune configuration de la cascade ne le remplace.
+
+**Versements.** Les droits des commerçants, de l'organisateur et du prestataire forment un seul versement, de la plateforme au prestataire (§11.4). Le détenteur du guichet n'initie aucun versement. Un versement NE DOIT JAMAIS dépasser le droit net du bénéficiaire dans le grand livre.
+
+**Création du grand livre (audit, D-014, ex OP-N354).** Le grand livre d'un événement est créé à l'acceptation de son contrat (`ACCEPTED`), pas à la création de l'événement. À ce moment, `funds_holder` et `funds_holder_party_id` sont recopiés dans l'événement, où ils font foi pour le grand livre, et les comptes `A-*` reçoivent leur titulaire. Avant, l'événement n'a pas de grand livre (`ledger_id` nul) et aucune écriture n'est possible (ADR-390). Avec `wallet_scope = ORGANIZER`, le premier contrat accepté crée le grand livre commun ; les suivants s'y rattachent si le pays et le détenteur du guichet sont les mêmes, sinon l'acceptation est refusée (§4.2). **À coder par la mission v3** : aujourd'hui `createEvent` crée encore le grand livre.
+
+`event.funds_model` et `ledger.funds_model` sont immuables après l'ouverture du grand livre. Le champ `issuer` est retiré (ADR-307). Concentration des fonds chez la plateforme : écart accepté (OP-N236) ; production fermée (OP-B3).
+
+**Modèle `LEGACY`.** Les grands livres ouverts avant la migration `0106` ont le détenteur des fonds pour titulaire de tous les comptes `A-*`, et des versements par bénéficiaire. Aucun événement réel ne l'a utilisé ; son retrait est décidé (audit, D-043) et porté par la mission « modèle unique ». Aucune règle nouvelle ne s'écrit pour lui.
 
 ## 5. Grand livre et moteur d'écritures
 
@@ -382,13 +446,13 @@ Chaque compte est une ligne `account` : `code`, `family`, `purpose`, `owner_part
 
 | Code (modèle) | `family` | `purpose` | Titulaire | Granularité | Solde normal | Négatif permis | Chaud |
 |---|---|---|---|---|---|---|---|
-| `A-PSP-<canal>` | ASSET | `PSP` | Détenteur des fonds | Un par canal (Wave, Orange Money, carte) | D | Non | Oui |
-| `A-CAISSE-<n>` | ASSET | `CASH_DESK` | Détenteur des fonds | Un par caisse de recharge | D | Non | Non |
-| `A-TRANSIT` | ASSET | `CASH_TRANSIT` | Détenteur des fonds | Espèces comptées, non déposées | D | Non | Non |
-| `A-BANQUE` | ASSET | `BANK` | Détenteur des fonds | Compte bancaire du pool | D | Non | Non |
+| `A-PSP-<canal>` | ASSET | `PSP` | Plateforme | Un par canal (Wave, Orange Money, carte) | D | Non | Oui |
+| `A-CAISSE-<n>` | ASSET | `CASH_DESK` | Détenteur du guichet | Un par caisse de recharge | D | Non | Non |
+| `A-TRANSIT` | ASSET | `CASH_TRANSIT` | Détenteur du guichet | Espèces comptées, non déposées | D | Non | Non |
+| `A-BANQUE` | ASSET | `BANK` | Plateforme | Compte bancaire du pool | D | Non | Non |
 | `C-CONVERSION` | SUSPENSE | `CONVERSION` | Aucun | Compte de passage du modèle `PLATFORM` : l'argent reçu y entre, les UV en sortent ; solde nul à la fin de chaque transaction (ADR-313) | D | Non | Non |
-| `L-WAL-<id>-P` | CLAIM | `WALLET_PAID` | Festivalier, via `wallet_id` (`owner_party_id` reste NULL) | Un par portefeuille : crédits payés, remboursables | C | Non | **Jamais** |
-| `L-WAL-<id>-X` | CLAIM | `WALLET_PROMO` | Festivalier, via `wallet_id` (`owner_party_id` reste NULL) | Un par portefeuille : crédits offerts, non remboursables | C | Non | **Jamais** |
+| `L-WAL-<id>-P` | CLAIM | `WALLET_PAID` | Festivalier, via `wallet_id` (`owner_party_id` reste NULL) | Un par portefeuille : crédits payés | C | Non | **Jamais** |
+| `L-WAL-<id>-X` | CLAIM | `WALLET_PROMO` | Festivalier, via `wallet_id` (`owner_party_id` reste NULL) | Un par portefeuille : crédits offerts | C | Non | **Jamais** |
 | `L-MCH-<id>` | CLAIM | `MERCHANT` | Commerçant | Un par participation | C | Oui (droit de place supérieur aux ventes ; compte chaud). Posé par la base à la création | Oui, toujours par défaut (ADR-62) |
 | `L-ORG-COM` | CLAIM | `ORG_COM` | Organisateur | Commissions (HT) | C | Non | Oui |
 | `L-ORG-PLACE` | CLAIM | `ORG_PLACE` | Organisateur | Droits de place (HT) | C | Non | Non |
@@ -609,7 +673,7 @@ Chaque refus de la base a un SQLSTATE propre. L'API DOIT traduire le SQLSTATE (j
 | Demande d'approbation expirée, déjà décidée, ou décidée par son auteur ; passage d'état ou modification interdits (`decide_approval_request`, garde de `approval_request`) | `CL023` | `APPROVAL_INVALID` (409) | Refus ; une demande expirée passe `EXPIRED` (la fonction renvoie NULL, l'API répond 409) ; l'auteur refait une demande si besoin |
 | *(retiré)* `CL024`, annulation de casse ou réclamation tardive hors bornes (`check_late_claim` supprimée) | `CL024` | — | Code réservé, jamais réutilisé |
 | Session de vendeur absente, close, expirée, ouverte sur un autre terminal, ou vendeur désactivé ou bloqué | `CL032` | `VENDOR_SESSION_INVALID` (409) | Refus ; ouvrir une nouvelle session |
-| Lignes de vente refusées : article inconnu, inactif ou d'un autre point de vente ; prix ou taux ni courant ni servi au terminal ; somme différente du montant | `CL034` | `SALE_LINES_INVALID` (422) | Refus ; le terminal se resynchronise |
+| Lignes de vente refusées : article inconnu, inactif ou d'un autre point de vente ; prix ou taux ni courant ni servi au terminal ; somme différente du montant | `CL034` | `SALE_LINES_INVALID` (422) | En ligne : refus ; le terminal se resynchronise. Hors ligne : vente acceptée avec une anomalie (§9.6) |
 | Transaction déjà annulée (contrainte `journal_transaction_reverses_once`) | `CL035` | `ALREADY_REVERSED` (409) | Refus |
 | Transaction non annulable : type, vendeur ou terminal différent | `CL036` | `REVERSAL_NOT_ALLOWED` (422) | Refus |
 | Délai d'annulation du terminal dépassé (`reversal_window_minutes`, §9.8) | aucun (contrôle de l'API) | `REVERSAL_WINDOW_EXPIRED` (409) | Refus |
@@ -624,7 +688,7 @@ Un lot hors ligne dont la chaîne est rompue n'est pas une erreur SQL : `open_of
 
 ### 5.8 Scénario de référence
 
-`scenario_reference.json` décrit un événement complet : 46 transactions (recharges Wave, Orange Money et carte, espèces, crédits offerts, frais d'activation, ventes, annulation, vente hors ligne avec dépassement, cautions en mode C et D, clôture de caisse, résolution d'anomalie, dépôts, versements PSP, droits de place, frais, redevance, versements dont un échec, casse partagée, expiration des crédits offerts, versements finaux). Il donne les soldes attendus de chaque compte après la transaction 23 (fin du festival) et après la dernière (fin de clôture). Le rejeu pgTAP mène ensuite l'événement jusqu'à `CLOSED` et le grand livre jusqu'à `LOCKED` : des comptes d'une même partie restent non nuls (par exemple `L-ORG-COM` à −4 745 et `L-ORG-VERS` à +49 825), mais le droit net de chaque partie vaut 0 (§12.1).
+`scenario_reference.json` décrit un événement complet (recharges Wave, Orange Money et carte, espèces, crédits offerts, frais d'activation, ventes, annulation, vente hors ligne avec dépassement, cautions en mode C et D, clôture de caisse, résolution d'anomalie, dépôts, versements PSP, droits de place, frais, redevance, versements dont un échec, casse partagée, expiration des crédits offerts, versements finaux). Il donne les soldes attendus de chaque compte à la fin du festival et après la dernière transaction (fin de clôture). Le rejeu pgTAP mène ensuite l'événement jusqu'à `CLOSED` et le grand livre jusqu'à `LOCKED` : des comptes d'une même partie restent non nuls (par exemple `L-ORG-COM` à −4 745 et `L-ORG-VERS` à +49 825), mais le droit net de chaque partie vaut 0 (§12.1).
 
 L'API DOIT le rejouer par ses propres endpoints ou constructeurs, dans un test d'intégration, et obtenir exactement ces soldes. Le rejouer une seconde fois NE DOIT créer aucune transaction.
 
@@ -634,7 +698,7 @@ L'API DOIT le rejouer par ses propres endpoints ou constructeurs, dans un test d
 
 Le portefeuille (`wallet`) porte les droits du festivalier ; le support (`media`) n'est qu'un identifiant. Un support perdu se bloque et un nouveau support est rattaché au même portefeuille, **sans écriture comptable** : ni préchargement du nouveau support, ni contrôle des modes d'activation ; la caution suit le nouveau support (§7.8, `replace_media`).
 
-Un portefeuille a deux comptes : `WALLET_PAID` (remboursable) et `WALLET_PROMO` (non remboursable). Solde disponible = somme des deux (`wallet_spendable`). Statuts : `ACTIVE`, `BLOCKED`, `CLOSED`. L'API DOIT refuser tout débit en ligne d'un portefeuille `BLOCKED` ou `CLOSED` (`WALLET_BLOCKED`) ; ce contrôle est applicatif, `post_transaction` ne le fait pas.
+Un portefeuille a deux comptes : `WALLET_PAID` (crédits payés) et `WALLET_PROMO` (crédits offerts). Aucun des deux ne se rembourse (§6.5). Solde disponible = somme des deux (`wallet_spendable`). Statuts : `ACTIVE`, `BLOCKED`, `CLOSED`. L'API DOIT refuser tout débit en ligne d'un portefeuille `BLOCKED` ou `CLOSED` (`WALLET_BLOCKED`) ; ce contrôle est applicatif, `post_transaction` ne le fait pas.
 
 ### 6.2 Ordre de consommation
 
@@ -651,7 +715,7 @@ Le profil de législation porte, tous optionnels, des montants **en UV** (non en
 | `unidentified_monthly_limit` | Total des recharges du mois civil UTC, non identifié |
 | `identified_monthly_limit` | Total des recharges du mois civil UTC, identifié |
 
-Le niveau d'identification (`NONE` ou `VERIFIED`) est **calculé**, jamais stocké (ADR-54) : `wallet_kyc_level(portefeuille, date)` vaut `VERIFIED` si le portefeuille a un client et que ce client a, à cette date, une identification déjà faite (`verified_at` ≤ date), pas encore révoquée, et dont la pièce n'est pas expirée ; sinon `NONE` (portefeuille anonyme compris). `post_transaction` appelle `check_wallet_limits` après toute écriture qui crédite un portefeuille payé. Le plafond de solde ne s'applique qu'aux apports d'argent nouveau (`TOPUP`, `TOPUP_CASH`, `ADJUSTMENT`) : une annulation ou une caution rendue restitue un solde et n'est jamais refusée pour ce motif. Le plafond mensuel ne compte que `TOPUP` et `TOPUP_CASH`. Le profil appliqué est celui de l'événement, à défaut le dernier profil du pays de l'émetteur.
+Le niveau d'identification (`NONE` ou `VERIFIED`) est **calculé**, jamais stocké (ADR-54) : `wallet_kyc_level(portefeuille, date)` vaut `VERIFIED` si le portefeuille a un client et que ce client a, à cette date, une identification déjà faite (`verified_at` ≤ date), pas encore révoquée, et dont la pièce n'est pas expirée ; sinon `NONE` (portefeuille anonyme compris). `post_transaction` appelle `check_wallet_limits` après toute écriture qui crédite un portefeuille payé. Le plafond de solde ne s'applique qu'aux apports d'argent nouveau (`TOPUP`, `TOPUP_CASH`, `ADJUSTMENT`) : une annulation ou une caution rendue restitue un solde et n'est jamais refusée pour ce motif. Le plafond mensuel ne compte que `TOPUP` et `TOPUP_CASH`. Le profil appliqué est celui du pays de l'événement, actif à la date de l'opération (§4.1).
 
 Les montants à configurer pour le Sénégal restent à confirmer par le juriste (§6.5, ADR-48). En attendant, les valeurs de §17.2 sont provisoires et NE DOIVENT PAS être présentées comme validées.
 
@@ -670,6 +734,8 @@ L'interface DOIT prévoir la vérification en ligne (méthode `ONLINE`, fourniss
 
 ### 6.4 Plusieurs devises
 
+*En vigueur : la règle « un bracelet = un événement » d'ADR-304 (point 1) n'a pas été reprise (audit, C-D03-008, tri D-045).*
+
 Un grand livre reste mono-devise. Un organisateur PEUT avoir des événements dans plusieurs devises ; un même bracelet porte alors un portefeuille par devise :
 
 - `media_assignment.currency` : au plus un rattachement ouvert par bracelet et par devise (index unique) ;
@@ -681,13 +747,13 @@ Une redevance facturée hors grand livre est totalisée par devise. Aucune conve
 
 ### 6.5 Réseau limité (ADR-48)
 
-Le système est conçu pour que les crédits restent un **instrument à usage limité** : utilisables seulement dans le réseau d'un organisateur. C'est l'hypothèse réglementaire retenue, à confirmer par un juriste avant le premier événement réel. Le code DOIT respecter les règles suivantes, qui fondent cette qualification ; toute exception est une décision du porteur du projet, avec une fiche ADR.
+Le système est conçu pour que les crédits restent un **instrument à usage limité** : utilisables seulement dans le réseau de l'organisateur de l'événement. C'est l'hypothèse réglementaire retenue, à confirmer par un juriste avant le premier événement réel. Le code DOIT respecter les règles suivantes, qui fondent cette qualification ; toute exception est une décision du porteur du projet, avec une fiche ADR.
 
-1. **Un réseau = un émetteur.** Les crédits d'un portefeuille ne paient que les commerçants participant aux événements de l'organisateur émetteur (un grand livre par événement ou par organisateur, §5). Aucun paiement entre organisateurs, ni chez un tiers hors du réseau.
+1. **Un réseau = l'organisateur de l'événement.** L'émetteur des UV est toujours la plateforme (§4.4) ; il ne définit pas le réseau. Les UV d'un portefeuille ne paient que les commerçants participant aux événements de l'organisateur du grand livre (un grand livre par événement ou par organisateur, §5). Point à relire par le juriste (OP-B3). Aucun paiement entre organisateurs, ni chez un tiers hors du réseau.
 2. **Pas de transfert entre festivaliers.** Aucune API, aucun écran ne permet de transférer un solde d'un portefeuille à un autre, sauf le rattachement d'un bracelet de remplacement au même portefeuille (§7.8).
-3. **Pas de retrait ni de remboursement.** Aucun retrait d'espèces ni de mobile money, aucun remboursement de solde d'un bracelet (ADR-302, ADR-309). Seule la caution rendue (§7.9) sort de l'argent vers le festivalier.
+3. **Pas de retrait ni de remboursement.** Aucun retrait d'espèces ni de mobile money, aucun remboursement de solde d'un bracelet (ADR-302, ADR-309). Seule la caution rendue (§7.9) sort de l'argent vers le festivalier. Une seule exception, hors du système : un événement annulé (§12.1, ADR-399).
 4. **Pas de rémunération ni de crédit.** Un solde ne produit aucun intérêt ; un portefeuille ne passe jamais en négatif (hors part non couverte du hors ligne, portée par le compte d'attente).
-5. **Durée limitée.** Les UV d'un bracelet non dépensées à la fin de l'événement passent en casse définitive (§12.1) ; les portefeuilles durables (`wallet_scope = ORGANIZER`) suivent `inactivity_breakage_days`.
+5. **Durée limitée.** Le festivalier en est informé par les conditions générales seulement (ADR-401, OP-N374) ; aucun écran, message ni document NE DOIT promettre un remboursement. Les UV non dépensées passent en casse définitive au règlement de l'événement (§12.1). Un portefeuille commun à plusieurs événements (`wallet_scope = ORGANIZER`) n'est pas touché par le règlement : il est remis à zéro à la date annuelle `uv_deadline` (§4.2).
 6. **Plafonds paramétrables** par profil de législation (§6.3), sans valeur codée en dur.
 7. **Réversibilité.** Si le juriste conclut que l'exemption ne s'applique pas, le détenteur des fonds (§4.4, ADR-11) DOIT pouvoir être un établissement agréé partenaire sans changer le grand livre ni les API.
 
@@ -857,7 +923,7 @@ stateDiagram-v2
   CLOSED --> [*]
 ```
 
-`close_batch` retire les bracelets encore en circulation et acquiert les cautions non rendues (`DEPOSIT_FORFEITED`). Les portefeuilles restent remboursables. Pour un gros lot, les cautions s'acquièrent d'abord par tranches : `forfeit_batch_deposits(lot, limite DEFAULT 500)` renvoie le nombre de cautions restantes, et l'appelant relance jusqu'à 0. `close_batch` refuse (`CL020`) s'il reste plus de 500 cautions détenues.
+`close_batch` retire les bracelets encore en circulation et acquiert les cautions non rendues (`DEPOSIT_FORFEITED`). Les soldes suivent la règle de la casse (§12.1). Pour un gros lot, les cautions s'acquièrent d'abord par tranches : `forfeit_batch_deposits(lot, limite DEFAULT 500)` renvoie le nombre de cautions restantes, et l'appelant relance jusqu'à 0. `close_batch` refuse (`CL020`) s'il reste plus de 500 cautions détenues.
 
 **Inventaire** (vue `batch_inventory`) : commandés, enregistrés, en stock, remis, actifs, suspendus, en liste noire, remplacés, rendus, en fin de vie, manquants au registre. Le back-office DOIT l'afficher par lot.
 
@@ -942,12 +1008,14 @@ Facultative, définie par lot (`deposit_amount`, `deposit_mode`). Suivi par brac
 
 | Mode | Encaissement | Retour du bracelet |
 |---|---|---|
-| C `FROM_BALANCE` | Prélevée sur le solde **payé** (les crédits offerts ne financent pas une caution). Solde payé insuffisant : `DUE` | Recréditée sur le portefeuille payé, puis versée en casse avec le solde (aucun remboursement de solde, ADR-302) |
-| D `SEPARATE` | Payée à part (espèces, mobile money) sur un compte d'argent | Rendue par le même canal |
+| C `FROM_BALANCE` | Prélevée sur le solde **payé** (les crédits offerts ne financent pas une caution). Solde payé insuffisant : `DUE` | **Jamais rendue** : c'est le prix du bracelet |
+| D `SEPARATE` | Payée à part, en espèces | Rendue en espèces |
+
+**Une caution rendue se paie et se rend en espèces (mode D) ; le mode C n'est permis que pour une caution jamais rendue** (ADR-302, point 6). Le terminal et l'app NE DOIVENT PAS annoncer comme rendue une caution en mode C. **À coder (petite mission « caution »)** : aujourd'hui, une caution en mode C est recréditée au retour puis passe aussitôt en casse, donc le festivalier ne récupère rien ; le mode D accepte encore le mobile money.
 
 **Caution due.** Après chaque écriture qui crédite le portefeuille payé d'un bracelet dont la caution est `DUE` (`TOPUP` reçu par webhook, `TOPUP_CASH`), l'API DOIT appeler `take_deposit`, dans une transaction distincte.
 
-**Guichet de retour** (ADR-309), ordre imposé, en **une seule transaction** (`releaseMedia` avec `refund_deposit_by`, ADR-91 ; le seuil de la seconde personne porte sur la caution rendue en espèces, `event.cash_refund_single_max`, ADR-53). L'appel vaut confirmation du festivalier : le terminal DOIT afficher les UV qui seront perdues avant l'appel ; le serveur ne le vérifie pas (OP-N225) :
+**Guichet de retour** (ADR-309), ordre imposé, en **une seule transaction** (`releaseMedia` avec `refund_deposit_by`, ADR-91 ; le seuil de la seconde personne porte sur la caution rendue en espèces, `event.deposit_cash_return_single_max`, ADR-53). L'appel vaut confirmation du festivalier : le terminal DOIT afficher les UV qui seront perdues avant l'appel ; le serveur ne le vérifie pas (OP-N225) :
 
 1. rendre la caution, si elle est détenue (`refund_deposit`) ;
 2. expirer les crédits offerts restants de ce portefeuille (`PROMO_EXPIRY`, clé `promo-expiry:<portefeuille>:<n° de rattachement>`) ;
@@ -999,6 +1067,7 @@ Le SDK tiers (`packages/nfc-sdk`) est reporté en V2 (ADR-43).
 - **Téléphone personnel** (`device.personal_phone`) : hors ligne interdit, pas de recharge, pas de caution ; encaissement en ligne seulement.
 - **Enrôlement, sans MDM** (ADR-69). Le système n'utilise pas d'outil de gestion de flotte. L'app s'installe depuis le magasin d'applications (ou par distribution privée) ; le back-office affiche un code d'enrôlement à usage unique en QR, que l'app scanne (ou qu'on saisit), lié à l'événement, au point de vente et au mode. Les terminaux dédiés sont verrouillés sur l'app par l'épinglage d'écran d'Android. Sans effacement à distance, un terminal perdu ou volé est **révoqué** (`REVOKED`) : sa clé n'est plus acceptée, il ne reçoit plus de snapshot ni de clé de contenu, et son stockage local est chiffré (SQLCipher, clé dans le Keystore). À la première ouverture, l'app crée sa paire de clés de signature (ECDSA P-256) dans l'Android Keystore (StrongBox si disponible) ou la Secure Enclave, et une paire d'accord de clé (ECDH P-256) ; puis elle s'enregistre (`POST /device-enrollments`). Un `serial` NE DOIT JAMAIS être partagé par deux terminaux actifs : la base impose l'unicité du `serial` parmi les terminaux non révoqués, car un ré-enrôlement réutilise le `serial` de l'ancien terminal révoqué (`sync_protocol.md` §3.1). Pas d'intégration MDM (ADR-69) ; l'indicateur `device.personal_phone` reste obligatoire pour les téléphones personnels.
 - **Vendeurs.** Connexion au terminal par code PIN ; chaque vente est attribuée au vendeur.
+- **Version minimale de l'application (audit, D-029).** La plateforme fixe la version minimale de l'app des terminaux, servie dans `DeviceConfig` et comparée à la version envoyée au signal de vie (`app_version`). En dessous, le terminal est averti ; après un délai (à fixer), il ne peut plus **ouvrir** de session (code d'erreur propre). Une session en cours n'est jamais coupée, et les lots en attente sont toujours acceptés. **À coder par la mission v3.**
 - **Révocation.** Un terminal `SUSPENDED` PEUT encore envoyer ses lots mais NE DOIT plus autoriser d'opération. Un terminal `REVOKED` est refusé ; son journal est importé par le back-office.
 - **Stockage local.** Journal, snapshot, compteur de séquence et exposition dans une base SQLCipher dont la clé est enveloppée par une clé AES-GCM de l'Android Keystore ; `journal_mode = WAL`, `synchronous = FULL`.
 
@@ -1026,7 +1095,7 @@ Capture : en V1, seule la capture automatique (`AUTOMATIC`) existe : la vente es
 
 **App festivalier** (ADR-42) :
 
-- **Compte** : uniquement par numéro de téléphone (format E.164) vérifié par code à usage unique. Envoi (ADR-66) : WhatsApp d'abord ; si la livraison n'est pas confirmée en 10 s ou si le numéro n'a pas WhatsApp, le même code part par SMS, avec un fournisseur SMS principal et un fournisseur de repli (bascule si la livraison n'est pas confirmée en 20 s). L'app propose toujours « Recevoir par SMS ». Délais réglables par la plateforme ; un seul code valide par défi, quel que soit le canal. Pas de connexion par Google ou Apple. Changer de téléphone = se reconnecter avec le même numéro. Le numéro vérifié est aussi celui des remboursements mobile money.
+- **Compte** : uniquement par numéro de téléphone (format E.164) vérifié par code à usage unique. Envoi (ADR-66) : WhatsApp d'abord ; si la livraison n'est pas confirmée en 10 s ou si le numéro n'a pas WhatsApp, le même code part par SMS, avec un fournisseur SMS principal et un fournisseur de repli (bascule si la livraison n'est pas confirmée en 20 s). L'app propose toujours « Recevoir par SMS ». Délais réglables par la plateforme ; un seul code valide par défi, quel que soit le canal. Pas de connexion par Google ou Apple. Changer de téléphone = se reconnecter avec le même numéro.
 - **Rattacher un bracelet** : par le QR ou le code imprimé (§7.8) ; si le bracelet contient déjà de l'argent, confirmation au guichet (ADR-57). L'app festivalier NE DOIT JAMAIS lire la puce ni demander le mot de passe d'un bracelet : le mot de passe n'est remis qu'aux terminaux enrôlés, sinon n'importe qui pourrait obtenir de quoi copier un bracelet en connaissant seulement son UID.
 - **Bracelet perdu** : la déclaration dans l'app suspend le bracelet **immédiatement** (`SUSPENDED`, nouveau snapshot en moins de 5 s). L'app propose aussitôt de payer par QR client en attendant, si le téléphone a du réseau (ADR-64) ; sinon, le festivalier va au guichet pour un nouveau bracelet. Le nouveau bracelet, remis au guichet, reprend le même portefeuille (`replace_media`), sans écriture comptable. La déclaration reste possible au guichet.
 - **Sans compte** (bracelet anonyme) : consultation en **lecture seule** du solde et des 10 derniers mouvements, en scannant le QR ou en saisissant le code imprimé (`POST /public/balance-lookups`). Aucune autre action : recharge en ligne, perte et paiement QR exigent un compte, dont la création rattache le bracelet. Dès que le bracelet est rattaché à un compte, la consultation par code est refusée (même réponse qu'un code inconnu) : il faut se connecter. La consultation ne consomme pas le code de rattachement ; elle est limitée à 20 par code et 60 par adresse IP, par heure.
@@ -1118,12 +1187,13 @@ Un refus en ligne (4xx métier) est définitif : le terminal NE DOIT PAS le cont
 | Bracelet bloqué avant la vente, snapshot antérieur au blocage | 0 | Montant | `ACCEPTED_WITH_SHORTFALL` |
 | Copie suspectée ou UID différent | 0 | Montant | `ACCEPTED_WITH_SHORTFALL` |
 | Portefeuille bloqué ou clos | 0 | Montant | `ACCEPTED_WITH_SHORTFALL` |
+| Lignes de catalogue invalides (prix ou taxe périmé, somme différente du montant), terminal conforme | Selon les lignes ci-dessus | Selon les lignes ci-dessus | Celui de la vente ; lignes gardées telles que reçues, anomalie `SALE_LINES_MISMATCH` (audit, D-018 ; mission v3) |
 | Bracelet inconnu, non activé ou d'un autre événement | — | — | `REJECTED` (terminal non conforme) |
 | Plafonds de la configuration détenue dépassés, snapshot trop vieux, `PACK` non vérifié | — | — | `REJECTED` (pas de garantie) |
 
 Une part en compte d'attente ouvre une anomalie `OFFLINE_SHORTFALL`. Les anomalies sont soldées par `ANOMALY_RESOLUTION` (deux personnes) au débit de la partie désignée par `contract.offline_loss_bearer`.
 
-Une opération `REJECTED` pour non-conformité (plafonds dépassés, snapshot trop vieux, `PACK` non vérifié, bracelet inconnu) n'est **pas écrite** au grand livre et le commerçant n'est pas garanti. Une anomalie `NON_COMPLIANT_OPERATION` est ouverte. **Qui porte la perte** (ADR-58) dépend de qui a fourni le terminal (`device.provided_by`, obligatoire, `OPERATOR` par défaut) : plateforme ou prestataire → le prestataire ; organisateur → l'organisateur ; commerçant → le commerçant lui-même, sauf défaut du logiciel établi par l'enquête, auquel cas le prestataire. Quand la perte n'est pas portée par le commerçant, il est indemnisé par une écriture `ADJUSTMENT` validée à deux : crédit du commerçant, débit du compte de pertes de la partie désignée (`L-OPE-PERTES` ou `L-ORG-PERTES`). L'anomalie est close avec la référence de cette écriture, ou avec la décision « perte au commerçant ».
+Une opération `REJECTED` pour non-conformité (plafonds dépassés, snapshot trop vieux, `PACK` non vérifié, bracelet inconnu, annulation hors fenêtre ou d'un autre vendeur) n'est **pas écrite** au grand livre et le commerçant n'est pas garanti. Une anomalie `NON_COMPLIANT_OPERATION` est ouverte. **Qui porte la perte** (ADR-58) dépend de qui a fourni le terminal (`device.provided_by`, obligatoire, `OPERATOR` par défaut) : plateforme ou prestataire → le prestataire ; organisateur → l'organisateur ; commerçant → le commerçant lui-même, sauf défaut du logiciel établi par l'enquête, auquel cas le prestataire. Quand la perte n'est pas portée par le commerçant, il est indemnisé par une écriture `ADJUSTMENT` validée à deux : crédit du commerçant, débit du compte de pertes de la partie désignée (`L-OPE-PERTES` ou `L-ORG-PERTES`). L'anomalie est close avec la référence de cette écriture, ou avec la décision « perte au commerçant ».
 
 Horodatage : `occurred_at` est l'heure réelle, corrigée par l'heure de confiance du terminal ; une heure future ou antérieure au snapshot utilisé est ramenée à une borne, avec une anomalie `CLOCK_SKEW` et l'original conservé dans `metadata.device_occurred_at`. Tolérance d'horloge : 120 s.
 
@@ -1175,11 +1245,24 @@ Réglages de fonctionnement des terminaux (ADR-61) : colonnes de `event`, borné
 - Erreurs : `application/problem+json` (RFC 9457) avec un champ `code` pris dans l'énumération `ProblemCode`. Les codes sont stables : on en ajoute, on n'en change jamais le sens.
 - Pagination par curseur (`cursor`, `limit`).
 - `X-Request-Id` sur toutes les requêtes et réponses.
-- Langue des messages : `Accept-Language` (`fr`, `en`). Cet en-tête est à ajouter aux paramètres communs du contrat.
+- Langue des messages : `Accept-Language` ; langues et repli au §15.
+- **Codes d'erreur** : la liste de référence est `ProblemCode` du contrat. Le §5.7 ne détaille que ceux du moteur d'écritures. Une erreur imprévue rend `500 INTERNAL_ERROR`, sans détail.
+- **Version du contrat** (`info.version`) : mineure à chaque ajout, majeure à chaque rupture. Elle est restée à 1.0.0 jusqu'ici ; la mission v3 livre en une seule version tous les changements décidés pendant l'audit (D-030), annoncés aux équipes clientes. Liste : `audit-spec/07_D06_interfaces/changements_contrat.md`.
+- **Limite de débit générale** : `429` avec `Retry-After`, sur toutes les opérations ; valeurs au §15. Elle s'ajoute aux limites propres à certaines opérations (codes, connexions, recherches). À coder.
 
 ### 10.2 Idempotence
 
-- En-tête `Idempotency-Key` **obligatoire** sur toute opération qui écrit (`IDEMPOTENCY_KEY_REQUIRED` sinon).
+- En-tête `Idempotency-Key` **obligatoire** sur toute opération qui écrit (`IDEMPOTENCY_KEY_REQUIRED` sinon), sauf la liste fermée ci-dessous, vérifiée par un test (`idempotency-exceptions.spec.ts`) :
+
+| Opérations sans clé (V1) | Raison |
+|---|---|
+| `getMediaAuthKey`, `lookupBalanceByClaimCode`, `searchCustomerByPhone` | Lectures par `POST` : la valeur cherchée ne doit pas figurer dans l'adresse |
+| `createTap` | La lecture porte sa propre identité (compteur du bracelet, §7.6) |
+| `postDeviceHeartbeat`, `ackOfflineSnapshot` | Dernier état connu : un renvoi ne change rien |
+| `enrollDevice`, `refreshDeviceToken`, `requestCustomerOtp`, `exchangeCustomerOtp`, `refreshCustomerToken` | Code ou jeton à usage unique ou limité, avant toute session |
+| `receivePspWebhook`, `receiveWhatsAppWebhook` | L'appelant est un tiers ; identité de l'événement reçu |
+| `createPlatformAdmin`, `upsertPhoneModel`, `deletePhoneModel` | Niveau plateforme : le magasin d'idempotence est rangé par prestataire |
+
 - Terminaux : clé `<serial>:<seq>` (§9.5), écrite telle quelle dans `journal_transaction.idempotency_key`. Exception : la clé `Idempotency-Key` d'un lot (`POST /offline-batches`, `POST /edge/sync-batches`) est son `batch_id` ; chaque opération du lot garde sa propre clé. Webhooks PSP : `<psp>:<identifiant du paiement>` (par exemple `wave:WV-88121`). Autres clients : clé libre (UUID recommandé), que le serveur préfixe (`app:`, `pos:<client_id>:`, `bo:`).
 - Même clé et même contenu : réponse d'origine, en-tête `Idempotency-Replayed: true`. Même clé et contenu différent : `IDEMPOTENCY_KEY_REUSED`. Requête encore en cours : `IDEMPOTENCY_KEY_IN_PROGRESS`.
 - Une réponse d'erreur 4xx est enregistrée et rejouée à l'identique, sauf les refus transitoires de la liste fermée `DEBIT_AUTHORITY_EDGE` et `DEBIT_AUTHORITY_MOVING` : rien n'est écrit, la clé est relâchée et un nouvel essai avec la même clé s'exécute (ADR-124). Une erreur 5xx relâche aussi la clé.
@@ -1218,7 +1301,7 @@ Le prestataire de la session est déduit de l'identité authentifiée, jamais d'
 
 Les opérations qu'un terminal peut aussi appeler sur la passerelle portent l'extension `x-edge-available`.
 
-Il manque au contrat, et l'agent DOIT ajouter : les endpoints du back-office (organisateurs, événements, participations, catalogues, lots, politiques hors ligne, clôture, versements, relevés, exports). Ils suivent les mêmes conventions.
+Les opérations du back-office (organisateurs, événements, participations, catalogues, lots, clôture, versements, relevés, exports) sont au contrat et suivent les mêmes conventions.
 
 ## 11. Argent réel : encaissements, caisses, rapprochements, versements
 
@@ -1226,11 +1309,11 @@ Il manque au contrat, et l'agent DOIT ajouter : les endpoints du back-office (or
 
 **Choix décidés** (ADR-70) :
 
-- **Titulaire des comptes marchands** : le détenteur des fonds de l'événement (`event.funds_holder`, §4.4). Ses identifiants PSP sont rangés dans Secrets Manager, rattachés à lui ; ils ne sont jamais partagés entre détenteurs.
+- **Titulaire des comptes marchands** : la **plateforme** en modèle `PLATFORM` (ADR-313, qui modifie ADR-70 ; §4.4). Les identifiants PSP sont rangés dans Secrets Manager, rattachés à leur titulaire et jamais partagés entre titulaires. Limite connue : aucune route ne permet encore à un `PLATFORM_ADMIN` de créer une configuration au titulaire plateforme (ADR-315, OP-N237), et `storePspSecret` ne l'accepte pas (ADR-348).
 - **Mobile money en direct** : un adaptateur Wave (API Wave Business : encaissement, webhooks signés, relevés) et un adaptateur Orange Money, sans agrégateur.
 - **Carte bancaire, configurée par organisateur** : le prestataire choisit pour chaque organisateur aucun PSP carte, un **agrégateur local** (adaptateur V1 : PayDunya) ou un **PSP international** (adaptateur V1 : Stripe). La configuration est versionnée (`psp_configuration`, §14.2, S26) ; le festivalier choisit seulement « carte ». Un autre agrégateur ou PSP s'ajoute par un nouvel adaptateur, sans changement du reste.
 - **Protection contre les contestations carte** (ADR-77) : authentification 3-D Secure obligatoire (une recharge carte sans 3-D Secure réussi est refusée) ; au plus `event.card_topup_daily_max_per_card` (100 000 par défaut) rechargés par une même carte et par jour (empreinte de carte fournie par le PSP ; au-delà, `422 CARD_DAILY_LIMIT`) ; anomalie `CARD_VELOCITY` dès que `event.card_alert_cards_per_wallet` cartes différentes (3 par défaut) ont rechargé un même portefeuille.
-- **Rattachement (ADR-72, Q1)** : les configurations appartiennent à l'organisateur ; un organisateur peut en avoir plusieurs par moyen (par exemple une à son nom et une au nom du prestataire). Chaque événement choisit, pour chaque moyen, l'une des configurations de son organisateur (`event_psp_selection`, S26b). Sans choix, l'événement prend la configuration **par défaut** de l'organisateur pour ce moyen. Le titulaire de la configuration DOIT être le détenteur des fonds de l'événement (`ledger.funds_holder_id`) : sinon la sélection est refusée, et une configuration par défaut qui ne convient pas oblige à choisir explicitement.
+- **Rattachement (ADR-72, Q1)** : les configurations appartiennent à l'organisateur ; un organisateur peut en avoir plusieurs par moyen (par exemple une à son nom et une au nom du prestataire). Chaque événement choisit, pour chaque moyen, l'une des configurations de son organisateur (`event_psp_selection`, S26b). Sans choix, l'événement prend la configuration **par défaut** de l'organisateur pour ce moyen. Le titulaire de la configuration DOIT être celui des comptes `A-PSP-*` du grand livre (`ledger.funds_holder_id` : la plateforme en modèle `PLATFORM`) : sinon la sélection est refusée, et une configuration par défaut qui ne convient pas oblige à choisir explicitement.
 
 Règles communes :
 
@@ -1242,7 +1325,7 @@ Règles communes :
 
 ### 11.2 Caisses d'espèces
 
-Une caisse de recharge (`A-CAISSE-<n>`) fonctionne par **session** : ouverture par un agent, opérations, fermeture avec comptage. À la fermeture, `CASH_CLOSE` met le compté en `A-TRANSIT` et passe l'écart au payeur désigné par `contract.cash_diff_bearer`. Un surplus s'écrit en sens inverse. Le dépôt en banque est un `CASH_DEPOSIT`. La table des sessions est à créer (§14.2).
+Une caisse de recharge (`A-CAISSE-<n>`) fonctionne par **session** : ouverture par un caissier, opérations, fermeture avec comptage. À la fermeture, `CASH_CLOSE` met le compté en `A-TRANSIT` et passe l'écart au payeur désigné par `contract.cash_diff_bearer`. Un surplus s'écrit en sens inverse. Le dépôt en banque est un `CASH_DEPOSIT`.
 
 **Dette du guichet (modèle `PLATFORM`, ADR-313).** Les espèces encaissées appartiennent à la
 plateforme : le solde de `A-CAISSE-<série>` puis de `A-TRANSIT`, au nom du détenteur du guichet, est
@@ -1264,7 +1347,7 @@ Chaque relevé PSP ou bancaire est importé dans `external_statement_line` et ra
 2. Une personne prépare un lot de versements ; une seconde le valide. `PAYOUT_INITIATED` gèle le montant dans `L-VERS-ENCOURS`. Le montant NE DOIT PAS dépasser le droit net.
 3. Le système exporte le lot (CSV : bénéficiaire, moyen, numéro ou IBAN, montant, référence).
 4. Le paiement est fait hors système.
-5. Une personne enregistre le résultat de chaque ligne : `PAYOUT_CONFIRMED` (l'argent sort du pool) ou `PAYOUT_FAILED` (le droit est recrédité ; un nouvel ordre suivra). Un `PAYOUT_FAILED` est enregistré par une personne distincte de celle qui a préparé le lot et de celle qui l'a validé (elle devient le valideur de la transaction) ; `PAYOUT_CONFIRMED` reste à une personne (amendé le 17/11/2026, ADR-214).
+5. Le résultat de chaque ligne est enregistré à deux personnes, payé comme en échec : `PAYOUT_CONFIRMED` (l'argent sort du pool) ou `PAYOUT_FAILED` (le droit est recrédité ; un nouvel ordre suivra). L'une saisit, l'autre valide (ADR-397, qui remplace sur ce point l'ADR-214). Pour un `PAYOUT_FAILED`, le valideur est aussi distinct de celui qui a préparé le lot et de celui qui l'a validé (ADR-214, inchangé). **À coder par la mission v3** : le contrat et la base laissent encore `PAYOUT_CONFIRMED` à une seule personne.
 
 Table `payout` : bénéficiaire, montant, moyen (`method`, dont `ORANGE_MONEY`), date d'initiation (`initiated_at`), auteur (`initiated_by`) et valideur (`approved_by`, distinct de l'auteur), statut (`INITIATED`, `CONFIRMED`, `FAILED`), référence externe, transactions d'initiation et de règlement. Un versement initié depuis plus de 48 h (`initiated_at`) sans résultat DOIT déclencher une alerte.
 
@@ -1280,6 +1363,20 @@ créance restante comprise (retenue) ; il est refusé (`CL055`) s'il est nul ou 
 (`getOperatorPayoutJustification`). Calendrier, validation et blocage : ceux de §11.4 ci-dessus,
 repris par la mission F. En `LEGACY` : inchangé.
 
+**Redevance de la plateforme : états d'une ligne** (`royalty_line`, ADR-328). Une ligne naît au passage de l'événement à `CLOSED`, montants figés, si la redevance n'est pas nulle. Elle n'écrit rien au grand livre ; son rapprochement avec le versement est à faire.
+
+| Depuis | Vers | Par | Condition |
+|---|---|---|---|
+| (aucun) | `TO_VALIDATE` | Base | Événement `CLOSED` |
+| `TO_VALIDATE`, `CONTESTED` | `TO_PAY` | Plateforme | Note obligatoire depuis `CONTESTED` |
+| `TO_VALIDATE`, `TO_PAY` | `CONTESTED` | Prestataire | Motif obligatoire ; délai propre au prestataire, 1 à 90 jours, 15 par défaut (provisoire) |
+| `CONTESTED` | `TO_VALIDATE` | Base | Délai de contestation passé |
+| `TO_VALIDATE`, `TO_PAY`, `CONTESTED` | `BLOCKED` | Plateforme | Motif obligatoire |
+| `BLOCKED` | État d'avant | Plateforme | |
+| `TO_PAY` | `PAID` | Prestataire | Date et référence du paiement ; état final |
+
+Toute autre transition est refusée (`CL029`).
+
 Aucun remboursement festivalier : le circuit de demande, d'approbation et de paiement des remboursements est retiré (ADR-302, ADR-309). Les clés d'idempotence du back-office portent le préfixe `bo:` (§10.2).
 
 ## 12. Cycle de l'événement, clôture et contrôles
@@ -1291,8 +1388,8 @@ stateDiagram-v2
   [*] --> DRAFT
   DRAFT --> LIVE: configuration validée
   LIVE --> CLOSING: fin des ventes
-  CLOSING --> RECONCILING: terminaux synchronisés
-  RECONCILING --> SETTLING: caisses, PSP, anomalies soldés
+  CLOSING --> RECONCILING: ventes arrêtées
+  RECONCILING --> SETTLING: terminaux synchronisés, caisses, PSP, anomalies soldés
   SETTLING --> CLOSED: casse passée, frais calculés, versements faits, positions soldées
 ```
 
@@ -1311,7 +1408,7 @@ Conditions calculées par la base :
 - vers `CLOSED` : droit net nul des commerçants, du prestataire et de la plateforme (vue `party_position`), et `L-VERS-ENCOURS` à 0 ; les six étapes de clôture faites (condition `CLOSING_STEPS_DONE`, casse en première étape, ADR-309) ;
 - vers `CLOSED` : **positions soldées**, hors soldes restants tolérés (règle ci-dessous).
 
-**Règle des positions soldées** (fonction interne `ledger_unsettled(grand livre, usages tolérés)`, ADR-71). Les comptes d'une même partie se compensent : par exemple, en fin de scénario, `L-ORG-COM` vaut −4 745 et `L-ORG-VERS` +39 225, mais le droit net de l'organisateur vaut 0. On ne demande donc **pas** que chaque compte soit à zéro. On compte comme non soldée :
+**Règle des positions soldées** (fonction interne `ledger_unsettled(grand livre, usages tolérés)`, ADR-71). Les comptes d'une même partie se compensent : par exemple, en fin de scénario, `L-ORG-COM` vaut −4 745 et `L-ORG-VERS` +49 825, mais le droit net de l'organisateur vaut 0. On ne demande donc **pas** que chaque compte soit à zéro. On compte comme non soldée :
 
 - chaque **partie titulaire** (`owner_party_id` renseigné) dont le **droit net** (somme de tous ses comptes de droits) n'est pas nul ;
 - chaque **compte sans titulaire** (`owner_party_id` NULL : `S-ATTENTE`, `L-VERS-ENCOURS`, portefeuilles `L-WAL-*`, `L-LEGAL-CASSE`) dont le solde n'est pas nul.
@@ -1350,12 +1447,19 @@ Les autres conditions (caisses comptées, PSP rapprochés, terminaux remontés) 
 |---|---|---|---|
 | `DRAFT` | `OPEN` | Aucune écriture tant que le contrat de l'événement n'est pas `ACCEPTED` (la base refuse). Ensuite : `PROMO_CREDIT` (préchargements), `DEPOSIT_*` en mode D si le guichet ouvre avant | Événement publié et accepté par le prestataire ; configuration complète et valide (détenteur des fonds, contrat accepté par le prestataire et l'organisateur §4.3, profil de législation actif dans son pays, §4.1) |
 | `LIVE` | `OPEN` | Tous ; `BREAKAGE` seulement sous la clé du guichet de retour (§7.9) | Décision de l'organisateur |
-| `CLOSING` | `CLOSING` | Synchronisations (`OFFLINE_SYNC`, `EDGE_SYNC`), `REVERSAL`, `CASH_CLOSE`, `DEPOSIT_REFUNDED`, `PROMO_EXPIRY`, `BREAKAGE` du guichet de retour, `CHARGEBACK`, crédits PSP en retard (`PSP_WEBHOOK`) ; la base refuse les recharges et ventes `ONLINE` | Ventes arrêtées ; la remontée des terminaux est contrôlée plus tard, au passage à `SETTLING` (ADR-73) |
+| `CLOSING` | `CLOSING` | Synchronisations (`OFFLINE_SYNC`, `EDGE_SYNC`), `REVERSAL` (toutes voies), `CASH_CLOSE`, `DEPOSIT_REFUNDED`, `PROMO_EXPIRY`, `BREAKAGE` du guichet de retour, `CHARGEBACK`, crédits PSP en retard (`PSP_WEBHOOK`) ; la base refuse les recharges et ventes `ONLINE` | Ventes arrêtées ; la remontée des terminaux est contrôlée plus tard, au passage à `SETTLING` (ADR-73) |
 | `RECONCILING` | `CLOSING` | Synchronisations (`OFFLINE_SYNC`, `EDGE_SYNC`) et leurs `REVERSAL`, `CASH_CLOSE`, `CASH_DEPOSIT`, `PSP_SETTLEMENT`, `ANOMALY_RESOLUTION`, `ADJUSTMENT`, `DEPOSIT_REFUNDED`, `PROMO_EXPIRY`, `BREAKAGE` du guichet de retour, `CHARGEBACK` | Autorité de débit `CENTRAL` (base) ; caisses à 0 ; `A-PSP` rapprochés ; `S-ATTENTE` = 0 ; avant la date limite de synchronisation, tous les terminaux à jour (base, ADR-73) |
 | `SETTLING` | `CLOSING` | D'abord `BREAKAGE` (clé `closing:…`), `DEPOSIT_FORFEITED`, `PROMO_EXPIRY` ; puis `PITCH_FEE`, `MERCHANT_DEBT_TRANSFER`, `OPERATOR_FEE`, `PLATFORM_FEE`, `PAYOUT_*`, `DEPOSIT_REFUNDED`, `CHARGEBACK`, `ADJUSTMENT` | Six étapes de clôture faites ; droit net nul pour les commerçants, le prestataire et la plateforme ; `L-VERS-ENCOURS` = 0 ; positions soldées (règle ci-dessus), hors casse due au compte légal |
 | `CLOSED` | `LOCKED` ; ou `CLOSING` s'il reste la casse due au compte légal | `LOCKED` : rien (`CL003`, aucune exception). `CLOSING` : seulement `PAYOUT_*` depuis `L-LEGAL-CASSE` | — (`lock_settled_ledger` quand ce solde est à 0) |
 
-Si `wallet_scope = ORGANIZER`, un grand livre couvre plusieurs événements : il reste `OPEN`, et la matrice ci-dessus s'applique aux seules transactions portant l'`event_id` de l'événement concerné. Les portefeuilles ne passent pas en casse à la fin d'un événement ; la casse s'applique après `inactivity_breakage_days`.
+Si `wallet_scope = ORGANIZER`, un grand livre couvre plusieurs événements : il reste `OPEN`, et la matrice ci-dessus s'applique aux seules transactions portant l'`event_id` de l'événement concerné. Les portefeuilles ne passent pas en casse au règlement d'un événement, mais à la remise à zéro annuelle ci-dessous. **Règles du grand livre commun (audit, D-015, D-021).** **À coder par la mission v3.**
+
+- Les conditions de clôture d'un événement (`S-ATTENTE`, `DESK_DEBT_OPEN`, positions soldées) ne regardent que les écritures qui portent son `event_id` : l'activité d'un autre événement n'empêche pas de clore.
+- Chaque contrat garde sa part de casse. Quand un portefeuille commun passe en casse, la part appliquée est celle du contrat du dernier événement fréquenté : celui de sa dernière vente non annulée ; à défaut, celui de sa dernière recharge (audit, D-024).
+
+**Remise à zéro annuelle (`uv_deadline`, audit, D-016).** Une fois par an, à la date réglée par la plateforme (31 janvier par défaut), les UV qui restent sur des événements terminés passent en casse. Cela vise surtout les portefeuilles communs, puisque le règlement a déjà vidé les autres. Un portefeuille dont le dernier événement fréquenté n'est pas terminé n'est pas touché. L'écriture est un `BREAKAGE`, au plus une par portefeuille et par an, et ne s'annule pas. **À coder par la mission v3.**
+
+**Événement annulé (audit, D-022 ; ADR-399).** Un événement peut être annulé. Les soldes **payés** sont alors remboursés aux festivaliers **hors du système**, à partir d'une liste que celui-ci produit. C'est la seule exception à la règle sans remboursement (§6.5). L'annulation solde les portefeuilles par un **type d'écriture propre**, accepté seulement dans ce statut (ni `WALLET_REFUND`, qui reste refusé, ni `BREAKAGE`, qui enregistrerait une perte), et mène l'événement à un état final propre. Rien n'est codé, et ces points restent à décider avant de le faire (OP-N373, avec le juriste) : statuts de départ, qui annule (deux personnes), qui paie, comptes de l'écriture, sort des crédits offerts, des cautions, des ventes déjà faites et des bracelets anonymes. L'agent NE DOIT PAS choisir à la place du porteur.
 
 **Droit de place** (ADR-40). Chaque participation d'un commerçant externe a un mode, choisi par l'organisateur (`merchant_participation.pitch_fee_mode`, défaut `DEDUCT_OR_DEBT`) :
 
@@ -1375,11 +1479,21 @@ Si `wallet_scope = ORGANIZER`, un grand livre couvre plusieurs événements : il
 
 Le passage d'un statut au suivant DOIT être refusé tant que ses conditions ne sont pas vérifiées ; le back-office affiche la liste des conditions et leur état.
 
-Ordre de clôture de référence (celui du scénario) : fermeture des caisses, résolution des anomalies, dépôt des espèces, versements PSP, droits de place, frais du prestataire, redevance, versements, casse, cautions acquises, expiration des crédits offerts, versement final à l'organisateur et au prestataire, passage en `CLOSED` et verrouillage (`LOCKED`). L'API clôture en six étapes tenues en `SETTLING` (ADR-309) : `BREAKAGE`, `DEPOSIT_FORFEIT`, `PROMO_EXPIRY`, `PITCH_FEES`, `OPERATOR_FEE`, `PLATFORM_FEE`, puis les versements ; la casse passe avant les frais.
+**Ordre de clôture (ADR-309), seul valable** : fermeture des caisses, résolution des anomalies, dépôt des espèces, versements PSP ; puis, en `SETTLING`, six étapes : `BREAKAGE`, `DEPOSIT_FORFEIT`, `PROMO_EXPIRY`, `PITCH_FEES`, `OPERATOR_FEE`, `PLATFORM_FEE` ; puis les versements, le passage en `CLOSED` et le verrouillage (`LOCKED`). La casse passe avant les frais. Le scénario de référence suit encore l'ancien ordre, casse après les versements : il sera réécrit par la mission « modèle unique » (audit, D-043).
 
 ### 12.2 Contrôles permanents
 
 Tâches planifiées ; tout échec DOIT déclencher une alerte à l'exploitation.
+
+**Envoi des alertes (audit, D-041 ; ADR-405).** Une alerte **critique** part par WhatsApp et par e-mail à la personne d'astreinte de la plateforme, qui en accuse réception ; sans accusé en 10 minutes, une seconde personne est prévenue. Les autres alertes s'affichent au back-office. À coder : aujourd'hui les alertes n'atteignent personne (OP-N132). Les deux personnes sont à désigner.
+
+| Alerte | Niveau (proposé en phase 3) |
+|---|---|
+| Grand livre déséquilibré, solde en cache faux, compte du mauvais côté | Critique |
+| Scellement rompu ou absent, transaction interrompue après 60 s | Critique |
+| Processus arrêté, base ou serveur d'identité injoignable | Critique |
+| Webhook PSP abandonné, écart PSP pendant `LIVE` | Critique |
+| Terminal sans nouvelle, trou de séquence, écart de caisse, versement de plus de 48 h | Back-office |
 
 | Contrôle | Source | Fréquence |
 |---|---|---|
@@ -1420,6 +1534,7 @@ Tâches planifiées ; tout échec DOIT déclencher une alerte à l'exploitation.
 | `SIGNATURE_MISMATCH` | Signature d'originalité lue différente de celle enregistrée à la personnalisation : une autre puce se fait passer pour le bracelet (§7.6, ADR-59). Aussi : opération hors ligne reçue sans signature pour une puce qui en a une enregistrée (opération gardée, sans liste noire) | Oui |
 | `PERIOD_CLOSED_OPERATION` | Opération de lot rejetée parce que sa date est dans une période close ou que le grand livre est `LOCKED` ; le terminal n'est pas fautif, traitement manuel au back-office (`sync_protocol.md` §7.2, contrôles de période) | Non |
 | `CASH_DIFF` | Écart de caisse (compté différent du théorique) à la fermeture d'une session (§11.2) | Oui |
+| `SALE_LINES_MISMATCH` (mission v3, pas encore en base) | Vente hors ligne acceptée dont les lignes de catalogue sont invalides (§9.6 ; audit, D-018) | Oui |
 
 *Note du 24/11/2026 (décision du porteur, mission 11b, ADR-235).* Le schéma (`CHECK` de `anomaly.kind`, migration `0038`) compte **23 types** ; ce tableau en listait 22 : `PSP_TOPUP_NOT_CREDITED` (ADR-133) manquait. Le schéma prime (§0.3) : la ligne est ajoutée, **aucun type n'est ajouté ni retiré** de la base. La mission 11b n'écrit aucune résolution d'argent : les 13 types « non classables » gardent leur voie de traitement actuelle, ou attendent la mission des résolutions d'anomalie (OP-N185).
 
@@ -1431,7 +1546,7 @@ Tâches planifiées ; tout échec DOIT déclencher une alerte à l'exploitation.
 - **Festivalier** (dans l'app) : recharges, crédits offerts, frais, cautions, achats, casse.
 - **Organisateur** : ventes internes, commissions, droits de place, frais festivaliers, casse, cautions acquises, moins frais PSP, frais du prestataire, crédits offerts consommés et pertes ; cautions encore détenues.
 - **Prestataire** : frais facturés, part de casse, moins la redevance. **Plateforme** : redevance par prestataire et par devise.
-- **Export comptable** par entité, par la table `account_mapping` (entité, `purpose`, type de transaction → compte légal), qui DOIT être configurable et non codée. Correspondance indicative SYSCOHADA pour un organisateur émetteur et détenteur des fonds (à valider, OP-N3) :
+- **Export comptable** par entité, par la table `account_mapping` (entité, `purpose`, type de transaction → compte légal), qui DOIT être configurable et non codée. Correspondance indicative SYSCOHADA, **écrite pour l'ancien modèle** où l'organisateur était émetteur et détenteur des fonds ; à refaire avec l'expert-comptable pour le modèle `PLATFORM` (OP-N3) :
 
 | Opération | Débit | Crédit |
 |---|---|---|
@@ -1466,7 +1581,7 @@ La recharge n'est pas du chiffre d'affaires, ni les ventes des commerçants exte
 - Clés maîtres et clés de signature dans AWS KMS ; jamais dans le code, les variables d'environnement ou la base en clair.
 - Rôles IAM séparés (§3.2) : API publique (sans `kms:Decrypt` ni `kms:GenerateMac` sur les clés des bracelets) ; service des clés de bracelet (`/media/auth-keys` et snapshots, `kms:Decrypt`) ; service de personnalisation ; service du contrôle quotidien ; service de signature.
 - Exception : la clé de signature des snapshots de la passerelle n'est pas dans le KMS (§9.4).
-- Secrets applicatifs (identifiants PSP, secrets de webhooks) dans AWS Secrets Manager, rattachés au détenteur des fonds.
+- Secrets applicatifs (identifiants PSP, secrets de webhooks) dans AWS Secrets Manager, rattachés au titulaire du compte marchand (§11.1).
 - Clés des terminaux dans l'Android Keystore (non exportables) ; données locales chiffrées (SQLCipher).
 
 ### 13.3 Journal d'audit
@@ -1479,8 +1594,28 @@ Appareil rooté, attestation invalide ou application altérée : révocation. Co
 
 ### 13.5 Données personnelles
 
-- Minimisation : un festivalier anonyme n'a aucune donnée personnelle ; un compte a un numéro de téléphone vérifié. Amendée par ADR-353 : un compte festivalier et une personne du personnel ont un profil (date de naissance, sexe, ville, quartier, photo facultative) ; le festivalier anonyme n'a toujours aucune donnée personnelle.
-- Durée de conservation des historiques des festivaliers identifiés : paramètre du profil de législation (`rules.retention_days`). À l'échéance, les données personnelles sont anonymisées ; les écritures comptables sont conservées, sans lien nominatif. Valeurs : OP-N12.
+- Minimisation (ADR-353) : un festivalier anonyme n'a aucune donnée personnelle. Un compte a un numéro de téléphone vérifié et un profil (date de naissance, sexe, ville, quartier, photo facultative) ; une personne du personnel a le même profil.
+- Durée de conservation des historiques des festivaliers identifiés : paramètre du profil de législation (`rules.retention_days`). À l'échéance, les données personnelles sont anonymisées ; les écritures comptables sont conservées, sans lien nominatif. Valeurs : OP-N12. **Pas encore codé pour le numéro et l'historique du compte** (seul le profil est anonymisé) : une mission dédiée le fait avant le premier événement réel (audit, D-028, OP-N328).
+- **Aucune donnée personnelle dans `memo` ni `metadata`** d'une écriture (nom, téléphone, e-mail) : ces champs sont scellés (§13.7), et les effacer ensuite romprait la chaîne. Un test DOIT le vérifier (audit, C-D05-008 ; mission d'anonymisation).
+- **Restauration d'une sauvegarde** : les anonymisations faites après la date de la sauvegarde DOIVENT être rejouées avant la remise en service.
+
+| Donnée | Finalité | Durée | À l'échéance |
+|---|---|---|---|
+| Compte festivalier (numéro, historique nominatif) | Compte, paiements | 13 mois après la dernière activité (OP-N12, à confirmer) | Anonymisation ; à coder (D-028) |
+| Profil festivalier et personnel | ADR-353 | `rules.retention_days` | Champs et photo effacés |
+| Écritures comptables, sans nom | Obligation comptable | 5 ans (OP-N12, à confirmer) | — |
+| Identification (KYC, 4 derniers caractères) | Plafonds réglementaires | **À fixer** (juriste) | À fixer |
+| Personnel et vendeurs | Droits, traçabilité | **À fixer** (juriste) | À fixer |
+| Journal d'audit | Traçabilité | **À fixer** (juriste) | À fixer |
+| Codes à usage unique | Connexion | **À fixer** (technique) | Purge |
+| Notifications WhatsApp (corps bruts) | Preuve d'envoi | 30 jours (ADR-343, OP-N319) | Purge |
+| Photo d'un reçu « Autre » | Rapprochement | 90 jours après le rapprochement (ADR-352) ; sans limite si jamais rapproché (OP-N325) | Effacement |
+| Journal local d'un terminal | Reprise | 7 à 30 jours après acquittement (§9.8) | Effacement par l'app |
+
+Les durées « à fixer » bloquent la production.
+
+- **Droits des personnes (ADR-404, OP-N375).** La fermeture du compte et la copie des données se font sur demande au support, sans écran dans l'app. Le support suit une procédure écrite : preuve d'identité, délai, trace. Elle s'appuie sur l'outil d'anonymisation (D-028) ; les écritures restent, sans lien nominatif.
+- **Responsable du traitement, déclarations à la CDP, registre des traitements, mineurs** : non fixés, en attente du juriste. Le registre se tirera du tableau ci-dessus.
 - Localisation des données : région paramétrable ; `eu-west-3` (Paris) à titre provisoire (ADR-65).
 
 ### 13.6 Audit de sécurité externe
@@ -1492,9 +1627,13 @@ Un audit externe en deux temps est prévu (ADR-44) :
 
 La CI DOIT échouer sur une faille connue, élevée ou critique, d'une dépendance de production (ADR-395). L'analyse statique n'est pas exigée à ce stade. Le test de cloisonnement sur toutes les routes reste un critère d'acceptation (§16).
 
+**Incidents.** Une fiche d'une page par type d'incident DOIT exister avant le premier événement réel : terminal volé, clé compromise, compte d'administrateur volé, prestataire à couper, fuite de données, grand livre incohérent. Chacune dit qui décide, quoi couper, qui prévenir et sous quel délai, quoi garder comme preuve. Le délai légal de déclaration d'une fuite est demandé au juriste. Elles font partie du guide d'exploitation (mission d'hébergement).
+
+**Avant le premier événement réel** : liste unique de ce qui bloque, dans `audit-spec/18_D17_synthese/avant_premier_evenement_reel.md`. Le dépôt public contient la liste des écarts ouverts : sa visibilité est à revoir avant la mise en production.
+
 ### 13.7 Scellement du journal
 
-Toutes les 5 minutes, une tâche DOIT parcourir la vue `ledgers_to_seal` (grands livres qui ont des lignes après leur dernier scellement, **quel que soit leur statut**, `LOCKED` compris, car un grand livre verrouillé peut encore recevoir des écritures de scellement) et sceller chacun (ADR-46), par `seal_ledger(grand_livre)` :
+Toutes les 5 minutes, une tâche DOIT parcourir la vue `ledgers_to_seal` (grands livres qui ont des lignes après leur dernier scellement, **quel que soit leur statut**, `LOCKED` compris : un grand livre verrouillé ne reçoit plus d'écriture (§5.7), mais ses dernières lignes peuvent rester à sceller) et sceller chacun (ADR-46), par `seal_ledger(grand_livre)` :
 
 1. **Plage.** Du dernier `posting.id` scellé + 1 jusqu'à `W` = plus grand `posting.id` du grand livre dont la transaction a été enregistrée (`recorded_at`) il y a plus de 5 minutes. Sans nouvelle ligne, rien n'est scellé.
 2. **Durée maximale d'une transaction SQL : 60 s** (ADR-55). Le rôle applicatif DOIT avoir `transaction_timeout = 60s` (PostgreSQL 17), `statement_timeout = 30s` et `idle_in_transaction_session_timeout = 10s`. Les tâches d'exploitation (migrations, scellement, exports) utilisent un autre rôle et NE DOIVENT PAS écrire au grand livre. En filet de sécurité, une tâche de surveillance DOIT, toutes les 10 s, repérer dans `pg_stat_activity` toute transaction du rôle applicatif ouverte depuis plus de 60 s, l'interrompre (`pg_terminate_backend`) et lever une alerte. Avec un délai d'au moins deux fois cette durée, aucune écriture ne peut encore apparaître sous `W` après le scellement. Un délai trop court ne perd rien en silence : l'écriture tardive fait échouer la vérification (alerte).
@@ -1506,6 +1645,8 @@ Toutes les 5 minutes, une tâche DOIT parcourir la vue `ledgers_to_seal` (grands
 Le scellement n'intervient pas dans l'écriture des transactions et ne ralentit pas les ventes. Un grand livre qui passe `LOCKED` reçoit un scellement final (`seal_ledger(grand_livre, interval '0')`, appelé par `lock_settled_ledger`).
 
 ## 14. Compléments de schéma
+
+Cette section sert d'index vers les tables principales. Le schéma réel se lit dans les migrations, puis dans le schéma consolidé quand il existera (ADR-400).
 
 ### 14.1 Déjà dans le schéma de référence
 
@@ -1528,9 +1669,9 @@ Les éléments critiques du protocole hors ligne, de la passerelle et du scellem
 | — | Passages et marge de recharge | `register_tap` (renvoie `tap_id`), `consume_tap`, `wallet_topup_headroom` | §7.6, §8.5 |
 | — | `approval_request` (schéma, section 18h) | Demandes d'approbation du back-office (ADR-74) : action (liste fermée), objet visé, paramètres figés, auteur, expiration 24 h, statut (`PENDING`, `APPROVED`, `REJECTED`, `EXPIRED`, `EXECUTED`, `FAILED`), valideur ≠ auteur, transaction exécutée ou raison de l'échec ; `decide_approval_request` ; garde (contenu figé, passages permis) ; `CL023` | §3.2 |
 
-### 14.2 À implémenter par l'agent
+### 14.2 Livrés par migration
 
-L'agent DOIT ajouter les éléments suivants par migrations, avec la RLS forcée, `operator_id` et des tests pgTAP pour chaque contrainte.
+Toutes ces tables existent (vérifié le 21/12/2026). Une table nouvelle s'ajoute par migration, avec la RLS forcée, `operator_id` et des tests pgTAP pour chaque contrainte.
 
 | # | Élément | Contenu minimal | Utilisé par |
 |---|---|---|---|
@@ -1544,11 +1685,11 @@ L'agent DOIT ajouter les éléments suivants par migrations, avec la RLS forcée
 | S19 | `claim_code`, `media_claim`, `media` (colonnes) | Demandes de rattachement en attente (`media_claim` : compte, bracelet, statut `PENDING`/`CONFIRMED`/`EXPIRED`/`CANCELLED`, empreinte du code de confirmation, essais, expiration, terminal et agent de confirmation, ADR-57) ; codes générés à la commande : lot, empreinte du code normalisé (unique), bracelet associé (NULL jusqu'à la personnalisation), date d'association ; `media.claim_code_hash`, `claim_code_used_at`, `claim_attempts` ; table `claim_attempt` (compte, appareil, date, résultat) pour limiter les essais | §7.8 |
 | S20 | `cash_session` | Caisse, agent, ouverture, fermeture, compté, théorique, transaction de fermeture | §11.2 |
 | S21 | `api_idempotency` | Clé, portée, empreinte de la requête, statut, réponse, expiration | §10.2 |
-| S26 | `psp_configuration` | Par organisateur et par moyen (`WAVE`, `ORANGE_MONEY`, `CARD`) : fournisseur (`WAVE`, `ORANGE_MONEY`, `PAYDUNYA`, `STRIPE`, extensible), titulaire (détenteur des fonds), référence des secrets dans Secrets Manager, statut (`DRAFT`, `ACTIVE`, `SUSPENDED`), validité, auteur et valideur ; plusieurs configurations actives possibles par organisateur et par moyen (titulaires différents), dont **au plus une par défaut** (`is_default`) ; `psp_topup` porte la configuration utilisée (ADR-70, ADR-72) | §11.1 |
+| S26 | `psp_configuration` | Par organisateur et par moyen (`WAVE`, `ORANGE_MONEY`, `CARD`) : fournisseur (`WAVE`, `ORANGE_MONEY`, `PAYDUNYA`, `STRIPE`, extensible), titulaire du compte marchand (§11.1), référence des secrets dans Secrets Manager, statut (`DRAFT`, `ACTIVE`, `SUSPENDED`), validité, auteur et valideur ; plusieurs configurations actives possibles par organisateur et par moyen (titulaires différents), dont **au plus une par défaut** (`is_default`) ; `psp_topup` porte la configuration utilisée (ADR-70, ADR-72) | §11.1 |
 | S26b | `event_psp_selection` | Par événement et par moyen : configuration S26 retenue (clé `(event_id, method)`). Contrôles à l'écriture, en base (déclencheur ou contrainte) : la configuration appartient à l'organisateur de l'événement, est `ACTIVE`, et son titulaire = `ledger.funds_holder_id` de l'événement. Sans ligne : configuration par défaut de l'organisateur, soumise au même contrôle au moment de la recharge (sinon `PSP_NOT_CONFIGURED`). Changement pendant `LIVE` : auteur et valideur ; il ne vaut que pour les recharges suivantes | §11.1 |
 | S22 | `account_mapping` | Entité, `purpose`, type de transaction, compte légal, version | §12.3 |
 
-Les noms sont indicatifs ; les contenus minimaux sont normatifs.
+Les contenus minimaux sont normatifs ; pour les colonnes exactes, lire la migration.
 
 S23 et S16 : retirés (numéros non réutilisés ; S16, `refund_request`, par la mission B, ADR-309, §14.3).
 
@@ -1556,7 +1697,7 @@ S23 et S16 : retirés (numéros non réutilisés ; S16, `refund_request`, par la
 
 - S15 : `payment_intent`, `webhook_endpoint`, `webhook_delivery`. Intention (montant, devise, point de vente, capture, statut, transaction, expiration, référence externe) ; abonnement (URL, secret, événements) ; envois (boîte d'envoi, tentatives, reprise exponentielle). Utilisé par §8.4.
 
-### 14.3 À retirer par migration (mission B, ADR-309)
+### 14.3 Retirés par migration (mission B, ADR-309)
 
 | Retrait | Remplacé par | Source |
 |---|---|---|
@@ -1566,33 +1707,70 @@ S23 et S16 : retirés (numéros non réutilisés ; S16, `refund_request`, par la
 | Listes fermées, valeurs retirées et contraintes `NOT VALID` (lignes passées lisibles) : `anomaly.kind` (`LATE_CHARGEBACK`, `CASH_TOPUP_OVER_LIMIT`), `approval_request.action` (`WALLET_REFUND`, `LATE_CLAIM`, `LATE_CHARGEBACK`), `otp_challenge.purpose` (seul `LOGIN`), `jurisdiction_profile.breakage_destination` (`NONE`) | Valeurs conservées | ADR-309, `0104_refund_guards.sql` |
 | Droits et rôles sur les objets retirés (`post-roles.sql`) | Aucun | ADR-309 |
 
-Valeurs d'énumération PostgreSQL, colonnes d'historique (`event.refund_deadline`, `ledger.late_claims_until`) et `cash_refund_single_max` (caution) restent : la caution n'est pas touchée (C-004).
+Valeurs d'énumération PostgreSQL, colonnes d'historique (`event.refund_deadline`, `ledger.late_claims_until`) et `deposit_cash_return_single_max` (caution, ancien nom `cash_refund_single_max`, ADR-376) restent : la caution n'est pas touchée (C-004).
 
 ## 15. Exigences non fonctionnelles
 
 | Sujet | Exigence |
 |---|---|
-| Charge | Cible V1 (ADR-45) : 200 terminaux par événement, 50 ventes par seconde sur l'ensemble du site, 20 par seconde sur un même stand. Le test de charge DOIT démontrer **deux fois** cette cible (400 terminaux, 100 ventes par seconde sur le site, 40 sur un stand) pendant 30 minutes, sans interblocage, sans écart dans `balance_drift`, en respectant les objectifs de latence « serveur seul » ci-dessous |
+| Charge | Cible V1 (ADR-45) : 200 terminaux par événement, 50 ventes par seconde sur l'ensemble du site, 20 par seconde sur un même stand. Le test de charge DOIT démontrer **deux fois** cette cible (400 terminaux, 100 ventes par seconde sur le site, 40 sur un stand) pendant 30 minutes, sans interblocage, sans écart dans `balance_drift`, en respectant les objectifs de latence « serveur seul » ci-dessous. **Événements simultanés (ADR-402)** : la V1 tient trois événements à cette cible en même temps, tous prestataires confondus, soit 600 terminaux et 150 ventes par seconde. Le test à deux fois la cible (1 200 terminaux, 300 ventes par seconde) reste à confirmer avec son coût |
 | Latence (ADR-60) | Paiement en ligne, du bracelet présenté au succès affiché, découpé en trois tranches. **De bout en bout** : p95 ≤ 1,2 s, p99 ≤ 2 s. **NFC** (lecture, séquence de paiement) : p95 ≤ 300 ms (niveau « recommandé » d'ADR-39). **Réseau + serveur** (un seul aller-retour, `POST /payments` avec la lecture intégrée, jusqu'à la réponse reçue par le terminal) : p95 ≤ 800 ms, p99 ≤ 1,5 s. **Serveur seul** (de la réception de la requête par l'API à l'envoi de la réponse) : p95 ≤ 200 ms, p99 ≤ 500 ms, y compris pendant le test de charge. Le parcours nominal en ligne DOIT être un seul aller-retour pour le paiement lui-même. Il n'exige pas de snapshot : un terminal sans droit au hors ligne (§7.6, étape 2) obtient d'abord `PWD` et `PACK` par `POST /media/auth-keys`, appel qui n'entre pas dans la tranche « réseau + serveur ». Le chiffre de bout en bout est à confirmer par la mesure de latence réseau depuis Dakar (OP-N11) ; au-delà de 3 s sans réponse, le terminal bascule hors ligne (§9.8) |
-| Lecture NFC | Deux niveaux par modèle de téléphone, mesurés par le banc (ADR-39). « Recommandé » : 95 % des lectures en 300 ms ou moins et au plus 2 % d'échecs au premier essai. « Toléré » : 500 ms et 5 %. Le back-office DOIT tenir la liste des modèles avec leur niveau et signaler à l'organisateur un terminal enrôlé dont le modèle est « toléré » ou non testé. **Mise en œuvre (mission 11b, ADR-235).** La liste est tenue par la plateforme (table de plateforme, sans prestataire ; lecture par tous les administrateurs, écriture par `PLATFORM_ADMIN` seul) : fabricant, modèle, niveau (`RECOMMENDED` ou `TOLERATED`) et date de mesure. Le niveau d'un terminal est **calculé à la lecture** : `RECOMMENDED`, `TOLERATED`, ou `UNTESTED` si son modèle n'est pas dans la liste ou n'est pas connu. Le modèle est **déclaré par le terminal** (champ facultatif `device_model` à l'enrôlement et au signal de vie) : il est informatif et **non vérifié**, et le niveau ne refuse jamais un enrôlement ni l'usage d'un terminal |
-| Disponibilité | L'API centrale DEVRAIT viser 99,9 % pendant les événements `LIVE`. Pendant une coupure, les stands vendent hors ligne dans leurs limites ; le guichet et les paiements par QR s'arrêtent (passerelle en V2, ADR-304) |
-| Volumétrie | `posting` DEVRAIT être partitionné par grand livre ou par mois au-delà de quelques millions de lignes |
-| Langues | Toutes les interfaces en français et en anglais |
+| Lecture NFC | Deux niveaux par modèle de téléphone, mesurés par le banc (ADR-39). « Recommandé » : 95 % des lectures en 300 ms ou moins et au plus 2 % d'échecs au premier essai. « Toléré » : 500 ms et 5 %. Le back-office DOIT tenir la liste des modèles avec leur niveau et signaler à l'organisateur un terminal enrôlé dont le modèle est « toléré » ou non testé. |
+| Disponibilité | L'API centrale DEVRAIT viser 99,9 % pendant les événements `LIVE`. **Après une panne grave pendant `LIVE`, le service DOIT repartir en 1 heure au plus (ADR-402).** Pendant une coupure, les stands vendent hors ligne dans leurs limites ; le guichet et les paiements par QR s'arrêtent (passerelle en V2, ADR-304) |
+| Volumétrie | `posting` DEVRAIT être partitionné par grand livre ou par mois au-delà de 50 millions de lignes (seuil proposé en phase 3, à revoir avec le banc de charge) |
+| Langues | Cinq langues dans toutes les interfaces : français, anglais, espagnol, italien, portugais (ADR-249, ADR-276). Français par défaut et en repli. Relecture par une personne de langue maternelle avant la production (OP-N298). Message envoyé (SMS, WhatsApp, e-mail) : langue de l'application au moment de la demande, sinon celle de l'événement, sinon le français ; aujourd'hui les notifications du personnel partent en français seulement (OP-N315) |
+| Accessibilité | WCAG 2.1 niveau AA pour l'app festivalier, le back-office et l'app des terminaux (audit, D-032), contrôlé automatiquement dans chaque application. Défauts connus à corriger au back-office : contraste (OP-N251) et focus des dialogues (OP-N259) |
 | Observabilité | Journaux structurés avec `X-Request-Id`, métriques (latence, erreurs, taille des files hors ligne), alertes des contrôles §12.2 |
-| Sauvegardes | Sauvegardes chiffrées, copiées dans une seconde région, restauration testée |
+| Sauvegardes | Continues, chiffrées, copiées dans une seconde région (à choisir, ADR-65). **Perte admise pendant `LIVE` : 5 minutes de données au plus (ADR-402).** Essai de restauration chronométré avant le premier événement réel ; les anonymisations sont rejouées (§13.5) |
+| Limite de débit générale | Départ : 300 requêtes par minute et par personne, 600 par terminal ; jamais sur les lots hors ligne. Valeurs réglables, à confirmer au test de charge (audit, C-D08-003) ; au-delà, `429` (§10.1). À coder |
+
+**Modèles de téléphone, réalisation** (ligne « Lecture NFC »). **Mise en œuvre (mission 11b, ADR-235).** La liste est tenue par la plateforme (table de plateforme, sans prestataire ; lecture par tous les administrateurs, écriture par `PLATFORM_ADMIN` seul) : fabricant, modèle, niveau (`RECOMMENDED` ou `TOLERATED`) et date de mesure. Le niveau d'un terminal est **calculé à la lecture** : `RECOMMENDED`, `TOLERATED`, ou `UNTESTED` si son modèle n'est pas dans la liste ou n'est pas connu. Le modèle est **déclaré par le terminal** (champ facultatif `device_model` à l'enrôlement et au signal de vie) : il est informatif et **non vérifié**, et le niveau ne refuse jamais un enrôlement ni l'usage d'un terminal
+
+**Mesures à faire** (mission 13, liste unique) : latence réseau depuis Dakar, **dès maintenant**, car elle peut changer la région (OP-N11) ; lots de 5 000 bracelets (OP-N61) ; import de l'imprimeur (OP-N66) ; verrou des essais de PIN (OP-N80) ; plusieurs instances et recherches (OP-N193, OP-N195, OP-N205) ; ralentissement des lots hors ligne qui s'enchaînent (`docs/10-charte-performance-securite.md`).
+
+**Environnements (audit, D-042 ; ADR-406).** Deux : la démo (mode développement, données fictives) et la production, sans environnement de recette. La recette de la V1, le test de charge, le test d'intrusion et l'essai de restauration se font sur la production avant son ouverture ; ses données sont ensuite effacées. Les clés, comptes et données de la démo NE DOIVENT JAMAIS servir en production.
+
+**Guide d'exploitation.** Il DOIT exister et avoir été essayé avant le premier événement réel : mise en service, migration, retour arrière, restauration, arrêt d'urgence, suivi d'un jour d'événement, fiches d'incident (§13.6). Sans lui, la reprise en 1 heure ne peut pas être tenue.
 
 ## 16. Critères d'acceptation
 
-La V1 est acceptée quand :
+La V1 est acceptée quand chaque critère a sa preuve. Les nombres d'assertions et de cas sont ceux de la CI.
 
-1. Les deux suites pgTAP passent en CI sous PostgreSQL 17 (400 et 64 assertions ; le scénario va jusqu'à `CLOSED` et `LOCKED`), ainsi que les tests pgTAP des compléments du §14.2.
-2. Les 19 cas du moteur (§5.5) passent en tests unitaires TypeScript.
-3. Le scénario de référence rejoué par l'API donne exactement les soldes attendus, et un second rejeu ne crée rien.
-4. Les apps Flutter et le serveur produisent et vérifient les vecteurs du format B, de la dérivation et du chiffrement.
-5. Test de charge (§15) réussi, à deux fois la cible.
-6. Test de coupure : 10 terminaux hors ligne pendant 30 minutes, puis synchronisation ; zéro doublon, anomalies ouvertes, `S-ATTENTE` = somme des dépassements.
-7. Les tests minimaux de `sync_protocol.md` §13 passent (rejeu de lots, panne au milieu d'un lot, bascules sous charge, horloges faussées, bracelet bloqué pendant un isolement).
-8. Un utilisateur d'un prestataire ne peut lire ni modifier aucun objet d'un autre prestataire, par aucune route de l'API (test automatisé sur toutes les routes).
+**Socle technique**
+
+| # | Critère | Preuve |
+|---|---|---|
+| 1 | Les suites pgTAP passent sous PostgreSQL 17 ; le scénario va jusqu'à `CLOSED` et `LOCKED` **en modèle `PLATFORM`** | CI ; scénario à réécrire (ADR-407) |
+| 2 | Les cas du moteur (§5.5) passent en tests unitaires TypeScript | CI |
+| 3 | Le scénario de référence rejoué par l'API donne exactement les soldes attendus ; un second rejeu ne crée rien | CI ; même réserve que le critère 1 |
+| 4 | Les apps Flutter et le serveur produisent et vérifient les vecteurs du format B, de la dérivation et du chiffrement | Tests des apps, non commencées (§2.1) |
+| 5 | Test de charge (§15), trois événements simultanés | Rapport de mesure, sur la production avant ouverture |
+| 6 | Coupure : 10 terminaux hors ligne pendant 30 minutes, puis synchronisation ; zéro doublon, anomalies ouvertes, `S-ATTENTE` = somme des dépassements | Test automatisé, puis essai avec de vrais terminaux |
+| 7 | Tests minimaux V1 de `sync_protocol.md` §13 | CI |
+| 8 | Un utilisateur d'un prestataire ne lit ni ne modifie aucun objet d'un autre, par aucune route | CI (balayage de toutes les routes) |
+
+**Parcours**
+
+| # | Critère | Preuve |
+|---|---|---|
+| 9 | Contrat négocié : proposer, refuser, reproposer, accepter ; publication et retrait d'un événement | Scénario de bout en bout (mission v3) |
+| 10 | Clôture complète d'un événement `PLATFORM` : dette du guichet, six étapes, versement unique, verrouillage | Scénario de bout en bout |
+| 11 | Personnel : premier accès, sessions, jetons d'approbation, second facteur des administrateurs | Scénario de bout en bout, en configuration de production |
+| 12 | Back-office : parcours de chaque rôle, en cinq langues, WCAG 2.1 AA | Tests automatisés et relecture |
+| 13 | Une recharge réelle par Wave, Orange Money et carte, rapprochée avec le relevé | Essai réel consigné |
+| 14 | Événement annulé (ADR-399) | Scénario, une fois les modalités décidées |
+
+**Avant l'ouverture**
+
+| # | Critère | Preuve |
+|---|---|---|
+| 15 | Restauration en 1 heure, 5 minutes de perte au plus | Essai chronométré |
+| 16 | Aucune faille critique ou élevée ouverte après le test d'intrusion | Rapport de l'auditeur |
+| 17 | Avis écrits du juriste et de l'expert-comptable | Documents reçus, points ouverts fermés |
+| 18 | Guide d'exploitation essayé, deux personnes d'astreinte désignées, alertes reçues | Exercice consigné |
+| 19 | Plus aucun point ouvert « bloque la production » hors V2 | `audit-spec/18_D17_synthese/avant_premier_evenement_reel.md` |
+
+**Traçabilité (audit, D-007).** Un registre séparé donnera à chaque règle un identifiant stable et le test qui échoue si elle est violée. À créer ; les tests demandés par l'audit y entreront.
 
 ## 17. Valeurs par défaut
 
@@ -1602,12 +1780,12 @@ Deux tables : les valeurs **décidées** (une fiche ADR les fixe ; l'agent les c
 
 | Point | Valeur à implémenter | Paramètre |
 |---|---|---|
-| OP-B1 Paiements | Décidé (ADR-70) : titulaire = détenteur des fonds ; Wave et Orange Money en direct ; carte configurée par organisateur (PayDunya ou Stripe en V1). En attendant les accès de test : faux PSP | `psp_configuration` (S26), Secrets Manager |
+| OP-B1 Paiements | Décidé (ADR-70, modifié par ADR-313) : titulaire = plateforme en modèle `PLATFORM` ; Wave et Orange Money en direct ; carte configurée par organisateur (PayDunya ou Stripe en V1). En attendant les accès de test : faux PSP | `psp_configuration` (S26), Secrets Manager |
 | OP-B2 Envoi des codes à usage unique | Décidé (ADR-66) : WhatsApp puis SMS, deux fournisseurs SMS. Fournisseurs à choisir sur devis ; en attendant, port `OtpSender` avec chaîne de canaux et faux fournisseurs | Port `OtpSender` |
 | Casse (partie d'OP-N3) | Décidé (ADR-302, ADR-309) : casse définitive, au début du règlement ou à la restitution du bracelet ; ni délai de remboursement ni réclamation tardive | — |
 | OP-N6 Assiette des frais du prestataire | Décidé (ADR-68) : au choix dans chaque contrat, brut par défaut ; `NET_OF_REFUNDS` vaut `GROSS`, sans remboursement (§5.6, ADR-309) | `contract.operator_fee_basis` |
 | OP-N7 MDM | Décidé (ADR-69) : pas de MDM ; téléphone personnel jamais hors ligne (`personal_phone`, §8.2) | — |
-| Caution rendue en espèces à une personne | 50 000 XOF (ADR-53), réglé par l'organisateur dans la limite fixée par le prestataire | `event.cash_refund_single_max` |
+| Caution rendue en espèces à une personne | 50 000 XOF (ADR-53), réglé par l'organisateur dans la limite fixée par le prestataire | `event.deposit_cash_return_single_max` |
 | Renvoi d'une lecture, validité d'un `tap_id` en ligne | 120 s, de 0 à 600 s (ADR-50) | `event.tap_replay_window_seconds` |
 | Saut maximal de numéro de séquence | 10 000 (ADR-71) | `max_seq_jump()` (plateforme) |
 | Lot hors ligne abandonné | 15 min en `PROCESSING` (ADR-71) | Schéma (`open_offline_batch`) |
@@ -1634,8 +1812,25 @@ Deux tables : les valeurs **décidées** (une fiche ADR les fixe ; l'agent les c
 |---|---|
 | Pool | Réserve d'argent réel dans une devise, avec la liste des droits sur cet argent ; un grand livre |
 | Prestataire | Opérateur cashless ; unité d'isolation des données (tenant) |
-| Détenteur des fonds | Titulaire des comptes d'argent d'un événement |
-| Émetteur | Partie qui doit les crédits aux festivaliers |
+| UV | Unité de valeur du système : ce que le festivalier achète et dépense. 1 UV = 1 FCFA (base XOF) ; hors XOF, taux non fixé (OP-N360). Les écritures sont en devise, les plafonds en UV |
+| Crédits payés, crédits offerts | Les deux comptes d'UV d'un portefeuille : achetées (`WALLET_PAID`) ou données (`WALLET_PROMO`) |
+| Achat d'UV | Argent réel échangé contre des UV. « Recharge » est son nom technique (`TOPUP`, `TOPUP_CASH`) |
+| Émetteur | Partie qui doit les UV aux festivaliers : toujours la plateforme |
+| Détenteur du guichet | Titulaire des espèces du guichet, désigné par le contrat (`funds_holder`, §4.4). Ancien nom : détenteur des fonds |
+| Dette du guichet | Espèces encaissées et pas encore déposées à la banque de la plateforme (§11.2) |
+| Modèle `PLATFORM`, modèle `LEGACY` | Plateforme émettrice et titulaire de l'argent (en service) ; ancien modèle, à retirer (§4.4) |
+| Contrat | Accord entre le prestataire et l'organisateur pour un événement ; statuts `PROPOSED`, `ACCEPTED`, `REFUSED` (§4.3) |
+| Modèle de contrat | Valeurs réutilisables, par pays, pour préparer un contrat ; n'engage personne (§4.3) |
+| Profil de législation | Règles légales d'un pays, par versions (`jurisdiction_profile`, §4.1) ; appelé « juridiction » dans les traductions du back-office |
+| Participation | Présence d'un commerçant à un événement, avec ses conditions (`merchant_participation`) |
+| Publication | L'organisateur soumet son événement au prestataire, qui l'accepte ou le refuse (§4.3) |
+| Lot de bracelets | Série de bracelets fabriqués et personnalisés ensemble (§7.7) |
+| Liste noire | Supports qui ne peuvent plus payer (§7.8) |
+| Part non couverte | Partie d'une vente hors ligne que le solde ne paie pas ; placée en `S-ATTENTE` (§9.6) |
+| Garantie du commerçant | Une vente hors ligne régulière lui est due en entier, part non couverte comprise |
+| Demande d'approbation | Action à deux personnes en attente du valideur (`approval_request`, §3.4) |
+| Caissier | Personne du guichet (`CASHIER`). « L'agent » désigne dans ce document l'outil d'IA qui code, sauf « agent » d'une identification (§6.3), qui est un caissier ou un administrateur |
+| Terminal | Appareil enrôlé qui encaisse (`device`) |
 | Casse | Solde payé non dépensé d'un bracelet, à la fin de l'événement ou à sa restitution : acquis définitivement (ADR-302) |
 | Compte chaud | Compte à très fort volume, sans solde en cache ni verrou |
 | Compte de contrepartie | Sous-compte de droit à solde normal débiteur (charges, versements reçus) |

@@ -481,6 +481,12 @@ garanti, §7.1 étape 4).
 | `batch_event_id` du snapshot ≠ événement du terminal | `MEDIA_WRONG_EVENT` |
 | `pack_verified ≠ true` | `PACK_NOT_VERIFIED` |
 | annulation sans vente cible valide | `REVERSAL_TARGET_NOT_FOUND` / `ALREADY_REVERSED` |
+| annulation au-delà de `reversal_window_minutes` après la vente (les deux heures corrigées) — *mission v3* | `REVERSAL_WINDOW_EXPIRED` |
+| annulation par un autre vendeur que celui de la vente — *mission v3* | `REVERSAL_NOT_ALLOWED` |
+
+Les deux dernières lignes sont décidées (audit, D-017, 18/12/2026 ; renforcement) et pas encore codées : aujourd'hui le
+serveur ne contrôle ni la fenêtre ni le vendeur. Une vente d'un autre terminal est déjà refusée
+(`REVERSAL_TARGET_NOT_FOUND`, §11 cas 24).
 
 Un rejet pour non-conformité ouvre une anomalie `NON_COMPLIANT_OPERATION` ; la perte éventuelle est traitée
 hors protocole (le commerçant n'est pas garanti par I4) ; la partie qui porte la perte dépend de qui a fourni le
@@ -521,6 +527,10 @@ date ouverte, §11 cas 16).
 | portefeuille `BLOCKED`/`CLOSED` | 0 | montant | `ACCEPTED_WITH_SHORTFALL` / `WALLET_BLOCKED` |
 | tap `UNKNOWN` ou `NOT_ACTIVATED` | — | — | `REJECTED` / `MEDIA_NOT_IN_SNAPSHOT` (le terminal n'aurait pas dû autoriser) |
 | tap `WRONG_EVENT` | — | — | `REJECTED` / `MEDIA_WRONG_EVENT` |
+
+**Lignes de catalogue invalides** (prix ou taxe ni courants ni servis au terminal, somme différente du montant ; audit,
+D-018, *mission v3*). Si le terminal est conforme, la vente est acceptée pour son montant, avec ses lignes telles que
+reçues, et ouvre une anomalie `SALE_LINES_MISMATCH` : le terminal a affiché ce prix, le commerçant est garanti.
 
 Les anomalies sont soldées par une transaction `ANOMALY_RESOLUTION` (back-office, deux personnes) au débit
 du porteur de perte contractuel (`contract.offline_loss_bearer`), cf. scénario transaction 25.
@@ -844,10 +854,12 @@ opération acquittée aux terminaux sans être écrite sur les deux) ET que la P
 
 ## 11. Cas limites
 
+V1 : tous les cas sauf ceux de la passerelle (V2, ADR-304), à ne pas coder ni tester en V1 : 22, 25 à 32, 38 et 39.
+
 | # | Cas | Comportement normatif |
 |---|---|---|
 | 1 | Réponse en ligne perdue alors que le central a écrit la vente | Entrée `UNKNOWN_ONLINE` ; rejeu même clé → réponse mémorisée (`Idempotency-Replayed`) ; ou autorisation hors ligne même clé → `DUPLICATE` à la synchro. Jamais de double débit (I1). |
-| 2 | Vente `UNKNOWN_ONLINE` abandonnée par l'opérateur (marchandise non remise) | Entrée transmise en `VOID` avec `online_status = UNKNOWN`. Si la clé existe au central → résultat `DUPLICATE` + anomalie `VOID_CONFLICT` ; le terminal DOIT proposer une annulation (`REVERSAL`, nouveau numéro) validée par un superviseur. |
+| 2 | Vente `UNKNOWN_ONLINE` abandonnée par l'opérateur (marchandise non remise) | Entrée transmise en `VOID` avec `online_status = UNKNOWN`. Si la clé existe au central → résultat `DUPLICATE` + anomalie `VOID_CONFLICT` ; le terminal DOIT proposer une annulation (`REVERSAL`, nouveau numéro) validée par un superviseur, donc avec le réseau : aucune approbation n'est possible hors ligne. |
 | 3 | Même clé, contenu différent (bogue, fraude) | `REJECTED IDEMPOTENCY_KEY_REUSED` + anomalie `IDEMPOTENCY_CONFLICT` ; la première écriture fait foi. |
 | 4 | Lot renvoyé après coupure pendant la réponse | `GET /offline-batches/{id}` ou renvoi du même lot : résultats mémorisés, aucune double écriture. |
 | 5 | Panne serveur au milieu d'un lot | Traitement opération par opération (§6.2-2) ; le rejeu reprend à la première opération non traitée. |
@@ -877,7 +889,7 @@ opération acquittée aux terminaux sans être écrite sur les deux) ET que la P
 | 29 | Passerelle perdue | Reprise forcée §9.7 ; les terminaux renvoient au central tout leur journal non `ACKED`. |
 | 30 | Opération confirmée par la passerelle puis passerelle perdue avant EDGE_SYNC | Renvoyée par le terminal (§9.7-3) → écrite en `OFFLINE_SYNC` ; commerçant garanti. |
 | 31 | Webhook PSP (recharge) pendant `EDGE` | Crédit accepté au central (source `PSP_WEBHOOK`), répliqué à la passerelle. |
-| 32 | Remboursement demandé pendant `EDGE` | Refusé (`409 DEBIT_AUTHORITY_EDGE`) jusqu'au retour à `CENTRAL`. |
+| 32 | *(retiré : plus de remboursement, ADR-302)* | — |
 | 33 | Terminal `SUSPENDED` avec des opérations en attente | Il PEUT envoyer ses lots ; il ne peut plus autoriser. `REVOKED` : lots refusés ; un superviseur exporte le journal depuis l'application du terminal (export signé par la clé Keystore), puis le back-office l'importe à deux personnes (`importDeviceJournal`). Pas de MDM (ADR-69) : sans export possible, les numéros deviennent des trous (`waiveSeqGap`). |
 | 34 | Bracelet d'un lot `POOL` réattribué, ancienne identité utilisée hors ligne | Absente du snapshot → le terminal refuse ; si reçue : `register_tap` → `CLONE_SUSPECTED` (identité historique). |
 | 35 | Bracelet multi-devises | Le terminal ne voit que le portefeuille de la devise de son événement (`media_wallet`). |
@@ -886,6 +898,7 @@ opération acquittée aux terminaux sans être écrite sur les deux) ET que la P
 | 38 | Rejeu EDGE d'une activation ou d'une caution en espèces impossible | `REJECTED EDGE_REPLAY_FAILED`, anomalie `EDGE_REPLAY_FAILED`, espèces en `SUSPENSE` (§9.6). |
 | 39 | **V1 : non applicable** (un `TOPUP_CASH` de lot est rejeté `OFFLINE_NOT_ALLOWED`, §5.4). **V2 (passerelle)** : recharge espèces d'un lot de passerelle synchronisée après `SETTLING` | Écrite, anomalie `LATE_OFFLINE_SYNC` (§7.5). |
 | 40 | Même lecture citée par un lot sans `online_tap_id` | Lecture réutilisée (même terminal, compteur, UID, jamais utilisée) : pas de liste noire ; elle ne sert qu'à une écriture (`consume_tap`). |
+| 41 | Annulation hors ligne rejetée à la synchronisation (hors fenêtre ou autre vendeur, §7.2 ; *mission v3*) | La vente reste écrite et le client reste débité, alors que le stand croit l'avoir annulée. Anomalie `NON_COMPLIANT_OPERATION` ; un superviseur PEUT annuler la vente en ligne tant que l'événement est `LIVE` ou `CLOSING` (SPECIFICATION §3.4). Le terminal DOIT signaler le rejet au vendeur. |
 
 ## 12. Valeurs par défaut
 

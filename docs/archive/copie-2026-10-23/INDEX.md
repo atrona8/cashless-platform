@@ -1,3 +1,5 @@
+> **OBSOLÈTE, archivé le 21/12/2026** (décision du porteur, D-004). Copie du 23/10/2026, gardée pour l'historique. Ne pas lire pour implémenter : les documents en vigueur sont à la racine et dans `docs/`.
+
 # État du projet Cashless Platform au 23/10/2026 — copie des documents
 
 Ce dossier est une **copie figée** des documents du projet au 23/10/2026, mis à jour ce jour-là. Les originaux, qui

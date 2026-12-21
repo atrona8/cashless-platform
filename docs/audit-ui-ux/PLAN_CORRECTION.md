@@ -2,7 +2,7 @@
 
 Référence : `main` (5f364fc). Ordre : bloquants, puis le parcours de mise en place, puis le cycle de l'événement, puis le reste. Chaque lot est livrable seul. Les défauts sont décrits dans `AUDIT_UI_UX_BACK-OFFICE.md` ; les écrans dans `ecrans_manquants.json` ; les scénarios à faire passer dans `SCENARIOS_TEST.md`.
 
-Fichiers de référence communs à tous les prompts : `docs/SPECIFICATION-2.0-CIBLE.md`, `docs/maquettes-backoffice-v2/{screens.json,GUIDE_IA_CODAGE.md,CORRECTIONS_UX_v2.1.md}`, `packages/contracts/openapi.yaml`, `apps/back-office/src/lib/nav/screen-map.json`, `audit-ui-ux/`.
+Fichiers de référence communs à tous les prompts : `docs/archive/SPECIFICATION-2.0-CIBLE.md`, `docs/maquettes-backoffice-v2/{screens.json,GUIDE_IA_CODAGE.md,CORRECTIONS_UX_v2.1.md}`, `packages/contracts/openapi.yaml`, `apps/back-office/src/lib/nav/screen-map.json`, `audit-ui-ux/`.
 
 ## Lot 0 — Décisions préalables
 Traiter Q-A, Q-B, Q-F (§7 du rapport) avant les lots 1 et 6. Fermer la branche `feat/back-office-maquettes-v2` si Q-F = A.

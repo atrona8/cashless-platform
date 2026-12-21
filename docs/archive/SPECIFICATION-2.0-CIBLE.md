@@ -1,3 +1,5 @@
+> **OBSOLÈTE, archivé le 21/12/2026.** La SPEC 2.0 cible est abandonnée (décision du porteur du 17/12/2026, D-003). La SPEC en vigueur est [`SPECIFICATION.md`](../SPECIFICATION.md). Ce qui en est gardé, porté par une mission ou abandonné : `audit-spec/18_D17_synthese/`, tri validé par le porteur (D-045). Ne pas lire pour implémenter.
+
 <!--
   SPEC 2.0 — CIBLE, SANS VALEUR NORMATIVE (ADR-307, décision du porteur du 01/12/2026).
   La SPEC en vigueur reste docs/SPECIFICATION.md. Ce fichier est la SPEC 2.0 reçue le 30/11/2026 (PR #31),
@@ -7,7 +9,7 @@
   Les numéros de migration cités (à partir de 0100) sont remplacés par le premier numéro libre à chaque mission.
 -->
 
-> **Cible, sans valeur normative (ADR-307).** La SPEC en vigueur est [`SPECIFICATION.md`](SPECIFICATION.md). Ce
+> **Cible, sans valeur normative (ADR-307).** La SPEC en vigueur est [`SPECIFICATION.md`](../SPECIFICATION.md). Ce
 > document décrit le produit visé ; il est incorporé section par section par les missions A à I de la refonte.
 
 # Spécification normative — système cashless multi-tenant (V1)
