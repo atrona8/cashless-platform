@@ -2606,6 +2606,9 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 > `7e907f8ad`, ADR-351, ADR-352, migration prévue `0123`, désormais prise : renuméroter) : les reprendre, sans refaire les
 > décisions déjà prises. `PLATFORM` seul (ADR-313) : rien pour `LEGACY`, que MU retire.
 >
+> **Écart accepté au plan (21/12/2026, ADR-413, OP-N378)** : versement unique préparé par le système et validé par une
+> seule personne de la plateforme ; levée par HE (second facteur, alertes) ou retour à deux ; test de borne au lot des versements.
+>
 > **Fichiers à faire relire par une personne** : migrations et fonctions du grand livre (`post_transaction`, comptes « Autre »,
 > versements), chiffrement de la photo (`RECEIPT_KEYRING`), droits de la base.
 
