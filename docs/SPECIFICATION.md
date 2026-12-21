@@ -1733,16 +1733,43 @@ Valeurs d'énumération PostgreSQL, colonnes d'historique (`event.refund_deadlin
 
 ## 16. Critères d'acceptation
 
-La V1 est acceptée quand :
+La V1 est acceptée quand chaque critère a sa preuve. Les nombres d'assertions et de cas sont ceux de la CI.
 
-1. Les deux suites pgTAP passent en CI sous PostgreSQL 17 (le scénario va jusqu'à `CLOSED` et `LOCKED`), ainsi que les tests pgTAP des compléments du §14.2.
-2. Les 19 cas du moteur (§5.5) passent en tests unitaires TypeScript.
-3. Le scénario de référence rejoué par l'API donne exactement les soldes attendus, et un second rejeu ne crée rien.
-4. Les apps Flutter et le serveur produisent et vérifient les vecteurs du format B, de la dérivation et du chiffrement.
-5. Test de charge (§15) réussi, à deux fois la cible.
-6. Test de coupure : 10 terminaux hors ligne pendant 30 minutes, puis synchronisation ; zéro doublon, anomalies ouvertes, `S-ATTENTE` = somme des dépassements.
-7. Les tests minimaux de `sync_protocol.md` §13 passent (rejeu de lots, panne au milieu d'un lot, bascules sous charge, horloges faussées, bracelet bloqué pendant un isolement).
-8. Un utilisateur d'un prestataire ne peut lire ni modifier aucun objet d'un autre prestataire, par aucune route de l'API (test automatisé sur toutes les routes).
+**Socle technique**
+
+| # | Critère | Preuve |
+|---|---|---|
+| 1 | Les suites pgTAP passent sous PostgreSQL 17 ; le scénario va jusqu'à `CLOSED` et `LOCKED` **en modèle `PLATFORM`** | CI ; scénario à réécrire (ADR-407) |
+| 2 | Les cas du moteur (§5.5) passent en tests unitaires TypeScript | CI |
+| 3 | Le scénario de référence rejoué par l'API donne exactement les soldes attendus ; un second rejeu ne crée rien | CI ; même réserve que le critère 1 |
+| 4 | Les apps Flutter et le serveur produisent et vérifient les vecteurs du format B, de la dérivation et du chiffrement | Tests des apps, non commencées (§2.1) |
+| 5 | Test de charge (§15), trois événements simultanés | Rapport de mesure, sur la production avant ouverture |
+| 6 | Coupure : 10 terminaux hors ligne pendant 30 minutes, puis synchronisation ; zéro doublon, anomalies ouvertes, `S-ATTENTE` = somme des dépassements | Test automatisé, puis essai avec de vrais terminaux |
+| 7 | Tests minimaux V1 de `sync_protocol.md` §13 | CI |
+| 8 | Un utilisateur d'un prestataire ne lit ni ne modifie aucun objet d'un autre, par aucune route | CI (balayage de toutes les routes) |
+
+**Parcours**
+
+| # | Critère | Preuve |
+|---|---|---|
+| 9 | Contrat négocié : proposer, refuser, reproposer, accepter ; publication et retrait d'un événement | Scénario de bout en bout (mission v3) |
+| 10 | Clôture complète d'un événement `PLATFORM` : dette du guichet, six étapes, versement unique, verrouillage | Scénario de bout en bout |
+| 11 | Personnel : premier accès, sessions, jetons d'approbation, second facteur des administrateurs | Scénario de bout en bout, en configuration de production |
+| 12 | Back-office : parcours de chaque rôle, en cinq langues, WCAG 2.1 AA | Tests automatisés et relecture |
+| 13 | Une recharge réelle par Wave, Orange Money et carte, rapprochée avec le relevé | Essai réel consigné |
+| 14 | Événement annulé (ADR-399) | Scénario, une fois les modalités décidées |
+
+**Avant l'ouverture**
+
+| # | Critère | Preuve |
+|---|---|---|
+| 15 | Restauration en 1 heure, 5 minutes de perte au plus | Essai chronométré |
+| 16 | Aucune faille critique ou élevée ouverte après le test d'intrusion | Rapport de l'auditeur |
+| 17 | Avis écrits du juriste et de l'expert-comptable | Documents reçus, points ouverts fermés |
+| 18 | Guide d'exploitation essayé, deux personnes d'astreinte désignées, alertes reçues | Exercice consigné |
+| 19 | Plus aucun point ouvert « bloque la production » hors V2 | `audit-spec/18_D17_synthese/avant_premier_evenement_reel.md` |
+
+**Traçabilité (audit, D-007).** Un registre séparé donnera à chaque règle un identifiant stable et le test qui échoue si elle est violée. À créer ; les tests demandés par l'audit y entreront.
 
 ## 17. Valeurs par défaut
 
