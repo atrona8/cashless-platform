@@ -79,12 +79,15 @@ Vaut pour toutes les missions, quel que soit le degré d'autonomie accordé par 
 ## Sources normatives du projet
 
 Avant toute mission, lire `README.md` (kit de départ, à la racine) puis `docs/SPECIFICATION.md`. En cas de
-contradiction, appliquer la règle de priorité de `SPECIFICATION.md` §0.3 (tests exécutables > schéma réel, c'est-à-dire
-le résultat des migrations (ADR-400), `openapi.yaml`, `sync_protocol.md` > SPECIFICATION > `PRD.md`) et signaler la contradiction, sans choisir en
-silence. Un ADR « Acceptée » postérieur au schéma prime sur lui : le schéma en retard est un défaut, corrigé par une
-migration qui cite l'ADR (ADR-394). Un ADR « Proposée » n'a aucun rang ; les ADR-243 à 306 (SPEC 2.0) sont
-triés par l'ADR-408 (en vigueur, portés par une mission ou abandonnés). Une règle marquée « à coder » dans la SPEC est
-décidée mais pas encore dans le code. Ne jamais modifier les fichiers `.sql` générés de
+contradiction, appliquer la règle de priorité de `SPECIFICATION.md` §0.3 (**SPECIFICATION > tests exécutables > schéma
+réel, c'est-à-dire le résultat des migrations (ADR-400), `openapi.yaml`, `sync_protocol.md` > `PRD.md`**, ADR-411 du
+21/12/2026) et signaler la contradiction, sans choisir en silence. Un test, une migration ou un contrat qui contredit la
+SPEC est en défaut : l'aligner sur elle en citant l'ADR de la règle et ADR-411 ; une règle « à coder » reste un écart connu
+jusqu'à la mission qui la porte ; un alignement qui affaiblit la sécurité reste soumis au porteur avant d'être codé. Un
+ADR « Acceptée » postérieur au schéma prime sur lui : le schéma en retard est un défaut, corrigé par une migration qui
+cite l'ADR (ADR-394). Un ADR « Proposée » n'a aucun rang ; les ADR-243 à 306 (SPEC 2.0) sont triés par l'ADR-408 (en
+vigueur, portés par une mission ou abandonnés). Une règle marquée « à coder » dans la SPEC est décidée mais pas encore
+dans le code. Ne jamais modifier les fichiers `.sql` générés de
 `packages/ledger-sql/` : modifier les générateurs (`gen_tests.py`, `gen_golden.py`) ou `scenario_reference.json`.
 
 ## Erreurs répétées des agents et ce qui les empêche (skill `/correct`)

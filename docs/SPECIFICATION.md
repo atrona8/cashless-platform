@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Statut | Normatif. Ce document dit ce que l'agent DOIT implémenter. Il ne contient ni historique ni justification : les raisons sont dans `DECISIONS_ADR.md`, les questions non tranchées dans `POINTS_OUVERTS.md`. |
-| Version | 1.3 — 21 décembre 2026 |
+| Version | 1.4 — 21 décembre 2026 |
 | Langue du code | Identifiants, tables, types et codes d'erreur en anglais ; textes d'interface en cinq langues (§15). |
 
 **Journal des modifications.**
@@ -19,6 +19,7 @@
 | 1.2 | 13 décembre 2026 (mission E) | « Qui gère qui », connexion du personnel et jeton d'approbation (§3.2 à §3.4, reportés de `SPECIFICATION-2.0-CIBLE.md`) : l'`OPERATOR_ADMIN` perd `SUPERVISOR`, `CASHIER`, `MERCHANT_ADMIN`, la création de commerçants et de vendeurs ; `SUPERVISOR` et `CASHIER` en portée `EVENT` seule ; session du caissier liée au terminal, PIN dans un royaume dédié, jeton d'approbation lié à l'action (ADR-358 à ADR-370). |
 | 1.2 | 18 décembre 2026 (audit, D-001) | Règle de priorité (§0.3) : un ADR « Acceptée » postérieur au schéma prime sur lui ; rang du PRD et des ADR « Proposée » écrits (ADR-394). |
 | 1.3 | 21 décembre 2026 (phase 3 de l'audit) | Décisions D-001 à D-046 reportées dans tout le document. Principaux changements : modèle de fonds et création du grand livre (§4.4), actions à deux personnes (§3.4), casse et remise à zéro annuelle (§12.1), caution (§7.9), conservation (§13.5), exigences chiffrées (§15), critères d'acceptation (§16), glossaire (annexe A). Les règles décidées et pas encore codées portent la mention « à coder ». ADR-397 à ADR-408. |
+| 1.4 | 21 décembre 2026 (décision du porteur) | Règle de priorité (§0.3) : ce document passe au premier rang, au-dessus des tests, du schéma et du contrat (ADR-411, R1 d'ADR-305). Mission RS : restes de C, D, F et G de la SPEC 2.0, avant MU (ADR-412). |
 
 ## 0. Comment utiliser ce document
 
@@ -54,10 +55,12 @@ Les nombres d'assertions, de transactions et de cas ne sont pas écrits ici : la
 
 ### 0.3 Règle de priorité en cas de contradiction
 
-1. Les tests exécutables (pgTAP, cas du moteur, vecteurs) font foi.
-2. Puis le **schéma réel** (résultat des migrations de `packages/ledger-sql/migrations/`, et non `schema_grand_livre_cashless.sql`, ADR-400), `openapi.yaml` et `sync_protocol.md`.
-3. Puis ce document.
+1. Ce document fait foi (ADR-411, R1 d'ADR-305).
+2. Puis les tests exécutables (pgTAP, cas du moteur, vecteurs).
+3. Puis le **schéma réel** (résultat des migrations de `packages/ledger-sql/migrations/`, et non `schema_grand_livre_cashless.sql`, ADR-400), `openapi.yaml` et `sync_protocol.md`.
 4. Puis `PRD.md`.
+
+Un test, une migration ou un contrat qui contredit ce document est en défaut : il est aligné sur lui par une modification qui cite l'ADR de la règle et ADR-411. Une règle marquée « à coder » reste un écart connu jusqu'à la mission qui la porte. Un alignement qui affaiblit la sécurité reste soumis au porteur avant d'être codé.
 
 **ADR et schéma (ADR-394).** Un ADR « Acceptée » postérieur au schéma prime sur lui : le schéma en retard est un défaut, corrigé par une migration qui cite l'ADR. Un ADR « Proposée » n'a aucun rang. Les ADR-243 à ADR-306 (SPEC 2.0) sont triés par l'ADR-408 : en vigueur, portés par une mission, ou abandonnés ; en cas de doute, ce document l'emporte.
 

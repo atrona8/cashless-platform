@@ -3,7 +3,8 @@
 > **Source.** Ce PRD structure `docs/SPECIFICATION.md` (v1.2, 2 octobre 2026), `docs/DECISIONS_ADR.md`,
 > `docs/POINTS_OUVERTS.md`, `docs/sync_protocol.md` et `packages/contracts/openapi.yaml`.
 > Il ne remplace aucun de ces fichiers : en cas de doute ou de contradiction, **la règle de priorité de
-> SPECIFICATION §0.3 s'applique** (tests exécutables > schéma SQL, OpenAPI, protocole de synchronisation > SPECIFICATION > ce PRD).
+> SPECIFICATION §0.3 s'applique** (SPECIFICATION > tests exécutables > schéma réel, OpenAPI, protocole de synchronisation > ce PRD ;
+> ADR-411 du 21/12/2026, R1 de la SPEC 2.0).
 > Chaque section renvoie à la section normative (`§n`) qui porte le détail complet.
 >
 > **SPEC 2.0 (cible, ADR-307, décision du porteur du 01/12/2026).** La SPEC 2.0 reçue le 30/11/2026 est dans
@@ -791,6 +792,23 @@ OP-N46, OP-N50 et OP-N54 proposées par l'agent et confirmées par le porteur le
 
 **Missions issues de l'audit (21/12/2026 ; commandes dans `PROMPTS-A-ENVOYER.md`, ordre validé le 18/12/2026, D-046)** :
 
+- RS. Rattrapage de la SPEC 2.0, **avant MU** (décision du porteur du 21/12/2026, ADR-412) : en une mission, avec le code,
+  les restes gardés par le tri du 18/12/2026 (ADR-408) :
+  - C, guichet « Autre » : `createDeskTopup` (espèces ou « Autre ») à la place de `createCashTopup`, comptes « Autre » par
+    moyen, preuve au-delà de 10 000, superviseur au-delà de 50 000, photo chiffrée effacée à 90 jours, comptage par moyen
+    (ADR-293, ADR-298, ADR-351, ADR-352) ; spécification et plan déjà faits le 11/12/2026, repris tels quels ;
+  - D, bracelet et caution : caution rendue en espèces seulement, mode C jamais rendu, caution figée après la publication,
+    confirmation de casse vérifiée par le serveur au guichet de retour (OP-N225, bloque la production) (ADR-299, §7.9) ;
+  - F, versements : versement unique préparé par le système à la fin + délai du contrat, jours ouvrés du pays (et du
+    prestataire), cycle préparé → bloqué → validé → confirmé → échec, deux personnes pour payé et échec, contestation vers le
+    haut, rapprochement de la redevance (ADR-295 à ADR-297, ADR-385, ADR-389, ADR-397) ;
+  - G, clôture : rappels (1 h, 6 h, puis quotidiens) et escalade au prestataire après trois, alertes de retard au tableau de
+    bord du prestataire, action à deux `OFFLINE_LIMITS_CHANGE`, réglages `enrollment_*_failures_per_hour` ;
+  - alignement d'ADR-411 : inventaire des contradictions entre la SPEC et les tests, le schéma et le contrat (hors règles « à
+    coder » d'une autre mission), puis tests et code alignés sur la SPEC.
+  Abandonnés et non repris : deux détenteurs et compensation, versements par bénéficiaire, « un bracelet = un événement » au
+  sens strict, borne. Hors RS : H (avis du juriste), I et applications mobiles. Le collaborateur prépare d'autres changements :
+  ils viendront après RS.
 - MU. Modèle d'argent unique : retrait de `LEGACY`, scénario de référence réécrit, schéma consolidé (ADR-407, ADR-400).
 - RV. Revue v3 : publication et contrat négocié, hors ligne par événement, et tous les changements du contrat d'API de l'audit.
 - HE. Hébergement et production : dettes de sécurité levées, second facteur, reprise en 1 heure, alertes, guide d'exploitation.
