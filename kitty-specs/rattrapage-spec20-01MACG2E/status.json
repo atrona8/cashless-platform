@@ -1,20 +1,20 @@
 {
-  "event_count": 49,
-  "last_event_id": "01MACMBS17EKCN3ZTPM22N1MGK",
-  "materialized_at": "2026-12-21T15:43:44.167628+00:00",
+  "event_count": 50,
+  "last_event_id": "01MACMH34FV60JM9XZE2KGA5DK",
+  "materialized_at": "2026-12-21T15:46:38.351828+00:00",
   "mission_number": "",
   "mission_slug": "rattrapage-spec20-01MACG2E",
   "mission_type": "",
   "schema_version": 2,
   "summary": {
-    "approved": 2,
+    "approved": 3,
     "blocked": 0,
     "canceled": 0,
     "claimed": 0,
     "done": 0,
     "for_review": 0,
     "in_progress": 2,
-    "in_review": 1,
+    "in_review": 0,
     "planned": 16
   },
   "work_packages": {
@@ -175,14 +175,20 @@
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
-      "lane": "in_review",
-      "last_event_id": "01MACMBS17EKCN3ZTPM22N1MGK",
-      "last_transition_at": "2026-12-21T15:43:44.167628+00:00",
+      "lane": "approved",
+      "last_event_id": "01MACMH34FV60JM9XZE2KGA5DK",
+      "last_transition_at": "2026-12-21T15:46:38.351828+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "0139 + tests_deposit_freeze (16 ok); mutations: DRAFT retiré (échec 3-5...), contrôle de NEW.event_id retiré (échec 11,14,15); aucune retouche hors carte; garde sur état hors DRAFT, published_at = RV"
       ],
       "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/rattrapage-spec20-01MACG2E-coord/kitty-specs/rattrapage-spec20-01MACG2E/tasks/WP12-base-caution-figee/review-cycle-1.md",
+        "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP12-base-caution-figee/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
       "role": "reviewer",
       "shell_pid": 79705,
       "shell_pid_created_at": "1797867815.222163",
