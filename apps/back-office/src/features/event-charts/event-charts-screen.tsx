@@ -21,7 +21,7 @@ import { formatDateTime, formatMoney, formatUv } from '@/lib/format';
 import { useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { RankBars, TimeBars, type Bar } from './bars';
-import { ChartCard } from './chart-card';
+import { ChartCard, ChartFileSuffix } from './chart-card';
 import { EVENT_CHARTS_MESSAGES } from './messages';
 import { SalesChart, useBucketText, type Activity } from './sales-chart';
 import { outOfScope, useChart, type PeriodParams } from './use-chart';
@@ -34,6 +34,13 @@ export function EventChartsScreen({ eventId }: { eventId: string }) {
       <Screen eventId={eventId} />
     </RequireOperation>
   );
+}
+
+/** Période dans le nom des fichiers exportés : `aujourd-hui`, `evenement` ou `2026-12-01_2026-12-03`. */
+export function fileSuffix(p: PeriodParams): string {
+  if (p.period === 'TODAY') return 'aujourd-hui';
+  if (p.period === 'DATES' && p.from && p.to) return `${p.from}_${p.to}`;
+  return 'evenement';
 }
 
 function Screen({ eventId }: { eventId: string }) {
@@ -51,10 +58,12 @@ function Screen({ eventId }: { eventId: string }) {
         back={{ href: `/${locale}/${back}/${encodeURIComponent(eventId)}`, label: t('back') }}
       />
       <PeriodPicker value={period} onChange={setPeriod} />
-      <ActivitySection eventId={eventId} period={period} />
-      <RankingsSection eventId={eventId} period={period} />
-      {can('getEventTopupsChart') ? <TopupsSection eventId={eventId} period={period} /> : null}
-      {can('getEventFieldChart') ? <FieldSection eventId={eventId} period={period} /> : null}
+      <ChartFileSuffix.Provider value={fileSuffix(period)}>
+        <ActivitySection eventId={eventId} period={period} />
+        <RankingsSection eventId={eventId} period={period} />
+        {can('getEventTopupsChart') ? <TopupsSection eventId={eventId} period={period} /> : null}
+        {can('getEventFieldChart') ? <FieldSection eventId={eventId} period={period} /> : null}
+      </ChartFileSuffix.Provider>
     </>
   );
 }
@@ -122,7 +131,7 @@ function Section({
   children,
 }: {
   title: string;
-  query: { error: unknown; refetch(): unknown; isPending: boolean };
+  query: { error: unknown; refetch(): unknown; isPending: boolean; isPlaceholderData: boolean };
   controls?: ReactNode;
   children?: ReactNode;
 }) {
@@ -137,7 +146,15 @@ function Section({
       ) : query.isPending ? (
         <Loading />
       ) : (
-        children
+        // Chiffres de la période précédente, gardés pendant le calcul de la nouvelle : grisés, et exports désactivés
+        // (un fichier ne doit jamais porter le nom d'une période et les chiffres d'une autre).
+        <fieldset
+          disabled={query.isPlaceholderData}
+          aria-busy={query.isPlaceholderData}
+          className={`m-0 min-w-0 border-0 p-0 transition-opacity ${query.isPlaceholderData ? 'opacity-50' : ''}`}
+        >
+          {children}
+        </fieldset>
       )}
     </section>
   );
@@ -329,7 +346,8 @@ function RankingsSection({ eventId, period }: PartProps) {
   const uv = (n: number): string => formatUv(n, locale);
   const unknown = t('unknown');
   const itemName = (i: Rankings['items'][number]): string =>
-    locale === 'en' ? i.label_en : i.label_fr;
+    // Le catalogue n'a que le français et l'anglais : l'anglais pour toute autre langue que le français.
+    locale === 'fr' ? i.label_fr : i.label_en;
   const limited = (shown: number, total: number): string | undefined =>
     total > shown ? t('ranking.limited', { shown, total }) : undefined;
   const bars = <T extends { sales_amount: number }>(

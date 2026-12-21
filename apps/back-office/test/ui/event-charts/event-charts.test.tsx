@@ -223,6 +223,37 @@ describe('graphes d’un événement', () => {
     expect(blobs[1]!.type).toContain('spreadsheetml');
   });
 
+  it('changement de période : anciens chiffres grisés et exports désactivés, puis fichier nommé par sa période', async () => {
+    URL.createObjectURL = jest.fn(() => 'blob:x');
+    URL.revokeObjectURL = jest.fn();
+    const names: string[] = [];
+    const click = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      names.push(this.download);
+    });
+    let release: (v: unknown) => void = () => undefined;
+    reads();
+    const base = get.getMockImplementation()!;
+    get.mockImplementation(async (op: string, params: { period?: string }) =>
+      op === 'getEventRankingsChart' && params.period === 'TODAY'
+        ? new Promise((resolve) => (release = () => resolve(rankings)))
+        : base(op, params),
+    );
+    renderWithShell(<EventChartsScreen eventId={EV} />, { roles: ['ORGANIZER_ADMIN'] });
+    const csv = await screen.findByRole('button', { name: 'Exporter en CSV : Commerçants' });
+    await userEvent.click(csv);
+    expect(names.at(-1)).toBe('classement-commercants-evenement.csv');
+    await userEvent.click(screen.getByRole('button', { name: 'Aujourd’hui' }));
+    await waitFor(() => expect(csv).toBeDisabled());
+    expect(csv.closest('fieldset')).toHaveAttribute('aria-busy', 'true');
+    release(undefined);
+    await waitFor(() => expect(csv).toBeEnabled());
+    await userEvent.click(csv);
+    expect(names.at(-1)).toBe('classement-commercants-aujourd-hui.csv');
+    click.mockRestore();
+  });
+
   it('période sans donnée : message, ni dessin ni export', async () => {
     const none = activity();
     reads({

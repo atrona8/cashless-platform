@@ -1,7 +1,7 @@
 'use client';
 // Carte d'un graphe : dessin, tableau de tous ses chiffres et export CSV et Excel. Les mêmes colonnes servent au tableau et
 // aux deux fichiers : l'export ne contient que ce que la carte affiche.
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TBody, TD, TH, THead, TR } from '@/components/ui/table';
@@ -14,6 +14,9 @@ export interface ChartColumn<T> extends CsvColumn<T> {
   /** Affichage à l'écran ; par défaut, la valeur exportée. */
   cell?: (row: T) => ReactNode;
 }
+
+/** Période des chiffres, ajoutée au nom des fichiers exportés (un export sans période ne se relit pas). */
+export const ChartFileSuffix = createContext('');
 
 export function ChartCard<T>({
   title,
@@ -37,6 +40,8 @@ export function ChartCard<T>({
   const t = useT(EVENT_CHARTS_MESSAGES);
   const tc = useCommonT();
   const locale = useLocale();
+  const suffix = useContext(ChartFileSuffix);
+  const file = suffix ? `${fileName}-${suffix}` : fileName;
   const numeric = (c: ChartColumn<T>): boolean => rows.some((r) => typeof c.value(r) === 'number');
   return (
     <Card className="mb-6">
@@ -51,7 +56,7 @@ export function ChartCard<T>({
                 aria-label={`${tc('csv.export')} : ${title}`}
                 onClick={() =>
                   downloadCsv(
-                    `${fileName}.csv`,
+                    `${file}.csv`,
                     toCsv(rows, columns, { separator: csvSeparatorFor(locale) }),
                   )
                 }
@@ -63,11 +68,7 @@ export function ChartCard<T>({
                 size="sm"
                 aria-label={`${tc('xlsx.export')} : ${title}`}
                 onClick={() =>
-                  downloadBytes(
-                    `${fileName}.xlsx`,
-                    toXlsx(tableRows(rows, columns), title),
-                    XLSX_TYPE,
-                  )
+                  downloadBytes(`${file}.xlsx`, toXlsx(tableRows(rows, columns), title), XLSX_TYPE)
                 }
               >
                 Excel
