@@ -137,13 +137,9 @@ export class ReleaseService {
     const before = await this.wallets(client, mediaId);
     if (before.some((w) => w.debit_authority === 'EDGE'))
       throw new ProblemException('DEBIT_AUTHORITY_EDGE');
-    // Caution de mode C (`FROM_BALANCE`) : le prix du bracelet, jamais rendue (ADR-412) ; refus avant toute écriture,
-    // quelle que soit la casse confirmée.
-    if (
-      chain.refundDepositBy &&
-      media.deposit_status === 'HELD' &&
-      media.deposit_mode === 'FROM_BALANCE'
-    )
+    // Caution de mode C (`FROM_BALANCE`) : le prix du bracelet, jamais rendue (ADR-412) ; le festivalier garde le
+    // bracelet (ADR-415) : refus avant toute écriture, avec ou sans demande de rendu, quelle que soit la casse.
+    if (media.deposit_status === 'HELD' && media.deposit_mode === 'FROM_BALANCE')
       throw new ProblemException('DEPOSIT_NOT_REFUNDABLE');
     // Caution détenue sans demande de rendu : refus avant toute écriture (rien n'est versé en casse pour rien).
     if (media.deposit_status === 'HELD' && !chain.refundDepositBy)

@@ -326,6 +326,12 @@ describe('guichet de retour enchaîné', () => {
       expect(res.status).toBe(409);
       expect(res.body.code).toBe('DEPOSIT_NOT_REFUNDABLE');
     }
+    // ADR-415 : sans demande de rendu non plus, la restitution reste refusée (plus de DEPOSIT_OUTSTANDING).
+    for (const noRefund of [{}, { confirmed_breakage: 1500 }, { confirmed_breakage: 2000 }]) {
+      const res = await post(m, { tap: tapBody(m, next()), ...noRefund });
+      expect(res.status).toBe(409);
+      expect(res.body.code).toBe('DEPOSIT_NOT_REFUNDABLE');
+    }
     expect(await deposit(m)).toBe('HELD');
     expect(await status(m)).toBe('ACTIVE');
     expect(await txCount(m)).toBe(before);
