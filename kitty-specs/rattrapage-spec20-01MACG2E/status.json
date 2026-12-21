@@ -269,6 +269,9 @@
       "last_event_id": "01MAD0VFTG17H6D3XG5CTC2S4R",
       "last_transition_at": "2026-12-21T19:22:01.937068+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Plan alignment-plan.md : 27 lots L0 a L20c, 41 lignes en lots + 8 renvois ; aucun code ; 5 lignes affaiblissantes bloquees par L0 (OP, ADR, test de limite, PRD/PROMPTS) et detail porteur ; AL-046/057 bornes au porteur ; 5 lectures a confirmer (sec.2)"
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 5699,
