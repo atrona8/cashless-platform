@@ -89,6 +89,9 @@ et leur alerte, vérification que `OFFLINE_LIMITS_CHANGE` couvre les quatre écr
 - Événement entré en `CLOSING` à T : rappels à T+1 h, T+6 h, puis T+30 h, T+54 h… ; le 4e envoi part aussi aux
   `OPERATOR_ADMIN` (escalade après 3) ; aucun rappel après `CLOSED` ; aucun doublon sur deux passages ; la cadence
   repart à l'entrée de l'état suivant.
+- Événement `LIVE` après sa fin : 1er rappel à `ends_at` + 1 h (jamais avant), puis toutes les 6 h (ADR-306, SPEC §12.1).
+- Canaux (ADR-414) : un rappel ou une escalade crée une notification et une livraison `EMAIL`, aucune `SMS` ni `WHATSAPP`
+  (`0118` écrit `ARRAY['EMAIL', 'SMS']` ; vérifier aussi `0121` et `0122`). Les autres usages du SMS et de WhatsApp restent.
 - Réglage d'enrôlement : 11 refusé, 2 refusé, 6 par défaut ; avec 6, le 7e échec dans l'heure est refusé ; alerte au
   prestataire quand le seuil d'alerte est atteint (une fois par heure).
 - `getOperatorDashboard` : alertes `CLOSING_LATE` (événement avec escalade en cours), `PAYOUT_BLOCKED` (versement
