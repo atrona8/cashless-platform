@@ -30,7 +30,8 @@
       "last_transition_at": "2026-12-21T15:41:27.914118+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Inventaire : 116 lignes, 49 à décider, 67 écarts connus, 6 corrections qui affaiblissent la sécurité. ARRET : aucune ligne alignée avant la décision du porteur, ligne par ligne (FR-002)."
+        "Inventaire : 116 lignes, 49 à décider, 67 écarts connus, 6 corrections qui affaiblissent la sécurité. ARRET : aucune ligne alignée avant la décision du porteur, ligne par ligne (FR-002).",
+        "Cycle 2 : quatre corrections de la relecture appliquees, AL-058 classee affaiblit"
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
