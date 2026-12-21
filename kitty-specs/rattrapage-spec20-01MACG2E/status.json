@@ -1,7 +1,7 @@
 {
-  "event_count": 62,
-  "last_event_id": "01MAD17Y2BGAD7ANCCNP53D8NV",
-  "materialized_at": "2026-12-21T19:28:49.739972+00:00",
+  "event_count": 63,
+  "last_event_id": "01MAD1ACJA6BGS8NVC5JB7PS09",
+  "materialized_at": "2026-12-21T19:30:10.122794+00:00",
   "mission_number": "",
   "mission_slug": "rattrapage-spec20-01MACG2E",
   "mission_type": "",
@@ -12,9 +12,9 @@
     "canceled": 0,
     "claimed": 0,
     "done": 0,
-    "for_review": 1,
+    "for_review": 0,
     "in_progress": 1,
-    "in_review": 0,
+    "in_review": 1,
     "planned": 15
   },
   "work_packages": {
@@ -124,17 +124,17 @@
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
-      "lane": "for_review",
-      "last_event_id": "01MAD17Y2BGAD7ANCCNP53D8NV",
-      "last_transition_at": "2026-12-21T19:28:49.739972+00:00",
+      "lane": "in_review",
+      "last_event_id": "01MAD1ACJA6BGS8NVC5JB7PS09",
+      "last_transition_at": "2026-12-21T19:30:10.122794+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Reste pour WP11 et WP16 : erreurs tsc du back-office (approvals/effects.ts: OTHER_PAYMENT_LOSS manquant ; finance/payouts-tab.tsx: PREPARED et BLOCKED manquants) ; Jest du back-office a relancer. Relais de la photo du reçu (getOtherPaymentReceipt, image) laissé à WP11. Décomptes à vérifier : 241 opérations dans bff/operations.ts (6 ajoutées sur 235), 235 dans apps/back-office/src/lib/api/types.ts (non touché). check.mjs : remplacement épinglé ADR-351 (décision du porteur 21/12/2026). Hors carte : dart/lib/cashless_contracts.dart (sortie du générateur). Mutations faites : exception check.mjs, contract-baseline.json, roles.json. Fichiers à relire : contract-baseline.json, check.mjs."
       ],
       "provider": "__resolved_provider_absent__",
-      "role": "implementer",
-      "shell_pid": 73196,
-      "shell_pid_created_at": "1797867472.381768",
+      "role": "reviewer",
+      "shell_pid": 15560,
+      "shell_pid_created_at": "1797881400.193921",
       "subtasks": {
         "T027": "done",
         "T028": "done",
