@@ -270,7 +270,8 @@
       "last_transition_at": "2026-12-21T19:24:08.823575+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Plan alignment-plan.md : 27 lots L0 a L20c, 41 lignes en lots + 8 renvois ; aucun code ; 5 lignes affaiblissantes bloquees par L0 (OP, ADR, test de limite, PRD/PROMPTS) et detail porteur ; AL-046/057 bornes au porteur ; 5 lectures a confirmer (sec.2)"
+        "Plan alignment-plan.md : 27 lots L0 a L20c, 41 lignes en lots + 8 renvois ; aucun code ; 5 lignes affaiblissantes bloquees par L0 (OP, ADR, test de limite, PRD/PROMPTS) et detail porteur ; AL-046/057 bornes au porteur ; 5 lectures a confirmer (sec.2)",
+        "Review passed: 49 lignes couvertes (41 en lots L0-L20, 8 renvoyees); reserves L6/L7 LEGACY et L0 (AL-052, OP-N227) a traiter a la creation des lots"
       ],
       "provider": "__resolved_provider_absent__",
       "review_result": {
