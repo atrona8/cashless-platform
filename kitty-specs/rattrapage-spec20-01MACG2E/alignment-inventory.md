@@ -4,6 +4,25 @@
 - **Dépôt lu** : `feat/rattrapage-spec20` au même commit ; `main` à `bec379a44`. **Schéma réel** : base recréée par les migrations `0001` à `0135`.
 - **Arrêt obligatoire** : aucune ligne n'est alignée avant la décision du porteur, ligne par ligne (FR-002, `DM-01MACG50Y10X9743RKY5PP3VK0`). La colonne « Décision du porteur » est vide.
 
+## Décisions du porteur (21/12/2026, dialogue de l'orchestrateur)
+
+Ces décisions remplissent la colonne « Décision du porteur » ; WP21 en fait le découpage.
+
+1. **Les 41 lignes neutres ou qui renforcent : propositions adoptées en bloc.** La « Correction proposée » de chaque
+   ligne vaut décision, selon le découpage proposé (lots A, B, C, D, E, G). Le porteur peut revenir sur une ligne.
+2. **AL-046 et AL-057 : coder (lot F).** L'écriture manuelle au grand livre (`ADJUSTMENT`, `ANOMALY_RESOLUTION`) est
+   validée par deux personnes distinctes et bornée par l'écart réel. **Les bornes sont soumises au porteur avant le
+   code.** OP-N185 est rattaché à la mission qui porte le lot F.
+3. **AL-009, AL-055, AL-062, AL-074, AL-097 : aligner le code sur la SPEC**, contre la proposition de l'inventaire,
+   qui était d'amender la SPEC. Chacune de ces lignes **affaiblit la sécurité** : droit plus large ou donnée plus
+   exposée. Règle du 13/10/2026 : avant tout code, chaque ligne reçoit une entrée dans `docs/POINTS_OUVERTS.md`, un
+   ADR (risque, raison, mission, condition de levée), un test qui échoue si la limite s'élargit au-delà de la SPEC, et
+   un report dans `PROMPTS-A-ENVOYER.md` et `PRD.md`. Le détail de chaque mise en œuvre (rôle, durée de conservation,
+   plateforme iOS…) reste soumis au porteur lot par lot.
+4. **AL-089 et AL-058 : corriger le code.** `security_invoker` sur `vendor_public` et `edge_device_seq_acked` (si
+   c'est impossible, une exception nommée par un ADR). Destruction programmée de la clé désactivée, délai KMS de 30 jours.
+5. AL-077 et AL-078 (écarts connus ADR-315, OP-N237) : inchangés, à soumettre par la mission qui les portera.
+
 ## Synthèse
 
 ### Les 10 lignes les plus importantes
