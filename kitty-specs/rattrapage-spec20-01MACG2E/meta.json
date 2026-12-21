@@ -13,5 +13,8 @@
   "purpose_tldr": "Finir ce que la SPEC 2.0 a laissé : guichet « Autre », caution, versements, rappels de clôture, et aligner tests et code sur la SPEC.",
   "slug": "rattrapage-spec20-01MACG2E",
   "target_branch": "feat/rattrapage-spec20",
-  "topology": "coord"
+  "topology": "coord",
+  "change_mode": "bulk_edit",
+  "vcs": "git",
+  "source_description": "Mission RS (PROMPTS-A-ENVOYER.md), décisions du porteur du 21/12/2026, ADR-411 et ADR-412 ; reprend guichet-deux-detenteurs-01M9K9KD."
 }
