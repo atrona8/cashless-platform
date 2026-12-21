@@ -72,6 +72,20 @@ SELECT is(pg_temp.state($$UPDATE media_batch SET status = 'PERSONALIZED'
 SELECT is(pg_temp.state($$UPDATE media_batch SET print_order_ref = 'r2', deposit_amount = 500
   WHERE id = pg_temp.id('139e02')$$), 'ok', 'LIVE : valeur de caution identique, pas de refus');
 
+-- 2b. Statut postérieur à LIVE : toujours figé (d4 en CLOSING, inséré tel quel).
+INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,
+                   funds_holder, status)
+VALUES (pg_temp.id('139d04'), pg_temp.id('139a01'), pg_temp.id('139b01'), 'En clôture', 'XOF',
+        'Africa/Dakar', pg_temp.id('139c01'), 'ORGANIZER', 'CLOSING');
+INSERT INTO media_batch (id, operator_id, organizer_id, event_id, kind, quantity, key_index,
+                         deposit_amount, deposit_mode)
+VALUES (pg_temp.id('139e07'), pg_temp.id('139a01'), pg_temp.id('139b01'), pg_temp.id('139d04'),
+        'PUBLIC', 5, 1, 500, 'SEPARATE');
+SELECT is(pg_temp.state($$UPDATE media_batch SET deposit_amount = 100
+  WHERE id = pg_temp.id('139e07')$$), 'CL097', 'CLOSING : montant refusé (CL097)');
+SELECT is(pg_temp.state($$UPDATE media_batch SET deposit_mode = 'FROM_BALANCE'
+  WHERE id = pg_temp.id('139e07')$$), 'CL097', 'CLOSING : mode refusé (CL097)');
+
 -- 3. Contournements.
 -- 3a. Lot sans événement : la caution est libre ; rattaché à un événement LIVE avec une autre
 --     caution dans le même UPDATE : refusé.

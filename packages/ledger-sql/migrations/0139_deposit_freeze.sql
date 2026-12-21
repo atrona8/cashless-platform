@@ -13,14 +13,21 @@
 -- même UPDATE. Un lot sans événement n'est pas figé. Aucun rôle nommé ; aucun droit modifié.
 CREATE FUNCTION media_batch_deposit_freeze_guard() RETURNS trigger
 LANGUAGE plpgsql SET search_path = public, pg_temp AS $$
+DECLARE v_wanted int; v_draft int;
 BEGIN
   IF NEW.deposit_amount IS DISTINCT FROM OLD.deposit_amount
      OR NEW.deposit_mode IS DISTINCT FROM OLD.deposit_mode THEN
-    IF (OLD.event_id IS NOT NULL
-        AND NOT EXISTS (SELECT 1 FROM event e WHERE e.id = OLD.event_id AND e.status = 'DRAFT'))
-       OR (NEW.event_id IS NOT NULL
-           AND NOT EXISTS (SELECT 1 FROM event e WHERE e.id = NEW.event_id AND e.status = 'DRAFT'))
-    THEN
+    -- Course (relecture 1) : sans verrou, la sortie de DRAFT pouvait être validée entre ce
+    -- contrôle et la validation de la caution. Les événements sont donc verrouillés FOR SHARE
+    -- (en conflit avec le FOR NO KEY UPDATE de set_event_status, sans en prendre l'ordre :
+    -- set_event_status ne touche pas media_batch), dans un ordre fixe par id.
+    SELECT count(*) FILTER (WHERE status = 'DRAFT') INTO v_draft FROM (
+      SELECT e.status FROM event e WHERE e.id IN (OLD.event_id, NEW.event_id)
+      ORDER BY e.id FOR SHARE) x;
+    v_wanted := (SELECT count(DISTINCT v) FROM (VALUES (OLD.event_id), (NEW.event_id)) t(v)
+                 WHERE v IS NOT NULL);
+    -- Refus par défaut : un événement visé illisible ou absent compte comme non DRAFT.
+    IF v_draft < v_wanted THEN
       RAISE EXCEPTION 'DEPOSIT_FROZEN' USING ERRCODE = 'CL097';
     END IF;
   END IF;
