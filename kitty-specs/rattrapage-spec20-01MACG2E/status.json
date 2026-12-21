@@ -56,7 +56,8 @@
       "last_transition_at": "2026-12-21T15:34:07.229160+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "SPEC 1.4 (suite) : règles de C, D, F, G écrites (commit f4237d225). Tableau FR->section dans le compte rendu. A relancer apres ce lot : Jest back-office action-roles.test.ts (nouvelle ligne OTHER_PAYMENT_LOSS du tableau 3.4 : WP11 ajoute l'entree dans APPROVAL_ACTION_ROLES). Points au porteur : portee de enrollment_max_failures_per_hour (code seul), rappels d'un evenement LIVE apres sa fin, alerte 48 h sur PREPARED, LEGACY sans ADR-397."
+        "SPEC 1.4 (suite) : règles de C, D, F, G écrites (commit f4237d225). Tableau FR->section dans le compte rendu. A relancer apres ce lot : Jest back-office action-roles.test.ts (nouvelle ligne OTHER_PAYMENT_LOSS du tableau 3.4 : WP11 ajoute l'entree dans APPROVAL_ACTION_ROLES). Points au porteur : portee de enrollment_max_failures_per_hour (code seul), rappels d'un evenement LIVE apres sa fin, alerte 48 h sur PREPARED, LEGACY sans ADR-397.",
+        "Corrections 1 à 4 de la relecture appliquées (commit ae1a90ff5) : 1 caution figée à la publication, garde à DRAFT en attendant RV ; 2 LEGACY = écart connu ADR-397 levé par MU (§11.4, §3.4) ; 3 LIVE 1 h après ends_at puis 6 h (ADR-306), sans SMS ; 4 photo obligatoire si PHOTO, jeton sous le seuil vérifié et consommé."
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
