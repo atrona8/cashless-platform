@@ -930,7 +930,8 @@ ADR des patchs renumérotés 243 à 306. Puis :
   événement, l'administrateur du prestataire et celui de l'organisateur voient les ventes et les recharges dans le temps, le
   classement des commerçants, points de vente et articles, les recharges par moyen et leurs échecs, et l'état du terrain (UV
   vendues, dépensées, restantes ; bracelets ; terminaux ; ventes hors ligne ; anomalies). Totaux calculés par l'API sur tout
-  l'événement, dans son fuseau horaire ; lecture seule, aucun droit élargi, aucune donnée personnelle. Passe avant MU.
+  l'événement, dans son fuseau horaire ; lecture seule, aucune donnée personnelle ; export CSV et Excel. L'administrateur d'un
+  commerçant voit les graphes de ses propres ventes, et d'aucun autre commerçant. Passe avant MU.
 - **Back-office, lectures et droits pour les écrans manquants (mission 14h, décision du porteur du 08/12/2026)** :
   le commerçant lit les événements où il participe par une opération dédiée (tableau de bord, ventes, relevés) ; le
   superviseur lit les terminaux de son événement (droit élargi en lecture seule, borné à l'événement) et voit les

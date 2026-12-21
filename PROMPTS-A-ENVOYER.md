@@ -2044,7 +2044,9 @@ vendeurs et le catalogue : la mission les ajoute.
 > Demande : « modifier le back-office pour y ajouter des graphes détaillés au niveau des events ». Décisions du 21/12/2026 :
 > **maintenant, avant MU** ; quatre familles : ventes et recharges dans le temps, commerçants et articles, recharges par moyen,
 > terrain et soldes. L'accord vaut pour l'**ajout rétrocompatible de lectures** au contrat d'API. Aucune écriture, aucune règle
-> d'argent, aucun droit élargi : `OPERATOR_ADMIN` et `ORGANIZER_ADMIN`, qui lisent déjà ces données. Aujourd'hui la fiche n'a que
+> d'argent. `OPERATOR_ADMIN` et `ORGANIZER_ADMIN` lisent déjà ces données ; **le `MERCHANT_ADMIN` voit les graphes de ses propres
+> ventes** (droit nouveau, borné à son commerce, décision du porteur). Export **CSV et Excel** de chaque graphe. **Lot unique rapide,
+> hors boucle Spec Kitty** (décision du porteur), relecture complète du code avant la PR. Aujourd'hui la fiche n'a que
 > les ventes par heure, calculées par le navigateur sur une liste bornée : les totaux passent au serveur.
 
 - [ ] /spec-kitty.specify Graphes d'un événement au back-office : ventes et recharges dans le temps (montant, nombre, annulations, panier moyen, heures de pointe) ; classement et évolution des commerçants, points de vente et articles ; recharges par moyen et paiements en ligne échoués ; UV vendues, dépensées et restantes, bracelets actifs, terminaux et ventes hors ligne, anomalies.
