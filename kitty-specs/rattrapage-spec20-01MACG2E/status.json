@@ -20,7 +20,7 @@
   "work_packages": {
     "WP01": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": null,
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
@@ -33,6 +33,7 @@
         "Inventaire : 116 lignes, 49 à décider, 67 écarts connus, 6 corrections qui affaiblissent la sécurité. ARRET : aucune ligne alignée avant la décision du porteur, ligne par ligne (FR-002)."
       ],
       "provider": "__resolved_provider_absent__",
+      "review": null,
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/rattrapage-spec20-01MACG2E-coord/kitty-specs/rattrapage-spec20-01MACG2E/tasks/WP01-inventaire-alignement/review-cycle-1.md",
         "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP01-inventaire-alignement/review-cycle-1.md",
@@ -40,14 +41,14 @@
         "verdict": "changes_requested"
       },
       "role": "reviewer",
-      "shell_pid": 71766,
-      "shell_pid_created_at": "1797867235.260301",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
       "subtasks": {
-        "T001": "done",
-        "T002": "done",
-        "T003": "done",
-        "T004": "done",
-        "T005": "done"
+        "T001": "planned",
+        "T002": "planned",
+        "T003": "planned",
+        "T004": "planned",
+        "T005": "planned"
       }
     },
     "WP02": {
