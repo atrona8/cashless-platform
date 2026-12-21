@@ -31,7 +31,7 @@ dans les README des dossiers concernés.
 
 | Commande | Ce qu'elle démarre |
 |---|---|
-| `npm run build -w @cashless/api` puis `npm run start -w @cashless/api` | API publique (`main.ts`), port `PORT` (défaut 3000), documentation d'API activée. Variables : `NODE_ENV`, `DATABASE_URL_APP`, `DATABASE_URL_PLATFORM`, `OIDC_ISSUER`, `OIDC_AUDIENCE`, `OIDC_JWKS_URI`, `TRUST_PROXY_HOPS` |
+| `npm run build -w @cashless/api` puis `npm run start -w @cashless/api` | API publique (`main.ts`), port `PORT` (défaut 3000), documentation d'API activée. Variables : `NODE_ENV`, `DATABASE_URL_APP`, `DATABASE_URL_PLATFORM`, `OIDC_ISSUER`, `OIDC_AUDIENCE`, `OIDC_JWKS_URI`, `TRUST_PROXY_HOPS` ; délais facultatifs (ADR-396) : `DB_CONNECT_TIMEOUT_MS` (3000), `HTTP_KEEP_ALIVE_TIMEOUT_MS` (65000, plus long que le délai d'inactivité du répartiteur de charge), `HTTP_HEADERS_TIMEOUT_MS` (20000), `HTTP_REQUEST_TIMEOUT_MS` (120000) |
 | `npm run start:tag-keys -w @cashless/api` | Processus des clés de bracelet (`POST /media/auth-keys`). Base : `DATABASE_URL_TAGKEYS` |
 | `npm run start:personalization -w @cashless/api` | Processus de personnalisation des bracelets. Base : `DATABASE_URL_PERSO` |
 | `npm run start:vendor-pin -w @cashless/api` | Routes internes du code du vendeur, écoute locale, port `VENDOR_PIN_PORT` (défaut 3003), hôte `VENDOR_PIN_HOST`. Base : `DATABASE_URL_PIN` |

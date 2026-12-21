@@ -5,8 +5,9 @@
 // obligatoire et le rôle est contrôlé (ni superutilisateur, ni propriétaire de la base, ni BYPASSRLS, membre de
 // `cashless_notifier`). A FAIRE RELIRE PAR UNE PERSONNE (droits de la base).
 import { Global, Inject, Module, type OnApplicationShutdown } from '@nestjs/common';
-import { Pool, types } from 'pg';
+import { types, type Pool } from 'pg';
 import { APP_CONFIG, loadConfig, type AppConfig } from '../config/config';
+import { createPool } from './create-pool';
 import { assertNotifierRole } from './notifier-role-guard';
 
 export const NOTIFIER_POOL = Symbol('NOTIFIER_POOL');
@@ -44,7 +45,8 @@ class NotifierPoolCloser implements OnApplicationShutdown {
       provide: NOTIFIER_POOL,
       inject: [APP_CONFIG],
       useFactory: async (config: AppConfig) => {
-        const pool = new Pool({
+        const pool = createPool(config, {
+          name: 'notifier',
           connectionString: notifierDatabaseUrl(process.env, config.production),
           max: 4,
         });
