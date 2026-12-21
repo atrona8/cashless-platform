@@ -53,6 +53,37 @@ describe('loadConfig', () => {
     expect(config.platformPoolSize).toBe(4);
   });
 
+  it('délais de connexion et HTTP : défauts, dont un keep-alive plus long que les 60 s d’un ALB', () => {
+    const config = loadConfig(LOCAL);
+    expect(config.dbConnectTimeoutMs).toBe(3_000);
+    expect(config.http).toEqual({ keepAliveMs: 65_000, headersMs: 20_000, requestMs: 120_000 });
+  });
+
+  it('délais de connexion et HTTP : lus dans l’environnement', () => {
+    const config = loadConfig({
+      ...LOCAL,
+      DB_CONNECT_TIMEOUT_MS: '1500',
+      HTTP_KEEP_ALIVE_TIMEOUT_MS: '130000',
+      HTTP_HEADERS_TIMEOUT_MS: '5000',
+      HTTP_REQUEST_TIMEOUT_MS: '30000',
+    });
+    expect(config.dbConnectTimeoutMs).toBe(1_500);
+    expect(config.http).toEqual({ keepAliveMs: 130_000, headersMs: 5_000, requestMs: 30_000 });
+  });
+
+  it.each(['DB_CONNECT_TIMEOUT_MS', 'HTTP_KEEP_ALIVE_TIMEOUT_MS', 'HTTP_REQUEST_TIMEOUT_MS'])(
+    '%s à 0 (attente sans limite) : refus',
+    (name) => {
+      expect(() => loadConfig({ ...LOCAL, [name]: '0' })).toThrow(new RegExp(name));
+    },
+  );
+
+  it('délai des en-têtes plus long que celui de la requête : refus', () => {
+    expect(() =>
+      loadConfig({ ...LOCAL, HTTP_HEADERS_TIMEOUT_MS: '9000', HTTP_REQUEST_TIMEOUT_MS: '8000' }),
+    ).toThrow(/HTTP_HEADERS_TIMEOUT_MS/);
+  });
+
   it('les deux pools restent distincts', () => {
     const config = loadConfig(PRODUCTION);
     expect(config.platformDatabaseUrl).not.toBe(config.databaseUrl);

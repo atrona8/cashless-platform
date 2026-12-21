@@ -3,8 +3,9 @@
 // psp-poller-db.module.ts : il n'importe ni le pool de la plateforme ni PlatformTx et ne lit pas la chaîne du rôle
 // applicatif, de sorte que le processus ne détient aucun autre droit (test/unit/architecture.spec.ts).
 import { Global, Inject, Module, type OnApplicationShutdown } from '@nestjs/common';
-import { Pool, types } from 'pg';
+import { types, type Pool } from 'pg';
 import { APP_CONFIG, loadConfig, type AppConfig } from '../config/config';
+import { createPool } from './create-pool';
 import { assertMaintenanceRole } from './maintenance-role-guard';
 import { PG_POOL } from './pool.token';
 import { TenantTx } from './tenant-tx';
@@ -33,7 +34,11 @@ class ProcessPoolCloser implements OnApplicationShutdown {
           throw new Error(
             'DATABASE_URL_MAINT manquant : chaîne de connexion du processus maintenance obligatoire',
           );
-        const pool = new Pool({ connectionString, max: config.poolSize });
+        const pool = createPool(config, {
+          name: 'maintenance',
+          connectionString,
+          max: config.poolSize,
+        });
         try {
           // Production : refuse de démarrer si la connexion est le propriétaire ou un superutilisateur (OP-N95).
           await assertMaintenanceRole(pool, config.production);

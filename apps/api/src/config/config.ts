@@ -3,6 +3,18 @@ import { isAbsolute } from 'node:path';
 import { nodeEnv } from '@cashless/shared-rules';
 import { Secret } from '../psp/secret';
 
+export interface HttpTimeouts {
+  /**
+   * Connexion gardée ouverte sans requête (`HTTP_KEEP_ALIVE_TIMEOUT_MS`, 65 s). DOIT dépasser le délai d'inactivité du
+   * répartiteur de charge (60 s par défaut sur un ALB) : sinon il réutilise une connexion que l'API ferme, et rend 502.
+   */
+  keepAliveMs: number;
+  /** Réception des en-têtes (`HTTP_HEADERS_TIMEOUT_MS`, 20 s). */
+  headersMs: number;
+  /** Réception de la requête entière (`HTTP_REQUEST_TIMEOUT_MS`, 120 s : photo de 3 Mio sur un réseau lent). */
+  requestMs: number;
+}
+
 export interface AppConfig {
   port: number;
   databaseUrl: string;
@@ -15,6 +27,13 @@ export interface AppConfig {
   /** Rôle `cashless_platform` (contrat platform-access) : écritures de niveau plateforme seulement. */
   platformDatabaseUrl: string;
   platformPoolSize: number;
+  /**
+   * Attente maximale d'une connexion, pool plein compris (`DB_CONNECT_TIMEOUT_MS`, 3 s ; charte NODE-2) : un terminal
+   * sans réponse passe hors ligne après 3 s (SPEC §9.8), attendre plus longtemps ne sert personne.
+   */
+  dbConnectTimeoutMs: number;
+  /** Délais du serveur HTTP (charte NODE-3). */
+  http: HttpTimeouts;
   problemTypeBase: string;
   production: boolean;
   oidc: OidcConfig;
@@ -1264,6 +1283,17 @@ function positiveInt(name: string, value: string | undefined, fallback: number):
   return parsed;
 }
 
+function httpTimeouts(env: NodeJS.ProcessEnv): HttpTimeouts {
+  const http = {
+    keepAliveMs: positiveInt('HTTP_KEEP_ALIVE_TIMEOUT_MS', env.HTTP_KEEP_ALIVE_TIMEOUT_MS, 65_000),
+    headersMs: positiveInt('HTTP_HEADERS_TIMEOUT_MS', env.HTTP_HEADERS_TIMEOUT_MS, 20_000),
+    requestMs: positiveInt('HTTP_REQUEST_TIMEOUT_MS', env.HTTP_REQUEST_TIMEOUT_MS, 120_000),
+  };
+  if (http.headersMs > http.requestMs)
+    throw new Error('HTTP_HEADERS_TIMEOUT_MS : ne doit pas dépasser HTTP_REQUEST_TIMEOUT_MS');
+  return http;
+}
+
 /** Délai avant jet d'un brouillon non signé : strictement au-delà de l'alarme de 5 min du signataire. */
 function orphanDiscardSeconds(value: string | undefined): number {
   const seconds = positiveInt('SNAPSHOT_ORPHAN_DISCARD_SECONDS', value, 600);
@@ -1785,6 +1815,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     offlineBatchPoolSize: positiveInt('OFFLINE_BATCH_POOL_SIZE', env.OFFLINE_BATCH_POOL_SIZE, 20),
     platformDatabaseUrl: platformDatabaseUrl || LOCAL_PLATFORM_DATABASE_URL,
     platformPoolSize: positiveInt('DB_PLATFORM_POOL_SIZE', env.DB_PLATFORM_POOL_SIZE, 2),
+    dbConnectTimeoutMs: positiveInt('DB_CONNECT_TIMEOUT_MS', env.DB_CONNECT_TIMEOUT_MS, 3_000),
+    http: httpTimeouts(env),
     problemTypeBase: base.endsWith('/') ? base : `${base}/`,
     production,
     oidc,

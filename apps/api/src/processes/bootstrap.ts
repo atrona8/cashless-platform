@@ -2,6 +2,7 @@
 // HTTPS (ou en clair hors production sans certificat) ou passage des travailleurs. Chaque point d'entrée (`main*.ts`)
 // n'est qu'un appel à ces fonctions.
 import { readFileSync } from 'node:fs';
+import type { Server } from 'node:http';
 import type { ServerOptions } from 'node:https';
 import type {
   INestApplication,
@@ -11,7 +12,14 @@ import type {
 } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { mountApiDocs } from '../docs/api-docs';
-import { API_PREFIX, APP_CONFIG, corsAllowAll, loadConfig, type AppConfig } from '../config/config';
+import {
+  API_PREFIX,
+  APP_CONFIG,
+  corsAllowAll,
+  loadConfig,
+  type AppConfig,
+  type HttpTimeouts,
+} from '../config/config';
 import { CUSTOMER_IDENTITY } from '../customer-identity/customer-identity.port';
 import { readAuthorityBundle } from '../device-keys/public-keys';
 import { DEVICE_IDENTITY } from '../device-identity/device-identity.port';
@@ -130,6 +138,14 @@ export class AlarmLog {
 export function applyTrustProxy(app: INestApplication, hops: number): void {
   const express = app.getHttpAdapter().getInstance() as { set(name: string, value: unknown): void };
   express.set('trust proxy', hops === 0 ? false : hops);
+}
+
+/** Délais du serveur HTTP (charte NODE-3) : choisis ici, jamais hérités de la version de Node. */
+export function applyHttpTimeouts(app: INestApplication, timeouts: HttpTimeouts): void {
+  const server = app.getHttpServer() as Server;
+  server.keepAliveTimeout = timeouts.keepAliveMs;
+  server.headersTimeout = timeouts.headersMs;
+  server.requestTimeout = timeouts.requestMs;
 }
 
 /** Options HTTPS de Nest, plus `minVersion` (Nest passe l'objet entier à `https.createServer`). */
@@ -263,6 +279,7 @@ export async function serve(
     }
   }
   applyTrustProxy(app, config.trustProxyHops);
+  applyHttpTimeouts(app, config.http);
   // Avant toute route, documentation comprise. Sans cookie : l'authentification passe par des en-têtes.
   if (cors) app.enableCors({ origin: '*', exposedHeaders: '*' });
   // `POST /offline-batches` lit son corps lui-même (1 Mio), avant l'analyseur global qui reste à 100 ko (WP18).

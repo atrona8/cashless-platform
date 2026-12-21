@@ -3,8 +3,9 @@
 // contrat des droits). Aucune chaîne de connexion de la plateforme, aucun `PlatformTx` dans ce processus. Un rôle
 // dédié serait une amélioration possible (hors carte, signalée au porteur).
 import { Global, Inject, Module, type OnApplicationShutdown } from '@nestjs/common';
-import { Pool, types } from 'pg';
+import { types, type Pool } from 'pg';
 import { APP_CONFIG, loadConfig, type AppConfig } from '../config/config';
+import { createPool } from './create-pool';
 import { PG_POOL } from './pool.token';
 import { TenantTx } from './tenant-tx';
 
@@ -27,7 +28,11 @@ class PspPollerPoolCloser implements OnApplicationShutdown {
       provide: PG_POOL,
       inject: [APP_CONFIG],
       useFactory: (config: AppConfig) =>
-        new Pool({ connectionString: config.databaseUrl, max: config.poolSize }),
+        createPool(config, {
+          name: 'psp-poller',
+          connectionString: config.databaseUrl,
+          max: config.poolSize,
+        }),
     },
     PspPollerPoolCloser,
     TenantTx,

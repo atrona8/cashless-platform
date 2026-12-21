@@ -2556,6 +2556,25 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 
 ---
 
+## Mission CP — Charte performance et sécurité (demande du porteur du 18/12/2026)
+
+> Besoin : une charte des meilleures pratiques pour la vitesse et la sécurité du système, tirée de recherches sur l'état
+> de l'art, domaine par domaine. **Première version écrite le 18/12/2026**, hors boucle Spec Kitty (document seul, aucun
+> code) : `docs/10-charte-performance-securite.md`, 10 domaines, à valider par le
+> porteur. Les lots ci-dessous appliquent ses constats ; aucun ne démarre sans son accord.
+>
+> **Constat principal (NODE-1)** : une coupure de PostgreSQL arrêtait le processus de l'API. Corrigé le 18/12/2026 (ADR-396).
+
+- [x] Recherches et première version de la charte
+- [ ] Validation de la charte par le porteur
+- [x] Robustesse de l'API (charte NODE-1 à NODE-3, ADR-396) : faite le 18/12/2026 sur `feat/robustesse-api`, hors boucle Spec Kitty (petit lot, sans contrat ni règle d'argent) ; à relire et à fusionner
+- [ ] /spec-kitty.specify Banc de charge et mesures (SPEC §15, ADR-45, ADR-60 ; charte MES-1 à MES-3) : test à débit imposé, métriques et traces, puis réponse aux points « à mesurer » de la charte
+- [ ] /spec-kitty.plan Outil de charge et dépendances d'observabilité à soumettre au porteur (ADR-78) ; données de taille réaliste ; rôle applicatif ; machine sans autre activité
+- [ ] /spec-kitty.specify Limite de débit générale (charte API-4 ; `docs/08-pile-logicielle.md` §4) : emplacement des compteurs partagés à décider par le porteur
+- [ ] /spec-kitty.tasks, puis implement, review et accept pour chaque lot
+
+---
+
 ## Modèle — mission non prévue dans le découpage initial
 
 > Quand un nouveau besoin fonctionnel est décidé en cours de route plutôt que planifié ici dès l'origine, ajoute

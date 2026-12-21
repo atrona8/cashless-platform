@@ -365,6 +365,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-393 | Revue spécification v3 : hors ligne autorisé par le prestataire pour chaque événement, accepté par l'organisateur, plafonds rabaissés seulement | Acceptée, décision du porteur du 17/12/2026 |
 | ADR-394 | Priorité des sources : un ADR accepté postérieur au schéma prime sur lui (audit, D-001) | Acceptée, décision du porteur du 17/12/2026 |
 | ADR-395 | Contrôle automatique des failles connues des dépendances (alertes GitHub et CI) | Acceptée, décision du porteur du 18/12/2026 |
+| ADR-396 | Robustesse de l'API : une seule fabrique de pools, coupure de PostgreSQL sans arrêt du processus, délais de connexion et HTTP | Acceptée, lot autorisé par le porteur le 18/12/2026 |
 | ADR-397 | Résultat d'un versement à deux personnes, payé comme en échec ; modifie ADR-214 (audit, D-009) | Acceptée, décision du porteur du 18/12/2026 ; à coder (mission v3) |
 | ADR-398 | Acceptation du contrat par un seul `ORGANIZER_ADMIN` réauthentifié ; avertissement si un seul administrateur (audit, D-011, D-012) | Acceptée, décision du porteur du 18/12/2026 ; à coder (mission v3) |
 | ADR-399 | Événement annulé : soldes payés remboursés hors du système ; seule exception à ADR-302 (audit, D-022) | Acceptée, décision du porteur du 18/12/2026 ; modalités ouvertes (OP-N373), pas codée |
@@ -2154,7 +2155,6 @@ décrites ci-dessous ; l'ouverture de session passe par le processus `vendor-pin
   hors du code) ; réponses contrôlées contre `openapi.yaml` (`contractViolations`).
 - **Références.** WP11 (`apps/api/src/payments/`), compte rendu `docs/passation-5b/rapports/WP11-implementation.md`.
 
-
 ## ADR-129 — Annulation au back-office (mission 5b, WP12) : `reversePayment` d'une personne crée la demande `SALE_REVERSAL`
 
 - **Statut** : Acceptée, 26 octobre 2026 (décision du porteur sur la contradiction signalée par l'implémenteur de
@@ -2639,7 +2639,6 @@ décrites ci-dessous ; l'ouverture de session passe par le processus `vendor-pin
   CORS de production reste à décider (origines du back-office, mission 11 ou 13).
 - **Test de borne.** `test/unit/process-startup.spec.ts` : aucun en-tête sans le réglage, refus en production.
 
-
 ## ADR-155 — Mission 8 : clés de la passerelle simulées jusqu'à la mission 12b (OP-N100)
 
 - **Statut** : Acceptée, 5 novembre 2026 (décision du porteur ; contrainte C-007 de la mission 8).
@@ -2863,7 +2862,6 @@ Décision du porteur : 09/11/2026 ADR-171
   mise à jour de `tools/contract-stability/contract-baseline.json` ; porté par WP13.
 - **Risque.** Aucun pour les clients existants (propriétés facultatives).
 - **Test de borne.** Contrôle de stabilité : seul ce sous-arbre change ; corps d'erreur existants inchangés.
-
 
 ## ADR-172 — Mission 8 : conditions de caution et d'activation répliquées vers la passerelle
 
@@ -5161,7 +5159,6 @@ Décisions du porteur du 01/12/2026, consignées à l'étape 0 de la SPEC 2.0 (`
 
 Décision du porteur : 01/12/2026 ADR-307
 
-
 ## ADR-308 — Passerelle locale reportée en V2 : garde en base, interrupteur de test par prestataire, refus de démarrer, contrat, CI
 
 Décisions du porteur du 01/12/2026 (D1, D3, D5, S3) et du 02/12/2026 (amendement « par prestataire », retrait du scan
@@ -5312,7 +5309,6 @@ Trivy), mises en œuvre par la mission A (`passerelle-v2-01M8S54V`, lots WP01 à
 - **Références.** ADR-52, ADR-137, ADR-155 à ADR-188, ADR-304, ADR-307 ; OP-N100 à OP-N113, OP-N218 à OP-N221 ;
   `kitty-specs/passerelle-v2-01M8S54V/` (`spec.md`, `plan.md`, `research.md` R-03 à R-05, `interfaces.md`).
 - **Report.** `PROMPTS-A-ENVOYER.md` (mission A, missions B à H, mission V2 de la passerelle) et `PRD.md`.
-
 
 ## ADR-309 — Retrait des remboursements de solde : garde sur l'historique, contestation tardive retirée, casse au guichet de retour
 
@@ -7540,7 +7536,22 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Test.** `tools/ci/classer.test.mjs` échoue si l'étape disparaît d'un des deux jobs ou si son seuil baisse.
 - **Références.** SPEC §13.6 ; ADR-44 ; OP-N37.
 
-> ADR-396 (robustesse de l'API) est sur la branche `feat/robustesse-api` ; son numéro est réservé.
+## ADR-396 — Robustesse de l'API face à une coupure de PostgreSQL
+
+- **Statut** : Acceptée, lot autorisé par le porteur le 18/12/2026 (mission CP, charte NODE-1 à NODE-3).
+- **Contexte.** Aucun pool de `apps/api` n'écoutait `error`. La perte d'une connexion arrêtait le processus, au repos comme pendant une transaction (`pg-pool` retire alors son écouteur) : redémarrage ou bascule de la base, mais aussi délai `idle_in_transaction_session_timeout` (10 s) de nos propres rôles. L'attente d'une connexion n'avait pas de limite, et les délais HTTP étaient ceux de Node.
+- **Décision.**
+  1. `db/create-pool.ts` est la seule fabrique de pools de l'API ; un test d'architecture refuse tout autre `new Pool`.
+  2. La coupure est journalisée (`DB_CONNECTION_LOST`, nom du pool et code, jamais la chaîne de connexion). La requête en cours échoue, la connexion n'est pas réutilisée et le processus continue.
+  3. Attente d'une connexion : 3 s (`DB_CONNECT_TIMEOUT_MS`), car un terminal passe hors ligne après 3 s sans réponse (SPEC §9.8). Les verrous de session gardent leurs 10 s.
+  4. HTTP : connexion gardée 65 s (au-delà des 60 s par défaut d'un ALB), en-têtes 20 s, requête 120 s. Node contrôle ces deux derniers toutes les 30 s.
+- **Limites.**
+  - Une requête coupée rend toujours `500 INTERNAL_ERROR` (hors `/health`), comme avant. La rendre en `503` réessayable toucherait le contrat : à décider par le porteur.
+  - Une coupure pendant `COMMIT` laisse l'issue inconnue du client ; l'idempotence la résout au renvoi.
+  - Un hôte qui disparaît sans fermer ses connexions n'a pas été essayé ; à vérifier par une vraie bascule à l'hébergement.
+  - Les valeurs sont des points de départ, à revoir avec le banc de charge.
+- **Alternatives écartées.** Laisser un superviseur relancer le processus (toutes les requêtes en cours sont perdues) ; `uncaughtException` global (masque d'autres défauts).
+- **Références.** `docs/10-charte-performance-securite.md` ; `test/integration/transverse/connection-loss.spec.ts`.
 
 ## ADR-397 — Résultat d'un versement à deux personnes
 

@@ -5,9 +5,10 @@
 // `PlatformTx`. Une chaîne vide (production sans réglage) est refusée au démarrage de CE processus
 // seulement.
 import { Global, Inject, Module, type OnApplicationShutdown } from '@nestjs/common';
-import { Pool, types } from 'pg';
+import { types, type Pool } from 'pg';
 import { APP_CONFIG, loadConfig, type AppConfig } from '../config/config';
 import { AdvisorySession } from './advisory-session';
+import { createPool } from './create-pool';
 import { PG_POOL } from './pool.token';
 import { TenantTx } from './tenant-tx';
 
@@ -35,7 +36,8 @@ class SnapshotContentPoolCloser implements OnApplicationShutdown {
             'DATABASE_URL_SNAPCONTENT manquant : chaîne de connexion du processus ' +
               'snapshot-content obligatoire',
           );
-        return new Pool({
+        return createPool(config, {
+          name: 'snapshot-content',
           connectionString: config.snapshotContentDatabaseUrl,
           max: config.poolSize,
         });

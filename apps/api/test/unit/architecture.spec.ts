@@ -33,6 +33,18 @@ describe('architecture', () => {
     expect(offenders).toEqual([]);
   });
 
+  it('un pool n’est créé que par db/create-pool.ts (coupure de la base sans arrêt du processus, charte NODE-1)', () => {
+    const creators = files.filter((file) => /new\s+(pg\.)?Pool\s*\(/.test(file.text));
+    expect(creators.map((file) => file.path)).toEqual(['db/create-pool.ts']);
+  });
+
+  it('le démarrage commun applique les délais HTTP de la configuration (charte NODE-3)', () => {
+    const bootstrap = files.find((file) => file.path === 'processes/bootstrap.ts')!.text;
+    const serve = bootstrap.slice(bootstrap.indexOf('export async function serve('));
+    expect(serve.indexOf('applyHttpTimeouts(app, config.http);')).toBeGreaterThan(0);
+    expect(serve.indexOf('applyHttpTimeouts(')).toBeLessThan(serve.indexOf('app.listen('));
+  });
+
   it('aucun SET app. dans src/ (set_config(…, true) seulement)', () => {
     expect(
       files.filter((file) => /SET\s+(LOCAL\s+)?app\./i.test(file.text)).map((f) => f.path),
