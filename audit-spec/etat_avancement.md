@@ -11,16 +11,16 @@ Dernière mise à jour : 19/12/2026. Code non lu. Rigueur standard.
 | D04 Cas limites | Appliquer | **Répondu** : 9 constats, 4 décisions |
 | D05 Données | Appliquer | **Répondu** : 9 constats, 3 décisions |
 | D06 Interfaces | Appliquer | **Répondu** : 6 constats, 2 décisions |
-| D07 UX, i18n | Allégé | **Questions envoyées** : 8 constats (7 MAJEUR, 1 MINEUR groupé), 8 questions (Q-D07-01 à 08), en attente de réponse |
-| D08 Non fonctionnel | Appliquer | **Questions envoyées** : 7 constats (6 MAJEUR, 1 MINEUR groupé), 7 questions (Q-D08-01 à 07), en attente de réponse |
+| D07 UX et i18n | Appliquer | **Répondu le 21/12/2026** : 8 questions sur 8 (D-052 à D-058) |
+| D08 Non fonctionnel | Appliquer | **Répondu le 21/12/2026** : 6 questions sur 7 (D-059 à D-064) ; Q-D08-06 non tranchée ; versions mobiles minimales à fournir |
 | D09 Sécurité | Appliquer | **Répondu le 21/12/2026** : 7 questions sur 8 (D-031 à D-037) ; Q-D09-04 non tranchée |
 | D10 Vie privée et légal | Appliquer | **Répondu le 21/12/2026** : 8 questions sur 8 (D-038 à D-045) |
-| D11 Architecture | Allégé | **Questions envoyées** : 4 constats (3 MAJEUR, 1 MINEUR groupé), 3 questions (Q-D11-01 à 03), en attente de réponse |
+| D11 Architecture | Allégé | **Répondu le 21/12/2026** : 3 questions sur 3 (D-049 à D-051) ; D-050 à confirmer |
 | D12 Exploitation | Allégé | **Questions envoyées** : 5 constats (4 MAJEUR, 1 MINEUR groupé), 5 questions (Q-D12-01 à 05), en attente de réponse |
 | D13 Tests | Appliquer | **Questions envoyées** : 5 constats (4 MAJEUR, 1 MINEUR groupé), 5 questions (Q-D13-01 à 05), en attente de réponse |
 | D14 Migration | Appliquer | **Questions envoyées** : 4 constats (3 MAJEUR, 1 MINEUR groupé), 3 questions (Q-D14-01 à 03), en attente de réponse |
 | D15 Risques | Allégé | **Questions envoyées** : 4 constats (3 MAJEUR, 1 MINEUR groupé), 3 questions (Q-D15-01 à 03), en attente de réponse |
-| D16 Préparation pour une IA | Appliquer | **Questions envoyées** : 4 constats (3 MAJEUR, 1 MINEUR groupé), 3 questions (Q-D16-01 à 03), en attente de réponse |
+| D16 Préparation pour une IA | Appliquer | **Répondu le 21/12/2026** : 3 questions sur 3 (D-046 à D-048) |
 | D17 Synthèse | Appliquer | **Faite** : `18_D17_synthese/99_synthese.md`, `matrice_tracabilite.csv` (à rejouer après les réponses) |
 
 Constats, D00 à D16 : 122 au total : 3 BLOQUANT (C-D00-001 corrigé par D-001, ADR-394 ; C-D02-001 tranché par D-013, à appliquer ; C-D04-001 tranché par D-022, à appliquer et à faire relire par le juriste), 94 MAJEUR, 23 MINEUR, 2 INFO. Questions : 83, dont 30 répondues et 53 en attente.
