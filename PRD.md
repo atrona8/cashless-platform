@@ -926,6 +926,11 @@ ADR des patchs renumérotés 243 à 306. Puis :
   suivante (ORG-01), blocs de contexte du détail d'une demande à deux (COM-05). L'export ne contient que ce que l'écran
   affiche, sans donnée personnelle de festivalier. Les écrans qui exigent une décision (commerçant sans accès à ses
   événements, superviseur, audit, Mon compte, plateforme) restent hors de ce lot et sont soumis au porteur.
+- **Back-office, graphes détaillés d'un événement (mission 14o, demande du porteur du 21/12/2026)** : sur la fiche d'un
+  événement, l'administrateur du prestataire et celui de l'organisateur voient les ventes et les recharges dans le temps, le
+  classement des commerçants, points de vente et articles, les recharges par moyen et leurs échecs, et l'état du terrain (UV
+  vendues, dépensées, restantes ; bracelets ; terminaux ; ventes hors ligne ; anomalies). Totaux calculés par l'API sur tout
+  l'événement, dans son fuseau horaire ; lecture seule, aucun droit élargi, aucune donnée personnelle. Passe avant MU.
 - **Back-office, lectures et droits pour les écrans manquants (mission 14h, décision du porteur du 08/12/2026)** :
   le commerçant lit les événements où il participe par une opération dédiée (tableau de bord, ventes, relevés) ; le
   superviseur lit les terminaux de son événement (droit élargi en lecture seule, borné à l'événement) et voit les
