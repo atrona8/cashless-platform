@@ -108,17 +108,20 @@ Le dépôt DOIT suivre cette arborescence :
 ```text
 /apps/api              NestJS : API publique, API terminaux, moteur d'écritures, synchronisation, tâches
 /apps/gateway          Passerelle locale (réutilise les modules de l'API) : V2, gardée désactivée (ADR-304)
-/apps/backoffice       Next.js : plateforme, prestataire, organisateur, commerçant
+/apps/back-office      Next.js : plateforme, prestataire, organisateur, commerçant
 /apps/terminal         Flutter : caisse catalogue, TPE clavier, recharge (TPE associé : V2, ADR-43)
 /apps/customer         Flutter : app festivalier
 /packages/contracts    openapi.yaml et types générés (TypeScript, Dart)
 /packages/ledger-sql   schéma, migrations, tests pgTAP et générateurs
+/packages/shared-rules règles partagées entre l'API et les outils
 /packages/tag-format   format B, CRC, dérivation, vecteurs de test (TypeScript et Dart)
 /docs                  SPECIFICATION.md, DECISIONS_ADR.md, POINTS_OUVERTS.md, sync_protocol.md
 /tools/nfc-bench       banc de mesure NFC (prototype)
 /reference             tableur illustratif (non normatif)
 /.github/workflows     CI
 ```
+
+**Applications mobiles : non commencées (audit, D-040).** `/apps/terminal` et `/apps/customer` n'existent pas dans le dépôt. La V1 n'est donc pas complète, et c'est son premier chemin critique. Elles partiront du contrat d'API de la mission v3. Avant de les lancer, écrire où vit leur code, qui les tient, la version du contrat suivie et les règles à prouver à la recette (hors ligne, NFC, perte affichée au guichet).
 
 Éléments V2 (ADR-43), qui NE DOIVENT PAS être créés en V1 : `/packages/nfc-sdk` (SDK de lecture pour les caisses tierces) et le mode TPE associé de `/apps/terminal`.
 
@@ -131,6 +134,27 @@ Le dépôt DOIT suivre cette arborescence :
 5. **Types partagés.** Les types TypeScript et Dart DOIVENT être générés depuis `openapi.yaml`, jamais écrits à la main.
 6. **Région paramétrable.** La région AWS DOIT être un paramètre de déploiement, par prestataire. Les sauvegardes DOIVENT être copiées dans une seconde région. Région retenue à titre provisoire : **Paris (`eu-west-3`)** (ADR-65), sous réserve de la mesure de latence depuis Dakar et de l'avis du juriste ; la seconde région des sauvegardes reste à choisir. Le code NE DOIT PAS supposer une région particulière.
 7. **Horodatage.** Toutes les dates sont stockées en `timestamptz` UTC. L'affichage utilise `event.timezone`.
+
+### 2.3 Processus de l'API
+
+Un seul code, plusieurs processus aux droits séparés : chacun a son rôle de base et ne reçoit que ses secrets. Commandes : `README.md`. **Un processus oublié au déploiement arrête sa fonction sans erreur visible.**
+
+| Processus | Rôle | Base | Appelé par |
+|---|---|---|---|
+| API publique | Toutes les routes, sauf celles ci-dessous | `DATABASE_URL_APP`, `DATABASE_URL_PLATFORM` | Internet, par l'aiguillage |
+| `tag-keys` | `POST /media/auth-keys` | `DATABASE_URL_TAGKEYS` | Internet, par l'aiguillage |
+| `personalization` | Personnalisation des bracelets | `DATABASE_URL_PERSO` | Poste de personnalisation |
+| `vendor-pin` | Vérification du PIN des vendeurs | `DATABASE_URL_PIN` | API publique seulement, écoute locale |
+| `maintenance` | Purges, scellement, contrôles, alertes, rappels | `DATABASE_URL_MAINT` | Planifié |
+| `psp-poller` | Interrogation des PSP | `DATABASE_URL_APP` | Planifié |
+| `snapshot-content` | Contenu des snapshots | `DATABASE_URL_SNAPCONTENT` | Planifié |
+| `snapshot-signer` | Signature des snapshots | `DATABASE_URL_SNAPSIGN` | Permanent |
+| `tag-check` | Contrôle quotidien des mots de passe de bracelets | `DATABASE_URL_TAGCHECK` | Quotidien |
+| `notifier` | Notifications | `DATABASE_URL_NOTIFIER` | Planifié |
+| `key-admin` | Administration des clés | `DATABASE_URL_KEYADMIN` | Exploitant, à la main |
+| `edge` | Passerelle | `DATABASE_URL_EDGE` | V2 ; refuse de démarrer en production |
+
+L'aiguillage des requêtes vers le bon processus (OP-N45), les fréquences et le schéma de déploiement sont à écrire par la mission d'hébergement ; ils bloquent la production.
 
 ## 3. Acteurs, entités et droits
 
