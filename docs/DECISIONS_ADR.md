@@ -370,6 +370,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-399 | Événement annulé : soldes payés remboursés hors du système ; seule exception à ADR-302 (audit, D-022) | Acceptée, décision du porteur du 18/12/2026 ; modalités ouvertes (OP-N373), pas codée |
 | ADR-400 | Le schéma réel est le résultat des migrations ; schéma consolidé produit et contrôlé par la CI ; modifie ADR-394 (audit, D-026) | Acceptée, décision du porteur du 18/12/2026 ; outil à écrire (mission « modèle unique ») |
 | ADR-401 | Le festivalier est informé du non-remboursement par les conditions générales seulement (audit, D-031) | Acceptée, décision du porteur du 18/12/2026, risque accepté |
+| ADR-402 | Panne grave pendant `LIVE` : 5 minutes de données perdues au plus, reprise en 1 heure ; trois événements simultanés ; complète ADR-45 (audit, D-033, D-034) | Acceptée, décisions du porteur du 18/12/2026 ; à prouver |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7582,3 +7583,11 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Raison.** Choix du porteur ; la recommandation était une mention avant chaque achat d'UV.
 - **Levée.** Avis du juriste (`audit-spec/11_D10_vie-privee-legal/questions_juriste.md`), avant le premier événement réel ; conditions générales à rédiger.
 - **Test à écrire (application festivalier).** Aucun achat d'UV sans conditions acceptées.
+
+## ADR-402 — Reprise après panne et événements simultanés
+
+- **Statut** : Acceptée, décisions du porteur du 18/12/2026 (audit, Q-D08-01 et Q-D08-02, décisions D-033 et D-034). Complète ADR-45 et ADR-65.
+- **Contexte.** Ni la perte admise ni le délai de reprise n'étaient chiffrés, et la charge n'était fixée que pour un événement, sur une plateforme commune à tous les prestataires.
+- **Décision.** (1) Pendant un événement `LIVE`, une panne grave fait perdre au plus 5 minutes de données et le service repart en 1 heure. (2) La V1 tient trois événements simultanés à la cible d'ADR-45 : 600 terminaux, 150 ventes par seconde.
+- **Conséquences.** Sauvegarde continue et base de secours (mission d'hébergement) ; essai de restauration chronométré et test de charge avant le premier événement réel.
+- **Reste à confirmer.** Le test « à deux fois la cible » devient 1 200 terminaux et 300 ventes par seconde : à confirmer avec son coût.
