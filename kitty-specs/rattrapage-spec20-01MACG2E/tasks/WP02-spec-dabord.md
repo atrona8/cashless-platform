@@ -4,6 +4,7 @@ title: "La SPEC d'abord : règles de C, D, F et G"
 dependencies: []
 requirement_refs:
 - FR-501
+- FR-118
 planning_base_branch: feat/rattrapage-spec20
 merge_target_branch: feat/rattrapage-spec20
 branch_strategy: Planning artifacts for this mission were generated on feat/rattrapage-spec20. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/rattrapage-spec20 unless the human explicitly redirects the landing branch.
