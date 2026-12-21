@@ -1,7 +1,7 @@
 {
-  "event_count": 74,
-  "last_event_id": "01MAD37XEX1ZQ5PF712EQ02P4K",
-  "materialized_at": "2026-12-21T20:03:46.269363+00:00",
+  "event_count": 75,
+  "last_event_id": "01MAD3BJX6W71DECSWDPSVCWN5",
+  "materialized_at": "2026-12-21T20:05:46.534240+00:00",
   "mission_number": "",
   "mission_slug": "rattrapage-spec20-01MACG2E",
   "mission_type": "",
@@ -12,9 +12,9 @@
     "canceled": 0,
     "claimed": 0,
     "done": 0,
-    "for_review": 1,
+    "for_review": 0,
     "in_progress": 0,
-    "in_review": 1,
+    "in_review": 2,
     "planned": 13
   },
   "work_packages": {
@@ -266,17 +266,17 @@
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
-      "lane": "for_review",
-      "last_event_id": "01MAD2BJ10C5VTA96HN7Z0SP6D",
-      "last_transition_at": "2026-12-21T19:48:17.056393+00:00",
+      "lane": "in_review",
+      "last_event_id": "01MAD3BJX6W71DECSWDPSVCWN5",
+      "last_transition_at": "2026-12-21T20:05:46.534240+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Casse confirmee (confirmed_breakage, 409 BREAKAGE_MISMATCH / 422 BREAKAGE_CONFIRMATION_REQUIRED) comparee au solde paye reel avant toute ecriture ; rendu caution mode C refuse (409 DEPOSIT_NOT_REFUNDABLE) ; DEPOSIT_FROZEN couvert par test (CL097 deja mappe par WP06/WP12). Hors carte: media-port-swap.spec.ts (borne SC-007 46->50 lignes), no-balance-refund.spec.ts (confirmed_breakage, ADR-411). Mutations verifiees (4). Tests ADR-411/412 reecrits: release-chaining caution FROM_BALANCE, deposit.spec rendu mode C. Limite: bracelet mode C HELD non restituable (release_media exige caution non HELD)."
       ],
       "provider": "__resolved_provider_absent__",
-      "role": "implementer",
-      "shell_pid": 20255,
-      "shell_pid_created_at": "1797881740.294276",
+      "role": "reviewer",
+      "shell_pid": 32069,
+      "shell_pid_created_at": "1797883537.729176",
       "subtasks": {
         "T067": "done",
         "T068": "done",
