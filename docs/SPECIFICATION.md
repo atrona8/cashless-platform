@@ -193,6 +193,7 @@ Les personnes sont dans `app_user`, leurs rôles dans `role_assignment` (rôle, 
 | Caissier | Guichet | En ligne seulement, `createStaffSession` : l'API fait vérifier le PIN par le serveur d'identité et rend le jeton délivré par celui-ci, lié au terminal en base (`staff_session`, ADR-361), 12 h au plus ; il passe ensuite dans `X-Staff-Authorization` (ADR-113, ADR-286, ADR-290 K3) | Par le serveur d'identité. Le guichet reçoit `DeviceConfig.cashiers` (identifiant, nom, état `ACTIVE`, `TO_ACTIVATE` ou `LOCKED` avec l'heure de fin), sans empreinte | Comme le vendeur |
 | Superviseur | Tout terminal de son événement | Jamais de session : jeton d'approbation (`createApprovalToken`, ADR-265) | Par le serveur d'identité | Aucune approbation sans réseau |
 
+- **Double authentification (ADR-403).** Un second facteur est obligatoire pour `PLATFORM_ADMIN`, `OPERATOR_ADMIN` et `ORGANIZER_ADMIN`, configuré à la première connexion dans le serveur d'identité ; sans lui, pas de session. Perte du téléphone : remise à zéro à deux personnes. La démo n'est pas concernée. À configurer (mission d'hébergement) : aujourd'hui un mot de passe suffit.
 - **PIN.** 6 chiffres. Les PIN trop simples sont refusés (`422 PIN_TOO_WEAK`) : six chiffres identiques, suites croissantes ou décroissantes, et une liste de refus d'au moins 20 codes courants tenue par le serveur (ADR-277, ADR-286).
 - **Choix du PIN d'un vendeur** (`vendor_pin_mode`, §4.2, ADR-277). `GENERATED` (défaut) : le serveur tire le PIN à la création et à chaque réinitialisation, l'affiche une seule fois à l'administrateur ; le vendeur ne le change pas. `SELF_CHOSEN` : le vendeur est créé sans PIN ; le serveur tire un code d'activation de 8 chiffres (usage unique, 72 h, 5 essais), affiché une seule fois ; à sa première connexion, en ligne, le vendeur saisit ce code puis choisit son PIN (`activateVendor`) ; il PEUT ensuite le changer en ligne (`changeVendorPin`, un ancien PIN faux compte comme un essai faux). L'administrateur ne tape jamais le PIN d'un vendeur (`VendorCreate.pin` retiré). Un changement de mode vaut pour les créations et réinitialisations suivantes.
 - **Premier accès d'un caissier** (`cashier_access_method`, ADR-286). Code d'activation de 8 chiffres (usage unique, 72 h, 5 essais), vérifié en ligne, jamais envoyé aux guichets, remis en personne au back-office ou envoyé par SMS (ADR-288) ou e-mail (ADR-287). `resendCashierAccess` en envoie un nouveau, annule le précédent et retire le PIN existant.
@@ -1587,6 +1588,10 @@ Un audit externe en deux temps est prévu (ADR-44) :
 2. **Test d'intrusion** de l'API, de l'app terminal, de l'app festivalier et de la passerelle, avant le premier événement pilote. Aucun argent réel ne DOIT être encaissé avant la correction des failles jugées critiques ou élevées.
 
 La CI DOIT échouer sur une faille connue, élevée ou critique, d'une dépendance de production (ADR-395). L'analyse statique n'est pas exigée à ce stade. Le test de cloisonnement sur toutes les routes reste un critère d'acceptation (§16).
+
+**Incidents.** Une fiche d'une page par type d'incident DOIT exister avant le premier événement réel : terminal volé, clé compromise, compte d'administrateur volé, prestataire à couper, fuite de données, grand livre incohérent. Chacune dit qui décide, quoi couper, qui prévenir et sous quel délai, quoi garder comme preuve. Le délai légal de déclaration d'une fuite est demandé au juriste. Elles font partie du guide d'exploitation (mission d'hébergement).
+
+**Avant le premier événement réel** : liste unique de ce qui bloque, dans `audit-spec/18_D17_synthese/avant_premier_evenement_reel.md`. Le dépôt public contient la liste des écarts ouverts : sa visibilité est à revoir avant la mise en production.
 
 ### 13.7 Scellement du journal
 
