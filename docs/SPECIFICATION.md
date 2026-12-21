@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Statut | Normatif. Ce document dit ce que l'agent DOIT implémenter. Il ne contient ni historique ni justification : les raisons sont dans `DECISIONS_ADR.md`, les questions non tranchées dans `POINTS_OUVERTS.md`. |
-| Version | 1.4 — 21 décembre 2026 |
+| Version | 1.5 — 21 décembre 2026 |
 | Langue du code | Identifiants, tables, types et codes d'erreur en anglais ; textes d'interface en cinq langues (§15). |
 
 **Journal des modifications.**
@@ -20,6 +20,7 @@
 | 1.2 | 18 décembre 2026 (audit, D-001) | Règle de priorité (§0.3) : un ADR « Acceptée » postérieur au schéma prime sur lui ; rang du PRD et des ADR « Proposée » écrits (ADR-394). |
 | 1.3 | 21 décembre 2026 (phase 3 de l'audit) | Décisions D-001 à D-046 reportées dans tout le document. Principaux changements : modèle de fonds et création du grand livre (§4.4), actions à deux personnes (§3.4), casse et remise à zéro annuelle (§12.1), caution (§7.9), conservation (§13.5), exigences chiffrées (§15), critères d'acceptation (§16), glossaire (annexe A). Les règles décidées et pas encore codées portent la mention « à coder ». ADR-397 à ADR-408. |
 | 1.4 | 21 décembre 2026 (décision du porteur) | Règle de priorité (§0.3) : ce document passe au premier rang, au-dessus des tests, du schéma et du contrat (ADR-411, R1 d'ADR-305). Mission RS : restes de C, D, F et G de la SPEC 2.0, avant MU (ADR-412). |
+| 1.5 | 21 décembre 2026 (reprise de l'audit, décisions du porteur) | Trois environnements dont une recette (ADR-413, remplace ADR-406) ; accessibilité : WCAG 2.2 AA au back-office et règles propres aux terminaux (ADR-414) ; droits des personnes par opérations de l'API, remplace ADR-404 (ADR-415) ; libellés du catalogue dans les cinq langues (ADR-416) ; règles reprises de l'audit : journal d'audit scellé, données interdites dans les journaux, registre de menaces, registre des sous-traitants, durées de conservation provisoires, acceptation des conditions, sécurité iOS, sessions, règle de migration, versions de terminal, définition du jour, disponibilité mesurable, profils de charge, topologie, panne d'un prestataire de paiement, critères d'acceptation ajoutés (ADR-417). Les règles décidées et pas encore codées portent la mention « à coder ». |
 
 ## 0. Comment utiliser ce document
 
@@ -52,6 +53,8 @@ L'agent DOIT traiter les fichiers normatifs comme faisant partie de la spécific
 | `modele_comptable_cashless.xlsx` | `reference/` | Tableur illustratif ; `gen_golden.py --from-xlsx` peut en régénérer le JSON | Non normatif |
 
 Les nombres d'assertions, de transactions et de cas ne sont pas écrits ici : la sortie de la CI fait foi (audit, D-005).
+
+**Suites de test normatives (ADR-417).** Sont normatifs les tests des fichiers marqués « Normatif » dans le tableau ci-dessus : les deux suites pgTAP, le rejeu du scénario de référence, les cas du moteur d'écritures en TypeScript, les vecteurs du format de bracelet, et le balayage de cloisonnement de toutes les routes (§16, critère 8). Un test qui n'est pas dans cette liste peut être modifié ou retiré avec une justification écrite dans la PR ; un test de la liste ne l'est jamais pour faire passer un changement : c'est le changement qui s'aligne (§0.3).
 
 ### 0.3 Règle de priorité en cas de contradiction
 
@@ -126,6 +129,8 @@ Le dépôt DOIT suivre cette arborescence :
 ```
 
 **Applications mobiles : non commencées (audit, D-040).** `/apps/terminal` et `/apps/customer` n'existent pas dans le dépôt. La V1 n'est donc pas complète, et c'est son premier chemin critique. Elles partiront du contrat d'API de la mission v3. Avant de les lancer, écrire où vit leur code, qui les tient, la version du contrat suivie et les règles à prouver à la recette (hors ligne, NFC, perte affichée au guichet).
+
+**Règles partagées (ADR-417).** La base SQL est la source de vérité de l'argent. `/packages/shared-rules` porte en TypeScript les règles de dépense, de solde effectif et d'autorisation hors ligne que l'API et les outils réutilisent ; le terminal en a une version en Dart. Les trois implémentations (SQL, TypeScript, Dart) DOIVENT passer les mêmes vecteurs de test, rejoués dans chacun des trois langages ; une règle qui change met à jour les vecteurs d'abord. À coder (vecteurs communs).
 
 Éléments V2 (ADR-43), qui NE DOIVENT PAS être créés en V1 : `/packages/nfc-sdk` (SDK de lecture pour les caisses tierces) et le mode TPE associé de `/apps/terminal`.
 
@@ -348,7 +353,7 @@ paramètres marqués « prestataire » ci-dessous, par le prestataire ; les autr
 | `tap_replay_window_seconds` | Événement | 0 à 600 s (0 = désactivé) | 120 s | Délai dans lequel un renvoi réseau de la même lecture est reconnu (§7.6, ADR-50) |
 | `spend_order` | Événement | `PROMO_FIRST`, `PAID_FIRST` | `PROMO_FIRST` | Ordre de débit entre crédits offerts et payés |
 | `sync_deadline_hours` | Événement (prestataire) | Heures, 1 à 720 | 72 | Date limite de synchronisation = fin de l'événement (`ends_at`, à défaut passage en `CLOSING`) + ce délai (`event_sync_deadline`, ADR-73, §12.1) |
-| `card_topup_daily_max_per_card` | Événement (prestataire) | Montant | 100 000 | Recharge par carte : plafond par carte et par jour (ADR-77, §11.1) |
+| `card_topup_daily_max_per_card` | Événement (prestataire) | Montant | 100 000 | Recharge par carte : plafond par carte et par jour (ADR-77, §11.1). **Un jour** est le jour calendaire du fuseau de l'événement (`event.timezone`), de 00:00 à 24:00 ; les relevés et exports qui s'y rapportent sont rendus dans ce fuseau, nommé (ADR-417). À coder |
 | `card_alert_cards_per_wallet` | Événement (prestataire) | Nombre, 2 à 20 | 3 | Alerte `CARD_VELOCITY` à partir de ce nombre de cartes sur un portefeuille (ADR-77) |
 | `psp_fee_bearer` | Contrat `OPERATOR_ORGANIZER` (§4.3) : proposé par le prestataire, accepté ou refusé par l'organisateur, qui ne peut ni le choisir ni le modifier (ADR-347, ADR-391) | `ORGANIZER`, `OPERATOR`, `CUSTOMER` | `ORGANIZER` | Compte débité par les frais du prestataire de paiement |
 | `breakage_destination` | Législation | `ORGANIZER`, `OPERATOR`, `LEGAL_ACCOUNT` | Selon le profil | Destination de la casse. `ORGANIZER` ou `OPERATOR` : partage selon le contrat ; `LEGAL_ACCOUNT` : compte `L-LEGAL-CASSE` ; `NONE` est retirée (ADR-302, ADR-309) : refusée par la base ; une ligne existante reste lisible |
@@ -1585,21 +1590,29 @@ La recharge n'est pas du chiffre d'affaires, ni les ventes des commerçants exte
 - Rôles IAM séparés (§3.2) : API publique (sans `kms:Decrypt` ni `kms:GenerateMac` sur les clés des bracelets) ; service des clés de bracelet (`/media/auth-keys` et snapshots, `kms:Decrypt`) ; service de personnalisation ; service du contrôle quotidien ; service de signature.
 - Exception : la clé de signature des snapshots de la passerelle n'est pas dans le KMS (§9.4).
 - Secrets applicatifs (identifiants PSP, secrets de webhooks) dans AWS Secrets Manager, rattachés au titulaire du compte marchand (§11.1).
-- Clés des terminaux dans l'Android Keystore (non exportables) ; données locales chiffrées (SQLCipher).
+- Clés des terminaux dans l'Android Keystore (non exportables) ; données locales chiffrées (SQLCipher). **Terminaux iOS (ADR-417)** : clé dans le Keychain ou le Secure Enclave, non exportable ; attestation de l'application (App Attest) à l'enrôlement ; base locale chiffrée comme sur Android. À coder avec l'application.
+- **Inventaire des secrets (ADR-417).** Chaque secret applicatif (clés de hachage, secrets de webhooks, trousseaux des photos et des IBAN, mots de passe des rôles de base) est inscrit dans un inventaire unique du guide d'exploitation, avec son lieu de stockage. Tout secret applicatif va dans AWS Secrets Manager ; les écarts acceptés (OP-N324, OP-N326) gardent leur ADR et une mission de levée.
+- **Données interdites dans les journaux techniques (ADR-417).** Un journal NE DOIT contenir ni numéro de téléphone, ni PIN, ni code à usage unique ou de rattachement, ni jeton, ni `PWD` ou `PACK` de bracelet, ni IBAN, ni donnée d'identité. Ces champs sont masqués à la source, et un test automatique échoue si l'un d'eux apparaît dans un journal. À coder.
 
 ### 13.3 Journal d'audit
 
-Toute action d'administration et toute action à double validation DOIT être écrite dans un journal d'audit en ajout seul : acteur, rôle, action, objet, valeurs avant et après, valideur, date, adresse IP ou terminal.
+Toute action d'administration et toute action à double validation DOIT être écrite dans un journal d'audit en ajout seul : acteur, rôle, action, objet, valeurs avant et après, valideur, date, adresse IP ou terminal. **Le journal d'audit est scellé** par le même mécanisme que le grand livre (§13.7) et copié hors de la base (ADR-417). À coder.
 
 ### 13.4 Terminaux
 
 Appareil rooté, attestation invalide ou application altérée : révocation. Code PIN vendeur obligatoire. Verrouillage de l'écran en mode kiosque sur les terminaux dédiés.
+
+**Durées de session (relevées dans la configuration du serveur d'identité, `tools/keycloak/`, ADR-417).** Back-office : jeton d'accès 5 minutes, inactivité 30 minutes, durée maximale 8 heures. Terminaux : jeton d'accès 5 minutes, inactivité et durée maximale 12 heures ; verrou après 10 échecs de PIN, attente maximale 15 minutes. Ces valeurs sont les valeurs de référence. La durée du jeton de rafraîchissement et la révocation d'une session ne sont pas fixées : à décider avant la mission d'hébergement.
 
 ### 13.5 Données personnelles
 
 - Minimisation (ADR-353) : un festivalier anonyme n'a aucune donnée personnelle. Un compte a un numéro de téléphone vérifié et un profil (date de naissance, sexe, ville, quartier, photo facultative) ; une personne du personnel a le même profil.
 - Durée de conservation des historiques des festivaliers identifiés : paramètre du profil de législation (`rules.retention_days`). À l'échéance, les données personnelles sont anonymisées ; les écritures comptables sont conservées, sans lien nominatif. Valeurs : OP-N12. **Pas encore codé pour le numéro et l'historique du compte** (seul le profil est anonymisé) : une mission dédiée le fait avant le premier événement réel (audit, D-028, OP-N328).
 - **Aucune donnée personnelle dans `memo` ni `metadata`** d'une écriture (nom, téléphone, e-mail) : ces champs sont scellés (§13.7), et les effacer ensuite romprait la chaîne. Un test DOIT le vérifier (audit, C-D05-008 ; mission d'anonymisation).
+- **Date de naissance et sexe** (ADR-417) : facultatifs et jamais bloquants, jusqu'à l'avis du juriste (OP-N327). Aucune collecte pour une personne qui se déclare mineure ; le seuil d'âge est fixé par le juriste.
+- **Aucune donnée directement identifiante dans une ligne scellée ni dans le journal d'audit** (ADR-417) : seulement des identifiants opaques. L'anonymisation ne touche que les tables d'identité. Un test automatique le vérifie. À coder.
+- **Acceptation des conditions** (ADR-417). La version, la date et la langue des conditions acceptées sont enregistrées à la création du compte. Pour un bracelet anonyme, les conditions sont affichées et acceptées au guichet. Le consentement WhatsApp est enregistré et aligné avec le contrat (champs à ajouter au contrat de la mission v3). À coder.
+- **Registre des sous-traitants et des flux de données** (ADR-417) : produit depuis `docs/SERVICES-EXTERNES.md` et le tableau ci-dessous, validé par le juriste avant la production.
 - **Restauration d'une sauvegarde** : les anonymisations faites après la date de la sauvegarde DOIVENT être rejouées avant la remise en service.
 
 | Donnée | Finalité | Durée | À l'échéance |
@@ -1607,17 +1620,19 @@ Appareil rooté, attestation invalide ou application altérée : révocation. Co
 | Compte festivalier (numéro, historique nominatif) | Compte, paiements | 13 mois après la dernière activité (OP-N12, à confirmer) | Anonymisation ; à coder (D-028) |
 | Profil festivalier et personnel | ADR-353 | `rules.retention_days` | Champs et photo effacés |
 | Écritures comptables, sans nom | Obligation comptable | 5 ans (OP-N12, à confirmer) | — |
-| Identification (KYC, 4 derniers caractères) | Plafonds réglementaires | **À fixer** (juriste) | À fixer |
-| Personnel et vendeurs | Droits, traçabilité | **À fixer** (juriste) | À fixer |
-| Journal d'audit | Traçabilité | **À fixer** (juriste) | À fixer |
-| Codes à usage unique | Connexion | **À fixer** (technique) | Purge |
+| Identification (KYC, 4 derniers caractères) | Plafonds réglementaires | **Provisoire** : 5 ans après la fin de la relation (ADR-417), à valider par le juriste | Effacement |
+| Personnel et vendeurs | Droits, traçabilité | **Provisoire** : 5 ans après la fin de l'accès (ADR-417), à valider par le juriste | Anonymisation |
+| Journal d'audit | Traçabilité | **Provisoire** : 5 ans, comme les écritures (ADR-417), à valider par le juriste | Archivage hors ligne, puis purge |
+| Journaux techniques | Exploitation | **Provisoire** : 90 jours (ADR-417), à valider | Purge |
+| Sauvegardes | Reprise | **Provisoire** : 35 jours (ADR-417), à valider ; les anonymisations sont rejouées à la restauration | Purge |
+| Codes à usage unique | Connexion | **Provisoire** : 7 jours après l'expiration (ADR-417) | Purge |
 | Notifications WhatsApp (corps bruts) | Preuve d'envoi | 30 jours (ADR-343, OP-N319) | Purge |
 | Photo d'un reçu « Autre » | Rapprochement | 90 jours après le rapprochement (ADR-352) ; sans limite si jamais rapproché (OP-N325) | Effacement |
 | Journal local d'un terminal | Reprise | 7 à 30 jours après acquittement (§9.8) | Effacement par l'app |
 
-Les durées « à fixer » bloquent la production.
+Les durées marquées « provisoire » sont des propositions de l'audit : le juriste DOIT les valider, ou les corriger, avant la production. Les durées « à fixer » bloquent la production.
 
-- **Droits des personnes (ADR-404, OP-N375).** La fermeture du compte et la copie des données se font sur demande au support, sans écran dans l'app. Le support suit une procédure écrite : preuve d'identité, délai, trace. Elle s'appuie sur l'outil d'anonymisation (D-028) ; les écritures restent, sans lien nominatif.
+- **Droits des personnes (ADR-415, remplace ADR-404).** Deux opérations de l'API, pour le festivalier connecté : la copie de ses données, et la demande de fermeture du compte. Chacune exige un code à usage unique envoyé au numéro vérifié, et reçoit une réponse dans les 30 jours. La fermeture s'appuie sur l'outil d'anonymisation (D-028) ; les écritures restent, sans lien nominatif. L'application a un écran pour chacune. Le support garde une procédure écrite (preuve d'identité, délai, trace) pour les cas où l'application n'est pas utilisable. À coder (contrat de la mission v3, mission AF).
 - **Responsable du traitement, déclarations à la CDP, registre des traitements, mineurs** : non fixés, en attente du juriste. Le registre se tirera du tableau ci-dessus.
 - Localisation des données : région paramétrable ; `eu-west-3` (Paris) à titre provisoire (ADR-65).
 
@@ -1628,7 +1643,7 @@ Un audit externe en deux temps est prévu (ADR-44) :
 1. **Revue de conception**, dès maintenant, sur les documents : cloisonnement entre prestataires, gestion des clés KMS, format et protection des bracelets, protocole hors ligne et passerelle. Ses conclusions peuvent modifier cette spécification.
 2. **Test d'intrusion** de l'API, de l'app terminal, de l'app festivalier et de la passerelle, avant le premier événement pilote. Aucun argent réel ne DOIT être encaissé avant la correction des failles jugées critiques ou élevées.
 
-La CI DOIT échouer sur une faille connue, élevée ou critique, d'une dépendance de production (ADR-395). L'analyse statique n'est pas exigée à ce stade. Le test de cloisonnement sur toutes les routes reste un critère d'acceptation (§16).
+La CI DOIT échouer sur une faille connue, élevée ou critique, d'une dépendance de production (ADR-395). L'analyse statique n'est pas exigée à ce stade. Le test de cloisonnement sur toutes les routes reste un critère d'acceptation (§16). **Registre de menaces (ADR-417)** : un registre par composant (API, serveur d'identité, back-office, terminaux, app festivalier, base, KMS et secrets, services externes) DOIT être écrit avant la revue de conception externe, qui n'a pas encore eu lieu. Il se joint à la SPEC en annexe.
 
 **Incidents.** Une fiche d'une page par type d'incident DOIT exister avant le premier événement réel : terminal volé, clé compromise, compte d'administrateur volé, prestataire à couper, fuite de données, grand livre incohérent. Chacune dit qui décide, quoi couper, qui prévenir et sous quel délai, quoi garder comme preuve. Le délai légal de déclaration d'une fuite est demandé au juriste. Elles font partie du guide d'exploitation (mission d'hébergement).
 
@@ -1650,6 +1665,10 @@ Le scellement n'intervient pas dans l'écriture des transactions et ne ralentit 
 ## 14. Compléments de schéma
 
 Cette section sert d'index vers les tables principales. Le schéma réel se lit dans les migrations, puis dans le schéma consolidé quand il existera (ADR-400).
+
+**Règle de migration (ADR-417).** Un changement du schéma se fait en deux temps : ajouter, puis retirer ; une contrainte nouvelle est posée `NOT VALID`, puis validée. Une migration est essayée sur une copie de la base avant chaque événement et reste compatible avec la version précédente de l'API. Chaque migration porte son retour arrière écrit, ou la raison pour laquelle il est impossible. Elle n'est jamais jouée pendant un événement `LIVE`.
+
+**Versions de terminal (ADR-417, complète D-029).** La plateforme fixe la version minimale du protocole hors ligne ; elle accepte les deux versions les plus récentes. Les changements du protocole sont gelés pendant un événement `LIVE`. Hors `LIVE`, le terminal en dessous du minimum est averti, puis ne peut plus ouvrir de session ; une session en cours n'est jamais coupée. À coder.
 
 ### 14.1 Déjà dans le schéma de référence
 
@@ -1719,10 +1738,12 @@ Valeurs d'énumération PostgreSQL, colonnes d'historique (`event.refund_deadlin
 | Charge | Cible V1 (ADR-45) : 200 terminaux par événement, 50 ventes par seconde sur l'ensemble du site, 20 par seconde sur un même stand. Le test de charge DOIT démontrer **deux fois** cette cible (400 terminaux, 100 ventes par seconde sur le site, 40 sur un stand) pendant 30 minutes, sans interblocage, sans écart dans `balance_drift`, en respectant les objectifs de latence « serveur seul » ci-dessous. **Événements simultanés (ADR-402)** : la V1 tient trois événements à cette cible en même temps, tous prestataires confondus, soit 600 terminaux et 150 ventes par seconde. Le test à deux fois la cible (1 200 terminaux, 300 ventes par seconde) reste à confirmer avec son coût |
 | Latence (ADR-60) | Paiement en ligne, du bracelet présenté au succès affiché, découpé en trois tranches. **De bout en bout** : p95 ≤ 1,2 s, p99 ≤ 2 s. **NFC** (lecture, séquence de paiement) : p95 ≤ 300 ms (niveau « recommandé » d'ADR-39). **Réseau + serveur** (un seul aller-retour, `POST /payments` avec la lecture intégrée, jusqu'à la réponse reçue par le terminal) : p95 ≤ 800 ms, p99 ≤ 1,5 s. **Serveur seul** (de la réception de la requête par l'API à l'envoi de la réponse) : p95 ≤ 200 ms, p99 ≤ 500 ms, y compris pendant le test de charge. Le parcours nominal en ligne DOIT être un seul aller-retour pour le paiement lui-même. Il n'exige pas de snapshot : un terminal sans droit au hors ligne (§7.6, étape 2) obtient d'abord `PWD` et `PACK` par `POST /media/auth-keys`, appel qui n'entre pas dans la tranche « réseau + serveur ». Le chiffre de bout en bout est à confirmer par la mesure de latence réseau depuis Dakar (OP-N11) ; au-delà de 3 s sans réponse, le terminal bascule hors ligne (§9.8) |
 | Lecture NFC | Deux niveaux par modèle de téléphone, mesurés par le banc (ADR-39). « Recommandé » : 95 % des lectures en 300 ms ou moins et au plus 2 % d'échecs au premier essai. « Toléré » : 500 ms et 5 %. Le back-office DOIT tenir la liste des modèles avec leur niveau et signaler à l'organisateur un terminal enrôlé dont le modèle est « toléré » ou non testé. |
-| Disponibilité | L'API centrale DEVRAIT viser 99,9 % pendant les événements `LIVE`. **Après une panne grave pendant `LIVE`, le service DOIT repartir en 1 heure au plus (ADR-402).** Pendant une coupure, les stands vendent hors ligne dans leurs limites ; le guichet et les paiements par QR s'arrêtent (passerelle en V2, ADR-304) |
+| Disponibilité | L'API centrale DEVRAIT viser 99,9 % pendant les événements `LIVE`, mesuré par événement. **Indisponible** (ADR-417) : plus de 5 % des requêtes en erreur 5xx, ou des paiements plus lents que 3 secondes, pendant 1 minute. Aucun déploiement pendant un événement `LIVE`. **Après une panne grave pendant `LIVE`, le service DOIT repartir en 1 heure au plus (ADR-402).** Pendant une coupure, les stands vendent hors ligne dans leurs limites ; le guichet et les paiements par QR s'arrêtent (passerelle en V2, ADR-304). **Panne d'un prestataire de paiement** (ADR-417) : le guichet recharge en espèces seulement ; il n'y a pas de bascule entre prestataires. Une consigne écrite et un contact par fournisseur sont dans le guide d'exploitation |
 | Volumétrie | `posting` DEVRAIT être partitionné par grand livre ou par mois au-delà de 50 millions de lignes (seuil proposé en phase 3, à revoir avec le banc de charge) |
-| Langues | Cinq langues dans toutes les interfaces : français, anglais, espagnol, italien, portugais (ADR-249, ADR-276). Français par défaut et en repli. Relecture par une personne de langue maternelle avant la production (OP-N298). Message envoyé (SMS, WhatsApp, e-mail) : langue de l'application au moment de la demande, sinon celle de l'événement, sinon le français ; aujourd'hui les notifications du personnel partent en français seulement (OP-N315) |
-| Accessibilité | WCAG 2.1 niveau AA pour l'app festivalier, le back-office et l'app des terminaux (audit, D-032), contrôlé automatiquement dans chaque application. Défauts connus à corriger au back-office : contraste (OP-N251) et focus des dialogues (OP-N259) |
+| Langues | Cinq langues dans toutes les interfaces : français, anglais, espagnol, italien, portugais (ADR-249, ADR-276). Français par défaut et en repli. Relecture par une personne de langue maternelle avant la production (OP-N298). **Libellés du catalogue dans les cinq langues** (ADR-416, remplace ADR-274). **Refus d'un terminal hors ligne** : chaque refus porte un code stable, et le texte existe dans les cinq langues dans l'application ; un test vérifie que chaque code a ses cinq messages (ADR-417, à coder). Message envoyé (SMS, WhatsApp, e-mail) : langue enregistrée du destinataire (festivalier : celle de l'application au moment de la demande ; personnel : sa préférence, à ajouter au modèle de données, ADR-417), sinon celle de l'événement, sinon le français ; aujourd'hui les notifications du personnel partent en français seulement (OP-N315) |
+| Accessibilité | **Back-office : WCAG 2.2 niveau AA** (ADR-414). **App festivalier : WCAG 2.1 niveau AA.** **App des terminaux : WCAG 2.1 niveau AA, plus** un retour visuel et sonore, ou une vibration, à chaque succès et à chaque échec ; un texte lisible en taille ; un contraste lisible en plein soleil ; aucune information portée par la couleur seule. Contrôle automatique dans chaque application. Défauts connus à corriger au back-office : contraste (OP-N251) et focus des dialogues (OP-N259) |
+| Compatibilité des terminaux | Versions minimales d'Android et d'iOS, mémoire et autonomie hors ligne visée : **à fixer** par la campagne de mesure sur les téléphones (action 2 de `POINTS_OUVERTS.md` §7) ; aucune valeur n'est écrite d'ici là (ADR-417) |
+| Profils de charge | En plus des ventes (ADR-417) : reconnexion massive de 200 terminaux après 30 minutes de coupure ; rafale de demandes de snapshots ; pointe de recharges au guichet. Les seuils chiffrés sont fixés par le banc de charge de la mission 13 |
 | Observabilité | Journaux structurés avec `X-Request-Id`, métriques (latence, erreurs, taille des files hors ligne), alertes des contrôles §12.2 |
 | Sauvegardes | Continues, chiffrées, copiées dans une seconde région (à choisir, ADR-65). **Perte admise pendant `LIVE` : 5 minutes de données au plus (ADR-402).** Essai de restauration chronométré avant le premier événement réel ; les anonymisations sont rejouées (§13.5) |
 | Limite de débit générale | Départ : 300 requêtes par minute et par personne, 600 par terminal ; jamais sur les lots hors ligne. Valeurs réglables, à confirmer au test de charge (audit, C-D08-003) ; au-delà, `429` (§10.1). À coder |
@@ -1731,9 +1752,11 @@ Valeurs d'énumération PostgreSQL, colonnes d'historique (`event.refund_deadlin
 
 **Mesures à faire** (mission 13, liste unique) : latence réseau depuis Dakar, **dès maintenant**, car elle peut changer la région (OP-N11) ; lots de 5 000 bracelets (OP-N61) ; import de l'imprimeur (OP-N66) ; verrou des essais de PIN (OP-N80) ; plusieurs instances et recherches (OP-N193, OP-N195, OP-N205) ; ralentissement des lots hors ligne qui s'enchaînent (`docs/10-charte-performance-securite.md`).
 
-**Environnements (audit, D-042 ; ADR-406).** Deux : la démo (mode développement, données fictives) et la production, sans environnement de recette. La recette de la V1, le test de charge, le test d'intrusion et l'essai de restauration se font sur la production avant son ouverture ; ses données sont ensuite effacées. Les clés, comptes et données de la démo NE DOIVENT JAMAIS servir en production.
+**Environnements (ADR-413, remplace ADR-406).** Trois : la démo (mode développement, données fictives), la **recette** (même configuration que la production : mêmes services, clés et comptes de test, données fictives) et la production. La recette de la V1, le test de charge, le test d'intrusion, l'essai de restauration et chaque migration sont faits en recette ; la production ne reçoit que ce qui a passé en recette. Les clés, comptes et données de la démo ou de la recette NE DOIVENT JAMAIS servir en production.
 
-**Guide d'exploitation.** Il DOIT exister et avoir été essayé avant le premier événement réel : mise en service, migration, retour arrière, restauration, arrêt d'urgence, suivi d'un jour d'événement, fiches d'incident (§13.6). Sans lui, la reprise en 1 heure ne peut pas être tenue.
+**Topologie de production (ADR-417).** Elle est écrite avant la mission 13 : plusieurs instances de l'API derrière un répartiteur ; une base avec un réplica dans une autre zone ; un serveur d'identité de production ; des compteurs de limite de débit partagés entre les instances ; la liste des points uniques de défaillance.
+
+**Guide d'exploitation.** Il DOIT exister et avoir été essayé avant le premier événement réel : mise en service, migration, retour arrière, restauration, arrêt d'urgence, suivi d'un jour d'événement, fiches d'incident (§13.6). Il contient aussi l'astreinte pendant `LIVE` (échelle de gravité, délais de prise en compte, canal d'alerte nommé) et le support de terrain pour les stands et le guichet (numéro, canal, horaires). Sans lui, la reprise en 1 heure ne peut pas être tenue.
 
 ## 16. Critères d'acceptation
 
@@ -1747,7 +1770,7 @@ La V1 est acceptée quand chaque critère a sa preuve. Les nombres d'assertions 
 | 2 | Les cas du moteur (§5.5) passent en tests unitaires TypeScript | CI |
 | 3 | Le scénario de référence rejoué par l'API donne exactement les soldes attendus ; un second rejeu ne crée rien | CI ; même réserve que le critère 1 |
 | 4 | Les apps Flutter et le serveur produisent et vérifient les vecteurs du format B, de la dérivation et du chiffrement | Tests des apps, non commencées (§2.1) |
-| 5 | Test de charge (§15), trois événements simultanés | Rapport de mesure, sur la production avant ouverture |
+| 5 | Test de charge (§15), trois événements simultanés | Rapport de mesure, en recette |
 | 6 | Coupure : 10 terminaux hors ligne pendant 30 minutes, puis synchronisation ; zéro doublon, anomalies ouvertes, `S-ATTENTE` = somme des dépassements | Test automatisé, puis essai avec de vrais terminaux |
 | 7 | Tests minimaux V1 de `sync_protocol.md` §13 | CI |
 | 8 | Un utilisateur d'un prestataire ne lit ni ne modifie aucun objet d'un autre, par aucune route | CI (balayage de toutes les routes) |
@@ -1759,7 +1782,7 @@ La V1 est acceptée quand chaque critère a sa preuve. Les nombres d'assertions 
 | 9 | Contrat négocié : proposer, refuser, reproposer, accepter ; publication et retrait d'un événement | Scénario de bout en bout (mission v3) |
 | 10 | Clôture complète d'un événement `PLATFORM` : dette du guichet, six étapes, versement unique, verrouillage | Scénario de bout en bout |
 | 11 | Personnel : premier accès, sessions, jetons d'approbation, second facteur des administrateurs | Scénario de bout en bout, en configuration de production |
-| 12 | Back-office : parcours de chaque rôle, en cinq langues, WCAG 2.1 AA | Tests automatisés et relecture |
+| 12 | Back-office : parcours de chaque rôle, en cinq langues, WCAG 2.2 AA | Tests automatisés et relecture |
 | 13 | Une recharge réelle par Wave, Orange Money et carte, rapprochée avec le relevé | Essai réel consigné |
 | 14 | Événement annulé (ADR-399) | Scénario, une fois les modalités décidées |
 
@@ -1772,6 +1795,11 @@ La V1 est acceptée quand chaque critère a sa preuve. Les nombres d'assertions 
 | 17 | Avis écrits du juriste et de l'expert-comptable | Documents reçus, points ouverts fermés |
 | 18 | Guide d'exploitation essayé, deux personnes d'astreinte désignées, alertes reçues | Exercice consigné |
 | 19 | Plus aucun point ouvert « bloque la production » hors V2 | `audit-spec/18_D17_synthese/avant_premier_evenement_reel.md` |
+| 20 | Latence de bout en bout mesurée depuis Dakar sur les trois opérateurs ; la région n'est confirmée qu'après cette mesure (OP-N11) | Rapport de mesure |
+| 21 | Niveau de lecture NFC mesuré pour chaque modèle de téléphone recommandé ou toléré | Rapport du banc (ADR-39) |
+| 22 | Disponibilité mesurée sur un événement pilote avec la définition de §15 | Rapport du pilote |
+
+**Preuve par la CI (ADR-417).** Chaque critère 1 à 8 DOIT être lié à une étape nommée de la CI, avec son statut bloquant ou non ; les étapes qui manquent aujourd'hui (la CI distante n'a que `ledger-tests.yml`, les autres critères tournent en CI locale) sont une mission de CI.
 
 **Traçabilité (audit, D-007).** Un registre séparé donnera à chaque règle un identifiant stable et le test qui échoue si elle est violée. À créer ; les tests demandés par l'audit y entreront.
 
