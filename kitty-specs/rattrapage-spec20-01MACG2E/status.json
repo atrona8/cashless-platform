@@ -260,6 +260,9 @@
       "last_event_id": "01MAD2BJ10C5VTA96HN7Z0SP6D",
       "last_transition_at": "2026-12-21T19:48:17.056393+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Casse confirmee (confirmed_breakage, 409 BREAKAGE_MISMATCH / 422 BREAKAGE_CONFIRMATION_REQUIRED) comparee au solde paye reel avant toute ecriture ; rendu caution mode C refuse (409 DEPOSIT_NOT_REFUNDABLE) ; DEPOSIT_FROZEN couvert par test (CL097 deja mappe par WP06/WP12). Hors carte: media-port-swap.spec.ts (borne SC-007 46->50 lignes), no-balance-refund.spec.ts (confirmed_breakage, ADR-411). Mutations verifiees (4). Tests ADR-411/412 reecrits: release-chaining caution FROM_BALANCE, deposit.spec rendu mode C. Limite: bracelet mode C HELD non restituable (release_media exige caution non HELD)."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 20255,
