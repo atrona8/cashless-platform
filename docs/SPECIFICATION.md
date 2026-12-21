@@ -1490,7 +1490,7 @@ Un audit externe en deux temps est prévu (ADR-44) :
 1. **Revue de conception**, dès maintenant, sur les documents : cloisonnement entre prestataires, gestion des clés KMS, format et protection des bracelets, protocole hors ligne et passerelle. Ses conclusions peuvent modifier cette spécification.
 2. **Test d'intrusion** de l'API, de l'app terminal, de l'app festivalier et de la passerelle, avant le premier événement pilote. Aucun argent réel ne DOIT être encaissé avant la correction des failles jugées critiques ou élevées.
 
-Les outils automatiques de sécurité en CI (dépendances vulnérables, analyse statique, détection de secrets) ne sont pas exigés à ce stade. Le test de cloisonnement sur toutes les routes reste un critère d'acceptation (§16).
+La CI DOIT échouer sur une faille connue, élevée ou critique, d'une dépendance de production (ADR-395). L'analyse statique n'est pas exigée à ce stade. Le test de cloisonnement sur toutes les routes reste un critère d'acceptation (§16).
 
 ### 13.7 Scellement du journal
 

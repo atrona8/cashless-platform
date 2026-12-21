@@ -1,7 +1,9 @@
 // Limites du classement de la CI (ADR-329, OP-N296) : ce test échoue si la liste blanche s'élargit, si un push sur
 // main peut échapper à la CI complète, ou si les suites qui lisent la doc ne sont plus choisies.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { URL } from 'node:url';
 import { complet, estLeger, horsLigne, lecteursDoc, LEGER } from './classer.mjs';
 
 test('liste blanche figée (élargir = décision du porteur, ADR et ce test)', () => {
@@ -113,4 +115,15 @@ test('mesure de capacité hors ligne : sautée sur une PR du back-office ou de l
     horsLigne({ evenement: 'pull_request', ref: '', fichiers }, () => ''),
     false,
   );
+});
+
+test('failles connues des dépendances de production : contrôlées dans les deux jobs (ADR-395)', () => {
+  const workflow = readFileSync(
+    new URL('../../.github/workflows/ledger-tests.yml', import.meta.url),
+    'utf8',
+  );
+  for (const nom of ['leger', 'ledger']) {
+    const job = workflow.split(/^ {2}(?=[a-z-]+:$)/m).find((j) => j.startsWith(`${nom}:`));
+    assert.match(job ?? '', /^ +run: npm audit --omit=dev --audit-level=high$/m, nom);
+  }
 });
