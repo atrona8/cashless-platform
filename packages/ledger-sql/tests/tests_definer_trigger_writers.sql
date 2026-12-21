@@ -149,6 +149,9 @@ SELECT is((SELECT string_agg(c.relname || ':' || p.proname, ' ' ORDER BY c.relna
   'offline_policy:log_offline_policy offline_policy:offline_policy_scope_guard '
   -- Mission 14m (WP02, 0116, 0120) : demandes d'annulation (garde, contrainte différée, refus à la clôture) et limite d'essais SMS
   'operator_sms_account:operator_sms_account_rate_guard '
+  -- Mission RS (WP03, 0136, ADR-351) : other_payment_guard ne fait que lire (seuils, session) ; seul
+  -- record_other_payment écrit other_payment.
+  'other_payment:other_payment_guard '
   'payout:payout_scope_guard point_of_sale:point_of_sale_guard '
   -- Mission passerelle-locale (WP13, 0066, décision 38 du porteur) : check_balanced (déclencheur de contrainte
   -- différé posting_balanced) passe en DEFINER pour que le COMMIT d'une écriture sous cashless_edge lise `posting`
