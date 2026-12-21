@@ -1,21 +1,21 @@
 {
-  "event_count": 39,
-  "last_event_id": "01MACM2CXZZ7AE6A691V9EMBH1",
-  "materialized_at": "2026-12-21T15:38:36.796948+00:00",
+  "event_count": 63,
+  "last_event_id": "01MAD1ACJA6BGS8NVC5JB7PS09",
+  "materialized_at": "2026-12-21T19:30:10.122794+00:00",
   "mission_number": "",
   "mission_slug": "rattrapage-spec20-01MACG2E",
   "mission_type": "software-dev",
   "schema_version": 2,
   "summary": {
-    "approved": 1,
+    "approved": 4,
     "blocked": 0,
     "canceled": 0,
     "claimed": 0,
     "done": 0,
     "for_review": 0,
-    "in_progress": 2,
+    "in_progress": 1,
     "in_review": 1,
-    "planned": 17
+    "planned": 15
   },
   "work_packages": {
     "WP01": {
@@ -23,19 +23,28 @@
       "agent": "claude",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
-      "force_count": 0,
+      "force_count": 1,
       "implementer_of_record": "claude",
-      "lane": "in_review",
-      "last_event_id": "01MACKT1ZQXHKD0PD33W07FCSM",
-      "last_transition_at": "2026-12-21T15:34:03.511170+00:00",
+      "lane": "approved",
+      "last_event_id": "01MACM8WG3RQ7HKEE297VN6BQG",
+      "last_transition_at": "2026-12-21T15:42:09.411947+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Inventaire : 116 lignes, 49 à décider, 67 écarts connus, 6 corrections qui affaiblissent la sécurité. ARRET : aucune ligne alignée avant la décision du porteur, ligne par ligne (FR-002)."
+        "Inventaire : 116 lignes, 49 à décider, 67 écarts connus, 6 corrections qui affaiblissent la sécurité. ARRET : aucune ligne alignée avant la décision du porteur, ligne par ligne (FR-002).",
+        "Cycle 2 : quatre corrections de la relecture appliquees, AL-058 classee affaiblit",
+        "Cycle 2 verifie par l'orchestrateur. ARRET : aucun alignement avant la decision du porteur, ligne par ligne."
       ],
       "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/rattrapage-spec20-01MACG2E-coord/kitty-specs/rattrapage-spec20-01MACG2E/tasks/WP01-inventaire-alignement/review-cycle-2.md",
+        "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP01-inventaire-alignement/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
       "role": "reviewer",
-      "shell_pid": 71766,
-      "shell_pid_created_at": "1797867235.260301",
+      "shell_pid": 76838,
+      "shell_pid_created_at": "1797867648.358789",
       "subtasks": {
         "T001": "done",
         "T002": "done",
@@ -81,11 +90,16 @@
     "WP03": {
       "actor": "claude",
       "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
       "lane": "in_progress",
       "last_event_id": "01MACM2CXZZ7AE6A691V9EMBH1",
       "last_transition_at": "2026-12-21T15:38:36.796948+00:00",
+      "model": "__resolved_model_absent__",
+      "provider": "__resolved_provider_absent__",
+      "role": "implementer",
       "shell_pid": 73204,
       "shell_pid_created_at": "1797867473.95056"
     },
@@ -110,14 +124,26 @@
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
-      "lane": "in_progress",
-      "last_event_id": "01MACM24ZJJR6BA5019EF1P1VA",
-      "last_transition_at": "2026-12-21T15:38:28.655579+00:00",
+      "lane": "in_review",
+      "last_event_id": "01MAD1ACJA6BGS8NVC5JB7PS09",
+      "last_transition_at": "2026-12-21T19:30:10.122794+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Reste pour WP11 et WP16 : erreurs tsc du back-office (approvals/effects.ts: OTHER_PAYMENT_LOSS manquant ; finance/payouts-tab.tsx: PREPARED et BLOCKED manquants) ; Jest du back-office a relancer. Relais de la photo du reçu (getOtherPaymentReceipt, image) laissé à WP11. Décomptes à vérifier : 241 opérations dans bff/operations.ts (6 ajoutées sur 235), 235 dans apps/back-office/src/lib/api/types.ts (non touché). check.mjs : remplacement épinglé ADR-351 (décision du porteur 21/12/2026). Hors carte : dart/lib/cashless_contracts.dart (sortie du générateur). Mutations faites : exception check.mjs, contract-baseline.json, roles.json. Fichiers à relire : contract-baseline.json, check.mjs."
+      ],
       "provider": "__resolved_provider_absent__",
-      "role": "implementer",
-      "shell_pid": 73196,
-      "shell_pid_created_at": "1797867472.381768"
+      "role": "reviewer",
+      "shell_pid": 15560,
+      "shell_pid_created_at": "1797881400.193921",
+      "subtasks": {
+        "T027": "done",
+        "T028": "done",
+        "T029": "done",
+        "T030": "done",
+        "T060": "done",
+        "T061": "done",
+        "T062": "done"
+      }
     },
     "WP07": {
       "actor": "finalize-tasks",
@@ -155,11 +181,39 @@
       "last_transition_at": "2026-12-21T14:59:47.829067+00:00"
     },
     "WP12": {
-      "actor": "finalize-tasks",
-      "force_count": 0,
-      "lane": "planned",
-      "last_event_id": "01MACHVD5KHP0VNB1925G8YGX0",
-      "last_transition_at": "2026-12-21T14:59:50.579927+00:00"
+      "actor": "claude",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "approved",
+      "last_event_id": "01MAD17R79CDHE4458BCQ6AVCS",
+      "last_transition_at": "2026-12-21T19:28:43.753721+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "0139 + tests_deposit_freeze (16 ok); mutations: DRAFT retiré (échec 3-5...), contrôle de NEW.event_id retiré (échec 11,14,15); aucune retouche hors carte; garde sur état hors DRAFT, published_at = RV",
+        "Relecture WP12 : garde 0139 tenue (7 statuts, montant/mode/NULL-0, UPDATE direct, update_media_batch, ON CONFLICT, rattachement/déplacement) ; mutation DRAFT->true tuée (11 not ok). Réserves non bloquantes : course LIVE/caution sans verrou de l'événement (RV), CL097 non mappé tant que WP06 n'est pas fusionné, tests limités à LIVE.",
+        "FOR SHARE par id, preuve 2 sessions (race.sh), mutation sans FOR SHARE echoue, pgTAP CLOSING; pas de test Jest concurrent ajoute",
+        "Relecture 3 : conforme (CL097, 0139, ADR-412/414 report RV consigné), pgTAP 18/18, gardes vertes, mutation retirant le contrôle détectée, course avec la sortie de DRAFT fermée (FOR SHARE vérifié à deux sessions)"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/rattrapage-spec20-01MACG2E-coord/kitty-specs/rattrapage-spec20-01MACG2E/tasks/WP12-base-caution-figee/review-cycle-1.md",
+        "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP12-base-caution-figee/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 1645,
+      "shell_pid_created_at": "1797880360.933648",
+      "subtasks": {
+        "T063": "done",
+        "T064": "done",
+        "T065": "done",
+        "T066": "done"
+      }
     },
     "WP13": {
       "actor": "finalize-tasks",
@@ -218,11 +272,35 @@
       "last_transition_at": "2026-12-21T15:00:12.798018+00:00"
     },
     "WP21": {
-      "actor": "finalize-tasks",
+      "actor": "claude",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
-      "lane": "planned",
-      "last_event_id": "01MACHW5KRXARTYXDDF2NRYQEY",
-      "last_transition_at": "2026-12-21T15:00:15.608102+00:00"
+      "implementer_of_record": "claude",
+      "lane": "approved",
+      "last_event_id": "01MAD0ZBQQDME4VJWKVFGMF0EQ",
+      "last_transition_at": "2026-12-21T19:24:08.823575+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Plan alignment-plan.md : 27 lots L0 a L20c, 41 lignes en lots + 8 renvois ; aucun code ; 5 lignes affaiblissantes bloquees par L0 (OP, ADR, test de limite, PRD/PROMPTS) et detail porteur ; AL-046/057 bornes au porteur ; 5 lectures a confirmer (sec.2)",
+        "Review passed: 49 lignes couvertes (41 en lots L0-L20, 8 renvoyees); reserves L6/L7 LEGACY et L0 (AL-052, OP-N227) a traiter a la creation des lots"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/rattrapage-spec20-01MACG2E-coord/kitty-specs/rattrapage-spec20-01MACG2E/tasks/WP21-decoupage-alignements/review-cycle-1.md",
+        "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP21-decoupage-alignements/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 9652,
+      "shell_pid_created_at": "1797880956.849781",
+      "subtasks": {
+        "T104": "done",
+        "T105": "done",
+        "T106": "done"
+      }
     }
   }
 }
