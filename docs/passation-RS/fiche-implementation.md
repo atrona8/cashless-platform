@@ -1,0 +1,159 @@
+# Fiche commune — implémentation et relecture des lots (mission RS, rattrapage de la SPEC 2.0 : C, D, F, G et alignement)
+
+- **Dépôt** : `/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform` (`<R>`).
+- **Mission** : `rattrapage-spec20-01MACG2E` (`<M>` = `<R>/kitty-specs/rattrapage-spec20-01MACG2E`).
+- **Branche** : planification et fusion sur `feat/rattrapage-spec20`.
+
+Ne relis pas CLAUDE.md, README ni la SPECIFICATION en entier : l'essentiel est ici. **Toute commande `spec-kitty` se
+lance avec `LC_ALL=C LANG=C`**.
+
+## Démarrer
+
+1. Lance la commande du lot :
+   ```
+   cd <R>
+   LC_ALL=C LANG=C spec-kitty agent action implement WPxx --agent claude --mission rattrapage-spec20-01MACG2E
+   ```
+   Pour une relecture, c'est `… action review WPxx …`. La commande affiche le prompt du lot : c'est la source du lot.
+   Lis aussi `<M>/interfaces.md` (D, F, G) ou `<M>/interfaces-guichet.md` (C, lots WP03 à WP11), qui **font foi** sur les noms, codes, messages, chemins et la répartition des
+   fichiers communs (§3.2). **Prends le lot (claim) avant ton premier commit.**
+2. Travaille **uniquement** dans le worktree de la lane (`<R>/.worktrees/rattrapage-spec20-01MACG2E-lane-x`).
+   Fais `cd <lane> || exit 1` avant toute commande. Écrire dans le checkout principal est une faute grave.
+3. Si ta lane dépend d'autres lanes, lance d'abord, **depuis la racine du dépôt**,
+   `bash <R>/docs/passation-RS/scripts/merge-deps.sh <lettre>`.
+4. Si `node_modules/@cashless/{api,contracts,ledger-sql,shared-rules}` manque dans la lane : `mkdir -p
+   node_modules/@cashless`, puis les liens `ln -s ../../apps/api` et `../../packages/{shared-rules,contracts,ledger-sql}`.
+
+## Ce que fait la mission
+
+Décisions du porteur du 11/12/2026 (ADR-351, ADR-352) : en modèle `PLATFORM` (ADR-313, mission J), le guichet vend des
+UV payées **hors du système** (moyen « Autre » : Wave, Orange Money, carte sur TPE, virement, divers) sur les comptes
+du détenteur du guichet. `createDeskTopup` (moyens `CASH`, `OTHER`) **remplace** `createCashTopup` (retirée du contrat,
+changement en masse : `<M>/occurrence_map.yaml`). L'achat écrit `TOPUP_OTHER` (`A-AUTRE-<moyen>` → `C-CONVERSION` →
+`L-WAL-P`), **en ligne seulement** ; au-delà du seuil de preuve (10 000) : photo du reçu ou 4 derniers caractères de
+la référence ; au-delà du seuil du superviseur (50 000) : `X-Approval-Token` d'un superviseur distinct du caissier.
+Le caissier déclare chaque moyen **au comptage, à l'aveugle** ; `CASH_CLOSE` met espèces et totaux « Autre » sur
+`A-TRANSIT` (une seule dette du guichet, soldée par le dépôt existant, inchangé en droits). Relevés des comptes « Autre »
+rapprochés par l'existant ; lecture des achats sans ligne ; perte confirmée à deux (`ADJUSTMENT`). Photo chiffrée en
+base (`RECEIPT_KEYRING`), lisible par `ORGANIZER_ADMIN` et `OPERATOR_ADMIN` seulement, effacée 90 jours après le
+rapprochement. Les grands livres `LEGACY` ne changent pas ; ni `A-DETENTEUR`, ni G9, ni compensation.
+
+Mission RS (ADR-411, ADR-412, ADR-413) : la partie C ci-dessus est reprise de la mission C ; s'y ajoutent D (casse
+confirmée par le serveur, caution de mode C jamais rendue, caution figée après la publication), F (versement unique
+préparé par le système, validé par UNE personne de la plateforme, écart accepté OP-N378 ; résultat à deux ; calendrier
+du pays et du prestataire ; redevance liée), G (rappels depuis l'entrée dans l'état, escalade après 3, alertes au tableau
+de bord, enrôlement réglable de 3 à 10) et A (inventaire de l'alignement sur la SPEC, soumis au porteur).
+
+- **SPEC d'abord** : WP02 (règles de C, D, F, G écrites dans `docs/SPECIFICATION.md`). **Inventaire** : WP01.
+- **C** : base WP03 (`0136`) → WP04 (`0137`) → WP05 (`0138`, droits de C dans `post-roles.sql`) ; contrat WP06 (toute
+  la mission) ; serveur WP07 (coffre) → WP08 (achat) → WP09 (fermeture), WP10 (perte) ; back-office WP11.
+- **D** : WP12 (`0139`) → WP13 (API). **F** : WP14 (`0140`) → WP15 (API, travail planifié) → WP16 (back-office).
+  **G** : WP17 (`0141`, API) → WP18 (back-office).
+- **Passerelle et balayages** : WP19 (toute la mission). **Documents** : WP20.
+
+## Règles du projet (résumé obligatoire)
+
+- **Sécurité (règle 1)** : tout écart qui affaiblit la sécurité (droit plus large, contrôle retiré ou reporté, secret
+  plus exposé, faux gardé) est soumis au porteur **avant d'être codé** : décris-le dans ton compte rendu (risque,
+  options), ne le code pas, continue le reste. Un renforcement se fait, puis se signale.
+- **Écarts déjà acceptés** : **OP-N236** (concentration des fonds, mission J), **OP-N324** (clé des photos dans la
+  configuration du processus), **OP-N378** (versement validé par une seule personne de la plateforme, ADR-413). Aucun autre. La production reste fermée (OP-B3).
+- **Aucun faux en production** (règle 2) ; les tests existants restent verts **sans changement d'attente**, sauf le
+  renommage de `createCashTopup` (occurrence map) ; le modèle `LEGACY` ne change pas d'un octet.
+- Migrations nouvelles seulement ; jamais de `.sql` généré modifié (`tests_grand_livre_cashless.sql`,
+  `scenario_reference_test.sql`, `schema_grand_livre_cashless.sql`). **Aucune migration ne nomme un rôle
+  `cashless_*`** (droits : `post-roles.sql` : WP05 pour C ; WP14 et WP17 ajoutent les leurs à la suite, après WP05).
+- **Codes d'erreur** : CL093 et suivants : `interfaces-guichet.md` §1.5 pour C (CL093 à CL096), `interfaces.md` §1 pour D, F, G.
+- Chaque règle nouvelle entre par **un test qui échoue avant le code**.
+- **Sources (ADR-411, depuis le 21/12/2026)** : SPECIFICATION > tests exécutables > schéma réel, `openapi.yaml`,
+  `sync_protocol.md` > PRD. Un test existant qui contredit une règle de la SPEC voulue par ton lot se réécrit en citant
+  l'ADR de la règle et ADR-411 ; signale-le dans ta note. Dans la mission, `interfaces.md` et `interfaces-guichet.md` font foi.
+- **Fichiers** : seulement les `owned_files` du lot, plus une retouche hors carte justifiée en une ligne dans la note.
+  Lignes de 100 caractères au plus (SQL nouveau compris). **Aucune dépendance nouvelle.**
+- **Chaque contrôle ajouté a une mutation vérifiée** (au premier plan, jamais en tâche de fond) : sauvegarde, retire
+  le contrôle, constate l'échec, rétablis, `cmp` avec la sauvegarde, `git status --short` propre avant commit.
+- **Photo** : jamais dans un journal, une réponse d'erreur, un message de commit ni un fichier de test en clair hors
+  des fixtures minuscules générées (PNG 1×1).
+- **Fichiers temporaires** : dans `<scratchpad>/wpXX-implementation/` ou `wpXX-relecture/`, jamais à sa racine.
+
+## Base de données (Docker, partagée)
+
+- **Serveur** : `PGHOST=127.0.0.1 PGPORT=5433 PGUSER=postgres`. **`cashless_test` est réservée à l'orchestrateur.**
+  Chaque lot utilise sa propre base, `cashless_wpXX` (relecture : `cashless_rvXX`). Vérifie que `docker ps` montre
+  `cashless-platform-pg17` ; sinon, arrête-toi et signale-le.
+- **Remise à zéro**, depuis la lane : `PGDATABASE=cashless_wpXX bash packages/ledger-sql/scripts/reset-db.sh`.
+- **pgTAP** : `pg_prove` est absent du poste. Lanceur par `psql`, depuis la racine de la lane :
+  `PGDATABASE=cashless_wpXX bash <R>/docs/passation-RS/scripts/pgtap.sh` (toutes les suites) ou
+  `… pgtap.sh tests/<f>.sql` (chemin relatif à `packages/ledger-sql`). Il échoue sur un `not ok`, une erreur SQL ou un
+  plan non tenu. `reset-db` avant pgTAP si Jest a tourné sur la base. Ne cherche pas à installer `pg_prove`.
+- **Jest**, depuis `apps/api` de la lane, **dans le même appel Bash** :
+  1. `export PGDATABASE=cashless_wpXX; source ../../tools/dev-db/env.sh; env | grep DATABASE_URL` : **toutes** les
+     URL doivent viser ta base ;
+  2. puis `SKIP_LATENCY=1 npx jest <chemin> --runInBand --forceExit`.
+- **Mode accéléré** (décision du porteur du 02/12/2026) : seulement les tests ciblés de ton lot ; la batterie complète
+  est lancée une fois par l'orchestrateur avant la PR. **Interdits** : jamais de batterie complète, jamais de test en
+  tâche de fond. Ne touche jamais à l'API partagée du porteur (ngrok, `exports/cashless-api`). Aucun `pkill`.
+- **Instabilités connues** : `claim-code-order.spec.ts`, `auth-keys.spec.ts`, `transverse/migrate-lock.spec.ts`,
+  `vendor-pin-bounds.spec.ts`, `tests_event_ledger.sql` 63-66, `sync-pack-verified-bound.spec.ts` sous charge.
+
+## Fin d'implémentation
+
+1. `npx eslint <tes fichiers TS>`, `npx prettier --check <tes fichiers>`, `npx tsc --noEmit -p apps/api/tsconfig.json`
+   (et `-p apps/gateway/tsconfig.json` si tu touches la passerelle).
+2. Dans la lane : `git add <tes fichiers>` (et `git rm` des fichiers supprimés), puis
+   `git commit -m "feat(WPxx): …"`, message terminé par `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
+   Jamais de push. WP06 : le message contient aussi les lignes `Décision du porteur : 11/12/2026 ADR-351` et
+   `Décision du porteur : 21/12/2026 ADR-413`.
+3. `LC_ALL=C LANG=C spec-kitty agent tasks mark-status <Txxx…> --status done --mission rattrapage-spec20-01MACG2E`.
+4. `bash <R>/docs/passation-RS/scripts/align-lane.sh <lettre>` avant `move-task`. Si la garde `kitty-specs` bloque :
+   **pas de `--force`**, signale-le.
+5. `LC_ALL=C LANG=C spec-kitty agent tasks move-task WPxx --to for_review --mission rattrapage-spec20-01MACG2E
+   --note "…"` (retouches hors carte, écarts, mutations).
+6. Compte rendu final de 25 lignes au plus : commits et fichiers ; fichiers supprimés ; retouches hors carte ; écarts
+   (renforcent ou affaiblissent la sécurité) ; points soumis au porteur ; fichiers à faire relire par une personne ;
+   preuves.
+
+## Relecture (agent distinct de l'implémenteur)
+
+- **Tente de casser** : voir la section « Relecture : à tenter de casser (mission J) » ci-dessous.
+- **Gardes transverses à relancer** selon le diff : `tests_execute_grants.sql`, `tests_definer_search_path.sql`,
+  `tests_default_acl.sql`, `tests_platform_ledger.sql`, `tests_conversion_guard.sql`,
+  `tests_platform_views_payout.sql`, `tests_desk_other_payment.sql`, `tests_cash_close_by_method.sql`,
+  `tests_receipts_gaps_loss.sql`, suites `tests_edge_*.sql`,
+  `apps/api/test/unit/errors/sqlstate-map.spec.ts`, `test/integration/transverse/errors.spec.ts`,
+  `node tools/contract-stability/check.mjs`.
+- **Verdict** : `… move-task WPxx --to approved --note "…"`, ou `--to planned --review-feedback-file <fichier>`. Pas de
+  `--force`. Compte rendu final de 20 lignes au plus.
+
+## Relecture : à tenter de casser (mission C)
+
+Un achat « Autre » écrit sur un grand livre `LEGACY`, hors ligne, par la passerelle ou sans session ouverte de
+l'auteur ; une UV « Autre » sans débit d'`A-AUTRE-*` ; un achat au-dessus d'un seuil accepté sans preuve ou sans
+superviseur, ou validé par le caissier lui-même, ou avec un jeton rejoué, ou un jeton d'une autre requête ; un seuil
+relevé au-dessus du plafond du prestataire ; une session fermée sans déclaration d'un moyen utilisé ; un comptage qui
+révèle le théorique au caissier ; un `CASH_CLOSE` dont la dette ne vaut pas compté + déclarés ; une dette « Autre »
+qui laisse passer `SETTLING` ; un dépôt au-delà de la dette ; une perte écrite par une seule personne, deux fois, sur
+un achat rapproché, ou au-delà de la dette ; une photo lisible par un caissier, un superviseur, un autre prestataire,
+ou après l'effacement ; une photo dans un journal ; un démarrage en production sans `RECEIPT_KEYRING` ; un fichier
+non JPEG/PNG ou de plus de 2 Mio accepté ; `createCashTopup` encore servie ; un corps de fonction repris avec une
+différence non annoncée ; un `.sql` généré modifié ; une migration qui nomme un rôle.
+
+## Relecture : à tenter de casser (D, F, G)
+
+Une restitution qui passe avec une casse confirmée différente du solde payé, ou sans montant alors qu'un solde reste ;
+une écriture faite avant le refus ; une caution de mode C rendue ; une caution changée après la publication ; un
+versement préparé par une personne, pour un événement pas encore en `SETTLING`, avant sa date, en double, nul ou négatif ;
+une validation par un autre rôle que `PLATFORM_ADMIN`, au-delà du justificatif ; un résultat validé par la personne qui
+l'a saisi ; un prestataire qui valide, bloque ou règle son propre versement ; un jour fermé passé ou déjà utilisé qui se
+retire ; un jour fermé d'un autre prestataire lu ou écrit ; une redevance payée sans versement lié, deux fois, ou avec un
+montant différent ; un justificatif d'un prestataire lu par un autre ; `cashless_maint` qui lit un montant ou écrit au
+grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son échéance, en double ; une escalade avant le
+3e rappel ; un réglage d'enrôlement au-delà de 10 ; un texte manquant en es, it ou pt.
+
+## Consignes issues de l'analyse et des relectures
+
+(Complété par l'orchestrateur au fil de la mission.)
+
+- Consignes héritées de l'analyse de la mission C (11/12/2026) : voir `docs/passation-C/fiche-implementation.md`, même
+  section ; elles valent pour WP03 à WP11 (numéros de lot de RS : C-WP01→WP03, WP02→WP04, WP03→WP05, WP04→WP06,
+  WP06→WP07, WP05→WP08, WP07→WP09, WP08→WP10, WP10→WP11, WP09→WP19, WP11→WP20).

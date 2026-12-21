@@ -382,6 +382,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-410 | Noms rendus avec chaque vente ; nom du vendeur lisible par tous ceux qui voient la vente (mission 14o, OP-N377) | Acceptée, décision du porteur du 21/12/2026 |
 | ADR-411 | La SPEC passe au premier rang de la règle de priorité (R1 de la SPEC 2.0) ; tests, schéma et contrat alignés sur elle ; modifie ADR-307 et ADR-394 | Acceptée, décision du porteur du 21/12/2026, risque accepté |
 | ADR-412 | Mission RS : restes de C, D, F et G de la SPEC 2.0 en une mission, avec le code, avant MU ; modifie l'ordre d'ADR-408 et de D-046 | Acceptée, décision du porteur du 21/12/2026, risque accepté |
+| ADR-413 | Versement unique préparé par le système, validé par une personne de la plateforme ; la plateforme agit sur le versement, le prestataire le lit ; redevance liée à un versement `PLATFORM` (mission RS, OP-N378) | Acceptée, décision du porteur du 21/12/2026, risque accepté |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7700,4 +7701,15 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Risque accepté.** Les règles d'argent de C, D et F sont écrites dans le modèle actuel, puis reprises par MU au retrait de `LEGACY` : une partie du travail est faite deux fois. Parade : RS n'écrit rien pour `LEGACY` (`PLATFORM` seul, ADR-313) ; MU garde les tests de RS comme critères.
 - **Risque accepté.** C change le contrat avant RV, qui devait le négocier en une fois : RV repart du contrat après RS.
 - **Référence.** `PROMPTS-A-ENVOYER.md`, mission RS ; `PRD.md` §8.
+
+## ADR-413 — Versement unique préparé par le système et validé par une personne de la plateforme
+
+- **Statut** : Acceptée, décision du porteur du 21/12/2026 (mission RS, `DM-01MACGM8N84GRGKGH4F5FFHNKG`, `DM-01MACGMG3KAQS4EVB7ZMAAG4D0`, `DM-01MACGMQEFC7D4CC0YF2H06Y0Z`). Applique ADR-295 et ADR-296 au modèle `PLATFORM` (ADR-313). **Écart consigné : OP-N378** (contrôle humain réduit).
+- **Contexte.** Le versement unique de la plateforme au prestataire était préparé par une personne et validé par une seconde (`create_payout_batch`), par le prestataire lui-même. ADR-295 veut une préparation par le système, à date connue ; ADR-296 une validation par celui qui paie.
+- **Décision.** (1) Le système prépare le versement à `ends_at` + délai, jamais avant `SETTLING`, sans écriture au grand livre. (2) Un `PLATFORM_ADMIN` le valide ; la validation écrit `PAYOUT_INITIATED`, montant relu et borné au justificatif. (3) La plateforme bloque et débloque avec un motif visible du prestataire. (4) Le résultat (payé ou échec) est saisi par un `PLATFORM_ADMIN` et validé par un autre (ADR-397). (5) Le prestataire lit son versement, sa date et le motif ; il ne le prépare plus (réduction de droits). (6) Le justificatif est lisible par le `PLATFORM_ADMIN` (OP-N237 levé). (7) Une ligne de redevance ne passe `PAID` qu'avec un versement `CONFIRMED` au bénéficiaire `PLATFORM`, même événement et même montant ; un second paiement est refusé.
+- **Risque.** Une seule personne de la plateforme engage l'argent à verser, contre deux avant.
+- **Mission qui le lève.** HE (alertes et second facteur), ou demande du porteur : validation remise à deux personnes.
+- **Condition de levée.** Second facteur obligatoire pour `PLATFORM_ADMIN` et alerte à chaque validation, ou retour à la validation à deux.
+- **Test de borne.** La validation est refusée à toute personne qui n'est pas `PLATFORM_ADMIN`, à tout montant supérieur au justificatif et à tout bénéficiaire hors `OPERATOR`, `PLATFORM`, `LEGAL` ; la préparation est refusée à toute personne ; le résultat validé par la personne qui l'a saisi est refusé (mission RS, lot des versements).
+- **À faire relire par une personne** : la fonction de préparation, `settle_payout`, les droits de `cashless_maint` et `cashless_platform`.
 
