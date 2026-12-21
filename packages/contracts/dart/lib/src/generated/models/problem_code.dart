@@ -166,6 +166,27 @@ import 'package:json_annotation/json_annotation.dart';
 ///   (code faux, expiré, annulé, épuisé, inconnu ou compte non activable) (mission E).
 /// - `USER_HAS_OTHER_MANAGERS` (403) : désactivation refusée, la personne a des rôles hors de la gestion de.
 ///   l'appelant ; ces rôles ne sont pas listés (mission E).
+/// - `OTHER_PAYMENT_NOT_ALLOWED` (409, `CL093`) : paiement « Autre » refusé (grand livre `LEGACY`, source hors.
+///   ligne ou passerelle) (mission C, ADR-351).
+/// - `OTHER_PAYMENT_PROOF_REQUIRED` (422, `CL094`) : preuve du paiement « Autre » exigée au-delà du seuil de.
+///   preuve (mission C).
+/// - `OTHER_COUNT_MISSING` (409, `CL096`) : fermeture refusée, un moyen « Autre » utilisé n'a pas de total.
+///   déclaré au dernier comptage (mission C).
+/// - `RECEIPT_INVALID` (422) : photo du reçu refusée, ni JPEG ni PNG ou de plus de 2 Mio (mission C, ADR-352).
+/// - `BREAKAGE_MISMATCH` (409) : casse confirmée différente du solde payé réel du bracelet (mission RS, ADR-412).
+/// - `BREAKAGE_CONFIRMATION_REQUIRED` (422) : un solde payé reste et la restitution ne porte pas.
+///   `confirmed_breakage` (mission RS).
+/// - `DEPOSIT_NOT_REFUNDABLE` (409) : caution de mode `FROM_BALANCE` (mode C), jamais rendue (mission RS).
+/// - `DEPOSIT_FROZEN` (409, `CL097`) : caution d'un lot changée après la publication de l'événement.
+///   (mission RS).
+/// - `PAYOUT_TRANSITION_REFUSED` (409, `CL098`) : transition de versement interdite (`PREPARED`, `BLOCKED`,.
+///   résultat) (mission RS, ADR-413).
+/// - `PAYOUT_SAME_PERSON` (409, `CL099`) : résultat de versement validé par la personne qui l'a saisi.
+///   (mission RS).
+/// - `CLOSED_DAY_LOCKED` (409, `CL100`) : jour fermé passé ou ayant servi à dater un versement, non retirable.
+///   (mission RS).
+/// - `ROYALTY_PAYOUT_MISMATCH` (409, `CL101`) : redevance sans versement `PLATFORM` confirmé du même événement.
+///   et du même montant, ou déjà liée (mission RS).
 ///
 @JsonEnum()
 enum ProblemCode {
@@ -386,7 +407,31 @@ enum ProblemCode {
   @JsonValue('ACTIVATION_CODE_INVALID')
   activationCodeInvalid('ACTIVATION_CODE_INVALID'),
   @JsonValue('USER_HAS_OTHER_MANAGERS')
-  userHasOtherManagers('USER_HAS_OTHER_MANAGERS');
+  userHasOtherManagers('USER_HAS_OTHER_MANAGERS'),
+  @JsonValue('OTHER_PAYMENT_NOT_ALLOWED')
+  otherPaymentNotAllowed('OTHER_PAYMENT_NOT_ALLOWED'),
+  @JsonValue('OTHER_PAYMENT_PROOF_REQUIRED')
+  otherPaymentProofRequired('OTHER_PAYMENT_PROOF_REQUIRED'),
+  @JsonValue('OTHER_COUNT_MISSING')
+  otherCountMissing('OTHER_COUNT_MISSING'),
+  @JsonValue('RECEIPT_INVALID')
+  receiptInvalid('RECEIPT_INVALID'),
+  @JsonValue('BREAKAGE_MISMATCH')
+  breakageMismatch('BREAKAGE_MISMATCH'),
+  @JsonValue('BREAKAGE_CONFIRMATION_REQUIRED')
+  breakageConfirmationRequired('BREAKAGE_CONFIRMATION_REQUIRED'),
+  @JsonValue('DEPOSIT_NOT_REFUNDABLE')
+  depositNotRefundable('DEPOSIT_NOT_REFUNDABLE'),
+  @JsonValue('DEPOSIT_FROZEN')
+  depositFrozen('DEPOSIT_FROZEN'),
+  @JsonValue('PAYOUT_TRANSITION_REFUSED')
+  payoutTransitionRefused('PAYOUT_TRANSITION_REFUSED'),
+  @JsonValue('PAYOUT_SAME_PERSON')
+  payoutSamePerson('PAYOUT_SAME_PERSON'),
+  @JsonValue('CLOSED_DAY_LOCKED')
+  closedDayLocked('CLOSED_DAY_LOCKED'),
+  @JsonValue('ROYALTY_PAYOUT_MISMATCH')
+  royaltyPayoutMismatch('ROYALTY_PAYOUT_MISMATCH');
 
   const ProblemCode(this.json);
 

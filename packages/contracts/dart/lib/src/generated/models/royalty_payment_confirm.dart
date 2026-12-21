@@ -8,7 +8,11 @@ part 'royalty_payment_confirm.g.dart';
 
 @JsonSerializable()
 class RoyaltyPaymentConfirm {
-  const RoyaltyPaymentConfirm({required this.paidOn, required this.reference});
+  const RoyaltyPaymentConfirm({
+    required this.paidOn,
+    required this.reference,
+    this.payoutId,
+  });
 
   factory RoyaltyPaymentConfirm.fromJson(Map<String, Object?> json) =>
       _$RoyaltyPaymentConfirmFromJson(json);
@@ -16,6 +20,10 @@ class RoyaltyPaymentConfirm {
   @JsonKey(name: 'paid_on')
   final DateTime paidOn;
   final String reference;
+
+  /// Versement `PLATFORM` confirmé auquel la redevance est liée ; exigé par le serveur (ADR-413).
+  @JsonKey(name: 'payout_id')
+  final String? payoutId;
 
   Map<String, Object?> toJson() => _$RoyaltyPaymentConfirmToJson(this);
 }

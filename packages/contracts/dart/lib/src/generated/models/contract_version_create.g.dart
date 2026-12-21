@@ -31,6 +31,11 @@ ContractVersionCreate _$ContractVersionCreateFromJson(
     _$ContractVersionCreateChargebackBearerEnumMap,
     json['chargeback_bearer'],
   ),
+  payoutDelay: (json['payout_delay'] as num?)?.toInt(),
+  payoutDayType: $enumDecodeNullable(
+    _$ContractVersionCreatePayoutDayTypeEnumMap,
+    json['payout_day_type'],
+  ),
 );
 
 Map<String, dynamic> _$ContractVersionCreateToJson(
@@ -43,6 +48,8 @@ Map<String, dynamic> _$ContractVersionCreateToJson(
   'breakage_organizer_bps': instance.breakageOrganizerBps,
   'operator_fee_basis': instance.operatorFeeBasis,
   'chargeback_bearer': instance.chargebackBearer,
+  'payout_delay': instance.payoutDelay,
+  'payout_day_type': instance.payoutDayType,
 };
 
 const _$ContractVersionCreatePlatformFeeModeEnumMap = {
@@ -68,4 +75,9 @@ const _$ContractVersionCreateOperatorFeeBasisEnumMap = {
 const _$ContractVersionCreateChargebackBearerEnumMap = {
   ContractVersionCreateChargebackBearer.organizer: 'ORGANIZER',
   ContractVersionCreateChargebackBearer.valueOperator: 'OPERATOR',
+};
+
+const _$ContractVersionCreatePayoutDayTypeEnumMap = {
+  ContractVersionCreatePayoutDayType.business: 'BUSINESS',
+  ContractVersionCreatePayoutDayType.calendar: 'CALENDAR',
 };

@@ -17,6 +17,7 @@ ClosedDay _$ClosedDayFromJson(Map<String, dynamic> json) => ClosedDay(
       : DateTime.parse(json['on_date'] as String),
   label: json['label'] as String,
   createdAt: DateTime.parse(json['created_at'] as String),
+  operatorId: json['operator_id'] as String?,
 );
 
 Map<String, dynamic> _$ClosedDayToJson(ClosedDay instance) => <String, dynamic>{
@@ -28,6 +29,7 @@ Map<String, dynamic> _$ClosedDayToJson(ClosedDay instance) => <String, dynamic>{
   'on_date': instance.onDate?.toIso8601String(),
   'label': instance.label,
   'created_at': instance.createdAt.toIso8601String(),
+  'operator_id': instance.operatorId,
 };
 
 const _$ClosedDayKindEnumMap = {

@@ -11,6 +11,7 @@ RoyaltyPaymentConfirm _$RoyaltyPaymentConfirmFromJson(
 ) => RoyaltyPaymentConfirm(
   paidOn: DateTime.parse(json['paid_on'] as String),
   reference: json['reference'] as String,
+  payoutId: json['payout_id'] as String?,
 );
 
 Map<String, dynamic> _$RoyaltyPaymentConfirmToJson(
@@ -18,4 +19,5 @@ Map<String, dynamic> _$RoyaltyPaymentConfirmToJson(
 ) => <String, dynamic>{
   'paid_on': instance.paidOn.toIso8601String(),
   'reference': instance.reference,
+  'payout_id': instance.payoutId,
 };

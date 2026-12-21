@@ -13,6 +13,9 @@ _$CashSessionsCashSessionIdCountsRequestBodyFromJson(
   countedAmount: (json['counted_amount'] as num).toInt(),
   countedAt: DateTime.parse(json['counted_at'] as String),
   note: json['note'] as String?,
+  otherTotals: (json['other_totals'] as List<dynamic>?)
+      ?.map((e) => OtherCountLine.fromJson(e as Map<String, dynamic>))
+      .toList(),
 );
 
 Map<String, dynamic> _$CashSessionsCashSessionIdCountsRequestBodyToJson(
@@ -21,4 +24,5 @@ Map<String, dynamic> _$CashSessionsCashSessionIdCountsRequestBodyToJson(
   'counted_amount': instance.countedAmount,
   'counted_at': instance.countedAt.toIso8601String(),
   'note': instance.note,
+  'other_totals': instance.otherTotals,
 };

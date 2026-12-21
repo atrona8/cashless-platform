@@ -2,7 +2,7 @@
 // Régénérer : npm run generate -w @cashless/contracts
 import type { components } from './openapi';
 
-/** Valeurs de l'énumération ProblemCode, dans l'ordre du contrat (109 codes). */
+/** Valeurs de l'énumération ProblemCode, dans l'ordre du contrat (121 codes). */
 export const PROBLEM_CODES = [
   'VALIDATION_FAILED',
   'UNAUTHENTICATED',
@@ -113,4 +113,16 @@ export const PROBLEM_CODES = [
   'STAFF_PIN_INVALID',
   'ACTIVATION_CODE_INVALID',
   'USER_HAS_OTHER_MANAGERS',
+  'OTHER_PAYMENT_NOT_ALLOWED',
+  'OTHER_PAYMENT_PROOF_REQUIRED',
+  'OTHER_COUNT_MISSING',
+  'RECEIPT_INVALID',
+  'BREAKAGE_MISMATCH',
+  'BREAKAGE_CONFIRMATION_REQUIRED',
+  'DEPOSIT_NOT_REFUNDABLE',
+  'DEPOSIT_FROZEN',
+  'PAYOUT_TRANSITION_REFUSED',
+  'PAYOUT_SAME_PERSON',
+  'CLOSED_DAY_LOCKED',
+  'ROYALTY_PAYOUT_MISMATCH',
 ] as const satisfies readonly components['schemas']['ProblemCode'][];

@@ -18,6 +18,13 @@ Payout _$PayoutFromJson(Map<String, dynamic> json) => Payout(
   initiatedAt: DateTime.parse(json['initiated_at'] as String),
   initiatedBy: json['initiated_by'] as String,
   approvedBy: json['approved_by'] as String,
+  dueDate: json['due_date'] == null
+      ? null
+      : DateTime.parse(json['due_date'] as String),
+  preparedAt: json['prepared_at'] == null
+      ? null
+      : DateTime.parse(json['prepared_at'] as String),
+  blockedReason: json['blocked_reason'] as String?,
   externalReference: json['external_reference'] as String?,
   failureReason: json['failure_reason'] as String?,
   confirmedBy: json['confirmed_by'] as String?,
@@ -37,6 +44,9 @@ Map<String, dynamic> _$PayoutToJson(Payout instance) => <String, dynamic>{
   'currency': instance.currency,
   'method': instance.method,
   'status': instance.status,
+  'due_date': instance.dueDate?.toIso8601String(),
+  'prepared_at': instance.preparedAt?.toIso8601String(),
+  'blocked_reason': instance.blockedReason,
   'external_reference': instance.externalReference,
   'failure_reason': instance.failureReason,
   'initiated_at': instance.initiatedAt.toIso8601String(),
@@ -59,4 +69,6 @@ const _$PayoutStatusEnumMap = {
   PayoutStatus.initiated: 'INITIATED',
   PayoutStatus.confirmed: 'CONFIRMED',
   PayoutStatus.failed: 'FAILED',
+  PayoutStatus.prepared: 'PREPARED',
+  PayoutStatus.blocked: 'BLOCKED',
 };
