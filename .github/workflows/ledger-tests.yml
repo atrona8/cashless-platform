@@ -158,6 +158,8 @@ jobs:
         run: |
           test "$(npm config get ignore-scripts)" = "true"
           npm ci --ignore-scripts
+      - name: Failles connues des dépendances de production (ADR-395)
+        run: npm audit --omit=dev --audit-level=high
       - name: Classement de la CI (limites figées)
         run: node --test tools/ci/classer.test.mjs
       - name: Lint et vérification des types
@@ -291,6 +293,8 @@ jobs:
         run: |
           test "$(npm config get ignore-scripts)" = "true"
           npm ci --ignore-scripts
+      - name: Failles connues des dépendances de production (ADR-395)
+        run: npm audit --omit=dev --audit-level=high
 
       - name: Suites pgTAP générées à jour
         run: npm run check:generated -w @cashless/ledger-sql

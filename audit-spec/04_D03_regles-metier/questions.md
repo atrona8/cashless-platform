@@ -41,3 +41,10 @@
 - recommandation: A
 - constat_lié: C-D03-006
 - statut: RÉPONDU
+
+### Q-D03-07
+- question: Un événement terminé en juin : ses UV restantes passent-elles en casse à son règlement, ou seulement le 31 janvier ? (D-016, C-D03-001)
+- options: A. Au règlement, comme dans le code actuel ; le 31 janvier balaie ce qui reste, dont les portefeuilles communs | B. Seulement le 31 janvier : l'événement ne peut pas être clos avant | C. Je ne sais pas, à voir avec le directeur
+- recommandation: A
+- constat_lié: C-D03-001
+- statut: RÉPONDU

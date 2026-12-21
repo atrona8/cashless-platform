@@ -4,8 +4,7 @@ Rien n'est appliqué avant la phase 3.
 
 | Source | Fichier | Section | Correction |
 |---|---|---|---|
-| D-013 | docs/SPECIFICATION.md | §4.2, §4.3, §4.4 | `funds_holder` = détenteur du guichet en `PLATFORM` ; le sens ancien réservé à `LEGACY` |
-| D-013 | docs/DECISIONS_ADR.md | ADR-385, 389, 390 | Nouvel ADR qui les modifie et cite l'ADR-313 |
+| D-013 | docs/SPECIFICATION.md ; docs/DECISIONS_ADR.md ; PRD.md | §3.1, §4.2 à §4.4, §6.5, annexe A ; précise ADR-385 sans le changer ; `issuer` du PRD | Le détenteur des fonds reste un élément du contrat négocié (ADR-385, choix de la revue v3 gardé). En modèle `PLATFORM`, il tient les espèces du guichet ; l'argent reçu en ligne et les UV restent à la plateforme (ADR-313, en service). |
 | D-013, C-D02-002 | docs/SPECIFICATION.md ; PRD.md | §3.1, §6.5 ; paramètres | Émetteur = plateforme ; réseau borné à l'organisateur de l'événement ; `issuer` retiré |
 | C-D02-003 | docs/SPECIFICATION.md | §3.4, §4.3, §4.4 | Versements : préciser `LEGACY`, `PLATFORM` ou hors système |
 | C-D02-004, C-D02-006 | docs/SPECIFICATION.md | annexe A | Définir UV, crédits payés et offerts, et les termes manquants |

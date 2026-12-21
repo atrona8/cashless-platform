@@ -53,7 +53,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-41 | Bracelets exclusivement cashless : abandon des bracelets-billets | Acceptée |
 | ADR-42 | App festivalier : compte par téléphone, perte avec relais QR, consultation anonyme par code | Modifiée par ADR-57 et ADR-64 |
 | ADR-43 | Caisses tierces reportées en V2 | Acceptée |
-| ADR-44 | Audit de sécurité : revue de conception maintenant, test d'intrusion avant le pilote | Acceptée |
+| ADR-44 | Audit de sécurité : revue de conception maintenant, test d'intrusion avant le pilote | Acceptée ; Modifiée par ADR-395 |
 | ADR-45 | Cible de charge V1 : festivals moyens à grands, démontrée à deux fois | Acceptée |
 | ADR-46 | Scellement périodique du journal plutôt que chaînage par transaction | Acceptée |
 | ADR-47 | Éléments de schéma critiques écrits et testés avant la remise à l'agent | Modifiée par ADR-54 |
@@ -364,6 +364,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-392 | Revue spécification v3 : version du profil gardée par écriture, profil permanent, `valid_from` du contrat, API des contrats par événement | Proposée, 17 décembre 2026 |
 | ADR-393 | Revue spécification v3 : hors ligne autorisé par le prestataire pour chaque événement, accepté par l'organisateur, plafonds rabaissés seulement | Acceptée, décision du porteur du 17/12/2026 |
 | ADR-394 | Priorité des sources : un ADR accepté postérieur au schéma prime sur lui (audit, D-001) | Acceptée, décision du porteur du 17/12/2026 |
+| ADR-395 | Contrôle automatique des failles connues des dépendances (alertes GitHub et CI) | Acceptée, décision du porteur du 18/12/2026 |
 | ADR-396 | Robustesse de l'API : une seule fabrique de pools, coupure de PostgreSQL sans arrêt du processus, délais de connexion et HTTP | Acceptée, lot autorisé par le porteur le 18/12/2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
@@ -7507,9 +7508,20 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Alternatives écartées.** Garder §0.3 telle quelle, le schéma en retard primant jusqu'à la migration (B) ; appliquer ADR-305 R1 tout de suite (C).
 - **Références.** ADR-291, ADR-305, ADR-307 ; `audit-spec/registre_decisions.csv` (D-001, D-002).
 
+## ADR-395 — Contrôle automatique des failles connues des dépendances
+
+- **Statut** : Acceptée, décision du porteur du 18/12/2026 (audit de la spécification, question Q-D09-04, décision D-037). **Renforcement.** Modifie ADR-44 (« pas d'outils de sécurité imposés dans la CI ») et lève OP-N37 pour les dépendances.
+- **Contexte.** Rien ne signalait une faille publiée dans une dépendance. Contrôle fait le 18/12/2026 : aucune faille connue en production, 25 modérées dans les outils de développement.
+- **Décision.** (1) Les alertes de dépendances de GitHub sont actives sur le dépôt. (2) La CI lance `npm audit --omit=dev --audit-level=high` dans les jobs `ledger` et `leger` : une faille élevée ou critique d'une dépendance de production fait échouer la CI. Les outils de développement ne bloquent pas.
+- **Conséquences.** Une PR sans rapport peut échouer le jour où une faille est publiée : la dépendance se met à jour dans une PR à part. La CI dépend du registre npm pour cette étape.
+- **Alternatives écartées.** Alertes seules (rien n'est bloqué) ; aucun contrôle.
+- **Reste ouvert.** Analyse statique du code (OP-N37). La détection des secrets est déjà active sur le dépôt public.
+- **Test.** `tools/ci/classer.test.mjs` échoue si l'étape disparaît d'un des deux jobs ou si son seuil baisse.
+- **Références.** SPEC §13.6 ; ADR-44 ; OP-N37.
+
 ## ADR-396 — Robustesse de l'API face à une coupure de PostgreSQL
 
-- **Statut** : Acceptée, lot autorisé par le porteur le 18/12/2026 (mission CP, charte NODE-1 à NODE-3). Numéro 395 réservé par la PR #78.
+- **Statut** : Acceptée, lot autorisé par le porteur le 18/12/2026 (mission CP, charte NODE-1 à NODE-3).
 - **Contexte.** Aucun pool de `apps/api` n'écoutait `error`. La perte d'une connexion arrêtait le processus, au repos comme pendant une transaction (`pg-pool` retire alors son écouteur) : redémarrage ou bascule de la base, mais aussi délai `idle_in_transaction_session_timeout` (10 s) de nos propres rôles. L'attente d'une connexion n'avait pas de limite, et les délais HTTP étaient ceux de Node.
 - **Décision.**
   1. `db/create-pool.ts` est la seule fabrique de pools de l'API ; un test d'architecture refuse tout autre `new Pool`.
