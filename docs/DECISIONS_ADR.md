@@ -367,6 +367,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-395 | Contrôle automatique des failles connues des dépendances (alertes GitHub et CI) | Acceptée, décision du porteur du 18/12/2026 |
 | ADR-397 | Résultat d'un versement à deux personnes, payé comme en échec ; modifie ADR-214 (audit, D-009) | Acceptée, décision du porteur du 18/12/2026 ; à coder (mission v3) |
 | ADR-398 | Acceptation du contrat par un seul `ORGANIZER_ADMIN` réauthentifié ; avertissement si un seul administrateur (audit, D-011, D-012) | Acceptée, décision du porteur du 18/12/2026 ; à coder (mission v3) |
+| ADR-399 | Événement annulé : soldes payés remboursés hors du système ; seule exception à ADR-302 (audit, D-022) | Acceptée, décision du porteur du 18/12/2026 ; modalités ouvertes (OP-N373), pas codée |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7496,6 +7497,7 @@ Décision du porteur : 10/12/2026 ADR-341.
 ## ADR-393 — Revue spécification v3 : hors ligne autorisé par le prestataire, accepté par l'organisateur
 
 - **Statut** : Acceptée, décision du porteur du 17/12/2026 (décision du porteur, revue de cohérence sur les ventes, branche `revue-specification-v3`). Remplace la hiérarchie à trois niveaux de l'organisateur (général, événement, terminal) de la SPEC §9.3 ; touche ADR-305 (action `OFFLINE_LIMITS_CHANGE`).
+- **Migration, tranchée le 18/12/2026 (audit, D-025, ex OP-N362).** Les plafonds en vigueur sont recopiés dans chaque événement non clos : pour chaque terminal, valeur effective avant = valeur effective après, vérifiée par un test.
 - **Décision.** (1) Le prestataire autorise ou non le hors ligne **pour chaque événement** et fixe les plafonds maximaux de cet événement (niveau `OPERATOR_CEILING`, rattaché à l'événement, et non plus au prestataire en général). (2) L'organisateur accepte ou non de faire du hors ligne pour l'événement (`EVENT`, `offline_enabled`) ; il peut rabaisser les plafonds, jamais les augmenter ; un champ vide hérite de la valeur du prestataire pour l'événement. (3) L'organisateur peut fixer des plafonds propres à certains terminaux (`DEVICE`), au plus égaux à ceux de l'événement. (4) Le réglage général de l'organisateur (portée `ORGANIZER`) est retiré. (5) Hors ligne interdit tant que le prestataire n'a rien posé pour l'événement. (6) Les changements de plafond restent à deux personnes (`OFFLINE_LIMITS_CHANGE`, ADR-74). (7) Le prestataire peut toujours couper un terminal.
 - **Raison.** Le prestataire porte le risque de perte hors ligne ; il décide donc le principe et les maximums, événement par événement, et l'organisateur ne peut que s'y tenir ou se restreindre.
 - **Risque.** Renforce le contrôle (autorisation du prestataire ajoutée) ; aucun écart de sécurité. Une valeur supérieure refusée à l'écriture, et rabotée à la lecture si le prestataire baisse après coup.
@@ -7550,3 +7552,13 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Raison.** Choix du porteur ; la recommandation était deux personnes pour (1) et une condition avant `LIVE` pour (2).
 - **Levée.** Aucune prévue. À revoir si un contrat est accepté à tort, ou avec la double authentification des administrateurs (D-036), qui réduit le risque du compte volé.
 - **Tests à écrire (mission v3).** Refus sans réauthentification récente ; refus de tout autre rôle que `ORGANIZER_ADMIN` ; avertissement affiché avec un seul administrateur actif.
+
+## ADR-399 — Événement annulé : soldes payés remboursés hors du système
+
+- **Statut** : Acceptée, décision du porteur du 18/12/2026 (audit, Q-D04-01, décision D-022). Modifie ADR-302 (point 2) sur ce seul cas. **Pas encore codée ; relecture du juriste requise avant le premier événement réel.**
+- **Contexte.** Aucun statut ne décrivait un événement annulé. Un événement `LIVE` ne pouvait qu'aller vers la clôture, où les UV achetées passent en casse : les festivaliers auraient perdu leur argent pour un événement qui n'a pas eu lieu (constat C-D04-001, bloquant).
+- **Décision.** Un événement peut être annulé. Les soldes payés sont remboursés hors du système, à partir d'une liste produite par celui-ci.
+- **À décider avant de coder** (OP-N373) : statuts de départ ; qui annule, à deux personnes ; qui paie ; type d'écriture qui solde les portefeuilles ; sort des crédits offerts, des cautions, des ventes déjà faites et des bracelets anonymes.
+- **Conséquences.** Nouveau statut d'événement et nouvelle écriture (migration, contrat), dans la petite mission « annulation d'un événement », après la mission v3 (D-046).
+- **Risque d'ici là.** Un événement annulé ne peut pas être traité par le système. Bloque le premier événement réel.
+- **Alternative écartée.** Garder la casse, comme pour un événement terminé.

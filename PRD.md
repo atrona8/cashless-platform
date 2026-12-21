@@ -79,6 +79,8 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 - Plafonds réglementaires ; niveau d'identification calculé (KYC au guichet, 4 derniers caractères de la pièce). (§6.3)
 - Plusieurs devises : un portefeuille par devise sur un même bracelet. (§6.4)
 - Règles du réseau limité (pas de transfert, ni retrait ni remboursement de solde, pas d'intérêt, durée limitée). (§6.5)
+- Événement annulé : soldes payés remboursés hors du système, depuis une liste produite par celui-ci ; seule exception
+  au non-remboursement ; modalités à préciser avec le juriste (ADR-399, OP-N373). (§12.1)
 
 ### 2.4 Bracelets NFC (§7)
 - MIFARE Ultralight EV1, format B 1.0 (28 octets, CRC), identité opaque, aucun montant sur la puce. (§7.1, §7.2)
