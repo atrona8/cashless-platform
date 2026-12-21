@@ -35,3 +35,5 @@ Exception au gel des documents sources, accordée par le porteur le 18/12/2026, 
 - **D-002** : ADR-383 à 391 et 393 « Acceptée » ; ADR-392 reste « Proposée ». Le statut manquant d'ADR-154 et d'ADR-182 à 188 reste à demander.
 
 D-003, D-004 et D-005 attendent la fin de l'audit.
+
+Demande du 21/12/2026 : supprimer `docs/SPECIFICATION-2.0-CIBLE.md` après intégration de son contenu dans `docs/SPECIFICATION.md`. Analyse faite : `19_fusion_spec_2_0/contenu_non_integre.md` (et `.csv`). Choix de méthode de fusion non encore tranché.
