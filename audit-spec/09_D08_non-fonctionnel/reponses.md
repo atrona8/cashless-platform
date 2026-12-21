@@ -9,3 +9,5 @@ Réponses du porteur du 21/12/2026.
 - Q-D08-05 : A (D-063)
 - Q-D08-06 : « Je ne sais pas » (NON_TRANCHÉ). Recommandation conservée : A, quatre critères ajoutés à §16.
 - Q-D08-07 : A (D-064)
+
+**Mise à jour du 21/12/2026** : Q-D08-06 : A, quatre critères ajoutés à §16 (D-080). Versions mobiles non fournies : hypothèse « à fixer » (D-081).

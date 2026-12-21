@@ -10,3 +10,5 @@ Réponses du porteur du 21/12/2026.
 - Q-D09-06 : A. Liste fermée de données interdites (RÉPONDU, D-035)
 - Q-D09-07 : A. Registre de menaces (RÉPONDU, D-036)
 - Q-D09-08 : B. Revue de conception externe non faite (RÉPONDU, D-037)
+
+**Mise à jour du 21/12/2026** : Q-D09-04 : B. ADR-44 tel quel (D-079), écart de sécurité choisi par le porteur contre la recommandation ; un ADR doit le consigner.
