@@ -36,7 +36,7 @@
     },
     "WP02": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": null,
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
@@ -49,6 +49,7 @@
         "SPEC 1.4 (suite) : règles de C, D, F, G écrites (commit f4237d225). Tableau FR->section dans le compte rendu. A relancer apres ce lot : Jest back-office action-roles.test.ts (nouvelle ligne OTHER_PAYMENT_LOSS du tableau 3.4 : WP11 ajoute l'entree dans APPROVAL_ACTION_ROLES). Points au porteur : portee de enrollment_max_failures_per_hour (code seul), rappels d'un evenement LIVE apres sa fin, alerte 48 h sur PREPARED, LEGACY sans ADR-397."
       ],
       "provider": "__resolved_provider_absent__",
+      "review": null,
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/rattrapage-spec20-01MACG2E-coord/kitty-specs/rattrapage-spec20-01MACG2E/tasks/WP02-spec-dabord/review-cycle-1.md",
         "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP02-spec-dabord/review-cycle-1.md",
@@ -56,13 +57,13 @@
         "verdict": "changes_requested"
       },
       "role": "reviewer",
-      "shell_pid": 68788,
-      "shell_pid_created_at": "1797866865.831095",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
       "subtasks": {
-        "T006": "done",
-        "T007": "done",
-        "T008": "done",
-        "T009": "done"
+        "T006": "planned",
+        "T007": "planned",
+        "T008": "planned",
+        "T009": "planned"
       }
     },
     "WP03": {
