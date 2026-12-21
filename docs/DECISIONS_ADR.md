@@ -365,6 +365,8 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-393 | Revue spécification v3 : hors ligne autorisé par le prestataire pour chaque événement, accepté par l'organisateur, plafonds rabaissés seulement | Acceptée, décision du porteur du 17/12/2026 |
 | ADR-394 | Priorité des sources : un ADR accepté postérieur au schéma prime sur lui (audit, D-001) | Acceptée, décision du porteur du 17/12/2026 |
 | ADR-395 | Contrôle automatique des failles connues des dépendances (alertes GitHub et CI) | Acceptée, décision du porteur du 18/12/2026 |
+| ADR-397 | Résultat d'un versement à deux personnes, payé comme en échec ; modifie ADR-214 (audit, D-009) | Acceptée, décision du porteur du 18/12/2026 ; à coder (mission v3) |
+| ADR-398 | Acceptation du contrat par un seul `ORGANIZER_ADMIN` réauthentifié ; avertissement si un seul administrateur (audit, D-011, D-012) | Acceptée, décision du porteur du 18/12/2026 ; à coder (mission v3) |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -3392,7 +3394,7 @@ Décision n° 6 du porteur (17/11/2026) ; consigné le 17/11/2026.
 
 Décision n° 18 du porteur (17/11/2026, revue post-fusion, RISK-1) ; consigné le 17/11/2026.
 
-- **Statut** : Acceptée. **Renforcement** (règle 1 de `CLAUDE.md`) ; amende FR-012.
+- **Statut** : Acceptée. **Renforcement** (règle 1 de `CLAUDE.md`) ; amende FR-012. **Modifiée par ADR-397** : `PAYOUT_CONFIRMED` passe aussi à deux personnes.
 - **Contexte.** `settle_payout` (0085) écrivait le résultat d'un versement avec une seule personne et inscrivait comme valideur de la transaction `BACKOFFICE` celui du lot, qui n'avait pas agi. Un `PAYOUT_FAILED` recrédite le droit : une seule personne pouvait faire sortir puis rentrer l'argent (même risque que le `FAILED` d'un remboursement, décision 13 et ADR-191 de la 9a).
 - **Décision.** `PAYOUT_FAILED` exige une personne distincte du préparateur (`payout.initiated_by`, auteur de la demande d'approbation) et du valideur (`payout.approved_by`). Elle est le valideur réel de la transaction ; l'auteur de la transaction est le préparateur. `PAYOUT_CONFIRMED` reste à une seule personne (inchangé). Le refus est `403 FORBIDDEN` côté API (code existant, détail « Un échec ne peut être déclaré par la personne qui a préparé ou validé le lot de versements. ») et `CL041` côté base (code existant, déjà mappé `FORBIDDEN`). Aucun code ajouté au contrat ; `openapi.yaml` inchangé.
 - **Mise en oeuvre.** Migration `0089_payout_failed_second_person.sql` (`CREATE OR REPLACE` de `settle_payout`, 0085 intacte) ; garde dans `payouts.service.ts` avant toute écriture.
@@ -7343,7 +7345,7 @@ Décision du porteur : 10/12/2026 ADR-341.
   `set_event_status`, immutabilité à `LIVE`), opérations OpenAPI (proposer, accepter, refuser), droits des rôles.
 - **Décisions du porteur (17/12/2026).** Le contrat `PLATFORM_OPERATOR` n'est pas négocié. Les contrats existants
   passent `ACCEPTED` à la migration. La proposition du prestataire vaut son acceptation.
-- **Reste à décider.** Le droit d'accepter pour `ORGANIZER_ADMIN` (SPEC §3.2).
+- **Tranché le 18/12/2026** (ADR-398) : un seul `ORGANIZER_ADMIN`, réauthentifié, accepte ou refuse.
 
 ## ADR-385 — Revue spécification v3 : le détenteur des fonds fait partie du contrat
 
@@ -7517,3 +7519,24 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Reste ouvert.** Analyse statique du code (OP-N37). La détection des secrets est déjà active sur le dépôt public.
 - **Test.** `tools/ci/classer.test.mjs` échoue si l'étape disparaît d'un des deux jobs ou si son seuil baisse.
 - **Références.** SPEC §13.6 ; ADR-44 ; OP-N37.
+
+> ADR-396 (robustesse de l'API) est sur la branche `feat/robustesse-api` ; son numéro est réservé.
+
+## ADR-397 — Résultat d'un versement à deux personnes
+
+- **Statut** : Acceptée, décision du porteur du 18/12/2026 (audit, Q-D01-01, décision D-009). **Renforcement.** Modifie ADR-214, qui laissait `PAYOUT_CONFIRMED` à une personne. **Pas encore codée.**
+- **Contexte.** SPEC §3.4 et §11.4 se contredisaient (constat C-D01-002). Une personne seule pouvait déclarer payé un versement qui ne l'était pas.
+- **Décision.** Le résultat d'un versement est saisi par une personne et validé par une autre, payé comme en échec. La règle propre à l'échec (personne distincte du préparateur et du valideur du lot) reste.
+- **Conséquences.** `settle_payout` (migration), `confirmPayout` (contrat), écran du back-office. Portée par la mission v3 (D-030). D'ici là, le code suit l'ADR-214.
+- **Test à écrire.** Une confirmation par une seule personne est refusée, par l'API et par la base.
+- **Alternative écartée.** Garder l'ADR-214.
+- **À faire relire par une personne** : `settle_payout`.
+
+## ADR-398 — Une seule personne accepte le contrat ; avertissement si un seul administrateur
+
+- **Statut** : Acceptée, décisions du porteur du 18/12/2026 (audit, Q-D01-03 et Q-D01-04, décisions D-011 et D-012). Clôt la réserve d'ADR-384. **Pas encore codée.**
+- **Décision.** (1) Un seul `ORGANIZER_ADMIN`, réauthentifié depuis moins de 300 s, accepte ou refuse le contrat d'un événement ; la décision est journalisée. (2) Un organisateur ou un prestataire qui n'a qu'un administrateur actif voit un avertissement au back-office ; rien n'est bloqué avant `LIVE`.
+- **Risques acceptés.** (1) Une personne seule, ou un compte volé, engage l'organisateur sur le détenteur des fonds, les pertes et les frais (OP-N371). (2) Le manque d'un second administrateur se découvre au règlement ou à la clôture (OP-N372).
+- **Raison.** Choix du porteur ; la recommandation était deux personnes pour (1) et une condition avant `LIVE` pour (2).
+- **Levée.** Aucune prévue. À revoir si un contrat est accepté à tort, ou avec la double authentification des administrateurs (D-036), qui réduit le risque du compte volé.
+- **Tests à écrire (mission v3).** Refus sans réauthentification récente ; refus de tout autre rôle que `ORGANIZER_ADMIN` ; avertissement affiché avec un seul administrateur actif.

@@ -159,7 +159,7 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 - **[Retiré par la mission B, ADR-307 et ADR-309 : historique, plus aucun remboursement de solde.]** Remboursement partiel
   en espèces au guichet **sans restitution du bracelet** (décision du porteur du 23/11/2026,
   mission 9c) : tout ou partie du solde payé rendu en espèces, bracelet gardé actif, **permis ou non par l'organisateur**
-  pour chaque événement (désactivé par défaut) ; seconde personne au-delà de `event.cash_refund_single_max` ; crédits
+  pour chaque événement (désactivé par défaut) ; seconde personne au-delà de `event.deposit_cash_return_single_max` ; crédits
   offerts et caution non touchés. Aujourd'hui le solde ne se rend en espèces qu'à la restitution (`releaseMedia`) : écart
   avec SPECIFICATION §8.5 relevé le 23/11/2026, résolu par cette mission (route et réglage nouveaux, soumis au porteur).
   Réalise ADR-53 (point 3) ; seuil de la seconde personne appliqué au cumul des rendus partiels (ADR-190).
