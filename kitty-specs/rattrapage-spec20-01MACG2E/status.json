@@ -191,7 +191,8 @@
       "notes": [
         "0139 + tests_deposit_freeze (16 ok); mutations: DRAFT retiré (échec 3-5...), contrôle de NEW.event_id retiré (échec 11,14,15); aucune retouche hors carte; garde sur état hors DRAFT, published_at = RV",
         "Relecture WP12 : garde 0139 tenue (7 statuts, montant/mode/NULL-0, UPDATE direct, update_media_batch, ON CONFLICT, rattachement/déplacement) ; mutation DRAFT->true tuée (11 not ok). Réserves non bloquantes : course LIVE/caution sans verrou de l'événement (RV), CL097 non mappé tant que WP06 n'est pas fusionné, tests limités à LIVE.",
-        "FOR SHARE par id, preuve 2 sessions (race.sh), mutation sans FOR SHARE echoue, pgTAP CLOSING; pas de test Jest concurrent ajoute"
+        "FOR SHARE par id, preuve 2 sessions (race.sh), mutation sans FOR SHARE echoue, pgTAP CLOSING; pas de test Jest concurrent ajoute",
+        "Relecture 3 : conforme (CL097, 0139, ADR-412/414 report RV consigné), pgTAP 18/18, gardes vertes, mutation retirant le contrôle détectée, course avec la sortie de DRAFT fermée (FOR SHARE vérifié à deux sessions)"
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
