@@ -16,8 +16,8 @@ Dernière mise à jour : 19/12/2026. Code non lu. Rigueur standard.
 | D09 Sécurité | Appliquer | **Répondu le 21/12/2026** : 7 questions sur 8 (D-031 à D-037) ; Q-D09-04 non tranchée |
 | D10 Vie privée et légal | Appliquer | **Répondu le 21/12/2026** : 8 questions sur 8 (D-038 à D-045) |
 | D11 Architecture | Allégé | **Répondu le 21/12/2026** : 3 questions sur 3 (D-049 à D-051) ; D-050 à confirmer |
-| D12 Exploitation | Allégé | **Questions envoyées** : 5 constats (4 MAJEUR, 1 MINEUR groupé), 5 questions (Q-D12-01 à 05), en attente de réponse |
-| D13 Tests | Appliquer | **Questions envoyées** : 5 constats (4 MAJEUR, 1 MINEUR groupé), 5 questions (Q-D13-01 à 05), en attente de réponse |
+| D12 Exploitation | Allégé | **Répondu le 21/12/2026** : 5 questions sur 5 (D-065 à D-068) |
+| D13 Tests | Appliquer | **Répondu le 21/12/2026** : 5 questions sur 5 (D-069 à D-072) |
 | D14 Migration | Appliquer | **Questions envoyées** : 4 constats (3 MAJEUR, 1 MINEUR groupé), 3 questions (Q-D14-01 à 03), en attente de réponse |
 | D15 Risques | Allégé | **Questions envoyées** : 4 constats (3 MAJEUR, 1 MINEUR groupé), 3 questions (Q-D15-01 à 03), en attente de réponse |
 | D16 Préparation pour une IA | Appliquer | **Répondu le 21/12/2026** : 3 questions sur 3 (D-046 à D-048) |
