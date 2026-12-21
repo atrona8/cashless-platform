@@ -356,6 +356,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N372 | Audit (D-012, ADR-398) : **un seul administrateur actif n'est pas bloqué avant `LIVE`**, seulement averti ; les actions à deux personnes peuvent rester bloquées au règlement ou à la clôture ; risque accepté le 18/12/2026 | Non | Non | Mission v3 (avertissement au back-office) |
 | OP-N373 | Audit (D-022, ADR-399) : **événement annulé**, remboursement des soldes payés hors du système décidé, modalités ouvertes : statuts de départ, qui annule, qui paie, type d'écriture, crédits offerts, cautions, ventes déjà faites, bracelets anonymes | Oui (petite mission « annulation ») | Oui | Porteur du projet, avec le juriste |
 | OP-N374 | Audit (D-031, ADR-401) : **non-remboursement annoncé par les conditions générales seulement** ; un festivalier anonyme au guichet n'accepte aucune condition ; conditions à rédiger | Non | Oui | Juriste, puis porteur du projet |
+| OP-N375 | Audit (D-039, ADR-404) : **fermeture du compte et copie des données par le support seulement** ; refus possible par les magasins d'applications ; procédure de support à écrire | Non | Oui | Mission d'anonymisation (outil et procédure) ; mission de l'app festivalier (règles des magasins) |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -2112,37 +2113,33 @@ la mission 5a.**
 
 ### Questions au juriste (condition d'ADR-48, ADR-38, OP-N12)
 
-À poser par écrit, avec SPECIFICATION §4.4, §6.3, §6.5, §13.5 et ADR-11, ADR-38, ADR-48 :
-
-1. L'instruction BCEAO n° 001-01-2024 (ou un autre texte en vigueur) exclut-elle de son champ les instruments utilisables seulement dans un réseau limité (un organisateur, ses événements et ses commerçants) ? Si oui, à quelles conditions exactes (nombre ou type de commerçants, montants, durée, fournisseur unique) ?
-2. Le modèle décrit en §6.5 (pas de transfert, pas de retrait sauf remboursement du solde, pas de rémunération, validité limitée) remplit-il ces conditions ? Y a-t-il une déclaration ou une notification à faire à la BCEAO ?
-3. Qui porte le risque réglementaire : l'organisateur émetteur, le prestataire, ou la plateforme ? Le choix du détenteur des fonds (ADR-11) change-t-il la réponse ?
-4. Des plafonds s'appliquent-ils dans ce régime (solde, recharges mensuelles, avec ou sans identification) ? Lesquels ? Les montants de l'instruction 008-05-2015 sont-ils encore applicables ?
-5. Un portefeuille durable, utilisable sur plusieurs événements du même organisateur (`wallet_scope = ORGANIZER`), reste-t-il dans l'exclusion ?
-6. Le paiement par carte et par mobile money pour recharger, et le remboursement vers mobile money, posent-ils une contrainte particulière ?
-7. Si l'exclusion ne s'applique pas : quels types d'établissements agréés peuvent servir d'adossement, et quelles obligations restent au projet ?
-8. Stockage des pièces d'identité (ADR-38) : le minimum enregistré au guichet (type de pièce, pays, 4 derniers caractères du numéro, date d'expiration, sans photo) suffit-il aux obligations d'identification ? Faut-il conserver une copie ou le numéro complet, et pendant combien de temps ?
-9. Durées de conservation (OP-N12) : combien de temps garder les écritures comptables et les historiques des festivaliers identifiés, pays par pays (CDP au Sénégal) ? L'anonymisation des données personnelles 13 mois après la dernière activité est-elle acceptable ?
+**Juriste pas encore choisi (D-038) : action la plus urgente avant tout argent réel.** La liste à jour des 19 questions, à joindre
+à la demande de devis, est dans `audit-spec/11_D10_vie-privee-legal/questions_juriste.md`. Elle remplace celle du 30/09/2026, qui
+décrivait un modèle abandonné (solde remboursé, organisateur émetteur). Aucune mission ne doit figer davantage le modèle d'argent
+avant l'avis, hors ce qui est déjà en service.
 
 ### Questions à l'expert-comptable (OP-N3)
 
-À poser par écrit, avec SPECIFICATION §5.2, §5.3, §5.5, §12.3, ADR-09, ADR-12, le classeur et le scénario de référence :
+Réécrites le 21/12/2026 sur le modèle en service : la plateforme émet les UV et tient l'argent en ligne ; elle verse une somme par
+événement au prestataire, qui paie l'organisateur et les commerçants (SPECIFICATION §4.4, §5.2, §11.4, §12.3).
 
-1. Casse : les soldes non réclamés peuvent-ils être acquis, après quel délai, et au profit de qui (organisateur, prestataire, compte légal) ? Quel traitement comptable pour chacun ?
-2. Taxes sur les frais et commissions : quel taux, et quel fait générateur (vente, encaissement, clôture de l'événement) ?
-3. Écart de taxe par période (ADR-09) : la taxe est extraite par transaction et par bénéficiaire ; son total peut différer de quelques unités d'une taxe calculée sur le total de la période. Cet écart est-il acceptable, et faut-il une écriture de régularisation ?
-4. Caution acquise (bracelet non rendu) : est-elle taxable, à quel taux et à quelle date ?
-5. Correspondance SYSCOHADA indicative (SPECIFICATION §12.3, table `account_mapping`) : est-elle juste pour un organisateur émetteur et détenteur des fonds ? Quels comptes changent si le prestataire est émetteur ou détenteur ?
+1. Casse : les UV non dépensées sont perdues au règlement de l'événement, ou à la remise à zéro annuelle. Chez qui sont-elles un
+   produit (organisateur, prestataire, compte légal), et à quelle date ?
+2. Comment la plateforme comptabilise-t-elle l'argent reçu des festivaliers et les UV dues ? Et le prestataire, l'argent qu'il reçoit
+   pour l'organisateur et les commerçants ?
+3. Taxes sur les frais et commissions : quel taux, et quel fait générateur (vente, encaissement, clôture) ?
+4. Écart de taxe par période (ADR-09) : la taxe est extraite par transaction ; son total peut différer de quelques unités d'une taxe
+   calculée sur la période. Est-ce acceptable, faut-il une régularisation ?
+5. Caution acquise (bracelet non rendu ou caution jamais rendue) : taxable, à quel taux et à quelle date ?
+6. Espèces du guichet, dues à la plateforme : comment les écrire chez le prestataire ou l'organisateur qui les tient ?
+7. La correspondance SYSCOHADA indicative (SPECIFICATION §12.3) suppose un organisateur émetteur et détenteur des fonds : quels
+   comptes pour la plateforme, le prestataire et l'organisateur dans le modèle actuel ?
 
 ## 4. Ordre de décision conseillé
 
-1. **Condition d'ADR-48** : choisir le juriste et lui envoyer ses questions (§3, questions 1 à 9 ; action 8). La réponse écrite est exigée avant le premier événement réel.
-2. **Campagne NFC** : validation de la puce, campagne de mesure et mesure de latence (actions 1 à 3), avant le code de l'app terminal ; elle conditionne la liste des téléphones et OP-N11.
-3. **Questions de la revue de cohérence n° 1** (OP-N21 à OP-N38, §8) : toutes traitées le 1er octobre 2026 ; restent les points reportés (§6).
-4. **Questions de la revue de cohérence n° 2** : toutes tranchées le 2 octobre 2026 (§9).
-5. **OP-N3** : envoyer les questions à l'expert-comptable (action 9), en parallèle du développement.
-6. **OP-B1 et OP-B2** sont tranchés (ADR-70, ADR-66) : plus aucun point ne bloque le code.
-7. Les autres points peuvent attendre le premier pilote.
+Remplacé par l'ordre de travail validé par le porteur le 18/12/2026 (D-046) : `audit-spec/18_D17_synthese/ordre_de_travail.md`.
+À lancer tout de suite par le porteur : juriste, expert-comptable, auditeur de sécurité, accès Wave, Orange Money et SMS, mesure de
+latence depuis Dakar.
 
 ## 5. Points tranchés
 

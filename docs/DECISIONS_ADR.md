@@ -372,6 +372,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-401 | Le festivalier est informé du non-remboursement par les conditions générales seulement (audit, D-031) | Acceptée, décision du porteur du 18/12/2026, risque accepté |
 | ADR-402 | Panne grave pendant `LIVE` : 5 minutes de données perdues au plus, reprise en 1 heure ; trois événements simultanés ; complète ADR-45 (audit, D-033, D-034) | Acceptée, décisions du porteur du 18/12/2026 ; à prouver |
 | ADR-403 | Double authentification obligatoire des administrateurs (audit, D-036) | Acceptée, décision du porteur du 18/12/2026 ; à configurer (mission d'hébergement) |
+| ADR-404 | Fermeture du compte et copie des données sur demande au support, sans écran dans l'app (audit, D-039) | Acceptée, décision du porteur du 18/12/2026, risque accepté |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7600,3 +7601,12 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Décision.** Second facteur obligatoire pour `PLATFORM_ADMIN`, `OPERATOR_ADMIN` et `ORGANIZER_ADMIN`, configuré à la première connexion dans Keycloak. La démo n'est pas concernée.
 - **Conséquences.** Procédure de perte du téléphone, à deux personnes. Portée par la mission d'hébergement.
 - **Test à écrire.** Pas de session d'administrateur sans second facteur, en configuration de production.
+
+## ADR-404 — Fermeture du compte et copie des données par le support
+
+- **Statut** : Acceptée, décision du porteur du 18/12/2026 (audit, Q-D10-02, décision D-039).
+- **Décision.** Le festivalier demande au support la fermeture de son compte ou la copie de ses données ; l'app n'a pas d'écran pour cela.
+- **Risque accepté (OP-N375).** Traitement manuel, demandes oubliées. Les magasins d'applications demandent en général une suppression de compte dans l'app : la publication peut être refusée.
+- **Raison.** Choix du porteur ; la recommandation était un écran dans l'app.
+- **Levée.** Vérifier les règles des magasins avant la publication (mission de l'app festivalier) ; ajouter l'écran si elles l'exigent ou si le juriste le demande.
+- **À écrire.** Procédure de support (preuve d'identité, délai, trace), avec l'outil d'anonymisation (D-028).

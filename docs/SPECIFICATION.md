@@ -1511,7 +1511,7 @@ Tâches planifiées ; tout échec DOIT déclencher une alerte à l'exploitation.
 - **Festivalier** (dans l'app) : recharges, crédits offerts, frais, cautions, achats, casse.
 - **Organisateur** : ventes internes, commissions, droits de place, frais festivaliers, casse, cautions acquises, moins frais PSP, frais du prestataire, crédits offerts consommés et pertes ; cautions encore détenues.
 - **Prestataire** : frais facturés, part de casse, moins la redevance. **Plateforme** : redevance par prestataire et par devise.
-- **Export comptable** par entité, par la table `account_mapping` (entité, `purpose`, type de transaction → compte légal), qui DOIT être configurable et non codée. Correspondance indicative SYSCOHADA pour un organisateur émetteur et détenteur des fonds (à valider, OP-N3) :
+- **Export comptable** par entité, par la table `account_mapping` (entité, `purpose`, type de transaction → compte légal), qui DOIT être configurable et non codée. Correspondance indicative SYSCOHADA, **écrite pour l'ancien modèle** où l'organisateur était émetteur et détenteur des fonds ; à refaire avec l'expert-comptable pour le modèle `PLATFORM` (OP-N3) :
 
 | Opération | Débit | Crédit |
 |---|---|---|
@@ -1578,6 +1578,9 @@ Appareil rooté, attestation invalide ou application altérée : révocation. Co
 | Journal local d'un terminal | Reprise | 7 à 30 jours après acquittement (§9.8) | Effacement par l'app |
 
 Les durées « à fixer » bloquent la production.
+
+- **Droits des personnes (ADR-404, OP-N375).** La fermeture du compte et la copie des données se font sur demande au support, sans écran dans l'app. Le support suit une procédure écrite : preuve d'identité, délai, trace. Elle s'appuie sur l'outil d'anonymisation (D-028) ; les écritures restent, sans lien nominatif.
+- **Responsable du traitement, déclarations à la CDP, registre des traitements, mineurs** : non fixés, en attente du juriste. Le registre se tirera du tableau ci-dessus.
 - Localisation des données : région paramétrable ; `eu-west-3` (Paris) à titre provisoire (ADR-65).
 
 ### 13.6 Audit de sécurité externe
