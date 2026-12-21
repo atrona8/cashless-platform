@@ -380,6 +380,8 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-408 | Tri des ADR-243 à 306 et des missions restantes de la SPEC 2.0 ; fin de la réserve d'ADR-307 (audit, D-003, D-044, D-045) | Acceptée, décision du porteur du 18/12/2026 |
 | ADR-409 | Graphes d'un événement au back-office : quatre lectures ; `MERCHANT_ADMIN` lit les deux premières pour ses propres ventes (mission 14o) | Acceptée, décision du porteur du 21/12/2026 |
 | ADR-410 | Noms rendus avec chaque vente ; nom du vendeur lisible par tous ceux qui voient la vente (mission 14o, OP-N377) | Acceptée, décision du porteur du 21/12/2026 |
+| ADR-411 | La SPEC passe au premier rang de la règle de priorité (R1 de la SPEC 2.0) ; tests, schéma et contrat alignés sur elle ; modifie ADR-307 et ADR-394 | Acceptée, décision du porteur du 21/12/2026, risque accepté |
+| ADR-412 | Mission RS : restes de C, D, F et G de la SPEC 2.0 en une mission, avec le code, avant MU ; modifie l'ordre d'ADR-408 et de D-046 | Acceptée, décision du porteur du 21/12/2026, risque accepté |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7682,3 +7684,20 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Risque accepté (OP-N377).** L'organisateur et le superviseur voient le nom affiché des vendeurs de commerçants externes, pour les ventes de leurs événements. Donnée personnelle de personnel, sans statut, PIN ni contact.
 - **Bornes et tests.** `getVendor` et `listVendors` gardent la borne d'ADR-377 (`404`). `sales.spec.ts` échoue si la vente rend un autre champ du vendeur, ou si la fiche s'ouvre.
 - **Levée.** Avis du juriste sur l'affichage du nom des vendeurs (données du personnel), ou demande d'un commerçant externe : nom masqué hors de la borne d'ADR-377.
+
+## ADR-411 — La SPEC passe au premier rang de la règle de priorité (R1 de la SPEC 2.0)
+
+- **Statut** : Acceptée, décision du porteur du 21/12/2026, à la demande du collaborateur. Modifie ADR-307 (décision 1 : ordre gardé, R1 écarté) et ADR-394 ; met en vigueur le point 1 d'ADR-305 (R1 = C), jusqu'ici écarté.
+- **Décision.** (1) Ordre en cas de contradiction : `SPECIFICATION.md`, puis les tests exécutables (pgTAP, cas du moteur, vecteurs), puis le schéma réel (ADR-400), `openapi.yaml` et `sync_protocol.md`, puis `PRD.md`. (2) Un test, une migration ou un contrat qui contredit la SPEC est en défaut : il est aligné sur elle par une modification qui cite l'ADR de la règle et ADR-411, jamais la SPEC sur lui en silence. (3) Une règle de la SPEC marquée « à coder » avec la mission qui la porte reste un écart connu jusqu'à cette mission ; ce n'est pas un défaut à corriger ailleurs. (4) Les tests restent le garde-fou de l'exécution : on n'en retire aucun sans le remplacer par un test de la règle de la SPEC.
+- **Bornes de sécurité.** Un alignement qui affaiblit la sécurité (droit plus large, contrôle retiré, secret plus exposé) reste soumis au porteur avant d'être codé (règle du 13/10/2026), même si la SPEC le demande.
+- **Risque accepté.** Une erreur de la SPEC n'est plus arrêtée par les tests : elle passe dans le code. Parade : toute contradiction constatée est signalée (issue ou PR) avant l'alignement, et une règle d'argent alignée entre par un test qui échoue d'abord.
+- **Conséquences.** `CLAUDE.md`, SPEC §0.3 (version 1.4) et l'en-tête de `PRD.md` mis à jour. Les fiches de passation des missions closes gardent l'ancien ordre : historique. Inventaire des contradictions et alignement des tests : mission RS (ADR-412).
+
+## ADR-412 — Mission RS : rattrapage de la SPEC 2.0 (C, D, F, G) en une mission, avant MU
+
+- **Statut** : Acceptée, décision du porteur du 21/12/2026. Modifie l'ordre d'ADR-408 et de D-046 (C et F après RV ; aucune règle d'argent avant la fin de MU).
+- **Décision.** (1) Les restes des missions C, D, F et G, tels que gardés par le tri du 18/12/2026 (ADR-408, D-045), sont faits en une seule mission Spec Kitty complète, RS, avec le code. (2) RS passe avant MU. (3) H et I restent hors de RS : H attend l'avis du juriste ; I est recadrée avec l'application festivalier. Les applications mobiles restent à part. (4) RS fait aussi l'alignement d'ADR-411 : inventaire des contradictions entre la SPEC 1.4 et les tests, le schéma et le contrat, hors règles « à coder » d'une autre mission, puis tests alignés.
+- **Risque accepté.** Les règles d'argent de C, D et F sont écrites dans le modèle actuel, puis reprises par MU au retrait de `LEGACY` : une partie du travail est faite deux fois. Parade : RS n'écrit rien pour `LEGACY` (`PLATFORM` seul, ADR-313) ; MU garde les tests de RS comme critères.
+- **Risque accepté.** C change le contrat avant RV, qui devait le négocier en une fois : RV repart du contrat après RS.
+- **Référence.** `PROMPTS-A-ENVOYER.md`, mission RS ; `PRD.md` §8.
+

@@ -28,12 +28,13 @@ Détail : `audit-spec/18_D17_synthese/ordre_de_travail.md`. Elle remplace celle 
 |---|---|---|
 | 1 | Phase 3 de l'audit (documents) ; démarches du porteur : juriste, comptable, auditeur, accès Wave, Orange Money et SMS | — |
 | 1 bis | **14o** Graphes de l'événement au back-office (décision du porteur du 21/12/2026 : avant MU ; lectures seulement) | Étape 1 |
-| 2 | **MU** Modèle unique | Étape 1 ; après 14o |
+| 1 ter | **RS** Rattrapage de la SPEC 2.0 : C, D, F, G et alignement des tests sur la SPEC (décision du porteur du 21/12/2026, ADR-411, ADR-412 : avant MU) | Après 14o |
+| 2 | **MU** Modèle unique | Étape 1 ; après RS |
 | 3 | **RV** Revue v3 ; **HE** Hébergement (peut avancer en même temps) | MU ; région confirmée pour HE |
-| 4 | Applications mobiles (10b, 12) contre le contrat de RV ; petites missions : **CT**, **AF**, **EA**, D, C, F | RV |
+| 4 | Applications mobiles (10b, 12) contre le contrat de RV ; petites missions : **CT**, **AF**, **EA** (D, C et F passées dans RS) | RV |
 | 5 | 13 Recette V1, puis test d'intrusion | Étapes 2 à 4, avis du juriste |
 
-Aucune règle d'argent nouvelle avant la fin de MU : sinon elle s'écrit deux fois. Mission H suspendue jusqu'à l'avis du juriste.
+Aucune règle d'argent nouvelle avant la fin de MU, **sauf RS** (décision du porteur du 21/12/2026, ADR-412 : risque de double écriture accepté ; RS n'écrit rien pour `LEGACY`). Mission H suspendue jusqu'à l'avis du juriste. Règle de priorité : la SPEC prime sur les tests depuis le 21/12/2026 (ADR-411).
 
 ---
 
@@ -1182,6 +1183,8 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ## Mission C — Guichet et deux détenteurs (SPEC 2.0)
 
+> **Regroupée dans la mission RS le 21/12/2026 (décision du porteur, ADR-412)** : ne pas la lancer seule. Ce qui suit reste la source de son périmètre et de ses dettes héritées, reprises par RS.
+
 > **Tri du 18/12/2026 (D-045)** : gardée (moyen « Autre », seuils, preuve, superviseur, comptage) ; deux détenteurs et compensation abandonnés. À lancer après RV, qui change le même contrat.
 
 > Dépend de : B, J (compte de la plateforme et écriture de conversion, besoin du porteur du 02/12/2026).
@@ -1225,6 +1228,8 @@ vendeurs et le catalogue : la mission les ajoute.
 ---
 
 ## Mission D — Bracelet, activation et caution (SPEC 2.0)
+
+> **Regroupée dans la mission RS le 21/12/2026 (décision du porteur, ADR-412)** : ne pas la lancer seule. Ce qui suit reste la source de son périmètre et de ses dettes héritées, reprises par RS.
 
 > **Tri du 18/12/2026 (D-045)** : à réécrire, petite. Garder : caution rendue en espèces seulement et mode C jamais rendu (SPECIFICATION §7.9), caution figée après la publication, confirmation de casse vérifiée par le serveur (OP-N225, bloque la production). Abandonner : « un bracelet = un événement » au sens strict, contraire aux portefeuilles communs.
 
@@ -1300,6 +1305,8 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ## Mission F — Versements et compensation (SPEC 2.0)
 
+> **Regroupée dans la mission RS le 21/12/2026 (décision du porteur, ADR-412)** : ne pas la lancer seule. Ce qui suit reste la source de son périmètre et de ses dettes héritées, reprises par RS.
+
 > **Tri du 18/12/2026 (D-045)** : à réécrire, après RV. Garder : versement préparé selon le délai du contrat, jours ouvrés, contestation, deux personnes (ADR-397), rapprochement de la redevance. Abandonner : compensation entre détenteurs et versements par bénéficiaire.
 
 > **Audit UI/UX (15/12/2026)** : le lien « Justificatif » du versement unique (UX-023) est **passé à la mission AU** ; F garde le `403` opposé au `PLATFORM_ADMIN` (OP-N237) et le reste de son périmètre.
@@ -1345,6 +1352,8 @@ vendeurs et le catalogue : la mission les ajoute.
 ---
 
 ## Mission G — Clôture à deux et rappels (SPEC 2.0)
+
+> **Regroupée dans la mission RS le 21/12/2026 (décision du porteur, ADR-412)** : ne pas la lancer seule. Ce qui suit reste la source de son périmètre et de ses dettes héritées, reprises par RS.
 
 > **Tri du 18/12/2026 (D-045)** : règlement et clôture à deux déjà livrés (ADR-373). Restent les rappels et l'escalade au prestataire, à regrouper avec les alertes d'astreinte (HE, ADR-405). `liaison_drift` sans objet.
 
@@ -2583,6 +2592,31 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 - [ ] spec-kitty merge --mission [slug réel]
 
 ---
+
+## Mission RS — Rattrapage de la SPEC 2.0 : C, D, F, G et alignement sur la SPEC (décision du porteur du 21/12/2026)
+
+> Décisions du porteur du 21/12/2026 : (1) R1 de la SPEC 2.0 adoptée, la SPEC prime sur les tests, qui s'alignent sur elle
+> (ADR-411) ; (2) une seule mission pour les restes de C, D, F et G gardés par le tri du 18/12/2026 (ADR-408), **code
+> compris** ; (3) **avant MU** (ADR-412, double écriture acceptée) ; (4) Spec Kitty complet, implémenteur et relecteur
+> distincts par lot. H (juriste), I et les applications mobiles restent hors de RS. Le collaborateur prépare d'autres
+> changements : ils passent après RS.
+>
+> Périmètre et dettes héritées : sections C, D, F et G ci-dessus (lire leurs encadrés « Hérité de… » et « Tri du 18/12 »).
+> **C a déjà sa spécification et son plan** (`kitty-specs/guichet-deux-detenteurs-01M9K9KD/`, spec `a7e7301`, plan
+> `7e907f8ad`, ADR-351, ADR-352, migration prévue `0123`, désormais prise : renuméroter) : les reprendre, sans refaire les
+> décisions déjà prises. `PLATFORM` seul (ADR-313) : rien pour `LEGACY`, que MU retire.
+>
+> **Fichiers à faire relire par une personne** : migrations et fonctions du grand livre (`post_transaction`, comptes « Autre »,
+> versements), chiffrement de la photo (`RECEIPT_KEYRING`), droits de la base.
+
+- [ ] /spec-kitty.specify Rattrapage de la SPEC 2.0 (SPECIFICATION 1.4 ; ADR-408, ADR-411, ADR-412). Cinq parties : **(C)** guichet « Autre » : `createDeskTopup` (`CASH`, `OTHER`) à la place de `createCashTopup`, comptes « Autre » par moyen au nom du détenteur du guichet, preuve au-delà de 10 000, superviseur au-delà de 50 000, photo chiffrée effacée à 90 jours, comptage et fermeture de caisse par moyen, `TOPUP_OTHER` admis par la garde de conversion (ADR-292, ADR-293, ADR-298, ADR-351, ADR-352 ; spec de C reprise) ; **(D)** bracelet et caution : caution rendue en espèces seulement, mode C jamais rendu, `deposit_policy` figée après la publication, confirmation de casse vérifiée par le serveur au guichet de retour (OP-N225) (ADR-299, SPEC §7.9) ; **(F)** versements : versement unique préparé par le système à `ends_at` + délai du contrat, jamais avant `SETTLING`, jours ouvrés du pays et du prestataire, cycle préparé → bloqué → validé → confirmé → échec, deux personnes pour payé et échec, contestation vers le haut, rapprochement de la redevance, `getOperatorPayoutJustification` ouvert au `PLATFORM_ADMIN` (OP-N237), retrait d'un jour fermé borné (ADR-295 à ADR-297, ADR-385, ADR-389, ADR-397) ; **(G)** clôture : rappels 1 h, 6 h puis quotidiens, escalade au prestataire après trois, alertes de retard dans `getOperatorDashboard` (OP-N276), action à deux `OFFLINE_LIMITS_CHANGE`, réglages `enrollment_*_failures_per_hour` ; **(A)** alignement d'ADR-411 : inventaire des contradictions entre la SPEC et les tests, le schéma et le contrat, hors règles « à coder » d'une autre mission, chacune signalée puis alignée. Abandonnés : deux détenteurs, compensation, versements par bénéficiaire, « un bracelet = un événement » strict, borne.
+- [ ] /spec-kitty.plan Partir de la SPEC 1.4 et, pour le détail des règles gardées, de `docs/archive/SPECIFICATION-2.0-CIBLE.md` (§5, §7.9, §8.5, §11, §12) ; reprendre le plan de C ; chaque règle entre par un test qui échoue ; migrations au premier numéro libre (après `0135`), sans reprise de données ; SQLSTATE au premier numéro libre de `sqlstate-map.ts` ; `.sql` générés jamais modifiés (`gen_tests.py`, `gen_golden.py`, `scenario_reference.json`) ; contrat : ajouts et retraits listés et soumis au porteur avant le code, `contract-baseline.json` avec « Décision du porteur » ; back-office en cinq langues ; points qui affaiblissent la sécurité soumis au porteur avant le code (retrait de `createCashTopup`, versement confirmé sans humain, jour fermé retiré) ; inventaire (A) livré en premier lot, ses alignements répartis ensuite ; SPEC mise à jour dans la même PR.
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel : rattrapage-spec20-…]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty merge --mission [slug réel]
+- [ ] revue post-fusion, relecture humaine des fichiers listés plus haut
 
 ## Mission MU — Modèle d'argent unique (audit, D-043, ADR-407 ; écrite le 21/12/2026)
 

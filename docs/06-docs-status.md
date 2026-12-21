@@ -342,3 +342,4 @@ appliqué)
   Écarts plan / implémentation signalés : accès base par `TenantTx.run` (et non `withTenantTx`) ; idempotence du
   moteur vérifiée avant la matrice et les soldes ; lignes du scénario comparées après écriture ; second rejeu sur le
   grand livre `LOCKED` (et non sur une seconde base) ; démarrage par le hook `tsx` ; détail dans `research.md` R-13.
+| 21/12/2026 | Aucune commande Spec Kitty (besoin décidé en conversation, avant le specify) | Mission RS, rattrapage de la SPEC 2.0 (C, D, F, G) et règle de priorité | Nouveau besoin | `PROMPTS-A-ENVOYER.md` (mission RS, feuille de route), `PRD.md` (en-tête, §8), `SPECIFICATION.md` 1.4 (§0.3), `CLAUDE.md`, `DECISIONS_ADR.md` (ADR-411, ADR-412) ; diagrammes non touchés | Résultat: Mis à jour |
