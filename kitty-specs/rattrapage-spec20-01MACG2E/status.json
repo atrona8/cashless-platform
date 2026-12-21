@@ -170,7 +170,7 @@
     },
     "WP12": {
       "actor": "user",
-      "agent": "claude",
+      "agent": null,
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
@@ -184,6 +184,7 @@
         "Relecture WP12 : garde 0139 tenue (7 statuts, montant/mode/NULL-0, UPDATE direct, update_media_batch, ON CONFLICT, rattachement/déplacement) ; mutation DRAFT->true tuée (11 not ok). Réserves non bloquantes : course LIVE/caution sans verrou de l'événement (RV), CL097 non mappé tant que WP06 n'est pas fusionné, tests limités à LIVE."
       ],
       "provider": "__resolved_provider_absent__",
+      "review": null,
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/rattrapage-spec20-01MACG2E-coord/kitty-specs/rattrapage-spec20-01MACG2E/tasks/WP12-base-caution-figee/review-cycle-2.md",
         "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP12-base-caution-figee/review-cycle-2.md",
@@ -191,13 +192,13 @@
         "verdict": "changes_requested"
       },
       "role": "reviewer",
-      "shell_pid": 79705,
-      "shell_pid_created_at": "1797867815.222163",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
       "subtasks": {
-        "T063": "done",
-        "T064": "done",
-        "T065": "done",
-        "T066": "done"
+        "T063": "planned",
+        "T064": "planned",
+        "T065": "planned",
+        "T066": "planned"
       }
     },
     "WP13": {
