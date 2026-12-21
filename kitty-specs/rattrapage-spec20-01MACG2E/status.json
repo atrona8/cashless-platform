@@ -1,7 +1,7 @@
 {
-  "event_count": 53,
-  "last_event_id": "01MACMKQCRCM7NG5PPPCMXMNHG",
-  "materialized_at": "2026-12-21T15:48:04.423343+00:00",
+  "event_count": 55,
+  "last_event_id": "01MAD0AMQAECFN2T64HVJ47CES",
+  "materialized_at": "2026-12-21T19:12:49.898622+00:00",
   "mission_number": "",
   "mission_slug": "rattrapage-spec20-01MACG2E",
   "mission_type": "software-dev",
@@ -13,8 +13,8 @@
     "claimed": 0,
     "done": 0,
     "for_review": 0,
-    "in_progress": 3,
-    "in_review": 0,
+    "in_progress": 2,
+    "in_review": 1,
     "planned": 16
   },
   "work_packages": {
@@ -170,18 +170,19 @@
     },
     "WP12": {
       "actor": "claude",
-      "agent": null,
+      "agent": "claude",
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "implementer_of_record": "claude",
-      "lane": "in_progress",
-      "last_event_id": "01MACMKQCRCM7NG5PPPCMXMNHG",
-      "last_transition_at": "2026-12-21T15:48:04.423343+00:00",
+      "lane": "in_review",
+      "last_event_id": "01MAD0AMQAECFN2T64HVJ47CES",
+      "last_transition_at": "2026-12-21T19:12:49.898622+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "0139 + tests_deposit_freeze (16 ok); mutations: DRAFT retiré (échec 3-5...), contrôle de NEW.event_id retiré (échec 11,14,15); aucune retouche hors carte; garde sur état hors DRAFT, published_at = RV",
-        "Relecture WP12 : garde 0139 tenue (7 statuts, montant/mode/NULL-0, UPDATE direct, update_media_batch, ON CONFLICT, rattachement/déplacement) ; mutation DRAFT->true tuée (11 not ok). Réserves non bloquantes : course LIVE/caution sans verrou de l'événement (RV), CL097 non mappé tant que WP06 n'est pas fusionné, tests limités à LIVE."
+        "Relecture WP12 : garde 0139 tenue (7 statuts, montant/mode/NULL-0, UPDATE direct, update_media_batch, ON CONFLICT, rattachement/déplacement) ; mutation DRAFT->true tuée (11 not ok). Réserves non bloquantes : course LIVE/caution sans verrou de l'événement (RV), CL097 non mappé tant que WP06 n'est pas fusionné, tests limités à LIVE.",
+        "FOR SHARE par id, preuve 2 sessions (race.sh), mutation sans FOR SHARE echoue, pgTAP CLOSING; pas de test Jest concurrent ajoute"
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
@@ -191,14 +192,14 @@
         "reviewer": "claude",
         "verdict": "changes_requested"
       },
-      "role": "implementer",
-      "shell_pid": null,
-      "shell_pid_created_at": null,
+      "role": "reviewer",
+      "shell_pid": 1645,
+      "shell_pid_created_at": "1797880360.933648",
       "subtasks": {
-        "T063": "planned",
-        "T064": "planned",
-        "T065": "planned",
-        "T066": "planned"
+        "T063": "done",
+        "T064": "done",
+        "T065": "done",
+        "T066": "done"
       }
     },
     "WP13": {
