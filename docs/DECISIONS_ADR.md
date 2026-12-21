@@ -314,7 +314,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-307 | SPEC 2.0 : incorporée au fur et à mesure, cible séparée, numérotation continue, retraits du contrat autorisés, retrait de la 9c | Acceptée, 1er décembre 2026 ; Modifiée par ADR-394 |
 | ADR-308 | Passerelle locale reportée en V2 : garde en base, interrupteur de test par prestataire, refus de démarrer, contrat, CI | Acceptée, 2 décembre 2026 (mission A) |
 | ADR-309 | Retrait des remboursements de solde : garde sur l'historique, contestation tardive retirée, casse au guichet de retour | Acceptée, 2 décembre 2026 (mission B, implémentée et relue le 02/12/2026, acceptée (925e665e) et consolidée sur feat/retrait-remboursements (b81e66bd) le 02/12/2026, non fusionnée dans main) |
-| ADR-313 | Plateforme émettrice et détentrice des fonds, conversion explicite en UV, dette du guichet, versement unique au prestataire | Acceptée, 3 décembre 2026 (mission J, plan) ; remplace ADR-294 ; modifie ADR-70, ADR-298 |
+| ADR-313 | Plateforme émettrice et détentrice des fonds, conversion explicite en UV, dette du guichet, versement unique au prestataire | Acceptée, 3 décembre 2026 (mission J, plan) ; remplace ADR-294 ; modifie ADR-70, ADR-298 ; Modifiée par ADR-407 |
 | ADR-314 | `desk_debt_writeoff_open_at` en `SECURITY DEFINER` étroit (migration 0109) | Acceptée, 4 décembre 2026 (mission J, WP06, décision du porteur) ; complète ADR-313 |
 | ADR-315 | Accès HTTP d'un `PLATFORM_ADMIN` aux prestataires : reporté, passage en créance prouvé par les services seulement | Acceptée, 4 décembre 2026 (mission J, décision du porteur) ; écart consigné (OP-N237) |
 | ADR-316 | Couverture de l'émission conforme à la spec : aucun crédit de portefeuille payé hors achat d'UV, écart « converti − en circulation − dépensé − casse » (migration 0110) | Acceptée, 4 décembre 2026 (mission J, revue post-fusion, constats I1 et I2 ; correction demandée par le porteur) ; complète ADR-313 ; lève OP-N242 |
@@ -375,6 +375,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-404 | Fermeture du compte et copie des données sur demande au support, sans écran dans l'app (audit, D-039) | Acceptée, décision du porteur du 18/12/2026, risque accepté |
 | ADR-405 | Alertes critiques envoyées à une personne d'astreinte, seconde personne après 10 minutes ; modifie ADR-198 (audit, D-041) | Acceptée, décision du porteur du 18/12/2026 ; à coder |
 | ADR-406 | Deux environnements, démo et production, sans recette (audit, D-042) | Acceptée, décision du porteur du 18/12/2026, risque accepté |
+| ADR-407 | Modèle `LEGACY` retiré, scénario de référence réécrit en `PLATFORM`, production sur base neuve ; modifie ADR-313 (audit, D-043) | Acceptée, décision du porteur du 18/12/2026 ; à coder (mission « modèle unique ») |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7628,3 +7629,12 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Raison.** Choix du porteur ; la recommandation était trois environnements.
 - **Levée.** À revoir après le premier événement réel, ou à la première correction urgente difficile à essayer.
 - **Contrôles.** Les faux refusent le démarrage en production (`CLAUDE.md`, règle 2) ; aucune clé ni donnée partagée avec la démo ; effacement des données de recette vérifié avant l'ouverture.
+
+## ADR-407 — Retrait du modèle `LEGACY`
+
+- **Statut** : Acceptée, décision du porteur du 18/12/2026 (audit, Q-D14-01, décision D-043). Modifie ADR-313 (point 1 et précision E4).
+- **Contexte.** Le code et la SPEC portent deux modèles d'argent. `LEGACY` ne sert à aucun événement créé par l'API, et aucun événement réel n'a eu lieu. Le scénario de référence, au premier rang des sources, joue pourtant ce modèle et l'ancien ordre de clôture (constat C-D13-001, bloquant).
+- **Décision.** (1) `LEGACY` est retiré du code, de la base et des documents. (2) `scenario_reference.json` est réécrit en `PLATFORM`, dans l'ordre de clôture d'ADR-309. (3) La production part d'une base neuve.
+- **Conséquences.** Mission « modèle unique », avant toute règle d'argent nouvelle (D-046) : générateurs, gardes, vues, tests, base de démo régénérée. D'ici là, le scénario reste une référence pour les calculs, pas pour le détenteur des fonds ni pour l'ordre de clôture.
+- **À faire relire par une personne** : tous les fichiers d'argent touchés.
+- **Alternative écartée.** Garder les deux modèles : chaque règle s'écrit et se teste deux fois.

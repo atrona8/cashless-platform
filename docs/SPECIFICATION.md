@@ -396,7 +396,7 @@ Toute autre transition est interdite ; en particulier `ACCEPTED` et `REFUSED` ne
 - Un modèle peut être modifié librement : il n'est pas un contrat et n'engage personne.
 - Le prestataire applique un modèle à un événement accepté dont le pays est celui du modèle (`event.country_code`) : les valeurs du modèle sont copiées dans un nouveau contrat `PROPOSED` de cet événement ; il peut les surcharger dans la même demande, car un contrat proposé ne se modifie plus. Modifier ou supprimer le modèle ensuite ne touche aucun contrat déjà créé.
 
-Ces règles ne visent pas le contrat `PLATFORM_OPERATOR`, qui n'est pas négocié. À la migration, les contrats `OPERATOR_ORGANIZER` existants passent `ACCEPTED` (ADR-384).
+Ces règles ne visent pas le contrat `PLATFORM_OPERATOR`, qui n'est pas négocié. À la migration, les contrats `OPERATOR_ORGANIZER` existants passent `ACCEPTED` (ADR-384), et le contrat en vigueur est copié pour chaque événement non clos, puisque chacun a désormais le sien (audit, C-D14-003). Utile à la démo seulement : la production part d'une base neuve (ADR-407).
 
 ### 4.4 Détenteur des fonds
 
