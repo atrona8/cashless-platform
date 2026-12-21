@@ -182,3 +182,7 @@ grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son �
   `device-auth-matrix` (décompte « 50 opérations » et cas de route), `edge-routes-named`, `debit-authority` (liste des
   opérations) et `test/unit/contracts` (contrat 12b-1, `receivePspWebhook`). WP19 les aligne.
 - **WP05, droits de WP04** : `GRANT EXECUTE` sur `record_other_counts` et `cash_session_other_totals` dans `post-roles.sql`.
+- **Relecture de WP13 (21/12/2026)** : tests à ajouter dans WP19 pour la restitution :
+  - un montant de casse confirmé non nul alors que le solde est nul : 409 `BREAKAGE_MISMATCH` ;
+  - un portefeuille d'un autre grand livre qui garde un solde : `BALANCE_OUTSTANDING`, et rien n'est écrit ;
+  - deux restitutions concurrentes du même bracelet : une seule casse est écrite.
