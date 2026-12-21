@@ -7721,3 +7721,12 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Décision.** Un rappel ou une escalade crée une notification du back-office et un e-mail, rien d'autre. Le processus `notifier`, les comptes SMS et WhatsApp et les codes à usage unique ne changent pas.
 - **Risque.** Un organisateur qui ne lit ni ses e-mails ni le back-office ne voit pas le retard ; l'escalade aux `OPERATOR_ADMIN` après trois rappels le limite. Aucun affaiblissement de la sécurité.
 - **Portée par** : mission RS, WP17. **Test** : un rappel et une escalade ne créent aucune livraison `SMS` ni `WHATSAPP`.
+
+## ADR-415 — Pas de restitution d'un bracelet dont la caution est de mode C
+
+- **Statut** : Acceptée, décision du porteur du 21/12/2026 (mission RS, WP13). Complète ADR-302 (point 6) et ADR-412.
+- **Contexte.** La SPEC (§7.9) dit qu'une caution de mode C (`FROM_BALANCE`) n'est jamais rendue, « c'est le prix du bracelet », et qu'elle s'acquiert à la clôture du lot (`DEPOSIT_FORFEITED`). Elle ne disait pas ce que devient la restitution d'un tel bracelet au guichet. WP13 a constaté qu'elle échouait sur `DEPOSIT_OUTSTANDING` : `release_media` (0105) exige une caution qui ne soit pas `HELD`.
+- **Décision.** Le festivalier garde un bracelet dont la caution de mode C est `HELD`. Sa restitution est refusée par `409 DEPOSIT_NOT_REFUNDABLE`, sans rien écrire, quelle que soit la demande de rendu. La caution s'acquiert à la clôture du lot, comme avant. Aucune écriture au grand livre ne s'ajoute, et `release_media` ne change pas.
+- **Options écartées.** Acquérir la caution à la restitution : cette écriture tomberait hors de la phase `SETTLING`. Délier le bracelet en gardant la caution `HELD` : il faudrait modifier `release_media` et interdire la réémission du bracelet.
+- **Risque.** Un bracelet de mode C ne se réemploie pas pendant l'événement. Aucun affaiblissement de la sécurité.
+- **Portée par** : mission RS, WP13. **Test** : la restitution d'un bracelet de mode C dont la caution est `HELD` rend `409 DEPOSIT_NOT_REFUNDABLE`, avec ou sans demande de rendu, et n'écrit rien.
