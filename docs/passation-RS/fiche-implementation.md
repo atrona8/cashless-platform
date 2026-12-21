@@ -170,3 +170,11 @@ grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son �
 - **Pgtap complet** : `tests_9b_rights`, `tests_14k_rights` et `tests_refund_drops` échouent sur le cluster partagé, parce
   que le rôle `cashless_bo_app` y existe sans venir du dépôt. Ce n'est pas un défaut du lot. L'orchestrateur rejoue ces
   suites sur un cluster propre avant la PR.
+- **Relecture de WP03 (21/12/2026)** :
+  - **WP05** : `cashless_app` a encore `arw` sur `other_payment`, hérité du GRANT générique de `roles.sql`. WP05 pose le
+    `REVOKE ALL ON other_payment FROM cashless_app`, et un test prouve que `cashless_app` n'a plus aucun droit direct.
+  - **WP08** : `record_other_payment` ne lie pas `p_created_by` au caissier et n'impose pas l'usage unique de
+    `approval_jti`. Des sondes l'ont montré : un `created_by` falsifié passe, et un même jeton est accepté deux fois.
+    L'API passe donc le caissier authentifié, jamais une valeur du corps de la requête, et consomme le jeton d'approbation
+    une seule fois. Un test couvre chacun des deux points. Si l'usage unique ne peut pas être garanti côté API, le
+    signaler à l'orchestrateur avant de coder : une garde en base serait alors nécessaire.
