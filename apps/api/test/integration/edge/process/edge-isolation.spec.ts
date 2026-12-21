@@ -196,7 +196,9 @@ describe('un seul pool pour le processus edge (architecture)', () => {
       /\bDbModule\b(?!\.)|PlatformTx|KmsModule|DeviceIdentityModule|DeviceCaModule/,
     );
     const processDb = code(join(SRC, 'db/process-db.module.ts'));
-    expect((processDb.match(/new Pool\(/g) ?? []).length).toBe(1);
+    // `createPool` (db/create-pool.ts) : seule fabrique de pools, aucun `new Pool` ailleurs (architecture.spec.ts).
+    expect((processDb.match(/\bcreatePool\(/g) ?? []).length).toBe(1);
+    expect(processDb).not.toMatch(/new\s+Pool\b/);
   });
 
   it('aucune route du processus n’échappe à @EdgeAuth() (liste fermée, garde par défaut)', () => {

@@ -26,14 +26,14 @@
 
 | Rang | Sujet | Règle | Pourquoi maintenant |
 |---|---|---|---|
-| 1 | L'API s'arrête si PostgreSQL coupe une connexion au repos | NODE-1 | Reproduit dans un essai isolé ; un redémarrage ou une bascule de la base arrêterait l'API en plein événement |
-| 2 | Aucune limite d'attente pour obtenir une connexion | NODE-2 | Base saturée : les requêtes s'empilent au lieu d'échouer vite |
+| 1 | L'API s'arrête si PostgreSQL coupe une connexion | NODE-1 | **Corrigé le 18/12/2026** (ADR-396) |
+| 2 | Aucune limite d'attente pour obtenir une connexion | NODE-2 | **Corrigé le 18/12/2026** (ADR-396) |
 | 3 | Aucun test de charge dans le dépôt | MES-1 | La cible de la SPEC §15 n'est pas prouvée ; les points « à mesurer » en dépendent |
 | 4 | Aucune métrique ni trace | MES-3 | Sans elles, ni alerte ni diagnostic pendant un événement |
-| 5 | Délais HTTP laissés par défaut | NODE-3 | À régler avec le répartiteur de charge, avant la mise en ligne |
+| 5 | Délais HTTP laissés par défaut | NODE-3 | **Corrigé le 18/12/2026** (ADR-396) ; à accorder avec le délai réel du répartiteur |
 | 6 | Pas de limite de débit générale | API-4 | Seuls certains parcours sont limités |
 
-Les rangs 1, 2 et 5 sont de petites corrections. Les rangs 3 et 4 demandent une vraie mission.
+Les rangs 3 et 4 demandent une vraie mission.
 
 ## 3. Base de données (PostgreSQL 17)
 
@@ -65,9 +65,9 @@ Les rangs 1, 2 et 5 sont de petites corrections. Les rangs 3 et 4 demandent une 
 
 | Règle | Pratique | État | Source |
 |---|---|---|---|
-| **NODE-1** | Chaque `Pool` de `pg` a un gestionnaire `error` qui journalise et laisse le pool remplacer la connexion, sans arrêter le processus. | **Écart** : aucun `Pool` de `apps/api` n'en a ; le back-office en a un. Essai isolé : sans gestionnaire, le processus s'arrête ; avec, il continue | [N1] |
-| **NODE-2** | `connectionTimeoutMillis` est toujours fixé (départ : 2 à 3 s). La valeur par défaut, 0, attend sans limite. | **Écart** : fixé pour les verrous de session seulement | [N1] |
-| **NODE-3** | `headersTimeout`, `requestTimeout` et `keepAliveTimeout` sont choisis, pas hérités. Derrière un ALB, le `keepAliveTimeout` de l'API est **plus long** que le délai d'inactivité de l'ALB, sinon des `502` apparaissent. | **Écart** : valeurs de Node (5 s pour `keepAliveTimeout`). Départ avec un ALB à 60 s : 65 s | [N2] [A2] |
+| **NODE-1** | Chaque `Pool` de `pg` **et chaque connexion prise par une transaction** ont un gestionnaire `error` : la coupure est journalisée, le processus continue. | **Suivi** depuis ADR-396 (`db/create-pool.ts`, seule fabrique permise). Vérifié sur l'API compilée : avant, arrêt avec le code 1 ; après, santé à 200 | [N1] |
+| **NODE-2** | `connectionTimeoutMillis` est toujours fixé (départ : 2 à 3 s). La valeur par défaut, 0, attend sans limite. | **Suivi** depuis ADR-396 : 3 s (`DB_CONNECT_TIMEOUT_MS`) | [N1] |
+| **NODE-3** | `headersTimeout`, `requestTimeout` et `keepAliveTimeout` sont choisis, pas hérités. Derrière un ALB, le `keepAliveTimeout` de l'API est **plus long** que le délai d'inactivité de l'ALB, sinon des `502` apparaissent. | **Suivi** depuis ADR-396 : 65 s, 20 s et 120 s, réglables | [N2] [A2] |
 | **NODE-4** | Taille de pool calculée : connexions ≈ requêtes par seconde × durée moyenne d'une transaction, avec une marge. Le total (instances × processus × pools) reste nettement sous `max_connections`. | À mesurer ; 10 par pool aujourd'hui. Un pool plus grand n'est pas plus rapide | [N3] |
 | **NODE-5** | Aucun calcul long dans la boucle d'événements ; toute entrée a une taille maximale, et aucune expression régulière à retour arrière exponentiel ne lit une entrée. | Tailles **suivies** (100 ko, 1 Mio, 3 Mio selon la route) ; expressions régulières à vérifier par un outil | [N4] |
 | **NODE-6** | Tout appel sortant a un délai maximal, et seules les opérations idempotentes sont relancées, avec une attente croissante et une part de hasard. | À vérifier adaptateur par adaptateur | pratique courante |
@@ -149,11 +149,13 @@ Les rangs 1, 2 et 5 sont de petites corrections. Les rangs 3 et 4 demandent une 
 | **MES-4** | Alerter sur la vitesse à laquelle on consomme le droit à l'erreur, sur deux fenêtres de temps, plutôt que sur chaque erreur. | **Cible** | [T2] |
 | **MES-5** | Le test de charge se fait sur des données de taille réaliste, avec le rôle applicatif, sans autre activité sur la machine. | À prévoir avec MES-1 | pratique courante |
 
+**Premier sujet du banc de charge : les lots hors ligne ralentissent en s'enchaînant.** Mesuré le 21/12/2026 sur le poste de développement, base neuve : environ +20 % entre le premier et le cinquième lot de 100 opérations, dans la version d'avant et dans celle d'après ADR-396. Sur 20 lots de 500 opérations, de 36,9 s à 46,2 s par lot, p95 45,2 s (seuil NFR-003 : 60 s). Sur une base déjà remplie par d'autres suites, le p95 a atteint 62,9 s le 18/12/2026. Cause non cherchée ; la taille de la base est une hypothèse.
+
 ## 13. Suites proposées
 
 | Lot | Contenu | Taille |
 |---|---|---|
-| **1. Robustesse de l'API** | NODE-1, NODE-2, NODE-3, CI-4. Avec un test qui coupe les connexions pendant que l'API tourne | Petit |
+| **1. Robustesse de l'API** | NODE-1, NODE-2, NODE-3 : **fait** (ADR-396). Reste CI-4 | Petit |
 | **2. Banc de charge et mesures** | MES-1 à MES-3, puis les points « à mesurer » : BD-2, BD-3, BD-8, GL-6, NODE-4 | Moyen |
 | **3. Limite de débit générale** | API-4 ; emplacement des compteurs partagés à décider (Redis a été écarté, ADR-78) | Petit à moyen |
 | **4. Vérifications restantes** | GL-4, NODE-6, API-3, API-7, ID-3 ; résultat versé au dossier de l'auditeur externe | Moyen |
@@ -162,7 +164,7 @@ Les rangs 1, 2 et 5 sont de petites corrections. Les rangs 3 et 4 demandent une 
 ## 14. Limites de ce document
 
 - État établi par recherche dans le code, pas par une relecture complète ni par des mesures.
-- L'essai de NODE-1 utilise la version de `pg` du dépôt et un faux serveur, pas l'API complète ni une vraie bascule.
+- NODE-1 est vérifié en coupant les connexions de l'API, pas par une vraie bascule de serveur.
 - Les sources ont été consultées le 18/12/2026 par des résultats de recherche et des extraits, pas lues en entier. Relire
   la page officielle avant d'appliquer un chiffre (quotas, durées, versions corrigées).
 - « Pratique courante » : règle d'ingénierie sans source citée.

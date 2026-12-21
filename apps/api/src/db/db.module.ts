@@ -2,8 +2,9 @@
 // cashless_app) n'est atteint que par TenantTx, qui fixe le prestataire courant ; le pool de la plateforme (rôle
 // cashless_platform, contrat platform-access) que par PlatformTx, réservée aux services de plateforme.
 import { Global, Inject, Module, type OnApplicationShutdown } from '@nestjs/common';
-import { Pool, types } from 'pg';
+import { types, type Pool } from 'pg';
 import { APP_CONFIG, loadConfig, type AppConfig } from '../config/config';
+import { createPool } from './create-pool';
 import { PlatformTx } from './platform-tx';
 import { PG_PLATFORM_POOL, PG_POOL } from './pool.token';
 import { TenantTx } from './tenant-tx';
@@ -30,14 +31,22 @@ class PoolCloser implements OnApplicationShutdown {
       provide: PG_POOL,
       inject: [APP_CONFIG],
       useFactory: (config: AppConfig) =>
-        new Pool({ connectionString: config.databaseUrl, max: config.poolSize }),
+        createPool(config, {
+          name: 'app',
+          connectionString: config.databaseUrl,
+          max: config.poolSize,
+        }),
     },
     {
       // Aucune connexion n'est ouverte avant la première transaction de plateforme.
       provide: PG_PLATFORM_POOL,
       inject: [APP_CONFIG],
       useFactory: (config: AppConfig) =>
-        new Pool({ connectionString: config.platformDatabaseUrl, max: config.platformPoolSize }),
+        createPool(config, {
+          name: 'platform',
+          connectionString: config.platformDatabaseUrl,
+          max: config.platformPoolSize,
+        }),
     },
     PoolCloser,
     TenantTx,

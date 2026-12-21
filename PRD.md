@@ -1112,8 +1112,9 @@ ADR des patchs renumérotés 243 à 306. Puis :
   d'horloge de 120 s, §9.6) ; PSP simulés seulement ; données personnelles fictives ; refus en production (règle 2).
   La base de l'API partagée n'est pas touchée ; bascule à la demande du porteur.
 - CP. Charte performance et sécurité (demande du porteur du 18/12/2026) : meilleures pratiques par domaine, état du projet
-  et priorités, dans `docs/10-charte-performance-securite.md` (proposée, à valider). Lots qui en découlent, non démarrés :
-  robustesse de l'API face à une coupure de PostgreSQL, banc de charge et mesures (§15), limite de débit générale.
+  et priorités, dans `docs/10-charte-performance-securite.md` (proposée, à valider). Robustesse de l'API
+  face à une coupure de PostgreSQL : faite (ADR-396). Lots non démarrés : banc de charge et mesures (§15), limite de débit
+  générale.
 - K. Profil de l'utilisateur (besoin du porteur du 02/12/2026) : date de naissance, sexe, téléphone vérifié, adresse,
   photo facultative ; amende la minimisation de la SPEC 2.0 §13.5 (ADR à écrire) ; après I ; avis du juriste avant la
   production.

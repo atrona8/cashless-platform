@@ -364,6 +364,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-392 | Revue spécification v3 : version du profil gardée par écriture, profil permanent, `valid_from` du contrat, API des contrats par événement | Proposée, 17 décembre 2026 |
 | ADR-393 | Revue spécification v3 : hors ligne autorisé par le prestataire pour chaque événement, accepté par l'organisateur, plafonds rabaissés seulement | Acceptée, décision du porteur du 17/12/2026 |
 | ADR-394 | Priorité des sources : un ADR accepté postérieur au schéma prime sur lui (audit, D-001) | Acceptée, décision du porteur du 17/12/2026 |
+| ADR-396 | Robustesse de l'API : une seule fabrique de pools, coupure de PostgreSQL sans arrêt du processus, délais de connexion et HTTP | Acceptée, lot autorisé par le porteur le 18/12/2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7505,3 +7506,20 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Conséquences.** SPEC §0.3, `CLAUDE.md` (« Sources normatives ») et `README.md` mis à jour. Aucun code, aucune migration dans cette étape.
 - **Alternatives écartées.** Garder §0.3 telle quelle, le schéma en retard primant jusqu'à la migration (B) ; appliquer ADR-305 R1 tout de suite (C).
 - **Références.** ADR-291, ADR-305, ADR-307 ; `audit-spec/registre_decisions.csv` (D-001, D-002).
+
+## ADR-396 — Robustesse de l'API face à une coupure de PostgreSQL
+
+- **Statut** : Acceptée, lot autorisé par le porteur le 18/12/2026 (mission CP, charte NODE-1 à NODE-3). Numéro 395 réservé par la PR #78.
+- **Contexte.** Aucun pool de `apps/api` n'écoutait `error`. La perte d'une connexion arrêtait le processus, au repos comme pendant une transaction (`pg-pool` retire alors son écouteur) : redémarrage ou bascule de la base, mais aussi délai `idle_in_transaction_session_timeout` (10 s) de nos propres rôles. L'attente d'une connexion n'avait pas de limite, et les délais HTTP étaient ceux de Node.
+- **Décision.**
+  1. `db/create-pool.ts` est la seule fabrique de pools de l'API ; un test d'architecture refuse tout autre `new Pool`.
+  2. La coupure est journalisée (`DB_CONNECTION_LOST`, nom du pool et code, jamais la chaîne de connexion). La requête en cours échoue, la connexion n'est pas réutilisée et le processus continue.
+  3. Attente d'une connexion : 3 s (`DB_CONNECT_TIMEOUT_MS`), car un terminal passe hors ligne après 3 s sans réponse (SPEC §9.8). Les verrous de session gardent leurs 10 s.
+  4. HTTP : connexion gardée 65 s (au-delà des 60 s par défaut d'un ALB), en-têtes 20 s, requête 120 s. Node contrôle ces deux derniers toutes les 30 s.
+- **Limites.**
+  - Une requête coupée rend toujours `500 INTERNAL_ERROR` (hors `/health`), comme avant. La rendre en `503` réessayable toucherait le contrat : à décider par le porteur.
+  - Une coupure pendant `COMMIT` laisse l'issue inconnue du client ; l'idempotence la résout au renvoi.
+  - Un hôte qui disparaît sans fermer ses connexions n'a pas été essayé ; à vérifier par une vraie bascule à l'hébergement.
+  - Les valeurs sont des points de départ, à revoir avec le banc de charge.
+- **Alternatives écartées.** Laisser un superviseur relancer le processus (toutes les requêtes en cours sont perdues) ; `uncaughtException` global (masque d'autres défauts).
+- **Références.** `docs/10-charte-performance-securite.md` ; `test/integration/transverse/connection-loss.spec.ts`.

@@ -8,8 +8,9 @@ import {
   type DynamicModule,
   type OnApplicationShutdown,
 } from '@nestjs/common';
-import { Pool, types } from 'pg';
+import { types, type Pool } from 'pg';
 import { APP_CONFIG, loadConfig, type AppConfig } from '../config/config';
+import { createPool } from './create-pool';
 import { PG_POOL } from './pool.token';
 import { TenantTx } from './tenant-tx';
 
@@ -68,7 +69,11 @@ export class ProcessDbModule {
               throw new Error(
                 `${variable} manquant : chaîne de connexion du processus ${process} obligatoire`,
               );
-            return new Pool({ connectionString, max: config.poolSize });
+            return createPool(config, {
+              name: process,
+              connectionString,
+              max: config.poolSize,
+            });
           },
         },
         ProcessPoolCloser,

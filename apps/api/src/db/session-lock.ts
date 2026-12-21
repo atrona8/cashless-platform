@@ -10,8 +10,9 @@
 // Relâchement dans `finally` ; s'il échoue, la connexion est détruite, ce qui relâche le verrou
 // (jamais rendue au pool avec un verrou tenu).
 import { Inject, Injectable, type OnApplicationShutdown } from '@nestjs/common';
-import { Pool } from 'pg';
+import type { Pool } from 'pg';
 import { APP_CONFIG, type AppConfig } from '../config/config';
+import { createPool } from './create-pool';
 
 /** Verrou déjà tenu par une autre session : le traitement n'a pas été lancé. */
 export const LOCK_BUSY = Symbol('LOCK_BUSY');
@@ -27,10 +28,11 @@ export class SessionLock implements OnApplicationShutdown {
 
   constructor(@Inject(APP_CONFIG) config: AppConfig) {
     // Aucune connexion avant le premier verrou.
-    this.pool = new Pool({
+    this.pool = createPool(config, {
+      name: 'session-lock',
       connectionString: config.databaseUrl,
       max: config.poolSize,
-      connectionTimeoutMillis: 10_000,
+      connectTimeoutMs: 10_000,
     });
   }
 
