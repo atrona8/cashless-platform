@@ -98,6 +98,9 @@
       "last_event_id": "01MAD1EJPXZ1FNNPT06F1DXZHN",
       "last_transition_at": "2026-12-21T19:32:27.485294+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "0136 (cc3de4542). pgTAP lot 113 verts, mutations vérifiées (CL093 x2, garde 2/3/5, CLOSING, check_wallet_limits x3, CL094, CL095 seuil/distinct/rôle, session OPEN, immuabilité, purpose, vue). Retouches hors carte: tests_definer_trigger_writers.sql (other_payment_guard), tests_offline_rights.sql (other_payment). Numérotation 0110 reprise; garde 5 et check_wallet_limits corrigés; attach_cash_tx non touché: rattachement via other_payment.cash_session_id; record_other_payment ajoutée. Renforcement: rôle SUPERVISOR vérifié en base. Echecs hors lot: tests_9b/14k_rights, refund_drops (rôle cluster cashless_bo_app étranger). Fichier à relire par une personne: post_transaction, gardes."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 73204,
