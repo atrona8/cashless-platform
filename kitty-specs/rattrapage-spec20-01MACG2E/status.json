@@ -1,7 +1,7 @@
 {
-  "event_count": 55,
-  "last_event_id": "01MAD0AMQAECFN2T64HVJ47CES",
-  "materialized_at": "2026-12-21T19:12:49.898622+00:00",
+  "event_count": 57,
+  "last_event_id": "01MAD0MWE73EAA44HQ9S8G52N5",
+  "materialized_at": "2026-12-21T19:18:25.343034+00:00",
   "mission_number": "",
   "mission_slug": "rattrapage-spec20-01MACG2E",
   "mission_type": "",
@@ -13,9 +13,9 @@
     "claimed": 0,
     "done": 0,
     "for_review": 0,
-    "in_progress": 2,
+    "in_progress": 3,
     "in_review": 1,
-    "planned": 16
+    "planned": 15
   },
   "work_packages": {
     "WP01": {
@@ -259,11 +259,20 @@
       "last_transition_at": "2026-12-21T15:00:12.798018+00:00"
     },
     "WP21": {
-      "actor": "finalize-tasks",
+      "actor": "claude",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
-      "lane": "planned",
-      "last_event_id": "01MACHW5KRXARTYXDDF2NRYQEY",
-      "last_transition_at": "2026-12-21T15:00:15.608102+00:00"
+      "implementer_of_record": "claude",
+      "lane": "in_progress",
+      "last_event_id": "01MAD0MWE73EAA44HQ9S8G52N5",
+      "last_transition_at": "2026-12-21T19:18:25.343034+00:00",
+      "model": "__resolved_model_absent__",
+      "provider": "__resolved_provider_absent__",
+      "role": "implementer",
+      "shell_pid": 5699,
+      "shell_pid_created_at": "1797880693.187836"
     }
   }
 }
