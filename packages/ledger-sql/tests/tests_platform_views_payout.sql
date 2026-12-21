@@ -125,7 +125,8 @@ SELECT open_cash_session(pg_temp.id('108f91'), pg_temp.id('108e91'));
 SELECT columns_are('public', 'platform_cash_position', ARRAY['currency', 'ledger_id', 'event_id',
   'operator_id', 'account_code', 'balance'], 'platform_cash_position : colonnes de interfaces.md §1.6');
 SELECT columns_are('public', 'desk_debt', ARRAY['ledger_id', 'event_id', 'desk_holder_id', 'in_cash_desks',
-  'in_transit', 'deposited', 'written_off', 'outstanding'], 'desk_debt : colonnes de interfaces.md §1.6');
+  'in_transit', 'deposited', 'written_off', 'outstanding', 'in_other_accounts'],
+  'desk_debt : colonnes de interfaces.md §1.6 (+ in_other_accounts, 0137, ADR-351, ADR-411)');
 SELECT columns_are('public', 'issuance_coverage', ARRAY['ledger_id', 'currency', 'converted', 'issued',
   'wallets_paid', 'gap', 'credited_other', 'spent', 'breakage', 'other_out'],
   'issuance_coverage : colonnes (credited_other : relecture de WP02 ; spent, breakage, other_out : 0110)');
