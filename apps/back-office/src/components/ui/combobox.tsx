@@ -35,12 +35,24 @@ const SEARCH_DELAY_MS = 250;
 const SEARCHABLE_ABOVE = 8;
 const MAX_RENDERED = 100;
 
+/** Deux options au même libellé (homonymes) : elles seules portent les 8 premiers caractères de leur identifiant. */
+export function distinctLabels(options: readonly ComboboxOption[]): readonly ComboboxOption[] {
+  const seen = new Map<string, number>();
+  for (const o of options) seen.set(o.label, (seen.get(o.label) ?? 0) + 1);
+  if (seen.size === options.length) return options;
+  return options.map((o) =>
+    o.value && (seen.get(o.label) ?? 0) > 1
+      ? { ...o, label: `${o.label} · ${o.value.slice(0, 8)}` }
+      : o,
+  );
+}
+
 const fold = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 export function Combobox({
   id,
   label,
-  options,
+  options: given,
   value,
   onChange,
   loading = false,
@@ -53,6 +65,7 @@ export function Combobox({
   onSearch,
 }: ComboboxProps) {
   const tc = useCommonT();
+  const options = useMemo(() => distinctLabels(given), [given]);
   const canType = searchable ?? options.length > SEARCHABLE_ABOVE;
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');

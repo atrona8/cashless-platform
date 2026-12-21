@@ -13,7 +13,7 @@ import type { Request } from 'express';
 import { TenantTx, type TxClient } from '../db/tenant-tx';
 import { ProblemException } from '../errors/problem';
 import { requestPrincipal, type Principal, type Role } from '../identity/principal';
-import { exercisedRole, resolveChain, type ScopeLink } from '../identity/scope-resolver';
+import { resolveChain } from '../identity/scope-resolver';
 import { TENANT_CONTEXT, type TenantContextProvider } from '../tenancy/tenant-context';
 import {
   encodeCursor,
@@ -23,9 +23,11 @@ import {
   toSummary,
   type SaleFilters,
   type SaleLineRow,
+  type SaleNames,
   type SaleQuery,
   type SaleRow,
 } from './sales.dto';
+import { merchantScopeOf, type MerchantScope } from './sales-scope';
 
 /** Rôles qui voient toutes les ventes de leur portée. */
 const WIDE_ROLES: readonly Role[] = ['OPERATOR_ADMIN', 'ORGANIZER_ADMIN', 'SUPERVISOR'];
@@ -35,9 +37,6 @@ const COLUMNS = `transaction_id, event_id, occurred_at,
   to_char(occurred_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS occurred_text,
   amount::text AS amount, currency, pos_id, merchant_id, vendor_id, device_id, source, channel,
   reversal_transaction_id`;
-
-/** `null` : toutes les ventes de l'événement ; sinon commerçants dont la personne voit les ventes. */
-type MerchantScope = readonly string[] | null;
 
 @Injectable()
 export class SalesService {
@@ -54,15 +53,16 @@ export class SalesService {
     const { operatorId } = this.tenant.current(req);
     return this.tx.run(operatorId, async (client) => {
       const chain = await resolveChain(client, { type: 'EVENT', id: eventId });
-      const scope = await this.scopeOf(client, principal, chain, eventId);
+      const scope = await merchantScopeOf(client, principal, chain, eventId, WIDE_ROLES);
       const { sql, params } = listQuery(eventId, scope, filters);
       if (walksSalesIndex(scope, filters)) await client.query('SET LOCAL enable_sort = off');
       const { rows } = await client.query<SaleRow>(sql, params);
       const page = rows.slice(0, filters.limit);
       const last = page[page.length - 1];
       const hasMore = rows.length > filters.limit;
+      const names = await saleNames(client, page);
       return {
-        data: page.map(toSummary),
+        data: page.map((row) => toSummary(row, names)),
         next_cursor: hasMore && last ? encodeCursor(last.occurred_text, last.transaction_id) : null,
         has_more: hasMore,
       };
@@ -86,7 +86,7 @@ export class SalesService {
       const chain = eventId
         ? await resolveChain(client, { type: 'EVENT', id: eventId })
         : await resolveChain(client, { type: 'OPERATOR', id: operatorId });
-      const scope = await this.scopeOf(client, principal, chain, eventId);
+      const scope = await merchantScopeOf(client, principal, chain, eventId, WIDE_ROLES);
       const params: unknown[] = [transactionId];
       // Vente sans attribution (`channel` nul) : 404 comme une vente absente (décision du porteur du 25/11).
       let where = 'transaction_id = $1 AND channel IS NOT NULL';
@@ -106,33 +106,9 @@ export class SalesService {
            FROM sale_line WHERE transaction_id = $1 ORDER BY line_no`,
         [transactionId],
       );
-      return { ...toSummary(row), lines: lines.rows.map(toLine) };
+      const names = await saleNames(client, [row]);
+      return { ...toSummary(row, names), lines: lines.rows.map(toLine) };
     });
-  }
-
-  /**
-   * Portée de la personne sur les ventes de la chaîne (événement, organisateur, prestataire). `404` hors portée.
-   * `MERCHANT_ADMIN` : seules les attributions de portée MERCHANT comptent (une attribution plus large ne donne
-   * pas la vue de tous les commerçants), et le commerçant doit participer à l'événement.
-   */
-  private async scopeOf(
-    client: TxClient,
-    principal: Principal,
-    chain: readonly ScopeLink[],
-    eventId: string | null,
-  ): Promise<MerchantScope> {
-    if (exercisedRole(principal, WIDE_ROLES, chain)) return null;
-    const own = principal.assignments
-      .filter((a) => a.role === 'MERCHANT_ADMIN' && a.scopeType === 'MERCHANT' && a.scopeId)
-      .map((a) => a.scopeId as string);
-    if (own.length === 0 || eventId === null) throw new ProblemException('NOT_FOUND');
-    const { rows } = await client.query<{ merchant_id: string }>(
-      `SELECT DISTINCT merchant_id FROM merchant_participation
-        WHERE event_id = $1 AND merchant_id = ANY($2::uuid[])`,
-      [eventId, own],
-    );
-    if (rows.length === 0) throw new ProblemException('NOT_FOUND');
-    return rows.map((r) => r.merchant_id).sort();
   }
 }
 
@@ -146,6 +122,24 @@ export class SalesService {
  */
 function walksSalesIndex(scope: MerchantScope, f: SaleFilters): boolean {
   return f.vendorId === null && (scope !== null || f.merchantId !== null || f.posId !== null);
+}
+
+/**
+ * Noms des objets des ventes RENDUES seulement (ADR-410) : qui lit une vente lit le nom de son vendeur, y compris celui
+ * d'un commerçant externe. Rien d'autre du vendeur (ni statut, ni PIN) ; la fiche garde sa borne (ADR-377).
+ */
+async function saleNames(client: TxClient, rows: readonly SaleRow[]): Promise<SaleNames> {
+  const ids = (key: 'pos_id' | 'merchant_id' | 'vendor_id' | 'device_id'): string[] => [
+    ...new Set(rows.flatMap((r) => (r[key] === null ? [] : [r[key]]))),
+  ];
+  const { rows: found } = await client.query<{ id: string; name: string | null }>(
+    `SELECT id, name FROM point_of_sale WHERE id = ANY($1::uuid[])
+     UNION ALL SELECT id, legal_name FROM party WHERE id = ANY($2::uuid[]) AND kind = 'MERCHANT'
+     UNION ALL SELECT id, display_name FROM vendor WHERE id = ANY($3::uuid[])
+     UNION ALL SELECT id, coalesce(nullif(btrim(station_name), ''), serial) FROM device WHERE id = ANY($4::uuid[])`,
+    [ids('pos_id'), ids('merchant_id'), ids('vendor_id'), ids('device_id')],
+  );
+  return new Map(found.flatMap((r) => (r.name ? [[r.id, r.name] as const] : [])));
 }
 
 /** Aucun rôle de lecture des ventes dans la personne : 403 (les autres cas : 404). */

@@ -13,7 +13,7 @@ export type PickerEvent = Ok<'getEvent'>;
 
 const toOption = (e: PickerEvent): ComboboxOption => ({
   value: e.event_id,
-  label: `${e.name} · ${e.event_id.slice(0, 8)}`,
+  label: e.name,
 });
 
 export function EventPicker({

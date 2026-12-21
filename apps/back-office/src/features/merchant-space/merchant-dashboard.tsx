@@ -68,6 +68,9 @@ function Loaded({ eventId, merchantId }: { eventId: string; merchantId: string }
         back={{ href: `/${locale}/merchant`, label: t('dashboard.back') }}
         actions={
           <>
+            <Link className={LINK} href={`/${locale}/events/${eventId}/charts`}>
+              {t('dashboard.link.charts')}
+            </Link>
             <Link className={LINK} href={`/${locale}/sales?eventId=${eventId}`}>
               {t('dashboard.link.sales')}
             </Link>
@@ -113,7 +116,10 @@ function Figures({
       ) : null}
       <KeyFigures
         items={[
-          { label: t('dashboard.figure.total'), value: <Money minor={total} currency={currency} figures /> },
+          {
+            label: t('dashboard.figure.total'),
+            value: <Money minor={total} currency={currency} figures />,
+          },
           { label: t('dashboard.figure.count'), value: String(valid.length) },
           { label: t('dashboard.figure.reversed'), value: String(reversed) },
         ]}

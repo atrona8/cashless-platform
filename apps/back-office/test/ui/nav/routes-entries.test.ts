@@ -51,6 +51,10 @@ const INCOMING: Readonly<Record<string, { from: string; needle: string }>> = {
     from: 'features/account/account-screen.tsx',
     needle: 'account/profile',
   },
+  '/[locale]/events/[eventId]/charts': {
+    from: 'features/events/event-detail.tsx',
+    needle: '/charts',
+  },
   '/[locale]/events/[eventId]/audience': {
     from: 'features/events/event-detail.tsx',
     needle: '/audience',

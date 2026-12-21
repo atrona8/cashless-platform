@@ -173,6 +173,7 @@
   "config.levelName.EVENT": "el evento",
   "config.levelName.PARTICIPATION": "la participación del comerciante",
   "links.audience": "Público",
+  "links.charts": "Gráficos",
   "admins.single": "Este organizador no tiene dos administradores activos. La puesta en servicio, la liquidación y el cierre requieren dos personas: añada un segundo administrador antes del evento.",
   "choice.version": "versión {n}",
   "choice.since": "desde el {date}",

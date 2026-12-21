@@ -21,5 +21,8 @@ export const NAME_SOURCES: Readonly<Record<ObjectType, NameSource>> = {
   jurisdiction: { operationId: 'getJurisdictionProfile', fields: ['country_code'] },
   user: { operationId: 'listUsers', fields: ['display_name'] },
   device: { operationId: 'getDevice', fields: ['station_name', 'serial'] },
+  pos: { operationId: 'getPointOfSale', fields: ['name'] },
+  // Une participation se nomme par son commerçant (seconde lecture dans `use-object-name.ts`).
+  participation: { operationId: 'getParticipation', fields: ['merchant_id'] },
   media_batch: { operationId: 'getMediaBatch', fields: ['print_order_ref'] },
 };

@@ -30,6 +30,10 @@ class SaleSummary {
     required this.source,
     required this.channel,
     required this.status,
+    this.posName,
+    this.merchantName,
+    this.vendorName,
+    this.deviceName,
     this.reversalTransactionId,
   });
 
@@ -52,6 +56,22 @@ class SaleSummary {
   final String? vendorId;
   @JsonKey(name: 'device_id')
   final String? deviceId;
+
+  /// Nom du point de vente (facultatif ; ADR-410).
+  @JsonKey(name: 'pos_name')
+  final String? posName;
+
+  /// Nom du commerçant (facultatif ; ADR-410).
+  @JsonKey(name: 'merchant_name')
+  final String? merchantName;
+
+  /// Nom affiché du vendeur, rendu à qui peut lire la vente (facultatif ; ADR-410).
+  @JsonKey(name: 'vendor_name')
+  final String? vendorName;
+
+  /// Nom de poste du terminal, sinon numéro de série (facultatif ; ADR-410).
+  @JsonKey(name: 'device_name')
+  final String? deviceName;
   final SaleSummarySource source;
   final SaleSummaryChannel channel;
   final SaleSummaryStatus status;

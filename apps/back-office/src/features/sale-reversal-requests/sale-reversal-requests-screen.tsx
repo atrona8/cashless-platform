@@ -11,6 +11,7 @@ import { DateTime } from '@/components/date-time';
 import { ErrorBanner } from '@/components/error-banner';
 import { LoadMore } from '@/components/load-more';
 import { Money } from '@/components/money';
+import { ObjectLabel } from '@/components/object-label';
 import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
 import { Badge, type BadgeTone } from '@/components/ui/badge';
@@ -88,7 +89,7 @@ function Screen({ eventId }: { eventId: string }) {
   ];
   const minutes = (r: Request): number =>
     Math.max(0, Math.floor((now - Date.parse(r.created_at)) / 60000));
-  const vendorOf = (r: Request): string => `${r.vendor_display_name} · ${r.pos_id.slice(0, 8)}`;
+  const vendorOf = (r: Request): string => r.vendor_display_name;
 
   return (
     <>
@@ -154,7 +155,7 @@ function Screen({ eventId }: { eventId: string }) {
                   <>
                     <div>{r.vendor_display_name}</div>
                     <div className="text-ink2">
-                      <span title={r.device_id}>{r.device_id.slice(0, 8)}</span>
+                      <ObjectLabel type="device" id={r.device_id} />
                     </div>
                   </>
                 ),

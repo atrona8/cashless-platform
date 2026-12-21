@@ -19,6 +19,10 @@ SaleSummary _$SaleSummaryFromJson(Map<String, dynamic> json) => SaleSummary(
   source: $enumDecode(_$SaleSummarySourceEnumMap, json['source']),
   channel: $enumDecode(_$SaleSummaryChannelEnumMap, json['channel']),
   status: $enumDecode(_$SaleSummaryStatusEnumMap, json['status']),
+  posName: json['pos_name'] as String?,
+  merchantName: json['merchant_name'] as String?,
+  vendorName: json['vendor_name'] as String?,
+  deviceName: json['device_name'] as String?,
   reversalTransactionId: json['reversal_transaction_id'] as String?,
 );
 
@@ -33,6 +37,10 @@ Map<String, dynamic> _$SaleSummaryToJson(SaleSummary instance) =>
       'merchant_id': instance.merchantId,
       'vendor_id': instance.vendorId,
       'device_id': instance.deviceId,
+      'pos_name': instance.posName,
+      'merchant_name': instance.merchantName,
+      'vendor_name': instance.vendorName,
+      'device_name': instance.deviceName,
       'source': instance.source,
       'channel': instance.channel,
       'status': instance.status,

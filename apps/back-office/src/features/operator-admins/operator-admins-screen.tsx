@@ -226,7 +226,7 @@ function GrantForm({
     () =>
       users
         .filter((u) => u.status === 'ACTIVE')
-        .map((u) => ({ value: u.user_id, label: `${u.display_name} · ${u.user_id.slice(0, 8)}` }))
+        .map((u) => ({ value: u.user_id, label: u.display_name }))
         .sort((a, b) => a.label.localeCompare(b.label)),
     [users],
   );

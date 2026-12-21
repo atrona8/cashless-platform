@@ -32,7 +32,7 @@ type Vendor = components['schemas']['Vendor'];
 type MerchantRow = { merchant_id: string; legal_name: string };
 const merchantOption = (m: MerchantRow) => ({
   value: m.merchant_id,
-  label: `${m.legal_name} · ${m.merchant_id.slice(0, 8)}`,
+  label: m.legal_name,
 });
 
 export function VendorsScreen() {

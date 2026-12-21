@@ -378,6 +378,8 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-406 | Deux environnements, démo et production, sans recette (audit, D-042) | Acceptée, décision du porteur du 18/12/2026, risque accepté |
 | ADR-407 | Modèle `LEGACY` retiré, scénario de référence réécrit en `PLATFORM`, production sur base neuve ; modifie ADR-313 (audit, D-043) | Acceptée, décision du porteur du 18/12/2026 ; à coder (mission « modèle unique ») |
 | ADR-408 | Tri des ADR-243 à 306 et des missions restantes de la SPEC 2.0 ; fin de la réserve d'ADR-307 (audit, D-003, D-044, D-045) | Acceptée, décision du porteur du 18/12/2026 |
+| ADR-409 | Graphes d'un événement au back-office : quatre lectures ; `MERCHANT_ADMIN` lit les deux premières pour ses propres ventes (mission 14o) | Acceptée, décision du porteur du 21/12/2026 |
+| ADR-410 | Noms rendus avec chaque vente ; nom du vendeur lisible par tous ceux qui voient la vente (mission 14o, OP-N377) | Acceptée, décision du porteur du 21/12/2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7661,3 +7663,22 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Abandonnés (12)** : 252, 253, 254, 255, 256, 257, 260, 272, 273, 294, 300, 301.
 - **Missions.** C gardée, après RV ; D et F réécrites ; G regroupée avec les alertes ; H suspendue jusqu'à l'avis du juriste ; I recadrée avec l'application festivalier. Détail : `audit-spec/18_D17_synthese/`.
 - **En cas de doute**, la SPEC l'emporte sur ces ADR.
+
+## ADR-409 — Graphes d'un événement au back-office, ouverts au commerçant pour ses propres ventes
+
+- **Statut** : Acceptée, décision du porteur du 21/12/2026 (mission 14o). Ne modifie aucun ADR ; reprend la portée d'ADR-235 (D6).
+- **Contexte.** La fiche d'un événement n'avait que les ventes par heure, calculées par le navigateur sur 500 ventes au plus : faux sur un gros événement.
+- **Décision.** (1) Quatre lectures ajoutées au contrat, sans rien changer d'autre : `getEventActivityChart`, `getEventRankingsChart`, `getEventTopupsChart`, `getEventFieldChart`. (2) Totaux calculés par l'API, dans le fuseau de l'événement, ventes annulées exclues et comptées à part. (3) `OPERATOR_ADMIN` et `ORGANIZER_ADMIN` lisent les quatre. (4) **Droit nouveau** : `MERCHANT_ADMIN` lit les deux premières, bornées à ses commerçants qui participent à l'événement ; il ne lit ni les recharges, ni l'état du terrain.
+- **Contrôles.** Portée dans la requête SQL, par une règle unique partagée avec la liste des ventes (`sales-scope.ts`) ; tests d'isolement entre commerçants, organisateurs et prestataires. Aucune donnée personnelle dans les réponses. Aucun droit de base ajouté, aucune migration.
+- **Limites.** Mêmes ventes que `listEventSales` : une vente sans attribution n'y figure pas, mais ses UV comptent dans « dépensées », lues au grand livre. Le point de vente est celui du terminal aujourd'hui, comme dans la liste. Cinquante lignes par classement. Le superviseur n'a pas ces lectures.
+- **Mesure.** 200 000 ventes, poste local, 21/12/2026 : ventes dans le temps 1,4 s sans filtre, 3,3 s pour un commerçant ; classements 3,5 s ; terrain 1,7 s ; recharges 25 ms (délai maximal d'une requête : 30 s). À refaire au banc de charge ; au-delà, prévoir des totaux tenus à jour.
+- **Alternative écartée.** Une bibliothèque de graphes : le dessin SVG et l'export Excel existants suffisent, sans dépendance nouvelle (ADR-78).
+
+## ADR-410 — Le nom du vendeur est rendu à tous ceux qui voient la vente
+
+- **Statut** : Acceptée, décision du porteur du 21/12/2026 (mission 14o). **Écart consigné : OP-N377** (lecture plus large). Complète ADR-377 sans l'abroger.
+- **Contexte.** La liste des ventes affichait des identifiants : le navigateur cherchait les noms commerçant par commerçant, dix au plus, et ADR-377 refuse à l'organisateur les vendeurs des commerçants externes. Le superviseur n'en lit aucun.
+- **Décision.** `SaleSummary` et `SaleDetail` portent quatre propriétés facultatives : `pos_name`, `merchant_name`, `vendor_name`, `device_name`. Qui lit une vente lit ces noms. Le back-office affiche le nom seul ; l'identifiant reste au survol.
+- **Risque accepté (OP-N377).** L'organisateur et le superviseur voient le nom affiché des vendeurs de commerçants externes, pour les ventes de leurs événements. Donnée personnelle de personnel, sans statut, PIN ni contact.
+- **Bornes et tests.** `getVendor` et `listVendors` gardent la borne d'ADR-377 (`404`). `sales.spec.ts` échoue si la vente rend un autre champ du vendeur, ou si la fiche s'ouvre.
+- **Levée.** Avis du juriste sur l'affichage du nom des vendeurs (données du personnel), ou demande d'un commerçant externe : nom masqué hors de la borne d'ADR-377.

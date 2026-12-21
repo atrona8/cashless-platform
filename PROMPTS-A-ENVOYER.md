@@ -27,7 +27,8 @@ Détail : `audit-spec/18_D17_synthese/ordre_de_travail.md`. Elle remplace celle 
 | Étape | Mission | Dépend de |
 |---|---|---|
 | 1 | Phase 3 de l'audit (documents) ; démarches du porteur : juriste, comptable, auditeur, accès Wave, Orange Money et SMS | — |
-| 2 | **MU** Modèle unique | Étape 1 |
+| 1 bis | **14o** Graphes de l'événement au back-office (décision du porteur du 21/12/2026 : avant MU ; lectures seulement) | Étape 1 |
+| 2 | **MU** Modèle unique | Étape 1 ; après 14o |
 | 3 | **RV** Revue v3 ; **HE** Hébergement (peut avancer en même temps) | MU ; région confirmée pour HE |
 | 4 | Applications mobiles (10b, 12) contre le contrat de RV ; petites missions : **CT**, **AF**, **EA**, D, C, F | RV |
 | 5 | 13 Recette V1, puis test d'intrusion | Étapes 2 à 4, avis du juriste |
@@ -2037,6 +2038,27 @@ vendeurs et le catalogue : la mission les ajoute.
 > **Amendement du 10/12/2026 (porteur, ADR-345, OP-N321)** : démo locale avec Stripe et Wave **réels** (clés de production de
 > Xaamga Ticket, coffre fichier hors dépôt), essais de connexion sans paiement ; route de simulation limitée aux PSP simulés.
 > Mission héritière : hébergement AWS de la démo, qui doit revenir à des clés de test et retirer les clés de production du poste.
+
+## Mission 14o — Back-office, graphes détaillés d'un événement (demande du porteur du 21/12/2026)
+
+> Demande : « modifier le back-office pour y ajouter des graphes détaillés au niveau des events ». Décisions du 21/12/2026 :
+> **maintenant, avant MU** ; quatre familles : ventes et recharges dans le temps, commerçants et articles, recharges par moyen,
+> terrain et soldes. L'accord vaut pour l'**ajout rétrocompatible de lectures** au contrat d'API. Aucune écriture, aucune règle
+> d'argent. `OPERATOR_ADMIN` et `ORGANIZER_ADMIN` lisent déjà ces données ; **le `MERCHANT_ADMIN` voit les graphes de ses propres
+> ventes** (droit nouveau, borné à son commerce, décision du porteur). Export **CSV et Excel** de chaque graphe. **Lot unique rapide,
+> hors boucle Spec Kitty** (décision du porteur), relecture complète du code avant la PR. Aujourd'hui la fiche n'a que
+> les ventes par heure, calculées par le navigateur sur une liste bornée : les totaux passent au serveur.
+>
+> Ajout du porteur le même jour : **le nom au lieu de l'identifiant** partout où un objet a un nom (vendeurs de `/sales` d'abord).
+> Le nom du vendeur est rendu à tous ceux qui voient la vente (ADR-410, OP-N377 : à soumettre au juriste, puis mission AF si besoin).
+
+- [ ] /spec-kitty.specify Graphes d'un événement au back-office : ventes et recharges dans le temps (montant, nombre, annulations, panier moyen, heures de pointe) ; classement et évolution des commerçants, points de vente et articles ; recharges par moyen et paiements en ligne échoués ; UV vendues, dépensées et restantes, bracelets actifs, terminaux et ventes hors ligne, anomalies.
+- [ ] /spec-kitty.plan Totaux calculés par l'API, jamais dans le navigateur ; heures dans le fuseau de l'événement ; annulations déduites ; aucune donnée personnelle ; requêtes bornées et mesurées sur un gros événement ; `contract-baseline.json` avec la décision du porteur ; graphes accessibles (tableau de repli, WCAG 2.1 AA), cinq langues, thème clair et sombre ; dépendance de graphes nouvelle à soumettre au porteur (ADR-78), sinon SVG comme `hourly-bars.tsx`.
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel : graphes-evenement-…]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty merge --mission [slug réel]
 
 ## Hors mission — Dette du guichet lue par la plateforme (décision du porteur du 11/12/2026)
 

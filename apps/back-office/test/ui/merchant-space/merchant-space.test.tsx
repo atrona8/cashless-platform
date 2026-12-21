@@ -124,8 +124,9 @@ describe('Tableau de bord (MCH-01)', () => {
     expect(await screen.findByText('Nombre de ventes valides')).toBeInTheDocument();
     const figures = container.querySelectorAll('dl > div');
     const byLabel = (l: string) =>
-      Array.from(figures).find((f) => f.querySelector('dt')?.textContent === l)?.querySelector('dd')
-        ?.textContent;
+      Array.from(figures)
+        .find((f) => f.querySelector('dt')?.textContent === l)
+        ?.querySelector('dd')?.textContent;
     expect(byLabel('Nombre de ventes valides')).toBe('2');
     expect(byLabel('Ventes annulées')).toBe('1');
     expect(byLabel('Ventes valides')).toMatch(/1\s?500/);

@@ -16073,6 +16073,258 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
+  /events/{event_id}/charts/activity:
+    get:
+      tags: [Événements]
+      operationId: getEventActivityChart
+      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN, MERCHANT_ADMIN]
+      x-process: public
+      summary: "Graphes d'un événement : ventes et recharges dans le temps"
+      description: |
+        Ventes et recharges par heure ou par jour, panier moyen et ventes selon l'heure de la journée. Une vente annulée n'est
+        pas comptée dans les ventes : elle est rendue à part, à l'instant de la vente d'origine. Mêmes ventes que `listEventSales`.
+        `MERCHANT_ADMIN` : ventes de ses commerçants seulement, recharges toujours nulles.
+        Totaux calculés à la lecture, montants en unités mineures de la devise de l'événement, jours et heures dans son fuseau.
+        Aucune donnée personnelle. Événement hors de la portée ou d'un autre prestataire : `404`.
+      parameters:
+        - $ref: '#/components/parameters/EventPathId'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: period
+          in: query
+          required: false
+          description: |
+            Période lue, en jours du fuseau de l'événement : `TODAY` (aujourd'hui), `EVENT` (tout l'événement, valeur par
+            défaut) ou `DATES` (de `from` à `to`, les deux jours compris ; `from` et `to` obligatoires).
+          schema:
+            type: string
+            enum: [TODAY, EVENT, DATES]
+            default: EVENT
+        - name: from
+          in: query
+          required: false
+          description: Premier jour (compris), dans le fuseau de l'événement. Avec `period=DATES` seulement.
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: false
+          description: Dernier jour (compris), dans le fuseau de l'événement. Avec `period=DATES` seulement ; 366 jours au plus.
+          schema:
+            type: string
+            format: date
+        - name: granularity
+          in: query
+          required: false
+          description: |
+            Pas demandé. Absent : à l'heure jusqu'à trois jours, au jour au-delà. `HOUR` au-delà de quatorze jours est rendu au
+            jour : la réponse porte le pas réel.
+          schema:
+            type: string
+            enum: [HOUR, DAY]
+        - name: merchant_id
+          in: query
+          required: false
+          description: Ventes de ce commerçant seulement (les recharges sont alors nulles).
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: "Totaux du graphe."
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventActivityChart'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /events/{event_id}/charts/rankings:
+    get:
+      tags: [Événements]
+      operationId: getEventRankingsChart
+      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN, MERCHANT_ADMIN]
+      x-process: public
+      summary: "Graphes d'un événement : classements des commerçants, points de vente et articles"
+      description: |
+        Commerçants, points de vente et articles classés par montant vendu, cinquante lignes au plus par classement ; ventes annulées
+        exclues. `MERCHANT_ADMIN` : ses commerçants, leurs points de vente et leurs articles seulement.
+        Totaux calculés à la lecture, montants en unités mineures de la devise de l'événement, jours et heures dans son fuseau.
+        Aucune donnée personnelle. Événement hors de la portée ou d'un autre prestataire : `404`.
+      parameters:
+        - $ref: '#/components/parameters/EventPathId'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: period
+          in: query
+          required: false
+          description: |
+            Période lue, en jours du fuseau de l'événement : `TODAY` (aujourd'hui), `EVENT` (tout l'événement, valeur par
+            défaut) ou `DATES` (de `from` à `to`, les deux jours compris ; `from` et `to` obligatoires).
+          schema:
+            type: string
+            enum: [TODAY, EVENT, DATES]
+            default: EVENT
+        - name: from
+          in: query
+          required: false
+          description: Premier jour (compris), dans le fuseau de l'événement. Avec `period=DATES` seulement.
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: false
+          description: Dernier jour (compris), dans le fuseau de l'événement. Avec `period=DATES` seulement ; 366 jours au plus.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: "Totaux du graphe."
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventRankingsChart'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /events/{event_id}/charts/topups:
+    get:
+      tags: [Événements]
+      operationId: getEventTopupsChart
+      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
+      x-process: public
+      summary: "Graphes d'un événement : recharges par moyen et échecs"
+      description: |
+        Recharges créditées par moyen, puis issue des paiements en ligne demandés pendant la période et raisons des échecs.
+        Totaux calculés à la lecture, montants en unités mineures de la devise de l'événement, jours et heures dans son fuseau.
+        Aucune donnée personnelle. Événement hors de la portée ou d'un autre prestataire : `404`.
+      parameters:
+        - $ref: '#/components/parameters/EventPathId'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: period
+          in: query
+          required: false
+          description: |
+            Période lue, en jours du fuseau de l'événement : `TODAY` (aujourd'hui), `EVENT` (tout l'événement, valeur par
+            défaut) ou `DATES` (de `from` à `to`, les deux jours compris ; `from` et `to` obligatoires).
+          schema:
+            type: string
+            enum: [TODAY, EVENT, DATES]
+            default: EVENT
+        - name: from
+          in: query
+          required: false
+          description: Premier jour (compris), dans le fuseau de l'événement. Avec `period=DATES` seulement.
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: false
+          description: Dernier jour (compris), dans le fuseau de l'événement. Avec `period=DATES` seulement ; 366 jours au plus.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: "Totaux du graphe."
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventTopupsChart'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /events/{event_id}/charts/field:
+    get:
+      tags: [Événements]
+      operationId: getEventFieldChart
+      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
+      x-process: public
+      summary: "Graphes d'un événement : terrain et soldes"
+      description: |
+        UV vendues, offertes, dépensées et restantes, bracelets et terminaux : état actuel, sur tout l'événement, quelle que soit la
+        période. Ventes par mode de synchronisation et anomalies : sur la période.
+        Totaux calculés à la lecture, montants en unités mineures de la devise de l'événement, jours et heures dans son fuseau.
+        Aucune donnée personnelle. Événement hors de la portée ou d'un autre prestataire : `404`.
+      parameters:
+        - $ref: '#/components/parameters/EventPathId'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+        - name: period
+          in: query
+          required: false
+          description: |
+            Période lue, en jours du fuseau de l'événement : `TODAY` (aujourd'hui), `EVENT` (tout l'événement, valeur par
+            défaut) ou `DATES` (de `from` à `to`, les deux jours compris ; `from` et `to` obligatoires).
+          schema:
+            type: string
+            enum: [TODAY, EVENT, DATES]
+            default: EVENT
+        - name: from
+          in: query
+          required: false
+          description: Premier jour (compris), dans le fuseau de l'événement. Avec `period=DATES` seulement.
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: false
+          description: Dernier jour (compris), dans le fuseau de l'événement. Avec `period=DATES` seulement ; 366 jours au plus.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: "Totaux du graphe."
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventFieldChart'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
 webhooks:
   paymentIntentSucceeded:
     post:
@@ -24942,6 +25194,18 @@ components:
         device_id:
           type: [string, 'null']
           format: uuid
+        pos_name:
+          type: [string, 'null']
+          description: Nom du point de vente (facultatif ; ADR-410).
+        merchant_name:
+          type: [string, 'null']
+          description: Nom du commerçant (facultatif ; ADR-410).
+        vendor_name:
+          type: [string, 'null']
+          description: Nom affiché du vendeur, rendu à qui peut lire la vente (facultatif ; ADR-410).
+        device_name:
+          type: [string, 'null']
+          description: Nom de poste du terminal, sinon numéro de série (facultatif ; ADR-410).
         source:
           type: string
           enum: [ONLINE, EDGE_SYNC, OFFLINE_SYNC]
@@ -25016,6 +25280,18 @@ components:
         device_id:
           type: [string, 'null']
           format: uuid
+        pos_name:
+          type: [string, 'null']
+          description: Nom du point de vente (facultatif ; ADR-410).
+        merchant_name:
+          type: [string, 'null']
+          description: Nom du commerçant (facultatif ; ADR-410).
+        vendor_name:
+          type: [string, 'null']
+          description: Nom affiché du vendeur, rendu à qui peut lire la vente (facultatif ; ADR-410).
+        device_name:
+          type: [string, 'null']
+          description: Nom de poste du terminal, sinon numéro de série (facultatif ; ADR-410).
         source:
           type: string
           enum: [ONLINE, EDGE_SYNC, OFFLINE_SYNC]
@@ -25977,3 +26253,431 @@ components:
                 minimum: 0
               masked:
                 type: boolean
+    EventActivityChart:
+      type: object
+      additionalProperties: false
+      description: Ventes et recharges d'un événement dans le temps (mission 14o, ADR-409).
+      required: [event_id, currency, timezone, generated_at, period, from, to, granularity, sales, topups,
+                 buckets, hours_of_day]
+      properties:
+        event_id:
+          type: string
+          format: uuid
+        currency:
+          $ref: '#/components/schemas/Currency'
+        timezone:
+          type: string
+          description: Fuseau IANA de l'événement.
+        generated_at:
+          $ref: '#/components/schemas/Timestamp'
+        period:
+          type: string
+          enum: [TODAY, EVENT, DATES]
+        from:
+          type: [string, 'null']
+          format: date
+          description: Premier jour lu ; nul pour `EVENT`.
+        to:
+          type: [string, 'null']
+          format: date
+          description: Dernier jour lu ; nul pour `EVENT`.
+        granularity:
+          type: string
+          enum: [HOUR, DAY]
+        sales:
+          type: object
+          additionalProperties: false
+          required: [count, amount, average_amount, reversed_count, reversed_amount]
+          properties:
+            count:
+              type: integer
+              minimum: 0
+            amount:
+              type: integer
+              format: int64
+              minimum: 0
+            average_amount:
+              type: [integer, 'null']
+              format: int64
+              minimum: 0
+              description: Panier moyen, arrondi à l'unité ; nul sans vente.
+            reversed_count:
+              type: integer
+              minimum: 0
+            reversed_amount:
+              type: integer
+              format: int64
+              minimum: 0
+        topups:
+          type: [object, 'null']
+          additionalProperties: false
+          description: Recharges créditées ; nul pour un commerçant ou avec `merchant_id`.
+          required: [count, amount]
+          properties:
+            count:
+              type: integer
+              minimum: 0
+            amount:
+              type: integer
+              format: int64
+              minimum: 0
+        buckets:
+          type: array
+          description: Du plus ancien au plus récent ; les pas sans activité sont à zéro (omis au-delà de 366 jours).
+          items:
+            type: object
+            additionalProperties: false
+            required: [start, sales_count, sales_amount, reversed_count, topups_count, topups_amount]
+            properties:
+              start:
+                type: string
+                pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:00$'
+                description: Début du pas, heure locale de l'événement, sans décalage.
+              sales_count:
+                type: integer
+                minimum: 0
+              sales_amount:
+                type: integer
+                format: int64
+                minimum: 0
+              reversed_count:
+                type: integer
+                minimum: 0
+              topups_count:
+                type: [integer, 'null']
+                minimum: 0
+              topups_amount:
+                type: [integer, 'null']
+                format: int64
+                minimum: 0
+        hours_of_day:
+          type: array
+          description: Vingt-quatre lignes, ventes de la période selon l'heure locale de la journée.
+          items:
+            type: object
+            additionalProperties: false
+            required: [hour, sales_count, sales_amount]
+            properties:
+              hour:
+                type: integer
+                minimum: 0
+                maximum: 23
+              sales_count:
+                type: integer
+                minimum: 0
+              sales_amount:
+                type: integer
+                format: int64
+                minimum: 0
+    EventRankingsChart:
+      type: object
+      additionalProperties: false
+      description: Classements des ventes d'un événement (mission 14o, ADR-409).
+      required: [event_id, currency, timezone, generated_at, period, from, to, merchants_total, merchants,
+                 points_of_sale_total, points_of_sale, items_total, items, sales_without_items]
+      properties:
+        event_id:
+          type: string
+          format: uuid
+        currency:
+          $ref: '#/components/schemas/Currency'
+        timezone:
+          type: string
+          description: Fuseau IANA de l'événement.
+        generated_at:
+          $ref: '#/components/schemas/Timestamp'
+        period:
+          type: string
+          enum: [TODAY, EVENT, DATES]
+        from:
+          type: [string, 'null']
+          format: date
+          description: Premier jour lu ; nul pour `EVENT`.
+        to:
+          type: [string, 'null']
+          format: date
+          description: Dernier jour lu ; nul pour `EVENT`.
+        merchants_total:
+          type: integer
+          minimum: 0
+          description: Nombre de commerçants ayant vendu.
+        merchants:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [merchant_id, name, sales_count, sales_amount]
+            properties:
+              merchant_id:
+                type: [string, 'null']
+                format: uuid
+              name:
+                type: [string, 'null']
+              sales_count:
+                type: integer
+                minimum: 0
+              sales_amount:
+                type: integer
+                format: int64
+                minimum: 0
+        points_of_sale_total:
+          type: integer
+          minimum: 0
+          description: Nombre de points de vente ayant vendu.
+        points_of_sale:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [pos_id, name, merchant_name, sales_count, sales_amount]
+            properties:
+              pos_id:
+                type: [string, 'null']
+                format: uuid
+              name:
+                type: [string, 'null']
+              merchant_name:
+                type: [string, 'null']
+              sales_count:
+                type: integer
+                minimum: 0
+              sales_amount:
+                type: integer
+                format: int64
+                minimum: 0
+        items_total:
+          type: integer
+          minimum: 0
+          description: Nombre d'articles vendus (libellé et commerçant).
+        items:
+          type: array
+          description: Articles au libellé du jour de la vente, regroupés par commerçant.
+          items:
+            type: object
+            additionalProperties: false
+            required: [label_fr, label_en, merchant_name, quantity, sales_amount]
+            properties:
+              label_fr:
+                type: string
+              label_en:
+                type: string
+              merchant_name:
+                type: [string, 'null']
+              quantity:
+                type: integer
+                minimum: 0
+              sales_amount:
+                type: integer
+                format: int64
+                minimum: 0
+        sales_without_items:
+          type: object
+          additionalProperties: false
+          description: Ventes au montant libre, sans article.
+          required: [count, amount]
+          properties:
+            count:
+              type: integer
+              minimum: 0
+            amount:
+              type: integer
+              format: int64
+              minimum: 0
+    EventTopupsChart:
+      type: object
+      additionalProperties: false
+      description: Recharges d'un événement par moyen (mission 14o, ADR-409).
+      required: [event_id, currency, timezone, generated_at, period, from, to, methods, online_attempts,
+                 failure_reasons]
+      properties:
+        event_id:
+          type: string
+          format: uuid
+        currency:
+          $ref: '#/components/schemas/Currency'
+        timezone:
+          type: string
+          description: Fuseau IANA de l'événement.
+        generated_at:
+          $ref: '#/components/schemas/Timestamp'
+        period:
+          type: string
+          enum: [TODAY, EVENT, DATES]
+        from:
+          type: [string, 'null']
+          format: date
+          description: Premier jour lu ; nul pour `EVENT`.
+        to:
+          type: [string, 'null']
+          format: date
+          description: Dernier jour lu ; nul pour `EVENT`.
+        methods:
+          type: array
+          description: Recharges créditées, par moyen.
+          items:
+            type: object
+            additionalProperties: false
+            required: [method, count, amount]
+            properties:
+              method:
+                type: string
+                enum: [CASH, WAVE, ORANGE_MONEY, CARD, OTHER]
+              count:
+                type: integer
+                minimum: 0
+              amount:
+                type: integer
+                format: int64
+                minimum: 0
+        online_attempts:
+          type: array
+          description: Paiements en ligne demandés pendant la période, par moyen et issue.
+          items:
+            type: object
+            additionalProperties: false
+            required: [method, succeeded, failed, expired, cancelled, pending]
+            properties:
+              method:
+                type: string
+                enum: [WAVE, ORANGE_MONEY, CARD]
+              succeeded:
+                type: integer
+                minimum: 0
+              failed:
+                type: integer
+                minimum: 0
+              expired:
+                type: integer
+                minimum: 0
+              cancelled:
+                type: integer
+                minimum: 0
+              pending:
+                type: integer
+                minimum: 0
+        failure_reasons:
+          type: array
+          description: Raisons des paiements en ligne non crédités, de la plus fréquente à la plus rare.
+          items:
+            type: object
+            additionalProperties: false
+            required: [reason, count]
+            properties:
+              reason:
+                type: string
+              count:
+                type: integer
+                minimum: 1
+    EventFieldChart:
+      type: object
+      additionalProperties: false
+      description: Terrain et soldes d'un événement (mission 14o, ADR-409).
+      required: [event_id, currency, timezone, generated_at, period, from, to, uv, media, devices,
+                 sales_by_source, anomalies]
+      properties:
+        event_id:
+          type: string
+          format: uuid
+        currency:
+          $ref: '#/components/schemas/Currency'
+        timezone:
+          type: string
+          description: Fuseau IANA de l'événement.
+        generated_at:
+          $ref: '#/components/schemas/Timestamp'
+        period:
+          type: string
+          enum: [TODAY, EVENT, DATES]
+        from:
+          type: [string, 'null']
+          format: date
+          description: Premier jour lu ; nul pour `EVENT`.
+        to:
+          type: [string, 'null']
+          format: date
+          description: Dernier jour lu ; nul pour `EVENT`.
+        uv:
+          type: object
+          additionalProperties: false
+          description: UV de tout l'événement ; restantes = vendues + offertes − dépensées + autres mouvements.
+          required: [sold, offered, spent, other, remaining]
+          properties:
+            sold:
+              type: integer
+              format: int64
+            offered:
+              type: integer
+              format: int64
+            spent:
+              type: integer
+              format: int64
+            other:
+              type: integer
+              format: int64
+              description: "Frais d'activation, caution, expiration, corrections : solde signé."
+            remaining:
+              type: integer
+              format: int64
+        media:
+          type: array
+          description: Bracelets reliés à un portefeuille de l'événement, par état actuel.
+          items:
+            type: object
+            additionalProperties: false
+            required: [status, count]
+            properties:
+              status:
+                type: string
+              count:
+                type: integer
+                minimum: 1
+        devices:
+          type: object
+          additionalProperties: false
+          description: Terminaux de l'événement, état actuel.
+          required: [online, offline, inactive]
+          properties:
+            online:
+              type: integer
+              minimum: 0
+            offline:
+              type: integer
+              minimum: 0
+            inactive:
+              type: integer
+              minimum: 0
+              description: Suspendus ou révoqués.
+        sales_by_source:
+          type: array
+          description: Trois lignes, ventes de la période par mode de synchronisation.
+          items:
+            type: object
+            additionalProperties: false
+            required: [source, count, amount]
+            properties:
+              source:
+                type: string
+                enum: [ONLINE, OFFLINE_SYNC, EDGE_SYNC]
+              count:
+                type: integer
+                minimum: 0
+              amount:
+                type: integer
+                format: int64
+                minimum: 0
+        anomalies:
+          type: array
+          description: Anomalies créées pendant la période, par type.
+          items:
+            type: object
+            additionalProperties: false
+            required: [kind, open, resolved]
+            properties:
+              kind:
+                type: string
+              open:
+                type: integer
+                minimum: 0
+              resolved:
+                type: integer
+                minimum: 0

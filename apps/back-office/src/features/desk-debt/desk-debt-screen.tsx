@@ -41,7 +41,7 @@ const LOCAL = 'LOCAL';
  * (route sans prestataire, ADR-315, OP-N237 ; la lecture a été ouverte par ADR-350). L'ouvrir avec cette limite levée.
  */
 export const WRITEOFF_FROM_BACK_OFFICE = false;
-const label = (name: string, id: string): string => `${name} · ${id.slice(0, 8)}`;
+const label = (name: string, id: string): string => name || id.slice(0, 8);
 const operatorOption = (o: OperatorRow): ComboboxOption => ({
   value: o.operator_id,
   label: label(o.legal_name, o.operator_id),

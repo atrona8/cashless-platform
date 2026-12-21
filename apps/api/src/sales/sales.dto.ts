@@ -162,14 +162,24 @@ export interface SaleSummaryDto {
   merchant_id: string | null;
   vendor_id: string | null;
   device_id: string | null;
+  pos_name: string | null;
+  merchant_name: string | null;
+  vendor_name: string | null;
+  device_name: string | null;
   source: string;
   channel: string;
   status: 'VALID' | 'REVERSED';
   reversal_transaction_id: string | null;
 }
 
+/** Noms des objets d'une vente (ADR-410), par identifiant ; un nom absent est rendu `null`. */
+export type SaleNames = ReadonlyMap<string, string>;
+
+const nameOf = (names: SaleNames, id: string | null): string | null =>
+  id === null ? null : (names.get(id) ?? null);
+
 /** Résumé : liste blanche de champs (jamais `SELECT *` rendu tel quel). */
-export function toSummary(row: SaleRow): SaleSummaryDto {
+export function toSummary(row: SaleRow, names: SaleNames): SaleSummaryDto {
   return {
     transaction_id: row.transaction_id,
     event_id: row.event_id,
@@ -180,6 +190,10 @@ export function toSummary(row: SaleRow): SaleSummaryDto {
     merchant_id: row.merchant_id,
     vendor_id: row.vendor_id,
     device_id: row.device_id,
+    pos_name: nameOf(names, row.pos_id),
+    merchant_name: nameOf(names, row.merchant_id),
+    vendor_name: nameOf(names, row.vendor_id),
+    device_name: nameOf(names, row.device_id),
     source: row.source,
     channel: row.channel,
     status: row.reversal_transaction_id === null ? 'VALID' : 'REVERSED',

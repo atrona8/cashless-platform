@@ -211,8 +211,8 @@ function Row({
   choiceRef.current = choice;
   const onSavedRef = useRef(onSaved);
   onSavedRef.current = onSaved;
-  const label = (c: Config): string =>
-    `${enumLabel(t, 'provider', c.provider)} · ${shortId(c.psp_config_id)}`;
+  // Le fournisseur seul : la liste distingue elle-même deux configurations du même fournisseur (Combobox).
+  const label = (c: Config): string => enumLabel(t, 'provider', c.provider);
   const options: ComboboxOption[] = configs.map((c) => ({
     value: c.psp_config_id,
     label: label(c),

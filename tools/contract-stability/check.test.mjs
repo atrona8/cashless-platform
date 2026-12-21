@@ -188,7 +188,7 @@ test('T11 bis : le openapi.yaml réel du dépôt est admis', () => {
   // mission AU, WP16 (ADR-380) : administrateurs du commerçant (MCH-08), 2 chemins et 1 schéma ajoutés, le chemin et
   // le schéma `MerchantAdmin` de la 14m re-épinglés = 607 (décompte mesuré).
   // mission AU, WP18 (ADR-381) : propriété facultative `kc_sync_pending` de StaffUser = 608 (décompte mesuré).
-  assert.match(out, /608 admise\(s\), 0 refusée/);
+  assert.match(out, /616 admise\(s\), 0 refusée/);
 });
 test('T12 SHA-256 épinglée fausse : code 1', () => {
   const wrong = join(TMP, 'baseline-wrong.json');

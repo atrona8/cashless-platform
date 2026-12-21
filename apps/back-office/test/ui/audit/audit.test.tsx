@@ -180,7 +180,7 @@ describe('journal d’audit', () => {
     await screen.findByTitle('DEVICE_SUSPENDED');
     await userEvent.click(await screen.findByRole('button', { name: 'Voir' }));
     const dialog = await screen.findByRole('dialog');
-    expect(await within(dialog).findByText('Moussa Fall · bbbbbbbb')).toBeInTheDocument();
+    expect(await within(dialog).findByText('Moussa Fall')).toBeInTheDocument();
   });
 
   it('code absent des listes (ligne ancienne) : affiché brut avec « code inconnu », CSV compris', async () => {
@@ -259,6 +259,6 @@ describe('journal d’audit : acteur nommé (WP20)', () => {
     serve();
     renderWithShell(<AuditScreen />, { roles: ['OPERATOR_ADMIN'] });
     await screen.findByTitle('DEVICE_SUSPENDED');
-    expect(await screen.findAllByText(/Awa Diop · aaaaaaaa/)).not.toHaveLength(0);
+    expect(await screen.findAllByText(/Awa Diop/)).not.toHaveLength(0);
   });
 });

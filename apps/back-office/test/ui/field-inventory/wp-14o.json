@@ -1,0 +1,38 @@
+[
+  {
+    "screen": "event.charts",
+    "file": "src/features/event-charts/event-charts-screen.tsx",
+    "field": "from",
+    "nature": "date",
+    "control": "date",
+    "source": "getEventActivityChart",
+    "justification": null
+  },
+  {
+    "screen": "event.charts",
+    "file": "src/features/event-charts/event-charts-screen.tsx",
+    "field": "to",
+    "nature": "date",
+    "control": "date",
+    "source": "getEventActivityChart",
+    "justification": null
+  },
+  {
+    "screen": "event.charts",
+    "file": "src/features/event-charts/event-charts-screen.tsx",
+    "field": "merchantId",
+    "nature": "référentiel",
+    "control": "liste",
+    "source": "getEventRankingsChart",
+    "justification": null
+  },
+  {
+    "screen": "event.charts",
+    "file": "src/features/event-charts/event-charts-screen.tsx",
+    "field": "granularity",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "getEventActivityChart",
+    "justification": null
+  }
+]

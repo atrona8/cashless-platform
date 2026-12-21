@@ -11,10 +11,10 @@ const ID = 'abc12345-aaaa-4bbb-8ccc-0123456789ab';
 beforeEach(() => get.mockReset());
 
 describe('ObjectLabel', () => {
-  it('affiche « Nom · 8 caractères » et porte l’identifiant complet en title', async () => {
+  it('affiche le nom seul et porte l’identifiant complet en title', async () => {
     get.mockResolvedValue({ name: 'Fête du fleuve' });
     const { container } = renderWithShell(<ObjectLabel type="event" id={ID} />);
-    const label = await screen.findByText('Fête du fleuve · abc12345');
+    const label = await screen.findByText('Fête du fleuve');
     expect(label).toHaveAttribute('title', ID);
     expect(container.querySelectorAll('[style]')).toHaveLength(0);
   });
@@ -35,7 +35,7 @@ describe('ObjectLabel', () => {
 
   it('un nom fourni évite toute lecture', () => {
     renderWithShell(<ObjectLabel type="event" id={ID} name="Gala" />);
-    expect(screen.getByText('Gala · abc12345')).toBeInTheDocument();
+    expect(screen.getByText('Gala')).toBeInTheDocument();
     expect(get).not.toHaveBeenCalled();
   });
 
@@ -51,30 +51,49 @@ describe('ObjectLabel', () => {
     expect(get).not.toHaveBeenCalled();
   });
 
-  it('jurisdiction : code pays puis identifiant abrégé', async () => {
+  it('jurisdiction : code pays', async () => {
     get.mockResolvedValue({ country_code: 'SN' });
     renderWithShell(<ObjectLabel type="jurisdiction" id={ID} />);
-    expect(await screen.findByText('SN · abc12345')).toBeInTheDocument();
+    expect(await screen.findByText('SN')).toBeInTheDocument();
     expect(get).toHaveBeenCalledWith('getJurisdictionProfile', { profile_id: ID });
+  });
+
+  it('point de vente et participation : nom du point de vente, nom du commerçant', async () => {
+    get.mockImplementation(async (op: string) =>
+      op === 'getPointOfSale'
+        ? { name: 'Bar nord' }
+        : op === 'getParticipation'
+          ? { merchant_id: 'mmmm' }
+          : { legal_name: 'Chez Awa' },
+    );
+    renderWithShell(
+      <>
+        <ObjectLabel type="pos" id={ID} />
+        <ObjectLabel type="participation" id={ID} />
+      </>,
+      { roles: ['OPERATOR_ADMIN'] },
+    );
+    expect(await screen.findByText('Bar nord')).toHaveAttribute('title', ID);
+    expect(await screen.findByText('Chez Awa')).toHaveAttribute('title', ID);
   });
 
   it('terminal : nom de poste, sinon numéro de série', async () => {
     get.mockResolvedValueOnce({ station_name: 'Bar 2', serial: 'SN-1' });
     renderWithShell(<ObjectLabel type="device" id={ID} />);
-    expect(await screen.findByText('Bar 2 · abc12345')).toBeInTheDocument();
+    expect(await screen.findByText('Bar 2')).toBeInTheDocument();
     expect(get).toHaveBeenCalledWith('getDevice', { device_id: ID });
   });
 
   it('terminal sans nom de poste : numéro de série', async () => {
     get.mockResolvedValueOnce({ station_name: null, serial: 'SN-1' });
     renderWithShell(<ObjectLabel type="device" id={ID} />);
-    expect(await screen.findByText('SN-1 · abc12345')).toBeInTheDocument();
+    expect(await screen.findByText('SN-1')).toBeInTheDocument();
   });
 
   it('lot de bracelets : référence de commande d’impression, sinon identifiant seul', async () => {
     get.mockResolvedValueOnce({ print_order_ref: 'CMD-42' });
     renderWithShell(<ObjectLabel type="media_batch" id={ID} />);
-    expect(await screen.findByText('CMD-42 · abc12345')).toBeInTheDocument();
+    expect(await screen.findByText('CMD-42')).toBeInTheDocument();
     expect(get).toHaveBeenCalledWith('getMediaBatch', expect.objectContaining({ batch_id: ID }));
   });
 

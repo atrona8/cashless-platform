@@ -47,7 +47,7 @@ describe('noms lisibles', () => {
       throw new ApiFailure({ status: 404, code: 'NOT_FOUND' });
     });
     renderWithShell(<MediaDetail mediaId={MEDIA_ID} />, { roles: ['OPERATOR_ADMIN'] });
-    expect(await screen.findByText(/Awa Diop · aaaaaaaa/)).toBeInTheDocument();
+    expect(await screen.findByText(/Awa Diop/)).toBeInTheDocument();
     expect(document.body.textContent).toMatch(/par\s+Awa Diop/);
   });
 
@@ -74,7 +74,7 @@ describe('noms lisibles', () => {
     await userEvent.type(screen.getByLabelText(/Numéro de téléphone/), '+221771234512');
     await userEvent.click(screen.getByRole('button', { name: 'Rechercher' }));
     // Dans la liste (avant d'ouvrir le portefeuille) : nom de l'événement, état, identifiant court.
-    expect((await screen.findAllByText(/Festival du Lac · eeeeeeee/)).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText(/Festival du Lac/)).length).toBeGreaterThan(0);
     expect(screen.getAllByText('Bloqué').length).toBeGreaterThan(0);
     expect(screen.getByText('33333333')).toBeInTheDocument();
   });
@@ -87,6 +87,6 @@ describe('noms lisibles', () => {
       return page([]);
     });
     renderWithShell(<DevicesScreen />, { roles: ['ORGANIZER_ADMIN'] });
-    expect(await screen.findByText(/Festival du Lac · eeeeeeee/)).toBeInTheDocument();
+    expect(await screen.findByText(/Festival du Lac/)).toBeInTheDocument();
   });
 });

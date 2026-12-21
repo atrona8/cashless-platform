@@ -6836,6 +6836,98 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/events/{event_id}/charts/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Graphes d'un événement : ventes et recharges dans le temps
+         * @description Ventes et recharges par heure ou par jour, panier moyen et ventes selon l'heure de la journée. Une vente annulée n'est
+         *     pas comptée dans les ventes : elle est rendue à part, à l'instant de la vente d'origine. Mêmes ventes que `listEventSales`.
+         *     `MERCHANT_ADMIN` : ventes de ses commerçants seulement, recharges toujours nulles.
+         *     Totaux calculés à la lecture, montants en unités mineures de la devise de l'événement, jours et heures dans son fuseau.
+         *     Aucune donnée personnelle. Événement hors de la portée ou d'un autre prestataire : `404`.
+         */
+        get: operations["getEventActivityChart"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{event_id}/charts/rankings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Graphes d'un événement : classements des commerçants, points de vente et articles
+         * @description Commerçants, points de vente et articles classés par montant vendu, cinquante lignes au plus par classement ; ventes annulées
+         *     exclues. `MERCHANT_ADMIN` : ses commerçants, leurs points de vente et leurs articles seulement.
+         *     Totaux calculés à la lecture, montants en unités mineures de la devise de l'événement, jours et heures dans son fuseau.
+         *     Aucune donnée personnelle. Événement hors de la portée ou d'un autre prestataire : `404`.
+         */
+        get: operations["getEventRankingsChart"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{event_id}/charts/topups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Graphes d'un événement : recharges par moyen et échecs
+         * @description Recharges créditées par moyen, puis issue des paiements en ligne demandés pendant la période et raisons des échecs.
+         *     Totaux calculés à la lecture, montants en unités mineures de la devise de l'événement, jours et heures dans son fuseau.
+         *     Aucune donnée personnelle. Événement hors de la portée ou d'un autre prestataire : `404`.
+         */
+        get: operations["getEventTopupsChart"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{event_id}/charts/field": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Graphes d'un événement : terrain et soldes
+         * @description UV vendues, offertes, dépensées et restantes, bracelets et terminaux : état actuel, sur tout l'événement, quelle que soit la
+         *     période. Ventes par mode de synchronisation et anomalies : sur la période.
+         *     Totaux calculés à la lecture, montants en unités mineures de la devise de l'événement, jours et heures dans son fuseau.
+         *     Aucune donnée personnelle. Événement hors de la portée ou d'un autre prestataire : `404`.
+         */
+        get: operations["getEventFieldChart"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 };
 export type webhooks = {
     paymentIntentSucceeded: {
@@ -11798,6 +11890,14 @@ export type components = {
             vendor_id: string | null;
             /** Format: uuid */
             device_id: string | null;
+            /** @description Nom du point de vente (facultatif ; ADR-410). */
+            pos_name?: string | null;
+            /** @description Nom du commerçant (facultatif ; ADR-410). */
+            merchant_name?: string | null;
+            /** @description Nom affiché du vendeur, rendu à qui peut lire la vente (facultatif ; ADR-410). */
+            vendor_name?: string | null;
+            /** @description Nom de poste du terminal, sinon numéro de série (facultatif ; ADR-410). */
+            device_name?: string | null;
             /** @enum {string} */
             source: "ONLINE" | "EDGE_SYNC" | "OFFLINE_SYNC";
             /** @enum {string} */
@@ -11843,6 +11943,14 @@ export type components = {
             vendor_id: string | null;
             /** Format: uuid */
             device_id: string | null;
+            /** @description Nom du point de vente (facultatif ; ADR-410). */
+            pos_name?: string | null;
+            /** @description Nom du commerçant (facultatif ; ADR-410). */
+            merchant_name?: string | null;
+            /** @description Nom affiché du vendeur, rendu à qui peut lire la vente (facultatif ; ADR-410). */
+            vendor_name?: string | null;
+            /** @description Nom de poste du terminal, sinon numéro de série (facultatif ; ADR-410). */
+            device_name?: string | null;
             /** @enum {string} */
             source: "ONLINE" | "EDGE_SYNC" | "OFFLINE_SYNC";
             /** @enum {string} */
@@ -12378,6 +12486,233 @@ export type components = {
                 sex: "FEMALE" | "MALE" | "UNDISCLOSED";
                 count: number | null;
                 masked: boolean;
+            }[];
+        };
+        /** @description Ventes et recharges d'un événement dans le temps (mission 14o, ADR-409). */
+        EventActivityChart: {
+            /** Format: uuid */
+            event_id: string;
+            currency: components["schemas"]["Currency"];
+            /** @description Fuseau IANA de l'événement. */
+            timezone: string;
+            generated_at: components["schemas"]["Timestamp"];
+            /** @enum {string} */
+            period: "TODAY" | "EVENT" | "DATES";
+            /**
+             * Format: date
+             * @description Premier jour lu ; nul pour `EVENT`.
+             */
+            from: string | null;
+            /**
+             * Format: date
+             * @description Dernier jour lu ; nul pour `EVENT`.
+             */
+            to: string | null;
+            /** @enum {string} */
+            granularity: "HOUR" | "DAY";
+            sales: {
+                count: number;
+                /** Format: int64 */
+                amount: number;
+                /**
+                 * Format: int64
+                 * @description Panier moyen, arrondi à l'unité ; nul sans vente.
+                 */
+                average_amount: number | null;
+                reversed_count: number;
+                /** Format: int64 */
+                reversed_amount: number;
+            };
+            /** @description Recharges créditées ; nul pour un commerçant ou avec `merchant_id`. */
+            topups: {
+                count: number;
+                /** Format: int64 */
+                amount: number;
+            } | null;
+            /** @description Du plus ancien au plus récent ; les pas sans activité sont à zéro (omis au-delà de 366 jours). */
+            buckets: {
+                /** @description Début du pas, heure locale de l'événement, sans décalage. */
+                start: string;
+                sales_count: number;
+                /** Format: int64 */
+                sales_amount: number;
+                reversed_count: number;
+                topups_count: number | null;
+                /** Format: int64 */
+                topups_amount: number | null;
+            }[];
+            /** @description Vingt-quatre lignes, ventes de la période selon l'heure locale de la journée. */
+            hours_of_day: {
+                hour: number;
+                sales_count: number;
+                /** Format: int64 */
+                sales_amount: number;
+            }[];
+        };
+        /** @description Classements des ventes d'un événement (mission 14o, ADR-409). */
+        EventRankingsChart: {
+            /** Format: uuid */
+            event_id: string;
+            currency: components["schemas"]["Currency"];
+            /** @description Fuseau IANA de l'événement. */
+            timezone: string;
+            generated_at: components["schemas"]["Timestamp"];
+            /** @enum {string} */
+            period: "TODAY" | "EVENT" | "DATES";
+            /**
+             * Format: date
+             * @description Premier jour lu ; nul pour `EVENT`.
+             */
+            from: string | null;
+            /**
+             * Format: date
+             * @description Dernier jour lu ; nul pour `EVENT`.
+             */
+            to: string | null;
+            /** @description Nombre de commerçants ayant vendu. */
+            merchants_total: number;
+            merchants: {
+                /** Format: uuid */
+                merchant_id: string | null;
+                name: string | null;
+                sales_count: number;
+                /** Format: int64 */
+                sales_amount: number;
+            }[];
+            /** @description Nombre de points de vente ayant vendu. */
+            points_of_sale_total: number;
+            points_of_sale: {
+                /** Format: uuid */
+                pos_id: string | null;
+                name: string | null;
+                merchant_name: string | null;
+                sales_count: number;
+                /** Format: int64 */
+                sales_amount: number;
+            }[];
+            /** @description Nombre d'articles vendus (libellé et commerçant). */
+            items_total: number;
+            /** @description Articles au libellé du jour de la vente, regroupés par commerçant. */
+            items: {
+                label_fr: string;
+                label_en: string;
+                merchant_name: string | null;
+                quantity: number;
+                /** Format: int64 */
+                sales_amount: number;
+            }[];
+            /** @description Ventes au montant libre, sans article. */
+            sales_without_items: {
+                count: number;
+                /** Format: int64 */
+                amount: number;
+            };
+        };
+        /** @description Recharges d'un événement par moyen (mission 14o, ADR-409). */
+        EventTopupsChart: {
+            /** Format: uuid */
+            event_id: string;
+            currency: components["schemas"]["Currency"];
+            /** @description Fuseau IANA de l'événement. */
+            timezone: string;
+            generated_at: components["schemas"]["Timestamp"];
+            /** @enum {string} */
+            period: "TODAY" | "EVENT" | "DATES";
+            /**
+             * Format: date
+             * @description Premier jour lu ; nul pour `EVENT`.
+             */
+            from: string | null;
+            /**
+             * Format: date
+             * @description Dernier jour lu ; nul pour `EVENT`.
+             */
+            to: string | null;
+            /** @description Recharges créditées, par moyen. */
+            methods: {
+                /** @enum {string} */
+                method: "CASH" | "WAVE" | "ORANGE_MONEY" | "CARD" | "OTHER";
+                count: number;
+                /** Format: int64 */
+                amount: number;
+            }[];
+            /** @description Paiements en ligne demandés pendant la période, par moyen et issue. */
+            online_attempts: {
+                /** @enum {string} */
+                method: "WAVE" | "ORANGE_MONEY" | "CARD";
+                succeeded: number;
+                failed: number;
+                expired: number;
+                cancelled: number;
+                pending: number;
+            }[];
+            /** @description Raisons des paiements en ligne non crédités, de la plus fréquente à la plus rare. */
+            failure_reasons: {
+                reason: string;
+                count: number;
+            }[];
+        };
+        /** @description Terrain et soldes d'un événement (mission 14o, ADR-409). */
+        EventFieldChart: {
+            /** Format: uuid */
+            event_id: string;
+            currency: components["schemas"]["Currency"];
+            /** @description Fuseau IANA de l'événement. */
+            timezone: string;
+            generated_at: components["schemas"]["Timestamp"];
+            /** @enum {string} */
+            period: "TODAY" | "EVENT" | "DATES";
+            /**
+             * Format: date
+             * @description Premier jour lu ; nul pour `EVENT`.
+             */
+            from: string | null;
+            /**
+             * Format: date
+             * @description Dernier jour lu ; nul pour `EVENT`.
+             */
+            to: string | null;
+            /** @description UV de tout l'événement ; restantes = vendues + offertes − dépensées + autres mouvements. */
+            uv: {
+                /** Format: int64 */
+                sold: number;
+                /** Format: int64 */
+                offered: number;
+                /** Format: int64 */
+                spent: number;
+                /**
+                 * Format: int64
+                 * @description Frais d'activation, caution, expiration, corrections : solde signé.
+                 */
+                other: number;
+                /** Format: int64 */
+                remaining: number;
+            };
+            /** @description Bracelets reliés à un portefeuille de l'événement, par état actuel. */
+            media: {
+                status: string;
+                count: number;
+            }[];
+            /** @description Terminaux de l'événement, état actuel. */
+            devices: {
+                online: number;
+                offline: number;
+                /** @description Suspendus ou révoqués. */
+                inactive: number;
+            };
+            /** @description Trois lignes, ventes de la période par mode de synchronisation. */
+            sales_by_source: {
+                /** @enum {string} */
+                source: "ONLINE" | "OFFLINE_SYNC" | "EDGE_SYNC";
+                count: number;
+                /** Format: int64 */
+                amount: number;
+            }[];
+            /** @description Anomalies créées pendant la période, par type. */
+            anomalies: {
+                kind: string;
+                open: number;
+                resolved: number;
             }[];
         };
     };
@@ -30226,6 +30561,197 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    getEventActivityChart: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Période lue, en jours du fuseau de l'événement : `TODAY` (aujourd'hui), `EVENT` (tout l'événement, valeur par
+                 *     défaut) ou `DATES` (de `from` à `to`, les deux jours compris ; `from` et `to` obligatoires).
+                 */
+                period?: "TODAY" | "EVENT" | "DATES";
+                /** @description Premier jour (compris), dans le fuseau de l'événement. Avec `period=DATES` seulement. */
+                from?: string;
+                /** @description Dernier jour (compris), dans le fuseau de l'événement. Avec `period=DATES` seulement ; 366 jours au plus. */
+                to?: string;
+                /**
+                 * @description Pas demandé. Absent : à l'heure jusqu'à trois jours, au jour au-delà. `HOUR` au-delà de quatorze jours est rendu au
+                 *     jour : la réponse porte le pas réel.
+                 */
+                granularity?: "HOUR" | "DAY";
+                /** @description Ventes de ce commerçant seulement (les recharges sont alors nulles). */
+                merchant_id?: string;
+            };
+            header?: {
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Événement du prestataire du chemin (sinon `404`). */
+                event_id: components["parameters"]["EventPathId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Totaux du graphe. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventActivityChart"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    getEventRankingsChart: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Période lue, en jours du fuseau de l'événement : `TODAY` (aujourd'hui), `EVENT` (tout l'événement, valeur par
+                 *     défaut) ou `DATES` (de `from` à `to`, les deux jours compris ; `from` et `to` obligatoires).
+                 */
+                period?: "TODAY" | "EVENT" | "DATES";
+                /** @description Premier jour (compris), dans le fuseau de l'événement. Avec `period=DATES` seulement. */
+                from?: string;
+                /** @description Dernier jour (compris), dans le fuseau de l'événement. Avec `period=DATES` seulement ; 366 jours au plus. */
+                to?: string;
+            };
+            header?: {
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Événement du prestataire du chemin (sinon `404`). */
+                event_id: components["parameters"]["EventPathId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Totaux du graphe. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventRankingsChart"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    getEventTopupsChart: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Période lue, en jours du fuseau de l'événement : `TODAY` (aujourd'hui), `EVENT` (tout l'événement, valeur par
+                 *     défaut) ou `DATES` (de `from` à `to`, les deux jours compris ; `from` et `to` obligatoires).
+                 */
+                period?: "TODAY" | "EVENT" | "DATES";
+                /** @description Premier jour (compris), dans le fuseau de l'événement. Avec `period=DATES` seulement. */
+                from?: string;
+                /** @description Dernier jour (compris), dans le fuseau de l'événement. Avec `period=DATES` seulement ; 366 jours au plus. */
+                to?: string;
+            };
+            header?: {
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Événement du prestataire du chemin (sinon `404`). */
+                event_id: components["parameters"]["EventPathId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Totaux du graphe. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventTopupsChart"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    getEventFieldChart: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Période lue, en jours du fuseau de l'événement : `TODAY` (aujourd'hui), `EVENT` (tout l'événement, valeur par
+                 *     défaut) ou `DATES` (de `from` à `to`, les deux jours compris ; `from` et `to` obligatoires).
+                 */
+                period?: "TODAY" | "EVENT" | "DATES";
+                /** @description Premier jour (compris), dans le fuseau de l'événement. Avec `period=DATES` seulement. */
+                from?: string;
+                /** @description Dernier jour (compris), dans le fuseau de l'événement. Avec `period=DATES` seulement ; 366 jours au plus. */
+                to?: string;
+            };
+            header?: {
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Événement du prestataire du chemin (sinon `404`). */
+                event_id: components["parameters"]["EventPathId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Totaux du graphe. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventFieldChart"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
         };
     };
     onPaymentIntentSucceeded: {

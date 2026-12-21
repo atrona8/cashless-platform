@@ -41,8 +41,6 @@ export interface SaleFilterData {
   vendorEnabled: boolean;
   posOptions: NamedOption[];
   vendorOptions: NamedOption[];
-  posNames: ReadonlyMap<string, string>;
-  vendorNames: ReadonlyMap<string, string>;
   /** Liste des points de vente incomplète (plus de 10 participations ou plafond de pages atteint). */
   posPartial: boolean;
   /** Liste des vendeurs incomplète (plus de 10 commerçants ou plafond de pages atteint). */
@@ -106,8 +104,6 @@ export function useSaleFilterData(eventId: string): SaleFilterData {
       vendorEnabled,
       posOptions,
       vendorOptions,
-      posNames: new Map(posOptions.map((o) => [o.id, o.name])),
-      vendorNames: new Map(vendorOptions.map((o) => [o.id, o.name])),
       posPartial:
         all.length > MAX_PARALLEL || Boolean(participations.data?.capped) || posData.capped,
       vendorPartial:
@@ -126,18 +122,4 @@ export function useSaleFilterData(eventId: string): SaleFilterData {
     allMerchantIds.length,
     vendorData.capped,
   ]);
-}
-
-/** Nom d'un vendeur pour le détail d'une vente ; aucune lecture si le rôle n'a pas `listVendors`. */
-export function useVendorName(
-  merchantId: string | null | undefined,
-  vendorId: string | null | undefined,
-): string | undefined {
-  const { can } = useStaff();
-  const q = useBoundedItems<Vendor>(
-    'listVendors',
-    { merchant_id: merchantId ?? '' },
-    { enabled: can('listVendors') && Boolean(merchantId) && Boolean(vendorId) },
-  );
-  return q.data?.items.find((v) => v.vendor_id === vendorId)?.display_name;
 }

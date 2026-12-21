@@ -173,6 +173,7 @@
   "config.levelName.EVENT": "the event",
   "config.levelName.PARTICIPATION": "the merchant's participation",
   "links.audience": "Audience",
+  "links.charts": "Charts",
   "admins.single": "This organizer does not have two active administrators. Going live, settlement and closure need two people: add a second administrator before the event.",
   "choice.version": "version {n}",
   "choice.since": "since {date}",

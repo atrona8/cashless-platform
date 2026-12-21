@@ -127,7 +127,7 @@ function Detail({ batchId }: { batchId: string }) {
   return (
     <>
       <PageHeader
-        title={`${t('detail.title')} ${b.batch_id.slice(0, 8)}`}
+        title={`${t('detail.title')} ${b.print_order_ref || b.batch_id.slice(0, 8)}`}
         back={{ href: `/${locale}/media/batches`, label: t('detail.back') }}
         actions={<Badge tone={batchTone(b.status)}>{enumLabel(t, 'status', b.status)}</Badge>}
       />

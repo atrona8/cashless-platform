@@ -18,6 +18,8 @@ import { bffGet } from '@/lib/api/bff-client';
 import type { OperationId } from '@/generated/operation-roles';
 import type { Ok } from '@/lib/api/types';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
+import { SalesChart } from '@/features/event-charts/sales-chart';
+import { useChart } from '@/features/event-charts/use-chart';
 import { anomaliesMessages } from '@/features/anomalies/messages';
 import { anomalyLabel, conditionAction, conditionLabel } from './condition-labels';
 import { useStaff } from '@/lib/staff/staff-context';
@@ -102,7 +104,12 @@ export function EventOverviewCards({ ev }: { ev: Ev }) {
   const { can } = useStaff();
   return (
     <>
-      {can('listEventSales') ? <SalesByHourCard ev={ev} /> : null}
+      {/* Totaux de l'API ; la liste bornée ne sert plus qu'aux rôles sans les graphes (superviseur). */}
+      {can('getEventActivityChart') ? (
+        <SalesCard ev={ev} />
+      ) : can('listEventSales') ? (
+        <SalesByHourCard ev={ev} />
+      ) : null}
       {can('listAnomalies') || can('getEventStatusConditions') ? <TodoCard ev={ev} /> : null}
       {can('getEventStatusConditions') ? <ConditionsCard ev={ev} /> : null}
       {can('getEventRemainingBalances') ? <BalancesCard ev={ev} /> : null}
@@ -318,6 +325,20 @@ function DevicesCard({ ev }: { ev: Ev }) {
         </p>
       ) : null}
     </CardShell>
+  );
+}
+
+function SalesCard({ ev }: { ev: Ev }) {
+  const t = useT(eventsMessages);
+  const q = useChart('getEventActivityChart', ev.event_id, { period: 'EVENT' });
+  if (q.data?.sales) return <SalesChart data={q.data} />;
+  return (
+    <CardShell
+      title={t('overview.salesByHour')}
+      error={q.error}
+      onRetry={() => void q.refetch()}
+      pending={q.isPending}
+    />
   );
 }
 

@@ -119,7 +119,7 @@ function DeviceSection({
             placeholder={t('device.choose')}
             options={devices.map((d) => ({
               value: d.device_id,
-              label: `${d.station_name || d.serial} · ${d.device_id.slice(0, 8)}`,
+              label: d.station_name || d.serial,
             }))}
             value={deviceId || null}
             onChange={(v) => setDeviceId(v ?? '')}

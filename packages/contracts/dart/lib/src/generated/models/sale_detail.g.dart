@@ -22,6 +22,10 @@ SaleDetail _$SaleDetailFromJson(Map<String, dynamic> json) => SaleDetail(
   lines: (json['lines'] as List<dynamic>)
       .map((e) => SaleDetailLine.fromJson(e as Map<String, dynamic>))
       .toList(),
+  posName: json['pos_name'] as String?,
+  merchantName: json['merchant_name'] as String?,
+  vendorName: json['vendor_name'] as String?,
+  deviceName: json['device_name'] as String?,
   reversalTransactionId: json['reversal_transaction_id'] as String?,
 );
 
@@ -36,6 +40,10 @@ Map<String, dynamic> _$SaleDetailToJson(SaleDetail instance) =>
       'merchant_id': instance.merchantId,
       'vendor_id': instance.vendorId,
       'device_id': instance.deviceId,
+      'pos_name': instance.posName,
+      'merchant_name': instance.merchantName,
+      'vendor_name': instance.vendorName,
+      'device_name': instance.deviceName,
       'source': instance.source,
       'channel': instance.channel,
       'status': instance.status,

@@ -208,7 +208,7 @@ describe('écriture de l’événement', () => {
 /** Choisit le terminal dans la liste de choix : ouvre la liste puis clique l'option. */
 async function pickDevice(): Promise<void> {
   await userEvent.click(await screen.findByRole('combobox', { name: 'Terminal' }));
-  await userEvent.click(await screen.findByRole('option', { name: new RegExp(DEV.slice(0, 8)) }));
+  await userEvent.click(await screen.findByRole('option', { name: 'SN-001' }));
 }
 
 describe('terminal', () => {

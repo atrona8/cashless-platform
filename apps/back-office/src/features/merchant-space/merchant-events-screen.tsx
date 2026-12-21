@@ -30,7 +30,11 @@ function Screen() {
   return (
     <>
       <PageHeader title={t('events.title')} subtitle={t('events.subtitle')} />
-      {merchantId ? <EventsTable merchantId={merchantId} /> : <Banner tone="info">{t('events.noMerchant')}</Banner>}
+      {merchantId ? (
+        <EventsTable merchantId={merchantId} />
+      ) : (
+        <Banner tone="info">{t('events.noMerchant')}</Banner>
+      )}
     </>
   );
 }
@@ -77,6 +81,9 @@ function EventsTable({ merchantId }: { merchantId: string }) {
                     <span className="flex flex-wrap gap-3">
                       <Link className={LINK} href={base}>
                         {t('events.link.dashboard')}
+                      </Link>
+                      <Link className={LINK} href={`/${locale}/events/${e.event_id}/charts`}>
+                        {t('events.link.charts')}
                       </Link>
                       <Link className={LINK} href={`/${locale}/sales?eventId=${e.event_id}`}>
                         {t('events.link.sales')}

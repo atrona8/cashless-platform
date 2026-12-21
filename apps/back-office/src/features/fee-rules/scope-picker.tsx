@@ -17,7 +17,7 @@ function options(items: readonly Rec[] | undefined, idKey: string, label: (r: Re
   const out: ComboboxOption[] = [];
   for (const r of items ?? []) {
     const id = str(r, idKey);
-    if (id) out.push({ value: id, label: `${label(r) || id} · ${short(id)}` });
+    if (id) out.push({ value: id, label: label(r) || short(id) });
   }
   return out.sort((a, b) => a.label.localeCompare(b.label));
 }

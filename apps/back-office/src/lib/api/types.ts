@@ -232,6 +232,11 @@ export type BffOperationId = Extract<
   | 'getOperatorStaffUserProfile'
   | 'getOperatorStaffUserProfilePhoto'
   | 'getEventAudienceStats'
+  // Mission 14o : graphes d'un événement (ADR-409).
+  | 'getEventActivityChart'
+  | 'getEventRankingsChart'
+  | 'getEventTopupsChart'
+  | 'getEventFieldChart'
   // Mission AU, WP06 : 27 opérations (25 de interfaces.md §1, plus `getOfflineCeiling` et `getOrganizerOfflinePolicy`).
   | 'setOfflineCeiling'
   | 'getOfflineCeiling'

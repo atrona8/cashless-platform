@@ -18,6 +18,7 @@ import { ADDED_14I } from './added-14i';
 import { ADDED_14K } from './added-14k';
 import { ADDED_14M } from './added-14m';
 import { ADDED_E, TERMINAL_ONLY_E } from './added-e';
+import { ADDED_14O } from './added-14o';
 import { ADDED_K } from './added-k';
 import { ADDED_UV } from './added-uv';
 import { ADDED_STAFF_ACCOUNT } from './added-staff-account';
@@ -99,7 +100,7 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
     expect(rows).toHaveLength(27);
   });
 
-  it('registre = 24 + 27 du contrat + 22 de la 14d + 15 de la 14e + 31 de la 14f + 4 de la 14h + 16 de la 14i + 16 de la 14k + 18 de la 14m + 1 de la mission J + 1 du compte du personnel + 1 du dépôt de secret PSP + 16 de la mission K + 5 de la mission E + 1 de l’audit AU-1 + 1 de l’AU-2 + 3 de l’AU-5 + 2 de l’AU-3 + 27 du lot WP06 de l’AU + 3 du lot WP16 de l’AU (administrateurs du commerçant) + 1 du lot WP17 (version du catalogue), ni plus ni moins', () => {
+  it('registre = 24 + 27 du contrat + 22 de la 14d + 15 de la 14e + 31 de la 14f + 4 de la 14h + 16 de la 14i + 16 de la 14k + 18 de la 14m + 1 de la mission J + 1 du compte du personnel + 1 du dépôt de secret PSP + 16 de la mission K + 5 de la mission E + 1 de l’audit AU-1 + 1 de l’AU-2 + 3 de l’AU-5 + 2 de l’AU-3 + 27 du lot WP06 de l’AU + 3 du lot WP16 de l’AU (administrateurs du commerçant) + 1 du lot WP17 (version du catalogue) + 4 de la 14o, ni plus ni moins', () => {
     const expected = [
       ...FIRST_LOT,
       ...rows.map((r) => r[1]!),
@@ -116,6 +117,7 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       ...ADDED_PSP_SECRET.map((a) => a[0]),
       ...ADDED_DESK_DEBT.map((a) => a[0]),
       ...ADDED_K.map((a) => a[0]),
+      ...ADDED_14O.map((a) => a[0]),
       ...ADDED_AU1.map((a) => a[0]),
       ...ADDED_AU2.map((a) => a[0]),
       ...ADDED_AU5.map((a) => a[0]),
@@ -124,12 +126,12 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       ...ADDED_AU_MERCHANT_ADMINS.map((a) => a[0]),
       ...ADDED_WP17.map((a) => a[0]),
     ].sort();
-    expect(expected).toHaveLength(236);
-    expect(new Set(expected).size).toBe(236);
+    expect(expected).toHaveLength(240);
+    expect(new Set(expected).size).toBe(240);
     expect(Object.keys(BFF_OPERATIONS).sort()).toEqual(expected);
   });
 
-  it('contrôle positif : une 237e opération fictive fait échouer l’égalité', () => {
+  it('contrôle positif : une 241e opération fictive fait échouer l’égalité', () => {
     const expected = [
       ...FIRST_LOT,
       ...rows.map((r) => r[1]!),
@@ -146,6 +148,7 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       ...ADDED_PSP_SECRET.map((a) => a[0]),
       ...ADDED_DESK_DEBT.map((a) => a[0]),
       ...ADDED_K.map((a) => a[0]),
+      ...ADDED_14O.map((a) => a[0]),
       ...ADDED_AU1.map((a) => a[0]),
       ...ADDED_AU2.map((a) => a[0]),
       ...ADDED_AU5.map((a) => a[0]),
@@ -155,7 +158,7 @@ describe('liste fermée du relais : égalité avec contracts/bff-operations.md',
       ...ADDED_WP17.map((a) => a[0]),
     ].sort();
     const withExtra = Object.keys({ ...BFF_OPERATIONS, operationFictive: {} }).sort();
-    expect(withExtra).toHaveLength(237);
+    expect(withExtra).toHaveLength(241);
     expect(withExtra).not.toEqual(expected);
   });
 
@@ -421,5 +424,12 @@ describe('profil de l’utilisateur (mission K)', () => {
       for (const p of op.pathParams)
         expect(['operator_id', 'customer_id', 'user_id', 'event_id']).toContain(p);
     }
+  });
+});
+
+describe('graphes d’un événement (mission 14o, ADR-409)', () => {
+  it.each(ADDED_14O)('%s est %s %s, lecture seule', (name, method, path) => {
+    const op = BFF_OPERATIONS[name] as BffOperation;
+    expect([op.method, op.path, op.write === true]).toEqual([method, path, false]);
   });
 });
