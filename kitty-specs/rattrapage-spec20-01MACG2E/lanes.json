@@ -501,12 +501,12 @@
       "parallel_group": 8
     }
   ],
-  "computed_at": "2026-12-21T15:03:39.445669+00:00",
+  "computed_at": "2026-12-21T15:04:05.608679+00:00",
   "computed_from": "dependency_graph+ownership",
   "planning_artifact_wps": [
     "WP01",
     "WP02",
     "WP21"
   ],
-  "planning_commit_sha": "d6bc4d771d3a5166a44b7fe34121ac6c67cc6daf"
+  "planning_commit_sha": "70fdefb3b9752e1da26b6b7ae3f7fc7f68068b2b"
 }
