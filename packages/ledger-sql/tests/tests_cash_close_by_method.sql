@@ -522,5 +522,78 @@ SELECT post_transaction(pg_temp.lg('137d03'), 'CASH_DEPOSIT', 'dep-21', clock_ti
     pg_temp.ln('137d03', 'A-TRANSIT', -50000)));
 SELECT is(pg_temp.dd(), '(0,0,0,0,50000)', 'après le dépôt : dette soldée, dépôt informatif');
 SELECT is(pg_temp.cond(), 'true Dette du guichet soldée', 'DESK_DEBT_OPEN levée après le dépôt');
+
+-- ===== 7. Une perte ne charge pas deux fois le payeur (0145, ADR-426) ============================
+INSERT INTO device (id, operator_id, kind, app_mode, event_id, serial)
+SELECT pg_temp.dev(n), pg_temp.id('137a01'), 'TOPUP', 'TOPUP_DESK', pg_temp.id('137d03'),
+       'C0137-' || n FROM unnest(ARRAY[23, 24, 25]) n;
+-- Argent d'autres sessions : A-TRANSIT couvre toujours la perte, seul le plafond de session refuse.
+SELECT post_transaction(pg_temp.lg('137d03'), 'ADJUSTMENT', 'transit-0145', clock_timestamp(),
+  'BACKOFFICE', jsonb_build_array(pg_temp.ln('137d03', 'A-TRANSIT', 900000),
+    pg_temp.ln('137d03', 'L-OPE-FRAIS', -900000)), NULL, NULL, pg_temp.id('137e01'),
+  pg_temp.id('137e02'));
+CREATE FUNCTION pg_temp.opid(p_key text) RETURNS uuid LANGUAGE sql AS
+  $$ SELECT id FROM other_payment WHERE tx_id = pg_temp.txid('137d03', p_key) $$;
+CREATE FUNCTION pg_temp.room(p_key text) RETURNS bigint LANGUAGE sql AS
+  $$ SELECT other_payment_loss_room(pg_temp.opid(p_key)) $$;
+CREATE FUNCTION pg_temp.lose(p_key text, p_amount bigint) RETURNS text LANGUAGE plpgsql AS $$
+DECLARE tx uuid;
+BEGIN
+  tx := post_transaction(pg_temp.lg('137d03'), 'ADJUSTMENT', 'perte-' || p_key || p_amount,
+    clock_timestamp(), 'BACKOFFICE', jsonb_build_array(
+      pg_temp.ln('137d03', 'L-ORG-PERTES', p_amount), pg_temp.ln('137d03', 'A-TRANSIT', -p_amount)),
+    NULL, NULL, pg_temp.id('137e01'), pg_temp.id('137e02'));
+  PERFORM record_other_payment_loss(pg_temp.opid(p_key), tx);
+  RETURN 'OK';
+EXCEPTION WHEN OTHERS THEN RETURN SQLSTATE;
+END $$;
+-- Session 23 : rien déclaré, tout le manque est déjà au payeur.
+SELECT pg_temp.open(23);
+SELECT pg_temp.oth(23, 'WAVE', 5000, 's23-wave');
+SELECT is(pg_temp.room('s23-wave'), NULL::bigint, 'session ouverte : aucun plafond de session');
+SELECT pg_temp.cnt(23, 0, '{"WAVE":0}');
+SELECT pg_temp.beg(23);
+SELECT is(pg_temp.fin(23, pg_temp.ctx(23, 'x', 0, 0, '{"WAVE":5000}', 0)), 'OK', 's23 : fermée');
+SELECT is(pg_temp.bal('137d03', 'L-ORG-PERTES'), 5000::bigint, 'fermeture : manque au payeur');
+SELECT is(pg_temp.room('s23-wave'), 0::bigint, 'déclaré 0 : plus rien à perdre');
+SELECT is(pg_temp.lose('s23-wave', 5000), 'CL082', 'déclaré 0 : perte refusée');
+SELECT is(pg_temp.lose('s23-wave', 1), 'CL082', 'déclaré 0 : perte d''une unité refusée');
+SELECT is(pg_temp.bal('137d03', 'L-ORG-PERTES'), 5000::bigint, 'payeur chargé une seule fois');
+-- Session 24 : trois achats Wave (3000, 4000, 5000), un Orange Money ; Wave déclaré 9000 sur 12000.
+SELECT pg_temp.open(24);
+SELECT pg_temp.oth(24, 'WAVE', 3000, 's24-a');
+SELECT pg_temp.oth(24, 'WAVE', 4000, 's24-b');
+SELECT pg_temp.oth(24, 'WAVE', 5000, 's24-c');
+SELECT pg_temp.oth(24, 'ORANGE_MONEY', 700, 's24-om');
+SELECT pg_temp.cnt(24, 0, '{"WAVE":1,"ORANGE_MONEY":700}');
+SELECT pg_temp.cnt(24, 0, '{"WAVE":9000,"ORANGE_MONEY":700}');
+SELECT pg_temp.beg(24);
+SELECT is(pg_temp.fin(24, pg_temp.ctx(24, 'x', 0, 0, '{"WAVE":12000,"ORANGE_MONEY":700}', 9700)),
+  'OK', 's24 : fermée');
+SELECT is(pg_temp.room('s24-a'), 9000::bigint, 'plafond : dernier comptage, ce moyen seulement');
+SELECT is(pg_temp.room('s24-om'), 700::bigint, 'l''autre moyen a son propre plafond');
+INSERT INTO external_statement_line (operator_id, ledger_id, account_id, source, external_ref,
+                                     value_date, amount, currency)
+SELECT pg_temp.id('137a01'), pg_temp.lg('137d03'), pg_temp.acc('137d03', 'A-AUTRE-WAVE'), 'wave',
+       'r-0145', '2026-01-10', 4000, 'XOF';
+UPDATE external_statement_line SET matched_tx_id = pg_temp.txid('137d03', 's24-b'),
+       matched_at = clock_timestamp(), matched_by = pg_temp.id('137e01')
+ WHERE external_ref = 'r-0145';
+SELECT is(pg_temp.room('s24-a'), 5000::bigint, 'un achat rapproché réduit le plafond');
+SELECT is(pg_temp.lose('s24-a', 3000), 'OK', 'perte sous le plafond : acceptée');
+SELECT is(pg_temp.room('s24-c'), 2000::bigint, 'une perte réduit le plafond');
+SELECT is(pg_temp.lose('s24-c', 2001), 'CL082', 'au-dessus du plafond : refusée');
+SELECT is(pg_temp.lose('s24-c', 2000), 'OK', 'au plafond : acceptée');
+-- Session 25 : déclaré au-dessus de l'attendu : le plafond reste l'attendu.
+SELECT pg_temp.open(25);
+SELECT pg_temp.oth(25, 'WAVE', 600, 's25-a');
+SELECT pg_temp.cnt(25, 0, '{"WAVE":900}');
+SELECT pg_temp.beg(25);
+SELECT is(pg_temp.fin(25, pg_temp.ctx(25, 'x', 0, 0, '{"WAVE":600}', 900)), 'OK', 's25 : fermée');
+SELECT is(pg_temp.room('s25-a'), 600::bigint, 'déclaré en trop : plafond = attendu');
+SELECT ok(NOT p.prosecdef AND p.proconfig @> ARRAY['search_path=public, pg_temp']
+          AND NOT has_function_privilege('public', p.oid, 'EXECUTE'),
+  'other_payment_loss_room : INVOKER, search_path fixé, jamais à PUBLIC')
+  FROM pg_proc p WHERE p.proname = 'other_payment_loss_room';
 SELECT * FROM finish();
 ROLLBACK;

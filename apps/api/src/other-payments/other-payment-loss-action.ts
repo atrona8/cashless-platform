@@ -48,6 +48,14 @@ const ALREADY_SETTLED = 'Achat déjà rapproché, contre-passé ou passé en per
  */
 const SESSION_NOT_CLOSED = 'La session de caisse de l’achat n’est pas fermée.';
 
+/**
+ * La fermeture a déjà imputé au payeur ce que le caissier n'a pas déclaré : une perte ne porte que
+ * sur l'argent déclaré et jamais rapproché (ADR-426).
+ */
+const ALREADY_CHARGED =
+  'Le manque de ce moyen est déjà imputé au payeur à la fermeture de la caisse : ' +
+  'la perte dépasse le total déclaré et non rapproché.';
+
 /** Refus de l'exécution : la demande passe FAILED avec ce motif lisible. */
 const SQL_FAILURES: Readonly<Record<string, string>> = {
   CL007: OVER_DEBT,
@@ -65,6 +73,8 @@ interface Purchase {
   amount: string;
   settled: boolean;
   session_closed: boolean;
+  /** Reste qu'une perte peut prendre sur la session fermée ; `null` si elle ne l'est pas. */
+  loss_room: string | null;
   now: Date;
 }
 
@@ -97,6 +107,7 @@ export class OtherPaymentLossActions {
     if (!purchase.session_closed) throw conflict(SESSION_NOT_CLOSED);
     if (input.amount > Number(purchase.amount))
       throw unprocessable('amount : au plus le montant de l’achat.');
+    if (input.amount > Number(purchase.loss_room)) throw conflict(ALREADY_CHARGED);
     const pending = await client.query(
       `SELECT 1 FROM approval_request
         WHERE operator_id = $1 AND action = 'OTHER_PAYMENT_LOSS' AND target_id = $2
@@ -140,6 +151,7 @@ export class OtherPaymentLossActions {
               EXISTS (SELECT 1 FROM cash_session cs
                        WHERE cs.cash_session_id = o.cash_session_id
                          AND cs.status = 'CLOSED') AS session_closed,
+              other_payment_loss_room(o.id)::text AS loss_room,
               clock_timestamp() AS now
          FROM other_payment o JOIN ledger l ON l.id = o.ledger_id AND l.scope_type = 'EVENT'
         WHERE o.id = $1`,
@@ -180,6 +192,7 @@ export class OtherPaymentLossActions {
           if (!purchase.session_closed) throw conflict(SESSION_NOT_CLOSED);
           if (payload.amount > Number(purchase.amount))
             throw conflict('Perte supérieure au montant de l’achat.');
+          if (payload.amount > Number(purchase.loss_room)) throw conflict(ALREADY_CHARGED);
           const written = await this.engine.execute(client, {
             type: 'ADJUSTMENT',
             source: 'BACKOFFICE',

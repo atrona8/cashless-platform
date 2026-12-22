@@ -7876,3 +7876,12 @@ admise par la base (ADR-419, OP-N379) ; argent reçu après une perte (OP-N384) 
 - **Risque.** Renforcement. Le seuil révèle qu'un code est ouvert quand il est réglé ailleurs qu'à 6 : OP-N382 (ADR-420).
 - **Limite connue, antérieure à la mission.** Le précontrôle des essais n'est pas atomique (ADR-117) : au seuil de 3, 40 essais simultanés ont donné 37 réponses `400` au lieu de `429`. ADR-285 l'accepte : le nombre de codes possibles et la limite par adresse demeurent.
 - **Portée par** : mission RS, WP17 (migration `0141`). **Tests** : `tests_reminders_enrollment.sql` (3 et 10 acceptés ; 2, 11, 3,5 et un texte refusés), `enrollment-limits.spec.ts`.
+
+## ADR-426 — Une perte « Autre » ne charge jamais deux fois le payeur
+
+- **Statut** : Acceptée le 22/12/2026 (mission RS, correction d'un défaut bloquant trouvé par la revue de la mission, sous l'autonomie donnée par le porteur le même jour). Complète ADR-351 et ADR-420.
+- **Contexte.** À la fermeture, `CASH_CLOSE` impute au payeur l'attendu moins le déclaré de chaque moyen « Autre ». Un achat jamais reçu et non déclaré restait un écart de rapprochement : la perte confirmée du même achat, couverte par l'argent en transit d'autres sessions, l'imputait une seconde fois. Aucune annulation de perte n'existe (OP-N384).
+- **Décision.** Pour une session fermée et un moyen, la somme des pertes ne dépasse pas le total déclaré au dernier comptage (au plus l'attendu), moins les achats déjà rapprochés. Au-delà : `409 CONFLICT_STATE`, à la demande comme à l'exécution, et `CL082` en base (`other_payment_loss_room`, migration `0145`). Le contrat ne change pas.
+- **Risque.** Renforcement. Conséquence visible : un achat non déclaré à la fermeture reste dans la liste des écarts, sans perte à écrire, puisque le payeur l'a déjà supporté.
+- **Limite connue.** Le plafond se calcule avec les rapprochements déjà faits. Si une session a un manque à la fermeture et que la perte est confirmée AVANT le rapprochement de ses autres achats du même moyen, le payeur peut encore être chargé en trop : OP-N386.
+- **Portée par** : mission RS. **Tests** : `tests_cash_close_by_method.sql` (partie 7), `loss.spec.ts` (« manque déjà imputé à la fermeture »).

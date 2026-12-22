@@ -251,6 +251,8 @@ SELECT is(pg_temp.fns('cashless_app'), pg_temp.sigs(ARRAY[
   'begin_receipt_upload(text)', 'store_receipt_photo(uuid,text,text,text,text,integer,text)',
   'read_receipt_photo(uuid)',
   'record_other_payment_loss(uuid,uuid)',
+  -- 0145 : plafond d'une perte après la fermeture de la session (ADR-426)
+  'other_payment_loss_room(uuid)',
   -- 0140 : mission RS (F), WP14 (post-roles.sql §29, ADR-413) : validation, blocage, résultat à
   -- deux personnes, redevance liée à son versement
   'validate_payout(uuid,uuid)', 'block_payout(uuid,text,uuid)', 'unblock_payout(uuid,uuid)',

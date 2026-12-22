@@ -1579,7 +1579,7 @@ GRANT EXECUTE ON FUNCTION ensure_other_payment_account(uuid, text), lock_own_cas
   cash_session_other_totals(uuid), record_other_counts(uuid, int, uuid, jsonb),
   begin_receipt_upload(text), store_receipt_photo(uuid, text, text, text, text, int, text),
   read_receipt_photo(uuid),
-  record_other_payment_loss(uuid, uuid)
+  record_other_payment_loss(uuid, uuid), other_payment_loss_room(uuid)
   TO cashless_app;
 GRANT EXECUTE ON FUNCTION claim_receipt_deletions(int), confirm_receipt_deletion(text)
   TO cashless_maint;

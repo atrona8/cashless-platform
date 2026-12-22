@@ -259,6 +259,98 @@ describe('session de l’achat non fermée (la dette n’est pas encore née, SP
   });
 });
 
+describe('manque déjà imputé à la fermeture (ADR-426)', () => {
+  const CHARGED = /déjà imputé au payeur à la fermeture/;
+  const forced = async (purchase: Purchase, amount: number) => {
+    // L'API refuse la demande : elle est posée en base.
+    const id = randomUUID();
+    await rows(
+      `INSERT INTO approval_request (id, operator_id, action, target_id, payload, requested_by)
+       VALUES ($1, $2, 'OTHER_PAYMENT_LOSS', $3, $4, $5)`,
+      [
+        id,
+        x.c.w.ops.a,
+        purchase.id,
+        {
+          other_payment_id: purchase.id,
+          amount,
+          reason: 'Jamais reçu.',
+          scope_type: 'EVENT',
+          scope_id: x.c.w.ids.eventA,
+        },
+        author().userId,
+      ],
+    );
+    return id;
+  };
+
+  it('déclaré 0 : la fermeture charge le payeur, la perte est refusée, demande et exécution', async () => {
+    const purchase = await x.buy(5070);
+    // D'autres sessions laissent assez d'argent en transit pour couvrir la perte.
+    await x.fundTransit(5070);
+    const payer = await x.balance('L-ORG-PERTES');
+    await x.closeSession(purchase, 0);
+    expect(await x.balance('L-ORG-PERTES')).toBe(payer + 5070);
+    const res = await x.requestLoss(purchase);
+    expect([res.status, res.body.code]).toEqual([409, 'CONFLICT_STATE']);
+    expect(res.body.detail).toMatch(CHARGED);
+    const id = await forced(purchase, 5070);
+    await x.approve(id);
+    expect(await x.status(id)).toMatchObject({
+      status: 'FAILED',
+      reason: expect.stringMatching(CHARGED),
+    });
+    expect(await x.lossesOf(purchase)).toEqual([]);
+    expect(await x.balance('L-ORG-PERTES')).toBe(payer + 5070);
+  });
+
+  it('déclaré en partie : la perte ne porte que sur ce qui a été déclaré', async () => {
+    const purchase = await x.buy(5080);
+    await x.fundTransit(5080);
+    const payer = await x.balance('L-ORG-PERTES');
+    await x.closeSession(purchase, 2000);
+    const over = await x.requestLoss(purchase, { amount: 2001, reason: 'Jamais reçu.' });
+    expect(over.status).toBe(409);
+    expect((await x.approve(await asked(purchase, 2000))).body.status).toBe('EXECUTED');
+    // Au total, une seule fois le montant de l'achat.
+    expect(await x.balance('L-ORG-PERTES')).toBe(payer + 5080);
+  });
+
+  it('deux achats, un seul déclaré : rapproché, l’autre ne se perd pas une seconde fois', async () => {
+    const missing = await x.buy(5090);
+    const media = await x.c.fresh(x.c.batches.plain);
+    expect((await x.c.activate(media)).status).toBe(201);
+    const res = await x.c.topup(x.c.otherBody(media, 5091), { device: missing.device });
+    expect(res.status).toBe(201);
+    await x.fundTransit(10_181);
+    await x.closeSession(missing, 5091);
+    const line = await x.statementLine(5091);
+    const matched = await x.match(line, { transaction_id: res.body.transaction_id });
+    expect(matched.status).toBe(200);
+    const refusal = await x.requestLoss(missing);
+    expect([refusal.status, refusal.body.code]).toEqual([409, 'CONFLICT_STATE']);
+    expect(refusal.body.detail).toMatch(CHARGED);
+  });
+
+  it('la base seule refuse aussi (CL082), même si l’API laissait passer', async () => {
+    const purchase = await x.buy(5095);
+    await x.fundTransit(5095);
+    await x.closeSession(purchase, 0);
+    const txId = await x.command('ADJUSTMENT', {
+      payload: { kind: 'OTHER_PAYMENT_LOSS', amount: 5095n },
+      metadata: { reason: 'Écriture directe de test.' },
+    });
+    await expect(
+      x.c.app
+        .get(TenantTx, { strict: false })
+        .run(x.c.w.ops.a, (client) =>
+          client.query('SELECT record_other_payment_loss($1, $2)', [purchase.id, txId]),
+        ),
+    ).rejects.toMatchObject({ code: 'CL082' });
+    expect(await lossTx(purchase)).toBeNull();
+  });
+});
+
 describe('refus à la demande', () => {
   it('corps : champ inconnu, compte choisi par l’appelant, montant, motif', async () => {
     const purchase = await closed(5400);
