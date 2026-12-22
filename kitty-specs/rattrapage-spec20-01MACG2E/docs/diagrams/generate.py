@@ -1,4 +1,4 @@
-# Diagrammes de la mission RS (rattrapage-spec20), plan finalisé le 21/12/2026, non implémentés : achat « Autre » (repris de la mission C) et versement unique (rendu du skill /illustre, police sans-serif).
+# Diagrammes de la mission RS (rattrapage-spec20), recalés sur le code le 22/12/2026 : achat « Autre » (repris de la mission C) et versement unique (rendu du skill /illustre, police sans-serif).
 # Usage : python3 generate.py <dossier de sortie> <render_excalidraw.py>
 import json, sys, os, importlib.util
 OUT = sys.argv[1]; RENDER = sys.argv[2]
@@ -28,7 +28,7 @@ class D:
         json.dump(dict(type='excalidraw',version=2,source='https://excalidraw.com',elements=s.e,appState=dict(viewBackgroundColor='#FFFFFF',gridSize=None),files={}),open(p,'w',encoding='utf-8'),ensure_ascii=False,indent=1)
         return p
 def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Plan, non implémenté','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Codé, non fusionné','decision','rectangle',20)
     ah,uh=96,84; top=170
     ay={a:top+i*(H/len(actors))+(H/len(actors)-ah)/2 for i,a in enumerate(actors)}
     uy={u:top+i*(H/len(ucs))+(H/len(ucs)-uh)/2 for i,(u,_) in enumerate(ucs)}
@@ -47,7 +47,7 @@ def usecase(name,title,sub,actors,ucs,links,includes=(),note=None,H=820):
 def sequence(name,title,sub,parts,msgs,note=None):
     # Styles de message : call, ret (pointillé), bad, self (action interne), note (Note over, a..b),
     # et cadres : ('#open', libellé) / ('#else', libellé) / ('#close',) (loop, alt).
-    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Plan, non implémenté','decision','rectangle',20)
+    d=D(); d.text(60,30,1300,50,title,34,'#0F172A','left'); d.text(60,84,1800,34,sub,22,'#64748B','left'); d.box(1400,30,460,44,'Codé, non fusionné','decision','rectangle',20)
     n=len(parts); pw=250; gap=(1800-pw)/(n-1) if n>1 else 0; top=160
     rows=sum(1 for m in msgs if m[0]!='#close'); step=max(min((1000-top-110)/max(rows,1),104),76)
     cx={k:60+pw/2+i*gap for i,(k,_,_) in enumerate(parts)}
@@ -98,14 +98,14 @@ files.append(sequence('sequence-achat-autre-fermeture','Achat « Autre » au gui
   ('s','t','Jeton d\'approbation, usage unique'),
   ('t','a','Achat rejoué avec le jeton'),
   ('a','d','TOPUP_OTHER : A-AUTRE-WAVE vers C-CONVERSION vers L-WAL-P'),
-  ('a','d','Photo chiffrée en base (receipt_photo)'),
+  ('a','d','Référence de la photo ; image chiffrée sur S3 privé'),
   ('a','t','60 000 UV sur le bracelet','ret'),
   ('t','a','Comptage à l\'aveugle : espèces et total Wave déclaré'),
   ('s','a','Fermeture de la session'),
   ('a','d','CASH_CLOSE : A-CAISSE et A-AUTRE-WAVE vers A-TRANSIT'),
   ('d','d','Écart de chaque moyen imputé au payeur des écarts','self'),
   ('a','s','Dette du guichet arrêtée ; solde par le dépôt à deux','ret')],
- note="Plan repris de la mission C (11/12/2026, ADR-351, ADR-352) dans la mission RS ; rien n'est codé. Une fermeture sans déclaration pour un moyen utilisé est refusée (CL096).\nLa photo est effacée 90 jours après le rapprochement du relevé ; sa clé est dans la configuration du processus (écart accepté, OP-N324).\nHors schéma : import du relevé, rapprochement achat par achat, perte confirmée à deux (OTHER_PAYMENT_LOSS)."))
+ note="Mission RS (ADR-351, ADR-352, ADR-417), codée le 22/12/2026. Une fermeture sans déclaration pour un moyen utilisé est refusée (CL096), une vente après le comptage aussi (ADR-421).\nLa photo est effacée 90 jours après le rapprochement du relevé ; sa clé est dans la configuration du processus (écart accepté, OP-N324).\nHors schéma : import du relevé, rapprochement achat par achat, perte confirmée à deux (OTHER_PAYMENT_LOSS)."))
 files.append(sequence('sequence-versement-unique','Versement unique : préparé par le système, validé par la plateforme','Le prestataire lit son versement ; une personne de la plateforme le valide ; le résultat se saisit à deux',
  [P('m','Travail planifié','neutral'),P('d','Base'),P('a','API centrale','primary'),P('p','Plateforme (1re personne)','data'),P('q','Plateforme (2e personne)','data'),P('o','Prestataire','data')],
  [('m','d','Prépare le versement à la date due'),
@@ -121,5 +121,5 @@ files.append(sequence('sequence-versement-unique','Versement unique : préparé 
   ('q','a','Valider le résultat'),
   ('a','d','PAYOUT_CONFIRMED ; ligne de redevance liée si PLATFORM'),
   ('a','o','Versement payé','ret')],
- note="Plan du 21/12/2026 (mission RS, ADR-413, OP-N378), rien n'est codé. Date due = fin de l'événement + délai du contrat, en jours ouvrés du pays moins les jours fermés du prestataire.\nValidation par une seule personne de la plateforme (écart de sécurité consigné, OP-N378) ; le résultat (payé ou échec) reste à deux personnes (ADR-397).\nUn versement bloqué repart au passage suivant après déblocage ; un versement nul ou négatif n'est pas préparé (CL055)."))
+ note="Mission RS (ADR-413, OP-N378), codée le 22/12/2026. Date due = fin de l'événement + délai du contrat, en jours ouvrés du pays moins les jours fermés du prestataire.\nValidation par une seule personne de la plateforme (écart de sécurité consigné, OP-N378) ; le résultat (payé ou échec) reste à deux personnes (ADR-397).\nUn versement bloqué repart au passage suivant après déblocage ; un versement nul ou négatif n'est pas préparé (CL055)."))
 for f in files: print(r.render(f))

@@ -41,7 +41,7 @@
 <rect x="1187.2" y="1165.72" width="165.6" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
 <text x="60" y="62.65" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="400" fill="#0F172A" text-anchor="start">Versement unique : préparé par le système, validé par la plateforme</text>
 <text x="60" y="105.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#64748B" text-anchor="start">Le prestataire lit son versement ; une personne de la plateforme le valide ; le résultat se saisit à deux</text>
-<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Plan, non implémenté</text>
+<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Codé, non fusionné</text>
 <text x="185.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#374151" text-anchor="middle">Travail planifié</text>
 <text x="495.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#374151" text-anchor="middle">Base</text>
 <text x="805.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#FFFFFF" text-anchor="middle">API centrale</text>
@@ -74,7 +74,7 @@
 <text x="34.0" y="1129.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">12</text>
 <text x="1270.0" y="1183.9950000000001" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Versement payé</text>
 <text x="34.0" y="1205.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">13</text>
-<text x="60" y="1268.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Plan du 21/12/2026 (mission RS, ADR-413, OP-N378), rien n&#x27;est codé. Date due = fin de l&#x27;événement + délai du contrat, en jours ouvrés du pays moins les jours fermés du prestataire.</text>
+<text x="60" y="1268.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Mission RS (ADR-413, OP-N378), codée le 22/12/2026. Date due = fin de l&#x27;événement + délai du contrat, en jours ouvrés du pays moins les jours fermés du prestataire.</text>
 <text x="60" y="1293.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Validation par une seule personne de la plateforme (écart de sécurité consigné, OP-N378) ; le résultat (payé ou échec) reste à deux personnes (ADR-397).</text>
 <text x="60" y="1318.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Un versement bloqué repart au passage suivant après déblocage ; un versement nul ou négatif n&#x27;est pas préparé (CL055).</text>
 </g>

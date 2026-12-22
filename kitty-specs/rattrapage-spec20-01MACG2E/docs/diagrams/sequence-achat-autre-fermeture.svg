@@ -22,7 +22,7 @@
 <polyline points="1224.3333333333333,670.72 1727.0,670.72" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="1727.0,670.72 1707.6931836384117,681.2673618492925 1707.6931836384117,660.1726381507076" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
 <rect x="1170.2666666666664" y="633.72" width="612.8000000000001" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
 <polyline points="1224.3333333333333,746.72 1727.0,746.72" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="1727.0,746.72 1707.6931836384117,757.2673618492925 1707.6931836384117,736.1726381507076" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
-<rect x="1269.0666666666666" y="709.72" width="415.2" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<rect x="1201.4666666666665" y="709.72" width="550.4" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
 <polyline points="1212.3333333333333,822.72 193.0,822.72" fill="none" stroke="#047857" stroke-width="2" stroke-dasharray="8,6"/><polygon points="193.0,822.72 212.3068163615882,812.1726381507076 212.3068163615882,833.2673618492925" fill="#047857" stroke="#047857" stroke-width="1"/>
 <rect x="561.6666666666666" y="785.72" width="280.0" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
 <polyline points="191.0,898.72 1210.3333333333333,898.72" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="1210.3333333333333,898.72 1191.026516971745,909.2673618492925 1191.026516971745,888.1726381507076" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
@@ -36,7 +36,7 @@
 <rect x="679.5999999999999" y="1165.72" width="560.8000000000001" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
 <text x="60" y="62.65" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="400" fill="#0F172A" text-anchor="start">Achat « Autre » au guichet : preuve, superviseur, fermeture par moyen</text>
 <text x="60" y="105.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#64748B" text-anchor="start">Aucune UV sans argent reçu ; le total déclaré de chaque moyen rejoint la dette du guichet, soldée par le dépôt</text>
-<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Plan, non implémenté</text>
+<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Codé, non fusionné</text>
 <text x="185.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Terminal du guichet</text>
 <text x="701.6666666666666" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Superviseur</text>
 <text x="1218.3333333333333" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#FFFFFF" text-anchor="middle">API centrale</text>
@@ -53,7 +53,7 @@
 <text x="34.0" y="597.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">5</text>
 <text x="1476.6666666666665" y="651.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">TOPUP_OTHER : A-AUTRE-WAVE vers C-CONVERSION vers L-WAL-P</text>
 <text x="34.0" y="673.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">6</text>
-<text x="1476.6666666666665" y="727.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Photo chiffrée en base (receipt_photo)</text>
+<text x="1476.6666666666665" y="727.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Référence de la photo ; image chiffrée sur S3 privé</text>
 <text x="34.0" y="749.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">7</text>
 <text x="701.6666666666666" y="803.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">60 000 UV sur le bracelet</text>
 <text x="34.0" y="825.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">8</text>
@@ -67,7 +67,7 @@
 <text x="34.0" y="1129.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">12</text>
 <text x="960.0" y="1183.9950000000001" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Dette du guichet arrêtée ; solde par le dépôt à deux</text>
 <text x="34.0" y="1205.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">13</text>
-<text x="60" y="1268.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Plan repris de la mission C (11/12/2026, ADR-351, ADR-352) dans la mission RS ; rien n&#x27;est codé. Une fermeture sans déclaration pour un moyen utilisé est refusée (CL096).</text>
+<text x="60" y="1268.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Mission RS (ADR-351, ADR-352, ADR-417), codée le 22/12/2026. Une fermeture sans déclaration pour un moyen utilisé est refusée (CL096), une vente après le comptage aussi (ADR-421).</text>
 <text x="60" y="1293.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">La photo est effacée 90 jours après le rapprochement du relevé ; sa clé est dans la configuration du processus (écart accepté, OP-N324).</text>
 <text x="60" y="1318.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Hors schéma : import du relevé, rapprochement achat par achat, perte confirmée à deux (OTHER_PAYMENT_LOSS).</text>
 </g>

@@ -318,3 +318,10 @@ grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son �
   **Relecture humaine en plus** : `0142`, `0143`, `0144`, `cash-sessions.service.ts`. **WP20** : ADR-422 à 424.
   Session d'un collègue : la passerelle l'acceptait pour les espèces et les cautions, le central la refusait déjà ; corrigé
   (`requireUsableSession`, SPEC §3.3). Relecture humaine : `counter-common.ts`.
+
+- **22/12/2026, 21 lots approuvés**, lanes réunies dans la lane r (`9311d5974`). Faits : écran du comptage (ADR-422), connexion récente de
+  l'export (ADR-424), documents et notes (WP20, rejeté une fois puis corrigé). pgTAP sur un serveur neuf : 119 suites sur 120 vertes, la
+  dernière (`tests_edge_media_to_pack`, borne à une seconde) verte rejouée seule. **Reste** : intégration complète de l'API, passerelle, suites
+  de latence, essai des écrans dans un navigateur, accept, puis accord du porteur avant tout envoi.
+  **À signaler au porteur (contrat, non modifié)** : `note` d'un comptage annoncée à 500 (API : 200) ; rôle de `confirmPayout` en `PLATFORM` ;
+  `payout_id` de `confirmRoyaltyPayment` exigé en `PLATFORM` seulement ; `setOrganizerOfflinePolicy` au contrat alors que SPEC §3.4 l'omet.

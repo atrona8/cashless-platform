@@ -866,7 +866,8 @@ ADR des patchs renumérotés 243 à 306. Puis :
   décisions d'ADR-420 : compte légal payable par l'API, lectures de la plateforme journalisées, rapprochement refusé après
   une perte (annulation de perte à venir, OP-N384), langue préférée du personnel à venir (OP-N383) ;
   comptage d'une caisse au back-office par un superviseur si le terminal est révoqué, fermeture par un autre (ADR-422,
-  OP-N385), plafond mensuel comptant les achats « Autre » (ADR-423), connexion récente pour l'export des versements (ADR-424) ;
+  OP-N385), plafond mensuel comptant les achats « Autre » (ADR-423), connexion récente pour l'export des versements (ADR-424), écrans livrés le 22/12/2026 ;
+  OP-N225 levé ; OP-N237 levé en partie : créance d'une dette de guichet et configuration PSP de la plateforme encore fermées ;
 - D. Un bracelet = un événement, activation au premier crédit, `deposit_policy` ; passage `RETIRED` placé après la casse
   écrite en tête du règlement par B ;
 - E. Personnel et droits (réduction de droits Q1, connexion du personnel, `createApprovalToken`) ; code d'activation d'un caissier

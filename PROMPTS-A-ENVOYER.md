@@ -2598,7 +2598,8 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 > **Décisions du 22/12/2026 (ADR-420, ADR-422)** : à reprendre par la mission **HE** : OP-N382 (seuil unique des codes d'enrôlement)
 > et OP-N385 (comptage au back-office d'une caisse au terminal révoqué : revoir ce droit après le premier événement réel). Par une
 > mission à créer avant le premier événement `PLATFORM` réel : OP-N384 (annulation d'une perte à deux personnes). Par une mission
-> sur le compte du personnel : OP-N383 (langue préférée).
+> sur le compte du personnel : OP-N383 (langue préférée). **OP-N237 n'est levé qu'en partie** par RS : passer une dette de guichet en
+> créance et créer la configuration PSP de la plateforme restent à livrer avant le premier événement `PLATFORM` réel.
 
 ---
 
