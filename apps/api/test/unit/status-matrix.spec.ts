@@ -46,6 +46,7 @@ const EXPECTED: [EventStatus, LedgerStatus, Partial<Record<TransactionType, Acce
     {
       TOPUP: { source: 'PSP_WEBHOOK' },
       TOPUP_CASH: ANY,
+      TOPUP_OTHER: ANY,
       PROMO_CREDIT: BO,
       PROMO_EXPIRY: ANY,
       ACTIVATION_FEE: ANY,

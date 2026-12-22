@@ -232,7 +232,7 @@
     "nav": {
       "group": "settings",
       "order": 1,
-      "profiles": ["PLT"]
+      "profiles": ["PLT", "OPE"]
     }
   },
   {
@@ -302,7 +302,7 @@
     "title_en": "Operator dashboard",
     "classement": "servi",
     "route": "/[locale]/dashboard",
-    "operations": ["getOperatorDashboard"],
+    "operations": ["getOperatorDashboard", "getEvent", "listPayouts"],
     "manques": [],
     "nav": {
       "group": "main",
@@ -936,7 +936,10 @@
       "listStatementLines",
       "matchStatementLine",
       "getLedgerReconciliation",
-      "getEventRemainingBalances"
+      "getEventRemainingBalances",
+      "listOtherPaymentGaps",
+      "getOtherPaymentReceipt",
+      "requestOtherPaymentLoss"
     ],
     "manques": [],
     "nav": {
@@ -1070,7 +1073,7 @@
     "title_en": "Cash sessions",
     "classement": "servi",
     "route": null,
-    "operations": ["listCashSessions", "getCashSession", "closeCashSession"],
+    "operations": ["listCashSessions", "getCashSession", "countCashSession", "closeCashSession"],
     "manques": [],
     "nav": {
       "group": "money",
@@ -1424,7 +1427,10 @@
       "exportAccounting",
       "listStatementLines",
       "importAccountStatement",
-      "matchStatementLine"
+      "matchStatementLine",
+      "listOtherPaymentGaps",
+      "getOtherPaymentReceipt",
+      "requestOtherPaymentLoss"
     ],
     "manques": [],
     "nav": null
@@ -1505,6 +1511,33 @@
       "group": "money",
       "order": 1,
       "profiles": ["MCH"]
+    }
+  },
+  {
+    "id": "BO-18",
+    "profile": "PLT",
+    "hors_maquette": true,
+    "title_fr": "Versements des prestataires",
+    "title_en": "Service provider payouts",
+    "classement": "servi",
+    "route": "/[locale]/platform/payouts",
+    "operations": [
+      "listPayouts",
+      "validatePayout",
+      "blockPayout",
+      "unblockPayout",
+      "confirmPayout",
+      "validatePayoutResult",
+      "rejectPayoutResult",
+      "listOperators",
+      "listEvents",
+      "getOperatorPayoutJustification"
+    ],
+    "manques": [],
+    "nav": {
+      "group": "money",
+      "order": 0,
+      "profiles": ["PLT"]
     }
   }
 ]

@@ -21,6 +21,9 @@ import {
   useMaintenanceEnv,
 } from '../controls/ops-harness';
 
+// La recréation de la base ou la série de migrations dépasse 5 s : délai de préparation, pas un seuil mesuré.
+jest.setTimeout(60_000);
+
 const MIN = 60_000;
 const DAY = 24 * 60 * MIN;
 

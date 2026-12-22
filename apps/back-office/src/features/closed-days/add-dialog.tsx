@@ -52,11 +52,14 @@ export function buildBody(country: string, v: AddValues): ClosedDayCreate {
 
 export function AddDialog({
   country,
+  own = false,
   onClose,
   onDone,
   onConflict,
 }: {
   country: string;
+  /** Jour du prestataire : il ne vaut que pour ses versements. */
+  own?: boolean;
   onClose: () => void;
   onDone: (d: ClosedDay) => void;
   onConflict?: () => void;
@@ -140,7 +143,7 @@ export function AddDialog({
         <h2 id="cd-title" className="mb-1 text-lg font-semibold">
           {t('add.title', { country })}
         </h2>
-        <p className="mb-4 text-sm text-ink2">{t('add.help')}</p>
+        <p className="mb-4 text-sm text-ink2">{t(own ? 'add.help.operator' : 'add.help')}</p>
         <div className="space-y-3">
           <div>
             <Label htmlFor="cd-kind">{t('field.kind')}</Label>

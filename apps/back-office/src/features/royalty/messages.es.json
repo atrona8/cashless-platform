@@ -3,7 +3,7 @@
   "title.operator": "Mi canon",
   "subtitle.platform": "Seguimiento y decisión de las líneas de canon por prestador.",
   "subtitle.operator": "Sus líneas de canon: confirme su pago o impugne.",
-  "banner": "El canon se liquida fuera del sistema: no lo pague también mediante un pago.",
+  "banner": "En un evento cuyos fondos cobra la plataforma, el canon se paga mediante un pago a la plataforma, que usted vincula aquí. En los demás, se liquida fuera del sistema: no lo pague además con un pago.",
   "tabs.label": "Estados del canon",
   "tab.ALL": "Todas",
   "tab.TO_VALIDATE": "Por validar",
@@ -82,5 +82,9 @@
   "detail.validationNote": "Nota de validación",
   "detail.paid": "Pago (fecha y referencia)",
   "detail.created": "Creada el",
-  "detail.updated": "Actualizada el"
+  "detail.updated": "Actualizada el",
+  "pay.payout": "Pago a la plataforma",
+  "pay.payout.pick": "Elija el pago",
+  "pay.payout.option": "{amount}, iniciado el {date}, referencia {ref}",
+  "pay.noPayout": "No hay ningún pago a la plataforma confirmado del mismo importe para este evento. Pídalo desde los pagos del evento y espere su confirmación."
 }

@@ -1,0 +1,56 @@
+[
+  {
+    "screen": "finances.rapprochement (RS)",
+    "file": "src/features/finance/loss-request-panel.tsx",
+    "field": "loss-amount",
+    "nature": "montant",
+    "control": "nombre",
+    "source": "requestOtherPaymentLoss",
+    "justification": null
+  },
+  {
+    "screen": "finances.rapprochement (RS)",
+    "file": "src/features/finance/loss-request-panel.tsx",
+    "field": "loss-reason",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "requestOtherPaymentLoss",
+    "justification": "Motif de la perte écrit par la personne : aucune liste ne le porte (contrat : 3 à 500 caractères)."
+  },
+  {
+    "screen": "reglages.evenement (RS)",
+    "file": "src/features/event-settings/fields.ts",
+    "field": "other_payment_proof_threshold",
+    "nature": "montant",
+    "control": "nombre",
+    "source": "updateEvent",
+    "justification": null
+  },
+  {
+    "screen": "reglages.evenement (RS)",
+    "file": "src/features/event-settings/fields.ts",
+    "field": "other_payment_supervisor_threshold",
+    "nature": "montant",
+    "control": "nombre",
+    "source": "updateEvent",
+    "justification": null
+  },
+  {
+    "screen": "reglages.prestataire (RS)",
+    "file": "src/features/config/settings-catalog.ts",
+    "field": "other_payment_proof_threshold_cap",
+    "nature": "montant",
+    "control": "nombre",
+    "source": "createOperatorConfigVersion",
+    "justification": null
+  },
+  {
+    "screen": "reglages.prestataire (RS)",
+    "file": "src/features/config/settings-catalog.ts",
+    "field": "other_payment_supervisor_threshold_cap",
+    "nature": "montant",
+    "control": "nombre",
+    "source": "createOperatorConfigVersion",
+    "justification": null
+  }
+]

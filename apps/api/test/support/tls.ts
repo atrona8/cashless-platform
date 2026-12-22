@@ -179,6 +179,8 @@ export const DEVICE_PRODUCTION = {
   SMTP_ACTIVE_KID: 'k1',
   PROFILE_KEYRING: `k1:${Buffer.alloc(32, 0x0a).toString('base64')}`,
   PROFILE_ACTIVE_KID: 'k1',
+  RECEIPT_KEYRING: `k1:${Buffer.alloc(32, 0x0d).toString('base64')}`,
+  RECEIPT_ACTIVE_KID: 'k1',
   // Mission E (WP06) : royaume `cashless-terminal`, obligatoire en production (interfaces.md §6) ; secrets distincts.
   TERMINAL_IDENTITY_MODE: 'real',
   OIDC_TERMINAL_ISSUER: 'https://id.cashless.example/realms/cashless-terminal',

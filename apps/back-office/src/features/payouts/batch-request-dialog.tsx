@@ -53,6 +53,8 @@ function wholeUnit(currency: string): boolean {
 }
 
 interface Draft {
+  /** Ligne du compte prévu par la loi : sans bénéficiaire. */
+  legal?: boolean;
   party: string;
   amount: string;
   method: Line['method'];
@@ -60,9 +62,9 @@ interface Draft {
 }
 
 function toLine(d: Draft, currency: string): Line | null {
-  if (!/^[1-9][0-9]*$/.test(d.amount) || !d.party) return null;
+  if (!/^[1-9][0-9]*$/.test(d.amount) || (!d.legal && !d.party)) return null;
   const base = {
-    beneficiary_party_id: d.party,
+    ...(d.legal ? { beneficiary_kind: 'LEGAL' as const } : { beneficiary_party_id: d.party }),
     amount: Number(d.amount),
     currency,
     method: d.method,
@@ -73,17 +75,22 @@ function toLine(d: Draft, currency: string): Line | null {
   return d.method === 'BANK_TRANSFER' ? { ...base, iban: dest } : { ...base, msisdn: dest };
 }
 
+const LEGAL_DRAFT: Draft = { legal: true, party: '', amount: '', method: 'WAVE', dest: '' };
+
 /** Le montant proposé est celui de l'API (`available`) : la personne peut le réduire, jamais le recalculer ici. */
 export function BatchRequestDialog({
   ledgerId,
   currency,
   entitlements,
+  allowLegal = false,
   onClose,
   onPending,
 }: {
   ledgerId: string;
   currency: string;
   entitlements: Entitlement[];
+  /** Grand livre dont la plateforme encaisse les fonds : une ligne du compte légal peut s'ajouter. */
+  allowLegal?: boolean;
   onClose: () => void;
   onPending: (b: PendingBatch) => void;
 }) {
@@ -94,7 +101,9 @@ export function BatchRequestDialog({
   const [drafts, setDrafts] = useState<Draft[]>(
     first
       ? [{ party: first.party_id, amount: String(first.available), method: 'WAVE', dest: '' }]
-      : [],
+      : allowLegal
+        ? [LEGAL_DRAFT]
+        : [],
   );
   const lines = drafts.map((d) => toLine(d, currency));
   const valid = lines.length > 0 && lines.every((l) => l !== null);
@@ -138,18 +147,22 @@ export function BatchRequestDialog({
           <fieldset key={i} className="mb-3 space-y-2 rounded-r border border-line p-3">
             <legend className="px-1 text-xs text-ink2">{t('request.line', { n: i + 1 })}</legend>
             <div className="grid grid-cols-3 gap-3">
-              <Combobox
-                id={`batch-party-${i}`}
-                label={t('request.beneficiary')}
-                options={payees}
-                value={d.party}
-                onChange={(v) => {
-                  const ent = entitlements.find((x) => x.party_id === v);
-                  set(i, { party: v ?? '', amount: String(ent?.available ?? '') });
-                }}
-                disabled={pending}
-                emptyText={t('combo.empty')}
-              />
+              {d.legal ? (
+                <p className="text-sm font-medium text-ink">{t('beneficiary.LEGAL')}</p>
+              ) : (
+                <Combobox
+                  id={`batch-party-${i}`}
+                  label={t('request.beneficiary')}
+                  options={payees}
+                  value={d.party}
+                  onChange={(v) => {
+                    const ent = entitlements.find((x) => x.party_id === v);
+                    set(i, { party: v ?? '', amount: String(ent?.available ?? '') });
+                  }}
+                  disabled={pending}
+                  emptyText={t('combo.empty')}
+                />
+              )}
               <label className="space-y-1 text-sm font-medium text-ink">
                 <span>
                   {wholeUnit(currency)
@@ -173,6 +186,7 @@ export function BatchRequestDialog({
                 emptyText={t('combo.empty')}
               />
             </div>
+            {d.legal ? <p className="text-xs text-ink3">{t('request.legalHelp')}</p> : null}
             {d.method !== 'CASH' ? (
               <label className="block space-y-1 text-sm font-medium text-ink">
                 <span>
@@ -216,6 +230,17 @@ export function BatchRequestDialog({
             }
           >
             {t('request.add')}
+          </Button>
+        ) : null}
+        {allowLegal && !drafts.some((d) => d.legal) ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            className="ml-2"
+            onClick={() => setDrafts((ds) => [...ds, LEGAL_DRAFT])}
+          >
+            {t('request.addLegal')}
           </Button>
         ) : null}
         {!valid && drafts.length > 0 ? (

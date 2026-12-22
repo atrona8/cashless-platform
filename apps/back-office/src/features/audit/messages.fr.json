@@ -213,6 +213,7 @@
   "objectType.journal_transaction": "Transaction du journal",
   "objectType.jurisdiction_profile": "Profil de juridiction",
   "objectType.kyc_verification": "Vérification d'identité",
+  "objectType.ledger": "Grand livre",
   "objectType.media": "Support",
   "objectType.media_batch": "Lot de supports",
   "objectType.merchant_participation": "Participation de commerçant",
@@ -220,6 +221,7 @@
   "objectType.offline_snapshot": "Instantané hors ligne",
   "objectType.operator_email_settings": "Réglages e-mail du prestataire",
   "objectType.ops_alarm": "Alarme d'exploitation",
+  "objectType.other_payment": "Autre paiement",
   "objectType.party": "Partie (prestataire, organisateur ou commerçant)",
   "objectType.payout": "Versement",
   "objectType.phone_model": "Modèle de téléphone",
@@ -261,7 +263,14 @@
   "action.EDGE_GATEWAY_ROLE_CHANGED": "Rôle de la passerelle modifié",
   "action.EDGE_REPLAY_CEILING": "Plafond de rejeu atteint",
   "action.EDGE_SNAPSHOT_KEY_REGISTERED": "Clé d'instantané de passerelle enregistrée",
+  "action.PAYOUT_BLOCKED": "Versement bloqué",
+  "action.PAYOUT_RESULT_ENTERED": "Résultat de versement saisi",
+  "action.PAYOUT_RESULT_REJECTED": "Résultat de versement refusé",
+  "action.PAYOUT_UNBLOCKED": "Versement débloqué",
+  "action.PAYOUT_VALIDATED": "Versement validé",
+  "action.PAYOUT_VIEWED": "Versement consulté par la plateforme",
   "action.PSP_SECRET_STORED": "Secret PSP déposé dans le coffre",
   "action.PROFILE_VIEWED": "Profil consulté",
-  "action.PROFILE_PHOTO_VIEWED": "Photo de profil consultée"
+  "action.PROFILE_PHOTO_VIEWED": "Photo de profil consultée",
+  "action.RECEIPT_VIEWED": "Photo du reçu consultée"
 }

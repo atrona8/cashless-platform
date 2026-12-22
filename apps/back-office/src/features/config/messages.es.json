@@ -121,5 +121,17 @@
   "setting.deposit_cash_return_single_max_cap.label": "Límite de la fianza devuelta en efectivo por una sola persona",
   "setting.deposit_cash_return_single_max_cap.help": "Máximo fijado a los eventos para la fianza que una sola persona puede devolver en efectivo.",
   "operatorSettings.title": "Ajustes del prestador",
-  "operatorSettings.subtitle": "Ajustes comunes a todos los eventos del prestador y límite sin conexión."
+  "operatorSettings.subtitle": "Ajustes comunes a todos los eventos del prestador y límite sin conexión.",
+  "setting.other_payment_proof_threshold.label": "Pago «Otro»: justificante exigido a partir de más de",
+  "setting.other_payment_proof_threshold.help": "Por encima de este importe se exige una foto del recibo o los 4 últimos caracteres de la referencia. Limitado por el máximo del proveedor.",
+  "setting.other_payment_supervisor_threshold.label": "Pago «Otro»: supervisor exigido a partir de más de",
+  "setting.other_payment_supervisor_threshold.help": "Por encima de este importe, un supervisor distinto del cajero debe aprobar la compra. Limitado por el máximo del proveedor.",
+  "setting.other_payment_proof_threshold_cap.label": "Tope del umbral de justificante de los pagos «Otro»",
+  "setting.other_payment_proof_threshold_cap.help": "Máximo que los eventos pueden elegir para el umbral de justificante.",
+  "setting.enrollment_max_failures_per_hour.label": "Altas fallidas admitidas por código y por hora",
+  "setting.enrollment_max_failures_per_hour.help": "Mientras los fallos en una hora alcancen este número, se rechazan los intentos con ese código.",
+  "setting.enrollment_alert_failures_per_hour.label": "Umbral de alerta de altas fallidas por hora",
+  "setting.enrollment_alert_failures_per_hour.help": "Por encima de este número de fallos en una hora, aparece una alerta en el panel.",
+  "setting.other_payment_supervisor_threshold_cap.label": "Tope del umbral de supervisor de los pagos «Otro»",
+  "setting.other_payment_supervisor_threshold_cap.help": "Máximo que los eventos pueden elegir para el umbral de supervisor."
 }

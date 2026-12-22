@@ -55,6 +55,18 @@ describe('formats', () => {
       expect(formatDateTime('2026-12-04T10:12:00Z', 'Africa/Dakar', 'en')).toBe('4 Dec, 10:12');
     });
 
+    it('mois en lettres dans les cinq langues, portugais compris', () => {
+      const at = (locale: 'fr' | 'en' | 'es' | 'it' | 'pt') =>
+        formatDateTime('2026-03-02T05:00:00Z', 'Africa/Dakar', locale);
+      expect([at('fr'), at('en'), at('es'), at('it')]).toEqual([
+        '2 mars, 05:00',
+        '2 Mar, 05:00',
+        '2 mar, 05:00',
+        '2 mar, 05:00',
+      ]);
+      expect(at('pt')).toMatch(/^2 mar\.?, 05:00$/);
+    });
+
     it('autre année : année ajoutée', () => {
       expect(formatDateTime('2025-12-04T10:12:00Z', 'Africa/Dakar', 'fr')).toBe(
         '4 déc. 2025, 10:12',

@@ -25,7 +25,8 @@ export async function readBases(ctx: ClosingContext): Promise<FeeBases> {
     `SELECT coalesce(-sum(p.amount), 0)::text AS v
        FROM posting p JOIN account a ON a.id = p.account_id
        JOIN journal_transaction t ON t.id = p.transaction_id
-      WHERE t.ledger_id = $1 AND t.type IN ('TOPUP', 'TOPUP_CASH') AND a.purpose = 'WALLET_PAID'`,
+      WHERE t.ledger_id = $1 AND t.type IN ('TOPUP', 'TOPUP_CASH', 'TOPUP_OTHER')
+        AND a.purpose = 'WALLET_PAID'`,
     [ctx.ledgerId],
   );
   const media = await ctx.client.query<{ n: string }>(

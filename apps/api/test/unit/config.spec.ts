@@ -226,7 +226,14 @@ describe('loadConfig', () => {
 
   // `VENDOR_PIN_SECRET` n'est plus exigé de l'API (WP04) : il l'est de `vendorPinSettings`. L'anneau des photos
   // non plus (revue de K, M2) : il l'est de `profileKeyringSettings` (test/unit/profile/vault/profile-config.spec.ts).
-  const NOT_SHARED = new Set(['VENDOR_PIN_SECRET', 'PROFILE_KEYRING', 'PROFILE_ACTIVE_KID']);
+  // Anneau des reçus (mission RS, WP07) : même règle (test/unit/receipts/receipt-config.spec.ts).
+  const NOT_SHARED = new Set([
+    'VENDOR_PIN_SECRET',
+    'PROFILE_KEYRING',
+    'PROFILE_ACTIVE_KID',
+    'RECEIPT_KEYRING',
+    'RECEIPT_ACTIVE_KID',
+  ]);
   it.each(Object.keys(DEVICE_PRODUCTION).filter((name) => !NOT_SHARED.has(name)))(
     'production : %s obligatoire, absent ou vide refusé',
     (name) => {
@@ -1037,6 +1044,14 @@ describe('loadConfig : services externes (mission 12b-1)', () => {
         AWS_ENDPOINT_URL: 'https://kms.eu-west-3.amazonaws.com',
       }),
     ).toThrow(/AWS_ENDPOINT_URL/);
+  });
+
+  it('AWS_ENDPOINT_URL_S3 (lue par le SDK seul) : refusé en production', () => {
+    const url = 'http://127.0.0.1:4566';
+    expect(() => loadConfig({ ...LOCAL, AWS_ENDPOINT_URL_S3: url })).not.toThrow();
+    expect(() =>
+      loadConfig({ ...PRODUCTION, SEAL_COPY_BUCKET: 'b', AWS_ENDPOINT_URL_S3: url }),
+    ).toThrow(/AWS_ENDPOINT_URL_S3/);
   });
 
   it('PSP_HTTP_TIMEOUT_MS : 1 000 à 30 000', () => {

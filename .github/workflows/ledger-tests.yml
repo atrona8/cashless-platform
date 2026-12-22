@@ -421,10 +421,11 @@ jobs:
       # Mission versements-rapprochements-cloture (WP12) : les contrôles permanents et le scellement lisent tous les
       # grands livres et toutes les chaînes d'audit, et recréent la base (`resetDatabase()`) ; écartées de la passe
       # parallèle, lancées seules, en série, sur base recréée.
-      - name: Contrôles permanents et scellement (suites seules, en série, base recréée)
+      # Mission RS : photos des reçus, même raison.
+      - name: Contrôles permanents, scellement et photos des reçus (suites seules, en série, base recréée)
         run: |
           npm run reset-db -w @cashless/ledger-sql
-          npm test -w @cashless/api -- --runInBand controls/controls-alerts sealing/seal-and-verify
+          npm test -w @cashless/api -- --runInBand controls/controls-alerts sealing/seal-and-verify receipts/receipt-
 
       # Mission serveur-app-festivalier (WP07) : la version du secret des codes de rattachement est globale à la base
       # (`claim_key_version_max()`) ; cette suite y pose des lignes en version 2, ce qui ferait refuser le démarrage

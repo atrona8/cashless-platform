@@ -39,7 +39,19 @@ const LABELS: Record<LimitField, string> = {
   identified_monthly_limit: 'field.identifiedMonthlyLimit',
 };
 
+export const DELAY_FIELDS = ['default_payout_delay', 'payout_delay_max'] as const;
+type DelayField = (typeof DELAY_FIELDS)[number];
+const DAY_TYPES = ['BUSINESS', 'CALENDAR'] as const;
+type DayType = (typeof DAY_TYPES)[number] | '';
+const MAX_DELAY = 365;
+const DELAY_LABELS: Record<DelayField, string> = {
+  default_payout_delay: 'field.defaultPayoutDelay',
+  payout_delay_max: 'field.payoutDelayMax',
+};
+
 export interface FormValues {
+  delays?: Record<DelayField, string>;
+  dayType?: DayType;
   country: string;
   validFrom: string;
   breakage: Breakage;
@@ -62,6 +74,12 @@ export function buildBody(
     if (raw !== '') body[f] = Number(raw);
     else if (mode === 'version') body[f] = null;
   }
+  // Délai de versement : un champ omis prend la valeur provisoire (3 jours ouvrés, maximum 30).
+  for (const f of DELAY_FIELDS) {
+    const raw = v.delays?.[f] ?? '';
+    if (raw !== '') body[f] = Number(raw);
+  }
+  if (v.dayType) body.default_payout_day_type = v.dayType;
   return body;
 }
 
@@ -76,7 +94,11 @@ const blank = (): Record<LimitField, string> => ({
 function initial(p?: Profile): FormValues {
   const limits = blank();
   if (p) for (const f of LIMIT_FIELDS) limits[f] = p[f] == null ? '' : String(p[f]);
+  const delays = { default_payout_delay: '', payout_delay_max: '' };
+  if (p) for (const f of DELAY_FIELDS) delays[f] = p[f] == null ? '' : String(p[f]);
   return {
+    delays,
+    dayType: p?.default_payout_day_type ?? '',
     country: p?.country_code ?? '',
     validFrom: '',
     breakage: (p?.breakage_destination as Breakage | undefined) ?? 'ORGANIZER',
@@ -84,11 +106,11 @@ function initial(p?: Profile): FormValues {
   };
 }
 
-type Key = 'country' | 'validFrom' | LimitField;
+type Key = 'country' | 'validFrom' | LimitField | DelayField;
 const POINTERS: Record<string, Key> = {
   '/country_code': 'country',
   '/valid_from': 'validFrom',
-  ...Object.fromEntries(LIMIT_FIELDS.map((f) => [`/${f}`, f])),
+  ...Object.fromEntries([...LIMIT_FIELDS, ...DELAY_FIELDS].map((f) => [`/${f}`, f])),
 };
 
 export function ProfileForm({
@@ -143,6 +165,18 @@ export function ProfileForm({
       if (raw !== '' && (!AMOUNT.test(raw) || !Number.isSafeInteger(Number(raw)))) {
         e[f] = t('invalid.amount');
       }
+    }
+    for (const f of DELAY_FIELDS) {
+      const raw = values.delays![f];
+      // Nouvelle version : vider un champ connu le ramènerait à la valeur provisoire, sans le dire.
+      const required = mode === 'version' && current?.[f] !== undefined;
+      if (raw === '' ? required : !/^\d{1,3}$/.test(raw) || Number(raw) > MAX_DELAY) {
+        e[f] = t('invalid.delay');
+      }
+    }
+    const { default_payout_delay: delay, payout_delay_max: max } = values.delays!;
+    if (!e.default_payout_delay && delay !== '' && max !== '' && Number(delay) > Number(max)) {
+      e.default_payout_delay = t('invalid.delayAboveMax');
     }
     return e;
   }
@@ -252,6 +286,39 @@ export function ProfileForm({
               {err(f)}
             </div>
           ))}
+          <p className="text-xs text-ink3">{t(`${p}.delayHint`)}</p>
+          {DELAY_FIELDS.map((f) => (
+            <div key={f}>
+              <Label htmlFor={`jur-${f}`}>{t(DELAY_LABELS[f])}</Label>
+              <Input
+                id={`jur-${f}`}
+                value={values.delays![f]}
+                inputMode="numeric"
+                disabled={pending}
+                onChange={(e) =>
+                  setValues((v) => ({ ...v, delays: { ...v.delays!, [f]: e.target.value.trim() } }))
+                }
+              />
+              {err(f)}
+            </div>
+          ))}
+          <div>
+            <Label htmlFor="jur-daytype">{t('field.defaultPayoutDayType')}</Label>
+            <select
+              id="jur-daytype"
+              value={values.dayType}
+              disabled={pending}
+              onChange={(e) => set({ dayType: e.target.value as DayType })}
+              className="flex h-9 w-full rounded-r border border-line2 bg-surface px-3 text-sm"
+            >
+              {values.dayType === '' ? <option value="">{t('dayType.provisional')}</option> : null}
+              {DAY_TYPES.map((d) => (
+                <option key={d} value={d}>
+                  {t(`dayType.${d}`)}
+                </option>
+              ))}
+            </select>
+          </div>
           {mode === 'create' ? <p className="text-sm text-ink2">{t('create.rules')}</p> : null}
         </div>
         {needsReauth ? (

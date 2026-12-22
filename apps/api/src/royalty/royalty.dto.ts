@@ -73,8 +73,15 @@ export function parseReason(raw: unknown): { reason: string } {
   return { reason: text(body.reason, 'reason', 10, 500) };
 }
 
-/** `RoyaltyPaymentConfirm` : `{ paid_on, reference }`. */
-export function parsePayment(raw: unknown): { paidOn: string; reference: string } {
+/**
+ * `RoyaltyPaymentConfirm` : `{ paid_on, reference, payout_id? }`. `payout_id` est exigé par la base
+ * pour un événement `PLATFORM` et refusé hors de ce modèle (`CL101`, ADR-413).
+ */
+export function parsePayment(raw: unknown): {
+  paidOn: string;
+  reference: string;
+  payoutId: string | null;
+} {
   const body = objectBody(raw);
   const paidOn = body.paid_on;
   if (typeof paidOn !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(paidOn))
@@ -82,7 +89,10 @@ export function parsePayment(raw: unknown): { paidOn: string; reference: string 
   const parsed = new Date(`${paidOn}T00:00:00Z`);
   if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== paidOn)
     throw unprocessable('paid_on : date inexistante.');
-  return { paidOn, reference: text(body.reference, 'reference', 1, 64) };
+  const payoutId = body.payout_id ?? null;
+  if (payoutId !== null && (typeof payoutId !== 'string' || !UUID.test(payoutId)))
+    throw unprocessable('payout_id : identifiant de versement attendu.');
+  return { paidOn, reference: text(body.reference, 'reference', 1, 64), payoutId };
 }
 
 /** `RoyaltyContestDelaySet` : `{ days }`, entier de 1 à 90. */

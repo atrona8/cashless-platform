@@ -69,5 +69,9 @@
   "combo.empty": "No choice available.",
   "choice.version": "version {n}",
   "choice.since": "since {date}",
-  "choice.none": "None"
+  "choice.none": "None",
+  "field.other_payment_proof_threshold": "“Other” payment: proof required above",
+  "field.other_payment_supervisor_threshold": "“Other” payment: supervisor required above",
+  "cap.value": "Maximum set by the provider: {value}",
+  "cap.none": "The provider has set no maximum."
 }

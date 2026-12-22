@@ -136,6 +136,34 @@ describe('activation anonyme sans caution', () => {
 });
 
 describe('caution en espèces à l’activation', () => {
+  it('session ouverte par un autre caissier : 409, rien d’écrit (SPEC §3.3)', async () => {
+    bench.terms.current = terms({ depositAmount: 2000n, depositStatus: 'DUE' });
+    const media = await seedMedia(bench, { wallet: false });
+    const cash = { deposit_payment: { method: 'CASH' } };
+    const before = await opCount(bench);
+    const [own] = await bench.q<{ id: string }>(
+      'SELECT opened_by_user_id AS id FROM edge_cash_session WHERE device_id = $1',
+      [device.deviceId],
+    );
+    const setOwner = (id: string) =>
+      bench.q('UPDATE edge_cash_session SET opened_by_user_id = $1 WHERE device_id = $2', [
+        id,
+        device.deviceId,
+      ]);
+    await setOwner(randomUUID());
+    try {
+      const r = await activate(media, cash);
+      expect([r.status, r.json]).toEqual([
+        409,
+        expect.objectContaining({ detail: 'CASH_SESSION_OF_ANOTHER_PERSON' }),
+      ]);
+      expect(await opCount(bench)).toBe(before);
+    } finally {
+      await setOwner(own!.id);
+    }
+    expect((await activate(media, cash)).status).toBe(201);
+  });
+
   it('ACTIVATION puis DEPOSIT_CASH, deux numéros consécutifs, clé #deposit, même session', async () => {
     bench.terms.current = terms({ depositAmount: 2000n, depositStatus: 'DUE' });
     const media = await seedMedia(bench, { wallet: false });

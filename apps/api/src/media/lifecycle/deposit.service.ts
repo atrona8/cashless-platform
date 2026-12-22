@@ -19,6 +19,8 @@ export interface DepositContext {
   operatorId: string;
   /** Session de caisse ouverte du terminal (déjà contrôlée par `requireCashSession`), s'il y en a une. */
   cashSessionId: string | null;
+  /** Personne authentifiée au guichet : la session de caisse doit être la sienne (SPEC §3.3). */
+  userId?: string;
   deviceId?: string;
   audit: AuditContext;
   language: Language;
@@ -102,6 +104,7 @@ export class DepositService {
       return { state: await this.state(client, mediaId), transactionId: null };
     if (!row.ledger_id || !row.currency) throw new ProblemException('MEDIA_NOT_ACTIVATED');
     const cashSessionId = this.cashSession(context, row, payment);
+    await this.ownSession(client, context, cashSessionId);
     if (row.deposit_mode === 'FROM_BALANCE' && row.debit_authority === 'EDGE')
       throw new ProblemException('DEBIT_AUTHORITY_EDGE');
     const result = await this.engine.execute(client, {
@@ -147,12 +150,15 @@ export class DepositService {
     const row = await this.row(client, mediaId);
     if (row.deposit_status === 'REFUNDED')
       return { state: await this.state(client, mediaId), transactionId: null };
+    // Mode C (`FROM_BALANCE`) : le prix du bracelet, jamais rendu (ADR-302 point 6, ADR-412) ; refus avant toute écriture.
+    if (row.deposit_mode === 'FROM_BALANCE') throw new ProblemException('DEPOSIT_NOT_REFUNDABLE');
     if (row.deposit_status !== 'HELD' && row.deposit_status !== 'DUE')
       throw conflict(`Aucune caution à rendre sur ce bracelet (${row.deposit_status}).`);
     if (!row.ledger_id || !row.currency) throw new ProblemException('MEDIA_NOT_ACTIVATED');
     const held = Number(row.deposit_held);
     const cashSessionId =
       row.deposit_status === 'HELD' ? this.cashSession(context, row, payment) : undefined;
+    await this.ownSession(client, context, cashSessionId);
     const result = await this.engine.execute(client, {
       type: 'DEPOSIT_REFUNDED',
       idempotencyKey: `deposit-refund:${mediaId}:${row.assignments}`,
@@ -213,6 +219,22 @@ export class DepositService {
         )
       ).state;
     });
+  }
+
+  /**
+   * Des espèces ne passent que par la caisse de la personne qui l'a ouverte, ligne verrouillée
+   * (`lock_own_cash_session`, 0136 ; `CL029` → `409 CONFLICT_STATE`), avant toute écriture.
+   */
+  private async ownSession(
+    client: TxClient,
+    context: DepositContext,
+    cashSessionId: string | undefined,
+  ): Promise<void> {
+    if (!cashSessionId) return;
+    await client.query('SELECT lock_own_cash_session($1, $2)', [
+      cashSessionId,
+      context.userId ?? null,
+    ]);
   }
 
   /**

@@ -112,6 +112,33 @@ describe('caution en espèces', () => {
 });
 
 describe('session de caisse du terminal exigée', () => {
+  it('session ouverte par un autre caissier : 409, rien d’écrit (SPEC §3.3)', async () => {
+    bench.terms.current = terms();
+    const media = await seedMedia(bench);
+    const before = await opCount(bench);
+    const [own] = await bench.q<{ id: string }>(
+      'SELECT opened_by_user_id AS id FROM edge_cash_session WHERE device_id = $1',
+      [device.deviceId],
+    );
+    const setOwner = (id: string) =>
+      bench.q('UPDATE edge_cash_session SET opened_by_user_id = $1 WHERE device_id = $2', [
+        id,
+        device.deviceId,
+      ]);
+    await setOwner(randomUUID());
+    try {
+      const r = await deposit(media);
+      expect([r.status, r.json]).toEqual([
+        409,
+        expect.objectContaining({ detail: 'CASH_SESSION_OF_ANOTHER_PERSON' }),
+      ]);
+      expect(await opCount(bench)).toBe(before);
+    } finally {
+      await setOwner(own!.id);
+    }
+    expect((await deposit(media)).status).toBe(200);
+  });
+
   it('terminal sans session utilisable : 409 CONFLICT_STATE, rien d’écrit', async () => {
     const late = await bench.newDevice();
     await seedSession(bench, late, {

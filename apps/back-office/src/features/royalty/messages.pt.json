@@ -3,7 +3,7 @@
   "title.operator": "Minha royalty",
   "subtitle.platform": "Acompanhamento e decisão das linhas de royalty por fornecedor.",
   "subtitle.operator": "As suas linhas de royalty: confirme o pagamento ou conteste.",
-  "banner": "A royalty é liquidada fora do sistema: não a pague também por um pagamento.",
+  "banner": "Num evento cujos fundos são cobrados pela plataforma, a taxa paga-se por um pagamento à plataforma, que associa aqui. Nos restantes, liquida-se fora do sistema: não a pague também por um pagamento.",
   "tabs.label": "Estados da royalty",
   "tab.ALL": "Todas",
   "tab.TO_VALIDATE": "A validar",
@@ -82,5 +82,9 @@
   "detail.validationNote": "Nota de validação",
   "detail.paid": "Pagamento (data e referência)",
   "detail.created": "Criada em",
-  "detail.updated": "Atualizada em"
+  "detail.updated": "Atualizada em",
+  "pay.payout": "Pagamento à plataforma",
+  "pay.payout.pick": "Escolha o pagamento",
+  "pay.payout.option": "{amount}, iniciado em {date}, referência {ref}",
+  "pay.noPayout": "Não há nenhum pagamento à plataforma confirmado do mesmo montante para este evento. Peça-o nos pagamentos do evento e aguarde a confirmação."
 }

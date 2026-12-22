@@ -158,6 +158,16 @@ describe('createApprovalToken', () => {
     grants.push(token);
   });
 
+  it('achat « Autre » (`createDeskTopup`, ADR-351) : jeton émis et lié à cette opération', async () => {
+    const sup = await staff('SUPERVISOR');
+    const res = await post(form(sup.userId, { operation_id: 'createDeskTopup' }));
+    expect(res.status).toBe(201);
+    const { rows } = await withOwner((db) =>
+      db.query('SELECT act FROM approval_token_grant WHERE jti = $1', [identity.lastJti]),
+    );
+    expect(rows).toEqual([{ act: 'createDeskTopup' }]);
+  });
+
   it('réponse transitoire : ni jeton ni PIN dans l’idempotence, renvoi de la clé → 409', async () => {
     const sup = await staff('SUPERVISOR');
     const key = randomUUID();

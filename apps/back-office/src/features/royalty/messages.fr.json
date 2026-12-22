@@ -3,7 +3,7 @@
   "title.operator": "Ma redevance",
   "subtitle.platform": "Suivi et décision des lignes de redevance par prestataire.",
   "subtitle.operator": "Vos lignes de redevance : confirmez votre paiement ou contestez.",
-  "banner": "La redevance se règle hors système : ne la payez pas aussi par un versement.",
+  "banner": "Sur un événement dont la plateforme encaisse les fonds, la redevance se paie par un versement à la plateforme, que vous liez ici. Ailleurs, elle se règle hors système : ne la payez pas aussi par un versement.",
   "tabs.label": "États de la redevance",
   "tab.ALL": "Toutes",
   "tab.TO_VALIDATE": "À valider",
@@ -82,5 +82,9 @@
   "detail.validationNote": "Note de validation",
   "detail.paid": "Paiement (date et référence)",
   "detail.created": "Créée le",
-  "detail.updated": "Mise à jour le"
+  "detail.updated": "Mise à jour le",
+  "pay.payout": "Versement à la plateforme",
+  "pay.payout.pick": "Choisissez le versement",
+  "pay.payout.option": "{amount}, initié le {date}, référence {ref}",
+  "pay.noPayout": "Aucun versement à la plateforme confirmé, du même montant, pour cet événement. Demandez-le depuis les versements de l'événement, puis attendez sa confirmation."
 }

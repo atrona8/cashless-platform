@@ -1474,7 +1474,7 @@ vendeurs et le catalogue : la mission les ajoute.
 > vente sorti de K** (mission KA ci-dessous).
 
 - [x] /spec-kitty.specify Profil de l'utilisateur (besoin du porteur du 02/12/2026 ; SPEC 2.0 §10, §13.5 ; ADR à écrire qui amende la minimisation de §13.5) : un utilisateur [festivalier et/ou personnel, à trancher] consulte et modifie son profil : date de naissance, sexe, numéro de téléphone vérifié (changement par code à usage unique), adresse, photo facultative ; [champs restants à lister par le porteur] ; chaque champ a une finalité écrite ; lecture et modification par l'utilisateur lui-même (`/me`), lecture par [rôles à trancher] ; suppression de la photo à tout moment ; données anonymisées à l'échéance de `rules.retention_days` (OP-N12), sauf l'exception d'ADR-305.
-- [x] /spec-kitty.plan I. Routes nouvelles seulement (ajouts rétrocompatibles au contrat, soumis au porteur avant d'être codés) ; photo stockée chiffrée hors de la base (clé dans KMS), formats et taille bornés, jamais dans les journaux ; sexe et date de naissance jamais dans les journaux ni les exports non nécessaires ; droits de la base au plus juste (`post-roles.sql`) ; aucun faux de stockage en production. Méthode commune (ADR-307, `docs/archive/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés ; tout SQLSTATE nouveau prend un numéro libre (OP-N219). **Avis écrit du juriste exigé avant la production.** (12/12/2026, plan `910cdacd9` ; ADR-353 à ADR-355, OP-N326 à OP-N328)
+- [x] /spec-kitty.plan I. Routes nouvelles seulement (ajouts rétrocompatibles au contrat, soumis au porteur avant d'être codés) ; photo stockée chiffrée hors de la base (clé dans KMS) [décidé le 12/12 : en base, ADR-354 ; puis S3 privé, ADR-417, mission PS], formats et taille bornés, jamais dans les journaux ; sexe et date de naissance jamais dans les journaux ni les exports non nécessaires ; droits de la base au plus juste (`post-roles.sql`) ; aucun faux de stockage en production. Méthode commune (ADR-307, `docs/archive/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés ; tout SQLSTATE nouveau prend un numéro libre (OP-N219). **Avis écrit du juriste exigé avant la production.** (12/12/2026, plan `910cdacd9` ; ADR-353 à ADR-355, OP-N326 à OP-N328)
 - [x] /spec-kitty.tasks (12/12/2026, 10 lots WP01 à WP10)
 - [ ] spec-kitty next --agent claude --mission profil-utilisateur-01M9MNK0
 - [ ] /spec-kitty.review --mission [slug réel]
@@ -2334,7 +2334,7 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 
 > **Hérité de la mission C (11/12/2026, ADR-351, ADR-352 ; OP-N324, OP-N325)** : **mission d'hébergement** : clé des photos
 > de reçus « Autre » (`RECEIPT_KEYRING`) à passer sous KMS (OP-N324, écart de sécurité accepté) ; **recette** : durée maximale
-> de garde d'une photo d'achat jamais rapproché à fixer avec le juriste (OP-N325) ; relecture humaine de
+> de garde d'une photo d'achat jamais rapproché, ou contre-passé (ADR-416), à fixer avec le juriste (OP-N325) ; relecture humaine de
 > `0123_desk_other_payment.sql` et du coffre des photos.
 >
 > **Hérité de la mission K (12/12/2026, ADR-354 ; OP-N326, OP-N327, OP-N328)** : **mission d'hébergement** : clé des photos
@@ -2591,6 +2591,17 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 - [ ] /spec-kitty.accept --mission [slug réel]
 - [ ] spec-kitty merge --mission [slug réel]
 
+> **Décisions du 22/12/2026 (relecture de WP14)** : ADR-418 (redevance et casse légale à deux, `rejectPayoutResult`) ; OP-N381 (versement
+> périmé ou résidu après préparation) à trancher avant le premier événement `PLATFORM` réel ; OP-N379 (ADR-419) : à lever
+> par toute mission qui ajoute une route de contre-passation d'un achat « Autre ».
+>
+> **Décisions du 22/12/2026 (ADR-420, ADR-422)** : à reprendre par la mission **HE** : OP-N382 (seuil unique des codes d'enrôlement)
+> et OP-N385 (comptage au back-office d'une caisse au terminal révoqué : revoir ce droit après le premier événement réel). Par une
+> mission à créer avant le premier événement `PLATFORM` réel : OP-N384 (annulation d'une perte à deux personnes) et OP-N386
+> (ADR-426 : exiger ou non le rapprochement des autres achats d'une caisse en manque avant une perte). Par une mission
+> sur le compte du personnel : OP-N383 (langue préférée). **OP-N237 n'est levé qu'en partie** par RS : passer une dette de guichet en
+> créance et créer la configuration PSP de la plateforme restent à livrer avant le premier événement `PLATFORM` réel.
+
 ---
 
 ## Mission RS — Rattrapage de la SPEC 2.0 : C, D, F, G et alignement sur la SPEC (décision du porteur du 21/12/2026)
@@ -2605,6 +2616,9 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 > **C a déjà sa spécification et son plan** (`kitty-specs/guichet-deux-detenteurs-01M9K9KD/`, spec `a7e7301`, plan
 > `7e907f8ad`, ADR-351, ADR-352, migration prévue `0123`, désormais prise : renuméroter) : les reprendre, sans refaire les
 > décisions déjà prises. `PLATFORM` seul (ADR-313) : rien pour `LEGACY`, que MU retire.
+>
+> **Écart accepté au plan (21/12/2026, ADR-413, OP-N378)** : versement unique préparé par le système et validé par une
+> seule personne de la plateforme ; levée par HE (second facteur, alertes) ou retour à deux ; test de borne au lot des versements.
 >
 > **Fichiers à faire relire par une personne** : migrations et fonctions du grand livre (`post_transaction`, comptes « Autre »,
 > versements), chiffrement de la photo (`RECEIPT_KEYRING`), droits de la base.
@@ -2639,6 +2653,10 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 >
 > **Droits retirés, un test de refus pour chacun** (C-D01-007) : création d'événement par le prestataire ; politique hors ligne
 > générale de l'organisateur ; code d'enrôlement par l'`OPERATOR_ADMIN` (D-010) ; frais `OPERATOR_CONTRACT` dès `LIVE`.
+>
+> **Hérité de RS (SPEC §7.9, FR-202)** : la caution d'un lot est figée dès la publication. La garde de RS (`0139`, `CL097`) se
+> déclenche à la sortie de `DRAFT`, faute de publication en base ; l'étendre à `event.published_at` dans la migration qui le crée,
+> avec un test : caution changée après publication et avant `LIVE` → refus.
 
 - [ ] /spec-kitty.specify Règles marquées « à coder par la mission v3 » dans SPECIFICATION et `sync_protocol.md` : publication, acceptation et refus de l'événement, contrat négocié et modèles (ADR-383 à 391) ; grand livre créé à l'acceptation (§4.4) ; grand livre commun (§4.2, §12.1) ; remise à zéro annuelle `uv_deadline` ; hors ligne par événement avec reprise des plafonds (ADR-393) ; résultat d'un versement à deux personnes (ADR-397) ; acceptation par un seul administrateur réauthentifié et avertissement si un seul administrateur (ADR-398) ; statuts d'annulation d'une vente (§3.4) ; annulations hors ligne contrôlées et lignes de vente invalides (`sync_protocol.md` §7.2, §7.3) ; jeton d'approbation pour fermer une caisse au guichet (§3.4) ; version minimale de l'app des terminaux (§8.2) ; `REVERSAL_NOT_ALLOWED` en 422 (ADR-123) ; profils hors XOF et XAF refusés (§4.1).
 - [ ] /spec-kitty.plan Contrat d'abord, avec `contract-baseline.json` et la décision du porteur ; version majeure de `info.version` ; une migration par sujet ; confirmer ADR-392 (encore « Proposée ») avant de coder ; tests de borne d'OP-N371 et OP-N372 ; écrans du back-office en cinq langues ; durée de réauthentification de 300 s à confirmer.
@@ -2655,7 +2673,7 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 > **Dettes de sécurité levées, chacune avec son test** : OP-N41 et N73 (KMS des bracelets et des terminaux), N43 (identité du
 > festivalier), N45 (aiguillage), N89 (signature des snapshots), N131 (copie externe des scellements), N133 (propriétaire des
 > `ops_*`), N155 (IBAN), N271 (clé SMTP), N278 (anti-SSRF), N321 (clés réelles de la démo à retirer), N322 (compte de service
-> Keycloak limité), N323 (droits du coffre), N324 et N326 (clés des photos). Aussi : N132 (alertes) et N376 (recette en production).
+> Keycloak limité), N323 (droits du coffre), N324 et N326 (clés des photos). **Compartiment S3 des photos** (ADR-417) : privé, sans Object Lock ni versions, droits IAM séparés, essai réel avant `PRODUCTION_ENABLED_SERVICES`. Sans droit de lister, S3 répond 403 et non 404 pour un objet absent : le vérifier à l'essai réel. Tant que `photo-store` n'est pas essayé, les processus public et maintenance ne démarrent pas en production. Aussi : N132 (alertes) et N376 (recette en production).
 
 - [ ] /spec-kitty.specify Mise en production (SPECIFICATION §2.3, §3.3, §12.2, §13, §15 ; ADR-402, ADR-403, ADR-405, ADR-406) : clés au KMS, coffre et droits IAM séparés ; aiguillage vers les 12 processus ; double authentification des administrateurs ; sauvegarde continue, base de secours et seconde région ; alertes critiques à deux personnes d'astreinte ; guide d'exploitation et fiches d'incident ; configuration PSP au nom de la plateforme (OP-N237).
 - [ ] /spec-kitty.plan Commencer par la liste des dettes et leur test de levée ; `PRODUCTION_ENABLED_SERVICES` service par service, après l'essai réel de chacun ; essai de restauration chronométré ; délai de connexion HTTP accordé avec le répartiteur (ADR-396) ; coût à soumettre au porteur avant toute ressource payante ; visibilité du dépôt à revoir.
@@ -2747,6 +2765,42 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 - [ ] /spec-kitty.plan Outil de charge et dépendances d'observabilité à soumettre au porteur (ADR-78) ; données de taille réaliste ; rôle applicatif ; machine sans autre activité
 - [ ] /spec-kitty.specify Limite de débit générale (charte API-4 ; `docs/08-pile-logicielle.md` §4) : emplacement des compteurs partagés à décider par le porteur
 - [ ] /spec-kitty.tasks, puis implement, review et accept pour chaque lot
+
+---
+
+## Mission PS — Photos de profil sur S3 (décision du porteur du 22/12/2026, ADR-417)
+
+> Suite de la mission RS : reprend pour `profile_photo` le stockage livré pour les reçus (WP05, WP07). Aucun changement du
+> contrat, des lecteurs ni des durées. Suppression à la demande de l'utilisateur : l'objet S3 est supprimé, avec reprise.
+
+- [ ] /spec-kitty.specify Photos de profil dans le stockage S3 privé (SPEC §13.5 ; ADR-354, ADR-417) : envoi, lecture, remplacement, suppression à la demande et purge ; reprise des photos déjà en base (démonstration)
+- [ ] /spec-kitty.plan Réutiliser le port de stockage des reçus ; objet remplacé ou supprimé effacé sans oubli ; `ciphertext` retiré de `profile_photo` après la reprise ; droits de la base et de S3 au plus juste
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty merge --mission [slug réel]
+
+---
+
+## Mission AR — Archivage des photos de reçus (demande du porteur du 22/12/2026 ; OP-N380)
+
+> Besoin : à 90 jours, transférer la photo dans un stockage objet qui appartient à la plateforme au lieu de l'effacer, **si
+> la loi le permet**. Dépend de : avis écrit du juriste, mission HE (compte de stockage, clé au KMS). Sans avis, rien ne
+> change : effacement à 90 jours (ADR-352).
+>
+> Questions au juriste : finalité (litige, fraude, comptabilité) ; durée maximale de l'archive ; information du
+> festivalier ; pays d'hébergement et formalités CDP ; photos sans échéance (OP-N325, ADR-416). La durée ne peut pas être
+> illimitée sans son accord écrit.
+
+- [ ] Avis écrit du juriste
+- [ ] /spec-kitty.specify Archivage des photos de reçus (SPEC §13.5 ; ADR-352, ADR-416 ; ADR à écrire) : à l'échéance de 90 jours, copie chiffrée dans le stockage objet, vérifiée, puis effacement en base ; lecture sur demande motivée et auditée ; effacement définitif à la durée fixée par le juriste
+- [ ] /spec-kitty.plan Stockage S3 privé, clé d'archive au KMS distincte de `RECEIPT_KEYRING`, règle d'expiration, aucune suppression en base avant contrôle de l'empreinte, reprise après panne sans perte ni doublon ; `@aws-sdk/client-s3` déjà dans la pile ; droits soumis au porteur
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty merge --mission [slug réel]
 
 ---
 

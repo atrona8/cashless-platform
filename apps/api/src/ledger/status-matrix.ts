@@ -55,6 +55,7 @@ const LIVE_TYPES: Partial<Record<TransactionType, Rule>> = Object.fromEntries(
     [
       'TOPUP',
       'TOPUP_CASH',
+      'TOPUP_OTHER',
       'PROMO_CREDIT',
       'PROMO_EXPIRY',
       'ACTIVATION_FEE',

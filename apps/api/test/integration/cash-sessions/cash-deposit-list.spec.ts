@@ -205,6 +205,14 @@ describe('liste des dépôts en banque (GET /ledgers/{ledger_id}/cash-deposits)'
     expect(seen.sort()).toEqual([made.p1, made.r1, made.p2].sort());
     expect((await get(w.operatorAdminA, w.ids.ledgerA, '?cursor=%%%')).status).toBe(422);
     expect((await get(w.operatorAdminA, w.ids.ledgerA, '?status=AUTRE')).status).toBe(422);
+    // Dates que JavaScript lit et que la base refuse : 422, jamais 500.
+    for (const t of ['1', '2026', '2026-02-30 10:00:00+00', '2026-12-22 25:00:00+00']) {
+      const c = Buffer.from(JSON.stringify({ t, i: randomUUID() })).toString('base64url');
+      expect([t, (await get(w.operatorAdminA, w.ids.ledgerA, `?cursor=${c}`)).status]).toEqual([
+        t,
+        422,
+      ]);
+    }
   });
 
   it('lecture seule : aucune ligne d audit ni demande de plus', async () => {

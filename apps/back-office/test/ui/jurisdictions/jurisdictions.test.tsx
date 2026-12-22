@@ -277,3 +277,53 @@ describe('source', () => {
     }
   });
 });
+
+// WP16 (ADR-413) : délai de versement du profil, prérempli et toujours renvoyé dans une nouvelle version (un
+// champ omis y reprendrait la valeur provisoire).
+describe('délai de versement', () => {
+  const WITH_DELAY = {
+    default_payout_delay: 5,
+    default_payout_day_type: 'CALENDAR',
+    payout_delay_max: 20,
+  };
+
+  async function openVersion() {
+    get.mockResolvedValue(profile(WITH_DELAY));
+    renderWithShell(<ProfileDetail profileId={PID} />, PLATFORM);
+    await screen.findByRole('heading', { name: /Profil de législation SN/ });
+  }
+
+  it('détail : délai, type de jours et maximum', async () => {
+    await openVersion();
+    expect(screen.getByText('Délai de versement par défaut (jours)')).toBeInTheDocument();
+    expect(screen.getByText('Jours calendaires')).toBeInTheDocument();
+    expect(screen.getByText('20')).toBeInTheDocument();
+  });
+
+  it('nouvelle version : préremplie, bornes affichées, valeurs renvoyées', async () => {
+    const user = userEvent.setup();
+    await openVersion();
+    post.mockResolvedValue(profile({ profile_id: NEW_PID }));
+    await user.click(screen.getByRole('button', { name: 'Nouvelle version' }));
+    await user.type(screen.getByLabelText(/Date d'effet/), '2027-01-01');
+    expect(screen.getByText(/De 0 à 365 jours/)).toBeInTheDocument();
+    const delay = screen.getByLabelText('Délai de versement par défaut (jours)');
+    expect(delay).toHaveValue('5');
+    await user.clear(delay);
+    await user.type(delay, '21');
+    await user.click(screen.getByRole('button', { name: 'Publier la version' }));
+    expect(screen.getByText(/ne dépasse pas le délai maximal/)).toBeInTheDocument();
+    await user.clear(delay);
+    await user.click(screen.getByRole('button', { name: 'Publier la version' }));
+    expect(screen.getByText(/Entrez un nombre de jours/)).toBeInTheDocument();
+    expect(post).not.toHaveBeenCalled();
+    await user.type(delay, '7');
+    await user.click(screen.getByRole('button', { name: 'Publier la version' }));
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+    expect(post.mock.calls[0]![2]).toMatchObject({
+      default_payout_delay: 7,
+      default_payout_day_type: 'CALENDAR',
+      payout_delay_max: 20,
+    });
+  });
+});

@@ -1,7 +1,7 @@
 'use client';
 // OPE-09 : justificatif du versement unique au prestataire (FR-009, ADR-313). Une ligne par droit soldé ; le total
-// est celui de la réponse (jamais recalculé ici). Visible pour l'`OPERATOR_ADMIN` seulement : l'API le refuse à la
-// plateforme (OP-N237, A10) ; l'écran ne fait que ne pas proposer ce qu'elle refuse.
+// est celui de la réponse (jamais recalculé ici). La liste ci-dessous est celle du prestataire
+// (`OPERATOR_ADMIN`) ; la plateforme lit le même justificatif depuis ses versements (ADR-413).
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { components } from '@cashless/contracts';

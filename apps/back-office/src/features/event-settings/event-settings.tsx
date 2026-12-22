@@ -24,6 +24,7 @@ import { isDefinitiveRefusal } from '@/lib/api/refusal';
 import type { CursorPage, Ok } from '@/lib/api/types';
 import { useWrite } from '@/lib/api/use-write';
 import { messageForFailure } from '@/lib/errors';
+import { formatMoney } from '@/lib/format';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { keysOf, updateBody, type SettingsRole, type Values } from './diff';
@@ -194,6 +195,7 @@ function Body({ eventId }: { eventId: string }) {
         onTab={setTab}
         choices={choices}
         status={status}
+        currency={ev.data.currency}
         role={role}
         locked={locked}
         valueOf={valueOf}
@@ -219,6 +221,7 @@ function Form({
   tab,
   onTab,
   status,
+  currency,
   role,
   locked,
   valueOf,
@@ -231,6 +234,7 @@ function Form({
   tab: string;
   onTab: (key: string) => void;
   status: string;
+  currency: string;
   role: SettingsRole;
   locked: boolean;
   valueOf: (key: string) => unknown;
@@ -239,6 +243,7 @@ function Form({
 }) {
   const t = useT(M);
   const tc = useCommonT();
+  const locale = useLocale();
   const { operatorId } = useStaff();
   const [initial] = useState<Values>(() =>
     Object.fromEntries(keysOf(role).map((k) => [k, valueOf(k) ?? null])),
@@ -288,6 +293,8 @@ function Form({
         e[key] = t('invalid.date');
       if (
         (key === 'deposit_cash_return_single_max' ||
+          key === 'other_payment_proof_threshold' ||
+          key === 'other_payment_supervisor_threshold' ||
           key === 'reversal_window_minutes' ||
           role === 'OPERATOR') &&
         typeof v !== 'number'
@@ -326,6 +333,14 @@ function Form({
     else banner = messageForFailure(failure, tc);
   }
 
+  // Borne du prestataire, telle que l'API la résout ; montrée, jamais appliquée ici.
+  const capHint = (capKey: string): string => {
+    const max = valueOf(capKey);
+    return typeof max === 'number'
+      ? t('cap.value', { value: formatMoney(max, currency, locale) })
+      : t('cap.none');
+  };
+
   const items = TABS.map((x) => ({ key: x.key, label: t(`tab.${x.key}`) }));
   const def = TABS.find((x) => x.key === tab) ?? TABS[0]!;
   const mine = (f: FieldDef): boolean => f.organizer === (role === 'ORGANIZER');
@@ -354,7 +369,11 @@ function Form({
                 error={local[f.key] ?? apiError(f.key)}
                 disabled={pending}
                 hint={
-                  f.key === 'funds_holder' && status !== 'DRAFT' ? t('funds.draftOnly') : undefined
+                  f.key === 'funds_holder' && status !== 'DRAFT'
+                    ? t('funds.draftOnly')
+                    : f.cap
+                      ? capHint(f.cap)
+                      : undefined
                 }
                 onChange={(v) => setCurrent((c) => ({ ...c, [f.key]: v }))}
               />

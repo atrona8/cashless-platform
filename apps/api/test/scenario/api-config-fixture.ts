@@ -126,14 +126,19 @@ export async function createApiConfigFixture(
   const firstProfile = await call(platformAdmin, 'post', '/jurisdiction-profiles', profile);
   if (firstProfile.status !== 201 && firstProfile.status !== 409)
     throw new Error(`profil de législation : ${firstProfile.status} ${firstProfile.text}`);
-  const profiles = await call(
-    platformAdmin,
-    'get',
-    `/jurisdiction-profiles?country_code=${COUNTRY}&limit=200`,
-  );
-  const jurisdictionId = (profiles.body.data as { profile_id: string; version: number }[]).sort(
-    (a, b) => b.version - a.version,
-  )[0]!.profile_id;
+  // Pays déjà pourvu par une suite voisine (base partagée) : profil propre à cette fixture, jamais le plus récent,
+  // qui peut être celui d'une autre suite, sans taxe.
+  const jurisdictionId =
+    firstProfile.status === 201
+      ? (firstProfile.body as { profile_id: string }).profile_id
+      : await withOwner(async (db) => {
+          const { rows } = await db.query<{ id: string }>(
+            `INSERT INTO jurisdiction_profile (country_code, version, valid_from, breakage_destination, rules)
+             VALUES ($1, (1000000 + floor(random() * 1000000000))::int, $2, $3, $4) RETURNING id`,
+            [COUNTRY, profile.valid_from, profile.breakage_destination, profile.rules],
+          );
+          return rows[0]!.id;
+        });
 
   const operator = await created(platformAdmin, '/operators', {
     legal_name: names.OPE.name,

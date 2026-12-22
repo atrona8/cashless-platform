@@ -1,4 +1,4 @@
-// Sécurité : liste fermée des 235 opérations relayées vers l'API (R-05, C-001) ; le reste rend 404.
+// Sécurité : liste fermée des 249 opérations relayées vers l'API (R-05, C-001) ; le reste rend 404.
 // Le relais ne juge d'aucun droit (NFR-002) : l'API juge. À faire relire par une personne.
 
 export interface BffOperation {
@@ -35,6 +35,11 @@ export interface BffOperation {
   intParams?: Record<string, { min: number; max: number }>;
   /** Peut rendre text/csv. */
   csv?: true;
+  /**
+   * Photo (donnée personnelle) : le relais exige `X-Requested-With: bo` (ni navigation, ni balise `<img>`), et ne
+   * relaie un succès que s'il est `image/jpeg` ou `image/png`, avec `nosniff` et une CSP fermée.
+   */
+  image?: true;
   /**
    * Relaie l'en-tête `X-Audit-Reason` du navigateur (motif d'une lecture croisée, 14m, ADR-337). Obligatoire pour
    * l'opération qui le porte ; jamais relayé pour les autres. Le motif n'est jamais journalisé (`log.ts`).
@@ -517,8 +522,12 @@ export const BFF_OPERATIONS = {
       'ledger_id',
       'approval_request_id',
     ]),
+    // ADR-424 : numéros et IBAN en clair, authentification récente exigée (garde du relais, puis de l'API).
+    write: true,
     csv: true,
   },
+  // ADR-422 : terminal révoqué seulement ; l'API juge (superviseur de l'événement, comptage à l'aveugle).
+  countCashSession: post('/cash-sessions/{cash_session_id}/counts', ['cash_session_id']),
   closeCashSession: post('/cash-sessions/{cash_session_id}/close', ['cash_session_id'], 'none'),
   // Audit AU-2 (UX-051) : au back-office, l'annulation d'une vente est une demande à deux (`202`).
   reversePayment: post('/payments/{transaction_id}/reversal', ['transaction_id']),
@@ -591,6 +600,22 @@ export const BFF_OPERATIONS = {
   requestDeskDebtWriteoff: post('/ledgers/{ledger_id}/desk-debt-writeoffs/approval-requests', [
     'ledger_id',
   ]),
+  // Mission RS (ADR-351, ADR-413) : achats « Autre » (écarts, perte à deux) et versement unique de la plateforme.
+  // Photo du reçu : image seulement (`image`, voir plus haut), réservée par l'API à l'organisateur et au prestataire.
+  getOtherPaymentReceipt: {
+    ...get('/other-payments/{other_payment_id}/receipt', ['other_payment_id']),
+    image: true,
+  },
+  listOtherPaymentGaps: get('/ledgers/{ledger_id}/other-payments/gaps', ['ledger_id'], [...PAGE]),
+  requestOtherPaymentLoss: post(
+    '/ledgers/{ledger_id}/other-payments/{other_payment_id}/loss/approval-requests',
+    ['ledger_id', 'other_payment_id'],
+  ),
+  validatePayout: post('/payouts/{payout_id}/validation', ['payout_id'], 'none'),
+  blockPayout: post('/payouts/{payout_id}/block', ['payout_id']),
+  unblockPayout: post('/payouts/{payout_id}/unblock', ['payout_id'], 'none'),
+  validatePayoutResult: post('/payouts/{payout_id}/result-validation', ['payout_id']),
+  rejectPayoutResult: post('/payouts/{payout_id}/result/reject', ['payout_id']),
   listFeeRules: get(`${OP}/fee-rules`, ['operator_id'], ['scope_type', 'scope_id', ...PAGE]),
   createFeeRule: post(`${OP}/fee-rules`, ['operator_id']),
   replaceFeeRule: post(`${OP}/fee-rules/{fee_rule_id}/replacements`, [

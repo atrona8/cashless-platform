@@ -14,6 +14,7 @@ part 'event_update.g.dart';
 /// Modification d'un événement ; au moins une clé. Clés de l'`ORGANIZER_ADMIN` : `name`, `starts_at`, `ends_at`,.
 /// `jurisdiction_id`, `contract_id`, `funds_holder`, `funds_holder_party_id`,.
 /// `identity_mode`, `activation_modes`, `lost_media_policy`, `deposit_cash_return_single_max`,.
+/// `other_payment_proof_threshold`, `other_payment_supervisor_threshold`,.
 /// `reversal_window_minutes`. Clés de l'`OPERATOR_ADMIN` : toutes les autres.
 /// Devise, fuseau et organisateur ne changent pas ; `funds_holder` seulement en `DRAFT`. Le champ `issuer` est retiré (ADR-307, ADR-313) : la plateforme est.
 /// l'émettrice des UV, et `funds_model` n'est pas modifiable par l'API.
@@ -21,6 +22,8 @@ part 'event_update.g.dart';
 @JsonSerializable()
 class EventUpdate {
   const EventUpdate({
+    this.otherPaymentProofThreshold = 10000,
+    this.otherPaymentSupervisorThreshold = 50000,
     this.name,
     this.startsAt,
     this.endsAt,
@@ -70,6 +73,10 @@ class EventUpdate {
   final EventUpdateLostMediaPolicy? lostMediaPolicy;
   @JsonKey(name: 'deposit_cash_return_single_max')
   final int? depositCashReturnSingleMax;
+  @JsonKey(name: 'other_payment_proof_threshold')
+  final int otherPaymentProofThreshold;
+  @JsonKey(name: 'other_payment_supervisor_threshold')
+  final int otherPaymentSupervisorThreshold;
   @JsonKey(name: 'reversal_window_minutes')
   final int? reversalWindowMinutes;
   @JsonKey(name: 'tap_replay_window_seconds')

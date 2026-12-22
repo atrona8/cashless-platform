@@ -131,7 +131,8 @@ describe('14f : correspondance des 31 ajouts au contrat', () => {
     expect(op.idempotent === true).toBe(
       found!.params.some((p) => p.in === 'header' && /idempotency/i.test(p.name)),
     );
-    expect(op.write === true).toBe(op.idempotent === true);
+    // ADR-424 : `exportPayoutBatch`, lecture sous garde.
+    expect(op.write === true).toBe(op.idempotent === true || name === 'exportPayoutBatch');
     if (op.method === 'POST') expect(op.body === 'none').toBe(!found!.hasBody);
   });
 });

@@ -63,7 +63,13 @@ import { FakeInProductionError, UntriedInProductionError } from '../../../src/km
 import { assertProcessIsSafe } from '../../../src/processes/bootstrap';
 import { PublicProcessModule } from '../../../src/processes/public.module';
 import { DEV_NOTIFICATION_FABRICATOR } from '../../../src/psp/psp.tokens';
-import { ATTESTATION_VERIFIER, DEVICE_CA, TOKEN_SIGNER } from '../../../src/security/port-tokens';
+import { LocalPhotoStore } from '../../../src/receipts/local-photo-store';
+import {
+  ATTESTATION_VERIFIER,
+  DEVICE_CA,
+  PHOTO_ACCESS,
+  TOKEN_SIGNER,
+} from '../../../src/security/port-tokens';
 import { startHttpsApp, type HttpsTestApp } from '../../support/app';
 import { withOwner } from '../../support/db';
 import {
@@ -329,6 +335,11 @@ describe('NFR-001 : aucun faux en production, un test par faux sur le graphe ré
     },
     // Envoi des e-mails d'essai (mission 14f) : sans `MAIL_SMTP_REAL`, le module pose le faux ; « réel » neutre ici.
     [MAIL_SENDER]: { send: () => Promise.reject(new Error('non appelé')) },
+    // Photos des reçus (mission RS, ADR-417) : l'environnement de test pose le faux ; « réel » neutre ici.
+    [PHOTO_ACCESS]: {
+      put: () => Promise.reject(new Error('non appelé')),
+      get: () => Promise.reject(new Error('non appelé')),
+    },
     // Envoi des SMS du prestataire (mission 14m) : « réel » neutre, listé comme essayé pour CE fichier (OP-N313).
     [SMS_SENDER]: {
       isFake: false,
@@ -346,6 +357,7 @@ describe('NFR-001 : aucun faux en production, un test par faux sur le graphe ré
     DEV_NOTIFICATION_FABRICATOR,
     MAIL_SENDER,
     SMS_SENDER,
+    PHOTO_ACCESS,
   ];
   const saved = process.env.DEVICE_IDENTITY_FAKE;
   // Mission 14m (WP09) : le graphe public exige en production la clé de l'empreinte des codes des caissiers.
@@ -451,6 +463,11 @@ describe('NFR-001 : aucun faux en production, un test par faux sur le graphe ré
     ],
     ['l’envoi des e-mails d’essai', MAIL_SENDER, () => new FakeMailSender()],
     ['l’identité du terminal du personnel', TERMINAL_IDENTITY, () => new FakeTerminalIdentity()],
+    [
+      'le stockage des photos (écriture et lecture)',
+      PHOTO_ACCESS,
+      () => new LocalPhotoStore('/tmp/photos-non-utilise'),
+    ],
   ])('faux de %s seul : démarrage refusé, et seul ce faux est nommé', async (name, token, make) => {
     const app = await compile({ token, provider: await make() });
     try {

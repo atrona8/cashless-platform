@@ -213,6 +213,7 @@
   "objectType.journal_transaction": "Transacción del registro",
   "objectType.jurisdiction_profile": "Perfil de jurisdicción",
   "objectType.kyc_verification": "Verificación de identidad",
+  "objectType.ledger": "Libro mayor",
   "objectType.media": "Soporte",
   "objectType.media_batch": "Lote de soportes",
   "objectType.merchant_participation": "Participación de comerciante",
@@ -220,6 +221,7 @@
   "objectType.offline_snapshot": "Instantánea sin conexión",
   "objectType.operator_email_settings": "Ajustes de correo del prestador",
   "objectType.ops_alarm": "Alarma de explotación",
+  "objectType.other_payment": "Otro pago",
   "objectType.party": "Parte (prestador, organizador o comerciante)",
   "objectType.payout": "Pago",
   "objectType.phone_model": "Modelo de teléfono",
@@ -261,7 +263,14 @@
   "action.EDGE_GATEWAY_ROLE_CHANGED": "Rol de la pasarela modificado",
   "action.EDGE_REPLAY_CEILING": "Límite de repeticiones alcanzado",
   "action.EDGE_SNAPSHOT_KEY_REGISTERED": "Clave de instantánea de pasarela registrada",
+  "action.PAYOUT_BLOCKED": "Pago bloqueado",
+  "action.PAYOUT_RESULT_ENTERED": "Resultado del pago introducido",
+  "action.PAYOUT_RESULT_REJECTED": "Resultado del pago rechazado",
+  "action.PAYOUT_UNBLOCKED": "Pago desbloqueado",
+  "action.PAYOUT_VALIDATED": "Pago validado",
+  "action.PAYOUT_VIEWED": "Pago consultado por la plataforma",
   "action.PSP_SECRET_STORED": "Secreto de PSP guardado en la caja fuerte",
   "action.PROFILE_VIEWED": "Perfil consultado",
-  "action.PROFILE_PHOTO_VIEWED": "Foto de perfil consultada"
+  "action.PROFILE_PHOTO_VIEWED": "Foto de perfil consultada",
+  "action.RECEIPT_VIEWED": "Foto del recibo consultada"
 }

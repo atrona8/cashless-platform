@@ -3,12 +3,18 @@ import type { XRolesCase } from './registry';
 
 export const cases: XRolesCase[] = [
   {
-    operationId: 'createCashTopup',
+    operationId: 'createDeskTopup',
     device: true,
     prepare: (fx) => ({
       method: 'POST',
-      path: `/topups/cash`,
-      body: { tap: fx.tap(), amount: 1000, currency: 'XOF', occurred_at: new Date().toISOString() },
+      path: `/topups/desk`,
+      body: {
+        tap: fx.tap(),
+        amount: 1000,
+        currency: 'XOF',
+        method: 'CASH',
+        occurred_at: new Date().toISOString(),
+      },
     }),
   },
   {

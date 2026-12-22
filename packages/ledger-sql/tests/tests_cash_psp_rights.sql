@@ -165,7 +165,7 @@ SELECT set_config('wp05.evb', (SELECT psp_event_id FROM record_psp_event(pg_temp
 SELECT record_webhook_rejection(pg_temp.id('53cb01'), 'SIGNATURE_INVALID');
 SELECT set_config('wp05.sb', (SELECT cash_session_id FROM open_cash_session(pg_temp.id('53ab01'),
   pg_temp.id('53e012')))::text, true);
-SELECT count_cash_session(pg_temp.g('sb'), 1000, pg_temp.id('53e012'));
+SELECT count_cash_session(pg_temp.g('sb'), 1000, pg_temp.id('53e012'), pg_temp.id('53ab01'));
 -- Recharge espèces sur la caisse de B (propriétaire, comme le moteur) puis rattachement.
 SELECT set_config('wp05.txb', post_transaction(
   (SELECT ledger_id FROM cash_session WHERE cash_session_id = pg_temp.g('sb')), 'TOPUP_CASH',
@@ -479,7 +479,8 @@ SELECT lives_ok($$SELECT set_config('wp05.sa2', (SELECT cash_session_id FROM
   'sessions : open_cash_session exécutable (terminal aa02)');
 SELECT is((SELECT operator_id FROM cash_session WHERE cash_session_id = pg_temp.g('sa2')),
   pg_temp.id('53a001'), 'sessions : la session ouverte est celle du prestataire courant');
-SELECT lives_ok($$SELECT count_cash_session(pg_temp.g('sa'), 500, pg_temp.id('53e002'))$$,
+SELECT lives_ok($$SELECT count_cash_session(pg_temp.g('sa'), 500, pg_temp.id('53e002'),
+  (SELECT device_id FROM cash_session WHERE cash_session_id = pg_temp.g('sa')))$$,
   'sessions : count_cash_session exécutable');
 SELECT lives_ok($$SELECT set_config('wp05.cfa', create_psp_configuration(pg_temp.id('53b001'),
     'ORANGE_MONEY', 'ORANGE_MONEY', pg_temp.id('53b001'), 'psp/' || pg_temp.id('53b001')

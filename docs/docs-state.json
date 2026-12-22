@@ -233,7 +233,7 @@
       "spec_index_a_jour": false
     },
     "guichet-deux-detenteurs-01M9K9KD": {
-      "statut": "planifiée : plan finalisé le 11/12/2026 (commits 7e907f8ad, a63d995da, 8d23e28f3, 9f1d530fe), rien n'est codé ; ADR-351, ADR-352, OP-N324, OP-N325",
+      "statut": "regroupée dans RS (rattrapage-spec20-01MACG2E, 21/12/2026) ; plan du 11/12/2026, rien n'est codé",
       "verifie_le": "2026-12-11T12:00:00Z",
       "addendum_plan_applique": true,
       "addendum_review_applique": false,
@@ -260,6 +260,13 @@
       "addendum_review_applique": true,
       "spec_index_a_jour": true,
       "revue_post_fusion": "kitty-specs/corrections-audit-01M9XGQ7/mission-review-report.md"
+    },
+    "rattrapage-spec20-01MACG2E": {
+      "statut": "acceptée et consolidée sur feat le 22/12/2026 (squash c1b6b9efd, 21 lots), PR vers main ; ADR-411 à ADR-425, OP-N378 à OP-N385",
+      "verifie_le": "2026-12-22T20:06:23Z",
+      "addendum_plan_applique": true,
+      "addendum_review_applique": true,
+      "spec_index_a_jour": true
     }
   },
   "derniere_passe": {

@@ -47,7 +47,8 @@ import { RoyaltyModule } from './royalty/royalty.module';
 import { KycModule } from './kyc/kyc.module';
 import { ReconciliationModule } from './reconciliation/reconciliation.module';
 import { UsersModule } from './identity/users/users.module';
-import { CashTopupModule } from './topups/cash/cash-topup.module';
+import { DeskTopupModule } from './topups/desk/desk-topup.module';
+import { OtherPaymentsModule } from './other-payments/other-payments.module';
 import { PspTopupsModule } from './topups/psp/psp-topups.module';
 import { ChargebacksModule } from './chargebacks/chargebacks.module';
 import { ClosingModule } from './closing/closing.module';
@@ -62,6 +63,9 @@ import { VendorPinModule } from './vendor-pin/vendor-pin.module';
 import { VendorsModule } from './vendors/vendors.module';
 import { MeModule } from './customer-app/me.module';
 import { ProfilePhoneModule } from './profile/phone/profile-phone.module';
+import { PhotoStoreModule } from './receipts/photo-store.module';
+import { ReceiptsModule } from './receipts/receipts.module';
+import { ReceiptVaultModule } from './receipts/receipt-vault';
 import { RequestIdMiddleware } from './http/request-id.middleware';
 import { PlatformModule } from './organization/platform/platform.module';
 import { ClosedDaysModule } from './platform/closed-days/closed-days.module';
@@ -75,6 +79,11 @@ import { WorkerRegistry } from './processes/worker';
     IbanVaultModule,
     // Mission K (WP05) : coffre de la photo du profil (OP-N326), processus public seulement.
     ProfileVaultModule,
+    // Mission RS (WP07) : coffre des photos de reçus (OP-N324), processus public seulement.
+    ReceiptVaultModule,
+    // Mission RS (WP07, ADR-417) : stockage des photos, écrire et lire seulement.
+    PhotoStoreModule,
+    ReceiptsModule,
     HealthModule,
     IdempotencyModule,
     IdentityModule,
@@ -124,7 +133,8 @@ import { WorkerRegistry } from './processes/worker';
     CashSessionsModule,
     // Mission hors-ligne-snapshots-lots (lot WP14) : politique hors ligne et risque.
     OfflinePolicyModule,
-    CashTopupModule,
+    DeskTopupModule,
+    OtherPaymentsModule,
     PspTopupsModule,
     WebhooksModule,
     WhatsAppWebhookModule,

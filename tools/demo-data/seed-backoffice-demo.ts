@@ -207,7 +207,11 @@ async function main(): Promise<void> {
         api.baseUrl,
         api.tls.serverCaPem,
         { method: 'POST', path, body, idempotencyKey: t.seqKey() },
-        { headers: { 'x-staff-authorization': await bearer(who) } },
+        {
+          headers: {
+            'x-staff-authorization': `Bearer ${await idp.staffToken(who, t.deviceId)}`,
+          },
+        },
       );
     const must = (res: { status: number; text: string }, expected: number, what: string) => {
       if (res.status !== expected) throw new Error(`${what} : ${res.status} ${res.text}`);
@@ -281,9 +285,10 @@ async function main(): Promise<void> {
         const media = await pw.media(2, 0);
         let total = 0;
         for (const m of media) {
-          const res = await deskReq(desk.t, '/topups/cash', people.cashier, {
+          const res = await deskReq(desk.t, '/topups/desk', people.cashier, {
             amount: 20_000,
             currency: 'XOF',
+            method: 'CASH',
             occurred_at: new Date(Date.now() - 60_000).toISOString(),
             tap: pw.tap(m),
           });
@@ -361,9 +366,10 @@ async function main(): Promise<void> {
       let deskTotal = 0;
       for (const [i, m] of cash.entries()) {
         const target = i < 9 ? desk1 : desk2;
-        const res = await deskReq(target.t, '/topups/cash', people.cashier, {
+        const res = await deskReq(target.t, '/topups/desk', people.cashier, {
           amount: TOPUP,
           currency: 'XOF',
+          method: 'CASH',
           occurred_at: new Date(Date.now() - 60_000).toISOString(),
           tap: pw.tap(m),
         });

@@ -596,6 +596,13 @@ describe('politique hors ligne : plafond, trois portées, risque (WP14)', () => 
     expect((await call('get', '/operators/pas-un-uuid/offline-ceiling', opAdmin)).status).toBe(404);
   });
 
+  it('quatrième écriture (terminal) : immédiate (200, sans demande), bornée par les niveaux (ADR-373)', async () => {
+    const res = await raw('put', P.device(id.dev2), org2Admin, { max_per_sale: 9_999_999 });
+    expect(res.status).toBe(200);
+    expect(res.body.policy.max_per_sale).toBe(9_999_999);
+    expect(res.body.effective.max_per_sale).toBeLessThan(9_999_999);
+  });
+
   it('historique : un UPDATE direct du propriétaire écrit aussi une ligne (déclencheur de la base)', async () => {
     const before = (await history(id.org1)).length;
     await withOwner((db) =>

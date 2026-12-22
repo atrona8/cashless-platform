@@ -11,6 +11,7 @@ import type { PartyEntitlement } from './entitlements';
 
 const LINE_KEYS = new Set([
   'beneficiary_party_id',
+  'beneficiary_kind',
   'amount',
   'currency',
   'method',
@@ -18,7 +19,7 @@ const LINE_KEYS = new Set([
   'iban',
 ]);
 const METHODS = ['BANK_TRANSFER', 'WAVE', 'ORANGE_MONEY', 'CASH'];
-const STATUSES = ['INITIATED', 'CONFIRMED', 'FAILED'];
+const STATUSES = ['INITIATED', 'CONFIRMED', 'FAILED', 'PREPARED', 'BLOCKED'];
 const MSISDN = /^\+[1-9][0-9]{6,14}$/;
 
 /** Corps de `requestPayoutBatch` : `{ lines: PayoutLine[] }` (contrat `PayoutBatchRequest`). */
@@ -36,7 +37,13 @@ export function parseBatchBody(raw: unknown): BatchLineInput[] {
     const unknown = Object.keys(l).filter((key) => !LINE_KEYS.has(key));
     if (unknown.length > 0)
       throw unprocessable(`${where} : champ inconnu (${unknown.join(', ')}).`);
-    if (!isUuid(l.beneficiary_party_id))
+    // ADR-420 : `beneficiary_kind` ne vaut que `LEGAL` (compte sans titulaire, sans identifiant).
+    const legal = l.beneficiary_kind !== undefined;
+    if (legal && l.beneficiary_kind !== 'LEGAL')
+      throw unprocessable(`${where}.beneficiary_kind : LEGAL attendu.`);
+    if (legal && l.beneficiary_party_id !== undefined)
+      throw unprocessable(`${where}.beneficiary_party_id : interdit pour le compte légal.`);
+    if (!legal && !isUuid(l.beneficiary_party_id))
       throw unprocessable(`${where}.beneficiary_party_id : identifiant attendu.`);
     if (typeof l.amount !== 'number' || !Number.isSafeInteger(l.amount) || l.amount <= 0)
       throw unprocessable(`${where}.amount : entier strictement positif attendu.`);
@@ -52,7 +59,7 @@ export function parseBatchBody(raw: unknown): BatchLineInput[] {
     if (l.iban !== undefined && typeof l.iban !== 'string')
       throw unprocessable(`${where}.iban : texte attendu.`);
     return {
-      beneficiaryPartyId: l.beneficiary_party_id,
+      ...(legal ? {} : { beneficiaryPartyId: l.beneficiary_party_id as string }),
       amount: l.amount,
       currency: l.currency,
       method: l.method,
@@ -100,9 +107,44 @@ export function parseConfirmBody(raw: unknown): ConfirmInput {
   throw unprocessable('outcome : CONFIRMED ou FAILED attendu.');
 }
 
+/** Corps à liste fermée : un champ inconnu est refusé (`422`). */
+function closedBody(raw: unknown, fields: readonly string[]): Record<string, unknown> {
+  const body = objectBody(raw);
+  const foreign = Object.keys(body).filter((key) => !fields.includes(key));
+  if (foreign.length > 0) throw unprocessable(`Champ inconnu : ${foreign.join(', ')}.`);
+  return body;
+}
+
+function reasonField(value: unknown): string {
+  const text = typeof value === 'string' ? value.trim() : '';
+  if (text.length < 1 || text.length > 500)
+    throw unprocessable('reason : texte de 1 à 500 caractères attendu.');
+  return text;
+}
+
+/** Numéro de la saisie LUE par la personne (ADR-418) : jamais relu par le serveur à sa place. */
+function entryNo(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > 2_147_483_647)
+    throw unprocessable('result_entry_no : entier strictement positif attendu.');
+  return value;
+}
+
+export function parseBlockBody(raw: unknown): { reason: string } {
+  return { reason: reasonField(closedBody(raw, ['reason']).reason) };
+}
+
+export function parseResultValidationBody(raw: unknown): { entryNo: number } {
+  return { entryNo: entryNo(closedBody(raw, ['result_entry_no']).result_entry_no) };
+}
+
+export function parseResultRejectionBody(raw: unknown): { entryNo: number; reason: string } {
+  const body = closedBody(raw, ['result_entry_no', 'reason']);
+  return { entryNo: entryNo(body.result_entry_no), reason: reasonField(body.reason) };
+}
+
 export function parseStatusFilter(raw: string | undefined): string | undefined {
   if (raw === undefined || raw === '') return undefined;
-  if (!STATUSES.includes(raw)) throw invalid('status : INITIATED, CONFIRMED ou FAILED attendu.');
+  if (!STATUSES.includes(raw)) throw invalid(`status : ${STATUSES.join(', ')} attendu.`);
   return raw;
 }
 
@@ -168,7 +210,8 @@ export function entitlementDto(e: PartyEntitlement) {
 export interface PayoutRow {
   id: string;
   ledger_id: string;
-  approval_request_id: string;
+  /** Null : versement préparé par le système (modèle `PLATFORM`). */
+  approval_request_id: string | null;
   beneficiary_id: string;
   amount: string;
   currency: string;
@@ -178,33 +221,61 @@ export interface PayoutRow {
   failure_reason: string | null;
   initiated_at: Date;
   initiated_by: string;
-  approved_by: string;
+  /** Null tant que la plateforme n'a pas validé un versement préparé. */
+  approved_by: string | null;
   confirmed_by: string | null;
   confirmed_at: Date | null;
   initiated_tx_id: string | null;
   settled_tx_id: string | null;
+  due_date: string | null;
+  prepared_at: Date | null;
+  blocked_reason: string | null;
+  result_kind: 'CONFIRMED' | 'FAILED' | null;
+  result_ref: string | null;
+  result_reason: string | null;
+  result_entry_no: number;
+  /** Versement du compte légal : en base, rattaché au prestataire ; rendu sans bénéficiaire. */
+  legal: boolean;
 }
+
+/** Vrai pour un versement du compte légal (`po` : la ligne de versement). */
+export const IS_LEGAL = `EXISTS (SELECT 1 FROM account la
+    WHERE la.id = po.origin_account_id AND la.code = 'L-LEGAL-CASSE')`;
 
 /**
  * Colonnes d'un versement SANS destination : l'IBAN et le numéro ne sont jamais sélectionnés pour
  * une lecture. */
 export const PAYOUT_COLUMNS = `po.id, po.ledger_id, po.approval_request_id, po.beneficiary_id, po.amount::text AS amount,
   trim(l.currency) AS currency, po.method, po.status, po.external_ref, po.failure_reason, po.initiated_at,
-  po.initiated_by, po.approved_by, po.confirmed_by, po.confirmed_at, po.initiated_tx_id, po.settled_tx_id`;
+  po.initiated_by, po.approved_by, po.confirmed_by, po.confirmed_at,
+  po.initiated_tx_id, po.settled_tx_id,
+  to_char(po.due_date, 'YYYY-MM-DD') AS due_date, po.prepared_at, po.blocked_reason,
+  po.result_kind, po.result_ref, po.result_reason, po.result_entry_no,
+  ${IS_LEGAL} AS legal`;
 
-/** `Payout` du contrat : jamais l'IBAN ni le numéro. */
+/**
+ * `Payout` du contrat : jamais l'IBAN ni le numéro. Une saisie pas encore validée (modèle
+ * `PLATFORM`) est rendue dans `external_reference` ou `failure_reason` : la personne qui valide
+ * lit ce qu'elle valide (ADR-418). Les champs du versement unique sont omis quand ils sont vides :
+ * la réponse d'un grand livre `LEGACY` ne change pas.
+ */
 export function payoutDto(row: PayoutRow) {
+  const pending = row.status === 'INITIATED' ? row.result_kind : null;
   return {
+    ...(row.due_date ? { due_date: row.due_date } : {}),
+    ...(row.prepared_at ? { prepared_at: row.prepared_at } : {}),
+    ...(row.blocked_reason ? { blocked_reason: row.blocked_reason } : {}),
+    ...(row.result_entry_no > 0 ? { result_entry_no: row.result_entry_no } : {}),
     payout_id: row.id,
     ledger_id: row.ledger_id,
     approval_request_id: row.approval_request_id,
-    beneficiary_party_id: row.beneficiary_id,
+    beneficiary_party_id: row.legal ? null : row.beneficiary_id,
     amount: asNumber(row.amount),
     currency: row.currency,
     method: row.method,
     status: row.status,
-    external_reference: row.external_ref,
-    failure_reason: row.failure_reason,
+    external_reference: pending === 'CONFIRMED' ? row.result_ref : row.external_ref,
+    failure_reason: pending === 'FAILED' ? row.result_reason : row.failure_reason,
     initiated_at: row.initiated_at,
     initiated_by: row.initiated_by,
     approved_by: row.approved_by,

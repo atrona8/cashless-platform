@@ -1,6 +1,8 @@
 // Intégration : casse à la restitution (ADR-302, ADR-307 ; FR-003, FR-004, SC-002 ; contrat `releaseMedia`). Le solde
 // payé d'un bracelet rendu devient de la casse, définitive : clé `breakage:<portefeuille>:<n°>`, partage par le calcul
 // de l'étape de clôture, aucune écriture pour un portefeuille à zéro, caution non touchée (C-004).
+// Mission RS (WP13, ADR-412, ADR-411) : le guichet confirme la casse (`confirmed_breakage`), le serveur la compare au
+// solde payé réel ; les cas de refus sont dans `release-confirmed-breakage.spec.ts`.
 import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
@@ -136,6 +138,7 @@ describe('casse à la restitution', () => {
       tap: tapBody(m, next()),
       refund_deposit_by: CASH,
       cash_session_id: session.sessionId,
+      confirmed_breakage: 3000,
     });
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({
@@ -174,7 +177,7 @@ describe('casse à la restitution', () => {
     expect(await txs(m)).toEqual([]);
 
     const { m: paid } = await prepare(plain, 800);
-    const body = { tap: tapBody(paid, next()) };
+    const body = { tap: tapBody(paid, next()), confirmed_breakage: 800 };
     const release = await post(`/v1/media/${paid.id}/release`, body);
     expect(release.status).toBe(200);
     const count = (await txs(paid)).length;
@@ -194,7 +197,7 @@ describe('casse à la restitution', () => {
 
   it('un rattachement ultérieur du bracelet rendu : une autre clé de casse (n° du rattachement), jamais celle du premier', async () => {
     const { m, walletId } = await prepare(plain, 400);
-    expect((await post(`/v1/media/${m.id}/release`, {})).status).toBe(200);
+    expect((await post(`/v1/media/${m.id}/release`, { confirmed_breakage: 400 })).status).toBe(200);
     const [tx] = await txs(m);
     expect(tx!.idempotency_key).toBe(`breakage:${walletId}:1`);
   });

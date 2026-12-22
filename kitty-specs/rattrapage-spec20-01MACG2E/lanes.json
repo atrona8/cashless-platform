@@ -1,0 +1,512 @@
+{
+  "version": 1,
+  "mission_slug": "rattrapage-spec20-01MACG2E",
+  "mission_id": "01MACG2EM9BWS64QGW37PWCY3B",
+  "mission_branch": "kitty/mission-rattrapage-spec20-01MACG2E",
+  "target_branch": "feat/rattrapage-spec20",
+  "lanes": [
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP01",
+        "WP02",
+        "WP21"
+      ],
+      "write_scope": [
+        "docs/SPECIFICATION.md",
+        "docs/archive/SPECIFICATION-2.0-CIBLE.md",
+        "kitty-specs/rattrapage-spec20-01MACG2E/alignment-inventory.md",
+        "kitty-specs/rattrapage-spec20-01MACG2E/alignment-plan.md"
+      ],
+      "predicted_surfaces": [
+        "planning"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-a",
+      "wp_ids": [
+        "WP03"
+      ],
+      "write_scope": [
+        "packages/ledger-sql/migrations/0136_desk_other_payment.sql",
+        "packages/ledger-sql/tests/tests_desk_other_payment.sql"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup",
+        "tracker-integration"
+      ],
+      "depends_on_lanes": [
+        "lane-planning"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-d",
+      "wp_ids": [
+        "WP06"
+      ],
+      "write_scope": [
+        "apps/api/src/errors/sqlstate-map.ts",
+        "apps/api/src/http/language.ts",
+        "apps/api/src/http/messages.en.json",
+        "apps/api/src/http/messages.fr.json",
+        "apps/back-office/src/generated/operation-roles.ts",
+        "apps/back-office/src/server/bff/operations.ts",
+        "packages/contracts/dart/lib/src/generated/models/",
+        "packages/contracts/generated/openapi.ts",
+        "packages/contracts/generated/problem-codes.ts",
+        "packages/contracts/generated/problem-statuses.ts",
+        "packages/contracts/openapi.yaml",
+        "tools/contract-stability/check.mjs",
+        "tools/contract-stability/check.test.mjs",
+        "tools/contract-stability/contract-baseline.json",
+        "tools/contract-stability/x-roles/roles.json"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "dashboard",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-planning"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-j",
+      "wp_ids": [
+        "WP12"
+      ],
+      "write_scope": [
+        "packages/ledger-sql/migrations/0139_deposit_freeze.sql",
+        "packages/ledger-sql/tests/tests_deposit_freeze.sql"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-planning"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-b",
+      "wp_ids": [
+        "WP04"
+      ],
+      "write_scope": [
+        "packages/ledger-sql/migrations/0137_cash_close_by_method.sql",
+        "packages/ledger-sql/tests/tests_cash_close_by_method.sql"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-k",
+      "wp_ids": [
+        "WP13"
+      ],
+      "write_scope": [
+        "apps/api/src/media/batches/batches.service.ts",
+        "apps/api/src/media/lifecycle/deposit.service.ts",
+        "apps/api/src/media/lifecycle/lifecycle.dto.ts",
+        "apps/api/src/media/lifecycle/release.controller.ts",
+        "apps/api/src/media/lifecycle/release.service.ts",
+        "apps/api/test/integration/media/deposit-freeze.spec.ts",
+        "apps/api/test/integration/media/deposit.spec.ts",
+        "apps/api/test/integration/media/release-breakage.spec.ts",
+        "apps/api/test/integration/media/release-chaining.spec.ts",
+        "apps/api/test/integration/media/release-confirmed-breakage.spec.ts",
+        "apps/api/test/integration/media/release.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-d",
+        "lane-j"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-c",
+      "wp_ids": [
+        "WP05"
+      ],
+      "write_scope": [
+        "packages/ledger-sql/migrations/0138_receipts_gaps_loss.sql",
+        "packages/ledger-sql/post-roles.sql",
+        "packages/ledger-sql/tests/tests_execute_grants.sql",
+        "packages/ledger-sql/tests/tests_receipts_gaps_loss.sql"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-b"
+      ],
+      "parallel_group": 3
+    },
+    {
+      "lane_id": "lane-e",
+      "wp_ids": [
+        "WP07"
+      ],
+      "write_scope": [
+        "apps/api/src/config/config.ts",
+        "apps/api/src/processes/maintenance.module.ts",
+        "apps/api/src/receipts/**",
+        "apps/api/test/integration/receipts/**",
+        "apps/api/test/unit/receipts/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-c",
+        "lane-d"
+      ],
+      "parallel_group": 4
+    },
+    {
+      "lane_id": "lane-l",
+      "wp_ids": [
+        "WP14"
+      ],
+      "write_scope": [
+        "packages/ledger-sql/migrations/0140_payout_schedule.sql",
+        "packages/ledger-sql/tests/tests_14i_closed_days.sql",
+        "packages/ledger-sql/tests/tests_14i_royalty.sql",
+        "packages/ledger-sql/tests/tests_payout_schedule.sql",
+        "packages/ledger-sql/tests/tests_payouts.sql",
+        "packages/ledger-sql/tests/tests_platform_views_payout.sql"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-c",
+        "lane-planning"
+      ],
+      "parallel_group": 4
+    },
+    {
+      "lane_id": "lane-f",
+      "wp_ids": [
+        "WP08"
+      ],
+      "write_scope": [
+        "apps/api/src/app.module.ts",
+        "apps/api/src/closing/calculators/operator-fee.ts",
+        "apps/api/src/configuration/messages.ts",
+        "apps/api/src/configuration/provisional-defaults.ts",
+        "apps/api/src/configuration/settings-catalog.ts",
+        "apps/api/src/debit-authority/debit-paths.ts",
+        "apps/api/src/ledger/builders/festival/topup.ts",
+        "apps/api/src/ledger/builders/registry.ts",
+        "apps/api/src/ledger/status-matrix.ts",
+        "apps/api/src/ledger/types.ts",
+        "apps/api/src/operator-console/operator-console.sql.ts",
+        "apps/api/src/statements/account-mappings.service.ts",
+        "apps/api/src/topups/cash/**",
+        "apps/api/src/topups/desk/**",
+        "apps/api/test/integration/topups/cash-desk-guard.spec.ts",
+        "apps/api/test/integration/topups/cash-topup-refusals.spec.ts",
+        "apps/api/test/integration/topups/cash-topup.spec.ts",
+        "apps/api/test/integration/topups/desk-guard.spec.ts",
+        "apps/api/test/integration/topups/desk-topup-other.spec.ts",
+        "apps/api/test/integration/topups/desk-topup-refusals.spec.ts",
+        "apps/api/test/integration/topups/desk-topup.spec.ts",
+        "apps/api/test/support/cash-fixtures.ts",
+        "apps/api/test/unit/builders/festival/topup-other.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup",
+        "tracker-integration"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-d",
+        "lane-e"
+      ],
+      "parallel_group": 5
+    },
+    {
+      "lane_id": "lane-i",
+      "wp_ids": [
+        "WP11"
+      ],
+      "write_scope": [
+        "apps/back-office/src/features/config/messages.en.json",
+        "apps/back-office/src/features/config/messages.es.json",
+        "apps/back-office/src/features/config/messages.fr.json",
+        "apps/back-office/src/features/config/messages.it.json",
+        "apps/back-office/src/features/config/messages.pt.json",
+        "apps/back-office/src/features/config/settings-catalog.ts",
+        "apps/back-office/src/features/event-settings/diff.ts",
+        "apps/back-office/src/features/event-settings/event-settings.tsx",
+        "apps/back-office/src/features/event-settings/fields.ts",
+        "apps/back-office/src/features/event-settings/messages.en.json",
+        "apps/back-office/src/features/event-settings/messages.es.json",
+        "apps/back-office/src/features/event-settings/messages.fr.json",
+        "apps/back-office/src/features/event-settings/messages.it.json",
+        "apps/back-office/src/features/event-settings/messages.pt.json",
+        "apps/back-office/src/features/finance/**",
+        "apps/back-office/src/generated/audit-codes.ts",
+        "apps/back-office/test/ui/approvals/action-roles.test.ts",
+        "apps/back-office/test/ui/field-inventory/mission-c.json",
+        "apps/back-office/test/ui/finance/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-d",
+        "lane-e"
+      ],
+      "parallel_group": 5
+    },
+    {
+      "lane_id": "lane-g",
+      "wp_ids": [
+        "WP09"
+      ],
+      "write_scope": [
+        "apps/api/src/cash-sessions/**",
+        "apps/api/src/ledger/builders/closing/cash.ts",
+        "apps/api/test/integration/cash-sessions/**",
+        "apps/api/test/unit/builders/closing/cash-close-others.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-b",
+        "lane-f"
+      ],
+      "parallel_group": 6
+    },
+    {
+      "lane_id": "lane-h",
+      "wp_ids": [
+        "WP10"
+      ],
+      "write_scope": [
+        "apps/api/src/ledger/builders/closing/backoffice.ts",
+        "apps/api/src/other-payments/**",
+        "apps/api/test/integration/other-payments/**",
+        "apps/api/test/unit/builders/closing/other-payment-loss.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-c",
+        "lane-f"
+      ],
+      "parallel_group": 6
+    },
+    {
+      "lane_id": "lane-m",
+      "wp_ids": [
+        "WP15"
+      ],
+      "write_scope": [
+        "apps/api/src/configuration/jurisdiction.service.ts",
+        "apps/api/src/organization/tenant/contracts.service.ts",
+        "apps/api/src/payouts/**",
+        "apps/api/src/platform/closed-days/**",
+        "apps/api/src/processes/controls/payout-due.worker.ts",
+        "apps/api/src/royalty/**",
+        "apps/api/test/integration/closed-days/**",
+        "apps/api/test/integration/payouts/**",
+        "apps/api/test/integration/royalty/**"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-d",
+        "lane-e",
+        "lane-f",
+        "lane-l"
+      ],
+      "parallel_group": 6
+    },
+    {
+      "lane_id": "lane-o",
+      "wp_ids": [
+        "WP17"
+      ],
+      "write_scope": [
+        "apps/api/src/devices/enrollment/enrollment.service.ts",
+        "apps/api/src/notifications/**",
+        "apps/api/src/notifier/messages.ts",
+        "apps/api/src/operator-console/operator-dashboard.service.ts",
+        "apps/api/src/processes/controls/enrollment-alerts.worker.ts",
+        "apps/api/test/integration/devices/enrollment-limits.spec.ts",
+        "apps/api/test/integration/notifications/**",
+        "apps/api/test/integration/offline/policy.spec.ts",
+        "apps/api/test/integration/operator-console/dashboard.spec.ts",
+        "packages/ledger-sql/migrations/0141_reminders_enrollment.sql",
+        "packages/ledger-sql/tests/tests_14m_reminders.sql",
+        "packages/ledger-sql/tests/tests_enrollment_limits.sql",
+        "packages/ledger-sql/tests/tests_reminders_enrollment.sql"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "dashboard"
+      ],
+      "depends_on_lanes": [
+        "lane-d",
+        "lane-f",
+        "lane-l",
+        "lane-planning"
+      ],
+      "parallel_group": 6
+    },
+    {
+      "lane_id": "lane-n",
+      "wp_ids": [
+        "WP16"
+      ],
+      "write_scope": [
+        "apps/back-office/src/features/closed-days/**",
+        "apps/back-office/src/features/contracts/**",
+        "apps/back-office/src/features/jurisdictions/**",
+        "apps/back-office/src/features/payouts/**",
+        "apps/back-office/src/features/royalty/**",
+        "apps/back-office/test/ui/closed-days/**",
+        "apps/back-office/test/ui/contracts/**",
+        "apps/back-office/test/ui/jurisdictions/**",
+        "apps/back-office/test/ui/payouts/**",
+        "apps/back-office/test/ui/royalty/**"
+      ],
+      "predicted_surfaces": [
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-d",
+        "lane-i",
+        "lane-m"
+      ],
+      "parallel_group": 7
+    },
+    {
+      "lane_id": "lane-p",
+      "wp_ids": [
+        "WP18"
+      ],
+      "write_scope": [
+        "apps/back-office/src/features/offline-policy/**",
+        "apps/back-office/src/features/operator-dashboard/**",
+        "apps/back-office/src/features/operator-preferences/**",
+        "apps/back-office/test/ui/offline-policy/**",
+        "apps/back-office/test/ui/operator-dashboard/**",
+        "apps/back-office/test/ui/operator-preferences/**"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "dashboard"
+      ],
+      "depends_on_lanes": [
+        "lane-d",
+        "lane-i",
+        "lane-o"
+      ],
+      "parallel_group": 7
+    },
+    {
+      "lane_id": "lane-q",
+      "wp_ids": [
+        "WP19"
+      ],
+      "write_scope": [
+        ".github/CI.md",
+        "apps/api/test/integration/docs/**",
+        "apps/api/test/integration/end-to-end/**",
+        "apps/api/test/support/mission-11b-operations.ts",
+        "apps/api/test/unit/contracts/**",
+        "apps/api/test/unit/idempotency/device-key-offline.spec.ts",
+        "apps/gateway/src/operations/counter/**",
+        "apps/gateway/src/processes/served-operations.ts",
+        "apps/gateway/src/queue/staff-audit-feed.ts",
+        "apps/gateway/src/staff/staff-token.guard.ts",
+        "apps/gateway/src/staff/tolerance-audit.ts",
+        "apps/gateway/test/**",
+        "tools/demo-data/seed-backoffice-demo.ts",
+        "tools/demo-data/seed-platform-demo.ts"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-d",
+        "lane-f",
+        "lane-g",
+        "lane-h",
+        "lane-k",
+        "lane-m",
+        "lane-o"
+      ],
+      "parallel_group": 7
+    },
+    {
+      "lane_id": "lane-r",
+      "wp_ids": [
+        "WP20"
+      ],
+      "write_scope": [
+        "docs/02-use-case-diagram.md",
+        "docs/04-architecture-diagram.md",
+        "docs/05-sequence-diagrams.md",
+        "docs/07-api-reference.md",
+        "docs/DECISIONS_ADR.md",
+        "docs/POINTS_OUVERTS.md",
+        "docs/notes/equipe-terminal-mission-C.md",
+        "docs/notes/equipe-terminal-mission-RS.md",
+        "docs/spec-index.json"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "legacy-cleanup"
+      ],
+      "depends_on_lanes": [
+        "lane-f",
+        "lane-g",
+        "lane-h",
+        "lane-k",
+        "lane-m",
+        "lane-n",
+        "lane-o",
+        "lane-p",
+        "lane-q"
+      ],
+      "parallel_group": 8
+    }
+  ],
+  "computed_at": "2026-12-21T15:04:05.608679+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [
+    "WP01",
+    "WP02",
+    "WP21"
+  ],
+  "planning_commit_sha": "70fdefb3b9752e1da26b6b7ae3f7fc7f68068b2b"
+}

@@ -1,6 +1,9 @@
 // Rappels de clôture COM-08 (mission 14m, WP05 ; FR-006, FR-007, NFR-002 ; research R3) : cadence aux bornes à la
 // seconde, escalade unique, arrêt à l'étape atteinte, destinataires, concurrence, FAILED des baux à 5 essais, et le
 // travailleur du processus `maintenance` (horloge fausse). Les passages se font sous `cashless_maint` (seul droit).
+// Mission RS (WP17) : aligné sur la SPEC §12.1 (ADR-414, ADR-411) : e-mail et cloche seulement ;
+// CLOSING rappelé depuis
+// l'entrée dans l'état (1 h, 6 h, puis 24 h) sans attendre les conditions de l'étape suivante.
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import { Test } from '@nestjs/testing';
@@ -64,6 +67,15 @@ describe('rappels de clôture (COM-08)', () => {
       await db.query('UPDATE event SET status = $2 WHERE id = $1', [id, status]);
       await db.query('SET session_replication_role = DEFAULT');
     });
+  /** Entrée dans l'état courant, telle que `set_event_status` la consigne. */
+  const entered = (id: string, status: string, when: Date) =>
+    withOwner((db) =>
+      db.query(
+        `INSERT INTO event_status_history (operator_id, event_id, from_status, to_status, actor_id, changed_at)
+         VALUES ($1, $2, 'LIVE', $3, $4, $5)`,
+        [w.ops.a, id, status, w.operatorAdminA.userId, when],
+      ),
+    );
   const run = async (now: Date, db: Client = maint): Promise<number> =>
     Number(
       (await db.query<{ n: number }>('SELECT ops_issue_closing_reminders($1) AS n', [now])).rows[0]!
@@ -109,7 +121,7 @@ describe('rappels de clôture (COM-08)', () => {
     await run(at(7 * HOUR));
     rows = await notifs(ev);
     expect(rows.map((r) => r.reminder_no)).toEqual([1, 2]);
-    // Deux livraisons (e-mail, SMS) PENDING par notification créée ; aucune donnée de festivalier.
+    // Une livraison e-mail PENDING par notification créée (ADR-414) ; aucune donnée de festivalier.
     const deliveries = await withOwner(
       async (db) =>
         (
@@ -119,11 +131,7 @@ describe('rappels de clôture (COM-08)', () => {
           )
         ).rows,
     );
-    expect(deliveries).toEqual([
-      { channel: 'EMAIL', status: 'PENDING' },
-      { channel: 'SMS', status: 'PENDING' },
-      { channel: 'WHATSAPP', status: 'PENDING' },
-    ]);
+    expect(deliveries).toEqual([{ channel: 'EMAIL', status: 'PENDING' }]);
   });
 
   it('escalade unique au 4e cran, les rappels à l’organisateur continuent', async () => {
@@ -163,7 +171,7 @@ describe('rappels de clôture (COM-08)', () => {
     expect(await notifs(ev)).toHaveLength(0);
   });
 
-  it('NEXT_STEP_READY lit toutes les conditions (autorité de débit au central), pas les seules closing_new_conditions', async () => {
+  it('CLOSING : depuis l’entrée, 1 h, 6 h puis 30 h, conditions non remplies ; escalade au 4e envoi', async () => {
     const ev = await mkEvent('CLOSING', null, true);
     await withOwner((db) =>
       db.query(
@@ -171,18 +179,22 @@ describe('rappels de clôture (COM-08)', () => {
         [ev],
       ),
     );
-    await run(at(0));
+    await entered(ev, 'CLOSING', T0);
+    await run(at(HOUR - SEC));
     expect(await notifs(ev)).toHaveLength(0);
-    await withOwner((db) =>
-      db.query(
-        `UPDATE ledger SET debit_authority = 'CENTRAL' WHERE scope_type = 'EVENT' AND scope_id = $1`,
-        [ev],
-      ),
-    );
-    await run(at(0));
-    const rows = await notifs(ev);
-    expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ expected_step: 'RECONCILING', reminder_no: 1 });
+    for (const h of [1, 6, 30]) await run(at(h * HOUR));
+    expect((await notifs(ev)).map((r) => [r.kind, r.reminder_no])).toEqual([
+      ['CLOSING_REMINDER', 1],
+      ['CLOSING_REMINDER', 2],
+      ['CLOSING_REMINDER', 3],
+    ]);
+    await run(at(54 * HOUR - SEC));
+    expect(await notifs(ev)).toHaveLength(3);
+    await run(at(54 * HOUR));
+    const escalated = (await notifs(ev)).filter((r) => r.kind === 'CLOSING_ESCALATION');
+    expect(escalated.map((r) => [r.expected_step, r.reminder_no, r.recipient_user_id])).toEqual([
+      ['RECONCILING', 4, w.operatorAdminA.userId],
+    ]);
   });
 
   it('destinataires : personne désactivée ou rôle retiré n’en reçoit pas', async () => {
@@ -228,6 +240,11 @@ describe('rappels de clôture (COM-08)', () => {
     await run(at(HOUR));
     const [n] = await notifs(ev);
     const ids = await withOwner(async (db) => {
+      // Les rappels ne créent plus de SMS (ADR-414) : seconde livraison posée ici.
+      await db.query(
+        `INSERT INTO notification_delivery (operator_id, notification_id, channel) VALUES ($1, $2, 'SMS')`,
+        [w.ops.a, n!.id],
+      );
       const { rows } = await db.query<{ id: string; channel: string }>(
         'SELECT id, channel FROM notification_delivery WHERE notification_id = $1 ORDER BY channel',
         [n!.id],

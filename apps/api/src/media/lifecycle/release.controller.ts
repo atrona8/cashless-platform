@@ -77,6 +77,9 @@ export class ReleaseController {
     const tap: TapInput | null =
       body.tap === undefined || body.tap === null ? null : parseTap(body.tap);
     const cashSessionId = parseCashSessionId(body);
+    // Casse confirmée par le guichet (ADR-412) : entier ≥ 0 ; le serveur la compare au solde payé réel.
+    const confirmedBreakage =
+      intField(body, 'confirmed_breakage', 0, Number.MAX_SAFE_INTEGER, 'optional') ?? null;
     // L'appel vaut confirmation (IC-04) : caution, crédits offerts, casse, puis restitution (ADR-302).
     const chain: ReleaseChain = {
       refundDepositBy,
@@ -84,6 +87,7 @@ export class ReleaseController {
         ? (client: TxClient) => consumeOnsiteApproval(client, req, this.audit)
         : null,
       cashSessionId,
+      confirmedBreakage,
     };
     try {
       return await tx.run(async (client) => {

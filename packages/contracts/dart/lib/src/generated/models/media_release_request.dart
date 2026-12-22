@@ -17,6 +17,7 @@ class MediaReleaseRequest {
     this.tap,
     this.cashSessionId,
     this.refundDepositBy,
+    this.confirmedBreakage,
   });
 
   factory MediaReleaseRequest.fromJson(Map<String, Object?> json) =>
@@ -33,6 +34,13 @@ class MediaReleaseRequest {
   final String? cashSessionId;
   @JsonKey(name: 'refund_deposit_by')
   final CashMovement? refundDepositBy;
+
+  /// Casse confirmée par le guichet, en UV : le solde payé restant du bracelet. Exigée par le serveur quand un.
+  /// solde payé reste (`422 BREAKAGE_CONFIRMATION_REQUIRED`) ; différente du solde réel :.
+  /// `409 BREAKAGE_MISMATCH`.
+  ///
+  @JsonKey(name: 'confirmed_breakage')
+  final int? confirmedBreakage;
 
   Map<String, Object?> toJson() => _$MediaReleaseRequestToJson(this);
 }

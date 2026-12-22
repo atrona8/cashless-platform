@@ -20,6 +20,7 @@
 | 1.2 | 18 décembre 2026 (audit, D-001) | Règle de priorité (§0.3) : un ADR « Acceptée » postérieur au schéma prime sur lui ; rang du PRD et des ADR « Proposée » écrits (ADR-394). |
 | 1.3 | 21 décembre 2026 (phase 3 de l'audit) | Décisions D-001 à D-046 reportées dans tout le document. Principaux changements : modèle de fonds et création du grand livre (§4.4), actions à deux personnes (§3.4), casse et remise à zéro annuelle (§12.1), caution (§7.9), conservation (§13.5), exigences chiffrées (§15), critères d'acceptation (§16), glossaire (annexe A). Les règles décidées et pas encore codées portent la mention « à coder ». ADR-397 à ADR-408. |
 | 1.4 | 21 décembre 2026 (décision du porteur) | Règle de priorité (§0.3) : ce document passe au premier rang, au-dessus des tests, du schéma et du contrat (ADR-411, R1 d'ADR-305). Mission RS : restes de C, D, F et G de la SPEC 2.0, avant MU (ADR-412). |
+| 1.4 | 21 décembre 2026 (suite, mission RS) | 1.4 (suite) : règles de la mission RS (C, D, F, G), écrites avant le code (ADR-351, ADR-352, ADR-411, ADR-412, ADR-413). Guichet « Autre » : `createDeskTopup`, `TOPUP_OTHER`, comptes `A-AUTRE-<moyen>`, seuils de preuve et de superviseur, photo chiffrée, déclaration et fermeture par moyen, dette du guichet, perte à deux (§3.4, §4.2, §5.2, §5.3, §5.7, §8.1, §8.5, §11.2, §11.3, §13.2). Caution et casse : `confirmed_breakage` vérifié par le serveur, mode C jamais rendu, caution figée après la publication (§7.9). Versement unique préparé par le système, validé par une personne de la plateforme, résultat à deux, jours fermés du prestataire, redevance liée (§3.2, §3.4, §4.3, §11.4). Rappels de clôture, alertes du tableau de bord, limites d'enrôlement (§4.2, §8.2, §12.1, §12.2, §17.1). |
 
 ## 0. Comment utiliser ce document
 
@@ -199,8 +200,8 @@ Les personnes sont dans `app_user`, leurs rôles dans `role_assignment` (rôle, 
 
 | Rôle | Portée | Peut |
 |---|---|---|
-| `PLATFORM_ADMIN` | Plateforme | Gérer les prestataires, les contrats plateforme–prestataire, la redevance, la supervision globale ; écrire les profils de législation (ADR-81) ; configurer le serveur d'identité (ADR-289) et le choix du compte SMS (`sms_operator_choice`, ADR-288) |
-| `OPERATOR_ADMIN` | Prestataire | Gérer ses organisateurs ; accepter ou refuser les événements que ses organisateurs publient (motif obligatoire au refus) ; définir, proposer et supprimer des contrats et des modèles de contrat ; ne crée aucun événement ; les index de clés, les plafonds maximaux ; lire les profils de législation ; demander et valider les versements dont il est le rôle (prestataire, plateforme : tableau ci-dessous) ; enregistrer le compte d'envoi des e-mails (ADR-287) et le mode SMS du prestataire (ADR-288). Ne crée ni code d'enrôlement (ADR-285), ni commerçant (ADR-284), ni vendeur (ADR-277), ni caissier (ADR-286), et n'attribue ni `SUPERVISOR`, ni `CASHIER`, ni `MERCHANT_ADMIN` (ADR-280) : `403 FORBIDDEN` (ADR-291, décision Q1 du 24/11/2026, `CHANGEMENTS_2.0.md` §12) |
+| `PLATFORM_ADMIN` | Plateforme | Gérer les prestataires, les contrats plateforme–prestataire, la redevance, la supervision globale ; valider, bloquer et débloquer le versement unique préparé par le système, saisir et valider son résultat, lire son justificatif (§11.4, ADR-413) ; écrire les profils de législation (ADR-81) ; configurer le serveur d'identité (ADR-289) et le choix du compte SMS (`sms_operator_choice`, ADR-288) |
+| `OPERATOR_ADMIN` | Prestataire | Gérer ses organisateurs ; accepter ou refuser les événements que ses organisateurs publient (motif obligatoire au refus) ; définir, proposer et supprimer des contrats et des modèles de contrat ; ne crée aucun événement ; les index de clés, les plafonds maximaux ; lire les profils de législation ; lire ses versements, leur date et leur motif de blocage, et tenir ses jours fermés (modèle `PLATFORM`, §11.4 : il ne les prépare, valide, bloque ni règle plus) ; demander et valider les versements des grands livres `LEGACY` dont il est le rôle (tableau ci-dessous) ; enregistrer le compte d'envoi des e-mails (ADR-287) et le mode SMS du prestataire (ADR-288). Ne crée ni code d'enrôlement (ADR-285), ni commerçant (ADR-284), ni vendeur (ADR-277), ni caissier (ADR-286), et n'attribue ni `SUPERVISOR`, ni `CASHIER`, ni `MERCHANT_ADMIN` (ADR-280) : `403 FORBIDDEN` (ADR-291, décision Q1 du 24/11/2026, `CHANGEMENTS_2.0.md` §12) |
 | `ORGANIZER_ADMIN` | Organisateur | Créer et gérer ses événements, les publier ou retirer leur publication ; lire le contrat que le prestataire lui soumet pour un événement et l'accepter ou le refuser, sans en modifier les termes ; gérer ses commerçants (création, invitation du premier `MERCHANT_ADMIN` d'un commerçant externe, ADR-284), les catalogues, les terminaux et leurs codes d'enrôlement (seul à les créer, ADR-285), la politique hors ligne ; gérer les vendeurs d'un commerçant interne (ADR-277) ; créer, modifier, habiliter, réactiver et retirer les caissiers, et lui seul (ADR-286) ; donner le rôle `SUPERVISOR` sur ses événements (ADR-280) ; débloquer vendeurs et caissiers ; valider les versements ; consulter les relevés |
 | `SUPERVISOR` | Événement (un ou plusieurs événements d'un même organisateur), jusqu'au passage en `CLOSED` ou un retrait plus tôt (ADR-280) | Sur tous les stands et guichets de son événement, jamais ailleurs. Valider sur place, par jeton d'approbation : annulation hors délai, caution rendue en espèces au-delà du plafond, achat « Autre » au-delà du plafond, sortie de liste noire, fermeture d'une session de caisse, déblocage d'un vendeur ou d'un caissier. Au back-office : lever un trou de séquence, importer le journal d'un terminal révoqué, sortir un bracelet de la liste noire (avec un second valideur), demander une annulation (`SALE_REVERSAL`, ADR-122), fermer une session de caisse (`closeCashSession`), consulter et débloquer vendeurs (`unlockVendor`, ADR-279) et caissiers (`unlockCashier`, ADR-286), prendre en charge les appels des stands (ADR-281). Ne gère ni vendeurs, ni caissiers, ni catalogues, ni commerçants, ni réglages, ni versements. Sur un terminal, il n'agit que par jeton d'approbation |
 | `CASHIER` | Événement, jusqu'au passage en `CLOSED` (ADR-286) | Au guichet (`TOPUP_DESK`) : achats d'UV en espèces et en « Autre », cautions, restitutions, remplacements, identification d'un festivalier (KYC, §6.3), déclaration de perte (`reportMediaLost`, ADR-269), remise en stock d'un bracelet `POOL` (`reassignPoolMedia`, ADR-270). Compte du serveur d'identité sans accès au back-office. Une personne NE DOIT PAS être `CASHIER` et `SUPERVISOR` sur le même événement (contrainte en base, `409 CONFLICT_STATE`) |
@@ -235,7 +236,7 @@ Les personnes sont dans `app_user`, leurs rôles dans `role_assignment` (rôle, 
 
 **Double validation.** Les actions suivantes DOIVENT être validées par une seconde personne, distincte de l'auteur, et journalisées (auteur, valideur, date, avant, après) :
 
-- versement (initiation), et résultat d'un versement, payé comme en échec (§11.4, ADR-397) ;
+- versement (initiation), et résultat d'un versement, payé comme en échec (§11.4, ADR-397). Exception du modèle `PLATFORM` : l'initiation est validée par une seule personne de la plateforme (écart accepté, ADR-413, OP-N378) ; le résultat reste à deux. En `LEGACY`, le résultat reste à une seule personne : écart connu de l'ADR-397, levé par le retrait de `LEGACY` (mission MU, ADR-412) ;
 - écriture manuelle (`source = BACKOFFICE` : `ADJUSTMENT`, `ANOMALY_RESOLUTION`, indemnisation d'un commerçant) ; la base exige `approved_by` différent de `created_by` ;
 - changement de plafond hors ligne ou réglementaire ;
 - création, rotation ou retrait d'une clé ;
@@ -243,7 +244,8 @@ Les personnes sont dans `app_user`, leurs rôles dans `role_assignment` (rôle, 
 - sortie de liste noire (`reinstate_media`, refusée par la base si auteur = valideur) ;
 - levée d'un trou de séquence (`waive_seq_gap`, opération `waiveSeqGap` ; contrainte du registre) ;
 - reprise forcée de l'autorité de débit (`force_central_authority`) ;
-- caution rendue en espèces au guichet au-delà de `event.deposit_cash_return_single_max` (§7.9, ADR-53).
+- caution rendue en espèces au guichet au-delà de `event.deposit_cash_return_single_max` (§7.9, ADR-53) ;
+- perte confirmée sur un achat « Autre » (`OTHER_PAYMENT_LOSS`, §11.3, ADR-351).
 
 **Transport de la seconde validation par l'API (ADR-74).** Le valideur vient toujours d'une authentification de la seconde personne. L'API NE DOIT JAMAIS prendre le valideur dans le corps de la requête : un champ `approved_by` reçu est ignoré. La base exige toujours valideur ≠ auteur (contraintes existantes). Deux mécanismes, selon le lieu :
 
@@ -277,6 +279,7 @@ Les personnes sont dans `app_user`, leurs rôles dans `role_assignment` (rôle, 
 | `WALLET_UNBLOCK` | Déblocage d'un portefeuille (`requestWalletUnblock`) | `OPERATOR_ADMIN` |
 | `CASH_DEPOSIT` | Dépôt d'espèces en banque (`requestCashDeposit`) | `OPERATOR_ADMIN` ou `ORGANIZER_ADMIN` |
 | `DESK_DEBT_WRITEOFF` | Passage en créance de la dette du guichet (`requestDeskDebtWriteoff`, ADR-313) | `PLATFORM_ADMIN` |
+| `OTHER_PAYMENT_LOSS` | Perte confirmée sur un achat « Autre » (`requestOtherPaymentLoss`, §11.3, ADR-351) | `ORGANIZER_ADMIN` ou `OPERATOR_ADMIN` |
 | `EVENT_GO_LIVE`, `EVENT_SETTLE`, `EVENT_CLOSE` | Passage de l'événement à `LIVE`, `SETTLING`, `CLOSED` (`transitionEventStatus`, ADR-373) | `ORGANIZER_ADMIN` |
 | `EVENT_SETTINGS_CHANGE` | Réglages de l'organisateur, événement `LIVE` (`updateEvent`) | `ORGANIZER_ADMIN` |
 | `EVENT_OPERATOR_SETTINGS_CHANGE` | Réglages du prestataire, événement `LIVE` (`updateEvent`) | `OPERATOR_ADMIN` |
@@ -289,6 +292,8 @@ Les personnes sont dans `app_user`, leurs rôles dans `role_assignment` (rôle, 
 | `TAG_KEY_CREATE`, `TAG_DEK_ROTATE`, `TAG_KEY_RETIRE` | Clés des bracelets (`requestTagKey`, `requestDekRotation`, `requestTagKeyRetirement`) | `OPERATOR_ADMIN` |
 
 La liste fermée est `ApprovalAction` du contrat ; une action nouvelle s'y ajoute avec la migration de `approval_request.action` et une ligne ici.
+
+**Versement du modèle `PLATFORM` (ADR-413, OP-N378).** La ligne `PAYOUT` vaut pour les grands livres `LEGACY`. En `PLATFORM`, le système prépare le versement ; l'initiation et le résultat passent par `validatePayout`, `confirmPayout` et `validatePayoutResult` (§11.4), sans demande d'approbation : une seule personne de la plateforme valide l'initiation (écart accepté), deux personnes distinctes de la plateforme font le résultat.
 
 **Un seul administrateur (ADR-398, OP-N372).** Ces actions supposent deux comptes actifs du même rôle. Un organisateur ou un prestataire qui n'a qu'un administrateur actif voit un avertissement au back-office ; rien n'est bloqué avant `LIVE`. Le second compte NE DOIT PAS être fictif : il désigne une autre personne.
 
@@ -345,6 +350,11 @@ paramètres marqués « prestataire » ci-dessous, par le prestataire ; les autr
 | `activation_modes` | Événement | Sous-ensemble de `DESK`, `SELF_APP`, `FIRST_TOPUP` | `{DESK}` | Modes d'activation autorisés (§7.8) |
 | `lost_media_policy` | Événement | `END_OF_LIFE`, `REACTIVATE` | `END_OF_LIFE` | Sort d'un bracelet perdu puis retrouvé |
 | `deposit_cash_return_single_max` | Événement (colonne `event.deposit_cash_return_single_max`) ; réglé par l'organisateur, dans la limite d'un maximum fixé par le prestataire | Montant ≥ 0 (unités mineures) | 50 000 XOF | Caution rendue en espèces au guichet : une seule personne jusqu'à ce montant, deux au-delà (§7.9, ADR-53) |
+| `other_payment_proof_threshold` | Événement (colonne) ; réglé par l'organisateur, dans la limite d'un maximum fixé par le prestataire (`other_payment_proof_threshold_cap`, défaut 10 000) | Montant ≥ 0 (UV) | 10 000 XOF | Achat d'UV en « Autre » au guichet : au-dessus, une preuve est exigée (photo du reçu ou quatre derniers caractères de la référence). La base lit le seuil de l'événement à l'écriture (§8.5, ADR-351) |
+| `other_payment_supervisor_threshold` | Événement (colonne) ; réglé par l'organisateur, dans la limite d'un maximum fixé par le prestataire (`other_payment_supervisor_threshold_cap`, défaut 50 000) | Montant ≥ 0 (UV) | 50 000 XOF | Achat d'UV en « Autre » au guichet : au-dessus, jeton d'approbation d'un superviseur distinct du caissier (§3.4, §8.5, ADR-351) |
+| `payout_delay`, `payout_day_type` | Contrat `OPERATOR_ORGANIZER` (§4.3) | Jours (0 à `payout_delay_max`) ; `BUSINESS`, `CALENDAR` | Profil du pays : `default_payout_delay` (3), `default_payout_day_type` (`BUSINESS`) | Date due du versement unique : fin de l'événement + délai (§11.4, ADR-413) |
+| `enrollment_max_failures_per_hour` | Prestataire | 3 à 10 | 6 | Échecs d'enrôlement par code et par heure avant refus (`429`), à la place du seuil fixe de 10 ; jamais au-delà de 10 (décision du porteur du 21/12/2026, aucun élargissement) |
+| `enrollment_alert_failures_per_hour` | Prestataire | 5 à 200 | 20 | Échecs d'enrôlement de l'heure au-delà desquels l'alerte `ENROLLMENT_FAILURES` s'affiche au tableau de bord du prestataire (§12.2) |
 | `tap_replay_window_seconds` | Événement | 0 à 600 s (0 = désactivé) | 120 s | Délai dans lequel un renvoi réseau de la même lecture est reconnu (§7.6, ADR-50) |
 | `spend_order` | Événement | `PROMO_FIRST`, `PAID_FIRST` | `PROMO_FIRST` | Ordre de débit entre crédits offerts et payés |
 | `sync_deadline_hours` | Événement (prestataire) | Heures, 1 à 720 | 72 | Date limite de synchronisation = fin de l'événement (`ends_at`, à défaut passage en `CLOSING`) + ce délai (`event_sync_deadline`, ADR-73, §12.1) |
@@ -363,12 +373,12 @@ paramètres marqués « prestataire » ci-dessous, par le prestataire ; les autr
 | Contrat (`contract.kind`) | Champs obligatoires | Effet |
 |---|---|---|
 | `PLATFORM_OPERATOR` | `platform_fee_mode` (`IN_POOL` : prélevée dans le pool par écriture `PLATFORM_FEE` ; `INVOICED` : facturée hors grand livre) | Redevance de la plateforme |
-| `OPERATOR_ORGANIZER` | `offline_loss_bearer`, `cash_diff_bearer` (`ORGANIZER` ou `OPERATOR`), `breakage_organizer_bps` (0 à 10 000) ; `operator_fee_basis` (`GROSS` par défaut ; `NET_OF_REFUNDS` gardée au contrat, sans remboursement elle vaut `GROSS`, ADR-309) ; `chargeback_bearer` (`ORGANIZER` par défaut, ou `OPERATOR`) ; `psp_fee_bearer` (`ORGANIZER` par défaut, `OPERATOR` ou `CUSTOMER`) ; `funds_holder` (`ORGANIZER`, `OPERATOR` ou `THIRD_PARTY`, sans défaut) et `funds_holder_party_id` (obligatoire si `THIRD_PARTY`, interdit sinon) ; `payout_delay` (nombre de jours) et `payout_day_type` (jours ouvrés ou calendaires), au plus `payout_delay_max` du profil ; `event_id` (l'événement couvert) ; `status` (§4.3) | Qui tient les espèces du guichet (§4.4) ; délai de versement (engagement entre les parties, exécuté hors du système en modèle `PLATFORM`, §11.4) ; qui supporte les pertes hors ligne et les écarts de caisse ; part de la casse revenant à l'organisateur, le reste au prestataire ; assiette des frais du prestataire assis sur les recharges (§5.6, ADR-68) ; qui supporte les contestations carte non couvertes par le solde (ADR-77) ; compte débité par les frais du prestataire de paiement (§5.6) |
+| `OPERATOR_ORGANIZER` | `offline_loss_bearer`, `cash_diff_bearer` (`ORGANIZER` ou `OPERATOR`), `breakage_organizer_bps` (0 à 10 000) ; `operator_fee_basis` (`GROSS` par défaut ; `NET_OF_REFUNDS` gardée au contrat, sans remboursement elle vaut `GROSS`, ADR-309) ; `chargeback_bearer` (`ORGANIZER` par défaut, ou `OPERATOR`) ; `psp_fee_bearer` (`ORGANIZER` par défaut, `OPERATOR` ou `CUSTOMER`) ; `funds_holder` (`ORGANIZER`, `OPERATOR` ou `THIRD_PARTY`, sans défaut) et `funds_holder_party_id` (obligatoire si `THIRD_PARTY`, interdit sinon) ; `payout_delay` (nombre de jours) et `payout_day_type` (jours ouvrés ou calendaires), au plus `payout_delay_max` du profil ; `event_id` (l'événement couvert) ; `status` (§4.3) | Qui tient les espèces du guichet (§4.4) ; délai du versement unique de la plateforme au prestataire, préparé par le système à la fin de l'événement plus ce délai (§11.4) ; le prestataire paie ses organisateurs et commerçants hors du système ; qui supporte les pertes hors ligne et les écarts de caisse ; part de la casse revenant à l'organisateur, le reste au prestataire ; assiette des frais du prestataire assis sur les recharges (§5.6, ADR-68) ; qui supporte les contestations carte non couvertes par le solde (ADR-77) ; compte débité par les frais du prestataire de paiement (§5.6) |
 
 Les contrats sont versionnés (`version`, `valid_from`). Pour un contrat `OPERATOR_ORGANIZER`, `valid_from` n'est pas saisi : c'est la date d'acceptation par l'organisateur, renseignée par le système. Un contrat ne se modifie pas : on en crée une nouvelle version. Chaque contrat `OPERATOR_ORGANIZER` porte l'événement qu'il couvre (`event_id`), son statut (`status` : `PROPOSED`, `ACCEPTED`, `REFUSED`), le détenteur des fonds (`funds_holder`, `funds_holder_party_id`) et les dates d'acceptation (`operator_accepted_at`, `organizer_accepted_at`).
 
 **Ce que porte le contrat, et ce que porte le profil.** Le profil dit ce que la loi impose ; le contrat dit ce que les parties conviennent.
-- Le **profil** (par pays, posé par la plateforme) porte : la devise, le fuseau de la capitale, les plafonds et limites (en UV), le seuil KYC, les taxes et arrondis (`rules`), la conservation des données, la destination de la casse (`breakage_destination`), les modes d'app permis (`app_modes_allowed`), les détenteurs de fonds permis (`funds_holders_allowed`) et le délai maximal de versement (`payout_delay_max`).
+- Le **profil** (par pays, posé par la plateforme) porte : la devise, le fuseau de la capitale, les plafonds et limites (en UV), le seuil KYC, les taxes et arrondis (`rules`), la conservation des données, la destination de la casse (`breakage_destination`), les modes d'app permis (`app_modes_allowed`), les détenteurs de fonds permis (`funds_holders_allowed`) le délai maximal de versement (`payout_delay_max`) et les défauts du délai et du type de jour (`default_payout_delay`, 3 au départ ; `default_payout_day_type`, `BUSINESS`).
 - Le **contrat** porte : le détenteur des fonds (dans `funds_holders_allowed`), `offline_loss_bearer`, `cash_diff_bearer`, `chargeback_bearer`, `psp_fee_bearer`, `breakage_organizer_bps` (utile seulement si la destination de la casse est `ORGANIZER` ou `OPERATOR`), `operator_fee_basis`, le délai de versement (`payout_delay`, `payout_day_type`, au plus `payout_delay_max`) et **les frais et commissions du prestataire**.
 - Les frais et commissions sont les règles `fee_rule` de portée `OPERATOR_CONTRACT` rattachées au contrat. Elles sont négociées avec lui, figées à `LIVE`, et supprimées avec lui (archivées s'il a été accepté). Dès `LIVE`, `createFeeRule` et `replaceFeeRule` DOIVENT refuser la portée `OPERATOR_CONTRACT` ; `FEE_RULE_CHANGE` (§3.4) ne sert qu'aux frais de l'organisateur. **À coder par la mission v3.**
 - Le contrat est validé contre le profil quand le prestataire le propose. Une nouvelle version du profil peut contredire un contrat déjà accepté (détenteur interdit, délai trop long) : la loi l'emporte. Avant `LIVE`, le contrat touché est signalé et DOIT être renégocié ; le passage à `LIVE` est refusé d'ici là. Pour un événement déjà `LIVE`, la règle attend l'avis du juriste (OP-N358).
@@ -451,7 +461,8 @@ Chaque compte est une ligne `account` : `code`, `family`, `purpose`, `owner_part
 |---|---|---|---|---|---|---|---|
 | `A-PSP-<canal>` | ASSET | `PSP` | Plateforme | Un par canal (Wave, Orange Money, carte) | D | Non | Oui |
 | `A-CAISSE-<n>` | ASSET | `CASH_DESK` | Détenteur du guichet | Un par caisse de recharge | D | Non | Non |
-| `A-TRANSIT` | ASSET | `CASH_TRANSIT` | Détenteur du guichet | Espèces comptées, non déposées | D | Non | Non |
+| `A-TRANSIT` | ASSET | `CASH_TRANSIT` | Détenteur du guichet | Espèces comptées et totaux « Autre » déclarés, non déposés | D | Non | Non |
+| `A-AUTRE-<moyen>` | ASSET | `OTHER_PAYMENT` | Détenteur du guichet | Un par détail de moyen « Autre » et par événement : `WAVE`, `OM`, `TPE`, `VIREMENT`, `DIVERS` ; créé à la demande, modèle `PLATFORM` seul (`CL093` sinon) ; rapproché avec le relevé du compte de réception (§11.3, ADR-351). Jamais créé directement par l'application | D | Non | Non |
 | `A-BANQUE` | ASSET | `BANK` | Plateforme | Compte bancaire du pool | D | Non | Non |
 | `C-CONVERSION` | SUSPENSE | `CONVERSION` | Aucun | Compte de passage du modèle `PLATFORM` : l'argent reçu y entre, les UV en sortent ; solde nul à la fin de chaque transaction (ADR-313) | D | Non | Non |
 | `L-WAL-<id>-P` | CLAIM | `WALLET_PAID` | Festivalier, via `wallet_id` (`owner_party_id` reste NULL) | Un par portefeuille : crédits payés | C | Non | **Jamais** |
@@ -496,6 +507,7 @@ Chaque compte est une ligne `account` : `code`, `family`, `purpose`, `owner_part
 |---|---|---|---|---|
 | `TOPUP` | Recharge mobile money ou carte confirmée par le PSP | `A-PSP-<canal>` (brut) | `L-WAL-P` | Source `PSP_WEBHOOK`. Même transaction : ligne de frais PSP, débit du payeur (`L-ORG-FPSP` ou `L-OPE-FPSP`), crédit `A-PSP-<canal>`. Si `psp_fee_bearer = CUSTOMER` : crédit `L-WAL-P` du net, crédit `L-ORG-FFEST` + `L-ORG-TVA` des frais |
 | `TOPUP_CASH` | Recharge en espèces | `A-CAISSE-<n>` | `L-WAL-P` ; **interdite dans un lot hors ligne** (`OFFLINE_NOT_ALLOWED`, ADR-137, ADR-307) ; au-delà d'un plafond : refusée (`CL008`, `422 WALLET_LIMIT_EXCEEDED`), sans découpage ni reste (ADR-302, ADR-309) | Rattachée à une session de caisse. **Marge de recharge** = `wallet_topup_headroom(portefeuille, occurred_at)` : montant qu'une recharge peut encore créditer au regard du plafond de solde et du plafond mensuel (NULL = aucun plafond). `occurred_at` est obligatoire (V2, passerelle : date corrigée). La fonction verrouille le solde du portefeuille jusqu'à la fin de la transaction : elle DOIT être appelée dans la même transaction que l'écriture, qui est refusée en entier au-delà de la marge |
+| `TOPUP_OTHER` | Achat d'UV au guichet payé hors du système, moyen « Autre » (Wave, Orange Money, carte sur TPE, virement, divers ; ADR-351, §8.5) | `A-AUTRE-<moyen>` | `L-WAL-P`, via `C-CONVERSION` | Modèle `PLATFORM` et source `ONLINE` seuls : refusée sinon (`CL093`, `409 OTHER_PAYMENT_NOT_ALLOWED`), donc jamais hors ligne ni au rejeu de la passerelle. Rattachée à la session de caisse ouverte de l'auteur. Plafonds de §6.3 comme `TOPUP_CASH`, sans découpage (`CL008`). Au-dessus de `event.other_payment_proof_threshold`, une preuve (`CL094`, `422 OTHER_PAYMENT_PROOF_REQUIRED`) ; au-dessus de `event.other_payment_supervisor_threshold`, l'approbation d'un superviseur distinct de l'auteur (`CL095`, `403 APPROVAL_REQUIRED`). Refusée dès `CLOSING`, comme `TOPUP_CASH`. Entre dans l'assiette `TOPUP_AMOUNT` (§5.6) et dans la couverture de l'émission |
 | `PROMO_CREDIT` | Crédits offerts (staff, invités, lot préchargé) | `L-ORG-PROMO` | `L-WAL-X` | Financés dès l'émission. Préchargement d'un lot : une transaction par bracelet, à son activation, clé `preload:<bracelet>:<n° de rattachement>` (§7.7) |
 | `PROMO_EXPIRY` | Crédits offerts non utilisés à l'échéance | `L-WAL-X` | `L-ORG-PROMO` | Solde intégral du compte offert |
 | `ACTIVATION_FEE` | Activation d'un support, si l'événement a un frais | `L-WAL-P` | `L-ORG-FFEST` (HT) + `L-ORG-TVA` | Une caution n'est pas un frais (voir `DEPOSIT_*`) |
@@ -509,7 +521,7 @@ Chaque compte est une ligne `account` : `code`, `family`, `purpose`, `owner_part
 | `OPERATOR_FEE` | Frais du prestataire | `L-ORG-FPREST` (TTC) | `L-OPE-FRAIS` (HT) + `L-OPE-TVA` | En temps réel ou à la clôture selon la règle. Plus de régularisation de sens inverse : sans remboursement, `NET_OF_REFUNDS` vaut `GROSS` (§5.6) |
 | `PLATFORM_FEE` | Redevance de la plateforme, si `IN_POOL` | `L-OPE-REDEV` (TTC) | `L-PLT-REDEV` (HT) + `L-PLT-TVA` | Assiette : frais HT du prestataire |
 | `ANOMALY_RESOLUTION` | Décision sur une anomalie | `L-ORG-PERTES` ou `L-OPE-PERTES`, selon `offline_loss_bearer` | `S-ATTENTE` | Source `BACKOFFICE` obligatoire (contrainte), deux personnes |
-| `CASH_CLOSE` | Fermeture d'une session de caisse | `A-TRANSIT` (compté) + `L-ORG-PERTES` ou `L-OPE-PERTES` si manque | `A-CAISSE-<n>` (théorique) | Surplus : sens inverse. Payeur selon `cash_diff_bearer` |
+| `CASH_CLOSE` | Fermeture d'une session de caisse | `A-TRANSIT` (espèces comptées + totaux « Autre » déclarés) + `L-ORG-PERTES` ou `L-OPE-PERTES` si manque | `A-CAISSE-<n>` (théorique), `A-AUTRE-<moyen>` (total attendu de la session, pour chaque moyen) | Surplus : sens inverse. Payeur selon `cash_diff_bearer`. L'écart est la somme des théoriques moins la somme des comptés et déclarés (§11.2) |
 | `CASH_DEPOSIT` | Dépôt des espèces en banque | `A-BANQUE` | `A-TRANSIT` | |
 | `DESK_DEBT_TO_OPERATOR` | Passage en créance d'une dette du guichet non versée, modèle `PLATFORM` (ADR-313) | `L-OPE-PERTES` | `A-TRANSIT` | Source `BACKOFFICE`, demande `DESK_DEBT_WRITEOFF` approuvée par deux `PLATFORM_ADMIN` ; refusée avant `ends_at` + `desk_debt_writeoff_delay_days` (15 jours, provisoire, §17.2) (`CL019`) et hors modèle `PLATFORM` (`CL001`) ; montant = reste dû (`desk_debt.outstanding`) |
 | `PSP_SETTLEMENT` | Versement net d'un PSP sur le compte bancaire | `A-BANQUE` | `A-PSP-<canal>` | Rapproché avec le relevé du PSP |
@@ -520,17 +532,18 @@ Chaque compte est une ligne `account` : `code`, `family`, `purpose`, `owner_part
 | `PAYOUT_FAILED` | Échec du versement | `L-VERS-ENCOURS` | Compte d'origine | Le droit est recrédité |
 | `ADJUSTMENT` | Correction manuelle | Libre | Libre | Source `BACKOFFICE` obligatoire (contrainte), deux personnes, motif |
 
-**Achats d'UV en modèle `PLATFORM` (ADR-313).** `TOPUP` et `TOPUP_CASH` s'écrivent en deux temps
-dans **une** transaction : l'argent reçu (`A-PSP-<canal>` ou `A-CAISSE-<n>`) est crédité à
+**Achats d'UV en modèle `PLATFORM` (ADR-313).** `TOPUP`, `TOPUP_CASH` et `TOPUP_OTHER` s'écrivent en deux temps
+dans **une** transaction : l'argent reçu (`A-PSP-<canal>`, `A-CAISSE-<n>` ou `A-AUTRE-<moyen>`) est crédité à
 `C-CONVERSION`, puis `C-CONVERSION` est débité vers `L-WAL-P`, au taux fixe 1 UV = 1 FCFA (base XOF,
 ADR-275). Les frais PSP restent hors de `C-CONVERSION`. Une garde de fin de transaction
 (`post_transaction`, `CL001` « Conversion en UV : écriture incomplète ») refuse : (1) un
-`C-CONVERSION` non soldé ; (2) un `TOPUP` ou `TOPUP_CASH` dont les crédits de `L-WAL-P` ne sont pas
-égaux aux débits de `C-CONVERSION` ; (3) un type autre que `TOPUP`, `TOPUP_CASH` ou `REVERSAL` qui
-touche `C-CONVERSION` ; (4) un `TOPUP` ou `TOPUP_CASH` qui ne fait pas entrer l'argent par le débit
+`C-CONVERSION` non soldé ; (2) un `TOPUP`, `TOPUP_CASH` ou `TOPUP_OTHER` dont les crédits de `L-WAL-P` ne sont pas
+égaux aux débits de `C-CONVERSION` ; (3) un type autre que `TOPUP`, `TOPUP_CASH`, `TOPUP_OTHER` ou `REVERSAL` qui
+touche `C-CONVERSION` ; (4) un `TOPUP`, `TOPUP_CASH` ou `TOPUP_OTHER` qui ne fait pas entrer l'argent par le débit
 d'un compte `ASSET` de la même transaction (« UV sans argent reçu »). Un solde net non nul de
 `C-CONVERSION` est refusé plus tôt par le contrôle de solde par compte (`CL007`). Un `CASH_DEPOSIT`
-ne crée jamais d'UV. En `LEGACY`, les lignes sont inchangées.
+ne crée jamais d'UV. Le contrôle de couverture de l'émission (`issuance_coverage`) compte `TOPUP_OTHER` avec `TOPUP` et
+`TOPUP_CASH`. En `LEGACY`, les lignes sont inchangées et `TOPUP_OTHER` est refusé (`CL093`).
 
 Sources (`journal_transaction.source`) : `ONLINE`, `OFFLINE_SYNC`, `EDGE_SYNC`, `PSP_WEBHOOK`, `BATCH`, `BACKOFFICE`. Une écriture `BACKOFFICE` DOIT avoir un auteur `created_by` non nul et un valideur `approved_by` non nul et différent de l'auteur (contrainte). `ANOMALY_RESOLUTION` et `ADJUSTMENT` sont toujours de source `BACKOFFICE` (contrainte).
 
@@ -635,7 +648,7 @@ Tous les frais utilisent la table `fee_rule`, pour les quatre flux : plateforme 
 | `trigger` | `REALTIME` (lignes dans la transaction déclencheuse) ou `CLOSING` (calcul à la clôture) |
 | `valid_from`, `valid_to`, `version` | Une règle ne se modifie pas ; elle se remplace |
 
-L'assiette `TOPUP_AMOUNT` compte les recharges **payées** (`TOPUP`, `TOPUP_CASH`), jamais les crédits offerts. Le champ `contract.operator_fee_basis` (ADR-68) reste au contrat : `GROSS` (défaut), ou `NET_OF_REFUNDS`, valeur historique qui vaut `GROSS` puisqu'aucun remboursement n'existe plus (ADR-309) :
+L'assiette `TOPUP_AMOUNT` compte les recharges **payées** (`TOPUP`, `TOPUP_CASH`, `TOPUP_OTHER`), jamais les crédits offerts. Le champ `contract.operator_fee_basis` (ADR-68) reste au contrat : `GROSS` (défaut), ou `NET_OF_REFUNDS`, valeur historique qui vaut `GROSS` puisqu'aucun remboursement n'existe plus (ADR-309) :
 
 - `GROSS` (défaut) : recharges payées brutes ;
 - `NET_OF_REFUNDS` : recharges payées brutes, comme `GROSS`. La régularisation de sens inverse (étape `OPERATOR_FEE_REGULARIZATION`) est retirée du cycle de clôture ; la variante `regularization` de `fees.ts` reste dans le code sans appelant (OP-N228).
@@ -656,7 +669,7 @@ Chaque refus de la base a un SQLSTATE propre. L'API DOIT traduire le SQLSTATE (j
 | Date dans une période close | `CL005` | `PERIOD_CLOSED` | Refus |
 | Débit central pendant l'autorité de la passerelle | `CL006` | `DEBIT_AUTHORITY_EDGE` | Refus ; le terminal se tourne vers la passerelle |
 | Solde insuffisant (compte du mauvais côté) | `CL007` | `INSUFFICIENT_FUNDS` | Refus en ligne ; hors ligne, la part non couverte va en `S-ATTENTE` |
-| Plafond de solde dépassé (`TOPUP`, `TOPUP_CASH`, `ADJUSTMENT`) | `CL008` | `WALLET_LIMIT_EXCEEDED` | Refus |
+| Plafond de solde dépassé (`TOPUP`, `TOPUP_CASH`, `TOPUP_OTHER`, `ADJUSTMENT`) | `CL008` | `WALLET_LIMIT_EXCEEDED` | Refus |
 | Plafond mensuel de recharge dépassé | `CL009` | `MONTHLY_TOPUP_LIMIT_EXCEEDED` | Refus |
 | Lot hors ligne déjà en cours pour ce terminal (un lot resté `PROCESSING` plus de 15 min est d'abord passé `REJECTED`, raison `ABANDONED`) ; levée d'un trou couvert par un lot en cours | `CL010` | `BATCH_IN_PROGRESS` | Refus ; le terminal attend le résultat du lot en cours |
 | Lot vide ou de plus de 500 opérations | `CL011` | `BATCH_TOO_LARGE` | Refus |
@@ -682,6 +695,19 @@ Chaque refus de la base a un SQLSTATE propre. L'API DOIT traduire le SQLSTATE (j
 | Délai d'annulation du terminal dépassé (`reversal_window_minutes`, §9.8) | aucun (contrôle de l'API) | `REVERSAL_WINDOW_EXPIRED` (409) | Refus |
 | Jeton de QR client inconnu, expiré, déjà utilisé, annulé ou d'un autre événement | aucun | `QR_TOKEN_INVALID` (422) | Refus ; réponse unique, sans dire lequel des cas |
 | Vente ou annulation reçue en synchronisation alors que l'événement est en `SETTLING` ou au-delà (ADR-49) | aucun | `SYNC_DEADLINE_PASSED` | Raison de rejet de l'opération du lot, anomalie `LATE_OFFLINE_SYNC` ; le commerçant reste garanti par une écriture du back-office (`sync_protocol.md` §7.2) |
+| Achat « Autre » hors modèle `PLATFORM` ou de source autre que `ONLINE` (hors ligne, passerelle) | `CL093` | `OTHER_PAYMENT_NOT_ALLOWED` (409) | Refus |
+| Achat « Autre » au-dessus du seuil de preuve, sans preuve | `CL094` | `OTHER_PAYMENT_PROOF_REQUIRED` (422) | Refus |
+| Achat « Autre » au-dessus du seuil du superviseur, sans approbation, ou approuvé par son auteur | `CL095` | `APPROVAL_REQUIRED` (403) | Refus |
+| Comptage ou fermeture sans total déclaré pour un moyen « Autre » utilisé | `CL096` | `OTHER_COUNT_MISSING` (409) | Refus |
+| Photo de reçu qui n'est ni JPEG ni PNG, ou de plus de 2 Mio décodés | aucun (contrôle de l'API) | `RECEIPT_INVALID` (422) | Refus |
+| Caution d'un lot changée après la publication de l'événement (aujourd'hui : après sa sortie de `DRAFT`, §7.9) | `CL097` | `DEPOSIT_FROZEN` (409) | Refus |
+| Casse confirmée différente du solde payé réel à la restitution | aucun (contrôle de l'API) | `BREAKAGE_MISMATCH` (409) | Refus, rien n'est écrit |
+| Solde payé restant sans `confirmed_breakage` à la restitution | aucun (contrôle de l'API) | `BREAKAGE_CONFIRMATION_REQUIRED` (422) | Refus, rien n'est écrit |
+| Rendu d'une caution de mode C (`FROM_BALANCE`) | aucun (contrôle de l'API) | `DEPOSIT_NOT_REFUNDABLE` (409) | Refus, rien n'est écrit |
+| Transition de versement interdite (`PREPARED`, `BLOCKED`, `INITIATED`…), ou `requestPayoutBatch` pour le bénéficiaire `OPERATOR` sur un grand livre `PLATFORM` | `CL098` | `PAYOUT_TRANSITION_REFUSED` (409) | Refus |
+| Résultat de versement validé par la personne qui l'a saisi | `CL099` | `PAYOUT_SAME_PERSON` (409) | Refus |
+| Retrait d'un jour fermé passé ou qui a servi à dater un versement préparé | `CL100` | `CLOSED_DAY_LOCKED` (409) | Refus |
+| Redevance payée sans versement `PLATFORM` confirmé du même événement et du même montant, ou déjà liée | `CL101` | `ROYALTY_PAYOUT_MISMATCH` (409) | Refus |
 | Objet d'un autre prestataire, ou inexistant | `P0002` (`no_data_found`) | `NOT_FOUND` | Même réponse dans les deux cas, sans détail |
 | Écriture manuelle sans seconde personne, type inconnu, contre-passation sans original | `23514` (`check_violation`) | `FORBIDDEN` ou `VALIDATION_FAILED` selon la contrainte | Refus |
 
@@ -718,11 +744,11 @@ Le profil de législation porte, tous optionnels, des montants **en UV** (non en
 | `unidentified_monthly_limit` | Total des recharges du mois civil UTC, non identifié |
 | `identified_monthly_limit` | Total des recharges du mois civil UTC, identifié |
 
-Le niveau d'identification (`NONE` ou `VERIFIED`) est **calculé**, jamais stocké (ADR-54) : `wallet_kyc_level(portefeuille, date)` vaut `VERIFIED` si le portefeuille a un client et que ce client a, à cette date, une identification déjà faite (`verified_at` ≤ date), pas encore révoquée, et dont la pièce n'est pas expirée ; sinon `NONE` (portefeuille anonyme compris). `post_transaction` appelle `check_wallet_limits` après toute écriture qui crédite un portefeuille payé. Le plafond de solde ne s'applique qu'aux apports d'argent nouveau (`TOPUP`, `TOPUP_CASH`, `ADJUSTMENT`) : une annulation ou une caution rendue restitue un solde et n'est jamais refusée pour ce motif. Le plafond mensuel ne compte que `TOPUP` et `TOPUP_CASH`. Le profil appliqué est celui du pays de l'événement, actif à la date de l'opération (§4.1).
+Le niveau d'identification (`NONE` ou `VERIFIED`) est **calculé**, jamais stocké (ADR-54) : `wallet_kyc_level(portefeuille, date)` vaut `VERIFIED` si le portefeuille a un client et que ce client a, à cette date, une identification déjà faite (`verified_at` ≤ date), pas encore révoquée, et dont la pièce n'est pas expirée ; sinon `NONE` (portefeuille anonyme compris). `post_transaction` appelle `check_wallet_limits` après toute écriture qui crédite un portefeuille payé. Le plafond de solde ne s'applique qu'aux apports d'argent nouveau (`TOPUP`, `TOPUP_CASH`, `TOPUP_OTHER`, `ADJUSTMENT`) : une annulation ou une caution rendue restitue un solde et n'est jamais refusée pour ce motif. Le plafond mensuel compte toutes les recharges payées : `TOPUP`, `TOPUP_CASH` et `TOPUP_OTHER` (ADR-423). Le profil appliqué est celui du pays de l'événement, actif à la date de l'opération (§4.1).
 
 Les montants à configurer pour le Sénégal restent à confirmer par le juriste (§6.5, ADR-48). En attendant, les valeurs de §17.2 sont provisoires et NE DOIVENT PAS être présentées comme validées.
 
-**Plafonds au guichet** (ADR-302, ADR-309). Une recharge en espèces n'est écrite qu'au central, qui refuse tout dépassement d'un plafond : `422 WALLET_LIMIT_EXCEEDED` (`CL008`), rien n'est écrit, pas de découpage. Pile au plafond, elle est acceptée. Il n'y a plus d'espèces à rendre (`L-ESP-A-RENDRE` et `refund_cash_due` retirés) ni de dépassement au rejeu (`CASH_TOPUP_OVER_LIMIT` retiré). Un `TOPUP_CASH` de la passerelle (V2) est refusé tant que la V2 ne le traite pas (OP-N223).
+**Plafonds au guichet** (ADR-302, ADR-309). Une recharge en espèces ou en « Autre » n'est écrite qu'au central, qui refuse tout dépassement d'un plafond : `422 WALLET_LIMIT_EXCEEDED` (`CL008`), rien n'est écrit, pas de découpage. Pile au plafond, elle est acceptée. Il n'y a plus d'espèces à rendre (`L-ESP-A-RENDRE` et `refund_cash_due` retirés) ni de dépassement au rejeu (`CASH_TOPUP_OVER_LIMIT` retiré). Un `TOPUP_CASH` de la passerelle (V2) est refusé tant que la V2 ne le traite pas (OP-N223).
 
 **Identification d'un festivalier** (ADR-38, ADR-54). L'identification est portée par le **client** ; en V1 elle se fait au guichet :
 
@@ -1014,16 +1040,20 @@ Facultative, définie par lot (`deposit_amount`, `deposit_mode`). Suivi par brac
 | C `FROM_BALANCE` | Prélevée sur le solde **payé** (les crédits offerts ne financent pas une caution). Solde payé insuffisant : `DUE` | **Jamais rendue** : c'est le prix du bracelet |
 | D `SEPARATE` | Payée à part, en espèces | Rendue en espèces |
 
-**Une caution rendue se paie et se rend en espèces (mode D) ; le mode C n'est permis que pour une caution jamais rendue** (ADR-302, point 6). Le terminal et l'app NE DOIVENT PAS annoncer comme rendue une caution en mode C. **À coder (petite mission « caution »)** : aujourd'hui, une caution en mode C est recréditée au retour puis passe aussitôt en casse, donc le festivalier ne récupère rien ; le mode D accepte encore le mobile money.
+**Une caution rendue se paie et se rend en espèces (mode D) ; le mode C n'est permis que pour une caution jamais rendue** (ADR-302, point 6). Le terminal et l'app NE DOIVENT PAS annoncer comme rendue une caution en mode C. Le serveur refuse le rendu d'une caution de mode C (`refund_deposit_by` sur un bracelet d'un lot `FROM_BALANCE`) par `409 DEPOSIT_NOT_REFUNDABLE`, sans rien écrire (ADR-412). Le festivalier garde un bracelet dont la caution de mode C est `HELD` : sa restitution est refusée par `409 DEPOSIT_NOT_REFUNDABLE`, sans rien écrire, et la caution s'acquiert à la clôture du lot (ADR-415). Une caution de mode D se prend et se rend en espèces seulement, sur la session de caisse ouverte du terminal ; tout autre moyen est refusé.
+
+**Caution figée (ADR-412).** `deposit_amount` et `deposit_mode` d'un lot ne changent plus dès la publication de l'événement du lot : la base refuse (`CL097`, `409 DEPOSIT_FROZEN`). La publication (`event.published_at`, §4.3, ADR-383) n'existe pas encore dans la base : **à coder par la mission RV**. Tant qu'elle n'existe pas, la garde se déclenche dès que l'événement quitte `DRAFT`, seul repère disponible ; la mission RV DOIT étendre la garde à `published_at` en même temps qu'elle crée la publication.
 
 **Caution due.** Après chaque écriture qui crédite le portefeuille payé d'un bracelet dont la caution est `DUE` (`TOPUP` reçu par webhook, `TOPUP_CASH`), l'API DOIT appeler `take_deposit`, dans une transaction distincte.
 
-**Guichet de retour** (ADR-309), ordre imposé, en **une seule transaction** (`releaseMedia` avec `refund_deposit_by`, ADR-91 ; le seuil de la seconde personne porte sur la caution rendue en espèces, `event.deposit_cash_return_single_max`, ADR-53). L'appel vaut confirmation du festivalier : le terminal DOIT afficher les UV qui seront perdues avant l'appel ; le serveur ne le vérifie pas (OP-N225) :
+**Guichet de retour** (ADR-309), ordre imposé, en **une seule transaction** (`releaseMedia` avec `refund_deposit_by`, ADR-91 ; le seuil de la seconde personne porte sur la caution rendue en espèces, `event.deposit_cash_return_single_max`, ADR-53). L'appel vaut confirmation du festivalier : le terminal DOIT afficher les UV qui seront perdues avant l'appel et les renvoie dans `confirmed_breakage` (entier ≥ 0, en UV). Avant toute écriture, sous le verrou du portefeuille, le serveur compare `confirmed_breakage` au solde payé réel qui passerait en casse (étape 3) : s'il diffère, `409 BREAKAGE_MISMATCH` ; s'il manque alors qu'un solde payé reste, `422 BREAKAGE_CONFIRMATION_REQUIRED`. Dans les deux cas, rien n'est écrit : ni caution rendue, ni `PROMO_EXPIRY`, ni `BREAKAGE` (OP-N225 levé, décision du porteur du 21/12/2026). Un solde payé nul n'exige aucune confirmation (`confirmed_breakage` absent ou égal à 0) :
 
 1. rendre la caution, si elle est détenue (`refund_deposit`) ;
 2. expirer les crédits offerts restants de ce portefeuille (`PROMO_EXPIRY`, clé `promo-expiry:<portefeuille>:<n° de rattachement>`) ;
 3. passer en casse le solde payé restant (`BREAKAGE`, clé `breakage:<portefeuille>:<n° de rattachement>`, rien si le solde est à zéro ; casse définitive, jamais annulée) ;
 4. enregistrer la restitution (`release_media`), qui exige un solde nul et aucune caution détenue.
+
+Le guichet de retour ne sert qu'à rendre les cautions (étape 1) et à remettre en stock les bracelets `POOL` (`reassignPoolMedia`, §7.8) ; il ne rend jamais un solde (§8.5).
 
 Le traitement fiscal d'une caution acquise est ouvert (OP-N3).
 
@@ -1048,7 +1078,7 @@ Le traitement fiscal d'une caution acquise est ouvert (OP-N3).
 |---|---|---|---|
 | `CATALOG_POS` | Caisse à catalogue d'articles | Bracelet NFC (Android), QR (Android et iOS) | Selon la politique, NFC seulement |
 | `KEYPAD_TPE` | Saisie d'un montant | Bracelet NFC (Android), QR | Selon la politique, NFC seulement |
-| `TOPUP_DESK` | Guichet de recharge et de retour (caution, casse) | Espèces, Wave, Orange Money, carte ; caution ; restitution | Espèces seulement, si `cash_topup_offline` |
+| `TOPUP_DESK` | Guichet de recharge et de retour (caution, casse) | Achat d'UV en espèces ou en « Autre » (paiement reçu hors du système), une seule opération (`createDeskTopup`, §8.5) ; caution ; restitution ; remise en stock `POOL` | Jamais : « Autre » en ligne seulement (ADR-351), recharge en espèces hors ligne refusée (§9.2, `cash_topup_offline` toujours faux) |
 | `PAIRED_TPE` (V2) | TPE associé à une caisse tierce. Hors V1 : la base n'accepte pas ce mode, et toute création de code d'enrôlement ou tout enrôlement dans ce mode DOIT être refusé (`422 DEVICE_MODE_NOT_ALLOWED`) | — | — |
 
 Le SDK tiers (`packages/nfc-sdk`) est reporté en V2 (ADR-43).
@@ -1069,6 +1099,7 @@ Le SDK tiers (`packages/nfc-sdk`) est reporté en V2 (ADR-43).
 - Un terminal est fourni par la plateforme, le prestataire, l'organisateur ou le commerçant (`device.provided_by`). L'organisateur est responsable du déploiement de tous les terminaux de son événement.
 - **Téléphone personnel** (`device.personal_phone`) : hors ligne interdit, pas de recharge, pas de caution ; encaissement en ligne seulement.
 - **Enrôlement, sans MDM** (ADR-69). Le système n'utilise pas d'outil de gestion de flotte. L'app s'installe depuis le magasin d'applications (ou par distribution privée) ; le back-office affiche un code d'enrôlement à usage unique en QR, que l'app scanne (ou qu'on saisit), lié à l'événement, au point de vente et au mode. Les terminaux dédiés sont verrouillés sur l'app par l'épinglage d'écran d'Android. Sans effacement à distance, un terminal perdu ou volé est **révoqué** (`REVOKED`) : sa clé n'est plus acceptée, il ne reçoit plus de snapshot ni de clé de contenu, et son stockage local est chiffré (SQLCipher, clé dans le Keystore). À la première ouverture, l'app crée sa paire de clés de signature (ECDSA P-256) dans l'Android Keystore (StrongBox si disponible) ou la Secure Enclave, et une paire d'accord de clé (ECDH P-256) ; puis elle s'enregistre (`POST /device-enrollments`). Un `serial` NE DOIT JAMAIS être partagé par deux terminaux actifs : la base impose l'unicité du `serial` parmi les terminaux non révoqués, car un ré-enrôlement réutilise le `serial` de l'ancien terminal révoqué (`sync_protocol.md` §3.1). Pas d'intégration MDM (ADR-69) ; l'indicateur `device.personal_phone` reste obligatoire pour les téléphones personnels.
+- **Limites d'essais d'enrôlement** (mission RS). Un code d'enrôlement refusé plus de `enrollment_max_failures_per_hour` fois dans l'heure (6 par défaut, 3 à 10, jamais plus que le seuil fixe de 10 d'avant) est refusé en `429`, en plus de la limite par adresse. Le réglage vaut pour un code encore ouvert ; un code inconnu, utilisé ou expiré garde le seuil de 6 (écart accepté, ADR-420, OP-N382). Au-delà de `enrollment_alert_failures_per_hour` échecs dans l'heure (20 par défaut, 5 à 200), l'alerte `ENROLLMENT_FAILURES` s'affiche au tableau de bord du prestataire (§12.2). Ces deux réglages sont ceux du prestataire (§4.2).
 - **Vendeurs.** Connexion au terminal par code PIN ; chaque vente est attribuée au vendeur.
 - **Version minimale de l'application (audit, D-029).** La plateforme fixe la version minimale de l'app des terminaux, servie dans `DeviceConfig` et comparée à la version envoyée au signal de vie (`app_version`). En dessous, le terminal est averti ; après un délai (à fixer), il ne peut plus **ouvrir** de session (code d'erreur propre). Une session en cours n'est jamais coupée, et les lots en attente sont toujours acceptés. **À coder par la mission v3.**
 - **Révocation.** Un terminal `SUSPENDED` PEUT encore envoyer ses lots mais NE DOIT plus autoriser d'opération. Un terminal `REVOKED` est refusé ; son journal est importé par le back-office.
@@ -1091,7 +1122,14 @@ Capture : en V1, seule la capture automatique (`AUTOMATIC`) existe : la vente es
 
 ### 8.5 Recharges et identité du festivalier
 
-- **Recharges** : Wave, Orange Money et carte (dans l'app ou au guichet), espèces au guichet. Une recharge PSP est d'abord une demande (`POST /topups/psp`) ; l'écriture `TOPUP` n'est passée qu'à la réception du webhook du PSP, signé et idempotent (source `PSP_WEBHOOK`, clé = identifiant de paiement du PSP). Wave et Orange Money en direct ; la carte passe par le PSP carte configuré pour l'organisateur (agrégateur local ou PSP international), §11.1, ADR-70.
+- **Recharges** : Wave, Orange Money et carte dans l'app ; au guichet, espèces ou « Autre » (paiement reçu hors du système), jamais un paiement PSP. Une recharge PSP est d'abord une demande (`POST /topups/psp`) ; l'écriture `TOPUP` n'est passée qu'à la réception du webhook du PSP, signé et idempotent (source `PSP_WEBHOOK`, clé = identifiant de paiement du PSP). Wave et Orange Money en direct ; la carte passe par le PSP carte configuré pour l'organisateur (agrégateur local ou PSP international), §11.1, ADR-70.
+- **Achat d'UV au guichet** (`createDeskTopup`, `POST /topups/desk`, ADR-351 ; il remplace `createCashTopup`, retirée du contrat avec son retrait déclaré, ADR-307). Une seule opération, avec le moyen `CASH` (écriture `TOPUP_CASH`, règles inchangées : session de caisse ouverte, plafonds sans découpage, refus hors ligne, conversion) ou `OTHER` (écriture `TOPUP_OTHER`, §5.3). Modèle `PLATFORM` seul pour `OTHER`.
+  - **« Autre »** : le festivalier paie hors du système (Wave ou Orange Money vers le compte du détenteur du guichet, carte sur un TPE bancaire, virement, divers). Le caissier choisit le détail du moyen (`other_method` : `WAVE`, `ORANGE_MONEY`, `CARD_TPE`, `BANK_TRANSFER`, `OTHER`), puis valide après avoir reçu le paiement, dans sa session de caisse ouverte. Un seul compte `A-AUTRE-<moyen>` par détail et par événement, au nom du détenteur du guichet, créé à la demande (§5.2). L'écriture passe par la conversion en une seule écriture : aucune UV sans argent reçu (§5.3). Refusé hors ligne et au rejeu de la passerelle (`CL093`). Un achat qui dépasse un plafond du portefeuille (§6.3) est refusé en entier.
+  - **Preuve** : au-dessus de `event.other_payment_proof_threshold` (10 000 par défaut), le caissier joint, à son choix, la photo du reçu ou les quatre derniers caractères de la référence du paiement (`[A-Za-z0-9]`) ; sinon `422 OTHER_PAYMENT_PROOF_REQUIRED`. Si la preuve choisie est la photo (`proof_kind = PHOTO`), la photo est obligatoire : sans elle, `422 OTHER_PAYMENT_PROOF_REQUIRED`.
+  - **Superviseur** : au-dessus de `event.other_payment_supervisor_threshold` (50 000 par défaut), l'achat exige un `X-Approval-Token` d'un `SUPERVISOR` de l'événement (§3.4), à usage unique, lié au montant, au terminal et à l'opération, d'une autre personne que le caissier ; sinon `403 APPROVAL_REQUIRED`. La base revérifie le superviseur et qu'il n'est pas l'auteur (`CL095`). Un `X-Approval-Token` présenté sous le seuil est tout de même vérifié (superviseur de l'événement, distinct du caissier) et consommé. Les deux seuils sont ceux de l'événement à l'instant de l'écriture ; l'organisateur les règle sous le maximum du prestataire (§4.2).
+  - **Photo du reçu** : JPEG ou PNG, 2 Mio au plus une fois décodée, sinon `422 RECEIPT_INVALID`. Chiffrée par l'API avant d'être stockée (§13.2), jamais en clair ni dans un journal, lisible par l'`ORGANIZER_ADMIN` et l'`OPERATOR_ADMIN` de l'événement seulement, chaque lecture auditée (`RECEIPT_VIEWED`), effacée 90 jours après le rapprochement de l'achat ou la perte confirmée (§13.5).
+  - **Rejeu** : la même clé d'idempotence avec un autre moyen, un autre montant ou une autre preuve est refusée (`IDEMPOTENCY_KEY_REUSED`).
+  - **Fermeture** : le caissier déclare le total reçu par moyen « Autre » au comptage (§11.2) ; le rapprochement achat par achat suit (§11.3).
 - **Aucun remboursement du solde** (ADR-302, ADR-309). Ni demande de remboursement, ni rendu partiel en espèces, ni remboursement par carte, ni rendu d'espèces dues : le solde non dépensé d'un bracelet passe en casse (§12.1) ; seule la caution se rend (§7.9). Les crédits offerts ne se remboursent jamais.
 - **protection des codes à usage unique (OTP)** : 3 envois au plus par numéro sur 15 min, 10 demandes par adresse IP et par heure, 5 essais par code puis blocage de 30 min ; au-delà, `429 OTP_RATE_LIMITED` (contrat OpenAPI).
 - **Identité** (`event.identity_mode`) : bracelet anonyme autorisé avec rattachement facultatif à un compte, ou compte obligatoire dès l'activation.
@@ -1330,11 +1368,13 @@ Règles communes :
 
 Une caisse de recharge (`A-CAISSE-<n>`) fonctionne par **session** : ouverture par un caissier, opérations, fermeture avec comptage. À la fermeture, `CASH_CLOSE` met le compté en `A-TRANSIT` et passe l'écart au payeur désigné par `contract.cash_diff_bearer`. Un surplus s'écrit en sens inverse. Le dépôt en banque est un `CASH_DEPOSIT`.
 
+**Déclaration par moyen « Autre » (ADR-351).** Au comptage, à l'aveugle (le caissier ne voit jamais le théorique), le caissier déclare, en plus des espèces, le total reçu pour chaque moyen « Autre » utilisé dans la session (`other_totals`). Une session ne se ferme que si chaque moyen utilisé a sa déclaration au dernier comptage (`CL096`, `409 OTHER_COUNT_MISSING`) ; un moyen entièrement contre-passé exige une déclaration à 0 ; un total non nul déclaré pour un moyen sans achat dans la session est refusé (`422 VALIDATION_FAILED`, ADR-420) ; un zéro est ignoré. **Comptage périmé (ADR-421).** Une session ne se ferme pas si une opération l'a touchée, en espèces ou par un moyen « Autre », après son dernier comptage : `409 CONFLICT_STATE`, rien n'est écrit, un nouveau comptage est demandé ; le refus ne dit aucun montant. La borne de 10 comptages ne refuse pas un comptage devenu nécessaire pour cette raison. **Terminal révoqué (ADR-422).** Le comptage se fait au terminal de la session ; si ce terminal est révoqué, et dans ce seul cas, un `SUPERVISOR` de l'événement le saisit au back-office, toujours à l'aveugle, et un autre superviseur ferme. Théorique, déclaré et écart par moyen ne sont montrés au caissier qu'après la fermeture. À la fermeture, `CASH_CLOSE` met en `A-TRANSIT` les espèces comptées et les totaux « Autre » déclarés, solde `A-CAISSE-<n>` (théorique) et chaque `A-AUTRE-<moyen>` (attendu), et impute l'écart total (théoriques moins comptés et déclarés, espèces et moyens ensemble) au payeur de `contract.cash_diff_bearer`. Rien n'est écrit seulement si tout est nul.
+
 **Dette du guichet (modèle `PLATFORM`, ADR-313).** Les espèces encaissées appartiennent à la
-plateforme : le solde de `A-CAISSE-<série>` puis de `A-TRANSIT`, au nom du détenteur du guichet, est
-sa **dette** (vue `desk_debt`). `CASH_CLOSE` l'arrête au compté ; `CASH_DEPOSIT` (`A-BANQUE` /
-`A-TRANSIT`) la solde ; un dépôt supérieur est refusé par le solde non négatif de `A-TRANSIT`. Le
-passage en `SETTLING` est refusé tant qu'elle reste (condition `DESK_DEBT_OPEN`, `CL019`, §12.1).
+plateforme : le solde de `A-CAISSE-<série>`, de `A-AUTRE-<moyen>` puis de `A-TRANSIT`, au nom du détenteur du guichet, est
+sa **dette** (vue `desk_debt`, une seule). `CASH_CLOSE` l'arrête au compté et aux totaux « Autre » déclarés ; `CASH_DEPOSIT` (`A-BANQUE` /
+`A-TRANSIT`), validé à deux comme aujourd'hui, la solde quel que soit le moyen d'origine de l'argent ; un dépôt supérieur à la dette est refusé par le solde non négatif de `A-TRANSIT`. Le
+passage en `SETTLING` est refusé tant qu'elle reste (condition `DESK_DEBT_OPEN`, `CL019`, §12.1), qui compte aussi les comptes `A-AUTRE-<moyen>`.
 Après `ends_at` + 15 jours (`desk_debt_writeoff_delay_days`, provisoire, §17.2), deux
 `PLATFORM_ADMIN` la passent en créance sur le prestataire (`DESK_DEBT_TO_OPERATOR`, débit
 `L-OPE-PERTES`), retenue sur son versement ; aucune dette n'est effacée. Limite connue : le passage
@@ -1344,15 +1384,17 @@ en créance n'est pas servi à un `PLATFORM_ADMIN` par HTTP (ADR-315, OP-N237).
 
 Chaque relevé PSP ou bancaire est importé dans `external_statement_line` et rapproché ligne à ligne avec une transaction (`matched_tx_id`). Un compte `A-*` est rapproché quand toutes ses lignes le sont et que les soldes concordent.
 
+**Comptes « Autre » (ADR-351).** Le détenteur du guichet fournit, pour la durée de l'événement, le relevé du compte de réception de chaque moyen « Autre » ; la plateforme n'accède à aucun compte d'un détenteur et ne suit pas ses autres mouvements. Chaque ligne importée est unique par compte, source et référence externe. Le rapprochement se fait achat par achat : une ligne du relevé se rapproche d'un achat « Autre » de même montant et de même sens, même après la fermeture de la session. Un achat déjà passé en perte ne se rapproche plus : le rapprochement est refusé (`409 CONFLICT_STATE`) et la ligne reste visible comme non rapprochée (ADR-420, OP-N384). Un achat sans ligne au relevé est un écart à expliquer, que la personne qui rapproche lit (`listOtherPaymentGaps`, `ORGANIZER_ADMIN` et `OPERATOR_ADMIN`). Une **perte confirmée** sur un achat s'écrit par l'action à deux `OTHER_PAYMENT_LOSS` (§3.4) : `ADJUSTMENT`, source `BACKOFFICE`, avec motif, au débit du payeur de `contract.cash_diff_bearer` et au crédit de `A-TRANSIT`, ce qui réduit la dette du guichet ; elle est refusée au-delà de cette dette, et pour un achat déjà rapproché, contre-passé ou déjà perdu (`CL082`). **Jamais deux fois le payeur (ADR-426).** Une perte exige la session de l'achat fermée. La fermeture a déjà imputé au payeur ce que le caissier n'a pas déclaré (§11.2) : pour une session et un moyen, la somme des pertes ne dépasse pas le total déclaré au dernier comptage (au plus l'attendu), moins les achats déjà rapprochés ; au-delà, la perte est refusée (`409 CONFLICT_STATE`, `CL082`).
+
 ### 11.4 Versements (manuels en V1)
 
 1. Le système calcule le droit net de chaque bénéficiaire (vue `party_position`).
 2. Une personne prépare un lot de versements ; une seconde le valide. `PAYOUT_INITIATED` gèle le montant dans `L-VERS-ENCOURS`. Le montant NE DOIT PAS dépasser le droit net.
 3. Le système exporte le lot (CSV : bénéficiaire, moyen, numéro ou IBAN, montant, référence).
 4. Le paiement est fait hors système.
-5. Le résultat de chaque ligne est enregistré à deux personnes, payé comme en échec : `PAYOUT_CONFIRMED` (l'argent sort du pool) ou `PAYOUT_FAILED` (le droit est recrédité ; un nouvel ordre suivra). L'une saisit, l'autre valide (ADR-397, qui remplace sur ce point l'ADR-214). Pour un `PAYOUT_FAILED`, le valideur est aussi distinct de celui qui a préparé le lot et de celui qui l'a validé (ADR-214, inchangé). **À coder par la mission v3** : le contrat et la base laissent encore `PAYOUT_CONFIRMED` à une seule personne.
+5. Le résultat de chaque ligne est enregistré à deux personnes, payé comme en échec : `PAYOUT_CONFIRMED` (l'argent sort du pool) ou `PAYOUT_FAILED` (le droit est recrédité ; un nouvel ordre suivra). L'une saisit, l'autre valide (ADR-397, qui remplace sur ce point l'ADR-214). Pour un `PAYOUT_FAILED`, le valideur est aussi distinct de celui qui a préparé le lot et de celui qui l'a validé (ADR-214, inchangé). En modèle `PLATFORM`, cette règle s'applique par `validatePayoutResult` (ci-dessous, mission RS). En `LEGACY`, `PAYOUT_CONFIRMED` reste à une seule personne : écart connu de l'ADR-397, levé par le retrait de `LEGACY` (mission MU, ADR-412), RS n'écrivant rien pour `LEGACY`.
 
-Table `payout` : bénéficiaire, montant, moyen (`method`, dont `ORANGE_MONEY`), date d'initiation (`initiated_at`), auteur (`initiated_by`) et valideur (`approved_by`, distinct de l'auteur), statut (`INITIATED`, `CONFIRMED`, `FAILED`), référence externe, transactions d'initiation et de règlement. Un versement initié depuis plus de 48 h (`initiated_at`) sans résultat DOIT déclencher une alerte.
+Table `payout` : bénéficiaire, montant, moyen (`method`, dont `ORANGE_MONEY`), date d'initiation (`initiated_at`), auteur (`initiated_by`) et valideur (`approved_by`, distinct de l'auteur), statut (`PREPARED`, `BLOCKED`, `INITIATED`, `CONFIRMED`, `FAILED`), date due, motif de blocage, saisisseur du résultat, référence externe, transactions d'initiation et de règlement. Un versement préparé (`prepared_at`) ou initié (`initiated_at`) depuis plus de 48 h sans résultat DOIT déclencher une alerte (§12.2).
 
 **Versement unique au prestataire (modèle `PLATFORM`, ADR-313).** Les droits des commerçants, de
 l'organisateur et du prestataire forment **un seul versement par événement**, de la plateforme au
@@ -1363,8 +1405,20 @@ créance restante comprise (retenue) ; il est refusé (`CL055`) s'il est nul ou 
 `L-VERS-ENCOURS`. En `PLATFORM`, les bénéficiaires admis par la base sont `OPERATOR`, `PLATFORM` et
 `LEGAL` (casse due au compte légal) ; un versement à un commerçant ou à l'organisateur est refusé
 (`CL001`). Le justificatif, ligne par ligne, est la vue `operator_payout_justification`
-(`getOperatorPayoutJustification`). Calendrier, validation et blocage : ceux de §11.4 ci-dessus,
-repris par la mission F. En `LEGACY` : inchangé.
+(`getOperatorPayoutJustification`). Date, préparation, validation, blocage et résultat : ci-dessous. En `LEGACY` : inchangé.
+
+**Versement préparé par le système (modèle `PLATFORM`, ADR-295, ADR-296, ADR-413 ; mission RS).** Il remplace, pour un grand livre `PLATFORM`, les points 1 et 2 ci-dessus pour le bénéficiaire `OPERATOR` : `requestPayoutBatch` y est refusé pour lui (`409 PAYOUT_TRANSITION_REFUSED`). La redevance (`PLATFORM`) et la casse due au compte légal (`LEGAL`) restent demandées par `requestPayoutBatch`, à deux personnes (ADR-418).
+
+- **Date due.** `due_date` = fin de l'événement (`ends_at`) + `payout_delay` jours du contrat (§4.3 ; à défaut, `default_payout_delay` du profil, 3 au départ), au plus `payout_delay_max`. Avec `payout_day_type = BUSINESS`, seuls les jours ouvrés comptent : tous les jours sauf les jours fermés du pays de l'événement (hebdomadaires, fixes ou datés, tenus par la plateforme) et les jours fermés du prestataire. Avec `CALENDAR`, tous les jours comptent. Le versement n'est jamais préparé avant l'entrée de l'événement en `SETTLING` : si le règlement est plus tardif, il est préparé à cette date.
+- **Préparation.** À sa date due, et une fois les six étapes de clôture faites (§12), le système prépare, sans action humaine, un seul versement par événement : bénéficiaire `OPERATOR`, statut `PREPARED`, montant égal au justificatif. Aucun versement nul ou négatif n'est préparé (`CL055`). La préparation n'écrit rien au grand livre.
+- **Cycle.** `PREPARED` → (`BLOCKED` ⇄ `PREPARED`) → `INITIATED` → `CONFIRMED` ou `FAILED`. Toute autre transition est refusée (`CL098`).
+- **Validation** (`validatePayout`). Un `PLATFORM_ADMIN`, seul, valide un versement `PREPARED` : `PAYOUT_INITIATED` gèle alors le montant dans `L-VERS-ENCOURS`. Le montant est relu au justificatif à ce moment et ne peut pas le dépasser. Toute autre personne est refusée. **Écart accepté par le porteur le 21/12/2026** (ADR-413, OP-N378) : une seule personne de la plateforme engage l'argent, là où deux étaient exigées ; levée par la mission HE (second facteur obligatoire et alerte à chaque validation) ou par un retour à deux personnes.
+- **Blocage** (`blockPayout`, `unblockPayout`). Un `PLATFORM_ADMIN` bloque un versement `PREPARED` avec un motif obligatoire (1 à 500 caractères), visible du prestataire, et le débloque ; un versement bloqué ne se valide pas.
+- **Résultat à deux personnes** (ADR-397). Pour un versement `INITIATED`, un `PLATFORM_ADMIN` saisit le résultat, payé (`CONFIRMED`) comme en échec (`FAILED`) (`confirmPayout`), et un autre le valide (`validatePayoutResult`) ; la personne qui a saisi ne valide jamais (`CL099`). Pour un échec, le valideur est aussi distinct de celui qui a validé le versement (ADR-214). Un `PLATFORM_ADMIN` peut refuser un résultat saisi et pas encore validé (`rejectPayoutResult`, motif obligatoire, tracé) : le versement reste `INITIATED` et un résultat se ressaisit (ADR-418). La validation et le refus portent le numéro de la saisie lue : si une autre saisie l'a remplacée, ils sont refusés.
+- **Le prestataire lit seulement** : son versement, sa date due, son statut et le motif de blocage. Il ne le prépare, ne le valide, ne le bloque et n'en enregistre pas le résultat (réduction de droits, ADR-413) ; l'`ORGANIZER_ADMIN` n'y a aucun accès.
+- **Justificatif** (`operator_payout_justification`, `getOperatorPayoutJustification`) : lisible par le `PLATFORM_ADMIN` (OP-N237 levé) et par le `OPERATOR_ADMIN` du prestataire concerné, jamais par un autre prestataire.
+- **Jours fermés du prestataire.** Un `OPERATOR_ADMIN` ajoute et retire les jours fermés de son prestataire et lit ceux du pays et les siens, jamais ceux d'un autre prestataire ; la plateforme tient ceux du pays. Un jour fermé passé, ou qui a servi à dater un versement `PREPARED`, ne se retire pas (`CL100`).
+- **Redevance liée.** `confirmRoyaltyPayment` exige `payout_id` : un versement `CONFIRMED` de bénéficiaire `PLATFORM`, du même événement et du même montant que la ligne de redevance (`CL101`). Un versement ne se lie qu'à une ligne, et une ligne qu'à un versement : un second paiement est refusé. La redevance reste à part du versement unique.
 
 **Redevance de la plateforme : états d'une ligne** (`royalty_line`, ADR-328). Une ligne naît au passage de l'événement à `CLOSED`, montants figés, si la redevance n'est pas nulle. Elle n'écrit rien au grand livre ; son rapprochement avec le versement est à faire.
 
@@ -1441,8 +1495,8 @@ lock_settled_ledger(grand livre) — appelée aussi plus tard, quand les soldes 
 Les autres conditions (caisses comptées, PSP rapprochés, terminaux remontés) DOIVENT être contrôlées par le back-office avant l'appel. La base applique le statut du grand livre (§5.4, étape 4). Le moteur d'écritures DOIT en plus refuser tout type qui n'est pas dans la colonne « Types acceptés » du statut de l'événement (`VALIDATION_FAILED`), avant d'appeler `post_transaction`.
 
 **Condition `DESK_DEBT_OPEN` (modèle `PLATFORM`, ADR-313).** Le passage vers `SETTLING` est refusé
-(`CL019`, 409 `CLOSING_CONDITION_NOT_MET`, motif : montant dû en XOF) tant que `A-TRANSIT` et toute
-`A-CAISSE-*` du grand livre ne sont pas soldés. Avant ce passage, le serveur appelle
+(`CL019`, 409 `CLOSING_CONDITION_NOT_MET`, motif : montant dû en XOF) tant que `A-TRANSIT`, toute
+`A-CAISSE-*` et tout `A-AUTRE-*` du grand livre ne sont pas soldés. Avant ce passage, le serveur appelle
 `check_issuance_coverage` : un écart de couverture (`converti − émis ≠ 0`) ouvre l'anomalie
 `ISSUANCE_COVERAGE_GAP` et refuse le passage. En `LEGACY` : sans effet.
 
@@ -1480,6 +1534,8 @@ Si `wallet_scope = ORGANIZER`, un grand livre couvre plusieurs événements : il
 
 **Casse définitive** (ADR-302, ADR-309 ; remplace ADR-67 et ADR-75). La casse est écrite au début du règlement (première des six étapes, `SETTLING`) ou à la restitution d'un bracelet au guichet de retour (§7.9), et ne s'annule pas : pas de réclamation tardive, pas de `BREAKAGE_REVERSAL`, pas de `check_late_claim` (`CL024` réservé). Un grand livre `LOCKED` refuse toute écriture (`CL003`), sans exception. Les comptes de casse sont créés sans négatif permis (comptes créés après la migration `0105`, C-001). La colonne `ledger.late_claims_until` reste en base (historique), plus posée ni lue.
 
+**Rappels de clôture (ADR-305, ADR-306 ; mission RS).** Tant qu'un événement n'a pas atteint l'étape suivante de la clôture, un travail planifié (processus `maintenance`, §2.3) envoie des rappels à l'`ORGANIZER_ADMIN`. Pour un événement `LIVE`, le premier part 1 h après `ends_at` (jamais avant), puis toutes les 6 h (ADR-306). Pour `CLOSING`, `RECONCILING` et `SETTLING` (ADR-420), un rappel 1 h, puis 6 h, puis chaque jour (24 h) après l'entrée de l'événement dans l'état (`event_status_history`). Chaque rappel part par e-mail et par notification du back-office, jamais par SMS ni WhatsApp (ADR-306, ADR-414), en français, anglais, espagnol, italien et portugais (à coder : aucune langue préférée n'est enregistrée, les envois partent en français, OP-N383). Un rappel n'est jamais envoyé avant son échéance ni deux fois ; plus aucun ne part une fois l'événement `CLOSED`, et le passage à l'étape suivante arrête la série. **Escalade** : après trois rappels sans action, l'envoi suivant va aussi aux `OPERATOR_ADMIN` du prestataire, une fois par étape, et l'événement s'affiche en retard (`CLOSING_LATE`) au tableau de bord du prestataire (§12.2).
+
 Le passage d'un statut au suivant DOIT être refusé tant que ses conditions ne sont pas vérifiées ; le back-office affiche la liste des conditions et leur état.
 
 **Ordre de clôture (ADR-309), seul valable** : fermeture des caisses, résolution des anomalies, dépôt des espèces, versements PSP ; puis, en `SETTLING`, six étapes : `BREAKAGE`, `DEPOSIT_FORFEIT`, `PROMO_EXPIRY`, `PITCH_FEES`, `OPERATOR_FEE`, `PLATFORM_FEE` ; puis les versements, le passage en `CLOSED` et le verrouillage (`LOCKED`). La casse passe avant les frais. Le scénario de référence suit encore l'ancien ordre, casse après les versements : il sera réécrit par la mission « modèle unique » (audit, D-043).
@@ -1506,11 +1562,13 @@ Tâches planifiées ; tout échec DOIT déclencher une alerte à l'exploitation.
 | Comptes chauds du bon côté | `hot_account_side_check` vide | Horaire |
 | PSP : grand livre = relevé | `external_statement_line` non rapprochées | Quotidien et à la clôture |
 | Caisse : compté = théorique | Session de caisse | À chaque fermeture |
-| Versements initiés > 48 h | `payout.status = INITIATED` | Quotidien |
+| Versements préparés ou initiés depuis plus de 48 h sans résultat | `payout.status` `PREPARED` (`prepared_at`) ou `INITIATED` (`initiated_at`) | Quotidien |
 | Anomalies ouvertes | `anomaly.status = OPEN` | Continu |
 | Scellement des grands livres, y compris `LOCKED` | Vue `ledgers_to_seal`, puis `seal_ledger` (§13.7) | 5 min |
 | Trous de séquence | Registre des numéros | À chaque synchronisation |
 | Échantillon de mots de passe stockés = recalcul KMS | §7.4 | Quotidien |
+
+**Alertes du tableau de bord du prestataire** (`getOperatorDashboard`, `alerts[].type` ; mission RS) : `CLOSING_LATE` (événement dont trois rappels de clôture sont restés sans action, §12.1), `PAYOUT_BLOCKED` (versement `BLOCKED`, avec son motif, §11.4) et `ENROLLMENT_FAILURES` (échecs d'enrôlement de l'heure au-delà de `enrollment_alert_failures_per_hour`, §4.2). Leurs textes existent en français, anglais, espagnol, italien et portugais.
 
 **Types d'anomalie** (`anomaly.kind`). Liste fermée, imposée par une contrainte `CHECK` ; ajouter un type exige une migration, une ligne dans ce tableau et un test. La colonne « Classable » dit si le back-office peut classer l'anomalie « traitée » (`classifyAnomaly`, mission 11b) : **oui** pour les 10 types qui ne laissent aucun argent en attente, la base tenant la liste (`anomaly_classifiable`) ; **non** pour les 13 autres, dont le traitement exige une écriture d'argent ou a sa propre voie.
 
@@ -1586,6 +1644,7 @@ La recharge n'est pas du chiffre d'affaires, ni les ventes des commerçants exte
 - Exception : la clé de signature des snapshots de la passerelle n'est pas dans le KMS (§9.4).
 - Secrets applicatifs (identifiants PSP, secrets de webhooks) dans AWS Secrets Manager, rattachés au titulaire du compte marchand (§11.1).
 - Clés des terminaux dans l'Android Keystore (non exportables) ; données locales chiffrées (SQLCipher).
+- **Photos des reçus « Autre »** (ADR-352, ADR-417) : rangées dans un compartiment S3 privé, distinct de celui des scellements et sans verrou ; la base ne garde que la clé d'objet, l'empreinte et l'échéance ; une photo échue n'est plus servie, même avant sa suppression ; chiffrées par l'API avant l'envoi (AES-256-GCM) avec l'anneau `RECEIPT_KEYRING` (clé active `RECEIPT_ACTIVE_KID`) de la configuration du processus, sur le modèle d'`IBAN_KEYRING`. Un démarrage en production sans anneau est refusé. **Écart accepté par le porteur le 11/12/2026** (secret plus exposé, OP-N324) : la clé n'est pas dans le KMS ; levé par la mission d'hébergement (clé au KMS, chiffrement par enveloppe). Aucune photo dans un journal.
 
 ### 13.3 Journal d'audit
 
@@ -1612,7 +1671,7 @@ Appareil rooté, attestation invalide ou application altérée : révocation. Co
 | Journal d'audit | Traçabilité | **À fixer** (juriste) | À fixer |
 | Codes à usage unique | Connexion | **À fixer** (technique) | Purge |
 | Notifications WhatsApp (corps bruts) | Preuve d'envoi | 30 jours (ADR-343, OP-N319) | Purge |
-| Photo d'un reçu « Autre » | Rapprochement | 90 jours après le rapprochement (ADR-352) ; sans limite si jamais rapproché (OP-N325) | Effacement |
+| Photo d'un reçu « Autre » | Rapprochement | 90 jours après le rapprochement (ADR-352) ; ou la perte confirmée ; sans limite si jamais rapproché, achat contre-passé compris (OP-N325, ADR-416) | Effacement |
 | Journal local d'un terminal | Reprise | 7 à 30 jours après acquittement (§9.8) | Effacement par l'app |
 
 Les durées « à fixer » bloquent la production.
@@ -1693,6 +1752,8 @@ Toutes ces tables existent (vérifié le 21/12/2026). Une table nouvelle s'ajout
 | S22 | `account_mapping` | Entité, `purpose`, type de transaction, compte légal, version | §12.3 |
 
 Les contenus minimaux sont normatifs ; pour les colonnes exactes, lire la migration.
+
+**Livrés par la mission RS** (migrations `0136` à `0141`) : S37 `other_payment`, `receipt_photo`, `cash_session_other_count` (achats « Autre », preuve, photo chiffrée, déclaration par moyen) ; S33 `payout` étendu (statuts `PREPARED` et `BLOCKED`, date due, motif de blocage, saisisseur et valideur du résultat), `closed_day.operator_id`, `royalty_line.payout_id` ; `event_reminder` redéfini par S38 (rappels depuis l'entrée dans l'état).
 
 S23 et S16 : retirés (numéros non réutilisés ; S16, `refund_request`, par la mission B, ADR-309, §14.3).
 
@@ -1789,6 +1850,10 @@ Deux tables : les valeurs **décidées** (une fiche ADR les fixe ; l'agent les c
 | OP-N6 Assiette des frais du prestataire | Décidé (ADR-68) : au choix dans chaque contrat, brut par défaut ; `NET_OF_REFUNDS` vaut `GROSS`, sans remboursement (§5.6, ADR-309) | `contract.operator_fee_basis` |
 | OP-N7 MDM | Décidé (ADR-69) : pas de MDM ; téléphone personnel jamais hors ligne (`personal_phone`, §8.2) | — |
 | Caution rendue en espèces à une personne | 50 000 XOF (ADR-53), réglé par l'organisateur dans la limite fixée par le prestataire | `event.deposit_cash_return_single_max` |
+| Seuils de l'achat « Autre » au guichet | Preuve au-dessus de 10 000 XOF, superviseur au-dessus de 50 000 XOF (ADR-351), réglés par l'organisateur sous un maximum du prestataire | `event.other_payment_proof_threshold`, `event.other_payment_supervisor_threshold` |
+| Délai du versement | 3 jours ouvrés après la fin de l'événement, jamais avant `SETTLING` (ADR-413) | `contract.payout_delay`, `payout_day_type`, `jurisdiction_profile.default_payout_delay` |
+| Limites d'enrôlement | 6 échecs par code et par heure (3 à 10), alerte à 20 (5 à 200) | `enrollment_max_failures_per_hour`, `enrollment_alert_failures_per_hour` |
+| Rappels de clôture | 1 h, 6 h, puis chaque jour ; escalade au prestataire après trois (ADR-305) | Fixe (plateforme) |
 | Renvoi d'une lecture, validité d'un `tap_id` en ligne | 120 s, de 0 à 600 s (ADR-50) | `event.tap_replay_window_seconds` |
 | Saut maximal de numéro de séquence | 10 000 (ADR-71) | `max_seq_jump()` (plateforme) |
 | Lot hors ligne abandonné | 15 min en `PROCESSING` (ADR-71) | Schéma (`open_offline_batch`) |

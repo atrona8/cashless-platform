@@ -85,7 +85,7 @@ class ReplicationPage {
 
   /// Conditions que la passerelle ne peut pas déduire des écritures, pour qu'elle serve la caution, les frais.
   /// d'activation et le plafond de recharge en espèces pendant `EDGE` (usage : `activateMedia`, `takeDeposit`,.
-  /// `createCashTopup`). Servi sur la dernière page d'une passe (`has_more = false`), état courant du central,.
+  /// `createDeskTopup`). Servi sur la dernière page d'une passe (`has_more = false`), état courant du central,.
   /// limité à l'événement et au prestataire de la passerelle. Chaque clé est facultative : une clé absente.
   /// signifie « inconnu » et la passerelle garde son refus (échec fermé). Champ absent : même comportement.
   ///

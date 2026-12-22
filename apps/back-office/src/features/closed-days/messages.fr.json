@@ -45,5 +45,10 @@
   "wd.7": "Dimanche",
   "col.day": "Jour",
   "col.label": "Libellé",
-  "combo.empty": "Aucun choix disponible."
+  "combo.empty": "Aucun choix disponible.",
+  "subtitle.operator": "Vos jours fermés et ceux du pays : aucun versement n'est daté ces jours-là.",
+  "tabs.label": "Calendrier à consulter",
+  "tab.mine": "Mes jours fermés",
+  "tab.country": "Jours du pays",
+  "add.help.operator": "Le jour s'applique à vos seuls versements."
 }

@@ -10,7 +10,7 @@ import { ObjectLabel } from '@/components/object-label';
 import { useAccountLabel } from '@/features/accounts/account-label';
 import { CONFIG_MESSAGES } from '@/features/config/messages';
 import { useEvent } from '@/features/events/use-event';
-import { PartyLabel } from '@/features/payouts/payee-label';
+import { LegalLabel, PartyLabel } from '@/features/payouts/payee-label';
 import { useLocale, useT } from '@/lib/i18n';
 import type { ObjectType } from '@/lib/names/types';
 import { APPROVALS_MESSAGES } from './messages';
@@ -47,6 +47,10 @@ const AMOUNTS: ReadonlySet<string> = new Set([
   'max_total_per_device',
   'deposit_cash_return_single_max',
   'deposit_cash_return_single_max_cap',
+  'other_payment_proof_threshold',
+  'other_payment_supervisor_threshold',
+  'other_payment_proof_threshold_cap',
+  'other_payment_supervisor_threshold_cap',
   'card_topup_daily_max_per_card',
 ]);
 
@@ -208,8 +212,13 @@ function Value({
   const type = OBJECTS[field];
   if (type) return <ObjectLabel type={type} id={text} />;
   if (field === 'scope_id' && SCOPES[scope]) return <ObjectLabel type={SCOPES[scope]} id={text} />;
+  // Compte légal d'abord (ADR-420) : son identifiant est celui du prestataire.
   if (field === 'beneficiary_party_id')
-    return <PartyLabel kind={String(siblings.beneficiary_kind ?? '')} id={text} />;
+    return siblings.beneficiary_kind === 'LEGAL' ? (
+      <LegalLabel />
+    ) : (
+      <PartyLabel kind={String(siblings.beneficiary_kind ?? '')} id={text} />
+    );
   if (field === 'payer_purpose' || field === 'beneficiary_purpose') return account(text);
   if (field === 'transaction_id' || field === 'reverses_id')
     return (

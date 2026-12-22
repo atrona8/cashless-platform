@@ -15,6 +15,8 @@ export const ORGANIZER_KEYS = [
   'activation_modes',
   'lost_media_policy',
   'deposit_cash_return_single_max',
+  'other_payment_proof_threshold',
+  'other_payment_supervisor_threshold',
   'reversal_window_minutes',
 ] as const;
 export type OrganizerKey = (typeof ORGANIZER_KEYS)[number];

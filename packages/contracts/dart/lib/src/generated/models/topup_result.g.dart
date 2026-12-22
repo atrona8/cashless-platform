@@ -38,6 +38,7 @@ Map<String, dynamic> _$TopupResultToJson(TopupResult instance) =>
 const _$TopupResultTypeEnumMap = {
   TopupResultType.topupCash: 'TOPUP_CASH',
   TopupResultType.topup: 'TOPUP',
+  TopupResultType.topupOther: 'TOPUP_OTHER',
 };
 
 const _$TopupResultStatusEnumMap = {TopupResultStatus.succeeded: 'SUCCEEDED'};

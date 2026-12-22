@@ -264,8 +264,8 @@ export class EnrollmentService {
   }
 
   /**
-   * Limites R-16 (429) : 10 refus du code (tout code bien formé, connu ou non) ou 30 refus de
-   * l'adresse dans l'heure ; les réussites ne comptent pas (ADR-117).
+   * Limites R-16 (429) : refus du code (6 ; code encore ouvert : réglage du prestataire, 3 à 10,
+   * §4.2, 0141) ou 30 refus de l'adresse dans l'heure ; les réussites ne comptent pas (ADR-117).
    */
   private async checkLimits(attempt: Attempt): Promise<void> {
     const limited = await this.tx.withoutTenant(

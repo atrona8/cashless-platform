@@ -9,7 +9,9 @@ enum TopupResultType {
   @JsonValue('TOPUP_CASH')
   topupCash('TOPUP_CASH'),
   @JsonValue('TOPUP')
-  topup('TOPUP');
+  topup('TOPUP'),
+  @JsonValue('TOPUP_OTHER')
+  topupOther('TOPUP_OTHER');
 
   const TopupResultType(this.json);
 

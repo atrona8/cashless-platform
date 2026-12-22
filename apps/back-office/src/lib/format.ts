@@ -84,10 +84,12 @@ export function formatDateTime(iso: string, timeZone: string | undefined, locale
     },
     locale,
   );
+  // « pt-PT » écrit le mois court en chiffres dès qu'un jour l'accompagne (« 2/03 ») : le mois est lu seul.
+  const month = partsOf(date, { month: 'short', ...tz }, locale).month;
   const currentYear = partsOf(new Date(), { year: 'numeric', ...tz }, locale).year;
   const year = p.year !== currentYear ? ` ${p.year}` : '';
   const zone = p.timeZoneName ? ` ${p.timeZoneName}` : '';
-  return `${p.day} ${p.month}${year}, ${p.hour}:${p.minute}${zone}`;
+  return `${p.day} ${month}${year}, ${p.hour}:${p.minute}${zone}`;
 }
 
 /** Date longue : « 4 décembre 2026 » (« 4 December 2026 »). */

@@ -1,6 +1,7 @@
 // Corps et réponses des sessions de caisse (mission 6, lot WP08, T037 à T040 ; contrat `CashSession`).
 // Comptage à l'aveugle : la vue `AGENT` n'a JAMAIS `expected_amount` ni `difference` (clés présentes, valeur
 // `null`, forme du contrat) ; la vue `MANAGER` ne les rend qu'une fois la session `CLOSED`.
+import { OTHER_METHOD_SUFFIXES, type OtherMethod } from '../ledger/builders/festival/topup';
 import { isUuid, objectBody, unprocessable } from '../organization/platform/platform.dto';
 
 /** Vue d'une session : `AGENT` = `CASHIER` ; `MANAGER` = `SUPERVISOR` ou `ORGANIZER_ADMIN` de l'événement. */
@@ -26,6 +27,17 @@ export interface CashSessionRow {
   last_count_amount: string | null;
   last_count_at: Date | null;
   last_count_by: string | null;
+  /** Déclarés du dernier comptage, par moyen. */
+  other_declared: { other_method: OtherMethod; amount: number }[] | null;
+  /** Attendu figé par la `CASH_CLOSE`, par code de compte `A-AUTRE-<suffixe>`. */
+  other_expected: Record<string, number> | null;
+}
+
+export interface OtherLineDto {
+  other_method: OtherMethod;
+  amount: number;
+  expected_amount: number | null;
+  difference: number | null;
 }
 
 export interface CashSessionDto {
@@ -43,6 +55,7 @@ export interface CashSessionDto {
   cash_close_transaction_id: string | null;
   difference: number | null;
   cash_diff_anomaly_id: string | null;
+  other_lines: OtherLineDto[] | null;
 }
 
 const num = (value: string | null): number | null => (value === null ? null : Number(value));
@@ -76,7 +89,29 @@ export function toDto(row: CashSessionRow, view: CashSessionView): CashSessionDt
     difference: revealed && counted !== null && expected !== null ? counted - expected : null,
     // Masquée à la vue AGENT (aveugle) : l'existence d'une anomalie d'écart révélerait le théorique.
     cash_diff_anomaly_id: revealed ? row.cash_diff_anomaly_id : null,
+    // Contrat : `null` pour la vue AGENT avant la fermeture.
+    other_lines: view === 'AGENT' && !closed ? null : otherLines(row, revealed),
   };
+}
+
+/**
+ * Déclarés par moyen ; l'attendu et l'écart seulement si `revealed` (vue `MANAGER`, session
+ * fermée).
+ */
+function otherLines(row: CashSessionRow, revealed: boolean): OtherLineDto[] | null {
+  if (!row.other_declared) return null;
+  return row.other_declared.map(({ other_method, amount }) => {
+    // Aucune ligne dans la `CASH_CLOSE` pour le compte : attendu nul.
+    const expected = revealed
+      ? (row.other_expected?.[`A-AUTRE-${OTHER_METHOD_SUFFIXES[other_method]}`] ?? 0)
+      : null;
+    return {
+      other_method,
+      amount,
+      expected_amount: expected,
+      difference: expected === null ? null : amount - expected,
+    };
+  });
 }
 
 /** Corps d'ouverture : seul `cash_account_id` (facultatif) ; tout autre champ, `device_id` compris : 422. */
@@ -90,26 +125,28 @@ export function parseOpen(raw: unknown): { cashAccountId: string | null } {
   return { cashAccountId: id };
 }
 
+export interface OtherTotal {
+  method: OtherMethod;
+  amount: bigint;
+}
+
 export interface CountInput {
   amount: bigint;
   note: string | null;
+  others: OtherTotal[];
 }
 
-/** Corps de comptage : `counted_amount` entier ≥ 0, `counted_at` ISO (validé, non retenu), `note` facultative. */
+/**
+ * Corps de comptage : `counted_amount` entier ≥ 0, `counted_at` ISO (validé, non retenu), `note` et
+ * `other_totals` facultatifs.
+ */
 export function parseCount(raw: unknown): CountInput {
   const body = bodyOf(raw);
   const foreign = Object.keys(body).filter(
-    (key) => !['counted_amount', 'counted_at', 'note'].includes(key),
+    (key) => !['counted_amount', 'counted_at', 'note', 'other_totals'].includes(key),
   );
   if (foreign.length > 0) throw unprocessable(`Champ inconnu : ${foreign.join(', ')}.`);
-  const amount = body.counted_amount;
-  if (
-    typeof amount !== 'number' ||
-    !Number.isSafeInteger(amount) ||
-    amount < 0 ||
-    Object.is(amount, -0)
-  )
-    throw unprocessable('counted_amount : entier positif ou nul attendu.');
+  const amount = amountOf(body.counted_amount, 'counted_amount');
   const at = body.counted_at;
   if (typeof at !== 'string' || Number.isNaN(Date.parse(at)))
     throw unprocessable('counted_at : date-heure ISO 8601 attendue.');
@@ -119,7 +156,38 @@ export function parseCount(raw: unknown): CountInput {
       throw unprocessable(`note : texte de ${NOTE_MAX} caractères au plus.`);
     note = body.note;
   }
-  return { amount: BigInt(amount), note };
+  return { amount, note, others: parseOtherTotals(body.other_totals) };
+}
+
+function amountOf(value: unknown, field: string): bigint {
+  if (
+    typeof value !== 'number' ||
+    !Number.isSafeInteger(value) ||
+    value < 0 ||
+    Object.is(value, -0)
+  )
+    throw unprocessable(`${field} : entier positif ou nul attendu.`);
+  return BigInt(value);
+}
+
+/** `other_totals` : un élément `{ other_method, amount }` par moyen au plus. */
+function parseOtherTotals(raw: unknown): OtherTotal[] {
+  if (raw === undefined) return [];
+  // Au plus un élément par moyen connu : moyens et doublons contrôlés ci-dessous (contrat : 5 au
+  // plus).
+  if (!Array.isArray(raw)) throw unprocessable('other_totals : tableau attendu.');
+  const totals = raw.map((item: unknown) => {
+    const line = bodyOf(item ?? '');
+    if (Object.keys(line).some((key) => key !== 'other_method' && key !== 'amount'))
+      throw unprocessable('other_totals : seuls other_method et amount sont admis.');
+    const method = line.other_method;
+    if (typeof method !== 'string' || !Object.hasOwn(OTHER_METHOD_SUFFIXES, method))
+      throw unprocessable('other_totals : other_method inconnu.');
+    return { method: method as OtherMethod, amount: amountOf(line.amount, 'other_totals.amount') };
+  });
+  if (new Set(totals.map((t) => t.method)).size !== totals.length)
+    throw unprocessable('other_totals : un seul total par moyen.');
+  return totals;
 }
 
 function bodyOf(raw: unknown): Record<string, unknown> {

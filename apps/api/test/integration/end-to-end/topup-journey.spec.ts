@@ -69,9 +69,10 @@ describe('SC-001 à SC-005 : parcours complet des recharges, caisses et PSP, tou
     });
   }
   const cashTopup = (t: TestTerminal, m: SeededMedia, amount: number) =>
-    cw().term(t, 'POST', '/topups/cash', cashier(), {
+    cw().term(t, 'POST', '/topups/desk', cashier(), {
       amount,
       currency: 'XOF',
+      method: 'CASH',
       occurred_at: new Date().toISOString(),
       tap: tapBody(m, next()),
     });
@@ -256,9 +257,10 @@ describe('SC-001 à SC-005 : parcours complet des recharges, caisses et PSP, tou
     expect(taken.body.cash_session_id).toBe(sessionId);
     // Deux terminaux distincts : la recharge du terminal 2 va à la session 2 (aucune confusion de caisse).
     const m2 = await braceletOn((await p().wallet()).walletId);
-    const second = await cw().term(t2, 'POST', '/topups/cash', cw().cashier2, {
+    const second = await cw().term(t2, 'POST', '/topups/desk', cw().cashier2, {
       amount: 2000,
       currency: 'XOF',
+      method: 'CASH',
       occurred_at: new Date().toISOString(),
       tap: tapBody(m2, next()),
     });

@@ -60,6 +60,33 @@ describe('résumé d’une demande', () => {
     expect(within(container.querySelector('details')!).getByText(/enc:v1:secret/)).toBeTruthy();
   });
 
+  // ADR-420 : la charge du compte légal porte l'identifiant du prestataire.
+  it('versement du compte légal : « Compte légal », jamais le prestataire', async () => {
+    const { container } = show('PAYOUT', {
+      lines: [
+        { beneficiary_party_id: ID, beneficiary_kind: 'LEGAL', amount: 1200, method: 'CASH' },
+      ],
+    });
+    const text = visible(container);
+    expect(text).toContain('Compte légal');
+    expect(text).not.toContain(ID.slice(0, 8));
+    expect(text).not.toContain('LEGAL');
+  });
+
+  it('délai de versement demandé : libellés et valeurs en clair', () => {
+    const { container } = show('CONTRACT_VERSION', {
+      payout_delay: 5,
+      payout_day_type: 'BUSINESS',
+      default_payout_delay: 3,
+      default_payout_day_type: 'CALENDAR',
+      payout_delay_max: 30,
+    });
+    const text = visible(container);
+    expect(text).toContain('Jours ouvrés');
+    expect(text).toContain('Jours calendaires');
+    expect(text).not.toMatch(/payout_|BUSINESS|CALENDAR/);
+  });
+
   it('champ et valeur inconnus : montrés tels quels, jamais retirés', () => {
     const { container } = show('PAYOUT', { brand_new_field: 'NEW_CODE', nested: { other: 7 } });
     const text = visible(container);

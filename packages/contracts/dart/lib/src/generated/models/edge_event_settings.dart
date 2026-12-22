@@ -14,7 +14,7 @@ part 'edge_event_settings.g.dart';
 
 /// Réglages de l'événement. Usage : `getDeviceConfig` et `postDeviceHeartbeat` (blocs `event` et.
 /// `terminal_settings`), refus `EVENT_CLOSING` / `LEDGER_LOCKED` des ventes et recharges, mode d'activation.
-/// autorisé de `activateMedia` (`422 ACTIVATION_MODE_NOT_ALLOWED`), plafonds de `createCashTopup`.
+/// autorisé de `activateMedia` (`422 ACTIVATION_MODE_NOT_ALLOWED`), plafonds de `createDeskTopup`.
 ///
 @JsonSerializable()
 class EdgeEventSettings {

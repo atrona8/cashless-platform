@@ -35,5 +35,21 @@
   "bearer.ORGANIZER": "The organizer",
   "bearer.OPERATOR": "The operator",
   "basis.GROSS": "Gross amount",
-  "basis.NET_OF_REFUNDS": "Net of refunds"
+  "basis.NET_OF_REFUNDS": "Net of refunds",
+  "col.payoutDelay": "Payout delay",
+  "payoutDelay.default": "Country default",
+  "payoutDelay.value.one": "{n} day",
+  "payoutDelay.value.other": "{n} days",
+  "payoutDelay.BUSINESS.one": "{n} business day",
+  "payoutDelay.BUSINESS.other": "{n} business days",
+  "payoutDelay.CALENDAR.one": "{n} calendar day",
+  "payoutDelay.CALENDAR.other": "{n} calendar days",
+  "form.payoutDelay": "Payout delay (days)",
+  "form.payoutDelay.hint.create": "From 0 to the maximum of the country's legislation profile (30 by default). Empty: the country's default delay.",
+  "form.payoutDelay.hint.version": "From 0 to the maximum of the country's legislation profile (30 by default). Empty: the previous version's value is kept.",
+  "form.payoutDelay.invalid": "Enter a whole number from 0 to 365.",
+  "form.payoutDayType": "Delay day type",
+  "form.payoutDayType.default": "Unchanged or country default",
+  "dayType.BUSINESS": "Business days",
+  "dayType.CALENDAR": "Calendar days"
 }

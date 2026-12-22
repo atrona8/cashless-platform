@@ -2,6 +2,8 @@
 -- reprise du lot WP14 ; ADR-117) — pgTAP, écrit à la main (pas un fichier généré).
 -- Lancer : pg_prove -d <base> tests/tests_enrollment_refusal.sql (base créée par les migrations,
 -- roles.sql et post-roles.sql rejoués).
+-- Aligné sur la SPEC §4.2 (ADR-412, ADR-411 ; mission RS, 0141) : 6 refus par code et par heure au
+-- lieu de 10.
 \set ON_ERROR_STOP 1
 \set QUIET 1
 BEGIN;
@@ -100,15 +102,15 @@ SELECT set_config('app.operator_id', '', true);
 
 -- 2. Code inconnu : empreinte gardée, limite par code (B2) ----------------------------------------
 SELECT record_enrollment_attempt(pg_temp.h('inconnu 1'), ('10.27.1.' || n)::inet, 'CODE_INVALID')
-  FROM generate_series(1, 9) n;
+  FROM generate_series(1, 5) n;
 SELECT is(enrollment_attempts_exceeded(pg_temp.h('inconnu 1'), '10.27.1.99'), false,
-  'code inconnu : 9 refus, pas de limite');
+  'code inconnu : 5 refus, pas de limite');
 SELECT record_enrollment_attempt(pg_temp.h('inconnu 1'), '10.27.1.10', 'ATTESTATION_FAILED');
 SELECT is(enrollment_attempts_exceeded(pg_temp.h('inconnu 1'), '10.27.1.99'), true,
-  'code inconnu : 10 refus dans l''heure, le 11e est limité (comme un code existant)');
+  'code inconnu : 6 refus dans l''heure, le 7e est limité (comme un code existant)');
 RESET ROLE;
 SELECT is((SELECT count(*)::int FROM device_enrollment_attempt
-            WHERE code_hash = pg_temp.h('inconnu 1') AND operator_id IS NULL), 10,
+            WHERE code_hash = pg_temp.h('inconnu 1') AND operator_id IS NULL), 6,
   'code inconnu : essais rattachés à l''empreinte, sans prestataire');
 SET LOCAL ROLE cashless_app;
 SELECT set_config('app.operator_id', '', true);
@@ -126,15 +128,15 @@ SELECT is(enrollment_attempts_exceeded(pg_temp.h('nouveau'), '10.27.2.1'), false
 SELECT record_enrollment_attempt(pg_temp.h('refus 30'), '10.27.2.1', 'CODE_INVALID');
 SELECT is(enrollment_attempts_exceeded(pg_temp.h('nouveau'), '10.27.2.1'), true,
   'adresse : 30 refus dans l''heure, le 31e est limité');
--- Code utilisé : la réussite ne compte pas, 10 refus comme pour un code inconnu.
+-- Code utilisé : la réussite ne compte pas, 6 refus comme pour un code inconnu.
 SELECT record_enrollment_attempt(pg_temp.h('utilisé'), '10.27.3.1', 'ENROLLED');
 SELECT record_enrollment_attempt(pg_temp.h('utilisé'), ('10.27.3.' || n)::inet, 'CODE_INVALID')
-  FROM generate_series(2, 10) n;
+  FROM generate_series(2, 6) n;
 SELECT is(enrollment_attempts_exceeded(pg_temp.h('utilisé'), '10.27.3.99'), false,
-  'code utilisé : réussite et 9 refus, pas de limite (même seuil qu''un code inconnu)');
+  'code utilisé : réussite et 5 refus, pas de limite (même seuil qu''un code inconnu)');
 SELECT record_enrollment_attempt(pg_temp.h('utilisé'), '10.27.3.11', 'CODE_INVALID');
 SELECT is(enrollment_attempts_exceeded(pg_temp.h('utilisé'), '10.27.3.99'), true,
-  'code utilisé : 10 refus, le 11e est limité');
+  'code utilisé : 6 refus, le 7e est limité');
 
 -- 4. Audit de chaque refus (B1) -------------------------------------------------------------------
 SELECT ok(pg_temp.refuse(pg_temp.h('expiré'), '10.27.4.1', 'CODE_EXPIRED'), 'expiré : écrit');
@@ -200,9 +202,9 @@ SELECT is(ARRAY[pg_temp.refuse(pg_temp.h('adresse 31'), '10.27.5.1', 'RATE_LIMIT
                 pg_temp.refuse(NULL, '10.27.5.1', 'RATE_LIMITED')],
   ARRAY[true, false, false], 'adresse limitée : le premier 429 est tracé, les suivants non');
 -- Limite d'un code (connu) depuis des adresses diverses, puis trois 429 de deux adresses. Le §4 a
--- déjà écrit deux refus de ce code : huit de plus atteignent la limite de 10.
+-- déjà écrit deux refus de ce code : quatre de plus atteignent la limite de 6.
 SELECT pg_temp.refuse(pg_temp.h('ouvert'), '10.27.6.' || n, 'ATTESTATION_FAILED')
-  FROM generate_series(1, 8) n;
+  FROM generate_series(1, 4) n;
 SELECT is(ARRAY[pg_temp.refuse(pg_temp.h('ouvert'), '10.27.6.50', 'RATE_LIMITED'),
                 pg_temp.refuse(pg_temp.h('ouvert'), '10.27.6.51', 'RATE_LIMITED'),
                 pg_temp.refuse(pg_temp.h('ouvert'), '10.27.6.50', 'RATE_LIMITED')],

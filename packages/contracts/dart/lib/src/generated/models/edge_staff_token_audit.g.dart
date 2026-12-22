@@ -36,5 +36,5 @@ Map<String, dynamic> _$EdgeStaffTokenAuditToJson(
 const _$EdgeStaffTokenAuditRouteEnumMap = {
   EdgeStaffTokenAuditRoute.activateMedia: 'activateMedia',
   EdgeStaffTokenAuditRoute.takeDeposit: 'takeDeposit',
-  EdgeStaffTokenAuditRoute.createCashTopup: 'createCashTopup',
+  EdgeStaffTokenAuditRoute.createDeskTopup: 'createDeskTopup',
 };

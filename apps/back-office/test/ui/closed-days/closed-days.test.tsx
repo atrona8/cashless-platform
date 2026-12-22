@@ -8,7 +8,7 @@ import userEvent from '@testing-library/user-event';
 import { ApiFailure, bffGet, bffPost } from '@/lib/api/bff-client';
 import { ClosedDaysScreen } from '@/features/closed-days/closed-days-screen';
 import { buildBody, isMonthDay } from '@/features/closed-days/add-dialog';
-import { renderWithShell } from '../support/render';
+import { renderWithShell, DEMO_OPERATOR_ID } from '../support/render';
 
 const get = bffGet as jest.Mock;
 const post = bffPost as jest.Mock;
@@ -175,5 +175,67 @@ describe('jours fermés', () => {
     expect(isMonthDay('02-29')).toBe(true);
     expect(isMonthDay('04-31')).toBe(false);
     expect(isMonthDay('13-01')).toBe(false);
+  });
+});
+
+// WP16 (ADR-413) : le prestataire tient ses propres jours fermés et lit ceux du pays.
+describe('jours fermés du prestataire', () => {
+  const OPERATOR = { roles: ['OPERATOR_ADMIN'] } as const;
+  const mine = day({
+    closed_day_id: ID2,
+    kind: 'DATED',
+    on_date: '2027-04-02',
+    label: 'Inventaire',
+    operator_id: DEMO_OPERATOR_ID,
+  });
+  const country = day({ kind: 'FIXED', month_day: '12-25', label: 'Noël', operator_id: null });
+
+  async function open(user: ReturnType<typeof userEvent.setup>) {
+    get.mockImplementation((op: string) =>
+      op === 'listClosedDays'
+        ? Promise.resolve({ data: [country, mine], missing_dated_for_year: false })
+        : Promise.resolve({ data: [{ country_code: 'SN' }], has_more: false }),
+    );
+    renderWithShell(<ClosedDaysScreen />, OPERATOR);
+    await user.click(screen.getByRole('combobox', { name: 'Pays' }));
+    await user.keyboard('Sénégal');
+    await user.click(await screen.findByRole('option', { name: /Sénégal/ }));
+    await screen.findByText('Inventaire');
+  }
+
+  it('« Mes jours fermés » : les siens seulement, avec ajout et retrait', async () => {
+    const user = userEvent.setup();
+    await open(user);
+    expect(screen.getByRole('tab', { name: 'Mes jours fermés' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.queryByText('Noël')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Retirer Inventaire' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Ajouter un jour fermé' }));
+    expect(
+      within(screen.getByRole('dialog')).getByText(/vos seuls versements/),
+    ).toBeInTheDocument();
+  });
+
+  it('« Jours du pays » : lecture seule', async () => {
+    const user = userEvent.setup();
+    await open(user);
+    await user.click(screen.getByRole('tab', { name: 'Jours du pays' }));
+    expect(screen.getByText('Noël')).toBeInTheDocument();
+    expect(screen.queryByText('Inventaire')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Retirer/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ajouter un jour fermé' })).not.toBeInTheDocument();
+  });
+
+  it('retrait refusé (409) : le motif est affiché clairement', async () => {
+    const user = userEvent.setup();
+    await open(user);
+    post.mockRejectedValueOnce(new ApiFailure({ status: 409, code: 'CLOSED_DAY_LOCKED' }));
+    await user.click(screen.getByRole('button', { name: 'Retirer Inventaire' }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Retirer' }));
+    expect(
+      await screen.findByText(/est passé ou a servi à dater un versement/),
+    ).toBeInTheDocument();
   });
 });

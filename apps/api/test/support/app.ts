@@ -36,6 +36,7 @@ import { applyTrustProxy, tlsServerOptions } from '../../src/processes/bootstrap
 import { PublicProcessModule } from '../../src/processes/public.module';
 import { WorkerRegistry } from '../../src/processes/worker';
 import { applyBatchBody } from '../../src/offline/batches/batch-body';
+import { applyDeskTopupBody } from '../../src/topups/desk/desk-body';
 import { applyProfilePhotoBody } from '../../src/profile/self/photo-body';
 import {
   APP_URL,
@@ -142,6 +143,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<INest
   if (options.apiDocs) mountApiDocs(app, options.apiDocs);
   app.setGlobalPrefix(API_PREFIX);
   applyBatchBody(app);
+  applyDeskTopupBody(app);
   applyProfilePhotoBody(app);
   await app.init();
   if (pinServer) {
@@ -302,6 +304,7 @@ export async function startHttpsApp(
   applyTrustProxy(app, options.trustProxyHops ?? config.trustProxyHops);
   app.setGlobalPrefix(API_PREFIX);
   applyBatchBody(app);
+  applyDeskTopupBody(app);
   applyProfilePhotoBody(app);
   await app.listen(0, '127.0.0.1');
   const { port } = app.getHttpServer().address() as AddressInfo;

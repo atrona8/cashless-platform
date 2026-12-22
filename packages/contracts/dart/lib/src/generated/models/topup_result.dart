@@ -44,7 +44,7 @@ class TopupResult {
   @JsonKey(name: 'balance_after')
   final Balance balanceAfter;
 
-  /// Session de caisse de la recharge (`TOPUP_CASH`) ; null pour une recharge PSP.
+  /// Session de caisse de la recharge (`TOPUP_CASH`, `TOPUP_OTHER`) ; null pour une recharge PSP.
   @JsonKey(name: 'cash_session_id')
   final String? cashSessionId;
   final DepositState? deposit;

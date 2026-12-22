@@ -3,7 +3,7 @@
   "title.operator": "My royalty",
   "subtitle.platform": "Track and decide royalty lines by provider.",
   "subtitle.operator": "Your royalty lines: confirm your payment or contest.",
-  "banner": "The royalty is settled outside the system: do not also pay it through a payout.",
+  "banner": "For an event whose funds are collected by the platform, the royalty is paid by a payout to the platform, which you link here. Otherwise it is settled outside the system: do not pay it by a payout as well.",
   "tabs.label": "Royalty states",
   "tab.ALL": "All",
   "tab.TO_VALIDATE": "To validate",
@@ -82,5 +82,9 @@
   "detail.validationNote": "Validation note",
   "detail.paid": "Payment (date and reference)",
   "detail.created": "Created on",
-  "detail.updated": "Updated on"
+  "detail.updated": "Updated on",
+  "pay.payout": "Payout to the platform",
+  "pay.payout.pick": "Choose the payout",
+  "pay.payout.option": "{amount}, initiated on {date}, reference {ref}",
+  "pay.noPayout": "No confirmed payout to the platform of the same amount for this event. Request it from the event's payouts, then wait for its confirmation."
 }

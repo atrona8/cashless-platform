@@ -38,6 +38,7 @@ export interface MovementCursor {
 const TYPE_LABELS: Record<string, string> = {
   TOPUP: 'Recharge en ligne',
   TOPUP_CASH: 'Recharge en espèces',
+  TOPUP_OTHER: 'Recharge au guichet',
   PROMO_CREDIT: 'Crédit offert',
   PROMO_EXPIRY: 'Expiration du crédit offert',
   ACTIVATION_FEE: 'Frais d’activation',

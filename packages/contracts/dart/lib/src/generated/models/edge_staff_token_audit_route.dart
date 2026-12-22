@@ -10,8 +10,8 @@ enum EdgeStaffTokenAuditRoute {
   activateMedia('activateMedia'),
   @JsonValue('takeDeposit')
   takeDeposit('takeDeposit'),
-  @JsonValue('createCashTopup')
-  createCashTopup('createCashTopup');
+  @JsonValue('createDeskTopup')
+  createDeskTopup('createDeskTopup');
 
   const EdgeStaffTokenAuditRoute(this.json);
 

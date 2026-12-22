@@ -213,6 +213,7 @@
   "objectType.journal_transaction": "Transazione del registro",
   "objectType.jurisdiction_profile": "Profilo di giurisdizione",
   "objectType.kyc_verification": "Verifica dell'identità",
+  "objectType.ledger": "Libro mastro",
   "objectType.media": "Supporto",
   "objectType.media_batch": "Lotto di supporti",
   "objectType.merchant_participation": "Partecipazione di un esercente",
@@ -220,6 +221,7 @@
   "objectType.offline_snapshot": "Istantanea offline",
   "objectType.operator_email_settings": "Impostazioni e-mail dell'operatore",
   "objectType.ops_alarm": "Allarme operativo",
+  "objectType.other_payment": "Altro pagamento",
   "objectType.party": "Parte (operatore, organizzatore o esercente)",
   "objectType.payout": "Pagamento",
   "objectType.phone_model": "Modello di telefono",
@@ -261,7 +263,14 @@
   "action.EDGE_GATEWAY_ROLE_CHANGED": "Ruolo del gateway modificato",
   "action.EDGE_REPLAY_CEILING": "Massimale di riesecuzione raggiunto",
   "action.EDGE_SNAPSHOT_KEY_REGISTERED": "Chiave di istantanea del gateway registrata",
+  "action.PAYOUT_BLOCKED": "Versamento bloccato",
+  "action.PAYOUT_RESULT_ENTERED": "Esito del versamento inserito",
+  "action.PAYOUT_RESULT_REJECTED": "Esito del versamento rifiutato",
+  "action.PAYOUT_UNBLOCKED": "Versamento sbloccato",
+  "action.PAYOUT_VALIDATED": "Versamento convalidato",
+  "action.PAYOUT_VIEWED": "Versamento consultato dalla piattaforma",
   "action.PSP_SECRET_STORED": "Segreto PSP salvato nel caveau",
   "action.PROFILE_VIEWED": "Profilo consultato",
-  "action.PROFILE_PHOTO_VIEWED": "Foto del profilo consultata"
+  "action.PROFILE_PHOTO_VIEWED": "Foto del profilo consultata",
+  "action.RECEIPT_VIEWED": "Foto della ricevuta consultata"
 }

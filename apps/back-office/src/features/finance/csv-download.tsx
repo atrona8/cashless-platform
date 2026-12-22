@@ -1,9 +1,11 @@
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ErrorBanner } from '@/components/error-banner';
+import { ReauthPrompt } from '@/components/reauth-prompt';
 import { ApiFailure, bffDownloadHref, redirectToLogin } from '@/lib/api/bff-client';
 import type { BffOperationId } from '@/lib/api/types';
+import { useWrite } from '@/lib/api/use-write';
 import { useLocale, useT } from '@/lib/i18n';
 import { financeMessages } from './messages';
 import { parseCsv } from '@/lib/csv';
@@ -36,7 +38,8 @@ async function failureOf(res: Response): Promise<ApiFailure> {
 
 /**
  * Téléchargement par `fetch` + `Blob` : le statut est lu, une erreur `problem+json` devient un
- * `ErrorBanner` (au lieu de la page d'erreur brute) et `X-Unmapped-Count` est affiché.
+ * `ErrorBanner` (au lieu de la page d'erreur brute) et `X-Unmapped-Count` est affiché. `REAUTH_REQUIRED` (fichier des
+ * versements, ADR-424) : reconnexion proposée, puis reprise du même format (`useWrite`, clé d'idempotence inutilisée).
  */
 export function CsvDownloadButton({
   op,
@@ -53,13 +56,10 @@ export function CsvDownloadButton({
 }) {
   const t = useT(financeMessages);
   const locale = useLocale();
-  const [running, setRunning] = useState(false);
-  const [error, setError] = useState<unknown>(null);
+  const format = useRef<'csv' | 'xlsx'>('csv');
   const [done, setDone] = useState<{ name: string; unmapped: number | null } | null>(null);
 
-  async function run(format: 'csv' | 'xlsx') {
-    setRunning(true);
-    setError(null);
+  async function download(): Promise<void> {
     setDone(null);
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
@@ -75,12 +75,11 @@ export function CsvDownloadButton({
           redirectToLogin(locale);
           return;
         }
-        setError(failure);
-        return;
+        throw failure;
       }
       const csvName = fileName(res.headers.get('Content-Disposition'), fallbackName);
       let name = csvName;
-      if (format === 'xlsx') {
+      if (format.current === 'xlsx') {
         // Même document que le CSV de l'API, converti dans le navigateur (aucun changement de l'API).
         name = csvName.replace(/\.csv$/i, '') + '.xlsx';
         downloadBytes(name, toXlsx(parseCsv(await res.text())), XLSX_TYPE);
@@ -98,26 +97,32 @@ export function CsvDownloadButton({
       const raw = res.headers.get('X-Unmapped-Count');
       const unmapped = raw !== null && Number.isFinite(Number(raw)) ? Number(raw) : null;
       setDone({ name, unmapped });
-    } catch {
-      setError(new ApiFailure({ status: 0, code: 'NETWORK_ERROR' }));
+    } catch (err) {
+      throw err instanceof ApiFailure ? err : new ApiFailure({ status: 0, code: 'NETWORK_ERROR' });
     } finally {
       clearTimeout(timer);
-      setRunning(false);
     }
   }
+  const { state, submit, reauthenticate } = useWrite(download);
+  const running = state.pending;
+  const run = (wanted: 'csv' | 'xlsx') => {
+    format.current = wanted;
+    void submit();
+  };
 
   return (
     <div className="space-y-2">
       {/* Demande du porteur du 10/12/2026 : tout document généré au moins en CSV et en Excel. */}
       <div className="flex flex-wrap gap-2">
-        <Button variant="secondary" onClick={() => void run('csv')} disabled={disabled || running}>
+        <Button variant="secondary" onClick={() => run('csv')} disabled={disabled || running}>
           {running ? t('download.running') : (label ?? t('download.csv'))}
         </Button>
-        <Button variant="secondary" onClick={() => void run('xlsx')} disabled={disabled || running}>
+        <Button variant="secondary" onClick={() => run('xlsx')} disabled={disabled || running}>
           {t('download.xlsx')}
         </Button>
       </div>
-      {error ? <ErrorBanner error={error} /> : null}
+      {state.needsReauth ? <ReauthPrompt onReauthenticate={reauthenticate} /> : null}
+      {state.failure && !state.needsReauth ? <ErrorBanner error={state.failure} /> : null}
       {done ? (
         <p role="status" className="text-sm text-ink2">
           {t('download.done', { name: done.name })}

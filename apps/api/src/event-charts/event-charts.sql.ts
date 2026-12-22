@@ -91,14 +91,14 @@ export const ALL_SALES_BY_HOUR = `
       FROM t JOIN paid ON paid.transaction_id = t.id GROUP BY 1, 2)
   ${HOURS('by_hour')}`;
 
-/** Recharges créditées au portefeuille, sans celles annulées. */
+/** Recharges créditées au portefeuille (en ligne, en espèces, achats « Autre »), sans celles annulées. */
 const TOPUPS = `
   topup AS (
     SELECT t.id, t.type, t.occurred_at, sum(-p.amount) AS amount
       FROM journal_transaction t
       JOIN posting p ON p.transaction_id = t.id AND p.amount < 0
       JOIN account a ON a.id = p.account_id AND a.purpose = 'WALLET_PAID'
-     WHERE t.event_id = $1 AND t.type IN ('TOPUP', 'TOPUP_CASH') AND ${within('t.occurred_at')}
+     WHERE t.event_id = $1 AND t.type IN ('TOPUP', 'TOPUP_CASH', 'TOPUP_OTHER') AND ${within('t.occurred_at')}
        AND NOT EXISTS (SELECT 1 FROM journal_transaction r WHERE r.reverses_id = t.id)
      GROUP BY t.id)`;
 
@@ -201,11 +201,11 @@ export const UV_TOTALS = `
       LEFT JOIN journal_transaction o ON o.id = t.reverses_id
      WHERE l.scope_type = 'EVENT' AND l.scope_id = $1
      GROUP BY 1)
-  SELECT coalesce(sum(amount) FILTER (WHERE kind IN ('TOPUP', 'TOPUP_CASH')), 0)::text AS sold,
+  SELECT coalesce(sum(amount) FILTER (WHERE kind IN ('TOPUP', 'TOPUP_CASH', 'TOPUP_OTHER')), 0)::text AS sold,
          coalesce(sum(amount) FILTER (WHERE kind = 'PROMO_CREDIT'), 0)::text AS offered,
          coalesce(-sum(amount) FILTER (WHERE kind = 'PURCHASE'), 0)::text AS spent,
-         coalesce(sum(amount) FILTER (WHERE kind NOT IN ('TOPUP', 'TOPUP_CASH', 'PROMO_CREDIT', 'PURCHASE')), 0)::text
-           AS other,
+         coalesce(sum(amount) FILTER (WHERE kind NOT IN ('TOPUP', 'TOPUP_CASH', 'TOPUP_OTHER', 'PROMO_CREDIT',
+           'PURCHASE')), 0)::text AS other,
          coalesce(sum(amount), 0)::text AS remaining
     FROM moves`;
 

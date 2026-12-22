@@ -1,0 +1,389 @@
+{
+  "mission_slug": "rattrapage-spec20-01MACG2E",
+  "mission_number": "",
+  "mission_type": "software-dev",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "Verify FR-001 is satisfied",
+      "proof_type": "manual_review",
+      "evidence": "kitty-specs/rattrapage-spec20-01MACG2E/alignment-inventory.md",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "116 lignes, chaque r\u00e8gle class\u00e9e (WP01)."
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Verify FR-002 is satisfied",
+      "proof_type": "manual_review",
+      "evidence": "kitty-specs/rattrapage-spec20-01MACG2E/alignment-inventory.md",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "D\u00e9cisions du porteur du 21/12/2026 en t\u00eate de l\u2019inventaire ; aucune ligne align\u00e9e sans d\u00e9cision."
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Verify FR-003 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "kitty-specs/rattrapage-spec20-01MACG2E/alignment-inventory.md ; docs/DECISIONS_ADR.md",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "WP21 : les lignes valid\u00e9es sont r\u00e9parties entre les lots, chacune avec son test ; relectures par lot."
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Verify FR-004 is satisfied",
+      "proof_type": "manual_review",
+      "evidence": "kitty-specs/rattrapage-spec20-01MACG2E/alignment-inventory.md",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "Les r\u00e8gles \u00e0 coder par une autre mission restent des \u00e9carts connus."
+    },
+    {
+      "criterion_id": "FR-101",
+      "description": "Verify FR-101 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/topups/desk-topup-other.spec.ts ; apps/api/test/integration/topups/desk-topup.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "createDeskTopup, moyens CASH et OTHER."
+    },
+    {
+      "criterion_id": "FR-102",
+      "description": "Verify FR-102 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/topups/desk-topup-other.spec.ts ; apps/api/test/integration/topups/desk-topup-session.spec.ts ; packages/ledger-sql/tests/tests_desk_other_payment.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "Cinq moyens ; session ouverte et tenue par la personne pr\u00e9sente."
+    },
+    {
+      "criterion_id": "FR-103",
+      "description": "Verify FR-103 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/tests/tests_desk_other_payment.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "\u00ab cinq moyens, cinq comptes \u00bb ; titulaire = d\u00e9tenteur du guichet."
+    },
+    {
+      "criterion_id": "FR-104",
+      "description": "Verify FR-104 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/tests/tests_desk_other_payment.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "TOPUP_OTHER sans conversion refus\u00e9 ; quatre lignes en une \u00e9criture."
+    },
+    {
+      "criterion_id": "FR-105",
+      "description": "Verify FR-105 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/tests/tests_desk_other_payment.sql ; apps/api/test/integration/topups/desk-topup-other.spec.ts ; apps/gateway/test/counter/desk-topup.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "OFFLINE_SYNC et EDGE_SYNC refus\u00e9s (CL093) ; la passerelle refuse \u00ab Autre \u00bb."
+    },
+    {
+      "criterion_id": "FR-106",
+      "description": "Verify FR-106 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/topups/desk-topup-other.spec.ts ; packages/ledger-sql/tests/tests_desk_other_payment.sql ; apps/api/test/integration/topups/desk-topup-refusals.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "Refus entier, sans d\u00e9coupage ; plafond mensuel compris (ADR-423, migration 0143)."
+    },
+    {
+      "criterion_id": "FR-107",
+      "description": "Verify FR-107 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/topups/desk-topup-other.spec.ts ; packages/ledger-sql/tests/tests_desk_other_payment.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "10 000 passe, 10 001 exige une preuve ; r\u00e9glage born\u00e9 par le plafond du prestataire."
+    },
+    {
+      "criterion_id": "FR-108",
+      "description": "Verify FR-108 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/topups/desk-topup-other.spec.ts ; apps/api/test/integration/topups/desk-topup-session.spec.ts ; packages/ledger-sql/tests/tests_desk_other_payment.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "50 001 exige le jeton ; usage unique ; li\u00e9 \u00e0 la requ\u00eate et au terminal ; valideur distinct (CL095)."
+    },
+    {
+      "criterion_id": "FR-109",
+      "description": "Verify FR-109 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/receipts/receipt-read.spec.ts ; apps/api/test/integration/receipts/receipt-purge.spec.ts ; apps/api/test/integration/receipts/receipt-store.spec.ts ; packages/ledger-sql/tests/tests_receipts_gaps_loss.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "Stockage S3 priv\u00e9 au lieu de la base (ADR-417). \u00c9carts accept\u00e9s : OP-N324 (cl\u00e9 dans la configuration), OP-N325."
+    },
+    {
+      "criterion_id": "FR-110",
+      "description": "Verify FR-110 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/cash-sessions/count-by-method.spec.ts ; packages/ledger-sql/tests/tests_cash_close_by_method.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "CL096 si un moyen utilis\u00e9 n\u2019est pas d\u00e9clar\u00e9 ; comptage p\u00e9rim\u00e9 refus\u00e9 (ADR-421)."
+    },
+    {
+      "criterion_id": "FR-111",
+      "description": "Verify FR-111 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/cash-sessions/close-by-method.spec.ts ; packages/ledger-sql/tests/tests_cash_close_by_method.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "\u00c9cart de chaque moyen imput\u00e9 au payeur des \u00e9carts."
+    },
+    {
+      "criterion_id": "FR-112",
+      "description": "Verify FR-112 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/cash-sessions/desk-debt-other.spec.ts ; packages/ledger-sql/tests/tests_cash_close_by_method.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "D\u00e9p\u00f4t \u00e0 deux ; d\u00e9p\u00f4t sup\u00e9rieur \u00e0 la dette refus\u00e9."
+    },
+    {
+      "criterion_id": "FR-113",
+      "description": "Verify FR-113 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/other-payments/gaps.spec.ts ; packages/ledger-sql/tests/tests_receipts_gaps_loss.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "Unicit\u00e9 par compte, source et r\u00e9f\u00e9rence."
+    },
+    {
+      "criterion_id": "FR-114",
+      "description": "Verify FR-114 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/other-payments/gaps.spec.ts ; apps/back-office/test/ui/finance/other-payments.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "listOtherPaymentGaps ; rapprochement apr\u00e8s fermeture."
+    },
+    {
+      "criterion_id": "FR-115",
+      "description": "Verify FR-115 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/other-payments/loss.spec.ts ; packages/ledger-sql/tests/tests_receipts_gaps_loss.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "OTHER_PAYMENT_LOSS \u00e0 deux personnes. OP-N384 (annulation d\u2019une perte) reste ouvert."
+    },
+    {
+      "criterion_id": "FR-116",
+      "description": "Verify FR-116 is satisfied",
+      "proof_type": "manual_review",
+      "evidence": "docs/notes/equipe-terminal-mission-C.md ; docs/notes/equipe-terminal-mission-RS.md ; tools/contract-stability/contract-baseline.json",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "Retrait d\u00e9clar\u00e9 (ADR-307) ; notes \u00e9crites et relues avant la fusion. Leur ENVOI aux \u00e9quipes appartient au porteur et n\u2019est pas fait \u00e0 cette date."
+    },
+    {
+      "criterion_id": "FR-117",
+      "description": "Verify FR-117 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/topups/desk-topup.spec.ts ; apps/api/test/integration/topups/desk-topup-refusals.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "Suites des esp\u00e8ces reprises sous createDeskTopup."
+    },
+    {
+      "criterion_id": "FR-118",
+      "description": "Verify FR-118 is satisfied",
+      "proof_type": "manual_review",
+      "evidence": "docs/SPECIFICATION.md",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "SPEC 1.4 (WP02)."
+    },
+    {
+      "criterion_id": "FR-201",
+      "description": "Verify FR-201 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/media/release-breakage.spec.ts ; apps/api/test/integration/media/release-chaining.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "Mode C jamais rendu : 409 DEPOSIT_NOT_REFUNDABLE (ADR-415)."
+    },
+    {
+      "criterion_id": "FR-202",
+      "description": "Verify FR-202 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/media/deposit-freeze.spec.ts ; packages/ledger-sql/tests/tests_deposit_freeze.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "Garde d\u00e8s la sortie de DRAFT, plus stricte que la publication, que la mission RV cr\u00e9era."
+    },
+    {
+      "criterion_id": "FR-203",
+      "description": "Verify FR-203 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/media/release-confirmed-breakage.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "409 BREAKAGE_MISMATCH sous verrou, rien d\u2019\u00e9crit ; OP-N225 lev\u00e9."
+    },
+    {
+      "criterion_id": "FR-204",
+      "description": "Verify FR-204 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/media/release-chaining.spec.ts ; apps/api/test/integration/media/release.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "Aucun remboursement de solde ; remise en stock POOL."
+    },
+    {
+      "criterion_id": "FR-301",
+      "description": "Verify FR-301 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/payouts/payout-schedule.spec.ts ; packages/ledger-sql/tests/tests_payout_schedule.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "Jamais avant SETTLING ni avant les six \u00e9tapes."
+    },
+    {
+      "criterion_id": "FR-302",
+      "description": "Verify FR-302 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/tests/tests_payout_schedule.sql ; apps/api/test/integration/closed-days/closed-days.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "Jours ouvr\u00e9s du pays moins les jours ferm\u00e9s du prestataire."
+    },
+    {
+      "criterion_id": "FR-303",
+      "description": "Verify FR-303 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/payouts/payout-schedule.spec.ts ; packages/ledger-sql/tests/tests_payout_schedule.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "Une personne valide : \u00e9cart accept\u00e9 OP-N378 (ADR-413)."
+    },
+    {
+      "criterion_id": "FR-304",
+      "description": "Verify FR-304 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/payouts/payout-schedule.spec.ts ; packages/ledger-sql/tests/tests_payout_schedule.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "CL099 : qui a saisi ne valide pas ; refus d\u2019une saisie (ADR-418)."
+    },
+    {
+      "criterion_id": "FR-305",
+      "description": "Verify FR-305 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/payouts/payout-schedule.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "Lecture par une fonction \u00e9troite, journalis\u00e9e. OP-N237 lev\u00e9 en partie seulement."
+    },
+    {
+      "criterion_id": "FR-306",
+      "description": "Verify FR-306 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/payouts/payout-schedule.spec.ts ; packages/ledger-sql/tests/tests_14i_closed_days.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "Jour pass\u00e9 ou ayant dat\u00e9 un versement pr\u00e9par\u00e9 ou bloqu\u00e9 : 409."
+    },
+    {
+      "criterion_id": "FR-307",
+      "description": "Verify FR-307 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/payouts/payout-schedule.spec.ts ; packages/ledger-sql/tests/tests_payout_schedule.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "Alerte au-del\u00e0 de 48 h."
+    },
+    {
+      "criterion_id": "FR-401",
+      "description": "Verify FR-401 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/tests/tests_reminders_enrollment.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "E-mail et notification du back-office (ADR-414) ; 1 h, 6 h, puis chaque jour."
+    },
+    {
+      "criterion_id": "FR-402",
+      "description": "Verify FR-402 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/tests/tests_reminders_enrollment.sql ; apps/api/test/integration/operator-console/dashboard.spec.ts ; apps/back-office/test/ui/operator-dashboard/dashboard.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "Escalade au 4e envoi, apr\u00e8s trois rappels ; ligne CLOSING_LATE."
+    },
+    {
+      "criterion_id": "FR-403",
+      "description": "Verify FR-403 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/offline/policy.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "OFFLINE_LIMITS_CHANGE \u00e0 deux. Le r\u00e9glage d\u2019un seul terminal (setDeviceOfflinePolicy) reste imm\u00e9diat (ADR-373)."
+    },
+    {
+      "criterion_id": "FR-404",
+      "description": "Verify FR-404 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/notifications/enrollment-alerts.spec.ts ; packages/ledger-sql/tests/tests_reminders_enrollment.sql ; apps/back-office/test/ui/operator-preferences/enrollment-settings.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "Refus r\u00e9glable de 3 \u00e0 10 (ADR-425) ; alerte r\u00e9glable."
+    },
+    {
+      "criterion_id": "FR-501",
+      "description": "Verify FR-501 is satisfied",
+      "proof_type": "manual_review",
+      "evidence": "docs/SPECIFICATION.md",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-22T20:47:30+00:00",
+      "notes": "SPEC 1.4 \u00e9crite par WP02 avant les lots de code."
+    }
+  ],
+  "negative_invariants": []
+}

@@ -1,5 +1,5 @@
 // Routes de guichet servies par la passerelle (WP22) : `activateMedia`, `takeDeposit`,
-// `createCashTopup`. Chemins et formats du contrat (`/v1`), aucune route ajoutée : chacune porte
+// `createDeskTopup`. Chemins et formats du contrat (`/v1`), aucune route ajoutée : chacune porte
 // `@ServedOperation`. Trois preuves de terminal (nonce laissé à l'opération), puis jeton de
 // personne (`StaffTokenGuard`, R-20).
 import {
@@ -19,7 +19,7 @@ import { DeviceProofs, DeviceProofsGuard } from '../../device-proofs/device-proo
 import { ProblemFilter } from '../../device-proofs/problem';
 import { ServedOperation } from '../../processes/served-operations';
 import { StaffTokenGuard } from '../../staff/staff-token.guard';
-import { CashTopupService } from './cash-topup.service';
+import { DeskTopupService } from './desk-topup.service';
 import { DepositService } from './deposit.service';
 import { MediaActivationService } from './media-activation.service';
 
@@ -27,17 +27,17 @@ import { MediaActivationService } from './media-activation.service';
 @UseFilters(ProblemFilter)
 export class CounterController {
   constructor(
-    @Inject(CashTopupService) private readonly topups: CashTopupService,
+    @Inject(DeskTopupService) private readonly topups: DeskTopupService,
     @Inject(MediaActivationService) private readonly activations: MediaActivationService,
     @Inject(DepositService) private readonly deposits: DepositService,
   ) {}
 
-  @Post('topups/cash')
+  @Post('topups/desk')
   @HttpCode(201)
   @UseGuards(DeviceProofsGuard, StaffTokenGuard)
   @DeviceProofs({ nonce: 'operation' })
-  @ServedOperation('createCashTopup')
-  createCashTopup(
+  @ServedOperation('createDeskTopup')
+  createDeskTopup(
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
     @Body() body: unknown,

@@ -96,12 +96,12 @@ describe('jours fermés', () => {
     expect(dated.body).toMatchObject({ kind: 'DATED', on_date: `${year}-06-15`, month_day: null });
     expect(contractViolations('ClosedDay', dated.body)).toEqual([]);
 
-    const trail = await audits('CLOSED_DAY_ADDED');
+    const ids = [weekly, fixed, dated].map((r) => r.body.closed_day_id as string);
+    // Le journal est commun à la base : seules les trois lignes de ce test sont lues.
+    const trail = (await audits('CLOSED_DAY_ADDED')).filter((row) => ids.includes(row.object_id));
     expect(trail).toHaveLength(3);
     expect(trail.every((row) => row.operator_id === null)).toBe(true);
-    expect(trail.map((row) => row.object_id).sort()).toEqual(
-      [weekly, fixed, dated].map((r) => r.body.closed_day_id as string).sort(),
-    );
+    expect(trail.map((row) => row.object_id).sort()).toEqual(ids.sort());
   });
 
   it('liste : trois natures dans l’ordre, dates de l’année seulement, bandeau selon l’année', async () => {
@@ -274,13 +274,8 @@ describe('jours fermés', () => {
       await ownerRows<{ id: string }>(`SELECT id FROM closed_day WHERE country_code = 'SN' LIMIT 1`)
     )[0]!.id;
     const before = await count();
-    for (const who of [
-      w.operatorAdminA,
-      w.organizerAdminA,
-      w.supervisorA,
-      w.cashierA,
-      w.cashierB,
-    ]) {
+    // L'administrateur prestataire a ses propres jours (ADR-413) : voir payout-schedule.spec.ts.
+    for (const who of [w.organizerAdminA, w.supervisorA, w.cashierA, w.cashierB]) {
       expect((await list(who.token, `country_code=${COUNTRY}`)).status).toBe(403);
       expect(
         (await add(who.token, { country_code: COUNTRY, kind: 'WEEKLY', weekday: 1, label: 'x' }))

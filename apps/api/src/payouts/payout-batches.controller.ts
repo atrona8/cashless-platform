@@ -3,14 +3,18 @@
 // `exportPayoutBatch`). La demande est à deux personnes (ADR-74) : `202`, rien d'écrit.
 import { Body, Controller, Get, HttpCode, Param, Post, Query, Req, Res } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { RequireRecentAuth } from '../identity/recent-auth.guard';
 import { respondAccepted } from '../approval/approval.service';
 import {
   Idempotent,
   IdempotentTransaction,
   type IdempotentTx,
 } from '../idempotency/idempotent.decorator';
+import { isPlatformPerson } from '../idempotency/platform-person';
+import { notFound } from '../organization/platform/platform.dto';
 import { TenantAccess } from '../organization/tenant/tenant-access';
 import { PAYOUT_ROLES, PayoutActions } from './payout-action';
+import { PayoutTargets } from './payout-target';
 import { parseBatchBody, parseBatchFilter, parsePageLimit, parseStatusFilter } from './payouts.dto';
 import { PayoutsService } from './payouts.service';
 
@@ -20,6 +24,7 @@ export class PayoutBatchesController {
     private readonly access: TenantAccess,
     private readonly actions: PayoutActions,
     private readonly payouts: PayoutsService,
+    private readonly targets: PayoutTargets,
   ) {}
 
   @Get('payout-entitlements')
@@ -64,7 +69,7 @@ export class PayoutBatchesController {
   }
 
   @Get('payouts')
-  listPayouts(
+  async listPayouts(
     @Req() req: Request,
     @Param('ledger_id') ledgerId: string,
     @Query('status') status?: string,
@@ -72,7 +77,13 @@ export class PayoutBatchesController {
     @Query('cursor') cursor?: string,
     @Query('limit') limit?: string,
   ) {
-    const actor = this.access.actor(req, PAYOUT_ROLES);
+    // Plateforme (ADR-413) : le prestataire est celui du grand livre ; `LEGACY` reste refusé.
+    if (isPlatformPerson(req)) {
+      const target = await this.targets.ofLedger(req, ledgerId);
+      if (!target) throw notFound();
+      this.targets.aim(req, target);
+    }
+    const actor = this.access.actor(req, ['PLATFORM_ADMIN', ...PAYOUT_ROLES]);
     const filters = {
       status: parseStatusFilter(status),
       approvalRequestId: parseBatchFilter(batch),
@@ -83,8 +94,12 @@ export class PayoutBatchesController {
     );
   }
 
-  /** Non rejouée par l'idempotence (WP01) : chaque export est audité. */
+  /**
+   * Non rejouée par l'idempotence (WP01) : chaque export est audité. Le fichier porte les numéros et les IBAN en
+   * clair : authentification de moins de 300 s exigée (ADR-424).
+   */
   @Get('payout-batches/:approval_request_id/export')
+  @RequireRecentAuth()
   async exportBatch(
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,

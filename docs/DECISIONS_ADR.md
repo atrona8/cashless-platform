@@ -382,6 +382,19 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-410 | Noms rendus avec chaque vente ; nom du vendeur lisible par tous ceux qui voient la vente (mission 14o, OP-N377) | Acceptée, décision du porteur du 21/12/2026 |
 | ADR-411 | La SPEC passe au premier rang de la règle de priorité (R1 de la SPEC 2.0) ; tests, schéma et contrat alignés sur elle ; modifie ADR-307 et ADR-394 | Acceptée, décision du porteur du 21/12/2026, risque accepté |
 | ADR-412 | Mission RS : restes de C, D, F et G de la SPEC 2.0 en une mission, avec le code, avant MU ; modifie l'ordre d'ADR-408 et de D-046 | Acceptée, décision du porteur du 21/12/2026, risque accepté |
+| ADR-413 | Versement unique préparé par le système, validé par une personne de la plateforme ; la plateforme agit sur le versement, le prestataire le lit ; redevance liée à un versement `PLATFORM` (mission RS, OP-N378) | Acceptée, décision du porteur du 21/12/2026, risque accepté |
+| ADR-414 | Rappels de clôture par e-mail et notification du back-office seulement ; SMS et WhatsApp retirés de ces rappels (mission RS) ; modifie ADR-335 | Acceptée, décision du porteur du 21/12/2026 |
+| ADR-415 | Pas de restitution d'un bracelet dont la caution est de mode C (mission RS) | Acceptée, décision du porteur du 21/12/2026 |
+| ADR-416 | Photo du reçu d'un achat « Autre » contre-passé gardée sans échéance, en attendant la durée maximale fixée avec le juriste (OP-N325) ; complète ADR-352 | Acceptée, décision du porteur du 22/12/2026 |
+| ADR-417 | Photos (reçus « Autre », puis profil) dans un stockage S3 privé, chiffrées par l'API, au lieu de la base ; modifie ADR-352 et ADR-354 | Acceptée, décision du porteur du 22/12/2026 |
+| ADR-418 | Modèle `PLATFORM` : redevance et casse légale versées sur demande à deux personnes ; résultat de versement refusable puis ressaisi ; complète ADR-413 | Acceptée, décision du porteur du 22/12/2026 |
+| ADR-419 | Contre-passation partielle d'un achat « Autre » admise par la base tant qu'aucune route ne la permet (OP-N379) | Acceptée, décision du porteur du 22/12/2026 |
+| ADR-420 | Décisions issues des relectures de WP09, WP10, WP15 et WP17 | Acceptée, décision du porteur du 22/12/2026 |
+| ADR-421 | Pas de fermeture de caisse sur un comptage périmé | Acceptée, décision du porteur du 22/12/2026 |
+| ADR-422 | Comptage au back-office quand le terminal de la caisse est révoqué | Acceptée, décision du porteur du 22/12/2026 |
+| ADR-423 | Le plafond mensuel compte les achats « Autre » | Acceptée, décision du porteur du 22/12/2026 |
+| ADR-424 | Connexion récente exigée pour exporter les versements | Acceptée, décision du porteur du 22/12/2026 |
+| ADR-425 | Seuil d'essais d'enrôlement réglable de 3 à 10, et non de 3 à 20 ; modifie ADR-285 | Acceptée, décision du porteur du 21/12/2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -5358,7 +5371,7 @@ Décisions du porteur du 02/12/2026, prises au plan de la mission B (`retrait-re
   - **Tests de borne** : `tests_refund_removal.sql`, `tests_refund_drops.sql`, `tests_edge_fixes.sql`,
     `tests_edge_counter_ops.sql`, `tests_psp_topups.sql` (cas « contestation tardive : refusée (CL003, OP-N222) ») ;
     Jest `late-chargeback-refused.spec.ts`, `release-breakage.spec.ts`, `release-chaining.spec.ts`,
-    `no-balance-refund.spec.ts`, `cash-topup.spec.ts`, `removed-settings.spec.ts`, `contract-refund-removal.spec.ts`,
+    `no-balance-refund.spec.ts`, `desk-topup.spec.ts` (renommé le 22/12/2026, mission RS), `removed-settings.spec.ts`, `contract-refund-removal.spec.ts`,
     `check.test.mjs`. Les fiches 9a, 9b et 9c citent des tests supprimés avec leur domaine : leurs noms y sont écrits
     sans guillemets obliques, à titre d'historique.
   - **Écarts au plan** : forme `required` de l'outil de stabilité (valeurs déjà épinglées admises à côté d'un retrait
@@ -6709,6 +6722,23 @@ Décision du porteur : 10/12/2026 ADR-341.
   rapprochement a posteriori. Production fermée par OP-B3.
 - **Références.** SPEC 2.0 §5, §8.5, §11.2, §11.3 ; `kitty-specs/guichet-deux-detenteurs-01M9K9KD/plan.md`.
 
+**Complément du 22/12/2026 (mission RS, WP08), confirmé par le porteur.** `createDeskTopup` entre dans la liste fermée des
+opérations du jeton d'approbation (`ApprovalTokenCreate.operation_id`, `createApprovalToken`) : le contrat l'avait omis, et tout
+achat « Autre » au-dessus de `other_payment_supervisor_threshold` était refusé. Règles du jeton inchangées (SPEC §3.4) : 5 min,
+usage unique, lié à l'action et au terminal, valideur `SUPERVISOR` de l'événement distinct du caissier. Risque accepté : un
+superviseur complice ou un code volé permet un gros achat « Autre » sans paiement réel ; le rapprochement avec le relevé (§11.3)
+le fait apparaître après coup.
+
+**Écarts constatés à l'implémentation (mission RS, 22/12/2026).** Migrations `0136` à `0138`, puis `0142` à `0144`. Renforcements :
+
+- une opération en espèces n'est admise que sur la session de caisse de la personne elle-même, au central comme à la passerelle ;
+- une perte n'est demandée et exécutée que si la session de caisse de l'achat est fermée ;
+- une session ne se ferme pas sur un comptage périmé (ADR-421) ;
+- le plafond mensuel compte `TOPUP_OTHER` dans le refus, la marge annoncée et la passerelle (ADR-423).
+
+Limites consignées : comptage de la session d'un autre caissier refusé par l'API seule, pas par la base ; contre-passation partielle
+admise par la base (ADR-419, OP-N379) ; argent reçu après une perte (OP-N384) ; comptage sans terminal (ADR-422, OP-N385).
+
 ## ADR-352 — Photo du reçu « Autre » chiffrée en base, clé dans la configuration du processus
 
 - **Statut** : Acceptée par le porteur le 11/12/2026 (`DM-01M9KACSPWAK6D58NJFFC8YRGF`, `DM-01M9KAD17R70BH320981TVEEMS`).
@@ -6728,6 +6758,20 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Tests de borne.** Lecture refusée à tout autre rôle ; démarrage refusé en production sans anneau ; aucun octet de
   photo dans les journaux des tests.
 - **Alternatives écartées.** S3 chiffré par KMS (nouveau service externe, production fermée jusqu'à un essai réel).
+
+**Livré par la mission RS (22/12/2026).** Lieu de stockage modifié par ADR-417 : le chiffré est dans un compartiment S3 privé,
+`receipt_photo` n'en garde que la référence. Le chiffrement, les lecteurs, l'audit et les durées ne changent pas.
+
+- L'anneau n'est lu que par le processus public (`receiptKeyringSettings()`, hors de `loadConfig`) : les autres processus démarrent
+  sans lui et ne peuvent pas ouvrir une photo.
+- Configuration de production du processus public : `RECEIPT_KEYRING`, `RECEIPT_ACTIVE_KID`, `PHOTO_STORE` (`real`, valeur par
+  défaut en production ; `fake` y est refusé) et `PHOTO_STORE_BUCKET`, distinct du compartiment des scellements. Maintenance :
+  `PHOTO_STORE`, `PHOTO_STORE_BUCKET` et `RECEIPT_PURGE_INTERVAL_SECONDS` (60 à 86 400, 86 400 par défaut), jamais l'anneau.
+- Le vrai stockage reste refusé au démarrage tant que `photo-store` n'est pas dans `PRODUCTION_ENABLED_SERVICES`, liste vide aujourd'hui :
+  il y entre après un essai réel (mission HE).
+- `PHOTO_STORE_DIR` ne sert qu'au stockage factice, hors production.
+- Stockage indisponible : `503`, rien n'est écrit. `device-keys-503.spec.ts` comptait les réponses `503` du contrat sans ces deux
+  opérations ; il les compte désormais.
 
 ## ADR-353 — Profil de l'utilisateur : la minimisation de §13.5 est élargie
 
@@ -7701,3 +7745,143 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Risque accepté.** C change le contrat avant RV, qui devait le négocier en une fois : RV repart du contrat après RS.
 - **Référence.** `PROMPTS-A-ENVOYER.md`, mission RS ; `PRD.md` §8.
 
+## ADR-413 — Versement unique préparé par le système et validé par une personne de la plateforme
+
+- **Statut** : Acceptée, décision du porteur du 21/12/2026 (mission RS, `DM-01MACGM8N84GRGKGH4F5FFHNKG`, `DM-01MACGMG3KAQS4EVB7ZMAAG4D0`, `DM-01MACGMQEFC7D4CC0YF2H06Y0Z`). Applique ADR-295 et ADR-296 au modèle `PLATFORM` (ADR-313). **Écart consigné : OP-N378** (contrôle humain réduit).
+- **Contexte.** Le versement unique de la plateforme au prestataire était préparé par une personne et validé par une seconde (`create_payout_batch`), par le prestataire lui-même. ADR-295 veut une préparation par le système, à date connue ; ADR-296 une validation par celui qui paie.
+- **Décision.** (1) Le système prépare le versement à `ends_at` + délai, jamais avant `SETTLING`, sans écriture au grand livre. (2) Un `PLATFORM_ADMIN` le valide ; la validation écrit `PAYOUT_INITIATED`, montant relu et borné au justificatif. (3) La plateforme bloque et débloque avec un motif visible du prestataire. (4) Le résultat (payé ou échec) est saisi par un `PLATFORM_ADMIN` et validé par un autre (ADR-397). (5) Le prestataire lit son versement, sa date et le motif ; il ne le prépare plus (réduction de droits). (6) Le justificatif est lisible par le `PLATFORM_ADMIN` (OP-N237 levé). (7) Une ligne de redevance ne passe `PAID` qu'avec un versement `CONFIRMED` au bénéficiaire `PLATFORM`, même événement et même montant ; un second paiement est refusé.
+- **Risque.** Une seule personne de la plateforme engage l'argent à verser, contre deux avant.
+- **Mission qui le lève.** HE (alertes et second facteur), ou demande du porteur : validation remise à deux personnes.
+- **Condition de levée.** Second facteur obligatoire pour `PLATFORM_ADMIN` et alerte à chaque validation, ou retour à la validation à deux.
+- **Test de borne.** La validation est refusée à toute personne qui n'est pas `PLATFORM_ADMIN`, à tout montant supérieur au justificatif et à tout bénéficiaire hors `OPERATOR`, `PLATFORM`, `LEGAL` ; la préparation est refusée à toute personne ; le résultat validé par la personne qui l'a saisi est refusé (mission RS, lot des versements).
+- **À faire relire par une personne** : la fonction de préparation, `settle_payout`, les droits de `cashless_maint` et `cashless_platform`.
+
+## ADR-414 — Rappels de clôture par e-mail et notification du back-office seulement
+
+- **Statut** : Acceptée, décision du porteur du 21/12/2026 (mission RS). **Modifie ADR-335** : le SMS n'est plus un canal des rappels de clôture ni de leur escalade ; WhatsApp non plus (mission W). Revient aux canaux de l'ADR-306, point 1.
+- **Contexte.** ADR-335 (10/12/2026) avait ajouté le SMS à ces rappels, puis la mission W WhatsApp. Le cadrage de RS écrivait « aucun SMS » par hypothèse ; la contradiction a été soumise au porteur.
+- **Décision.** Un rappel ou une escalade crée une notification du back-office et un e-mail, rien d'autre. Le processus `notifier`, les comptes SMS et WhatsApp et les codes à usage unique ne changent pas.
+- **Risque.** Un organisateur qui ne lit ni ses e-mails ni le back-office ne voit pas le retard ; l'escalade aux `OPERATOR_ADMIN` après trois rappels le limite. Aucun affaiblissement de la sécurité.
+- **Portée par** : mission RS, WP17. **Test** : un rappel et une escalade ne créent aucune livraison `SMS` ni `WHATSAPP`.
+
+## ADR-415 — Pas de restitution d'un bracelet dont la caution est de mode C
+
+- **Statut** : Acceptée, décision du porteur du 21/12/2026 (mission RS, WP13). Complète ADR-302 (point 6) et ADR-412.
+- **Contexte.** La SPEC (§7.9) dit qu'une caution de mode C (`FROM_BALANCE`) n'est jamais rendue, « c'est le prix du bracelet », et qu'elle s'acquiert à la clôture du lot (`DEPOSIT_FORFEITED`). Elle ne disait pas ce que devient la restitution d'un tel bracelet au guichet. WP13 a constaté qu'elle échouait sur `DEPOSIT_OUTSTANDING` : `release_media` (0105) exige une caution qui ne soit pas `HELD`.
+- **Décision.** Le festivalier garde un bracelet dont la caution de mode C est `HELD`. Sa restitution est refusée par `409 DEPOSIT_NOT_REFUNDABLE`, sans rien écrire, quelle que soit la demande de rendu. La caution s'acquiert à la clôture du lot, comme avant. Aucune écriture au grand livre ne s'ajoute, et `release_media` ne change pas.
+- **Options écartées.** Acquérir la caution à la restitution : cette écriture tomberait hors de la phase `SETTLING`. Délier le bracelet en gardant la caution `HELD` : il faudrait modifier `release_media` et interdire la réémission du bracelet.
+- **Risque.** Un bracelet de mode C ne se réemploie pas pendant l'événement. Aucun affaiblissement de la sécurité.
+- **Portée par** : mission RS, WP13. **Test** : la restitution d'un bracelet de mode C dont la caution est `HELD` rend `409 DEPOSIT_NOT_REFUNDABLE`, avec ou sans demande de rendu, et n'écrit rien.
+
+## ADR-416 — Photo du reçu d'un achat « Autre » contre-passé : gardée, durée maximale à fixer
+
+- **Statut** : Acceptée, décision du porteur du 22/12/2026 (mission RS, WP05). Complète ADR-352.
+- **Contexte.** L'effacement à 90 jours part du rapprochement ou de la perte confirmée. Un achat contre-passé ne connaît ni l'un ni l'autre, sauf s'il était déjà rapproché : sa photo n'a alors aucune échéance. Constat de l'implémentation de WP05.
+- **Décision.** La photo est gardée et le cas rejoint OP-N325. Aucune échéance n'est posée à la contre-passation. Si une ligne de relevé est ensuite rapprochée de cet achat, l'échéance habituelle de 90 jours s'applique (ADR-352).
+- **Options écartées.** Effacer 90 jours après la contre-passation (recommandation de l'agent) ; effacer dès la contre-passation, ce qui supprime la preuve en cas de contestation.
+- **Risque.** Donnée personnelle gardée sans durée maximale. La photo reste chiffrée et lisible par `ORGANIZER_ADMIN` et `OPERATOR_ADMIN` seulement.
+- **Condition de levée** : durée maximale fixée par le porteur avec le juriste, avant la production, puis codée pour les achats jamais rapprochés et contre-passés. **Mission qui lève** : celle qui porte OP-N325 (mission d'hébergement).
+- **Test** (WP19) : seuls ces deux cas laissent `purge_after` vide ; un achat rapproché ou en perte a toujours une échéance.
+
+## ADR-417 — Photos dans un stockage S3 privé, chiffrées par l'API
+
+- **Statut** : Acceptée, décision du porteur du 22/12/2026 (mission RS). Modifie ADR-352 et ADR-354 sur le lieu de stockage seulement : chiffrement, lecteurs, audit et durées ne changent pas.
+- **Contexte.** ADR-352 et ADR-354 rangent les photos chiffrées dans PostgreSQL, parce que le S3 du projet (scellements) est en Object Lock COMPLIANCE, sans suppression possible. Le porteur attendait un stockage S3.
+- **Décision.** Un second compartiment S3, privé, sans Object Lock ni versions conservées, distinct de celui des scellements. L'API chiffre la photo (AES-256-GCM, anneau actuel) avant l'envoi : S3 ne reçoit jamais de clair. La base garde la clé d'objet (UUID aléatoire, sans donnée personnelle), l'empreinte du chiffré, le `kid`, le type, la taille, l'échéance et la date d'effacement.
+- **Ordre des écritures.** Envoi déclaré en base et validé, objet envoyé, puis achat et référence écrits dans une même transaction. Un envoi jamais rattaché après 24 heures est effacé. L'effacement supprime l'objet d'abord, puis date `purged_at` : une panne se rejoue sans perte ni oubli.
+- **Droits S3.** Processus public : écrire et lire, ni supprimer ni lister. Maintenance : supprimer seulement ; elle n'a pas la clé. Accès public bloqué, TLS exigé.
+- **Hors production.** Stockage factice dans un dossier local. Il est refusé en production, avec un test ; le vrai est refusé aussi tant qu'il n'est pas essayé (`PRODUCTION_ENABLED_SERVICES`).
+- **Risque.** L'effacement n'est plus dans la transaction de la base : entre l'échéance et la suppression de l'objet, la photo existe encore, mais l'API refuse de la servir dès l'échéance (410). Le guichet dépend de S3 pour une preuve par photo ; les 4 caractères de la référence restent possibles, et l'API répond `503` (décision du porteur du 22/12/2026 : `createDeskTopup` et `getOtherPaymentReceipt`), sans rien créditer. La clé reste dans la configuration du processus public (OP-N324, OP-N326, inchangés).
+- **Portée par** : reçus, mission RS (WP05, WP07) ; photos de profil, mission PS ; compartiment réel, région et droits IAM, mission HE.
+- **Tests.** Démarrage de production refusé avec le factice ; objet S3 illisible sans la clé ; envoi orphelin effacé, envoi rattaché jamais ; photo échue refusée avant même la suppression ; reprise après panne de S3.
+
+## ADR-418 — Redevance et casse légale demandées à deux ; résultat d'un versement refusable
+
+- **Statut** : Acceptée, décisions du porteur du 22/12/2026 (mission RS, relecture de WP14). Complète ADR-413 et ADR-397.
+- **Contexte.** La SPEC refusait `requestPayoutBatch` en entier sur un grand livre `PLATFORM`, alors que le système ne prépare que le versement du prestataire : la redevance et la casse due au compte légal n'avaient plus de voie, et `CLOSED` devenait impossible. Par ailleurs, un résultat mal saisi ne pouvait être ni corrigé ni refusé.
+- **Décision.** (1) Sur un grand livre `PLATFORM`, `requestPayoutBatch` reste ouvert aux bénéficiaires `PLATFORM` et `LEGAL`, avec les droits et les deux personnes d'aujourd'hui (`OPERATOR_ADMIN`, puis approbation). Il est refusé pour `OPERATOR` (`CL098`). (2) `rejectPayoutResult` : un `PLATFORM_ADMIN` refuse un résultat saisi et pas encore validé, avec un motif obligatoire ; l'action est tracée, rien n'est écrit au grand livre, le versement reste `INITIATED`, et un résultat peut être ressaisi. La validation exige toujours une autre personne que celle de la dernière saisie, et elle porte sur la saisie que cette personne a lue (numéro de saisie renvoyé avec la validation ou le refus).
+- **Options écartées.** Demande par la plateforme à deux ; préparation par le système (aurait élargi OP-N378) ; laisser le résultat faux sans issue.
+- **Risque.** Le prestataire peut retarder la demande de versement de la redevance : l'événement ne passe alors pas `CLOSED`. Aucun droit nouveau sur l'argent.
+- **Portée par** : mission RS, WP14 (base), WP15 (contrat et API), WP16 (écran).
+- **Test.** `OPERATOR` refusé, `PLATFORM` et `LEGAL` admis à deux personnes ; refus sans motif, sans saisie ou après validation rejeté ; après un refus, la personne qui ressaisit ne valide pas.
+
+## ADR-419 — Contre-passation partielle d'un achat « Autre »
+
+- **Statut** : Acceptée, décision du porteur du 22/12/2026 (mission RS, WP05). OP-N379.
+- **Contexte.** La base accepte de contre-passer une partie d'un `TOPUP_OTHER` ; le comptage par moyen (`0137`) et ses tests s'appuient dessus. L'achat sort alors des écarts et le reste ne peut plus être passé en perte (`CL082`).
+- **Décision.** Garder ce comportement tant qu'aucune route de l'API ne contre-passe un achat « Autre ».
+- **Risque.** Avec un accès SQL sous `cashless_app` seulement : un écart pourrait être masqué par une contre-passation de 1 XOF. Aucun chemin par l'API.
+- **Condition de levée** : avant toute route qui contre-passe un achat « Autre ». Soit la contre-passation partielle est refusée, soit le reste demeure en écart et la perte se borne à ce reste. **Mission qui lève** : celle qui ajoute cette route.
+- **Test de borne** : WP19 vérifie qu'aucune route de l'API n'écrit de `REVERSAL` sur un `TOPUP_OTHER`.
+
+## ADR-420 — Décisions issues des relectures de WP09, WP10, WP15 et WP17
+
+- **Statut** : Acceptée, décisions du porteur du 22/12/2026 (mission RS). Complète ADR-313, ADR-315, ADR-351, ADR-413, ADR-414 et ADR-418.
+- **Décision.**
+  1. **Essais d'enrôlement (écart accepté, OP-N382).** Le réglage de 3 à 10 vaut pour un code ouvert ; inconnu, utilisé ou expiré, le seuil reste à 6. Le moment du `429` peut donc révéler qu'un code est ouvert.
+  2. **Versement `PREPARED`.** `Payout.approval_request_id` et `Payout.approved_by` restent présents et valent `null` tant que personne n'a validé.
+  3. **Argent reçu après une perte (OP-N384).** Le rapprochement est refusé (`409 CONFLICT_STATE`), la ligne reste non rapprochée et visible. L'import d'un relevé n'échoue pas pour autant.
+  4. **Rappels en `SETTLING`.** Mêmes échéances et même escalade que `CLOSING` et `RECONCILING`.
+  5. **Langue des rappels (OP-N383).** Reportée à une mission suivante.
+  6. **Moyen « Autre » sans achat.** Un total non nul déclaré est refusé ; la SPEC §11.2, qui en faisait un surplus, est corrigée.
+  7. **Lectures de la plateforme.** Toute lecture d'un versement ou de son justificatif par une personne de la plateforme chez un prestataire est journalisée au nom de cette personne (condition d'ADR-315).
+  8. **Compte légal.** `requestPayoutBatch` accepte une ligne `LEGAL`, sans titulaire, sur un grand livre `PLATFORM`, avec les droits et les deux personnes d'ADR-418. Sans cela, la casse due au compte légal n'a aucune voie par l'API et le grand livre reste `CLOSING` après la clôture (§12.1).
+- **Risque.** (1) Un attaquant qui connaît le réglage distingue un code ouvert d'un code inconnu ; faible, les codes font environ 60 bits et la limite par adresse demeure. (3) La perte reste à la charge du payeur jusqu'à une annulation. (6) Un vrai surplus sur ce moyen se traite hors du comptage. (8) La destination du compte légal est saisie par le demandeur et contrôlée par la seconde personne. Ce contrôle porte sur le masque (quatre premiers et quatre derniers caractères d'un IBAN, trois derniers chiffres d'un numéro), à comparer au document officiel : décision du porteur du 22/12/2026, l'affichage complet avant l'approbation est écarté.
+- **Portée par** : WP15 (2, 7, 8), WP19 (1 pour le test, 3, 4), WP09 (6, déjà codé).
+- **Condition de levée** : OP-N382, mission HE ; OP-N383, mission sur le compte du personnel ; OP-N384, mission qui ajoute l'annulation d'une perte, avant le premier événement `PLATFORM` réel.
+- **Tests de borne.** (1) Seuil refusé hors de 3 à 10 ; un code non ouvert est refusé après 6 échecs quel que soit le réglage, et les réponses avant le seuil sont identiques. (3) Un achat en perte n'est jamais rapproché, à la main ou à l'import. (7) Chaque lecture de la plateforme laisse une ligne au journal. (8) Une même personne ne demande et n'approuve pas ; jamais plus que le solde du compte légal.
+
+## ADR-421 — Pas de fermeture de caisse sur un comptage périmé
+
+- **Statut** : Acceptée, décision du porteur du 22/12/2026 (mission RS, relecture de WP09). Complète ADR-351.
+- **Contexte.** Une vente faite après le dernier comptage n'empêchait pas la fermeture : elle devenait un manque imputé au payeur, sans anomalie pour un moyen « Autre ». Sondé en relecture ; même comportement des espèces dans `main` (lecture du code).
+- **Décision.** La fermeture est refusée (`409 CONFLICT_STATE`) si une opération a touché la session, en espèces ou par un moyen « Autre », après son dernier comptage. La base décide sous le verrou de la session ; l'API rend un message qui demande un nouveau comptage, sans montant. Le code d'erreur et la structure du contrat ne changent pas. La règle vaut pour les deux modèles (`LEGACY` et `PLATFORM`).
+- **Borne de 10 comptages.** Un onzième comptage est admis seulement si le précédent est périmé ; sinon la session ne pourrait plus se fermer.
+- **Options écartées.** Laisser fermer en signalant une anomalie ; garder le comportement.
+- **Risque.** Le caissier recompte s'il a vendu après son comptage. Aucun affaiblissement : le comptage reste à l'aveugle et le fermeur reste étranger aux comptages.
+- **Portée par** : mission RS, WP19. **Tests** : vente en espèces, vente « Autre », contre-passation et caution après le comptage refusent la fermeture ; un nouveau comptage la permet ; vente simultanée à la fermeture ; onzième comptage admis si le dixième est périmé, refusé sinon ; le refus ne révèle aucun montant.
+
+## ADR-422 — Comptage au back-office quand le terminal de la caisse est révoqué
+
+- **Statut** : Acceptée, décision du porteur du 22/12/2026 (mission RS, relecture de WP19). Complète ADR-421 et ADR-351.
+- **Contexte.** Un comptage périmé refuse la fermeture (ADR-421) et le recomptage exigeait le terminal de la session. Terminal révoqué : aucun recomptage possible, la session restait ouverte et bloquait la clôture de l'événement, alors que le contrat promettait qu'un terminal révoqué ne bloque pas la fermeture. Même impasse, plus ancienne, pour une session jamais comptée.
+- **Décision.** Si, et seulement si, le terminal de la session est révoqué, un `SUPERVISOR` de l'événement saisit le comptage au back-office (`countCashSession`, `humanBearer`, sans terminal). Le comptage reste à l'aveugle et il est audité (`terminal_revoked`). Un autre superviseur ferme : il en faut donc deux. Terminal actif ou suspendu : `409 CONFLICT_STATE` ; un terminal suspendu se réactive.
+- **Contrôle en base.** `count_cash_session` admettait un comptage sans terminal pour tout caissier, seule l'API l'empêchait ; la migration 0144 exige un terminal révoqué et un superviseur.
+- **Options écartées.** Fermer avec une anomalie (qui peut révoquer un terminal ferait fermer sur un comptage périmé) ; garder le blocage.
+- **Risque.** Un superviseur compte une caisse sans le terminal : sa saisie n'a que son compte comme preuve. Bornes : terminal révoqué (définitif, motivé, audité), deux superviseurs, audit. Un événement avec un seul superviseur doit en nommer un second.
+- **Portée par** : mission RS, WP19 (base, API, contrat) ; écran du back-office (page de la session de caisse) dans le lot qui a suivi la fusion des lanes. **Condition de levée** : OP-N385, revue par la mission HE après le premier événement réel. **Tests** : `revoked-count.spec.ts`, `tests_cash_sessions.sql` §9, `cash-count-revoked.test.tsx`.
+
+## ADR-423 — Le plafond mensuel compte les achats « Autre »
+
+- **Statut** : Acceptée, décision du porteur du 22/12/2026 (mission RS, relecture de WP19). Complète ADR-351 ; corrige SPEC §6.3.
+- **Contexte.** SPEC §6.3 ne comptait que `TOPUP` et `TOPUP_CASH` ; §5.3 applique à `TOPUP_OTHER` les plafonds de `TOPUP_CASH`. La base refusait déjà en comptant les achats « Autre » (0136), mais la marge annoncée (`wallet_topup_headroom`) et le cumul envoyé à la passerelle (`topup_month_paid`) les oubliaient : un paiement PSP pouvait être accepté puis refusé (`CL009`).
+- **Décision.** Le plafond mensuel compte `TOPUP`, `TOPUP_CASH` et `TOPUP_OTHER`, dans le refus, la marge et la passerelle (migration 0143).
+- **Option écartée.** Ne pas les compter : le plafond réglementaire se contournerait au guichet.
+- **Risque.** Aucun affaiblissement. Les montants des plafonds restent à confirmer par le juriste (ADR-48).
+- **Portée par** : mission RS, WP19. **Tests** : `tests_desk_other_payment.sql` §2, `tests_edge_replication.sql` §5.
+
+## ADR-424 — Connexion récente exigée pour exporter les versements
+
+- **Statut** : Acceptée, décision du porteur du 22/12/2026 (mission RS). Complète ADR-420 (risque 8).
+- **Contexte.** Le fichier de `exportPayoutBatch` contient les numéros de compte et de téléphone complets, nécessaires au paiement ; une session laissée ouverte suffisait à le télécharger.
+- **Décision.** `exportPayoutBatch` exige une authentification de moins de 300 secondes (`401 REAUTH_REQUIRED` sinon), comme les autres actions sensibles. Le contenu du fichier ne change pas. La seconde personne continue de voir la destination masquée.
+- **Risque.** Renforcement. Le fichier téléchargé reste en clair sur le poste de la personne.
+- **Portée par** : lot séparé de la mission RS, après WP19 : garde de l'API et du relais du back-office, reconnexion proposée à l'écran, session conservée. **Tests** : `payout-export.spec.ts` (authentification ancienne ou absente refusée, ni contenu ni ligne d'audit ; récente acceptée), `reconciliation-export.test.tsx`.
+
+## ADR-425 — Seuil d'essais d'enrôlement réglable de 3 à 10
+
+- **Statut** : Acceptée, décision du porteur du 21/12/2026 (mission RS, `DM-01MACH926V50BT9M2G62QKSQ82`). Modifie ADR-285 sur la borne haute seulement.
+- **Contexte.** ADR-285 laissait le prestataire régler `enrollment_max_failures_per_hour` de 3 à 20, 6 par défaut. Vingt essais par heure et par code affaiblissaient la limite en place.
+- **Décision.** Borne de 3 à 10, entiers seulement, 6 par défaut. `enrollment_alert_failures_per_hour` ne change pas.
+- **Risque.** Renforcement. Le seuil révèle qu'un code est ouvert quand il est réglé ailleurs qu'à 6 : OP-N382 (ADR-420).
+- **Limite connue, antérieure à la mission.** Le précontrôle des essais n'est pas atomique (ADR-117) : au seuil de 3, 40 essais simultanés ont donné 37 réponses `400` au lieu de `429`. ADR-285 l'accepte : le nombre de codes possibles et la limite par adresse demeurent.
+- **Portée par** : mission RS, WP17 (migration `0141`). **Tests** : `tests_reminders_enrollment.sql` (3 et 10 acceptés ; 2, 11, 3,5 et un texte refusés), `enrollment-limits.spec.ts`.
+
+## ADR-426 — Une perte « Autre » ne charge jamais deux fois le payeur
+
+- **Statut** : Acceptée le 22/12/2026 (mission RS, correction d'un défaut bloquant trouvé par la revue de la mission, sous l'autonomie donnée par le porteur le même jour). Complète ADR-351 et ADR-420.
+- **Contexte.** À la fermeture, `CASH_CLOSE` impute au payeur l'attendu moins le déclaré de chaque moyen « Autre ». Un achat jamais reçu et non déclaré restait un écart de rapprochement : la perte confirmée du même achat, couverte par l'argent en transit d'autres sessions, l'imputait une seconde fois. Aucune annulation de perte n'existe (OP-N384).
+- **Décision.** Pour une session fermée et un moyen, la somme des pertes ne dépasse pas le total déclaré au dernier comptage (au plus l'attendu), moins les achats déjà rapprochés. Au-delà : `409 CONFLICT_STATE`, à la demande comme à l'exécution, et `CL082` en base (`other_payment_loss_room`, migration `0145`). La base refuse aussi (`CL082`) une perte dont la session n'est pas fermée, que l'API seule refusait. Le contrat ne change pas.
+- **Risque.** Renforcement. Conséquence visible : un achat non déclaré à la fermeture reste dans la liste des écarts, sans perte à écrire, puisque le payeur l'a déjà supporté.
+- **Limite connue.** Le plafond se calcule avec les rapprochements déjà faits. Si une session a un manque à la fermeture et que la perte est confirmée AVANT le rapprochement de ses autres achats du même moyen, le payeur peut encore être chargé en trop : OP-N386.
+- **Portée par** : mission RS. **Tests** : `tests_cash_close_by_method.sql` (partie 7), `loss.spec.ts` (« manque déjà imputé à la fermeture »).

@@ -119,8 +119,16 @@ if (MISMATCH) throw new Error(MISMATCH);
 
 const REPO_ROOT = join(__dirname, '../../../..');
 
-/** Recrée la base de test par les migrations (packages/ledger-sql/scripts/reset-db.sh). */
+/**
+ * Recrée la base de test par les migrations (packages/ledger-sql/scripts/reset-db.sh). Refusée dans la passe
+ * parallèle (`SKIP_LATENCY`), où la base est partagée avec les suites voisines (CI de la PR #83).
+ */
 export function resetDatabase(): void {
+  if (process.env.SKIP_LATENCY)
+    throw new Error(
+      'resetDatabase() pendant la passe parallèle : écarte cette suite dans testPathIgnorePatterns ' +
+        '(apps/api/jest.config.cjs) et lance-la seule dans .github/workflows/ledger-tests.yml',
+    );
   execFileSync('bash', [join(REPO_ROOT, 'packages/ledger-sql/scripts/reset-db.sh')], {
     cwd: REPO_ROOT,
     stdio: 'ignore',

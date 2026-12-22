@@ -168,7 +168,12 @@ export class RoyaltyController {
         client,
         lineId,
         'CONFIRM_PAYMENT',
-        { actorId: actor.principal.userId, paidOn: input.paidOn, reference: input.reference },
+        {
+          actorId: actor.principal.userId,
+          paidOn: input.paidOn,
+          reference: input.reference,
+          payoutId: input.payoutId,
+        },
         actor.audit,
         actor.operatorId,
       ),

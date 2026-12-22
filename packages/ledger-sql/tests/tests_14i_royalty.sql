@@ -5,6 +5,8 @@
 -- Les rôles de session (session_user) sont simulés par SET SESSION AUTHORIZATION d'un rôle membre de cashless_app ou
 -- de cashless_platform : platform_session() lit session_user.
 -- A FAIRE RELIRE PAR UNE PERSONNE : les listes de droits attendues sont la source de vérité de la mission.
+-- 0140 (ADR-411, ADR-413) : en modèle PLATFORM, PAID exige le versement lié (CL101) ; ces événements sont LEGACY
+-- (inchangés). Les cas PLATFORM sont dans tests_payout_schedule.sql.
 -- Lancer : pg_prove -d <base> tests/tests_14i_royalty.sql (base migrée, roles.sql et post-roles.sql rejoués).
 \set ON_ERROR_STOP 1
 \set QUIET 1
@@ -166,7 +168,9 @@ SELECT is(pg_temp.code($$INSERT INTO royalty_line (operator_id, event_id, event_
 SELECT is(pg_temp.code($$DELETE FROM royalty_line$$), '42501', 'suppression directe refusée');
 SELECT is(pg_temp.code($$INSERT INTO royalty_contest_delay (operator_id, days, updated_by) VALUES (pg_temp.id('1a01'), 5, pg_temp.id('1b00a01'))$$),
           '42501', 'le prestataire n''écrit pas son délai de contestation');
-SELECT is(pg_temp.code($$SELECT * FROM closed_day$$), '42501', 'le prestataire ne lit pas les jours fermés');
+-- 0140 (SPEC §11.4, ADR-411, ADR-413) : le prestataire lit désormais les jours fermés ; il n'écrit pas ceux du pays.
+SELECT is(pg_temp.code($$INSERT INTO closed_day (country_code, kind, weekday, label, created_by)
+          VALUES ('SN', 'WEEKLY', 2, 'x', gen_random_uuid())$$), '42501', 'le prestataire n''écrit pas un jour du pays');
 -- Actions de la plateforme refusées au prestataire.
 SELECT is(pg_temp.code($$SELECT royalty_line_transition(pg_temp.id('1f901'), 'VALIDATE', pg_temp.id('1b00a01'), NULL, NULL, NULL)$$), 'P0002',
           'VALIDATE refusé à une session du prestataire');

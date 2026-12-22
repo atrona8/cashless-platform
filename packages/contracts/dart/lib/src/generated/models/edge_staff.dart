@@ -9,7 +9,7 @@ import 'roles.dart';
 part 'edge_staff.g.dart';
 
 /// Personne habilitée au guichet ou à l'approbation de terrain, avec ses seuls rôles `CASHIER` et.
-/// `SUPERVISOR`. Usage : `X-Staff-Authorization` de `createCashTopup`, `activateMedia`, `takeDeposit` (le.
+/// `SUPERVISOR`. Usage : `X-Staff-Authorization` de `createDeskTopup`, `activateMedia`, `takeDeposit` (le.
 /// jeton prouve l'identité `issuer` + `subject` ; le prestataire, le statut et les rôles sont relus ici,.
 /// comme `tx.identify` au central) ; `reversePayment` sur approbation d'un `SUPERVISOR` ; condition 2 de la.
 /// tolérance du jeton expiré (même personne que `EdgeCashSession.opened_by`). Aucune coordonnée (courriel,.

@@ -25,6 +25,9 @@ import {
   useMaintenanceEnv,
 } from './ops-harness';
 
+// Le premier crochet recrée la base (toutes les migrations) : plus de 5 s sur une machine chargée.
+jest.setTimeout(60_000);
+
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 

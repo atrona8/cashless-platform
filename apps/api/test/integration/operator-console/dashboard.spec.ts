@@ -124,6 +124,56 @@ describe('tableau de bord du prestataire (getOperatorDashboard)', () => {
     });
   });
 
+  it('mission RS : clôture en retard, versement bloqué et échecs d’enrôlement, au seul prestataire concerné', async () => {
+    const alerts = async (operator = w.ops.a, p = w.operatorAdminA) =>
+      (await get(operator, p)).body.alerts as { kind: string; count: number; event_id: string }[];
+    const kinds = ['CLOSING_LATE', 'PAYOUT_BLOCKED', 'ENROLLMENT_FAILURES'];
+    const mine = async () => (await alerts()).filter((a) => kinds.includes(a.kind));
+    const failures = (n: number) =>
+      withOwner((db) =>
+        db.query(
+          `INSERT INTO device_enrollment_attempt (operator_id, code_hash, address, result)
+           SELECT $1, sha256(convert_to('tableau', 'UTF8')), '203.0.113.9', 'CODE_INVALID'
+             FROM generate_series(1, $2::int)`,
+          [w.ops.a, n],
+        ),
+      );
+    await failures(20);
+    expect(await mine()).toEqual([]);
+    await failures(1);
+    expect(await mine()).toEqual([{ kind: 'ENROLLMENT_FAILURES', count: 21, event_id: null }]);
+    await withOwner(async (db) => {
+      await db.query(
+        `INSERT INTO staff_notification (operator_id, recipient_user_id, kind, event_id, expected_step, reminder_no)
+         VALUES ($1, $2, 'CLOSING_ESCALATION', $3, 'CLOSING', 4)`,
+        [w.ops.a, w.operatorAdminA.userId, ids.live1],
+      );
+      await db.query('SET session_replication_role = replica');
+      await db.query(
+        `INSERT INTO payout (operator_id, ledger_id, beneficiary_id, amount, method, status, initiated_by,
+                             prepared_by_system, prepared_at, due_date, blocked_reason, blocked_by)
+         SELECT $1, l.id, $1, 500, 'CASH', 'BLOCKED', $3, true, now(), current_date, 'Essai', $3
+           FROM ledger l WHERE l.scope_type = 'EVENT' AND l.scope_id = $2`,
+        [w.ops.a, ids.live1, w.platformAdmin.userId],
+      );
+      await db.query('SET session_replication_role = DEFAULT');
+    });
+    expect(await mine()).toEqual([
+      { kind: 'CLOSING_LATE', count: 1, event_id: ids.live1 },
+      { kind: 'PAYOUT_BLOCKED', count: 1, event_id: ids.live1 },
+      { kind: 'ENROLLMENT_FAILURES', count: 21, event_id: null },
+    ]);
+    const other = (await alerts(w.ops.b, adminB)).filter((a) => kinds.includes(a.kind));
+    expect(other).toEqual([]);
+    // Étape attendue atteinte : le retard disparaît, sans attendre le travail planifié.
+    await withOwner(async (db) => {
+      await db.query('SET session_replication_role = replica');
+      await db.query(`UPDATE event SET status = 'CLOSING' WHERE id = $1`, [ids.live1]);
+      await db.query('SET session_replication_role = DEFAULT');
+    });
+    expect((await mine()).map((a) => a.kind)).toEqual(['PAYOUT_BLOCKED', 'ENROLLMENT_FAILURES']);
+  });
+
   it('rôles : ORGANIZER_ADMIN et PLATFORM_ADMIN refusés (403), autre prestataire 404, sans jeton 401', async () => {
     expect((await get(w.ops.b, organizerB)).status).toBe(403);
     expect((await get(w.ops.a, w.organizerAdminA)).status).toBe(403);

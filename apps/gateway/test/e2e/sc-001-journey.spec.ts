@@ -152,9 +152,10 @@ describe('SC-001 : parcours de bout en bout', () => {
       occurred_at: at(),
     });
     must(activation, 200, 201);
-    const topup = await deskRequest('/topups/cash', {
+    const topup = await deskRequest('/topups/desk', {
       amount: 7_000,
       currency: 'XOF',
+      method: 'CASH',
       occurred_at: at(),
       tap: tapBody(m, 2),
     });
@@ -374,9 +375,10 @@ describe('SC-001 : parcours de bout en bout', () => {
     const w = bench.world;
     const sale = await bench.gwPay(till, w.catalogBody(till, { tap: w.tap(media[0]!) }, [[0, 1]]));
     expect(sale.status).toBe(201);
-    const topup = await deskRequest('/topups/cash', {
+    const topup = await deskRequest('/topups/desk', {
       amount: 2_000,
       currency: 'XOF',
+      method: 'CASH',
       occurred_at: new Date().toISOString(),
       tap: tapBody(freshMedia[0]!, 10),
     });

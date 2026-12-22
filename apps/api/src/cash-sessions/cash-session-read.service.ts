@@ -1,6 +1,7 @@
-// Lecture des sessions de caisse (mission 6, lot WP08, T040 ; contrat `getCashSession`, `listCashSessions`).
-// Lecture seule sous RLS sur `cash_session` et `cash_session_count`. AUCUNE lecture d'un solde de compte
-// `CASH_DESK` ni de `posting` (A27) : `expected_amount` est la valeur figée à la fermeture, jamais un calcul.
+// Lecture des sessions de caisse (mission 6, lot WP08, T040 ; contrat `getCashSession`,
+// `listCashSessions`). Lecture seule sous RLS. AUCUNE lecture d'un solde de compte (A27) :
+// `expected_amount` est la valeur figée à la fermeture ; l'attendu d'un moyen « Autre » vient des
+// seules lignes de la `CASH_CLOSE`, figées elles aussi (rien tant que la session est ouverte).
 //
 // Vues par rôle, sur l'événement de la session (maillons EVENT et ORGANIZER de la chaîne seulement, comme la
 // base : `cash_actor_allowed`) :
@@ -31,7 +32,19 @@ const SELECT = `
          s.status, s.closed_by, s.closed_at, s.counted_amount::text AS counted_amount,
          s.expected_amount::text AS expected_amount, s.close_tx_id, s.cash_diff_anomaly_id,
          lc.counted_amount::text AS last_count_amount, lc.counted_at AS last_count_at,
-         lc.counted_by AS last_count_by
+         lc.counted_by AS last_count_by,
+         (SELECT json_agg(json_build_object(
+                            'other_method', o.other_method, 'amount', o.declared_amount)
+                          ORDER BY o.other_method)
+            FROM cash_session_other_count o
+           WHERE o.cash_session_id = s.cash_session_id
+             AND o.count_no = (SELECT max(c.count_no) FROM cash_session_count c
+                                WHERE c.cash_session_id = s.cash_session_id)) AS other_declared,
+         (SELECT json_object_agg(x.code, x.expected)
+            FROM (SELECT a.code, -sum(p.amount) AS expected
+                    FROM posting p JOIN account a ON a.id = p.account_id
+                   WHERE p.transaction_id = s.close_tx_id AND a.purpose = 'OTHER_PAYMENT'
+                   GROUP BY a.code) x) AS other_expected
     FROM cash_session s
     LEFT JOIN LATERAL (
       SELECT c.counted_amount, c.counted_at, c.counted_by FROM cash_session_count c

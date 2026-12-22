@@ -88,10 +88,11 @@ const MISSION_6_CONTROLLERS = [
  */
 const MISSION_9A_RELEASE = {
   file: 'apps/api/src/media/lifecycle/release.controller.ts',
-  maxAdded: 46,
+  // 46 + 4 (mission RS, WP13 : lecture de `confirmed_breakage`, ADR-412).
+  maxAdded: 50,
   maxRemoved: 8,
   scope:
-    /^\s*(\?\s*null|:\s*\{)$|cash_?session|CashSession|\bused\b|\bdone\b|refund_?deposit_?by|chain|approv|Approval|onsite|operationId|role:|optional:|scope:|cashMovement|payment|Payment|parsed|audit|AuditService|TxClient|release\.no_chaining|CASH|invalid|SUPERVISOR|requestDevice|Idempotency/i,
+    /^\s*(\?\s*null|:\s*\{)$|cash_?session|CashSession|\bused\b|\bdone\b|refund_?deposit_?by|confirmed_?breakage|chain|approv|Approval|onsite|operationId|role:|optional:|scope:|cashMovement|payment|Payment|parsed|audit|AuditService|TxClient|release\.no_chaining|CASH|invalid|SUPERVISOR|requestDevice|Idempotency/i,
 };
 
 function git(...args: string[]): string {
@@ -474,7 +475,8 @@ describe('SC-007 : les routes de terminal de la mission 4 servies par l’identi
             `^\\s*//|${/cash_?session|CashSession|\bused\b|\bdone\b/i.source}|${MISSION_9A_RELEASE.scope.source}`,
             'i',
           )
-        : /^\s*\/\/|cash_?session|CashSession|\bused\b|\bdone\b/i;
+        : // `userId` (mission RS, SPEC §3.3) : la caution n'est prise que dans la session de la personne présente.
+          /^\s*\/\/|^\s*userId: actor\.userId,$|cash_?session|CashSession|\bused\b|\bdone\b/i;
       expect(substantive.filter((l) => !allowed.test(l))).toEqual([]);
       // Aucun décorateur d'authentification (`@DeviceAuth`, `@CounterAuth`, `@CustomerAuth`…) ajouté ni retiré
       // dans ces trois contrôleurs : SC-007 protège l'authentification des routes de la mission 4.

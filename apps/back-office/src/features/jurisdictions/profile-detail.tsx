@@ -33,6 +33,9 @@ const PROVISIONAL_LABELS: Record<string, string> = {
   ...LABELS,
   breakage_destination: 'field.breakage',
   'rules.taxes': 'prov.rules.taxes',
+  default_payout_delay: 'field.defaultPayoutDelay',
+  default_payout_day_type: 'field.defaultPayoutDayType',
+  payout_delay_max: 'field.payoutDelayMax',
 };
 
 export function ProfileDetail({ profileId }: { profileId: string }) {
@@ -108,6 +111,28 @@ function Detail({ profileId }: { profileId: string }) {
             />
           </CardContent>
         </Card>
+        {d.default_payout_delay === undefined ? null : (
+          <Card>
+            <CardContent>
+              <h2 className="mb-3 text-sm font-semibold">{t('detail.payout')}</h2>
+              <KeyValueList
+                items={[
+                  {
+                    label: t('field.defaultPayoutDelay'),
+                    value: d.default_payout_delay ?? t('none'),
+                  },
+                  {
+                    label: t('field.defaultPayoutDayType'),
+                    value: d.default_payout_day_type
+                      ? t(`dayType.${d.default_payout_day_type}`)
+                      : t('none'),
+                  },
+                  { label: t('field.payoutDelayMax'), value: d.payout_delay_max ?? t('none') },
+                ]}
+              />
+            </CardContent>
+          </Card>
+        )}
         {d.provisional_fields.length > 0 ? (
           <Card>
             <CardContent>

@@ -37,7 +37,7 @@ function renderTab(tab: FinanceTab, event: FinanceEvent) {
 export function FinancePage({ eventId }: { eventId: string }) {
   const t = useT(financeMessages);
   const locale = useLocale();
-  const { can } = useStaff();
+  const { can, roles } = useStaff();
   const requested = useSearchParams().get('tab');
   const event = useFinanceEvent(eventId);
 
@@ -48,6 +48,9 @@ export function FinancePage({ eventId }: { eventId: string }) {
   const forbiddenTab = requestedTab !== undefined && !allowed.includes(requestedTab);
   const current = requestedTab && !forbiddenTab ? requestedTab.key : allowed[0]!.key;
   const ev = event.data;
+  // Grand livre tenu par la plateforme : ni l'organisateur ni le superviseur n'ont les versements (403).
+  const noPayouts =
+    ev?.funds_model === 'PLATFORM' && !roles.has('PLATFORM_ADMIN') && !roles.has('OPERATOR_ADMIN');
 
   return (
     <div>
@@ -71,11 +74,13 @@ export function FinancePage({ eventId }: { eventId: string }) {
         <Tabs
           label={t('tabs.label')}
           current={forbiddenTab ? '' : current}
-          items={allowed.map((tab) => ({
-            key: tab.key,
-            label: t(`tab.${tab.key}`),
-            href: `/${locale}/finance/${eventId}?tab=${tab.key}`,
-          }))}
+          items={allowed
+            .filter((tab) => !(noPayouts && tab.key === 'payouts'))
+            .map((tab) => ({
+              key: tab.key,
+              label: t(`tab.${tab.key}`),
+              href: `/${locale}/finance/${eventId}?tab=${tab.key}`,
+            }))}
         />
       </div>
       {forbiddenTab ? (

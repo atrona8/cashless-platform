@@ -138,13 +138,13 @@ describe('configuration', () => {
     expect(screen.queryByText(/lecture seule pour vous/)).toBeNull();
   });
 
-  it('niveau prestataire : quatre clés admises ; les clés déjà présentes sont exclues', async () => {
+  it('niveau prestataire : huit clés admises ; les clés déjà présentes sont exclues', async () => {
     await openOperator();
     await userEvent.click(field('Ajouter un réglage'));
     const names = within(screen.getByRole('listbox', { name: 'Ajouter un réglage' }))
       .getAllByRole('option')
       .map((o) => o.textContent ?? '');
-    expect(names).toHaveLength(2); // 4 admises au niveau, 2 déjà présentes
+    expect(names).toHaveLength(6); // 8 admises au niveau, 2 déjà présentes
     expect(names.some((n) => n.startsWith('Ordre de dépense'))).toBe(false);
     expect(names.some((n) => n.startsWith("Mode de l'application cliente"))).toBe(true);
   });

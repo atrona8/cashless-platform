@@ -3,6 +3,7 @@ import { splitShare } from '@cashless/shared-rules';
 import {
   BuildError,
   legalBreakage,
+  money,
   partyAccounts,
   suspense,
   wallet,
@@ -49,19 +50,37 @@ export function buildAnomalyResolution(
   ]);
 }
 
-export interface AdjustmentPayload {
-  lines: Line[];
+/**
+ * Perte confirmée d'un achat « Autre » (ADR-351) : la commande ne donne que le montant ; le payeur
+ * vient du contrat (`cash_diff_bearer`), jamais de l'appelant.
+ */
+export interface OtherPaymentLossPayload {
+  kind: 'OTHER_PAYMENT_LOSS';
+  amount: bigint;
 }
 
-/** Ajustement : lignes fournies par la commande, motif obligatoire (`metadata.reason`). */
+export type AdjustmentPayload = { kind?: never; lines: Line[] } | OtherPaymentLossPayload;
+
+/** Ajustement (lignes de la commande, ou perte « Autre ») ; motif dans `metadata.reason`. */
 export function buildAdjustment(
   command: LedgerCommand<'ADJUSTMENT', AdjustmentPayload>,
-  _ctx: BuildContext,
+  ctx: BuildContext,
 ): Line[] {
   requireBackoffice(command);
   const reason = command.metadata?.['reason'];
   if (typeof reason !== 'string' || reason.trim() === '') {
     throw new BuildError('VALIDATION_FAILED', 'ajustement : motif obligatoire (metadata.reason)');
+  }
+  if (command.payload.kind === 'OTHER_PAYMENT_LOSS') {
+    const amount = requirePositive(command.payload.amount, 'perte d’un achat « Autre »');
+    const { org, ope } = partyAccounts(ctx.config);
+    return balanced([
+      {
+        account: ctx.config.cashDiffBearer === 'OPERATOR' ? ope('OPE_PERTES') : org('ORG_PERTES'),
+        amount,
+      },
+      { account: money('A-TRANSIT'), amount: -amount },
+    ]);
   }
   const lines = command.payload.lines ?? [];
   const sum = lines.reduce((total, line) => total + line.amount, 0n);

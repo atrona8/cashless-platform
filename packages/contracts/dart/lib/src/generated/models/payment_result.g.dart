@@ -77,6 +77,7 @@ const _$TransactionTypeEnumMap = {
   TransactionType.adjustment: 'ADJUSTMENT',
   TransactionType.merchantDebtTransfer: 'MERCHANT_DEBT_TRANSFER',
   TransactionType.deskDebtToOperator: 'DESK_DEBT_TO_OPERATOR',
+  TransactionType.topupOther: 'TOPUP_OTHER',
 };
 
 const _$PaymentResultStatusEnumMap = {

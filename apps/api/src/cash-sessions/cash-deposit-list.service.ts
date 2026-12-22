@@ -6,7 +6,13 @@
 // ni `decision_note` ni `failure_*` ne sont rendus (hors schéma `CashDeposit`).
 import { Injectable } from '@nestjs/common';
 import type { TxClient } from '../db/tenant-tx';
-import { invalid, isUuid, notFound, unprocessable } from '../organization/platform/platform.dto';
+import {
+  invalid,
+  isCursorTime,
+  isUuid,
+  notFound,
+  unprocessable,
+} from '../organization/platform/platform.dto';
 import { scopesHeld, type TenantActor } from '../organization/tenant/tenant-access';
 
 const STATUSES = ['PENDING', 'APPROVED', 'REJECTED', 'EXPIRED', 'EXECUTED', 'FAILED'] as const;
@@ -70,8 +76,7 @@ export function parseCashDepositList(query: {
         t?: unknown;
         i?: unknown;
       };
-      if (typeof v.t === 'string' && !Number.isNaN(Date.parse(v.t)) && isUuid(v.i))
-        after = { at: v.t, id: v.i };
+      if (isCursorTime(v.t) && isUuid(v.i)) after = { at: v.t, id: v.i };
     } catch {
       // illisible : refusé ci-dessous
     }

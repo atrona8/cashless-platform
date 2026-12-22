@@ -377,9 +377,10 @@ async function activity(e: AuditEnv, s: AuditState, pw: PaymentWorld, c: Ctx): P
     const bracelets = await pw.media(4, 0);
     let total = 0;
     for (const m of bracelets) {
-      const res = await deskReq('/topups/cash', {
+      const res = await deskReq('/topups/desk', {
         amount: 20_000,
         currency: 'XOF',
+        method: 'CASH',
         occurred_at: new Date().toISOString(),
         tap: pw.tap(m),
       });

@@ -85,6 +85,8 @@ const TABLE: [string, ProblemCode, number][] = [
   ['CL075', 'CONFLICT_STATE', 409],
   ['CL076', 'CONFLICT_STATE', 409],
   ['CL077', 'RATE_LIMITED', 429],
+  // mission RS (perte et contre-passation d'un achat « Autre »)
+  ['CL082', 'CONFLICT_STATE', 409],
   // mission K (profil de l'utilisateur)
   ['CL083', 'PROFILE_BIRTH_DATE_INVALID', 422],
   ['CL084', 'PHONE_UNAVAILABLE', 409],
@@ -97,6 +99,17 @@ const TABLE: [string, ProblemCode, number][] = [
   ['CL090', 'ACTIVATION_CODE_INVALID', 401],
   ['CL091', 'APPROVAL_INVALID', 403],
   ['CL092', 'CONFLICT_STATE', 409],
+  // Mission RS (ADR-351, ADR-413, ADR-418, ADR-421).
+  ['CL093', 'OTHER_PAYMENT_NOT_ALLOWED', 409],
+  ['CL094', 'OTHER_PAYMENT_PROOF_REQUIRED', 422],
+  ['CL095', 'APPROVAL_REQUIRED', 403],
+  ['CL096', 'OTHER_COUNT_MISSING', 409],
+  ['CL097', 'DEPOSIT_FROZEN', 409],
+  ['CL098', 'PAYOUT_TRANSITION_REFUSED', 409],
+  ['CL099', 'PAYOUT_SAME_PERSON', 409],
+  ['CL100', 'CLOSED_DAY_LOCKED', 409],
+  ['CL101', 'ROYALTY_PAYOUT_MISMATCH', 409],
+  ['CL102', 'CONFLICT_STATE', 409],
   ['P0002', 'NOT_FOUND', 404],
   ['42501', 'DEVICE_REVOKED', 403],
   ['P0001', 'INTERNAL_ERROR', 500],

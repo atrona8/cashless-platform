@@ -18,6 +18,7 @@ MediaReleaseRequest _$MediaReleaseRequestFromJson(Map<String, dynamic> json) =>
           : CashMovement.fromJson(
               json['refund_deposit_by'] as Map<String, dynamic>,
             ),
+      confirmedBreakage: (json['confirmed_breakage'] as num?)?.toInt(),
     );
 
 Map<String, dynamic> _$MediaReleaseRequestToJson(
@@ -27,4 +28,5 @@ Map<String, dynamic> _$MediaReleaseRequestToJson(
   'tap': instance.tap,
   'cash_session_id': instance.cashSessionId,
   'refund_deposit_by': instance.refundDepositBy,
+  'confirmed_breakage': instance.confirmedBreakage,
 };

@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2006" height="1436" viewBox="0 0 2006 1436">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<g transform="translate(66,50)">
+<rect x="1400" y="30" width="460" height="44" rx="12" ry="12" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/>
+<rect x="60.0" y="160" width="250" height="76" rx="12" ry="12" fill="#F1F5F9" stroke="#334155" stroke-width="2"/>
+<polyline points="185.0,236 185.0,1248" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="8,6"/>
+<rect x="370.0" y="160" width="250" height="76" rx="12" ry="12" fill="#F1F5F9" stroke="#334155" stroke-width="2"/>
+<polyline points="495.0,236 495.0,1248" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="8,6"/>
+<rect x="680.0" y="160" width="250" height="76" rx="12" ry="12" fill="#0061FF" stroke="#0047CC" stroke-width="2"/>
+<polyline points="805.0,236 805.0,1248" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="8,6"/>
+<ellipse cx="1115.0" cy="198.0" rx="125.0" ry="38.0" fill="#CCE0FF" stroke="#0052D6" stroke-width="2"/>
+<polyline points="1115.0,236 1115.0,1248" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="8,6"/>
+<ellipse cx="1425.0" cy="198.0" rx="125.0" ry="38.0" fill="#CCE0FF" stroke="#0052D6" stroke-width="2"/>
+<polyline points="1425.0,236 1425.0,1248" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="8,6"/>
+<ellipse cx="1735.0" cy="198.0" rx="125.0" ry="38.0" fill="#CCE0FF" stroke="#0052D6" stroke-width="2"/>
+<polyline points="1735.0,236 1735.0,1248" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="8,6"/>
+<polyline points="191.0,290.72 487.0,290.72" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="487.0,290.72 467.6931836384118,301.2673618492925 467.6931836384118,280.17263815070754" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
+<rect x="153.2" y="253.72000000000003" width="373.6" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<rect x="220.0" y="336.72" width="550" height="56" rx="12" ry="12" fill="#F1F5F9" stroke="#334155" stroke-width="2"/>
+<polyline points="501.0,442.71999999999997 1727.0,442.71999999999997" fill="none" stroke="#047857" stroke-width="2" stroke-dasharray="8,6"/><polygon points="1727.0,442.71999999999997 1707.6931836384117,453.26736184929246 1707.6931836384117,432.1726381507075" fill="#047857" stroke="#047857" stroke-width="1"/>
+<rect x="902.2" y="405.71999999999997" width="425.6" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<polyline points="1109.0,518.72 813.0,518.72" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="813.0,518.72 832.3068163615882,508.17263815070754 832.3068163615882,529.2673618492925" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
+<rect x="814.8" y="481.72" width="290.40000000000003" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<polyline points="811.0,594.72 1727.0,594.72" fill="none" stroke="#047857" stroke-width="2" stroke-dasharray="8,6"/><polygon points="1727.0,594.72 1707.6931836384117,605.2673618492925 1707.6931836384117,584.1726381507076" fill="#047857" stroke="#047857" stroke-width="1"/>
+<rect x="1062.4" y="557.72" width="415.2" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<polyline points="1109.0,670.72 813.0,670.72" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="813.0,670.72 832.3068163615882,660.1726381507076 832.3068163615882,681.2673618492925" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
+<rect x="768.0" y="633.72" width="384.0" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<polyline points="799.0,746.72 503.0,746.72" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="503.0,746.72 522.3068163615882,736.1726381507076 522.3068163615882,757.2673618492925" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
+<rect x="348.8" y="709.72" width="602.4" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<polyline points="1109.0,822.72 813.0,822.72" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="813.0,822.72 832.3068163615882,812.1726381507076 832.3068163615882,833.2673618492925" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
+<rect x="820.0" y="785.72" width="280.0" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<polyline points="1109.0,898.72 813.0,898.72" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="813.0,898.72 832.3068163615882,888.1726381507076 832.3068163615882,909.2673618492925" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
+<rect x="809.6" y="861.72" width="300.8" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<polyline points="811.0,974.72 1107.0,974.72" fill="none" stroke="#DC2626" stroke-width="2"/><polygon points="1107.0,974.72 1087.6931836384117,985.2673618492925 1087.6931836384117,964.1726381507076" fill="#DC2626" stroke="#DC2626" stroke-width="1"/>
+<rect x="809.6" y="937.72" width="300.8" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<polyline points="1419.0,1050.72 813.0,1050.72" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="813.0,1050.72 832.3068163615882,1040.1726381507076 832.3068163615882,1061.2673618492925" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
+<rect x="1006.2" y="1013.72" width="217.6" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<polyline points="799.0,1126.72 503.0,1126.72" fill="none" stroke="#0047CC" stroke-width="2"/><polygon points="503.0,1126.72 522.3068163615882,1116.1726381507076 522.3068163615882,1137.2673618492925" fill="#0047CC" stroke="#0047CC" stroke-width="1"/>
+<rect x="359.2" y="1089.72" width="581.6" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<polyline points="811.0,1202.72 1727.0,1202.72" fill="none" stroke="#047857" stroke-width="2" stroke-dasharray="8,6"/><polygon points="1727.0,1202.72 1707.6931836384117,1213.2673618492925 1707.6931836384117,1192.1726381507076" fill="#047857" stroke="#047857" stroke-width="1"/>
+<rect x="1187.2" y="1165.72" width="165.6" height="28" rx="0" ry="0" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1"/>
+<text x="60" y="62.65" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="34" font-weight="400" fill="#0F172A" text-anchor="start">Versement unique : préparé par le système, validé par la plateforme</text>
+<text x="60" y="105.95" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" fill="#64748B" text-anchor="start">Le prestataire lit son versement ; une personne de la plateforme le valide ; le résultat se saisit à deux</text>
+<text x="1630.0" y="56.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Codé, non fusionné</text>
+<text x="185.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#374151" text-anchor="middle">Travail planifié</text>
+<text x="495.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#374151" text-anchor="middle">Base</text>
+<text x="805.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#FFFFFF" text-anchor="middle">API centrale</text>
+<text x="1115.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Plateforme (1re personne)</text>
+<text x="1425.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Plateforme (2e personne)</text>
+<text x="1735.0" y="202.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#0F172A" text-anchor="middle">Prestataire</text>
+<text x="340.0" y="271.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Prépare le versement à la date due</text>
+<text x="34.0" y="293.77000000000004" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">1</text>
+<text x="495.0" y="368.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#374151" text-anchor="middle">Jamais avant le règlement ; montant du justificatif</text>
+<text x="34.0" y="369.77000000000004" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">2</text>
+<text x="1115.0" y="423.99499999999995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Date et montant visibles, lecture seule</text>
+<text x="34.0" y="445.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">3</text>
+<text x="960.0" y="499.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Bloquer, motif obligatoire</text>
+<text x="34.0" y="521.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">4</text>
+<text x="1270.0" y="575.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">BLOCKED : motif visible du prestataire</text>
+<text x="34.0" y="597.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">5</text>
+<text x="960.0" y="651.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Débloquer puis valider le versement</text>
+<text x="34.0" y="673.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">6</text>
+<text x="650.0" y="727.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">PAYOUT_INITIATED : montant relu, au plus le justificatif</text>
+<text x="34.0" y="749.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">7</text>
+<text x="960.0" y="803.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Saisir le résultat : payé</text>
+<text x="34.0" y="825.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">8</text>
+<text x="960.0" y="879.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Valider son propre résultat</text>
+<text x="34.0" y="901.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">9</text>
+<text x="960.0" y="955.995" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">409 : même personne, refusé</text>
+<text x="34.0" y="977.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">10</text>
+<text x="1115.0" y="1031.9950000000001" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Valider le résultat</text>
+<text x="34.0" y="1053.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">11</text>
+<text x="650.0" y="1107.9950000000001" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">PAYOUT_CONFIRMED ; ligne de redevance liée si PLATFORM</text>
+<text x="34.0" y="1129.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">12</text>
+<text x="1270.0" y="1183.9950000000001" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#0F172A" text-anchor="middle">Versement payé</text>
+<text x="34.0" y="1205.77" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#94A3B8" text-anchor="middle">13</text>
+<text x="60" y="1268.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Mission RS (ADR-413, OP-N378), codée le 22/12/2026. Date due = fin de l&#x27;événement + délai du contrat, en jours ouvrés du pays moins les jours fermés du prestataire.</text>
+<text x="60" y="1293.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Validation par une seule personne de la plateforme (écart de sécurité consigné, OP-N378) ; le résultat (payé ou échec) reste à deux personnes (ADR-397).</text>
+<text x="60" y="1318.5" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#64748B" text-anchor="start">Un versement bloqué repart au passage suivant après déblocage ; un versement nul ou négatif n&#x27;est pas préparé (CL055).</text>
+</g>
+</svg>
