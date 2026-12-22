@@ -216,3 +216,7 @@ grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son �
   sur leurs prompts. **WP08** : `prepare` avant la transaction de l'achat, `attach` dedans ; `record_other_payment` reçoit donc
   l'identifiant de l'achat en premier paramètre. Au rejeu, s'il rend un autre identifiant, ne pas appeler `attach` : l'envoi en trop
   est effacé après 24 heures.
+- **Constats de WP14 (22/12/2026), pour WP15** : traduire `CL098` (aujourd'hui un `500`, 3 tests d'`operator-payout` rouges) ; appeler
+  `enter_payout_result` et `validate_payout_result` ; `royalty_line_transition` a 7 arguments ; passer `operator_id` aux jours fermés du
+  prestataire ; planifier `ops_prepare_due_payouts` ; `Payout` du contrat exige `approval_request_id` et `approved_by`, absents d'un
+  versement `PREPARED` : le signaler à l'orchestrateur avant de toucher au contrat ; un versement préparé n'a ni IBAN ni destinataire.
