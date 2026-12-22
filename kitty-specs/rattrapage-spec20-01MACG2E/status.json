@@ -1,7 +1,7 @@
 {
-  "event_count": 91,
-  "last_event_id": "01MAEN0HEKY3P2WE2NAD7JTT90",
-  "materialized_at": "2026-12-22T10:33:33.228656+00:00",
+  "event_count": 93,
+  "last_event_id": "01MAENND7MKQFNBJFHJA9WY2Q0",
+  "materialized_at": "2026-12-22T10:44:57.205118+00:00",
   "mission_number": "",
   "mission_slug": "rattrapage-spec20-01MACG2E",
   "mission_type": "software-dev",
@@ -13,8 +13,8 @@
     "claimed": 0,
     "done": 0,
     "for_review": 0,
-    "in_progress": 2,
-    "in_review": 0,
+    "in_progress": 1,
+    "in_review": 1,
     "planned": 10
   },
   "work_packages": {
@@ -231,14 +231,24 @@
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 0,
       "implementer_of_record": "claude",
-      "lane": "in_progress",
-      "last_event_id": "01MAEN0HEKY3P2WE2NAD7JTT90",
-      "last_transition_at": "2026-12-22T10:33:33.228656+00:00",
+      "lane": "in_review",
+      "last_event_id": "01MAENND7MKQFNBJFHJA9WY2Q0",
+      "last_transition_at": "2026-12-22T10:44:57.205118+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Commit 1cbd1e730. Hors carte: audit.service.ts (RECEIPT_VIEWED), app.module.ts (2 modules), tls.ts (anneau de production), config.spec.ts (RECEIPT_* hors loadConfig), maintenance/purge.spec.ts (travailleur receipt-purge, 17 lignes). Ecart au prompt, qui renforce: anneau lu par receiptKeyringSettings() hors loadConfig, processus public seul (OP-N324, precedent K/M2) ; la maintenance ne recoit pas la cle. Noms du coffre: sealReceipt/openReceipt (interfaces-guichet 3.1). Purge: clock_timestamp bornee en base. tsc vert (language.ts deja fait par WP06). WP11: regenerer back-office audit-codes (RECEIPT_VIEWED). Mutations rouges: magiques, borne+1, AAD prestataire seul, anneau absent admis, audit retire, SUPERVISOR, portee, no-store, intervalle, effacee servie. Jest cible 386/386 avant prettier, receipts 66/66 apres."
+      ],
       "provider": "__resolved_provider_absent__",
-      "role": "implementer",
-      "shell_pid": 28521,
-      "shell_pid_created_at": "1797935578.262928"
+      "role": "reviewer",
+      "shell_pid": 34823,
+      "shell_pid_created_at": "1797936288.317324",
+      "subtasks": {
+        "T031": "done",
+        "T032": "done",
+        "T033": "done",
+        "T034": "done",
+        "T035": "done"
+      }
     },
     "WP08": {
       "actor": "finalize-tasks",
