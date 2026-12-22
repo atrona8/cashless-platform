@@ -199,3 +199,9 @@ grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son �
     choisir le compte de pertes selon le contrat, jamais selon le corps de la requête.
   - **WP19** (ADR-416, OP-N325) : un test prouve que seuls un achat jamais rapproché et un achat contre-passé laissent
     `purge_after` vide ; rapproché ou en perte, l'échéance existe toujours.
+- **Relecture de WP05 (22/12/2026)**, corrections en cours dans `0138` :
+  - rapprocher un `TOPUP_OTHER` exige le même montant et le même sens (`CL047`) ; perte et contre-passation s'excluent
+    (`CL082`) ; une contre-passation partielle est refusée. **WP10** traduit ces refus en erreurs du contrat, avec un test
+    chacun ; la garde de la contre-passation après perte est en base, plus à écrire dans WP10.
+  - **WP07** : `purge_receipt_photos` borne la date à l'heure du serveur : les tests ne simulent pas l'échéance par une date
+    future, ils posent une échéance passée.
