@@ -356,7 +356,7 @@
     },
     "WP14": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": null,
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
@@ -369,6 +369,7 @@
         "Commit ba8571e56. pgTAP 118 suites: rouges connus (9b_rights 3, 14k_rights 5, refund_drops 44); offline_rights 'tuple concurrently updated' puis 213 ok seule. Jest API cible 510/514: operator-payout 2-4 rouges (lot OPERATOR sur PLATFORM refuse CL098, 500 tant que WP15 n'est pas fait); consignation rouge (OP-N379/N380, commit docs, hors lot). Retouches hors carte: post-roles.sql, tests_execute_grants, tests_ops_functions, tests_9b_rights, tests_definer_trigger_writers. 0139 absent (normal). Mutations faites."
       ],
       "provider": "__resolved_provider_absent__",
+      "review": null,
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/rattrapage-spec20-01MACG2E-coord/kitty-specs/rattrapage-spec20-01MACG2E/tasks/WP14-base-versements/review-cycle-1.md",
         "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP14-base-versements/review-cycle-1.md",
@@ -376,16 +377,16 @@
         "verdict": "changes_requested"
       },
       "role": "reviewer",
-      "shell_pid": 47309,
-      "shell_pid_created_at": "1797937171.650311",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
       "subtasks": {
-        "T072": "done",
-        "T073": "done",
-        "T074": "done",
-        "T075": "done",
-        "T076": "done",
-        "T077": "done",
-        "T078": "done"
+        "T072": "planned",
+        "T073": "planned",
+        "T074": "planned",
+        "T075": "planned",
+        "T076": "planned",
+        "T077": "planned",
+        "T078": "planned"
       }
     },
     "WP15": {
