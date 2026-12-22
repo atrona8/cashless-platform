@@ -251,3 +251,14 @@ grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son �
     contrat **confirmé par le porteur le 22/12/2026** (complément d'ADR-351) ; la
     ligne de décision du commit (ADR-417) ne couvre que le 503 : le prochain commit qui touche au contrat cite aussi
     `Décision du porteur : 22/12/2026 ADR-351`.
+- **WP08 approuvé (22/12/2026)**. Une session de caisse n'appartient qu'à la personne qui l'a ouverte (SPEC §3.3, §5.3) :
+  `lock_own_cash_session(p_session, p_actor)` (0136) le vérifie, ligne verrouillée, `CL029` → `409 CONFLICT_STATE`. **0136 a changé
+  dans la lane f** : toute lane qui en dépend la reprend par `merge-deps.sh`. Même défaut ailleurs, antérieur à la mission, à fermer
+  (renforcement, à dire dans le commit, test rouge d'abord) :
+  - **WP09** : comptage (`cash-sessions.service.ts:98-115`, `count_cash_session` de 0036) : un `CASHIER` ne compte que sa session ;
+    un `SUPERVISOR` de l'événement peut compter celle d'un caissier absent (contrat `countCashSession`).
+  - **WP19** : caution rendue à la restitution (`media/lifecycle/release.controller.ts:92`, `release.service.ts:105` et `:230`), caution
+    prise ou rendue (`deposit.controller.ts:77-88`), caution prise à l'activation (`activation.service.ts:89-93`).
+  - **WP19** : `device-keys-503` compte les deux nouveaux 503. **WP20** : consigner ce défaut et sa correction.
+  - Chaque agent et relecteur pose `PGDATABASE` pour TOUTES les commandes de test, unitaires compris (un passage a visé
+    `cashless_test` par erreur).
