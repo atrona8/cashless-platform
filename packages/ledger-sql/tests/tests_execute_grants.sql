@@ -244,11 +244,12 @@ SELECT is(pg_temp.fns('cashless_app'), pg_temp.sigs(ARRAY[
   'record_reversal_request_attribution(uuid,uuid)', 'staff_notification_mark_read(uuid,uuid)',
   'cashier_activation_code_issue(uuid,text,uuid)',
   -- 0136 à 0138 : mission RS (C), WP05 (post-roles.sql §28, ADR-351, ADR-352) : achat « Autre »,
-  -- totaux déclarés par moyen, photo du reçu (écriture, lecture), perte confirmée
+  -- totaux déclarés par moyen, photo du reçu (envoi, rattachement, lecture), perte confirmée
   'ensure_other_payment_account(uuid,text)',
-  'record_other_payment(uuid,uuid,text,bigint,text,text,uuid,text,uuid)',
+  'record_other_payment(uuid,uuid,uuid,text,bigint,text,text,uuid,text,uuid)',
   'cash_session_other_totals(uuid)', 'record_other_counts(uuid,integer,uuid,jsonb)',
-  'store_receipt_photo(uuid,bytea,text,text,integer,text)', 'read_receipt_photo(uuid)',
+  'begin_receipt_upload(text)', 'store_receipt_photo(uuid,text,text,text,text,integer,text)',
+  'read_receipt_photo(uuid)',
   'record_other_payment_loss(uuid,uuid)',
   -- 0140 : mission RS (F), WP14 (post-roles.sql §29, ADR-413) : validation, blocage, résultat à
   -- deux personnes, redevance liée à son versement
@@ -344,7 +345,8 @@ SELECT ok(NOT has_function_privilege('cashless_app', f, 'EXECUTE'),
                     -- 0106 : détenteur du guichet, lu par open_cash_session (DEFINER) seulement
                     'ledger_desk_holder(uuid)',
                     -- mission RS (C), WP05 : effacement (cashless_maint) et déclencheurs
-                    'purge_receipt_photos(timestamptz)', 'other_payment_immutable()',
+                    'claim_receipt_deletions(integer)', 'confirm_receipt_deletion(text)',
+                    'other_payment_immutable()',
                     'other_payment_guard()', 'cash_session_other_count_immutable()',
                     'receipt_photo_immutable()', 'other_payment_photo_required()',
                     'receipt_photo_purge_on_match()', 'receipt_photo_purge_on_loss()',
@@ -439,8 +441,9 @@ SELECT is(pg_temp.fns('cashless_maint'), pg_temp.sigs(ARRAY[
   -- mission AU, WP02 (0134) : rattrapage Keycloak et comptes miroirs, rien d'autre
   'app_user_clear_kc_sync(uuid)', 'app_user_kc_sync_pending(integer)',
   'staff_mirror_missing(integer)', 'staff_mirror_register_missing(uuid,text)',
-  -- mission RS (C), WP05 (§28) : effacement des photos de reçus échues, rien d'autre
-  'purge_receipt_photos(timestamp with time zone)',
+  -- mission RS (C), WP05 (§28, ADR-417) : réservation et confirmation de l'effacement des photos de
+  -- reçus, rien d'autre
+  'claim_receipt_deletions(integer)', 'confirm_receipt_deletion(text)',
   -- mission RS (F), WP14 (§29) : préparation des versements dus, rien d'autre
   'ops_prepare_due_payouts(timestamp with time zone)'
 ]::text[]::regprocedure[]),

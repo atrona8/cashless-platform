@@ -3,7 +3,7 @@
 -- FR-109, FR-113 à FR-115, NFR-003, NFR-004, C-001, C-003 à C-005) — pgTAP, écrit à la main.
 -- Lancer : PGDATABASE=<base> bash docs/passation-RS/scripts/pgtap.sh
 -- tests/tests_receipts_gaps_loss.sql
--- Les « photos » sont quelques octets sans signification (jamais un vrai reçu, jamais une clé).
+-- ADR-417 : aucun octet de photo en base ; les clés d'objet et empreintes sont factices.
 \set ON_ERROR_STOP 1
 \set QUIET 1
 BEGIN;
@@ -87,7 +87,8 @@ BEGIN
       (SELECT jsonb_build_object('account_id', a.id, 'amount', -p_amount) FROM account a
         WHERE a.ledger_id = pg_temp.lg(p_event) AND a.purpose = 'WALLET_PAID')),
     pg_temp.id(p_event));
-  v_id := record_other_payment(v_tx, (SELECT cash_session_id FROM sess WHERE e = p_event), 'WAVE',
+  v_id := record_other_payment(gen_random_uuid(),
+    v_tx, (SELECT cash_session_id FROM sess WHERE e = p_event), 'WAVE',
     p_amount, p_proof, CASE p_proof WHEN 'REFERENCE_SUFFIX' THEN 'AB12' END, NULL, NULL,
     pg_temp.id(CASE p_event WHEN '138d02' THEN '138e11' ELSE '138e01' END));
   INSERT INTO pg_temp.buy VALUES (p_key, v_id, v_tx, p_event);
@@ -97,58 +98,96 @@ CREATE FUNCTION pg_temp.op_id(p_key text) RETURNS uuid LANGUAGE sql AS
   $$ SELECT id FROM buy WHERE k = p_key $$;
 CREATE FUNCTION pg_temp.tx(p_key text) RETURNS uuid LANGUAGE sql AS
   $$ SELECT tx FROM buy WHERE k = p_key $$;
--- Contenu chiffré factice : p_size octets de « clair » + 28 (iv et tag).
-CREATE FUNCTION pg_temp.blob(p_size int, p_byte text DEFAULT 'ab') RETURNS bytea LANGUAGE sql AS
-  $$ SELECT decode(repeat(p_byte, p_size + 28), 'hex') $$;
+-- Clé d'objet factice (forme d'un UUID v4) et envoi déclaré au besoin.
+CREATE FUNCTION pg_temp.k(p text) RETURNS text LANGUAGE sql IMMUTABLE AS $$
+  SELECT 'receipts/' || substr(h, 1, 8) || '-' || substr(h, 9, 4) || '-4' || substr(h, 14, 3)
+         || '-8' || substr(h, 18, 3) || '-' || substr(h, 21, 12)
+    FROM (SELECT md5(p) AS h) x $$;
+CREATE FUNCTION pg_temp.upload(p text) RETURNS text LANGUAGE plpgsql AS $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM receipt_upload WHERE object_key = pg_temp.k(p)) THEN
+    PERFORM begin_receipt_upload(pg_temp.k(p));
+  END IF;
+  RETURN pg_temp.k(p);
+END $$;
+-- Rattachement seul (l'envoi p_obj n'est pas déclaré ici).
+CREATE FUNCTION pg_temp.link(p_key text, p_obj text, p_size int DEFAULT 4,
+                             p_media text DEFAULT 'image/png') RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.code(format('SELECT store_receipt_photo(%L, %L, %L, ''k1'', %L, %s, %L)',
+    pg_temp.op_id(p_key), pg_temp.k(p_obj), repeat('c', 64), p_media, p_size, repeat('a', 64))) $$;
 CREATE FUNCTION pg_temp.store(p_key text, p_size int DEFAULT 4,
                               p_media text DEFAULT 'image/png') RETURNS text
-LANGUAGE sql AS $$
-  SELECT pg_temp.code(format('SELECT store_receipt_photo(%L, pg_temp.blob(%s), ''k1'', %L, %s, %L)',
-    pg_temp.op_id(p_key), p_size, p_media, p_size, repeat('a', 64))) $$;
+LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM pg_temp.upload(p_key);
+  RETURN pg_temp.link(p_key, p_key, p_size, p_media);
+END $$;
 CREATE FUNCTION pg_temp.due(p_key text) RETURNS timestamptz LANGUAGE sql AS
   $$ SELECT purge_after FROM receipt_photo WHERE other_payment_id = pg_temp.op_id(p_key) $$;
 CREATE FUNCTION pg_temp.in_90_days(p timestamptz) RETURNS boolean LANGUAGE sql AS $$
   SELECT p BETWEEN clock_timestamp() + interval '90 days' - interval '1 minute'
                AND clock_timestamp() + interval '90 days' $$;
 
--- ===== 1. Photo : écriture, lecture, refus ======================================================
+-- ===== 1. Envoi, rattachement, lecture, refus ===================================================
+SELECT is(pg_temp.code($$SELECT begin_receipt_upload('receipts/x')$$), '23514',
+  'clé d''objet mal formée : refusée');
+SELECT is(pg_temp.code($$SELECT begin_receipt_upload('autre/' || substr(pg_temp.k('z'), 10))$$),
+  '23514', 'clé hors du préfixe receipts/ : refusée');
+SELECT is(pg_temp.code($$SELECT begin_receipt_upload(pg_temp.k('dup'))$$), 'OK', 'envoi déclaré');
+SELECT is(pg_temp.code($$SELECT begin_receipt_upload(pg_temp.k('dup'))$$), '23505',
+  'même clé : refusée');
+SELECT set_config('app.operator_id', '', true);
+SELECT is(pg_temp.code($$SELECT begin_receipt_upload(pg_temp.k('sans'))$$), 'P0002',
+  'sans prestataire de session : envoi refusé');
+SELECT pg_temp.op();
 SELECT pg_temp.buy('p1', 20000, 'PHOTO');
-SELECT is(pg_temp.store('p1'), 'OK', 'photo rangée');
+SELECT is(pg_temp.store('p1'), 'OK', 'photo rattachée');
+SELECT ok((SELECT linked_at IS NOT NULL FROM receipt_upload WHERE object_key = pg_temp.k('p1')),
+  'envoi marqué rattaché');
 SELECT results_eq(
-  $$SELECT ciphertext, kid, media_type, purged_at FROM read_receipt_photo(pg_temp.op_id('p1'))$$,
-  $$SELECT pg_temp.blob(4), 'k1'::text, 'image/png'::text, NULL::timestamptz$$,
-  'lecture : octets identiques');
+  $$SELECT * FROM read_receipt_photo(pg_temp.op_id('p1'))$$,
+  $$SELECT pg_temp.k('p1'), repeat('c', 64), 'k1'::text, 'image/png'::text, NULL::timestamptz,
+           false$$, 'lecture : référence de l''objet, empreinte du chiffré, non échue');
 SELECT is(pg_temp.due('p1'), NULL::timestamptz, 'sans rapprochement ni perte : aucune échéance');
-SELECT is(pg_temp.store('p1'), 'CL001', 'deuxième photo refusée');
+SELECT pg_temp.upload('p1-bis');
+SELECT is(pg_temp.link('p1', 'p1-bis'), 'CL001', 'deuxième photo refusée');
 SELECT pg_temp.buy('r1', 20000, 'REFERENCE_SUFFIX');
 SELECT is(pg_temp.store('r1'), 'CL001', 'preuve par référence : photo refusée');
 SELECT pg_temp.buy('n1', 100);
 SELECT is(pg_temp.store('n1'), 'CL001', 'achat sans preuve : photo refusée');
-SELECT is(pg_temp.code($$SELECT store_receipt_photo(pg_temp.id('1'), pg_temp.blob(4), 'k1',
-  'image/png', 4, repeat('a', 64))$$), 'CL001', 'achat inconnu : refusé');
+SELECT is(pg_temp.code($$SELECT store_receipt_photo(pg_temp.id('1'), pg_temp.upload('u1'),
+  repeat('c', 64), 'k1', 'image/png', 4, repeat('a', 64))$$), 'CL001', 'achat inconnu : refusé');
 -- Bornes (l'achat p2 reçoit ensuite la plus grande photo admise).
 SELECT pg_temp.buy('p2', 20000, 'PHOTO');
 SELECT is(pg_temp.store('p2', 2097153), 'CL001', '2 097 153 octets : refusés');
 SELECT is(pg_temp.store('p2', 0), 'CL001', 'taille nulle : refusée');
 SELECT is(pg_temp.store('p2', 4, 'image/gif'), 'CL001', 'type image/gif : refusé');
-SELECT is(pg_temp.code(format($f$SELECT store_receipt_photo(%L, pg_temp.blob(4), 'k1',
-  'image/png', 5, repeat('a', 64))$f$, pg_temp.op_id('p2'))), 'CL001', 'taille fausse : refusée');
-SELECT is(pg_temp.code(format($f$SELECT store_receipt_photo(%L, ''::bytea, 'k1', 'image/png', 4,
-  repeat('a', 64))$f$, pg_temp.op_id('p2'))), 'CL001', 'contenu vide : refusé');
-SELECT is(pg_temp.code(format($f$SELECT store_receipt_photo(%L, pg_temp.blob(4), 'k1',
-  'image/png', 4, 'zz')$f$, pg_temp.op_id('p2'))), '23514', 'empreinte mal formée : refusée');
+SELECT is(pg_temp.code(format($f$SELECT store_receipt_photo(%L, %L, 'zz', 'k1', 'image/png', 4,
+  repeat('a', 64))$f$, pg_temp.op_id('p2'), pg_temp.k('p2'))), '23514',
+  'empreinte du chiffré mal formée : refusée');
+SELECT is(pg_temp.code(format($f$SELECT store_receipt_photo(%L, %L, repeat('c', 64), 'k1',
+  'image/png', 4, 'zz')$f$, pg_temp.op_id('p2'), pg_temp.k('p2'))), '23514',
+  'empreinte du clair mal formée : refusée');
+-- Envoi : inconnu, déjà rattaché, d'un autre prestataire.
+SELECT is(pg_temp.link('p2', 'jamais-declare'), 'CL001', 'envoi inconnu : refusé');
+SELECT is(pg_temp.link('p2', 'p1'), 'CL001', 'envoi déjà rattaché : refusé');
+SELECT pg_temp.op('138a02');
+SELECT pg_temp.upload('etranger');
+SELECT pg_temp.op();
+SELECT is(pg_temp.link('p2', 'etranger'), 'CL001', 'envoi d''un autre prestataire : refusé');
 SELECT is(pg_temp.store('p2', 2097152, 'image/jpeg'), 'OK', '2 097 152 octets en JPEG : acceptés');
 -- Autre prestataire.
 SELECT pg_temp.buy('x1', 20000, 'PHOTO', '138d01');
+SELECT pg_temp.upload('x1');
 SELECT pg_temp.op('138a02');
 SELECT is((SELECT count(*)::int FROM read_receipt_photo(pg_temp.op_id('p1'))), 0,
   'autre prestataire : aucune ligne lue');
-SELECT is(pg_temp.store('x1'), 'P0002', 'autre prestataire : écriture refusée');
+SELECT is(pg_temp.link('x1', 'x1'), 'P0002', 'autre prestataire : rattachement refusé');
 SELECT set_config('app.operator_id', '', true);
 SELECT is(pg_temp.code($$SELECT * FROM read_receipt_photo(pg_temp.op_id('p1'))$$), 'P0002',
   'sans prestataire de session : lecture refusée');
 SELECT pg_temp.op();
-SELECT is(pg_temp.store('x1'), 'OK', 'photo de x1 rangée par son prestataire');
+SELECT is(pg_temp.link('x1', 'x1'), 'OK', 'photo de x1 rattachée par son prestataire');
 
 -- Contrôle différé : une photo existe à la validation quand la preuve est une photo.
 CREATE FUNCTION pg_temp.validate(p_key text, p_photo boolean) RETURNS text LANGUAGE plpgsql AS $$
@@ -165,8 +204,10 @@ SELECT is(pg_temp.validate('v1', true), 'OK', 'PHOTO avec photo : validé');
 
 -- Immuabilité.
 SELECT is(pg_temp.code($$UPDATE receipt_photo SET kid = 'k2'$$), 'CL001', 'kid immuable');
-SELECT is(pg_temp.code($$UPDATE receipt_photo SET ciphertext = pg_temp.blob(4, 'cd')
-  WHERE other_payment_id = pg_temp.op_id('p1')$$), 'CL001', 'contenu non remplaçable');
+SELECT is(pg_temp.code($$UPDATE receipt_photo SET object_key = pg_temp.k('p1-bis')
+  WHERE other_payment_id = pg_temp.op_id('p1')$$), 'CL001', 'objet non remplaçable');
+SELECT is(pg_temp.code($$UPDATE receipt_photo SET cipher_sha256 = repeat('d', 64)$$), 'CL001',
+  'empreinte du chiffré immuable');
 SELECT is(pg_temp.code($$DELETE FROM receipt_photo$$), 'CL001', 'aucun DELETE');
 SELECT is(pg_temp.code($$TRUNCATE receipt_photo$$), 'CL001', 'aucun TRUNCATE');
 
@@ -346,34 +387,39 @@ SELECT lives_ok(format($f$INSERT INTO approval_request (operator_id, action, pay
   'approval_request : action OTHER_PAYMENT_LOSS acceptée');
 
 -- ===== 4. Droits ================================================================================
-SELECT is((SELECT count(*)::int FROM pg_roles r,
-             unnest(ARRAY['other_payment', 'receipt_photo', 'cash_session_other_count',
-                          'other_payment_gap']) t,
+CREATE TEMP TABLE rels AS SELECT unnest(ARRAY['other_payment', 'receipt_photo', 'receipt_upload',
+  'cash_session_other_count', 'other_payment_gap']) AS t;
+SELECT is((SELECT count(*)::int FROM pg_roles r, rels,
              unnest(ARRAY['INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER']) p
             WHERE r.rolname LIKE 'cashless\_%' AND has_table_privilege(r.rolname, t, p)), 0,
-  'aucun rôle applicatif n''a de droit d''écriture sur les quatre relations');
-SELECT is((SELECT count(*)::int FROM pg_roles r, pg_attribute a,
+  'aucun rôle applicatif n''a de droit d''écriture sur les cinq relations');
+SELECT is((SELECT count(*)::int FROM pg_roles r, rels, pg_attribute a,
              unnest(ARRAY['INSERT', 'UPDATE']) p
             WHERE r.rolname LIKE 'cashless\_%' AND a.attnum > 0 AND NOT a.attisdropped
-              AND a.attrelid IN ('other_payment'::regclass, 'receipt_photo'::regclass,
-                                 'cash_session_other_count'::regclass,
-                                 'other_payment_gap'::regclass)
+              AND a.attrelid = t::regclass
               AND has_column_privilege(r.rolname, a.attrelid, a.attnum, p)), 0,
   'aucun droit d''écriture par colonne non plus');
 SELECT is((SELECT count(*)::int FROM pg_roles r WHERE r.rolname LIKE 'cashless\_%'
-              AND has_column_privilege(r.rolname, 'receipt_photo', 'ciphertext', 'SELECT')), 0,
-  'ciphertext : lu par aucun rôle applicatif');
+              AND has_column_privilege(r.rolname, 'receipt_photo', 'object_key', 'SELECT')), 0,
+  'object_key : lu par aucun rôle applicatif');
+SELECT is((SELECT count(*)::int FROM pg_roles r WHERE r.rolname LIKE 'cashless\_%'
+              AND has_any_column_privilege(r.rolname, 'receipt_upload', 'SELECT')), 0,
+  'receipt_upload : lu par aucun rôle applicatif');
 SELECT is((SELECT array_agg(r.rolname::text || ':' || t ORDER BY r.rolname, t::text COLLATE "C")
              FROM pg_roles r,
              unnest(ARRAY['other_payment', 'cash_session_other_count', 'other_payment_gap']) t
             WHERE r.rolname LIKE 'cashless\_%' AND has_table_privilege(r.rolname, t, 'SELECT')),
   ARRAY['cashless_app:cash_session_other_count', 'cashless_app:other_payment',
         'cashless_app:other_payment_gap'], 'lecture : cashless_app seul');
+SELECT is((SELECT count(*)::int FROM rels, unnest(ARRAY['party', 'journal_transaction']) u(x),
+             LATERAL (VALUES (t), (x)) v(n)
+            WHERE has_any_column_privilege('cashless_maint', n, 'SELECT')), 0,
+  'cashless_maint : ne lit ni prestataire, ni achat, ni montant, ni clé par les tables');
 SET LOCAL ROLE cashless_app;
-SELECT is(pg_temp.code($$SELECT ciphertext FROM receipt_photo$$), '42501',
-  'cashless_app : SELECT ciphertext refusé');
-SELECT is(pg_temp.code($$SELECT other_payment_id, purge_after FROM receipt_photo$$), 'OK',
-  'cashless_app : les autres colonnes sont lisibles');
+SELECT is(pg_temp.code($$SELECT object_key FROM receipt_photo$$), '42501',
+  'cashless_app : SELECT object_key refusé');
+SELECT is(pg_temp.code($$SELECT other_payment_id, purge_after, cipher_sha256 FROM receipt_photo$$),
+  'OK', 'cashless_app : les autres colonnes sont lisibles');
 SELECT is((SELECT count(*)::int FROM read_receipt_photo(pg_temp.op_id('p1'))), 1,
   'cashless_app : lecture par la fonction');
 SELECT is(pg_temp.code(s), '42501', 'cashless_app : refusé : ' || s)
@@ -381,62 +427,138 @@ SELECT is(pg_temp.code(s), '42501', 'cashless_app : refusé : ' || s)
     'INSERT INTO other_payment DEFAULT VALUES', 'UPDATE other_payment SET amount = 1',
     'DELETE FROM other_payment', 'INSERT INTO receipt_photo DEFAULT VALUES',
     'UPDATE receipt_photo SET purge_after = now()', 'DELETE FROM receipt_photo',
+    'SELECT * FROM receipt_upload', 'INSERT INTO receipt_upload DEFAULT VALUES',
+    'UPDATE receipt_upload SET claimed_at = now()', 'DELETE FROM receipt_upload',
     'INSERT INTO cash_session_other_count DEFAULT VALUES',
     'UPDATE cash_session_other_count SET declared_amount = 1',
     'DELETE FROM cash_session_other_count',
     'UPDATE other_payment_gap SET amount = 1',
-    'SELECT purge_receipt_photos(clock_timestamp())']) s;
+    'SELECT claim_receipt_deletions(10)', 'SELECT confirm_receipt_deletion(''x'')']) s;
 RESET ROLE;
 
--- ===== 5. Effacement ============================================================================
+-- ===== 5. Effacement : réserver, supprimer (S3), confirmer ======================================
 SELECT is(pg_temp.match('o2', 'ref-o2'), 'OK', 'achat du second prestataire rapproché')
   FROM pg_temp.op('138a02');
 SELECT pg_temp.op();
-SELECT is((SELECT count(*)::int FROM receipt_photo WHERE purge_after IS NOT NULL), 3,
-  'trois photos à échéance (p1, l1, o2), deux prestataires');
--- Une date d'appelant future est ramenée à l'heure du serveur.
+-- Orphelins (jamais rattachés) : 23 h 59 et 24 h. Âges et échéances posés par le propriétaire,
+-- dans la transaction de test seulement. Les autres envois de la suite sont récents.
+SELECT pg_temp.upload('orph-jeune'), pg_temp.upload('orph-vieux');
+UPDATE receipt_upload SET created_at = clock_timestamp() - interval '23 hours 59 minutes'
+ WHERE object_key = pg_temp.k('orph-jeune');
+UPDATE receipt_upload SET created_at = clock_timestamp() - interval '24 hours'
+ WHERE object_key = pg_temp.k('orph-vieux');
+-- Envois rattachés vieux de deux jours : sans échéance (p2, contre-passé rvp) ou non échus.
+UPDATE receipt_upload SET created_at = clock_timestamp() - interval '48 hours'
+ WHERE object_key IN (pg_temp.k('p2'), pg_temp.k('rvp'), pg_temp.k('l1'));
+CREATE FUNCTION pg_temp.claim(p_limit int DEFAULT 100) RETURNS text[] LANGUAGE plpgsql AS $$
+DECLARE r text[];
+BEGIN
+  SELECT coalesce(array_agg(c ORDER BY c COLLATE "C"), '{}') INTO r
+    FROM claim_receipt_deletions(p_limit) c;
+  RETURN r;
+END $$;
+CREATE FUNCTION pg_temp.keys(VARIADIC p text[]) RETURNS text[] LANGUAGE sql AS
+  $$ SELECT array_agg(pg_temp.k(x) ORDER BY pg_temp.k(x) COLLATE "C") FROM unnest(p) x $$;
 SELECT set_config('app.operator_id', '', true);
 SET LOCAL ROLE cashless_maint;
-SELECT is(pg_temp.code($$SELECT purge_receipt_photos(NULL)$$), 'CL001', 'date obligatoire');
-SELECT is(purge_receipt_photos(clock_timestamp() + interval '100 years'), 0,
-  'date future : aucune photo non échue effacée');
+SELECT is(pg_temp.code(format('SELECT claim_receipt_deletions(%s)', l)), 'CL001',
+  'taille de lot refusée : ' || l) FROM unnest(ARRAY['NULL', '0', '1001']) l;
+SELECT is(pg_temp.claim(), pg_temp.keys('orph-vieux'),
+  'orphelin rendu à 24 h et pas avant ; photos non échues ou sans échéance jamais');
+SELECT is(pg_temp.claim(), '{}'::text[], 'clé réservée : pas rendue à nouveau aussitôt');
 RESET ROLE;
--- Échéances passées posées par le propriétaire, dans la transaction de test seulement.
-ALTER TABLE receipt_photo DISABLE TRIGGER receipt_photo_immutable;
-CREATE TEMP TABLE first AS SELECT clock_timestamp() - interval '2 days' AS d,
-                                  clock_timestamp() - interval '1 day' AS m;
-GRANT SELECT ON first TO cashless_maint;
-UPDATE receipt_photo SET purge_after = (SELECT d FROM first)
- WHERE other_payment_id = pg_temp.op_id('p1');
-UPDATE receipt_photo SET purge_after = (SELECT m FROM first)
- WHERE other_payment_id IN (pg_temp.op_id('l1'), pg_temp.op_id('o2'));
-ALTER TABLE receipt_photo ENABLE TRIGGER receipt_photo_immutable;
-SET LOCAL ROLE cashless_maint;
-SELECT is(purge_receipt_photos((SELECT d - interval '1 hour' FROM first)), 0,
-  'une heure avant l''échéance : rien n''est effacé');
-SELECT is(purge_receipt_photos((SELECT d FROM first)), 1, 'à l''échéance exacte : effacée');
-SELECT is(purge_receipt_photos(clock_timestamp() + interval '100 years'), 2,
-  'sans prestataire de session : les deux prestataires en un appel');
-SELECT is(purge_receipt_photos(clock_timestamp()), 0, 'rejouée : rien');
-RESET ROLE;
-SELECT ok((SELECT max(purged_at) <= clock_timestamp() FROM receipt_photo),
-  'date future : purged_at reste à l''heure du serveur');
-SELECT is((SELECT count(*)::int FROM receipt_photo WHERE ciphertext IS NOT NULL
-             AND purge_after IS NULL), 4, 'les photos sans échéance restent (p2, x1, v1, rvp)');
 SELECT pg_temp.op();
-SELECT results_eq($$SELECT ciphertext IS NULL, purged_at = (SELECT d FROM first)
-    FROM read_receipt_photo(pg_temp.op_id('p1'))$$, $$VALUES (true, true)$$,
-  'après effacement : contenu NULL, purged_at rendu');
+SELECT pg_temp.buy('e1', 20000, 'PHOTO');
+SELECT is(pg_temp.link('e1', 'orph-vieux'), 'CL001', 'envoi réservé : rattachement refusé');
+SELECT is(pg_temp.store('e1'), 'OK', 'e1 reçoit un autre envoi');
+-- Échéances : p1 et o2 échues (deux prestataires), l1 dans une heure.
+ALTER TABLE receipt_photo DISABLE TRIGGER receipt_photo_immutable;
+UPDATE receipt_photo SET purge_after = clock_timestamp() - interval '2 days'
+ WHERE other_payment_id = pg_temp.op_id('p1');
+UPDATE receipt_photo SET purge_after = clock_timestamp() - interval '1 second'
+ WHERE other_payment_id = pg_temp.op_id('o2');
+UPDATE receipt_photo SET purge_after = clock_timestamp() + interval '1 hour'
+ WHERE other_payment_id = pg_temp.op_id('l1');
+ALTER TABLE receipt_photo ENABLE TRIGGER receipt_photo_immutable;
+SELECT results_eq($$SELECT object_key, purged_at, expired
+    FROM read_receipt_photo(pg_temp.op_id('p1'))$$,
+  $$VALUES (NULL::text, NULL::timestamptz, true)$$,
+  'photo échue : object_key NULL avant même la suppression');
+SELECT results_eq($$SELECT object_key, expired FROM read_receipt_photo(pg_temp.op_id('l1'))$$,
+  $$VALUES (pg_temp.k('l1'), false)$$, 'une heure avant l''échéance : encore lisible');
+SELECT set_config('app.operator_id', '', true);
+SET LOCAL ROLE cashless_maint;
+SELECT is(cardinality(pg_temp.claim(1)), 1, 'taille de lot respectée');
+RESET ROLE;
+UPDATE receipt_upload SET claimed_at = NULL
+ WHERE object_key IN (pg_temp.k('p1'), pg_temp.k('o2'));
+SET LOCAL ROLE cashless_maint;
+SELECT is(pg_temp.claim(), pg_temp.keys('p1', 'o2'),
+  'photos échues des deux prestataires, sans prestataire de session ; rien d''autre');
+RESET ROLE;
+UPDATE receipt_upload SET claimed_at = clock_timestamp() - interval '15 minutes'
+ WHERE object_key = pg_temp.k('p1');
+UPDATE receipt_upload SET claimed_at = clock_timestamp() - interval '14 minutes'
+ WHERE object_key IN (pg_temp.k('o2'), pg_temp.k('orph-vieux'));
+SET LOCAL ROLE cashless_maint;
+SELECT is(pg_temp.claim(), pg_temp.keys('p1'),
+  'non confirmée : rendue après 15 minutes, pas après 14');
+SELECT is(pg_temp.code(format('SELECT confirm_receipt_deletion(%L)', pg_temp.k('l1'))), 'CL001',
+  'confirmation d''une clé non réservée : refusée');
+SELECT is(pg_temp.code($$SELECT confirm_receipt_deletion('receipts/inconnue')$$), 'CL001',
+  'confirmation d''une clé inconnue : refusée');
+SELECT is(pg_temp.code(format('SELECT confirm_receipt_deletion(%L)', pg_temp.k('p1'))), 'OK',
+  'suppression confirmée');
+SELECT is(pg_temp.code(format('SELECT confirm_receipt_deletion(%L)', pg_temp.k('orph-vieux'))),
+  'OK', 'orphelin confirmé (aucune photo)');
+RESET ROLE;
+CREATE TEMP TABLE done AS SELECT deleted_at, purged_at FROM receipt_upload u
+  JOIN receipt_photo p USING (object_key) WHERE u.object_key = pg_temp.k('p1');
+SELECT ok((SELECT deleted_at IS NOT NULL AND purged_at IS NOT NULL FROM done),
+  'confirmation : deleted_at et purged_at posés');
+SELECT ok((SELECT count(*) = 0 FROM receipt_photo p
+            WHERE p.purged_at IS NOT NULL AND p.object_key <> pg_temp.k('p1')),
+  'aucune autre photo datée effacée');
+SET LOCAL ROLE cashless_maint;
+SELECT is(pg_temp.code(format('SELECT confirm_receipt_deletion(%L)', pg_temp.k('p1'))), 'OK',
+  'confirmation rejouée');
+RESET ROLE;
+SELECT results_eq($$SELECT deleted_at, purged_at FROM receipt_upload u
+    JOIN receipt_photo p USING (object_key) WHERE u.object_key = pg_temp.k('p1')$$,
+  $$SELECT * FROM done$$, 'rejeu : les dates ne bougent pas');
+UPDATE receipt_upload SET claimed_at = clock_timestamp() - interval '1 day'
+ WHERE object_key IN (pg_temp.k('p1'), pg_temp.k('orph-vieux'));
+SET LOCAL ROLE cashless_maint;
+SELECT is(pg_temp.claim(), '{}'::text[], 'clé confirmée : plus jamais rendue');
+RESET ROLE;
+SELECT pg_temp.op();
+SELECT pg_temp.buy('e2', 20000, 'PHOTO');
+SELECT is(pg_temp.link('e2', 'orph-vieux'), 'CL001', 'envoi effacé : rattachement refusé');
+SELECT pg_temp.store('e2');
+SELECT results_eq($$SELECT object_key, purged_at IS NOT NULL, expired
+    FROM read_receipt_photo(pg_temp.op_id('p1'))$$, $$VALUES (NULL::text, true, true)$$,
+  'après suppression : object_key NULL, purged_at rendu');
+-- Une photo datée effacée ne rend pas sa clé, même sans échéance.
+UPDATE receipt_photo SET purged_at = clock_timestamp()
+ WHERE other_payment_id = pg_temp.op_id('e2');
+SELECT is((SELECT object_key FROM read_receipt_photo(pg_temp.op_id('e2'))), NULL::text,
+  'photo effacée : object_key NULL');
+SELECT is(pg_temp.due('rvp'), NULL::timestamptz,
+  'ADR-416 : achat contre-passé, photo toujours sans échéance ni réservation');
 
--- Limite héritée (post-roles § 12c) : un propriétaire soumis à la RLS forcée ne peut pas purger ;
--- la fonction échoue au lieu de rendre 0 en silence. Rôle annulé par le ROLLBACK.
+-- Limite héritée (post-roles § 12c) : un propriétaire soumis à la RLS forcée ne voit aucune ligne ;
+-- les deux fonctions échouent au lieu de ne rien rendre. Rôle annulé par le ROLLBACK.
 CREATE ROLE t138_owner NOLOGIN NOSUPERUSER NOBYPASSRLS;
 GRANT CREATE, USAGE ON SCHEMA public TO t138_owner;
+ALTER TABLE receipt_upload OWNER TO t138_owner;
 ALTER TABLE receipt_photo OWNER TO t138_owner;
-ALTER FUNCTION purge_receipt_photos(timestamptz) OWNER TO t138_owner;
+ALTER FUNCTION claim_receipt_deletions(int) OWNER TO t138_owner;
+ALTER FUNCTION confirm_receipt_deletion(text) OWNER TO t138_owner;
 SELECT set_config('app.operator_id', '', true);
-SELECT is(pg_temp.code($$SELECT purge_receipt_photos(clock_timestamp())$$), '42501',
-  'propriétaire soumis à la RLS : échec visible, aucun contournement');
+SELECT is(pg_temp.code($$SELECT claim_receipt_deletions(10)$$), '42501',
+  'réservation, propriétaire soumis à la RLS : échec visible');
+SELECT is(pg_temp.code($$SELECT confirm_receipt_deletion('x')$$), '42501',
+  'confirmation, propriétaire soumis à la RLS : échec visible');
 
 SELECT * FROM finish();
 ROLLBACK;

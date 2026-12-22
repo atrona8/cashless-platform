@@ -114,7 +114,8 @@ BEGIN
     jsonb_build_array(pg_temp.ln(e, 'A-AUTRE-' || pg_temp.suffix(p_method), p_amount),
       pg_temp.ln(e, 'C-CONVERSION', -p_amount), pg_temp.ln(e, 'C-CONVERSION', p_amount),
       pg_temp.lw(e, -p_amount)));
-  PERFORM record_other_payment(tx, pg_temp.sess(n), p_method, p_amount, NULL, NULL, NULL, NULL,
+  PERFORM record_other_payment(gen_random_uuid(),
+    tx, pg_temp.sess(n), p_method, p_amount, NULL, NULL, NULL, NULL,
     pg_temp.id('137e01'));
   RETURN tx;
 END $$;
