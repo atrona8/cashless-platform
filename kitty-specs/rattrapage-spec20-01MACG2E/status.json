@@ -275,7 +275,8 @@
       "model": "__resolved_model_absent__",
       "notes": [
         "Commit ebce03c27. Hors carte : bootstrap.ts et test/support/app.ts (parseur du corps), approval-binding.ts (+createDeskTopup, SPEC 3.4/ADR-351) et contrat ApprovalTokenCreate, contract-baseline.json (ADR-417), events.dto.ts, receipts.controller/service (503), libellés statements/me, tests unitaires alignés. Ecart affaiblissant la sécurité : aucun. Mutations rouges : répétition, EDGE, type annoncé, terminal, rattachement, 503 envoi et lecture, filtre et limite du corps, rôle du valideur, usage unique, LEGACY, plafond de réglage, assiette. Suites WP19 laissées rouges.",
-        "Constats du cycle 1 corriges. Hors carte : 0136 (lock_own_cash_session et garde), post-roles.sql, pgTAP desk_other_payment et execute_grants, device-identity (preIdentify), device-key-offline.spec.ts. Ecart affaiblissant la securite : aucun. 3 suites pgTAP rouges pour le role cashless_bo_app present sur le serveur partage."
+        "Constats du cycle 1 corriges. Hors carte : 0136 (lock_own_cash_session et garde), post-roles.sql, pgTAP desk_other_payment et execute_grants, device-identity (preIdentify), device-key-offline.spec.ts. Ecart affaiblissant la securite : aucun. 3 suites pgTAP rouges pour le role cashless_bo_app present sur le serveur partage.",
+        "Corrections de la relecture vérifiées par l'orchestrateur : e35031c93 lu, tsc 0, 291 tests d'intégration verts (topups, approval, receipts, cash-sessions) sur cashless_rv08. 12 unitaires de contrats et sqlstate-map à WP19 ; suites end-to-end non lancées (WP19). pgTAP : 3 rouges connus (rôles), rapportés par l'agent, non rejoués. À relire par une personne : 0136, post-roles.sql, real-device-identity, desk-body, desk-topup.service, contract-baseline."
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
