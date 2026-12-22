@@ -241,3 +241,11 @@ grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son �
   - **WP19** : rejouer `settings-catalog.test` et `action-roles-drift` du back-office après la fusion de WP08 et WP10 ; corriger dans
     `openapi.yaml` la description d'`OtherPaymentProof` (« chiffrée en base » : la photo est dans S3, ADR-417).
   - **Avant la PR** : essai des écrans de WP11 dans un vrai navigateur, contre la vraie API (photo sous la CSP, contraste, clavier).
+- **Constats de WP08 (22/12/2026, lot en relecture)** :
+  - **WP19** : `device-key-offline.spec.ts` cite l'ancien `topups/cash/cash-topup.service.ts` (devenu `topups/desk/`) ; suites
+    `end-to-end` `topup-*`, `cash-concurrency`, `cash-topup.cases`, `topups.cases` encore sur `/topups/cash` ; 12 rouges unitaires de
+    contrats et de `sqlstate-map`, à attribuer un par un ; `event-charts.sql.ts` ignore `TOPUP_OTHER` (graphes de la 14o) : l'ajouter
+    avec un test, ou dire pourquoi non.
+  - **À consigner avant la PR** : un corps de plus de 100 ko sur les autres routes rend 500 au lieu de 413 (antérieur à RS).
+  - `createDeskTopup` ajouté à la liste fermée du jeton de superviseur (SPEC §3.2 et §3.4, ADR-351 ; oubli de WP06) : ajout au
+    contrat **soumis au porteur**, la ligne de décision du commit (ADR-417) ne couvre que le 503.
