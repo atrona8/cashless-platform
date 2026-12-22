@@ -1,20 +1,20 @@
 {
-  "event_count": 86,
-  "last_event_id": "01MAEMTSVMPH2V074JT4TCNQDW",
-  "materialized_at": "2026-12-22T10:30:25.397039+00:00",
+  "event_count": 87,
+  "last_event_id": "01MAEMTWSMH1W3J4X9EQY16M4J",
+  "materialized_at": "2026-12-22T10:30:28.404916+00:00",
   "mission_number": "",
   "mission_slug": "rattrapage-spec20-01MACG2E",
   "mission_type": "",
   "schema_version": 2,
   "summary": {
-    "approved": 8,
+    "approved": 9,
     "blocked": 0,
     "canceled": 0,
     "claimed": 0,
     "done": 0,
     "for_review": 0,
     "in_progress": 0,
-    "in_review": 1,
+    "in_review": 0,
     "planned": 12
   },
   "work_packages": {
@@ -161,9 +161,9 @@
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "implementer_of_record": "claude",
-      "lane": "in_review",
-      "last_event_id": "01MAEMTSVMPH2V074JT4TCNQDW",
-      "last_transition_at": "2026-12-22T10:30:25.397039+00:00",
+      "lane": "approved",
+      "last_event_id": "01MAEMTWSMH1W3J4X9EQY16M4J",
+      "last_transition_at": "2026-12-22T10:30:28.404916+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "0138 + post-roles §28 + pgTAP (96). Ecarts: (a) receipt_photo.operator_id (RLS) ; (b) vue security_barrier + security_invoker ; (c) purge_receipt_photos a cashless_maint seul ; (d) record_other_payment, record_other_counts, cash_session_other_totals accordees aussi. Autres: CHECK des actions repris de 0132 (et non 0107) ; ciphertext impose a size+28 (iv,tag : format WP07) ; source et prestataire de l'ADJUSTMENT non reverifies (contraintes). Renforcements: photo exigee au commit (CL094) ; index unique loss_tx_id ; verrou de l'achat au rapprochement ; purge en echec visible si le proprietaire est soumis a la RLS (elle suppose, comme psp_event, un proprietaire qui l'ignore). Doute: read_receipt_photo ne recoit pas l'acteur, controle du role dans l'API seule ; variante proposee (p_actor + audit en base, modele read_psp_event_body), non codee. Hors carte: tests_payments (29 actions), tests_offline_rights, tests_payment_rights, tests_definer_trigger_writers (listes figees), tests_desk_other_payment (retire declencheur differe et FK dans sa transaction). Listes de droits: cashless_app +7, internes +8, cashless_maint +1. Mutations rouges: bornes, coherence, media, preuve, tenant, differe, immuabilite, echeances, purge, vue x3, CL082 x3, lignes de perte, droits §28 ; non mutes: verrou (concurrence), REVOKE des declencheurs (redit de la section 0). A trancher: photo d'un achat contre-passe jamais effacee ; p_now futur efface en avance ; contre-passation apres perte non refusee en base (WP10). Batterie: 117 suites, seules 9b, 14k, refund_drops rouges (cashless_bo_app). A faire relire par une personne: 0138, post-roles.sql.",
@@ -172,10 +172,9 @@
       "provider": "__resolved_provider_absent__",
       "review": null,
       "review_result": {
-        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/rattrapage-spec20-01MACG2E-coord/kitty-specs/rattrapage-spec20-01MACG2E/tasks/WP05-base-photo-ecarts-perte/review-cycle-1.md",
-        "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP05-base-photo-ecarts-perte/review-cycle-1.md",
+        "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP05-base-photo-ecarts-perte/review-cycle-2.md",
         "reviewer": "claude",
-        "verdict": "changes_requested"
+        "verdict": "approved"
       },
       "role": "reviewer",
       "shell_pid": null,
