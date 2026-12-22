@@ -5,6 +5,8 @@ import type { BffOperationId, CursorPage } from '@/lib/api/types';
 
 export interface CursorList<T> {
   items: T[];
+  /** Nombre de pages lues (borne des lectures complètes). */
+  pageCount: number;
   hasMore: boolean;
   loadMore: () => void;
   loading: boolean;
@@ -26,6 +28,7 @@ export function useCursorList<T>(
   });
   return {
     items: q.data?.pages.flatMap((p) => p.data) ?? [],
+    pageCount: q.data?.pages.length ?? 0,
     hasMore: q.hasNextPage,
     loadMore: () => {
       if (q.hasNextPage && !q.isFetchingNextPage) void q.fetchNextPage();

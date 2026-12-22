@@ -3,7 +3,15 @@
 import { Injectable } from '@nestjs/common';
 import type { TxClient } from '../db/tenant-tx';
 import type { components } from '@cashless/contracts';
-import { APP_TOPUPS_TO_REFUND_COUNT, DEVICES, LIVE_EVENTS, PAYOUTS } from './operator-console.sql';
+import {
+  APP_TOPUPS_TO_REFUND_COUNT,
+  CLOSING_LATE,
+  DEVICES,
+  ENROLLMENT_FAILURES,
+  LIVE_EVENTS,
+  PAYOUTS,
+  PAYOUTS_BLOCKED,
+} from './operator-console.sql';
 import { safeAmount } from './safe-amount';
 
 export type OperatorDashboard = components['schemas']['OperatorDashboard'];
@@ -45,6 +53,15 @@ export class OperatorDashboardService {
     if (refunds > 0) alerts.push({ kind: 'APP_TOPUP_TO_REFUND', count: refunds, event_id: null });
     for (const e of events)
       if (e.ended) alerts.push({ kind: 'EVENT_ENDED_STILL_LIVE', count: 1, event_id: e.event_id });
+    for (const row of (await client.query<{ event_id: string }>(CLOSING_LATE, [operatorId])).rows)
+      alerts.push({ kind: 'CLOSING_LATE', count: 1, event_id: row.event_id });
+    const blocked = await client.query<{ event_id: string; n: number }>(PAYOUTS_BLOCKED, [
+      operatorId,
+    ]);
+    for (const row of blocked.rows)
+      alerts.push({ kind: 'PAYOUT_BLOCKED', count: row.n, event_id: row.event_id });
+    for (const row of (await client.query<{ n: number }>(ENROLLMENT_FAILURES, [operatorId])).rows)
+      alerts.push({ kind: 'ENROLLMENT_FAILURES', count: row.n, event_id: null });
 
     return {
       generated_at: new Date().toISOString(),

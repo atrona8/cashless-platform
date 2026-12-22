@@ -115,5 +115,17 @@
   "errors.PHONE_UNAVAILABLE": "Este número não pode ser usado.",
   "errors.USER_HAS_OTHER_MANAGERS": "Você não gerencia todas as funções desta pessoa: outro gestor deve desativar a conta.",
   "errors.STAFF_PIN_INVALID": "Este PIN não é válido.",
-  "errors.ACTIVATION_CODE_INVALID": "Este código de ativação não é válido."
+  "errors.ACTIVATION_CODE_INVALID": "Este código de ativação não é válido.",
+  "errors.OTHER_PAYMENT_NOT_ALLOWED": "Os pagamentos «Outro» não são admitidos aqui (razão antigo ou operação sem ligação). Receba em numerário ou use um balcão em linha.",
+  "errors.OTHER_PAYMENT_PROOF_REQUIRED": "É exigido um comprovativo do pagamento acima deste montante. Junte a foto do recibo ou os 4 últimos caracteres da referência.",
+  "errors.OTHER_COUNT_MISSING": "Um meio «Outro» utilizado não tem total declarado. Volte a contar declarando cada meio e feche a sessão.",
+  "errors.RECEIPT_INVALID": "A foto do recibo é recusada. Tire-a de novo em formato JPEG ou PNG, com 2 MiB no máximo.",
+  "errors.BREAKAGE_MISMATCH": "O saldo perdido confirmado não corresponde ao saldo pago da pulseira. Volte a ler o saldo e confirme esse montante.",
+  "errors.BREAKAGE_CONFIRMATION_REQUIRED": "Ainda há um saldo pago nesta pulseira. Confirme o montante do saldo perdido antes de a devolver.",
+  "errors.DEPOSIT_NOT_REFUNDABLE": "Esta caução nunca é devolvida: foi retirada do saldo. Não há nada a reembolsar.",
+  "errors.DEPOSIT_FROZEN": "A caução de um lote já não muda depois de o evento ser publicado. Define-se enquanto o evento está em rascunho.",
+  "errors.PAYOUT_TRANSITION_REFUSED": "Este pagamento não pode passar para esse estado. Recarregue a página para ver o estado atual.",
+  "errors.PAYOUT_SAME_PERSON": "Quem introduziu o resultado não o pode validar. Peça a outra pessoa que o faça.",
+  "errors.CLOSED_DAY_LOCKED": "Este dia de encerramento já passou ou serviu para datar um pagamento: já não pode ser removido.",
+  "errors.ROYALTY_PAYOUT_MISMATCH": "A royalty tem de ser ligada a um pagamento da plataforma confirmado, do mesmo evento e montante e ainda não ligado. Escolha esse pagamento."
 }

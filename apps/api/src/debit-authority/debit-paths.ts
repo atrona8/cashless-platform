@@ -111,12 +111,13 @@ export const DEBIT_PATHS: readonly DebitPath[] = [
     protection: 'aucune route dans apps/api/src (contrat seulement)',
   },
   {
-    route: 'POST /topups/cash',
-    operationId: 'createCashTopup',
+    route: 'POST /topups/desk',
+    operationId: 'createDeskTopup',
     kind: 'CREDIT',
     layer: 'CLASSIFIED',
     protection:
-      'recharge : crédit du portefeuille (TOPUP_CASH), jamais une ligne débitrice de portefeuille',
+      'recharge : crédit du portefeuille (TOPUP_CASH, TOPUP_OTHER), jamais une ligne débitrice de ' +
+      'portefeuille',
   },
   {
     route: 'POST /payments/{transaction_id}/reversal',

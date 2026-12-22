@@ -393,7 +393,8 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-421 | Pas de fermeture de caisse sur un comptage périmé | Acceptée, décision du porteur du 22/12/2026 |
 | ADR-422 | Comptage au back-office quand le terminal de la caisse est révoqué | Acceptée, décision du porteur du 22/12/2026 |
 | ADR-423 | Le plafond mensuel compte les achats « Autre » | Acceptée, décision du porteur du 22/12/2026 |
-| ADR-424 | Connexion récente exigée pour exporter les versements (à coder) | Acceptée, décision du porteur du 22/12/2026 |
+| ADR-424 | Connexion récente exigée pour exporter les versements | Acceptée, décision du porteur du 22/12/2026 |
+| ADR-425 | Seuil d'essais d'enrôlement réglable de 3 à 10, et non de 3 à 20 ; modifie ADR-285 | Acceptée, décision du porteur du 21/12/2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -5370,7 +5371,7 @@ Décisions du porteur du 02/12/2026, prises au plan de la mission B (`retrait-re
   - **Tests de borne** : `tests_refund_removal.sql`, `tests_refund_drops.sql`, `tests_edge_fixes.sql`,
     `tests_edge_counter_ops.sql`, `tests_psp_topups.sql` (cas « contestation tardive : refusée (CL003, OP-N222) ») ;
     Jest `late-chargeback-refused.spec.ts`, `release-breakage.spec.ts`, `release-chaining.spec.ts`,
-    `no-balance-refund.spec.ts`, `cash-topup.spec.ts`, `removed-settings.spec.ts`, `contract-refund-removal.spec.ts`,
+    `no-balance-refund.spec.ts`, `desk-topup.spec.ts` (renommé le 22/12/2026, mission RS), `removed-settings.spec.ts`, `contract-refund-removal.spec.ts`,
     `check.test.mjs`. Les fiches 9a, 9b et 9c citent des tests supprimés avec leur domaine : leurs noms y sont écrits
     sans guillemets obliques, à titre d'historique.
   - **Écarts au plan** : forme `required` de l'outil de stabilité (valeurs déjà épinglées admises à côté d'un retrait
@@ -6728,6 +6729,16 @@ usage unique, lié à l'action et au terminal, valideur `SUPERVISOR` de l'évén
 superviseur complice ou un code volé permet un gros achat « Autre » sans paiement réel ; le rapprochement avec le relevé (§11.3)
 le fait apparaître après coup.
 
+**Écarts constatés à l'implémentation (mission RS, 22/12/2026).** Migrations `0136` à `0138`, puis `0142` à `0144`. Renforcements :
+
+- une opération en espèces n'est admise que sur la session de caisse de la personne elle-même, au central comme à la passerelle ;
+- une perte n'est demandée et exécutée que si la session de caisse de l'achat est fermée ;
+- une session ne se ferme pas sur un comptage périmé (ADR-421) ;
+- le plafond mensuel compte `TOPUP_OTHER` dans le refus, la marge annoncée et la passerelle (ADR-423).
+
+Limites consignées : comptage de la session d'un autre caissier refusé par l'API seule, pas par la base ; contre-passation partielle
+admise par la base (ADR-419, OP-N379) ; argent reçu après une perte (OP-N384) ; comptage sans terminal (ADR-422, OP-N385).
+
 ## ADR-352 — Photo du reçu « Autre » chiffrée en base, clé dans la configuration du processus
 
 - **Statut** : Acceptée par le porteur le 11/12/2026 (`DM-01M9KACSPWAK6D58NJFFC8YRGF`, `DM-01M9KAD17R70BH320981TVEEMS`).
@@ -6747,6 +6758,20 @@ le fait apparaître après coup.
 - **Tests de borne.** Lecture refusée à tout autre rôle ; démarrage refusé en production sans anneau ; aucun octet de
   photo dans les journaux des tests.
 - **Alternatives écartées.** S3 chiffré par KMS (nouveau service externe, production fermée jusqu'à un essai réel).
+
+**Livré par la mission RS (22/12/2026).** Lieu de stockage modifié par ADR-417 : le chiffré est dans un compartiment S3 privé,
+`receipt_photo` n'en garde que la référence. Le chiffrement, les lecteurs, l'audit et les durées ne changent pas.
+
+- L'anneau n'est lu que par le processus public (`receiptKeyringSettings()`, hors de `loadConfig`) : les autres processus démarrent
+  sans lui et ne peuvent pas ouvrir une photo.
+- Configuration de production du processus public : `RECEIPT_KEYRING`, `RECEIPT_ACTIVE_KID`, `PHOTO_STORE` (`real`, valeur par
+  défaut en production ; `fake` y est refusé) et `PHOTO_STORE_BUCKET`, distinct du compartiment des scellements. Maintenance :
+  `PHOTO_STORE`, `PHOTO_STORE_BUCKET` et `RECEIPT_PURGE_INTERVAL_SECONDS` (60 à 86 400, 86 400 par défaut), jamais l'anneau.
+- Le vrai stockage reste refusé au démarrage tant que `photo-store` n'est pas dans `PRODUCTION_ENABLED_SERVICES`, liste vide aujourd'hui :
+  il y entre après un essai réel (mission HE).
+- `PHOTO_STORE_DIR` ne sert qu'au stockage factice, hors production.
+- Stockage indisponible : `503`, rien n'est écrit. `device-keys-503.spec.ts` comptait les réponses `503` du contrat sans ces deux
+  opérations ; il les compte désormais.
 
 ## ADR-353 — Profil de l'utilisateur : la minimisation de §13.5 est élargie
 
@@ -7824,7 +7849,7 @@ le fait apparaître après coup.
 - **Contrôle en base.** `count_cash_session` admettait un comptage sans terminal pour tout caissier, seule l'API l'empêchait ; la migration 0144 exige un terminal révoqué et un superviseur.
 - **Options écartées.** Fermer avec une anomalie (qui peut révoquer un terminal ferait fermer sur un comptage périmé) ; garder le blocage.
 - **Risque.** Un superviseur compte une caisse sans le terminal : sa saisie n'a que son compte comme preuve. Bornes : terminal révoqué (définitif, motivé, audité), deux superviseurs, audit. Un événement avec un seul superviseur doit en nommer un second.
-- **Portée par** : mission RS, WP19 (base, API, contrat) ; écran du back-office dans le lot qui suit la fusion des lanes. **Condition de levée** : OP-N385, revue par la mission HE après le premier événement réel. **Tests** : `revoked-count.spec.ts`, `tests_cash_sessions.sql` §9.
+- **Portée par** : mission RS, WP19 (base, API, contrat) ; écran du back-office (page de la session de caisse) dans le lot qui a suivi la fusion des lanes. **Condition de levée** : OP-N385, revue par la mission HE après le premier événement réel. **Tests** : `revoked-count.spec.ts`, `tests_cash_sessions.sql` §9, `cash-count-revoked.test.tsx`.
 
 ## ADR-423 — Le plafond mensuel compte les achats « Autre »
 
@@ -7841,4 +7866,13 @@ le fait apparaître après coup.
 - **Contexte.** Le fichier de `exportPayoutBatch` contient les numéros de compte et de téléphone complets, nécessaires au paiement ; une session laissée ouverte suffisait à le télécharger.
 - **Décision.** `exportPayoutBatch` exige une authentification de moins de 300 secondes (`401 REAUTH_REQUIRED` sinon), comme les autres actions sensibles. Le contenu du fichier ne change pas. La seconde personne continue de voir la destination masquée.
 - **Risque.** Renforcement. Le fichier téléchargé reste en clair sur le poste de la personne.
-- **Portée par** : lot séparé de la mission RS, après WP19 (à coder). **Tests** : authentification ancienne refusée sans contenu, récente acceptée.
+- **Portée par** : lot séparé de la mission RS, après WP19 : garde de l'API et du relais du back-office, reconnexion proposée à l'écran, session conservée. **Tests** : `payout-export.spec.ts` (authentification ancienne ou absente refusée, ni contenu ni ligne d'audit ; récente acceptée), `reconciliation-export.test.tsx`.
+
+## ADR-425 — Seuil d'essais d'enrôlement réglable de 3 à 10
+
+- **Statut** : Acceptée, décision du porteur du 21/12/2026 (mission RS, `DM-01MACH926V50BT9M2G62QKSQ82`). Modifie ADR-285 sur la borne haute seulement.
+- **Contexte.** ADR-285 laissait le prestataire régler `enrollment_max_failures_per_hour` de 3 à 20, 6 par défaut. Vingt essais par heure et par code affaiblissaient la limite en place.
+- **Décision.** Borne de 3 à 10, entiers seulement, 6 par défaut. `enrollment_alert_failures_per_hour` ne change pas.
+- **Risque.** Renforcement. Le seuil révèle qu'un code est ouvert quand il est réglé ailleurs qu'à 6 : OP-N382 (ADR-420).
+- **Limite connue, antérieure à la mission.** Le précontrôle des essais n'est pas atomique (ADR-117) : au seuil de 3, 40 essais simultanés ont donné 37 réponses `400` au lieu de `429`. ADR-285 l'accepte : le nombre de codes possibles et la limite par adresse demeurent.
+- **Portée par** : mission RS, WP17 (migration `0141`). **Tests** : `tests_reminders_enrollment.sql` (3 et 10 acceptés ; 2, 11, 3,5 et un texte refusés), `enrollment-limits.spec.ts`.

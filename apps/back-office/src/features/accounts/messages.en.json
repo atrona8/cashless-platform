@@ -38,5 +38,8 @@
   "wallet": "wallet {id}",
   "desk": "desk {n}",
   "channel.CARD": "Card",
-  "channel.OTHER": "Other method"
+  "channel.OTHER": "Other method",
+  "purpose.OTHER_PAYMENT": "“Other” payments received",
+  "channel.TPE": "Card on payment terminal",
+  "channel.TRANSFER": "Bank transfer"
 }

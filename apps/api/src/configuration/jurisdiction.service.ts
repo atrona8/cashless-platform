@@ -36,6 +36,9 @@ interface ProfileRow {
   unidentified_monthly_limit: bigint | null;
   identified_monthly_limit: bigint | null;
   rules: Record<string, unknown>;
+  default_payout_delay: number;
+  default_payout_day_type: string;
+  payout_delay_max: number;
 }
 
 export interface JurisdictionProfileDto {
@@ -51,11 +54,14 @@ export interface JurisdictionProfileDto {
   identified_monthly_limit: unknown;
   rules: Record<string, unknown>;
   provisional_fields: ProvisionalField[];
+  default_payout_delay: number;
+  default_payout_day_type: string;
+  payout_delay_max: number;
 }
 
 const COLUMNS = `id, country_code, version, to_char(valid_from, 'YYYY-MM-DD') AS valid_from,
   breakage_destination, max_wallet_balance, kyc_threshold, unidentified_max_balance, unidentified_monthly_limit,
-  identified_monthly_limit, rules`;
+  identified_monthly_limit, rules, default_payout_delay, default_payout_day_type, payout_delay_max`;
 
 function dto(row: ProfileRow): JurisdictionProfileDto {
   const { provisional: _list, ...rules } = row.rules ?? {};
@@ -72,6 +78,9 @@ function dto(row: ProfileRow): JurisdictionProfileDto {
     identified_monthly_limit: jsonValue(row.identified_monthly_limit),
     rules,
     provisional_fields: provisionalFields(row.rules),
+    default_payout_delay: row.default_payout_delay,
+    default_payout_day_type: row.default_payout_day_type,
+    payout_delay_max: row.payout_delay_max,
   };
 }
 
@@ -205,8 +214,9 @@ export class JurisdictionService {
       const { rows } = await client.query<ProfileRow>(
         `INSERT INTO jurisdiction_profile (country_code, version, valid_from, breakage_destination,
            max_wallet_balance, kyc_threshold, unidentified_max_balance, unidentified_monthly_limit, identified_monthly_limit,
-           rules)
-         VALUES ($1, $2, $3::date, $4, $5, $6, $7, $8, $9, $10::jsonb)
+           rules, default_payout_delay, default_payout_day_type, payout_delay_max)
+         VALUES ($1, $2, $3::date, $4, $5, $6, $7, $8, $9, $10::jsonb,
+           coalesce($11::int, 3), coalesce($12::text, 'BUSINESS'), coalesce($13::int, 30))
          RETURNING ${COLUMNS}`,
         [
           profile.country_code,
@@ -219,10 +229,18 @@ export class JurisdictionService {
           profile.unidentified_monthly_limit,
           profile.identified_monthly_limit,
           JSON.stringify(profile.rules),
+          profile.default_payout_delay,
+          profile.default_payout_day_type,
+          profile.payout_delay_max,
         ],
       );
       row = rows[0]!;
     } catch (error) {
+      if ((error as { constraint?: string }).constraint === 'profile_payout_default')
+        throw new ProblemException('VALIDATION_FAILED', {
+          status: 422,
+          detail: 'default_payout_delay : au plus payout_delay_max.',
+        });
       // Deux écritures concurrentes de la même version : unicité (pays, version).
       if ((error as { code?: string }).code === '23505')
         throw conflict("Une autre version de ce profil vient d'être publiée.");

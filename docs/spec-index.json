@@ -3200,7 +3200,7 @@
   {
     "mission": "rattrapage-spec20-01MACG2E",
     "titre_cas_usage": "Rattrapage de la SPEC 2.0 : guichet « Autre », caution, versements, rappels de clôture, alignement",
-    "statut": "planifiée (plan finalisé le 21/12/2026, rien n'est codé)",
+    "statut": "codée et relue (21 lots approuvés, 22/12/2026) ; ni acceptée ni fusionnée",
     "user_stories": [
       {
         "titre": "SPEC et dépôt alignés",

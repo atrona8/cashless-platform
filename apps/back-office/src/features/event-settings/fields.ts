@@ -9,6 +9,8 @@ export interface FieldDef {
   /** Clé de l'organisateur : éditable (sauf verrou). Sinon lecture seule. */
   organizer: boolean;
   nullable?: boolean;
+  /** Clé résolue du plafond du prestataire, affiché sous le champ (l'API refuse au-delà). */
+  cap?: string;
   options?: readonly string[];
 }
 
@@ -47,6 +49,18 @@ export const TABS: ReadonlyArray<{ key: string; fields: readonly FieldDef[] }> =
       },
       { key: 'funds_holder_party_id', kind: 'uuid', organizer: true, nullable: true },
       { key: 'deposit_cash_return_single_max', kind: 'int', organizer: true },
+      {
+        key: 'other_payment_proof_threshold',
+        kind: 'int',
+        organizer: true,
+        cap: 'other_payment_proof_threshold_cap',
+      },
+      {
+        key: 'other_payment_supervisor_threshold',
+        kind: 'int',
+        organizer: true,
+        cap: 'other_payment_supervisor_threshold_cap',
+      },
       { key: 'reversal_window_minutes', kind: 'int', organizer: true },
     ],
   },

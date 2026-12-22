@@ -21,6 +21,9 @@ export interface JurisdictionProfileInput {
   unidentified_monthly_limit?: number | string | null;
   identified_monthly_limit?: number | string | null;
   rules?: Record<string, unknown>;
+  default_payout_delay?: number;
+  default_payout_day_type?: 'BUSINESS' | 'CALENDAR';
+  payout_delay_max?: number;
 }
 
 export interface CompletedJurisdictionProfile {
@@ -34,6 +37,10 @@ export interface CompletedJurisdictionProfile {
   identified_monthly_limit: number | string | null;
   /** Contient `provisional` : la liste des champs restés à leur défaut provisoire. */
   rules: Record<string, unknown>;
+  /** Versement unique (ADR-413) : 3 jours `BUSINESS`, 30 au plus (SPEC §4.2). */
+  default_payout_delay: number;
+  default_payout_day_type: 'BUSINESS' | 'CALENDAR';
+  payout_delay_max: number;
 }
 
 interface ProvisionalValue {
@@ -91,7 +98,13 @@ export function completeJurisdictionProfile(
     unidentified_monthly_limit: pick<number | string | null>('unidentified_monthly_limit', null),
     identified_monthly_limit: pick<number | string | null>('identified_monthly_limit', null),
   };
-  return { ...completed, rules: { ...rules, provisional } };
+  return {
+    ...completed,
+    rules: { ...rules, provisional },
+    default_payout_delay: input.default_payout_delay ?? 3,
+    default_payout_day_type: input.default_payout_day_type ?? 'BUSINESS',
+    payout_delay_max: input.payout_delay_max ?? 30,
+  };
 }
 
 /** Champs provisoires d'un profil enregistré (`rules.provisional`), pour `provisional_fields` des réponses. */

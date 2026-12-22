@@ -242,7 +242,21 @@ SELECT is(pg_temp.fns('cashless_app'), pg_temp.sigs(ARRAY[
   -- 0116, 0118 et 0120 : mission 14m, WP02 (post-roles.sql §22, ADR-333 à ADR-336) : demandes d'annulation, notifications, code du caissier
   'sale_reversal_request_create(uuid,uuid,uuid,text,text)', 'sale_reversal_request_decide(uuid,uuid,boolean,text)',
   'record_reversal_request_attribution(uuid,uuid)', 'staff_notification_mark_read(uuid,uuid)',
-  'cashier_activation_code_issue(uuid,text,uuid)'
+  'cashier_activation_code_issue(uuid,text,uuid)',
+  -- 0136 à 0138 : mission RS (C), WP05 (post-roles.sql §28, ADR-351, ADR-352) : achat « Autre »,
+  -- totaux déclarés par moyen, photo du reçu (envoi, rattachement, lecture), perte confirmée
+  'ensure_other_payment_account(uuid,text)', 'lock_own_cash_session(uuid,uuid)',
+  'record_other_payment(uuid,uuid,uuid,text,bigint,text,text,uuid,text,uuid)',
+  'cash_session_other_totals(uuid)', 'record_other_counts(uuid,integer,uuid,jsonb)',
+  'begin_receipt_upload(text)', 'store_receipt_photo(uuid,text,text,text,text,integer,text)',
+  'read_receipt_photo(uuid)',
+  'record_other_payment_loss(uuid,uuid)',
+  -- 0140 : mission RS (F), WP14 (post-roles.sql §29, ADR-413) : validation, blocage, résultat à
+  -- deux personnes, redevance liée à son versement
+  'validate_payout(uuid,uuid)', 'block_payout(uuid,text,uuid)', 'unblock_payout(uuid,uuid)',
+  'enter_payout_result(uuid,text,text,text,uuid)', 'validate_payout_result(uuid,integer,uuid)',
+  'reject_payout_result(uuid,text,integer,uuid,text,uuid)',
+  'royalty_line_transition(uuid,text,uuid,text,date,text,uuid)'
 ]::text[]::regprocedure[]),
   'cashless_app : liste exacte des fonctions exécutables');
 SELECT ok(NOT has_function_privilege('cashless_app', f, 'EXECUTE'),
@@ -317,6 +331,13 @@ SELECT ok(NOT has_function_privilege('cashless_app', f, 'EXECUTE'),
                     -- mission 14m, WP02 : rappels de clôture (cashless_maint), livraisons (cashless_notifier), internes
                     'ops_issue_closing_reminders(timestamptz)', 'ops_claim_deliveries(text,integer)',
                     'ops_finish_delivery(uuid,text,text)', 'ops_closing_conditions_met(uuid,event_status)',
+                    -- mission RS (G), WP17 (0141, post-roles.sql §30) : alerte d'enrôlement
+                    -- (cashless_maint) et internes
+                    'ops_enrollment_failure_alerts(timestamptz)', 'reminder_anchor(event)',
+                    'reminder_next_slot(timestamptz,boolean,timestamptz)',
+                        'ops_reminder_realign(timestamptz)',
+                    'operator_enrollment_setting(uuid,text,integer)',
+                        'enrollment_code_limit(bytea)',
                     'sale_reversal_event_supervisor(uuid,uuid,uuid)',
                     -- mission 9b, lot WP06 (0083 à 0088) : internes, gardes et fonctions de déclencheur ; les
                     -- quatorze ops_* vont à cashless_maint seul (post-roles.sql §12)
@@ -331,6 +352,21 @@ SELECT ok(NOT has_function_privilege('cashless_app', f, 'EXECUTE'),
                     'ops_verify_ledger_seals(uuid,integer)', 'ops_verify_audit_chain(uuid,timestamptz)',
                     -- 0106 : détenteur du guichet, lu par open_cash_session (DEFINER) seulement
                     'ledger_desk_holder(uuid)',
+                    -- mission RS (C), WP05 : effacement (cashless_maint) et déclencheurs
+                    'claim_receipt_deletions(integer)', 'confirm_receipt_deletion(text)',
+                    'other_payment_immutable()',
+                    'other_payment_guard()', 'cash_session_other_count_immutable()',
+                    'receipt_photo_immutable()', 'other_payment_photo_required()',
+                    'receipt_photo_purge_on_match()', 'receipt_photo_purge_on_loss()',
+                    'other_payment_match_guard()', 'other_payment_reversal_guard()',
+                    -- mission RS (F), WP14 : préparation, noyaux, calculs et gardes
+                    'ops_prepare_due_payouts(timestamptz)',
+                    'settle_payout_core(uuid,text,text,text,uuid)',
+                    'create_payout_batch_core(uuid,uuid,jsonb,uuid,uuid)',
+                    'payout_schedule(uuid)', 'payout_due_date(uuid)',
+                    'payout_operator_entitlement(uuid)', 'payout_require_platform_admin(uuid)',
+                    'closed_day_remove_guard()', 'royalty_payout_link_guard()',
+                    'payout_closing_done(uuid)',
                     'ops_ledger_controls(text)', 'ops_overdue_payouts(interval)',
                     'ops_unmatched_statements(interval)', 'ops_new_open_anomalies(timestamptz)',
                     'ops_raise_alert(integer,jsonb)', 'ops_long_transactions(interval)']) f;
@@ -342,7 +378,9 @@ SELECT is(pg_temp.fns('cashless_platform'), pg_temp.sigs(ARRAY[
   -- mission 14i, WP02 (post-roles.sql §2.2 et §20, ADR-328) : transition des lignes de redevance par la plateforme
   'royalty_line_transition(uuid,text,uuid,text,date,text)',
   -- mission 14k, WP03 (post-roles.sql § 21, ADR-330) : retrait d'un administrateur de la plateforme
-  'revoke_platform_admin(uuid,uuid,text,uuid)'
+  'revoke_platform_admin(uuid,uuid,text,uuid)',
+  -- mission RS (F), WP14 (§29, ADR-413) : lecture étroite du justificatif
+  'operator_payout_justification_for_platform(uuid,uuid)'
 ]::text[]::regprocedure[]),
   'cashless_platform : liste exacte des fonctions exécutables');
 SELECT is(pg_temp.fns('cashless_tagkeys'), pg_temp.sigs(ARRAY[
@@ -411,10 +449,19 @@ SELECT is(pg_temp.fns('cashless_maint'), pg_temp.sigs(ARRAY[
   'staff_mirror_reconcile()', 'staff_mirror_mark_synced(uuid,boolean)',
   -- mission AU, WP02 (0134) : rattrapage Keycloak et comptes miroirs, rien d'autre
   'app_user_clear_kc_sync(uuid)', 'app_user_kc_sync_pending(integer)',
-  'staff_mirror_missing(integer)', 'staff_mirror_register_missing(uuid,text)'
+  'staff_mirror_missing(integer)', 'staff_mirror_register_missing(uuid,text)',
+  -- mission RS (C), WP05 (§28, ADR-417) : réservation et confirmation de l'effacement des photos de
+  -- reçus, rien d'autre
+  'claim_receipt_deletions(integer)', 'confirm_receipt_deletion(text)',
+  -- mission RS (F), WP14 (§29) : préparation des versements dus, rien d'autre
+  'ops_prepare_due_payouts(timestamp with time zone)',
+  -- mission RS (G), WP17 (§30) : alerte d'enrôlement (identifiants et compteurs), rien d'autre
+  'ops_enrollment_failure_alerts(timestamp with time zone)'
 ]::text[]::regprocedure[]),
   'cashless_maint : les deux purges (OP-N75), les trois fonctions de la passerelle, la promotion des demandes de '
-  'remboursement, les quatorze ops_* (mission 9b) et les rappels de clôture (mission 14m), rien d''autre');
+  'remboursement, les quatorze ops_* (mission 9b), les rappels de clôture (mission 14m) et '
+  || 'l''effacement des photos de reçus, la préparation des versements et l''alerte d''enrôlement (mission RS), rien '
+  || 'd''autre');
 -- Mission 14m, WP02 (post-roles.sql §22, ADR-335) : processus notifier. Liste figée : exactement deux fonctions.
 SELECT is(pg_temp.fns('cashless_notifier'), pg_temp.sigs(ARRAY[
   'ops_claim_deliveries(text,integer)', 'ops_finish_delivery(uuid,text,text)'
@@ -499,6 +546,10 @@ SELECT is((SELECT count(*)::int FROM pg_proc p CROSS JOIN unnest(ARRAY['public',
                                'offline_batch_retry_guard', 'event_sync_deadline',
                                -- mission 14m, WP02 : internes, gardes et fonction de déclencheur
                                'ops_closing_conditions_met', 'ops_notify_recipients', 'sale_reversal_event_supervisor',
+                               -- mission RS (G), WP17 (0141) : calculs, reprise et lecture des
+                               -- réglages
+                               'reminder_anchor', 'reminder_next_slot', 'ops_reminder_realign',
+                               'operator_enrollment_setting', 'enrollment_code_limit',
                                'sale_reversal_request_guard', 'sale_reversal_request_validated_has_tx',
                                'sale_reversal_request_event_closed', 'operator_sms_account_rate_guard')
              AND has_function_privilege(r, p.oid, 'EXECUTE')), 0,

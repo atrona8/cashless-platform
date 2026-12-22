@@ -13,6 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Combobox } from '@/components/ui/combobox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Tabs } from '@/components/ui/tabs';
 import { WriteDialog } from '@/components/write-dialog';
 import { bffGet } from '@/lib/api/bff-client';
 import { useCursorList } from '@/lib/api/use-cursor-list';
@@ -33,7 +34,10 @@ export function ClosedDaysScreen() {
 
 function Body() {
   const t = useT(CLOSED_DAYS_MESSAGES);
-  const { can } = useStaff();
+  const { can, operatorId } = useStaff();
+  // Prestataire : il tient ses propres jours et lit ceux du pays (ADR-413). Plateforme : jours du pays.
+  const [tab, setTab] = useState<'mine' | 'country'>('mine');
+  const owner = !operatorId ? undefined : tab === 'mine' ? operatorId : null;
   const thisYear = new Date().getUTCFullYear();
   const [picked, setPicked] = useState('');
   const [year, setYear] = useState(String(thisYear));
@@ -55,9 +59,9 @@ function Body() {
     <>
       <PageHeader
         title={t('title')}
-        subtitle={t('subtitle')}
+        subtitle={t(operatorId ? 'subtitle.operator' : 'subtitle')}
         actions={
-          can('addClosedDay') && country ? (
+          can('addClosedDay') && country && owner !== null ? (
             <Button type="button" onClick={() => setAdding(true)}>
               {t('add.open')}
             </Button>
@@ -87,13 +91,30 @@ function Body() {
           />
         </div>
       </div>
+      {operatorId ? (
+        <div className="mb-4">
+          <Tabs
+            label={t('tabs.label')}
+            current={tab}
+            onSelect={(k) => setTab(k as 'mine' | 'country')}
+            items={[
+              { key: 'mine', label: t('tab.mine') },
+              { key: 'country', label: t('tab.country') },
+            ]}
+          />
+        </div>
+      ) : null}
       {country && yearOk ? (
-        <Calendar country={country} year={year} />
+        <Calendar country={country} year={year} owner={owner} />
       ) : (
         <p className="text-sm text-ink2">{t('empty.noCountry')}</p>
       )}
       {adding && country ? (
-        <AddDialogHost country={country} onClose={() => setAdding(false)} />
+        <AddDialogHost
+          country={country}
+          own={Boolean(operatorId)}
+          onClose={() => setAdding(false)}
+        />
       ) : null}
     </>
   );
@@ -104,11 +125,20 @@ function useInvalidate() {
   return () => void qc.invalidateQueries({ queryKey: ['listClosedDays'] });
 }
 
-function AddDialogHost({ country, onClose }: { country: string; onClose: () => void }) {
+function AddDialogHost({
+  country,
+  own,
+  onClose,
+}: {
+  country: string;
+  own: boolean;
+  onClose: () => void;
+}) {
   const invalidate = useInvalidate();
   return (
     <AddDialog
       country={country}
+      own={own}
       onClose={onClose}
       onConflict={invalidate}
       onDone={() => {
@@ -119,7 +149,16 @@ function AddDialogHost({ country, onClose }: { country: string; onClose: () => v
   );
 }
 
-function Calendar({ country, year }: { country: string; year: string }) {
+function Calendar({
+  country,
+  year,
+  owner,
+}: {
+  country: string;
+  year: string;
+  /** Propriétaire montré : un prestataire, `null` = le pays (lecture seule) ; absent : tout (plateforme). */
+  owner: string | null | undefined;
+}) {
   const t = useT(CLOSED_DAYS_MESSAGES);
   const tc = useCommonT();
   const { can } = useStaff();
@@ -129,7 +168,10 @@ function Calendar({ country, year }: { country: string; year: string }) {
     queryKey: ['listClosedDays', country, year],
     queryFn: () => bffGet<ClosedDayList>('listClosedDays', { country_code: country, year }),
   });
-  const rows = q.data?.data ?? [];
+  const rows = (q.data?.data ?? []).filter(
+    (d) => owner === undefined || (d.operator_id ?? null) === owner,
+  );
+  const removable = can('removeClosedDay') && owner !== null;
   const sections: Array<{ kind: ClosedDay['kind']; title: string }> = [
     { kind: 'WEEKLY', title: t('section.weekly') },
     { kind: 'FIXED', title: t('section.fixed') },
@@ -162,7 +204,7 @@ function Calendar({ country, year }: { country: string; year: string }) {
                   columns={[
                     { key: 'day', header: t('col.day'), cell: (d) => dayText(d) },
                     { key: 'label', header: t('col.label'), cell: (d) => d.label },
-                    ...(can('removeClosedDay')
+                    ...(removable
                       ? [
                           {
                             key: 'rm',

@@ -115,5 +115,17 @@
   "errors.PHONE_UNAVAILABLE": "Ce numéro ne peut pas être utilisé.",
   "errors.USER_HAS_OTHER_MANAGERS": "Vous ne gérez pas tous les rôles de cette personne : un autre gestionnaire doit désactiver son compte.",
   "errors.STAFF_PIN_INVALID": "Ce code PIN n'est pas valable.",
-  "errors.ACTIVATION_CODE_INVALID": "Ce code d'activation n'est pas valable."
+  "errors.ACTIVATION_CODE_INVALID": "Ce code d'activation n'est pas valable.",
+  "errors.OTHER_PAYMENT_NOT_ALLOWED": "Le paiement « Autre » n'est pas admis ici (ancien grand livre ou opération hors ligne). Encaissez en espèces ou passez par un guichet en ligne.",
+  "errors.OTHER_PAYMENT_PROOF_REQUIRED": "Une preuve du paiement est exigée au-delà de ce montant. Ajoutez la photo du reçu ou les 4 derniers caractères de la référence.",
+  "errors.OTHER_COUNT_MISSING": "Un moyen « Autre » utilisé n'a pas de total déclaré. Refaites le comptage en déclarant chaque moyen, puis fermez la session.",
+  "errors.RECEIPT_INVALID": "La photo du reçu est refusée. Reprenez-la au format JPEG ou PNG, 2 Mio au plus.",
+  "errors.BREAKAGE_MISMATCH": "La casse confirmée ne correspond pas au solde payé du bracelet. Relisez le solde, puis confirmez ce montant.",
+  "errors.BREAKAGE_CONFIRMATION_REQUIRED": "Il reste un solde payé sur ce bracelet. Confirmez le montant de la casse avant de le restituer.",
+  "errors.DEPOSIT_NOT_REFUNDABLE": "Cette caution n'est jamais rendue : elle a été prélevée sur le solde. Aucun remboursement n'est à faire.",
+  "errors.DEPOSIT_FROZEN": "La caution d'un lot ne change plus après la publication de l'événement. Elle se règle tant que l'événement est en brouillon.",
+  "errors.PAYOUT_TRANSITION_REFUSED": "Ce versement ne peut pas passer à cet état. Rechargez la page pour voir son état actuel.",
+  "errors.PAYOUT_SAME_PERSON": "La personne qui a saisi le résultat ne peut pas le valider. Demandez à une autre personne de le faire.",
+  "errors.CLOSED_DAY_LOCKED": "Ce jour fermé est passé ou a servi à dater un versement : il ne peut plus être retiré.",
+  "errors.ROYALTY_PAYOUT_MISMATCH": "La redevance doit être liée à un versement de la plateforme confirmé, du même événement, du même montant et pas encore lié. Choisissez ce versement."
 }

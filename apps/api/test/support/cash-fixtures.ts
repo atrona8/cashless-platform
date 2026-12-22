@@ -1,15 +1,18 @@
 // Monde de test des caisses au guichet (mission 6, lot WP09) : événement en service, trois terminaux `TOPUP_DESK`
 // (deux avec une session ouverte, un sans), lots de bracelets avec et sans caution, requêtes de guichet.
-// Partagé par `test/integration/topups/cash-*.spec.ts`.
+// Partagé par `test/integration/topups/desk-*.spec.ts`.
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
+import type { Client } from 'pg';
 import request from 'supertest';
+import { actHash } from '../../src/approval/onsite/act-hash';
 import { seedPaymentConfiguration } from '../integration/payments/payments-fixtures';
 import { createTestApp } from './app';
 import { withOwner } from './db';
 import { createTestDevice, type TestDevice } from './fake-device';
 import type { TestPerson } from './fake-idp';
+import { issueApproval } from './terminal-realm-tokens';
 import {
   createBatch,
   createMediaWorld,
@@ -43,11 +46,24 @@ export interface CashWorld {
   fresh(batchId: string): Promise<SeededMedia>;
   /** Active un bracelet au guichet (API) ; rend son portefeuille. */
   activate(media: SeededMedia, who?: TestDevice): Promise<{ walletId: string; status: number }>;
-  /** `POST /topups/cash` : corps libre, terminal et personne au choix. */
+  /** `POST /topups/desk` : corps libre, terminal et personne au choix. */
   topup(
     body: object,
-    options?: { device?: TestDevice; person?: TestPerson | null; key?: string },
+    options?: { device?: TestDevice; person?: TestPerson | null; key?: string; approval?: string },
   ): Promise<request.Response>;
+  /** Corps valide d'un achat « Autre » (Wave par défaut, sans preuve). */
+  otherBody(media: SeededMedia, amount: number, extra?: Record<string, unknown>): object;
+  /** Jeton d'approbation lié à ce corps exact (défauts : `supervisorA`, ce terminal, l'achat). */
+  approve(
+    body: object,
+    options?: {
+      approver?: TestPerson;
+      device?: TestDevice;
+      act?: string;
+      boundBody?: object;
+      ttlSeconds?: number;
+    },
+  ): Promise<string>;
   /** Corps valide d'une recharge. */
   topupBody(media: SeededMedia, amount: number, extra?: Record<string, unknown>): object;
   /** Compteurs d'écriture du grand livre de l'événement. */
@@ -61,7 +77,38 @@ export interface CashWorld {
   close(): Promise<void>;
 }
 
-export async function createCashWorld(): Promise<CashWorld> {
+/**
+ * Le modèle des fonds est immuable après l'ouverture du grand livre : un second événement `PLATFORM` prend la place
+ * d'`eventA` (grand livre, caissier, superviseur de l'événement : seul admis pour un jeton, OP-N336) dans le monde rendu.
+ */
+async function usePlatformEvent(db: Client, w: MediaWorld): Promise<void> {
+  const eventId = randomUUID();
+  await db.query(
+    `INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id, funds_holder,
+                        issuer, funds_model, ends_at)
+     SELECT $1, operator_id, organizer_id, 'Événement guichet', currency, timezone, jurisdiction_id, 'ORGANIZER',
+            'ORGANIZER', 'PLATFORM', clock_timestamp() + interval '1 day'
+       FROM event WHERE id = $2`,
+    [eventId, w.ids.eventA],
+  );
+  await db.query(`SELECT set_config('app.operator_id', $1, false)`, [w.ops.a]);
+  const ledger = await db.query<{ id: string }>('SELECT open_event_ledger($1) AS id', [eventId]);
+  await db.query('SELECT open_event_wallet($1)', [eventId]);
+  w.ids.eventA = eventId;
+  w.ids.ledgerA = ledger.rows[0]!.id;
+  w.cashierA = await w.idp.createPerson(db, {
+    operatorId: w.ops.a,
+    roles: [{ role: 'CASHIER', scopeType: 'EVENT', scopeId: eventId }],
+  });
+  w.supervisorA = await w.idp.createPerson(db, {
+    operatorId: w.ops.a,
+    roles: [{ role: 'SUPERVISOR', scopeType: 'EVENT', scopeId: eventId }],
+  });
+}
+
+export async function createCashWorld(
+  options: { fundsModel?: 'PLATFORM' } = {},
+): Promise<CashWorld> {
   const w = await createMediaWorld();
   let device!: TestDevice;
   let other!: TestDevice;
@@ -70,6 +117,7 @@ export async function createCashWorld(): Promise<CashWorld> {
   let otherSession!: CashSession;
   const batches = { plain: '', fromBalance: '', separate: '' };
   await withOwner(async (db) => {
+    if (options.fundsModel) await usePlatformEvent(db, w);
     await seedPaymentConfiguration(db, w);
     await goLive(db, w.ops.a, w.ids.eventA, w.operatorAdminA.userId);
     const desk = () =>
@@ -143,7 +191,7 @@ export async function createCashWorld(): Promise<CashWorld> {
     const d = options.device ?? device;
     const person = options.person === undefined ? w.cashierA : options.person;
     let req = request(app.getHttpServer())
-      .post('/v1/topups/cash')
+      .post('/v1/topups/desk')
       .set(d.headers)
       .set('Idempotency-Key', options.key ?? seqKey(d));
     if (person)
@@ -151,8 +199,20 @@ export async function createCashWorld(): Promise<CashWorld> {
         'X-Staff-Authorization',
         `Bearer ${await w.idp.staffToken(person, d.deviceId)}`,
       );
+    if (options.approval) req = req.set('X-Approval-Token', options.approval);
     return await req.send(body);
   };
+  const approve: CashWorld['approve'] = (body, options = {}) =>
+    withOwner((db) =>
+      issueApproval(w.idp.terminal, db, {
+        approver: options.approver ?? w.supervisorA,
+        operatorId: w.ops.a,
+        deviceId: (options.device ?? device).deviceId,
+        act: options.act ?? 'createDeskTopup',
+        ttlSeconds: options.ttlSeconds,
+        actHash: actHash('POST', '/v1/topups/desk', options.boundBody ?? body),
+      }),
+    );
   return {
     w,
     app,
@@ -172,8 +232,19 @@ export async function createCashWorld(): Promise<CashWorld> {
       currency: 'XOF',
       occurred_at: new Date(Date.now() - 3_600_000).toISOString(),
       tap: tapBody(media, next()),
+      method: 'CASH',
       ...extra,
     }),
+    otherBody: (media, amount, extra = {}) => ({
+      amount,
+      currency: 'XOF',
+      occurred_at: new Date(Date.now() - 3_600_000).toISOString(),
+      tap: tapBody(media, next()),
+      method: 'OTHER',
+      other_method: 'WAVE',
+      ...extra,
+    }),
+    approve,
     counts: async () => {
       const [r] = await rows<{
         journal: number;

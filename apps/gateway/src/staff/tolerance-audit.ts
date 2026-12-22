@@ -5,11 +5,11 @@
 // (entier >= 1), `route`, `device_serial`, `cash_session_id` (facultatif).
 import type { TxClient } from '../db/gateway-tx';
 
-export type ToleranceRoute = 'activateMedia' | 'takeDeposit' | 'createCashTopup';
+export type ToleranceRoute = 'activateMedia' | 'takeDeposit' | 'createDeskTopup';
 export const TOLERANCE_ROUTES: ReadonlySet<string> = new Set<ToleranceRoute>([
   'activateMedia',
   'takeDeposit',
-  'createCashTopup',
+  'createDeskTopup',
 ]);
 
 export interface ToleranceUse {

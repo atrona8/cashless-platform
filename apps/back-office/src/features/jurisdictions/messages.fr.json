@@ -53,5 +53,16 @@
   "combo.empty": "Aucun choix disponible.",
   "list.filter.all": "Tous les pays",
   "prov.rules.taxes": "Taxes du pays",
-  "prov.unknown": "Champ non répertorié"
+  "prov.unknown": "Champ non répertorié",
+  "detail.payout": "Délai de versement",
+  "field.defaultPayoutDelay": "Délai de versement par défaut (jours)",
+  "field.defaultPayoutDayType": "Type de jours par défaut",
+  "field.payoutDelayMax": "Délai de versement maximal (jours)",
+  "dayType.BUSINESS": "Jours ouvrés",
+  "dayType.CALENDAR": "Jours calendaires",
+  "dayType.provisional": "Valeur provisoire (jours ouvrés)",
+  "version.delayHint": "De 0 à 365 jours. Le délai par défaut ne dépasse pas le maximum.",
+  "create.delayHint": "De 0 à 365 jours. Vide : valeur provisoire (3 jours, maximum 30).",
+  "invalid.delay": "Entrez un nombre de jours entier de 0 à 365.",
+  "invalid.delayAboveMax": "Le délai par défaut ne dépasse pas le délai maximal."
 }

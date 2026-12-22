@@ -18,6 +18,22 @@ export function isUuid(value: unknown): value is string {
   return typeof value === 'string' && UUID.test(value);
 }
 
+const CURSOR_TIME =
+  /^([1-9]\d{3})-(\d{2})-(\d{2})[ T](?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(\.\d{1,6})?(Z|[+-](0\d|1[0-4])(:?[0-5]\d)?)$/;
+
+/**
+ * Horodatage d'un curseur opaque, dans la forme que la base a produite (`timestamptz::text`,
+ * microsecondes comprises) : `Date.parse` accepte des textes que la base refuse (`1`, `2026`), qui
+ * finiraient en `500`.
+ */
+export function isCursorTime(value: unknown): value is string {
+  const m = typeof value === 'string' ? CURSOR_TIME.exec(value) : null;
+  if (!m) return false;
+  const [year, month, day] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
 export function requireUuid(value: string): string {
   if (!UUID.test(value)) throw notFound();
   return value;
@@ -266,6 +282,8 @@ export interface ContractRow {
   breakage_organizer_bps: number | null;
   operator_fee_basis: string;
   chargeback_bearer: string;
+  payout_delay: number | null;
+  payout_day_type: string | null;
 }
 
 export const contractDto = (row: ContractRow) => ({
@@ -281,6 +299,8 @@ export const contractDto = (row: ContractRow) => ({
   breakage_organizer_bps: row.breakage_organizer_bps,
   operator_fee_basis: row.operator_fee_basis,
   chargeback_bearer: row.chargeback_bearer,
+  payout_delay: row.payout_delay,
+  payout_day_type: row.payout_day_type,
 });
 export type ContractDto = ReturnType<typeof contractDto>;
 
@@ -441,7 +461,12 @@ export interface JurisdictionBody {
   unidentified_monthly_limit?: string | null;
   identified_monthly_limit?: string | null;
   rules?: Record<string, unknown>;
+  default_payout_delay?: number;
+  default_payout_day_type?: (typeof PAYOUT_DAY_TYPES)[number];
+  payout_delay_max?: number;
 }
+
+export const PAYOUT_DAY_TYPES = ['BUSINESS', 'CALENDAR'] as const;
 
 /** Corps `JurisdictionProfileCreate` : un champ absent reste absent (il prendra son défaut provisoire). */
 export function parseJurisdictionProfile(raw: unknown, countryRequired: boolean): JurisdictionBody {
@@ -471,5 +496,12 @@ export function parseJurisdictionProfile(raw: unknown, countryRequired: boolean)
     if (amount !== undefined) parsed[field] = amount;
   }
   if (body.rules !== undefined) parsed.rules = objectBody(body.rules);
+  // Versement unique (ADR-413) : la base borne aussi (0 à 365, défaut ≤ maximum).
+  for (const field of ['default_payout_delay', 'payout_delay_max'] as const) {
+    const days = intField(body, field, 0, 365, 'optional');
+    if (days !== undefined) parsed[field] = days;
+  }
+  const dayType = enumField(body, 'default_payout_day_type', PAYOUT_DAY_TYPES, 'optional');
+  if (dayType !== undefined) parsed.default_payout_day_type = dayType;
   return parsed;
 }

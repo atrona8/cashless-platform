@@ -54,6 +54,8 @@ describe('liste fermée des opérations (APPROVAL_OPERATIONS)', () => {
       'reversePayment',
       'unlockVendor',
       'unlockCashier',
+      // ADR-351, SPEC §3.4 : achat « Autre » au-delà du seuil du superviseur.
+      'createDeskTopup',
     ]);
   });
 });

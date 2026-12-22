@@ -27,6 +27,8 @@ import {
   KeycloakTerminalIdentity,
   TERMINAL_IDENTITY,
 } from '../../src/identity/staff-accounts/terminal-identity';
+import { LocalPhotoStore } from '../../src/receipts/local-photo-store';
+import { PHOTO_ACCESS, PHOTO_ERASER } from '../../src/security/port-tokens';
 import { FakeSealCopy } from '../../src/sealing/fake-seal-copy';
 import { FakeMailSender } from '../../src/operator-settings/mail/fake-mail-sender';
 import {
@@ -213,6 +215,16 @@ describe('aucun faux en production', () => {
     ).not.toThrow();
     // Un port réel (sans `isFake`) passe : la garde refuse le faux, pas la copie.
     expect(() => assertProcessIsSafe(processWith(true, SEAL_COPY, {}) as never)).not.toThrow();
+  });
+
+  // Mission RS (ADR-417, règle 2) : le faux stockage des photos, à l'écriture comme à l'effacement.
+  it.each([
+    [PHOTO_ACCESS, /le stockage des photos \(écriture et lecture\) est un faux/],
+    [PHOTO_ERASER, /le stockage des photos \(effacement\) est un faux/],
+  ])('stockage des photos : la garde de démarrage nomme LocalPhotoStore (%s)', (token, named) => {
+    const store = new LocalPhotoStore('/tmp/photos-non-utilise');
+    expect(() => assertProcessIsSafe(processWith(true, token, store) as never)).toThrow(named);
+    expect(() => assertProcessIsSafe(processWith(false, token, store) as never)).not.toThrow();
   });
 
   // Mission 14f (WP05) : le faux envoi des e-mails d'essai est refusé au démarrage en production (règle 2) ; le réel

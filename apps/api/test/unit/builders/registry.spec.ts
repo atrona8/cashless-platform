@@ -1,4 +1,4 @@
-// Registre : les 25 types encore écrits, chacun construit ou délégué (SC-004). La contrainte CHECK du schéma garde
+// Registre : les 26 types encore écrits, chacun construit ou délégué (SC-004). La contrainte CHECK du schéma garde
 // en plus les deux types retirés (`WALLET_REFUND`, `BREAKAGE_REVERSAL`), refusés par `post_transaction` (ADR-302).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -18,8 +18,8 @@ import {
 } from './support/scenario-lines';
 
 const RETIRED = ['WALLET_REFUND', 'BREAKAGE_REVERSAL'];
-/** Types ajoutés par migration après le schéma de départ (mission J, `0107`), absents du `.sql` généré. */
-const ADDED_BY_MIGRATION = ['DESK_DEBT_TO_OPERATOR'];
+/** Types ajoutés par migration après le schéma de départ (mission J, `0107` ; mission RS, `0136`), absents du `.sql` généré. */
+const ADDED_BY_MIGRATION = ['DESK_DEBT_TO_OPERATOR', 'TOPUP_OTHER'];
 
 const SCHEMA = join(
   __dirname,
@@ -103,6 +103,14 @@ const SAMPLES: Record<TransactionType, () => Plan> = {
   MERCHANT_DEBT_TRANSFER: () =>
     run(30, 'MERCHANT_DEBT_TRANSFER', { participationId: 'TEE', merchantBalance: -1n }),
   DESK_DEBT_TO_OPERATOR: () => run(31, 'DESK_DEBT_TO_OPERATOR', { amount: 1n }, TWO_PEOPLE),
+  TOPUP_OTHER: () =>
+    plan(
+      command(4, { walletId: 'W04', otherMethod: 'WAVE', amount: 1n }, { type: 'TOPUP_OTHER' }),
+      {
+        config,
+        fundsModel: 'PLATFORM',
+      },
+    ),
 };
 
 const DELEGATED: Partial<Record<TransactionType, string>> = {
@@ -117,7 +125,7 @@ describe('registre des constructeurs', () => {
       ...schemaTypes().filter((type) => !RETIRED.includes(type)),
       ...ADDED_BY_MIGRATION,
     ]).toEqual([...TRANSACTION_TYPES]);
-    expect(TRANSACTION_TYPES).toHaveLength(25);
+    expect(TRANSACTION_TYPES).toHaveLength(26);
     expect(Object.keys(BUILDERS).sort()).toEqual([...TRANSACTION_TYPES].sort());
   });
 

@@ -35,5 +35,21 @@
   "bearer.ORGANIZER": "L'organisateur",
   "bearer.OPERATOR": "Le prestataire",
   "basis.GROSS": "Montant brut",
-  "basis.NET_OF_REFUNDS": "Net des remboursements"
+  "basis.NET_OF_REFUNDS": "Net des remboursements",
+  "col.payoutDelay": "Délai de versement",
+  "payoutDelay.default": "Défaut du pays",
+  "payoutDelay.value.one": "{n} jour",
+  "payoutDelay.value.other": "{n} jours",
+  "payoutDelay.BUSINESS.one": "{n} jour ouvré",
+  "payoutDelay.BUSINESS.other": "{n} jours ouvrés",
+  "payoutDelay.CALENDAR.one": "{n} jour calendaire",
+  "payoutDelay.CALENDAR.other": "{n} jours calendaires",
+  "form.payoutDelay": "Délai de versement (jours)",
+  "form.payoutDelay.hint.create": "De 0 au maximum du profil de législation du pays (30 par défaut). Vide : le délai par défaut du pays.",
+  "form.payoutDelay.hint.version": "De 0 au maximum du profil de législation du pays (30 par défaut). Vide : la valeur de la version précédente est gardée.",
+  "form.payoutDelay.invalid": "Entrez un nombre entier de 0 à 365.",
+  "form.payoutDayType": "Type de jours du délai",
+  "form.payoutDayType.default": "Inchangé ou défaut du pays",
+  "dayType.BUSINESS": "Jours ouvrés",
+  "dayType.CALENDAR": "Jours calendaires"
 }

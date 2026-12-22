@@ -27,6 +27,12 @@ JurisdictionProfile _$JurisdictionProfileFromJson(
   unidentifiedMonthlyLimit: (json['unidentified_monthly_limit'] as num?)
       ?.toInt(),
   identifiedMonthlyLimit: (json['identified_monthly_limit'] as num?)?.toInt(),
+  defaultPayoutDelay: (json['default_payout_delay'] as num?)?.toInt(),
+  defaultPayoutDayType: $enumDecodeNullable(
+    _$JurisdictionProfileDefaultPayoutDayTypeEnumMap,
+    json['default_payout_day_type'],
+  ),
+  payoutDelayMax: (json['payout_delay_max'] as num?)?.toInt(),
 );
 
 Map<String, dynamic> _$JurisdictionProfileToJson(
@@ -43,6 +49,9 @@ Map<String, dynamic> _$JurisdictionProfileToJson(
   'unidentified_monthly_limit': instance.unidentifiedMonthlyLimit,
   'identified_monthly_limit': instance.identifiedMonthlyLimit,
   'rules': instance.rules,
+  'default_payout_delay': instance.defaultPayoutDelay,
+  'default_payout_day_type': instance.defaultPayoutDayType,
+  'payout_delay_max': instance.payoutDelayMax,
   'provisional_fields': instance.provisionalFields,
 };
 
@@ -50,4 +59,9 @@ const _$JurisdictionProfileBreakageDestinationEnumMap = {
   JurisdictionProfileBreakageDestination.organizer: 'ORGANIZER',
   JurisdictionProfileBreakageDestination.valueOperator: 'OPERATOR',
   JurisdictionProfileBreakageDestination.legalAccount: 'LEGAL_ACCOUNT',
+};
+
+const _$JurisdictionProfileDefaultPayoutDayTypeEnumMap = {
+  JurisdictionProfileDefaultPayoutDayType.business: 'BUSINESS',
+  JurisdictionProfileDefaultPayoutDayType.calendar: 'CALENDAR',
 };

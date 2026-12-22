@@ -39,6 +39,12 @@ export interface TestDevice {
   terminal?: TestTerminal;
 }
 
+/**
+ * Marqueur de terminal (présence seule, lue par `hasDeviceMarker`) pour le faux terminal en HTTP simple sur une route
+ * « terminal ou personne » : un vrai terminal présente toujours son certificat et sa signature.
+ */
+export const FAKE_DEVICE_MARKER = { signature: 'sig1=:AA==:' };
+
 let memoryCa: Promise<DeviceCaPort> | null = null;
 
 const headersOf = (deviceId: string, operatorId: string) => ({

@@ -24,3 +24,9 @@ export const EDGE_CA = Symbol('EDGE_CA');
  * `createSealCopy` et `assertProcessIsSafe`) ; l'adaptateur réel est la mission 12b.
  */
 export const SEAL_COPY = Symbol('SEAL_COPY');
+
+/** Stockage des photos (mission RS, ADR-417) : écrire et lire, au processus public seulement. */
+export const PHOTO_ACCESS = Symbol('PHOTO_ACCESS');
+
+/** Stockage des photos : supprimer seulement, au processus de maintenance. */
+export const PHOTO_ERASER = Symbol('PHOTO_ERASER');

@@ -142,7 +142,8 @@ BEGIN
     -- contestation par prestataire (écrit par la plateforme), jours fermés (sans tenant)
     ('royalty_line',          'true',                                            NULL),
     ('royalty_contest_delay', 'true',                                            'true'),
-    ('closed_day',            'true',                                            'true')
+    -- 0140 : la plateforme ne tient que les jours du pays (ceux d'un prestataire : § 29)
+    ('closed_day',            'operator_id IS NULL',                             'operator_id IS NULL')
   ) AS v(tbl, can_read, can_write)
   LOOP
     EXECUTE format('DROP POLICY IF EXISTS platform_read ON %I', t.tbl);
@@ -678,6 +679,11 @@ REVOKE INSERT, UPDATE ON kyc_verification FROM cashless_app;
 REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON cash_desk, cash_session, cash_session_count,
   cash_session_tx, psp_configuration, event_psp_selection, psp_topup, psp_event, psp_chargeback,
   psp_webhook_rejection FROM cashless_app;
+-- ADR-421 : le repère d'activité d'un comptage (cash_session_count.activity_mark) n'est lu par
+-- aucune réponse ; il dirait l'activité de la caisse à qui compte à l'aveugle.
+REVOKE SELECT ON cash_session_count FROM cashless_app;
+GRANT SELECT (cash_session_id, count_no, counted_amount, counted_by, counted_at, note, operator_id)
+  ON cash_session_count TO cashless_app;
 -- Aucune séquence créée par 0036 à 0038 : rien à retirer côté USAGE.
 
 -- 7b. Colonnes secrètes (A10, A24), liste calculée « toutes sauf » comme en 6a/6d.
@@ -1360,8 +1366,10 @@ GRANT EXECUTE ON FUNCTION stand_call_create(uuid, text, text), stand_call_cancel
   stand_call_close(uuid, uuid, text), royalty_line_transition(uuid, text, uuid, text, date, text) TO cashless_app;
 DROP POLICY IF EXISTS platform_delete ON closed_day;
 DROP POLICY IF EXISTS platform_delete_bound ON closed_day;
-CREATE POLICY platform_delete ON closed_day FOR DELETE TO cashless_platform USING (true);
-CREATE POLICY platform_delete_bound ON closed_day AS RESTRICTIVE FOR DELETE TO cashless_platform USING (true);
+CREATE POLICY platform_delete ON closed_day FOR DELETE TO cashless_platform
+  USING (operator_id IS NULL);
+CREATE POLICY platform_delete_bound ON closed_day AS RESTRICTIVE FOR DELETE TO cashless_platform
+  USING (operator_id IS NULL);
 
 -- -----------------------------------------------------------------------------------------------
 -- 21. Mission 14k, lot WP03 (migration 0115 ; ADR-330 ; interfaces-lots § 1).
@@ -1538,3 +1546,96 @@ REVOKE ALL ON FUNCTION app_user_mark_kc_sync_pending(uuid), app_user_clear_kc_sy
 GRANT EXECUTE ON FUNCTION app_user_mark_kc_sync_pending(uuid) TO cashless_app;
 GRANT EXECUTE ON FUNCTION app_user_clear_kc_sync(uuid), app_user_kc_sync_pending(int),
   staff_mirror_missing(int), staff_mirror_register_missing(uuid, text) TO cashless_maint;
+
+-- --------------------------------------------------------------------------------------------
+-- 28. Mission C, lot WP05, migrations 0136 à 0138 ; ADR-351, ADR-352. Rejouable.
+-- A FAIRE RELIRE PAR UNE PERSONNE (droits de la base, photo chiffrée ; ADR-417).
+-- cashless_app : SELECT seul sur other_payment, cash_session_other_count et other_payment_gap ;
+-- sur receipt_photo, SELECT de toutes les colonnes SAUF object_key (rendu par read_receipt_photo,
+-- jamais pour une photo échue) ; AUCUN droit sur receipt_upload ; aucun INSERT, UPDATE, DELETE,
+-- TRUNCATE (roles.sql les rend à chaque rejeu : retirés ici).
+-- cashless_maint : EXECUTE claim_receipt_deletions et confirm_receipt_deletion SEULEMENT, aucune
+-- table (ni prestataire, ni achat, ni montant).
+-- Fonctions de déclencheur : à personne. Aucun autre rôle n'a de droit sur ces relations.
+-- --------------------------------------------------------------------------------------------
+REVOKE ALL ON other_payment, receipt_photo, receipt_upload, cash_session_other_count,
+  other_payment_gap FROM PUBLIC, cashless_app;
+GRANT SELECT ON other_payment, cash_session_other_count, other_payment_gap TO cashless_app;
+DO $$
+DECLARE cols text;
+BEGIN
+  SELECT string_agg(quote_ident(attname), ', ' ORDER BY attnum) INTO cols FROM pg_attribute
+   WHERE attrelid = 'public.receipt_photo'::regclass AND attnum > 0 AND NOT attisdropped
+     AND attname <> 'object_key';
+  EXECUTE format('GRANT SELECT (%s) ON receipt_photo TO cashless_app', cols);
+END $$;
+REVOKE ALL ON FUNCTION other_payment_immutable(), other_payment_guard(),
+  cash_session_other_count_immutable(), receipt_photo_immutable(), other_payment_photo_required(),
+  receipt_photo_purge_on_match(), receipt_photo_purge_on_loss(), other_payment_match_guard(),
+  other_payment_reversal_guard(), claim_receipt_deletions(int), confirm_receipt_deletion(text)
+  FROM PUBLIC, cashless_app;
+GRANT EXECUTE ON FUNCTION ensure_other_payment_account(uuid, text), lock_own_cash_session(uuid, uuid),
+  record_other_payment(uuid, uuid, uuid, text, bigint, text, text, uuid, text, uuid),
+  cash_session_other_totals(uuid), record_other_counts(uuid, int, uuid, jsonb),
+  begin_receipt_upload(text), store_receipt_photo(uuid, text, text, text, text, int, text),
+  read_receipt_photo(uuid),
+  record_other_payment_loss(uuid, uuid)
+  TO cashless_app;
+GRANT EXECUTE ON FUNCTION claim_receipt_deletions(int), confirm_receipt_deletion(text)
+  TO cashless_maint;
+
+-- --------------------------------------------------------------------------------------------
+-- 29. Mission RS, F, lot WP14, migration 0140 ; ADR-413, OP-N378. Rejouable.
+-- A FAIRE RELIRE PAR UNE PERSONNE (droits de la base, argent).
+-- cashless_maint : EXECUTE ops_prepare_due_payouts SEULEMENT (aucun droit de table, aucun montant).
+-- cashless_app : les fonctions d'écriture du versement (le rôle PLATFORM_ADMIN est contrôlé DANS
+-- chacune, et par l'API) ; closed_day : lit le pays et les siens, écrit les siens seulement.
+-- cashless_platform : lecture étroite du justificatif ; aucun droit de table sur payout ni la vue.
+-- Noyaux, calculs, gardes et fonctions de déclencheur : à personne.
+-- --------------------------------------------------------------------------------------------
+REVOKE ALL ON FUNCTION
+  contract_payout_delay_guard(), event_payout_delay_guard(), payout_schedule(uuid),
+  payout_due_date(uuid), payout_system_actor(), payout_require_platform_admin(uuid),
+  payout_operator_entitlement(uuid), payout_transition_guard(),
+  settle_payout_core(uuid, text, text, text, uuid), payout_closing_done(uuid),
+  create_payout_batch_core(uuid, uuid, jsonb, uuid, uuid),
+  closed_day_remove_guard(), royalty_payout_link_guard()
+  FROM PUBLIC, cashless_app, cashless_platform, cashless_maint;
+GRANT EXECUTE ON FUNCTION ops_prepare_due_payouts(timestamptz) TO cashless_maint;
+GRANT EXECUTE ON FUNCTION
+  validate_payout(uuid, uuid), block_payout(uuid, text, uuid), unblock_payout(uuid, uuid),
+  enter_payout_result(uuid, text, text, text, uuid), validate_payout_result(uuid, int, uuid),
+  reject_payout_result(uuid, text, int, uuid, text, uuid),
+  settle_payout(uuid, text, text, text, uuid),
+  create_payout_batch(uuid, uuid, jsonb, uuid, uuid),
+  royalty_line_transition(uuid, text, uuid, text, date, text, uuid)
+  TO cashless_app;
+GRANT EXECUTE ON FUNCTION operator_payout_justification_for_platform(uuid, uuid)
+  TO cashless_platform;
+
+GRANT SELECT, INSERT, DELETE ON closed_day TO cashless_app;
+DROP POLICY IF EXISTS app_read ON closed_day;
+DROP POLICY IF EXISTS app_insert ON closed_day;
+DROP POLICY IF EXISTS app_delete ON closed_day;
+CREATE POLICY app_read ON closed_day FOR SELECT TO cashless_app
+  USING (operator_id IS NULL
+         OR operator_id = nullif(current_setting('app.operator_id', true), '')::uuid);
+CREATE POLICY app_insert ON closed_day FOR INSERT TO cashless_app
+  WITH CHECK (operator_id = nullif(current_setting('app.operator_id', true), '')::uuid);
+CREATE POLICY app_delete ON closed_day FOR DELETE TO cashless_app
+  USING (operator_id = nullif(current_setting('app.operator_id', true), '')::uuid);
+
+-- --------------------------------------------------------------------------------------------
+-- 30. Mission RS, G, lot WP17, migration 0141 ; ADR-412, ADR-414. Rejouable.
+-- A FAIRE RELIRE PAR UNE PERSONNE (droits de la base).
+-- cashless_maint : EXECUTE ops_enrollment_failure_alerts en plus (identifiants et compteurs seuls).
+-- ops_issue_closing_reminders, enrollment_attempts_exceeded et record_enrollment_refusal gardent
+-- leurs droits (§ 22 et § 4a). Calculs, reprise et lecture des réglages : à personne. Aucun droit
+-- de table nouveau (le tableau de bord lit staff_notification, payout et les essais déjà lisibles).
+-- --------------------------------------------------------------------------------------------
+REVOKE ALL ON FUNCTION
+  reminder_anchor(event), reminder_next_slot(timestamptz, boolean, timestamptz),
+  ops_reminder_realign(timestamptz), operator_enrollment_setting(uuid, text, integer),
+  enrollment_code_limit(bytea), ops_enrollment_failure_alerts(timestamptz)
+  FROM PUBLIC, cashless_app, cashless_platform, cashless_maint;
+GRANT EXECUTE ON FUNCTION ops_enrollment_failure_alerts(timestamptz) TO cashless_maint;

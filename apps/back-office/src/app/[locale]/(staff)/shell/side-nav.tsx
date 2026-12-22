@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { forgetOwnEntries } from '@/features/payouts/entered-results';
 import { BrandLogo } from '@/components/brand-logo';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
@@ -136,7 +137,7 @@ export function SideNav() {
           <span className="sr-only">{`: ${t('shell.account')}`}</span>
           <Icon name="chevron-right" size={16} className="shrink-0 text-shellmuted" />
         </Link>
-        <form method="post" action="/auth/logout">
+        <form method="post" action="/auth/logout" onSubmit={forgetOwnEntries}>
           <input type="hidden" name="locale" value={locale} />
           <Button type="submit" variant="secondary" size="sm">
             {t('actions.logout')}

@@ -38,5 +38,8 @@
   "wallet": "carteira {id}",
   "desk": "caixa {n}",
   "channel.CARD": "Cartão",
-  "channel.OTHER": "Outro meio"
+  "channel.OTHER": "Outro meio",
+  "purpose.OTHER_PAYMENT": "Pagamentos «Outro» recebidos",
+  "channel.TPE": "Cartão no terminal",
+  "channel.TRANSFER": "Transferência"
 }

@@ -753,7 +753,11 @@ describe('architecture', () => {
     ]);
     // Les deux autres clients AWS restent dans leur dossier.
     expect(importersOf(files, '@aws-sdk/client-secrets-manager', 'psp/')).toEqual([]);
-    expect(importersOf(files, '@aws-sdk/client-s3', 'sealing/')).toEqual([]);
+    // ADR-417 (mission RS), ADR-411 : un second compartiment S3, pour les photos, dans un seul
+    // fichier.
+    expect(importersOf(files, '@aws-sdk/client-s3', 'sealing/')).toEqual([
+      'receipts/s3-photo-store.ts',
+    ]);
   });
 
   it('(b) le processus public n’atteint src/kms/aws/ que par kms/kms.module.ts, lui-même seulement par device-keys.module.ts', () => {

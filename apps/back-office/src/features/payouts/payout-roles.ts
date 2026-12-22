@@ -8,6 +8,7 @@ export const PAYOUT_ROLE_BY_KIND: Readonly<Record<string, PayoutRole>> = {
   ORGANIZER: 'ORGANIZER_ADMIN',
   OPERATOR: 'OPERATOR_ADMIN',
   PLATFORM: 'OPERATOR_ADMIN',
+  LEGAL: 'OPERATOR_ADMIN',
 };
 
 /** Rôle exigé pour un type de bénéficiaire ; `undefined` si le type est inconnu (autre nature : l'API refuse). */

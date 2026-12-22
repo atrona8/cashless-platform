@@ -6,7 +6,7 @@
 // n'a pas rendu ses résultats, la ligne reste à verser (un lot renvoyé la porte encore).
 //
 // Forme attendue de `detail` (à respecter par WP22) : `sub`, `iss`, `jti`, `seconds_past_expiry`
-// (entier >= 1), `route` (`activateMedia`, `takeDeposit` ou `createCashTopup`), `device_serial`,
+// (entier >= 1), `route` (`activateMedia`, `takeDeposit` ou `createDeskTopup`), `device_serial`,
 // et `cash_session_id` (facultatif). `edge_audit.edge_seq` = l'opération autorisée,
 // `edge_audit.at` = l'instant de l'usage. Une ligne qui ne respecte pas cette forme n'est PAS
 // versée (le central refuserait tout le lot, `400`) : une ligne d'alerte `STAFF_AUDIT_UNSENDABLE`
@@ -24,12 +24,15 @@ export interface StaffTokenAuditLine {
   issuer: string;
   jti: string;
   seconds_past_expiry: number;
-  route: 'activateMedia' | 'takeDeposit' | 'createCashTopup';
+  route: 'activateMedia' | 'takeDeposit' | 'createDeskTopup';
   device_serial: string;
   cash_session_id?: string;
 }
 
-const ROUTES = new Set(['activateMedia', 'takeDeposit', 'createCashTopup']);
+const ROUTES = new Set(['activateMedia', 'takeDeposit', 'createDeskTopup']);
+// Lignes écrites avant le renommage (ADR-351), gardées en base locale : lues sous l'ancien nom,
+// versées sous celui du contrat. L'ancien nom n'est plus jamais écrit.
+const RENAMED: Readonly<Record<string, string>> = { createCashTopup: 'createDeskTopup' };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface AuditRow {
@@ -48,7 +51,8 @@ function toLine(row: AuditRow): StaffTokenAuditLine | null {
   const subject = str(d.sub) ?? str(d.subject);
   const issuer = str(d.iss) ?? str(d.issuer);
   const jti = str(d.jti);
-  const route = str(d.route);
+  const stored = str(d.route);
+  const route = stored === null ? null : (RENAMED[stored] ?? stored);
   const serial = str(d.device_serial);
   const past = d.seconds_past_expiry;
   if (row.edge_seq === null || !subject || !issuer || !jti || !serial) return null;

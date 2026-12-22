@@ -123,7 +123,11 @@ test('T10 copie identique : code 0, zéro différence', () => {
 
 /** Fusion programmatique de l'extrait, indépendante de l'édition de openapi.yaml. */
 function mergeAdditions(d) {
-  const add = parse(readFileSync(ADDITIONS, 'utf8'));
+  // Mission RS (ADR-351) : `createCashTopup` devient `createDeskTopup` dans les descriptions (occurrence_map.yaml) ;
+  // l'extrait de la mission 8 porte l'ancien nom, les empreintes épinglées portent le nouveau.
+  const add = parse(
+    readFileSync(ADDITIONS, 'utf8').replaceAll('createCashTopup', 'createDeskTopup'),
+  );
   feed(d).parameters.push(...add.paths['/edge/replication-feed'].get.parameters);
   const rp = add.components.schemas.ReplicationPage.properties;
   const target = d.components.schemas.ReplicationPage.properties;
@@ -188,7 +192,10 @@ test('T11 bis : le openapi.yaml réel du dépôt est admis', () => {
   // mission AU, WP16 (ADR-380) : administrateurs du commerçant (MCH-08), 2 chemins et 1 schéma ajoutés, le chemin et
   // le schéma `MerchantAdmin` de la 14m re-épinglés = 607 (décompte mesuré).
   // mission AU, WP18 (ADR-381) : propriété facultative `kc_sync_pending` de StaffUser = 608 (décompte mesuré).
-  assert.match(out, /616 admise\(s\), 0 refusée/);
+  // mission RS (ADR-351, ADR-413) : guichet « Autre » (createDeskTopup, trois lectures, perte), versements D, F, G,
+  // 12 codes ProblemCode, retrait de createCashTopup = 662 ; WP15 (ADR-418, ADR-420) : rejectPayoutResult et ses deux
+  // schémas = 665, + comptage terminal révoqué (ADR-422) = 670 (décompte mesuré).
+  assert.match(out, /670 admise\(s\), 0 refusée/);
 });
 test('T12 SHA-256 épinglée fausse : code 1', () => {
   const wrong = join(TMP, 'baseline-wrong.json');
@@ -304,6 +311,39 @@ test('required préexistant de wallets touché', () => {
 test('x-edge-available ajouté à une 17e opération', () => {
   expectRefused((d) => {
     d.paths['/edge/sync-batches'].post['x-edge-available'] = true;
+  }, 'x-edge-available');
+});
+test('RS remplacement épinglé x-edge-available : createCashTopup -> createDeskTopup admis (ADR-351)', () => {
+  const { code, out } = runTool(['--candidate', REAL]);
+  assert.equal(code, 0, out);
+  assert.doesNotMatch(out, /x-edge-available/);
+});
+/** Contrat réel du dépôt, muté puis écrit : pour les cas qui portent sur la mission RS (la référence n'a pas `/topups/desk`). */
+function expectRealRefused(mutate, pointer) {
+  const doc = parse(readFileSync(REAL, 'utf8'));
+  mutate(doc);
+  counter += 1;
+  const file = join(TMP, `real-${counter}.yaml`);
+  writeFileSync(file, stringify(doc));
+  const { code, out } = runTool(['--candidate', file]);
+  assert.equal(code, 2, out);
+  assert.ok(out.includes(`REFUSÉE REF ${pointer}`), out);
+}
+test('RS un autre remplacement de l ensemble x-edge-available reste refusé', () => {
+  expectRealRefused((d) => {
+    const flag = d.paths['/edge/sync-batches'].post['x-edge-available'];
+    delete d.paths['/edge/sync-batches'].post['x-edge-available'];
+    d.paths['/payments'].post['x-edge-available'] = flag;
+  }, 'x-edge-available');
+});
+test('RS le remplacement épinglé sans retrait de l ancien chemin reste refusé', () => {
+  expectRealRefused((d) => {
+    d.paths['/topups/cash'] = { post: { ...d.paths['/topups/desk'].post } };
+  }, 'x-edge-available');
+});
+test('RS le remplacement épinglé sans l operationId createDeskTopup reste refusé', () => {
+  expectRealRefused((d) => {
+    d.paths['/topups/desk'].post.operationId = 'autreOperation';
   }, 'x-edge-available');
 });
 test('ordre des clés et commentaires changés : pas de refus à tort', () => {

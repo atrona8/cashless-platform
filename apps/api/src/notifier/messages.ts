@@ -1,7 +1,10 @@
-// Textes des notifications de clôture (mission 14m, WP07 ; COM-08, research R3) : fr et en (langue de la personne, sinon
-// fr), nom de l'événement, étape attendue, lien vers le back-office. Jamais de donnée de festivalier : la livraison n'en
+// Textes des notifications de clôture (mission 14m, WP07 ; COM-08, research R3 ; mission RS, WP17 :
+// cinq langues) : fr, en,
+// es, it et pt (langue du travail de livraison, sinon fr ; la base n'en connaît pas encore d'autre
+// que fr), nom de l'événement, étape attendue, lien vers le back-office. Jamais de donnée de
+// festivalier : la livraison n'en
 // porte aucune. Le SMS tient en 160 caractères au plus (le nom de l'événement est tronqué avant le lien).
-export type MessageLocale = 'fr' | 'en';
+export type MessageLocale = 'fr' | 'en' | 'es' | 'it' | 'pt';
 
 export interface MessageSource {
   event_name: string;
@@ -32,9 +35,87 @@ const STEP: Record<MessageLocale, Record<string, string>> = {
     SETTLING: 'settlement',
     CLOSED: 'closed',
   },
+  es: {
+    CLOSING: 'el cierre',
+    RECONCILING: 'la conciliación',
+    SETTLING: 'la liquidación',
+    CLOSED: 'el cierre definitivo',
+  },
+  it: {
+    CLOSING: 'la chiusura',
+    RECONCILING: 'la riconciliazione',
+    SETTLING: 'il regolamento',
+    CLOSED: 'la chiusura definitiva',
+  },
+  pt: {
+    CLOSING: 'o encerramento',
+    RECONCILING: 'a reconciliação',
+    SETTLING: 'a liquidação',
+    CLOSED: 'o fecho definitivo',
+  },
 };
 
-export const localeOf = (value: string): MessageLocale => (value === 'en' ? 'en' : 'fr');
+interface Words {
+  reminder: string;
+  escalation: string;
+  subject: (nature: string, event: string) => string;
+  line: (nature: string, event: string, step: string) => string;
+  open: string;
+  smsHead: (nature: string) => string;
+  smsTail: (step: string) => string;
+}
+
+const WORDS: Record<MessageLocale, Words> = {
+  fr: {
+    reminder: 'Rappel',
+    escalation: 'Escalade',
+    subject: (n, e) => `Cashless : ${n.toLowerCase()} pour ${e}`,
+    line: (n, e, s) => `${n} : l’événement « ${e} » attend ${s}.`,
+    open: 'Ouvrir les notifications : ',
+    smsHead: (n) => `Cashless ${n.toLowerCase()} : `,
+    smsTail: (s) => ` attend ${s}.`,
+  },
+  en: {
+    reminder: 'Reminder',
+    escalation: 'Escalation',
+    subject: (n, e) => `Cashless: ${n.toLowerCase()} for ${e}`,
+    line: (n, e, s) => `${n}: the event “${e}” is waiting for ${s}.`,
+    open: 'Open the notifications: ',
+    smsHead: (n) => `Cashless ${n.toLowerCase()}: `,
+    smsTail: (s) => ` waits for ${s}.`,
+  },
+  es: {
+    reminder: 'Recordatorio',
+    escalation: 'Escalada',
+    subject: (n, e) => `Cashless: ${n.toLowerCase()} para ${e}`,
+    line: (n, e, s) =>
+      `${n}: el evento «${e}» está pendiente ${`de ${s}`.replace(/^de el /, 'del ')}.`,
+    open: 'Abrir las notificaciones: ',
+    smsHead: (n) => `Cashless ${n.toLowerCase()}: `,
+    smsTail: (s) => ` espera ${s}.`,
+  },
+  it: {
+    reminder: 'Promemoria',
+    escalation: 'Sollecito urgente',
+    subject: (n, e) => `Cashless: ${n.toLowerCase()} per ${e}`,
+    line: (n, e, s) => `${n}: l’evento «${e}» è in attesa per ${s}.`,
+    open: 'Apri le notifiche: ',
+    smsHead: (n) => `Cashless ${n.toLowerCase()}: `,
+    smsTail: (s) => ` attende ${s}.`,
+  },
+  pt: {
+    reminder: 'Lembrete',
+    escalation: 'Escalonamento',
+    subject: (n, e) => `Cashless: ${n.toLowerCase()} para ${e}`,
+    line: (n, e, s) => `${n}: o evento «${e}» aguarda ${s}.`,
+    open: 'Abrir as notificações: ',
+    smsHead: (n) => `Cashless ${n.toLowerCase()}: `,
+    smsTail: (s) => ` aguarda ${s}.`,
+  },
+};
+
+export const localeOf = (value: string): MessageLocale =>
+  Object.hasOwn(WORDS, value) ? (value as MessageLocale) : 'fr';
 
 /** Nom d'événement sans caractère de contrôle, replié sur une ligne. */
 const clean = (value: string): string =>
@@ -69,26 +150,14 @@ export function buildMessage(job: MessageSource, base: string | null): BuiltMess
   const locale = localeOf(job.locale);
   const step = STEP[locale][job.expected_step] ?? job.expected_step;
   const event = clean(job.event_name);
-  const escalation = job.kind === 'CLOSING_ESCALATION';
+  const words = WORDS[locale];
+  const nature = job.kind === 'CLOSING_ESCALATION' ? words.escalation : words.reminder;
   const link = base === null ? null : `${base}/${locale}/notifications`;
-  const fr = locale === 'fr';
-  const subject = fr
-    ? `Cashless : ${escalation ? 'escalade' : 'rappel'} pour ${event}`
-    : `Cashless: ${escalation ? 'escalation' : 'reminder'} for ${event}`;
-  const lines = fr
-    ? [
-        `${escalation ? 'Escalade' : 'Rappel'} : l’événement « ${event} » attend ${step}.`,
-        ...(link ? [`Ouvrir les notifications : ${link}`] : []),
-      ]
-    : [
-        `${escalation ? 'Escalation' : 'Reminder'}: the event “${event}” is waiting for ${step}.`,
-        ...(link ? [`Open the notifications: ${link}`] : []),
-      ];
+  const subject = words.subject(nature, event);
+  const lines = [words.line(nature, event, step), ...(link ? [`${words.open}${link}`] : [])];
   // SMS : nom de l'événement tronqué pour que le tout tienne ; le lien saute s'il ne laisse pas 8 caractères au nom.
-  const head = fr
-    ? `Cashless ${escalation ? 'escalade' : 'rappel'} : `
-    : `Cashless ${escalation ? 'escalation' : 'reminder'}: `;
-  const tail = fr ? ` attend ${step}.` : ` waits for ${step}.`;
+  const head = words.smsHead(nature);
+  const tail = words.smsTail(step);
   const withLink = link === null ? '' : ` ${link}`;
   const budget = (extra: string): number =>
     SMS_MAX_LENGTH - [...head].length - [...tail].length - [...extra].length;
@@ -104,15 +173,15 @@ export interface WhatsAppParts {
 }
 
 /**
- * Variables du modèle WhatsApp (mission W) : nature du message, nom de l'événement, étape attendue ; la langue est celle de
- * la personne (fr, sinon en). Rien d'autre : ni prénom, ni lien, ni donnée de festivalier.
+ * Variables du modèle WhatsApp (mission W) : nature du message, nom de l'événement, étape attendue
+ * ; la langue est celle du
+ * travail de livraison. Rien d'autre : ni prénom, ni lien, ni donnée de festivalier.
  */
 export function whatsappParts(job: MessageSource): WhatsAppParts {
   const locale = localeOf(job.locale);
-  const escalation = job.kind === 'CLOSING_ESCALATION';
-  const fr = locale === 'fr';
+  const words = WORDS[locale];
   return {
-    kindLabel: fr ? (escalation ? 'Escalade' : 'Rappel') : escalation ? 'Escalation' : 'Reminder',
+    kindLabel: job.kind === 'CLOSING_ESCALATION' ? words.escalation : words.reminder,
     eventName: clean(job.event_name),
     stepLabel: STEP[locale][job.expected_step] ?? job.expected_step,
   };

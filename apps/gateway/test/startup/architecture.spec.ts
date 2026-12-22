@@ -75,7 +75,17 @@ describe('architecture de la passerelle', () => {
       ),
       'utf8',
     );
-    const ids = [...doc.matchAll(/^\| \d+ \| `([A-Za-z]+)` \|/gm)].map((m) => m[1]);
+    // Document de la mission 8, gardé tel quel : `createCashTopup` est devenue `createDeskTopup`
+    // (ADR-351).
+    const ids = [...doc.matchAll(/^\| \d+ \| `([A-Za-z]+)` \|/gm)].map((m) =>
+      m[1] === 'createCashTopup' ? 'createDeskTopup' : m[1],
+    );
     expect([...SERVED_OPERATION_IDS].sort()).toEqual([...ids].sort());
+  });
+
+  it('ni restitution (casse confirmée en ligne) ni versement ne sont servis (mission RS)', () => {
+    const never = [/^releaseMedia$/, /payout/i, /closedDay/i, /royalt/i, /otherPayment/i];
+    for (const id of SERVED_OPERATION_IDS)
+      expect(never.filter((pattern) => pattern.test(id))).toEqual([]);
   });
 });

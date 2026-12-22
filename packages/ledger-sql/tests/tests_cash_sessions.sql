@@ -301,25 +301,28 @@ SELECT is(count_cash_session(pg_temp.sess('01'), 500, pg_temp.id('36e001'), pg_t
           1, 'comptage 1 : seul le numéro est rendu');
 SELECT is((SELECT note FROM cash_session_count WHERE cash_session_id = pg_temp.sess('01')
              AND count_no = 1), 'note', 'note rangée sans blancs de bord');
-SELECT is((SELECT pg_typeof(count_cash_session(pg_temp.sess('01'), 600, pg_temp.id('36e002')))::text),
+SELECT is((SELECT pg_typeof(count_cash_session(pg_temp.sess('01'), 600, pg_temp.id('36e002'), pg_temp.dev('01')))::text),
           'integer', 'retour = un entier seul (ni théorique ni écart)');
 SELECT is((SELECT count(*)::int FROM cash_session_count WHERE cash_session_id = pg_temp.sess('01')), 2,
           'deux comptages enregistrés');
-SELECT throws_ok($$SELECT count_cash_session(pg_temp.sess('01'), -1, pg_temp.id('36e001'))$$, 'CL001',
+SELECT throws_ok($$SELECT count_cash_session(pg_temp.sess('01'), -1, pg_temp.id('36e001'), pg_temp.dev('01'))$$, 'CL001',
   NULL, 'montant négatif refusé');
 SELECT throws_ok($$SELECT count_cash_session(pg_temp.sess('01'), 1, pg_temp.id('36e001'),
   pg_temp.dev('02'))$$, 'P0002', NULL, 'comptage depuis un autre terminal refusé');
-SELECT throws_ok($$SELECT count_cash_session(pg_temp.sess('01'), 1, pg_temp.id('36e005'))$$, 'P0002',
+SELECT throws_ok($$SELECT count_cash_session(pg_temp.sess('01'), 1, pg_temp.id('36e005'), pg_temp.dev('01'))$$, 'P0002',
   NULL, 'comptage par une personne sans rôle refusé');
-SELECT throws_ok($$SELECT count_cash_session(pg_temp.sess('01'), 1, pg_temp.id('36e001'), NULL,
+SELECT throws_ok($$SELECT count_cash_session(pg_temp.sess('01'), 1, pg_temp.id('36e001'),
+  pg_temp.dev('01'),
   repeat('x', 201))$$, 'CL001', NULL, 'note de plus de 200 caractères refusée');
-SELECT lives_ok($$SELECT count_cash_session(pg_temp.sess('01'), 1, pg_temp.id('36e001'))
+SELECT lives_ok($$SELECT count_cash_session(pg_temp.sess('01'), 1, pg_temp.id('36e001'), pg_temp.dev('01'))
   FROM generate_series(3, 10)$$, 'comptages 3 à 10');
-SELECT throws_ok($$SELECT count_cash_session(pg_temp.sess('01'), 1, pg_temp.id('36e001'))$$, 'CL029',
+SELECT throws_ok($$SELECT count_cash_session(pg_temp.sess('01'), 1, pg_temp.id('36e001'), pg_temp.dev('01'))$$, 'CL029',
   NULL, '11e comptage refusé');
 SELECT throws_ok($$INSERT INTO cash_session_count (cash_session_id, count_no, counted_amount,
-    counted_by, operator_id) VALUES (pg_temp.sess('01'), 11, 1, pg_temp.id('36e001'),
-    pg_temp.id('36a001'))$$, '23514', NULL, 'CHECK : 11e comptage refusé aussi à l''insertion directe');
+    counted_by, operator_id) VALUES (pg_temp.sess('01'), 0, 1, pg_temp.id('36e001'),
+    pg_temp.id('36a001'))$$, '23514', NULL, 'CHECK : numéro de comptage à partir de 1');
+-- ADR-421 (et ADR-411) : un 11e comptage est admis si le 10e est périmé ; la fonction tient donc la
+-- borne, seule voie d'écriture (tests_cash_psp_rights : cashless_app n'insère pas).
 SELECT throws_ok($$SELECT count_cash_session(gen_random_uuid(), 1, pg_temp.id('36e001'))$$, 'P0002',
   NULL, 'session inconnue : P0002');
 
@@ -388,7 +391,7 @@ SELECT throws_ok($$SELECT begin_cash_close(pg_temp.sess('11'), pg_temp.id('36e00
 SELECT pg_temp.open('17');
 SELECT throws_ok($$SELECT begin_cash_close(pg_temp.sess('17'), pg_temp.id('36e002'))$$, 'CL029', NULL,
   'fermeture sans comptage : CL029');
-SELECT count_cash_session(pg_temp.sess('17'), 100, pg_temp.id('36e002'));
+SELECT count_cash_session(pg_temp.sess('17'), 100, pg_temp.id('36e002'), pg_temp.dev('17'));
 SELECT throws_ok($$SELECT begin_cash_close(pg_temp.sess('17'), pg_temp.id('36e002'))$$, 'CL041', NULL,
   'fermeur auteur d''un comptage : CL041');
 SELECT throws_ok($$SELECT begin_cash_close(pg_temp.sess('17'), pg_temp.id('36e001'))$$, 'P0002', NULL,
@@ -403,7 +406,7 @@ SELECT lives_ok($$SELECT * FROM begin_cash_close(pg_temp.sess('17'), pg_temp.id(
 SELECT is(pg_temp.st('17'), 'CLOSING', 'état CLOSING après begin');
 SELECT throws_ok($$SELECT finish_cash_close(pg_temp.sess('17'), pg_temp.id('36e002'), NULL)$$, 'CL029',
   NULL, 'finish par un autre fermeur que celui du begin : CL029');
-SELECT throws_ok($$SELECT count_cash_session(pg_temp.sess('17'), 1, pg_temp.id('36e001'))$$, 'CL029',
+SELECT throws_ok($$SELECT count_cash_session(pg_temp.sess('17'), 1, pg_temp.id('36e001'), pg_temp.dev('17'))$$, 'CL029',
   NULL, 'comptage sur une session CLOSING refusé');
 SELECT throws_ok($$SELECT finish_cash_close(pg_temp.sess('17'), pg_temp.id('36e004'),
   gen_random_uuid())$$, 'CL001', NULL, 'transaction de fermeture inconnue : CL001');
@@ -413,7 +416,7 @@ SELECT is(pg_temp.st('17'), 'CLOSING', 'les refus de finish laissent la session 
 
 -- Transactions de fermeture fausses (sessions 18 à 20), sans rien modifier.
 SELECT pg_temp.open('18'); SELECT pg_temp.topup('18', 1000, 'F36-18:1', pg_temp.dev('18'));
-SELECT count_cash_session(pg_temp.sess('18'), 900, pg_temp.id('36e001'));
+SELECT count_cash_session(pg_temp.sess('18'), 900, pg_temp.id('36e001'), pg_temp.dev('18'));
 SELECT * FROM begin_cash_close(pg_temp.sess('18'), pg_temp.id('36e002'));
 -- Autre clé : posée sans toucher la caisse (la garde ne la voit pas), refusée par finish.
 SELECT post_transaction(pg_temp.lg('36d001'), 'CASH_CLOSE', 'cash-close:autre', clock_timestamp(),
@@ -431,7 +434,7 @@ SELECT throws_ok($$SELECT finish_cash_close(pg_temp.sess('18'), pg_temp.id('36e0
 SELECT is(pg_temp.st('18'), 'CLOSING', 'transactions fausses : la session reste CLOSING');
 -- Autre type avec la bonne clé : refusé par la garde (CLOSING) quand il touche la caisse.
 SELECT pg_temp.open('19'); SELECT pg_temp.topup('19', 500, 'F36-19:1', pg_temp.dev('19'));
-SELECT count_cash_session(pg_temp.sess('19'), 500, pg_temp.id('36e001'));
+SELECT count_cash_session(pg_temp.sess('19'), 500, pg_temp.id('36e001'), pg_temp.dev('19'));
 SELECT * FROM begin_cash_close(pg_temp.sess('19'), pg_temp.id('36e002'));
 SELECT throws_ok($$SELECT pg_temp.close_tx('19', pg_temp.sess('19'), 500, 500, NULL, 'CASH_DEPOSIT')$$,
   'CL029', NULL, 'CLOSING : une transaction d''un autre type que CASH_CLOSE est refusée par la garde');
@@ -482,7 +485,7 @@ UPDATE account SET is_active = true WHERE id = pg_temp.caisse('11');
 -- Séquence « fermeture pendant une recharge » sur la caisse 09.
 SELECT pg_temp.open('09');
 SELECT pg_temp.topup('09', 1000, 'Q36-1', pg_temp.dev('09'));
-SELECT count_cash_session(pg_temp.sess('09'), 1000, pg_temp.id('36e001'));
+SELECT count_cash_session(pg_temp.sess('09'), 1000, pg_temp.id('36e001'), pg_temp.dev('09'));
 SELECT is((SELECT expected_amount FROM begin_cash_close(pg_temp.sess('09'), pg_temp.id('36e002'))),
           1000::bigint, 'séquence : la recharge validée avant begin est comptée dans le théorique');
 SELECT throws_ok($$SELECT pg_temp.topup('09', 500, 'Q36-2', pg_temp.dev('09'))$$, 'CL029', NULL,
@@ -563,7 +566,7 @@ SELECT is((SELECT count(DISTINCT p.transaction_id) FROM posting p
 -- 8. Cloisonnement : prestataire B et prestataire absent -----------------------------------------------------
 SELECT pg_temp.b();
 SELECT throws_ok($$SELECT cash_session_id FROM open_cash_session(pg_temp.dev('12'), pg_temp.id('36e011'))$$, 'P0002', NULL, 'B : open_cash_session sur un terminal de A');
-SELECT throws_ok($$SELECT count_cash_session(pg_temp.sess('20'), 1, pg_temp.id('36e011'))$$, 'P0002', NULL, 'B : count_cash_session');
+SELECT throws_ok($$SELECT count_cash_session(pg_temp.sess('20'), 1, pg_temp.id('36e011'), pg_temp.dev('20'))$$, 'P0002', NULL, 'B : count_cash_session');
 SELECT throws_ok($$SELECT * FROM begin_cash_close(pg_temp.sess('20'), pg_temp.id('36e011'))$$, 'P0002', NULL, 'B : begin_cash_close');
 SELECT throws_ok($$SELECT finish_cash_close(pg_temp.sess('17'), pg_temp.id('36e004'), NULL)$$, 'P0002', NULL, 'B : finish_cash_close');
 SELECT throws_ok($$SELECT attach_cash_tx(pg_temp.sess('20'), gen_random_uuid())$$, 'P0002', NULL, 'B : attach_cash_tx');
@@ -571,7 +574,7 @@ SELECT throws_ok($$SELECT take_deposit_for_session(pg_temp.id('36f101'), pg_temp
 SELECT throws_ok($$SELECT refund_deposit_for_session(pg_temp.id('36f101'), pg_temp.sess('06'), NULL, NULL)$$, 'P0002', NULL, 'B : refund_deposit_for_session');
 SELECT pg_temp.none();
 SELECT throws_ok($$SELECT cash_session_id FROM open_cash_session(pg_temp.dev('12'), pg_temp.id('36e001'))$$, 'P0002', NULL, 'sans prestataire : open_cash_session');
-SELECT throws_ok($$SELECT count_cash_session(pg_temp.sess('20'), 1, pg_temp.id('36e001'))$$, 'P0002', NULL, 'sans prestataire : count_cash_session');
+SELECT throws_ok($$SELECT count_cash_session(pg_temp.sess('20'), 1, pg_temp.id('36e001'), pg_temp.dev('20'))$$, 'P0002', NULL, 'sans prestataire : count_cash_session');
 SELECT throws_ok($$SELECT * FROM begin_cash_close(pg_temp.sess('20'), pg_temp.id('36e002'))$$, 'P0002', NULL, 'sans prestataire : begin_cash_close');
 SELECT throws_ok($$SELECT finish_cash_close(pg_temp.sess('17'), pg_temp.id('36e004'), NULL)$$, 'P0002', NULL, 'sans prestataire : finish_cash_close');
 SELECT throws_ok($$SELECT attach_cash_tx(pg_temp.sess('20'), gen_random_uuid())$$, 'P0002', NULL, 'sans prestataire : attach_cash_tx');
@@ -604,6 +607,24 @@ SELECT lives_ok($$SELECT cash_session_id FROM open_cash_session(pg_temp.dev('13'
 SELECT is((SELECT count(*)::int FROM account WHERE code = 'A-CAISSE-C36-AA13' AND purpose = 'CASH_DESK'),
           1, 'compte de caisse créé par la fonction');
 RESET ROLE;
+
+-- 9. Comptage sans terminal (0144, ADR-422) : terminal révoqué et SUPERVISOR seulement ---------------
+SELECT pg_temp.open('14');
+SELECT pg_temp.topup('14', 700, 'F36-14:1', pg_temp.dev('14'));
+SELECT throws_ok($$SELECT count_cash_session(pg_temp.sess('14'), 700, pg_temp.id('36e002'))$$, 'CL029',
+  NULL, 'sans terminal, terminal actif : refusé');
+UPDATE device SET status = 'SUSPENDED' WHERE id = pg_temp.dev('14');
+SELECT throws_ok($$SELECT count_cash_session(pg_temp.sess('14'), 700, pg_temp.id('36e002'))$$, 'CL029',
+  NULL, 'sans terminal, terminal suspendu (réactivable) : refusé');
+UPDATE device SET status = 'REVOKED' WHERE id = pg_temp.dev('14');
+SELECT throws_ok($$SELECT count_cash_session(pg_temp.sess('14'), 700, pg_temp.id('36e001'))$$, 'P0002',
+  NULL, 'sans terminal, terminal révoqué, CASHIER : refusé');
+SELECT is(count_cash_session(pg_temp.sess('14'), 700, pg_temp.id('36e002')), 1,
+  'sans terminal, terminal révoqué, SUPERVISOR : admis');
+SELECT throws_ok($$SELECT * FROM begin_cash_close(pg_temp.sess('14'), pg_temp.id('36e002'))$$, 'CL041',
+  NULL, 'le superviseur qui a compté ne ferme pas');
+SELECT lives_ok($$SELECT * FROM begin_cash_close(pg_temp.sess('14'), pg_temp.id('36e004'))$$,
+  'un autre superviseur ferme');
 
 SELECT * FROM finish();
 ROLLBACK;

@@ -35,5 +35,21 @@
   "bearer.ORGANIZER": "O organizador",
   "bearer.OPERATOR": "O prestador",
   "basis.GROSS": "Montante bruto",
-  "basis.NET_OF_REFUNDS": "Líquido de reembolsos"
+  "basis.NET_OF_REFUNDS": "Líquido de reembolsos",
+  "col.payoutDelay": "Prazo de pagamento",
+  "payoutDelay.default": "Predefinição do país",
+  "payoutDelay.value.one": "{n} dia",
+  "payoutDelay.value.other": "{n} dias",
+  "payoutDelay.BUSINESS.one": "{n} dia útil",
+  "payoutDelay.BUSINESS.other": "{n} dias úteis",
+  "payoutDelay.CALENDAR.one": "{n} dia de calendário",
+  "payoutDelay.CALENDAR.other": "{n} dias de calendário",
+  "form.payoutDelay": "Prazo de pagamento (dias)",
+  "form.payoutDelay.hint.create": "De 0 ao máximo do perfil legislativo do país (30 por predefinição). Vazio: o prazo predefinido do país.",
+  "form.payoutDelay.hint.version": "De 0 ao máximo do perfil legislativo do país (30 por predefinição). Vazio: mantém-se o valor da versão anterior.",
+  "form.payoutDelay.invalid": "Introduza um número inteiro de 0 a 365.",
+  "form.payoutDayType": "Tipo de dias do prazo",
+  "form.payoutDayType.default": "Inalterado ou predefinição do país",
+  "dayType.BUSINESS": "Dias úteis",
+  "dayType.CALENDAR": "Dias de calendário"
 }

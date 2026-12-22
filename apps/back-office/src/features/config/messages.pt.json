@@ -121,5 +121,17 @@
   "setting.deposit_cash_return_single_max_cap.label": "Limite da caução devolvida em numerário por uma só pessoa",
   "setting.deposit_cash_return_single_max_cap.help": "Máximo fixado para os eventos para a caução que uma só pessoa pode devolver em numerário.",
   "operatorSettings.title": "Definições do prestador",
-  "operatorSettings.subtitle": "Definições comuns a todos os eventos do prestador e limite offline."
+  "operatorSettings.subtitle": "Definições comuns a todos os eventos do prestador e limite offline.",
+  "setting.other_payment_proof_threshold.label": "Pagamento «Outro»: comprovativo exigido acima de",
+  "setting.other_payment_proof_threshold.help": "Acima deste montante são exigidos uma foto do recibo ou os 4 últimos caracteres da referência. Limitado pelo máximo do prestador.",
+  "setting.other_payment_supervisor_threshold.label": "Pagamento «Outro»: supervisor exigido acima de",
+  "setting.other_payment_supervisor_threshold.help": "Acima deste montante, um supervisor diferente do caixa tem de aprovar a compra. Limitado pelo máximo do prestador.",
+  "setting.other_payment_proof_threshold_cap.label": "Teto do limiar de comprovativo dos pagamentos «Outro»",
+  "setting.other_payment_proof_threshold_cap.help": "Valor máximo que os eventos podem escolher para o limiar de comprovativo.",
+  "setting.enrollment_max_failures_per_hour.label": "Registos falhados admitidos por código e por hora",
+  "setting.enrollment_max_failures_per_hour.help": "Enquanto as falhas numa hora atingirem este número, as tentativas com este código são recusadas.",
+  "setting.enrollment_alert_failures_per_hour.label": "Limiar de alerta dos registos falhados por hora",
+  "setting.enrollment_alert_failures_per_hour.help": "Acima deste número de falhas numa hora, aparece um alerta no painel.",
+  "setting.other_payment_supervisor_threshold_cap.label": "Teto do limiar de supervisor dos pagamentos «Outro»",
+  "setting.other_payment_supervisor_threshold_cap.help": "Valor máximo que os eventos podem escolher para o limiar do supervisor."
 }

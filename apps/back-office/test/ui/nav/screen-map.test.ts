@@ -101,8 +101,8 @@ describe('carte des écrans : conformité au schéma', () => {
     }
   });
 
-  it('SC-004 : 6 écrans partiels sur 95, ORG-12 servi sur la route du personnel', () => {
-    expect(SCREEN_MAP).toHaveLength(95);
+  it('SC-004 : 6 écrans partiels sur 96, ORG-12 servi sur la route du personnel', () => {
+    expect(SCREEN_MAP).toHaveLength(96); // BO-18 : versements vus par la plateforme (mission RS).
     expect(SCREEN_MAP.filter((e) => e.classement === 'partiel')).toHaveLength(6);
     const org12 = SCREEN_MAP.find((e) => e.id === 'ORG-12')!;
     expect(org12.classement).toBe('servi');

@@ -47,6 +47,8 @@ export function parseArgs(argv: readonly string[]): Parsed | { error: string } {
   // ADR-346 : même raison ; l'essai de la création des comptes du personnel reste à écrire (OP-N322).
   if (service === 'identity.keycloak-admin')
     return { error: 'essai de identity.keycloak-admin non livré (ADR-346)' };
+  // ADR-417 : même raison ; l'essai du stockage des photos est à la mission HE.
+  if (service === 'photo-store') return { error: 'essai de photo-store non livré (mission HE)' };
   if (service === 'identity.keycloak-terminal')
     return { error: 'essai de identity.keycloak-terminal non livré (mission E)' };
   const found: Record<string, string> = {};

@@ -20,7 +20,7 @@
   "friendly_name": "Rattrapage de la SPEC 2.0 (mission RS)",
   "mid8": "01MACG2E",
   "mission_id": "01MACG2EM9BWS64QGW37PWCY3B",
-  "mission_number": null,
+  "mission_number": 29,
   "mission_slug": "rattrapage-spec20-01MACG2E",
   "mission_type": "software-dev",
   "pr_bound": true,

@@ -4,7 +4,7 @@ jest.mock('@/lib/api/bff-client', () => {
   return { ...actual, bffGet: jest.fn() };
 });
 
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Shell } from '@/app/[locale]/(staff)/shell/shell';
 import { Dashboard } from '@/app/[locale]/(staff)/shell/dashboard';
@@ -281,5 +281,15 @@ describe('coquille', () => {
     expect(form.querySelectorAll('input')).toHaveLength(1);
     expect(form.querySelector('input[name="locale"]')).toHaveValue('en');
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+  });
+});
+
+// WP16 : ce que l'onglet retient des saisies de versement part avec la session.
+describe('déconnexion et saisies retenues', () => {
+  it('l’envoi du formulaire les efface', () => {
+    window.sessionStorage.setItem('payout-entry:u:po:1', '1');
+    const { container } = renderWithShell(<Shell>contenu</Shell>);
+    fireEvent.submit(container.querySelector('form[action="/auth/logout"]')!);
+    expect(window.sessionStorage.getItem('payout-entry:u:po:1')).toBeNull();
   });
 });

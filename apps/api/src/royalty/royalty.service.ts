@@ -85,20 +85,29 @@ export class RoyaltyService {
       text?: string | null;
       paidOn?: string | null;
       reference?: string | null;
+      payoutId?: string | null;
     },
     audit: AuditContext,
     chainOperatorId: string | null,
   ) {
     const before = await this.find(client, lineId);
     if (!before) throw new ProblemException('NOT_FOUND');
-    await client.query(`SELECT royalty_line_transition($1, $2, $3, $4, $5::date, $6)`, [
+    const args = [
       lineId,
       action,
       input.actorId,
       input.text ?? null,
       input.paidOn ?? null,
       input.reference ?? null,
-    ]);
+    ];
+    // Le paiement lie le versement (septième argument, ADR-413) ; les actions de la plateforme
+    // gardent la signature à six arguments, la seule que son rôle peut exécuter.
+    if (action === 'CONFIRM_PAYMENT')
+      await client.query(`SELECT royalty_line_transition($1, $2, $3, $4, $5::date, $6, $7::uuid)`, [
+        ...args,
+        input.payoutId ?? null,
+      ]);
+    else await client.query(`SELECT royalty_line_transition($1, $2, $3, $4, $5::date, $6)`, args);
     const after = (await this.find(client, lineId))!;
     // Jamais le texte libre (motif, note) : la ligne le porte déjà ; ici l'état, le montant et la référence.
     await this.audit.record(client, {
@@ -113,7 +122,9 @@ export class RoyaltyService {
         operator_id: after.operator_id,
         event_id: after.event_id,
         amount_ttc: Number(after.amount_ttc),
-        ...(action === 'CONFIRM_PAYMENT' ? { paid_on: after.paid_on } : {}),
+        ...(action === 'CONFIRM_PAYMENT'
+          ? { paid_on: after.paid_on, payout_id: input.payoutId ?? null }
+          : {}),
       },
     });
     return royaltyDto(after);

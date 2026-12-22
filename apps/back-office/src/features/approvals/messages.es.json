@@ -279,5 +279,16 @@
   "value.GROSS": "Importe bruto",
   "value.NET_OF_REFUNDS": "Neto de reembolsos",
   "value.IN_POOL": "Descontado del fondo",
-  "value.INVOICED": "Facturado"
+  "value.INVOICED": "Facturado",
+  "action.OTHER_PAYMENT_LOSS": "Pérdida de una compra «Otro»",
+  "effect.OTHER_PAYMENT_LOSS": "La pérdida se registra en el libro mayor y se carga a quien asume las diferencias de caja; la compra sale de la lista de compras sin línea de extracto.",
+  "field.other_payment_id": "Compra «Otro»",
+  "field.payout_delay": "Plazo de pago (días)",
+  "field.payout_day_type": "Tipo de días del plazo",
+  "field.default_payout_delay": "Plazo de pago predeterminado (días)",
+  "field.default_payout_day_type": "Tipo de días predeterminado",
+  "field.payout_delay_max": "Plazo de pago máximo (días)",
+  "value.LEGAL": "Cuenta legal",
+  "value.BUSINESS": "Días hábiles",
+  "value.CALENDAR": "Días naturales"
 }

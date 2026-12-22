@@ -1,0 +1,74 @@
+[
+  {
+    "screen": "jurisdictions.form",
+    "file": "src/features/jurisdictions/profile-form.tsx",
+    "field": "default_payout_delay",
+    "nature": "nombre",
+    "control": "nombre",
+    "source": "createJurisdictionProfile",
+    "justification": null
+  },
+  {
+    "screen": "jurisdictions.form",
+    "file": "src/features/jurisdictions/profile-form.tsx",
+    "field": "default_payout_day_type",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "createJurisdictionProfile",
+    "justification": null
+  },
+  {
+    "screen": "payouts.platform-model",
+    "file": "src/features/payouts/platform-model.tsx",
+    "field": "status",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "listPayouts",
+    "justification": null
+  },
+  {
+    "screen": "payouts.platform",
+    "file": "src/features/payouts/platform-payouts.tsx",
+    "field": "operatorId",
+    "nature": "référentiel",
+    "control": "liste",
+    "source": "listOperators",
+    "justification": null
+  },
+  {
+    "screen": "payouts.platform",
+    "file": "src/features/payouts/platform-payouts.tsx",
+    "field": "picked",
+    "nature": "référentiel",
+    "control": "liste",
+    "source": "listEvents",
+    "justification": null
+  },
+  {
+    "screen": "royalty.pay",
+    "file": "src/features/royalty/royalty-dialogs.tsx",
+    "field": "royalty-payout",
+    "nature": "référentiel",
+    "control": "liste",
+    "source": "listPayouts",
+    "justification": null
+  },
+  {
+    "screen": "finance.cash-count",
+    "file": "src/features/finance/cash-count-form.tsx",
+    "field": "counted_amount",
+    "nature": "montant",
+    "control": "libre",
+    "source": "countCashSession",
+    "justification": "Montant compté par la personne (espèces, puis un champ par moyen « Autre »), converti en unités mineures de la devise"
+  },
+  {
+    "screen": "finance.cash-count",
+    "file": "src/features/finance/cash-count-form.tsx",
+    "field": "note",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": null,
+    "justification": "Remarque facultative du superviseur sur le comptage"
+  }
+]

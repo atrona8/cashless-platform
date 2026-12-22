@@ -1,5 +1,5 @@
-// Versements en retard (mission 9b, WP12 ; FR-021, §12.2) : `INITIATED` depuis plus de 48 heures, une fois par jour
-// (`ops_overdue_payouts`, heure de la base). Une alerte par versement (identifiants et date, jamais de montant ni de
+// Versements en retard (mission 9b, WP12 ; FR-021, §12.2 ; mission RS, FR-307) : `PREPARED`, `BLOCKED` ou `INITIATED`
+// depuis plus de 48 heures, une fois par jour (`ops_overdue_payouts`, heure de la base). Une alerte par versement (identifiants et date, jamais de montant ni de
 // coordonnées bancaires). Alarme 10.
 import { Injectable } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';

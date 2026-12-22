@@ -279,5 +279,16 @@
   "value.GROSS": "Importo lordo",
   "value.NET_OF_REFUNDS": "Al netto dei rimborsi",
   "value.IN_POOL": "Prelevato dal fondo",
-  "value.INVOICED": "Fatturato"
+  "value.INVOICED": "Fatturato",
+  "action.OTHER_PAYMENT_LOSS": "Perdita di un acquisto «Altro»",
+  "effect.OTHER_PAYMENT_LOSS": "La perdita è registrata nel libro mastro e addebitata a chi sostiene le differenze di cassa; l'acquisto esce dall'elenco degli acquisti senza riga di estratto conto.",
+  "field.other_payment_id": "Acquisto «Altro»",
+  "field.payout_delay": "Termine di versamento (giorni)",
+  "field.payout_day_type": "Tipo di giorni del termine",
+  "field.default_payout_delay": "Termine di versamento predefinito (giorni)",
+  "field.default_payout_day_type": "Tipo di giorni predefinito",
+  "field.payout_delay_max": "Termine di versamento massimo (giorni)",
+  "value.LEGAL": "Conto legale",
+  "value.BUSINESS": "Giorni lavorativi",
+  "value.CALENDAR": "Giorni di calendario"
 }

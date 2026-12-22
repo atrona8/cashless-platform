@@ -11,13 +11,16 @@
 //      (5 000 et 3 000) par la route du guichet, ventes chez deux commerçants par la route du terminal, caisse comptée
 //      puis fermée par les routes : la dette du guichet est de 8 000 ;
 //   3. événement conduit à RECONCILING, passage en règlement REFUSÉ (DESK_DEBT_OPEN), dépôts de 5 000 puis du reste
-//      (routes à deux personnes), passage en règlement accepté, versement UNIQUE au prestataire demandé et approuvé
-//      (route), laissé INITIATED (non confirmé : de quoi montrer le justificatif) ;
+//      (routes à deux personnes), passage en règlement accepté, étapes de clôture, versement UNIQUE au
+//      prestataire préparé par le système et validé par la plateforme (route), laissé INITIATED (non
+//      confirmé : de quoi montrer le justificatif) ;
 //   4. lectures : dette, justificatif, position d'argent et couverture de la plateforme.
 //
 // Écritures directes du propriétaire : AMORÇAGE seulement (événement, configuration PSP au titulaire plateforme,
 // commerçants, catalogue, vendeurs, terminaux, bracelets, dates de l'événement). Aucune écriture directe dans le grand
-// livre : tout mouvement passe par les routes ou par le service de réception des paiements PSP.
+// livre : tout mouvement passe par les routes ou par le service de réception des paiements PSP. Seul appel de fonction :
+// `ops_prepare_due_payouts`, comme le travail planifié (elle prépare les versements dus de TOUTE la base, sans écriture
+// au grand livre).
 //
 // DÉROGATION CONSIGNÉE (démo seulement) : la configuration PSP au titulaire plateforme ne peut pas être créée par
 // l'API (réservée à un PLATFORM_ADMIN, qui n'a aucun accès aux routes du prestataire : OP-N* de la mission J). Elle
@@ -73,6 +76,14 @@ async function q<T extends Record<string, unknown>>(sql: string, params: unknown
   return withOwner(async (db) => (await db.query<T>(sql, params)).rows);
 }
 
+const CLOSING_STEPS = [
+  'BREAKAGE',
+  'DEPOSIT_FORFEIT',
+  'PROMO_EXPIRY',
+  'PITCH_FEES',
+  'OPERATOR_FEE',
+  'PLATFORM_FEE',
+] as const;
 type Db = Parameters<Parameters<typeof withOwner>[0]>[0];
 
 /** Festivaliers des achats Wave (noms fictifs, liste fixe : relancer donne les mêmes). */
@@ -408,7 +419,11 @@ async function main(): Promise<void> {
         api.baseUrl,
         api.tls.serverCaPem,
         { method: 'POST', path, body, idempotencyKey: t.seqKey() },
-        { headers: { 'x-staff-authorization': await bearer(who) } },
+        {
+          headers: {
+            'x-staff-authorization': `Bearer ${await idp.staffToken(who, t.deviceId)}`,
+          },
+        },
       );
     const must = (res: { status: number; text: string }, expected: number, what: string) => {
       if (res.status !== expected) throw new Error(`${what} : ${res.status} ${res.text}`);
@@ -492,9 +507,10 @@ async function main(): Promise<void> {
       must(opened, 201, 'ouverture de caisse');
       const sessionId = String(opened.body.cash_session_id);
       for (const [i, amount] of CASH_PURCHASES.entries()) {
-        const res = await deskReq(desk.t, '/topups/cash', people.cashier, {
+        const res = await deskReq(desk.t, '/topups/desk', people.cashier, {
           amount,
           currency: 'XOF',
+          method: 'CASH',
           occurred_at: new Date(Date.now() - 60_000).toISOString(),
           tap: pw.tap(cashMedia[i]!),
         });
@@ -739,52 +755,42 @@ async function main(): Promise<void> {
       log('passage en règlement ACCEPTÉ (dette soldée).');
     }
 
-    // Versement unique au prestataire : demandé puis approuvé par deux personnes, laissé INITIATED.
-    const payouts = await q<{ id: string }>(
-      `SELECT id FROM payout WHERE ledger_id = $1 ORDER BY initiated_at LIMIT 1`,
-      [ledgerId],
-    );
-    let payoutId = payouts[0]?.id;
-    if (payoutId === undefined) {
-      const rights = await person(
-        'GET',
-        `/ledgers/${ledgerId}/payout-entitlements`,
-        people.operatorAdmin,
+    // Versement unique au prestataire : les six étapes de clôture, puis préparation par le système (même
+    // fonction que le travail planifié) et validation par la plateforme (ADR-413), laissé INITIATED.
+    const payoutRow = async () =>
+      (
+        await q<{ id: string; status: string; amount: string }>(
+          `SELECT id, status, amount::text FROM payout WHERE ledger_id = $1
+            ORDER BY initiated_at LIMIT 1`,
+          [ledgerId],
+        )
+      )[0];
+    let payout = await payoutRow();
+    if (!payout) {
+      for (const step of CLOSING_STEPS)
+        must(
+          await person(
+            'POST',
+            `/operators/${OP}/events/${EVENT_P}/closing-steps/${step}`,
+            people.organizerAdmin,
+            {},
+          ),
+          200,
+          `étape de clôture ${step}`,
+        );
+      await q('SELECT ops_prepare_due_payouts(clock_timestamp())');
+      payout = await payoutRow();
+      if (!payout) throw new Error('aucun versement préparé pour le prestataire');
+      log(`versement unique de ${payout.amount} XOF préparé par le système.`);
+    }
+    const payoutId = payout.id;
+    if (payout.status === 'PREPARED') {
+      must(
+        await person('POST', `/payouts/${payoutId}/validation`, people.platformAdmin, {}),
+        200,
+        'validation du versement',
       );
-      must(rights, 200, 'droits au versement');
-      const operatorRight = (
-        rights.body.data as Array<{ party_kind: string; party_id: string; available: number }>
-      ).find((r) => r.party_kind === 'OPERATOR');
-      if (!operatorRight || operatorRight.available <= 0)
-        throw new Error(`aucun droit à verser au prestataire : ${JSON.stringify(rights.body)}`);
-      const asked = await person(
-        'POST',
-        `/ledgers/${ledgerId}/payout-batches/approval-requests`,
-        people.operatorAdmin,
-        {
-          lines: [
-            {
-              beneficiary_party_id: operatorRight.party_id,
-              amount: operatorRight.available,
-              currency: 'XOF',
-              method: 'WAVE',
-              msisdn: '+221770000099',
-            },
-          ],
-        },
-      );
-      must(asked, 202, 'demande de versement');
-      const approved = await person(
-        'POST',
-        `/approval-requests/${String(asked.body.approval_request_id)}/approve`,
-        people.operatorAdmin2,
-        {},
-      );
-      must(approved, 200, 'approbation du versement');
-      payoutId = (
-        await q<{ id: string }>(`SELECT id FROM payout WHERE ledger_id = $1 LIMIT 1`, [ledgerId])
-      )[0]!.id;
-      log(`versement unique de ${operatorRight.available} XOF au prestataire (INITIATED).`);
+      log('versement validé par la plateforme (INITIATED).');
     }
 
     // ----- étape 4 : lectures et contrôles

@@ -31,6 +31,7 @@ export function ContractsPanel({
   const t = useT(CONTRACT_MESSAGES);
   const tc = useCommonT();
   const locale = useLocale();
+  const plural = new Intl.PluralRules(locale);
   const { can } = useStaff();
   const [open, setOpen] = useState(false);
   const [session, setSession] = useState(0);
@@ -87,6 +88,17 @@ export function ContractsPanel({
                     pct: c.breakage_organizer_bps / 100,
                     bps: c.breakage_organizer_bps,
                   }),
+          },
+          {
+            key: 'delay',
+            header: t('col.payoutDelay'),
+            cell: (c: Contract) =>
+              c.payout_delay === null || c.payout_delay === undefined
+                ? t('payoutDelay.default')
+                : t(
+                    `payoutDelay.${c.payout_day_type ?? 'value'}.${plural.select(c.payout_delay)}`,
+                    { n: c.payout_delay },
+                  ),
           },
         ]),
     {

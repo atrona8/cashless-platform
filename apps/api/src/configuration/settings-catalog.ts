@@ -135,6 +135,15 @@ const DEFINITIONS: readonly SettingDefinition[] = [
     default: 50000,
     cappedBy: 'deposit_cash_return_single_max_cap',
   }),
+  // Achat « Autre » (ADR-351) : au-delà, preuve du paiement, puis superviseur distinct du caissier.
+  column('other_payment_proof_threshold', { kind: 'amount' }, 'ORGANIZER_ADMIN', {
+    default: 10000,
+    cappedBy: 'other_payment_proof_threshold_cap',
+  }),
+  column('other_payment_supervisor_threshold', { kind: 'amount' }, 'ORGANIZER_ADMIN', {
+    default: 50000,
+    cappedBy: 'other_payment_supervisor_threshold_cap',
+  }),
   column('reversal_window_minutes', int(0, 60), 'ORGANIZER_ADMIN', { default: 15 }),
 
   // --- Réglages de l'événement réglés par le prestataire (§4.2, §9.8, ADR-61, ADR-73, ADR-76, ADR-77).
@@ -180,6 +189,24 @@ const DEFINITIONS: readonly SettingDefinition[] = [
   ),
   // Maximum fixé par le prestataire pour `deposit_cash_return_single_max` des événements (§4.2).
   setting('deposit_cash_return_single_max_cap', ['OPERATOR'], { kind: 'amount' }, 'OPERATOR_ADMIN'),
+  // Maximums du prestataire pour les deux seuils « Autre » des événements (ADR-351).
+  setting('other_payment_proof_threshold_cap', ['OPERATOR'], { kind: 'amount' }, 'OPERATOR_ADMIN', {
+    default: 10000,
+  }),
+  setting(
+    'other_payment_supervisor_threshold_cap',
+    ['OPERATOR'],
+    { kind: 'amount' },
+    'OPERATOR_ADMIN',
+    { default: 50000 },
+  ),
+  // Limites d'enrôlement (ADR-412, §4.2) ; bornes aussi tenues en base (0141).
+  setting('enrollment_max_failures_per_hour', ['OPERATOR'], int(3, 10), 'OPERATOR_ADMIN', {
+    default: 6,
+  }),
+  setting('enrollment_alert_failures_per_hour', ['OPERATOR'], int(5, 200), 'OPERATOR_ADMIN', {
+    default: 20,
+  }),
   // Mode de l'app cliente du prestataire (OP-B3) : `NONE` par défaut, seul `NONE` en production. Aucun usage ne
   // le lit encore (contrôles `APP_USE_NOT_ALLOWED` : mission H).
   setting('customer_app_mode', ['OPERATOR'], oneOf(...CUSTOMER_APP_MODES), 'OPERATOR_ADMIN', {

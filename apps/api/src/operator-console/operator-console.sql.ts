@@ -6,11 +6,12 @@
 const localDay = (instant: string): string => `(${instant} AT TIME ZONE e.timezone)::date`;
 const TODAY = `(now() AT TIME ZONE e.timezone)::date`;
 
-/** Événements `LIVE` du prestataire, avec achats du jour (PSP réussis + espèces) et anomalies ouvertes. */
+/** Événements `LIVE` du prestataire, achats du jour (PSP réussis, espèces, « Autre ») et anomalies ouvertes. */
 export const LIVE_EVENTS = `
   SELECT e.id AS event_id, e.name, e.organizer_id, o.legal_name AS organizer_name, e.ends_at,
          trim(e.currency) AS currency, (e.ends_at IS NOT NULL AND e.ends_at < now()) AS ended,
-         (coalesce(psp.total, 0) + coalesce(cash.total, 0))::text AS topups_today,
+         (coalesce(psp.total, 0) + coalesce(cash.total, 0) + coalesce(other.total, 0))::text
+           AS topups_today,
          coalesce(psp.app, 0)::text AS topups_today_app,
          coalesce(an.n, 0)::int AS open_anomalies
     FROM event e
@@ -26,6 +27,12 @@ export const LIVE_EVENTS = `
         JOIN posting p ON p.transaction_id = jt.id AND p.amount > 0
        WHERE jt.operator_id = $1 AND jt.event_id = e.id AND jt.type = 'TOPUP_CASH'
          AND ${localDay('jt.occurred_at')} = ${TODAY}) cash ON true
+    LEFT JOIN LATERAL (
+      SELECT sum(o.amount) AS total
+        FROM other_payment o
+        JOIN journal_transaction jt ON jt.id = o.tx_id
+       WHERE o.operator_id = $1 AND jt.operator_id = $1 AND jt.event_id = e.id
+         AND ${localDay('jt.occurred_at')} = ${TODAY}) other ON true
     LEFT JOIN LATERAL (
       SELECT count(*) AS n
         FROM anomaly a JOIN ledger l ON l.id = a.ledger_id
@@ -51,6 +58,40 @@ export const PAYOUTS = `
              AND p.kind::text IN ('MERCHANT', 'ORGANIZER', 'OPERATOR'))::int AS to_validate,
          (SELECT count(*) FROM payout WHERE operator_id = $1 AND status = 'INITIATED')::int AS to_pay`;
 
+/**
+ * Événements en retard de clôture : escalade partie (notification `CLOSING_ESCALATION`, la seule
+ * trace lisible par l'API)
+ * et étape attendue toujours pas atteinte (mission RS, WP17 ; SPECIFICATION §12.2).
+ */
+export const CLOSING_LATE = `
+  SELECT DISTINCT e.id AS event_id
+    FROM staff_notification n JOIN event e ON e.id = n.event_id
+   WHERE n.operator_id = $1 AND e.operator_id = $1 AND n.kind = 'CLOSING_ESCALATION'
+     AND e.status < n.expected_step::event_status
+   ORDER BY e.id`;
+/** Versements `BLOCKED`, par événement. */
+export const PAYOUTS_BLOCKED = `
+  SELECT l.scope_id AS event_id, count(*)::int AS n
+    FROM payout p JOIN ledger l ON l.id = p.ledger_id
+   WHERE p.operator_id = $1 AND l.operator_id = $1 AND l.scope_type = 'EVENT'
+     AND p.status = 'BLOCKED'
+   GROUP BY l.scope_id
+   ORDER BY l.scope_id`;
+/**
+ * Échecs d'enrôlement de l'heure au-delà du seuil d'alerte du prestataire (20 par défaut, §4.2) :
+ * même définition que
+ * `ops_enrollment_failure_alerts` (0141). Aucune ligne sous le seuil.
+ */
+export const ENROLLMENT_FAILURES = `
+  SELECT count(*)::int AS n
+    FROM device_enrollment_attempt a
+   WHERE a.operator_id = $1 AND a.result NOT IN ('ENROLLED', 'RATE_LIMITED')
+     AND a.at > now() - interval '1 hour'
+  HAVING count(*) > coalesce(
+           (SELECT (c.settings ->> 'enrollment_alert_failures_per_hour')::numeric::int
+              FROM config_version c
+             WHERE c.scope_type = 'OPERATOR' AND c.scope_id = $1 AND c.valid_from <= now()
+             ORDER BY c.version DESC LIMIT 1), 20)`;
 /** Recharges de l'app à rembourser : anomalie `PSP_TOPUP_NOT_CREDITED` ouverte sur un achat du festivalier. */
 export const APP_TOPUPS_TO_REFUND_COUNT = `
   SELECT count(*)::int AS n

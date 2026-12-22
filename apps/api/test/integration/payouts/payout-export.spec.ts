@@ -83,6 +83,31 @@ describe('export du lot', () => {
     expect(approvals.text).not.toContain(stored);
   });
 
+  it('ADR-424 : sans authentification de moins de 300 s, 401 REAUTH_REQUIRED, ni fichier ni audit', async () => {
+    const m = await p.merchant(5_000);
+    const { id } = await p.batch([p.line(m, 1_000)]);
+    const who = p.w.organizerAdminA;
+    const nowS = Math.floor(Date.now() / 1000);
+    for (const auth_time of [nowS - 301, undefined]) {
+      const token = await p.w.idp.accessToken(who.subject, { auth_time });
+      const res = await exportOf(id, { ...who, token });
+      expect([res.status, res.body.code]).toEqual([401, 'REAUTH_REQUIRED']);
+      expect(res.text).not.toContain(MSISDN.slice(1));
+    }
+    const count = async () =>
+      (
+        await ownerRows<{ n: number }>(
+          `SELECT count(*)::int AS n FROM audit_log
+            WHERE action = 'PAYOUT_BATCH_EXPORTED' AND object_id = $1`,
+          [id],
+        )
+      )[0]!.n;
+    expect(await count()).toBe(0);
+    const token = await p.w.idp.accessToken(who.subject, { auth_time: nowS - 200 });
+    expect((await exportOf(id, { ...who, token })).status).toBe(200);
+    expect(await count()).toBe(1);
+  });
+
   it('lot inconnu ou non validé : 404 ; autre prestataire : 404 ; sans le rôle du lot : 403 ; jamais le CSV', async () => {
     const m = await p.merchant(5_000);
     const asked = await p.request([p.line(m, 1_000)]);

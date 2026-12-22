@@ -14,6 +14,7 @@ export const APPROVAL_OPERATIONS = [
   'reversePayment',
   'unlockVendor',
   'unlockCashier',
+  'createDeskTopup',
 ] as const;
 export type ApprovalOperation = (typeof APPROVAL_OPERATIONS)[number];
 

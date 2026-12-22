@@ -23,7 +23,12 @@ INSERT INTO sig VALUES
  -- mission 14m, WP02 (0118, 0119)
  ('ops_issue_closing_reminders', '{timestamp with time zone}'), ('ops_closing_conditions_met', '{uuid,event_status}'),
  ('ops_notify_recipients', '{event,text,text,integer,text,text,uuid,timestamp with time zone}'),
- ('ops_claim_deliveries', '{text,integer}'), ('ops_finish_delivery', '{uuid,text,text}');
+ ('ops_claim_deliveries', '{text,integer}'), ('ops_finish_delivery', '{uuid,text,text}'),
+ -- mission RS, WP14 (0140, ADR-413) : préparation des versements dus
+ ('ops_prepare_due_payouts', '{timestamp with time zone}'),
+ -- mission RS, WP17 (0141) : reprise des rappels (migration seule) et alerte d'enrôlement
+ ('ops_reminder_realign', '{timestamp with time zone}'), ('ops_enrollment_failure_alerts',
+     '{timestamp with time zone}');
 SELECT is((SELECT count(*) FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND proname LIKE 'ops\_%'),
   (SELECT count(*) FROM sig), 'ops_* : liste exacte (une fonction de plus fait échouer la suite)');
 SELECT is((SELECT count(*) FROM sig s JOIN pg_proc p ON p.pronamespace = 'public'::regnamespace AND p.proname = s.fn

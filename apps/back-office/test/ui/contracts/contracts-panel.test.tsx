@@ -321,3 +321,56 @@ describe('droits et apparence', () => {
     }
   });
 });
+
+// WP16 (ADR-413) : délai de versement du contrat de l'organisateur.
+describe('délai de versement', () => {
+  it('liste : délai et type de jours, ou défaut du pays', async () => {
+    get.mockResolvedValue(
+      page([
+        organizerV(C2, 2, { payout_delay: 5, payout_day_type: 'CALENDAR' }),
+        organizerV(C1, 1),
+      ]),
+    );
+    renderWithShell(
+      <ContractsPanel kind="organizer" operatorId={OP} organizerId={ORG} />,
+      OPERATOR,
+    );
+    expect(await screen.findByText('5 jours calendaires')).toBeInTheDocument();
+    expect(screen.getByText('Défaut du pays')).toBeInTheDocument();
+  });
+
+  it.each([
+    [1, 'BUSINESS', '1 jour ouvré'],
+    [1, 'CALENDAR', '1 jour calendaire'],
+    [1, undefined, '1 jour'],
+    [0, 'CALENDAR', '0 jour calendaire'],
+    [2, 'BUSINESS', '2 jours ouvrés'],
+  ])('accord : %s %s', async (payout_delay, payout_day_type, text) => {
+    get.mockResolvedValue(page([organizerV(C1, 1, { payout_delay, payout_day_type })]));
+    renderWithShell(
+      <ContractsPanel kind="organizer" operatorId={OP} organizerId={ORG} />,
+      OPERATOR,
+    );
+    expect(await screen.findByText(text)).toBeInTheDocument();
+  });
+
+  it('nouvelle version : prérempli, bornes affichées, envoyé', async () => {
+    get.mockResolvedValue(page([organizerV(C1, 1, { payout_delay: 5 })]));
+    post.mockResolvedValue({ approval_request_id: APPROVAL });
+    renderWithShell(
+      <ContractsPanel kind="organizer" operatorId={OP} organizerId={ORG} />,
+      OPERATOR,
+    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Nouvelle version' }));
+    setDate();
+    expect(screen.getByText(/maximum du profil de législation/)).toBeInTheDocument();
+    const delay = screen.getByLabelText('Délai de versement (jours)');
+    expect(delay).toHaveValue(5);
+    await userEvent.clear(delay);
+    await userEvent.type(delay, '8');
+    await userEvent.selectOptions(screen.getByLabelText('Type de jours du délai'), 'BUSINESS');
+    await userEvent.click(screen.getByRole('button', { name: 'Envoyer la demande de version' }));
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+    expect(post.mock.calls[0]![2]).toMatchObject({ payout_delay: 8, payout_day_type: 'BUSINESS' });
+  });
+});

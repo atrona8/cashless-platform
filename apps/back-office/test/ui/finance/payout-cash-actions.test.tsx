@@ -285,7 +285,11 @@ describe('SUP-09 fermeture de caisse', () => {
     mockPost.mockRejectedValue(new ApiFailure({ status: 409, code: 'CONFLICT_STATE' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Fermer la session' }));
     await userEvent.click(screen.getByRole('button', { name: 'Confirmer la fermeture' }));
-    expect(await screen.findByText('Session non comptée ou déjà fermée.')).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        'Session non comptée, déjà fermée, ou opérations ajoutées depuis le comptage. Si elle est encore ouverte, recomptez la caisse puis fermez.',
+      ),
+    ).toBeInTheDocument();
   });
 
   test('403 : le superviseur ne doit pas avoir compté', async () => {

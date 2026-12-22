@@ -1645,6 +1645,10 @@ paths:
         jeton d'approbation sur place (en-tête `X-Approval-Token`, ADR-74) ; sans jeton `403 APPROVAL_REQUIRED`,
         jeton refusé `403 APPROVAL_INVALID`. Le valideur écrit est le `sub` du jeton.
         Indisponible pendant `EDGE` (`409 DEBIT_AUTHORITY_EDGE`, sync_protocol.md §9.6).
+        Casse confirmée (ADR-412) : si un solde payé reste, le corps porte `confirmed_breakage`, le montant que le
+        guichet constate ; sans lui `422 BREAKAGE_CONFIRMATION_REQUIRED`, avant toute écriture. Le serveur relit le
+        solde payé réel sous verrou : un montant différent `409 BREAKAGE_MISMATCH`, rien n'est écrit. Une caution de
+        mode `FROM_BALANCE` (mode C) n'est jamais rendue : `409 DEPOSIT_NOT_REFUNDABLE`.
       security:
         - deviceMtls: []
           deviceToken: []
@@ -2517,20 +2521,35 @@ paths:
           $ref: '#/components/responses/Conflict'
 
   # ---------------------------------------------------------------- Recharges
-  /topups/cash:
+  /topups/desk:
     post:
       tags: [Recharges]
-      operationId: createCashTopup
+      operationId: createDeskTopup
       x-roles: [SUPERVISOR, CASHIER, DEVICE]
-      summary: Recharge en espèces en caisse (TOPUP_CASH)
+      summary: Recharge au guichet, en espèces (TOPUP_CASH) ou payée hors du système (TOPUP_OTHER)
       description: |
+        Remplace `createCashTopup` (retirée, ADR-307 ; décisions du porteur du 11/12/2026, ADR-351, ADR-352).
         Réservé aux terminaux `TOPUP_DESK` ET à une personne `CASHIER` ou `SUPERVISOR` de l'événement
-        (`X-Staff-Authorization`). Débit du compte de caisse `A-CAISSE-<série>` du terminal, crédit
-        `WALLET_PAID`. Aucune espèce sans session de caisse `OPEN` du terminal : `409 CONFLICT_STATE`.
+        (`X-Staff-Authorization`). Moyen `CASH` : débit du compte de caisse `A-CAISSE-<série>` du terminal, crédit
+        `WALLET_PAID` (`TOPUP_CASH`). Moyen `OTHER` (paiement fait hors du système : Wave, Orange Money, carte sur
+        TPE, virement, divers ; `other_method` obligatoire) : débit du compte `A-AUTRE-<moyen>`, crédit `WALLET_PAID`
+        (`TOPUP_OTHER`), en ligne et en modèle `PLATFORM` seulement : grand livre `LEGACY`, source hors ligne ou
+        passerelle : `409 OTHER_PAYMENT_NOT_ALLOWED`. `other_method` est interdit avec `CASH`, et `proof` n'est
+        admis qu'avec `OTHER`. Aucune espèce sans session de caisse `OPEN` du terminal : `409 CONFLICT_STATE`.
+        Au-delà de `event.other_payment_proof_threshold` (10 000 par défaut), une preuve est exigée (`proof` :
+        4 derniers caractères de la référence, ou photo du reçu en JPEG ou PNG de 2 Mio au plus, décodés) :
+        sans elle `422 OTHER_PAYMENT_PROOF_REQUIRED`, photo refusée `422 RECEIPT_INVALID`. Au-delà de
+        `event.other_payment_supervisor_threshold` (50 000 par défaut), le jeton `X-Approval-Token` d'un
+        superviseur distinct du caissier est obligatoire : absent `403 APPROVAL_REQUIRED`, refusé
+        `403 APPROVAL_INVALID` ; envoyé sans nécessité, il est vérifié puis consommé. Corps de 3 Mio au plus
+        (`413`). La photo n'est jamais renvoyée ni journalisée.
+        Stockage des photos indisponible : `503 SERVICE_UNAVAILABLE`, rien n'est écrit ; rejouer avec la même clé.
         Plafonds réglementaires appliqués par `check_wallet_limits` : au-delà, `422 WALLET_LIMIT_EXCEEDED` ou
         `422 MONTHLY_TOPUP_LIMIT_EXCEEDED` et rien n'est écrit. Si une caution `DUE` existe, elle est prélevée
         ensuite dans une transaction distincte (`DEPOSIT_TAKEN`) ; le champ `deposit` porte l'état de la
-        caution lu dans la transaction du crédit. Autorisé même si `debit_authority = EDGE` (crédit).
+        caution lu dans la transaction du crédit. Idempotence : clé `<série>:<seq>` ; un rejeu avec un autre
+        moyen, un autre montant ou une autre preuve est refusé. Le moyen `CASH` est autorisé même si
+        `debit_authority = EDGE` (crédit) ; le moyen `OTHER` ne l'est jamais.
       security:
         - deviceMtls: []
           deviceToken: []
@@ -2540,6 +2559,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/AuthorityEpoch'
         - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/ApprovalToken'
         - $ref: '#/components/parameters/DeviceRequestId'
         - $ref: '#/components/parameters/SignatureInput'
         - $ref: '#/components/parameters/Signature'
@@ -2550,14 +2570,30 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CashTopupRequest'
-            example:
-              amount: 10000
-              currency: XOF
-              occurred_at: '2026-12-11T18:02:00Z'
-              tap_id: 918200
-              cash_tendered: 10000
-              cash_session_id: 0d4e5f6a-7b8c-4d9e-8f0a-1b2c3d4e5f6a
+              $ref: '#/components/schemas/DeskTopupRequest'
+            examples:
+              cash:
+                summary: Espèces
+                value:
+                  amount: 10000
+                  currency: XOF
+                  occurred_at: '2026-12-11T18:02:00Z'
+                  tap_id: 918200
+                  method: CASH
+                  cash_tendered: 10000
+                  cash_session_id: 0d4e5f6a-7b8c-4d9e-8f0a-1b2c3d4e5f6a
+              other:
+                summary: Paiement Wave, preuve par la fin de la référence
+                value:
+                  amount: 25000
+                  currency: XOF
+                  occurred_at: '2026-12-11T18:05:00Z'
+                  tap_id: 918201
+                  method: OTHER
+                  other_method: WAVE
+                  proof:
+                    kind: REFERENCE_SUFFIX
+                    reference_suffix: 7K2P
       responses:
         '201':
           description: Recharge enregistrée.
@@ -2569,7 +2605,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TopupResult'
+                $ref: '#/components/schemas/DeskTopupResult'
               example:
                 transaction_id: 6f7a8b9c-0d1e-4f2a-8b3c-4d5e6f7a8b9c
                 idempotency_key: C1-TPE:0001
@@ -2584,6 +2620,9 @@ paths:
                   paid: 10000
                   promo: 0
                 deposit: null
+                method: CASH
+                other_method: null
+                other_payment_id: null
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -2592,8 +2631,12 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '409':
           $ref: '#/components/responses/Conflict'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
         '422':
           $ref: '#/components/responses/Unprocessable'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   /topups/psp:
     post:
@@ -2851,7 +2894,7 @@ paths:
         ou `SUPERVISOR` de l'événement (`X-Staff-Authorization`) ; un jeton de personne seul est refusé. Une seule
         session `OPEN` par caisse et par terminal (`409 CONFLICT_STATE` sinon). Grand livre `LIVE` ou `CLOSING`
         (`409` sinon). Terminal dont le mode d'application n'est pas `TOPUP_DESK` : `422 DEVICE_MODE_NOT_ALLOWED`.
-        Aucune écriture comptable à l'ouverture. Les opérations en espèces du guichet (`createCashTopup`,
+        Aucune écriture comptable à l'ouverture. Les opérations en espèces du guichet (`createDeskTopup`,
         `takeDeposit`, `refundDeposit`, `releaseMedia`) désignent la session ouverte du terminal.
         `Idempotency-Key` = `<série>:<seq>` (numérotation du terminal). Le terminal est celui qui signe : le corps
         ne le désigne pas.
@@ -2929,18 +2972,25 @@ paths:
         `CASHIER` ou `SUPERVISOR` de l'événement (`403 FORBIDDEN` sinon). Plusieurs comptages sont possibles, au
         plus 10 par session (le 11e : `409 CONFLICT_STATE`) ; la fermeture utilise le dernier. Montant négatif :
         `422`. Aucune écriture comptable. Session non `OPEN` : `409 CONFLICT_STATE`.
+        `other_totals` : total déclaré de chaque moyen « Autre » utilisé (un seul par moyen), aussi à l'aveugle ; la vue
+        `AGENT` ne rend jamais le théorique ni l'écart d'un moyen. Après la fermeture, la vue `MANAGER`
+        (`SUPERVISOR`, `ORGANIZER_ADMIN`) lit le théorique, le déclaré et l'écart par moyen (`other_lines`).
+        Terminal révoqué (ADR-422) : un `SUPERVISOR` de l'événement compte au back-office (`humanBearer`, sans
+        terminal), toujours à l'aveugle ; un autre superviseur ferme. Terminal actif ou suspendu :
+        `409 CONFLICT_STATE`, le comptage se fait au terminal.
       security:
         - deviceMtls: []
           deviceToken: []
           deviceSignature: []
           staffBearer: []
+        - humanBearer: []
       parameters:
         - $ref: '#/components/parameters/CashSessionId'
         - $ref: '#/components/parameters/IdempotencyKey'
-        - $ref: '#/components/parameters/DeviceRequestId'
-        - $ref: '#/components/parameters/SignatureInput'
-        - $ref: '#/components/parameters/Signature'
-        - $ref: '#/components/parameters/ContentDigest'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/SignatureInputIfDevice'
+        - $ref: '#/components/parameters/SignatureIfDevice'
+        - $ref: '#/components/parameters/ContentDigestIfDevice'
         - $ref: '#/components/parameters/AcceptLanguage'
       requestBody:
         required: true
@@ -2959,6 +3009,12 @@ paths:
                 note:
                   type: string
                   maxLength: 500
+                other_totals:
+                  type: array
+                  maxItems: 5
+                  description: Total déclaré par moyen « Autre » (facultatif, un seul par moyen).
+                  items:
+                    $ref: '#/components/schemas/OtherCountLine'
             example:
               counted_amount: 412000
               counted_at: '2026-12-12T02:10:00Z'
@@ -3002,7 +3058,14 @@ paths:
         session passe `CLOSED` ; plus aucune opération en espèces ne peut la désigner. Clé d'écriture
         `cash-close:<cash_session_id>`. Rejeu de la même `Idempotency-Key` : même réponse. Deux voies : le
         terminal (trois preuves ET `staffBearer`) ou le back-office (`humanBearer`) ; un terminal suspendu ou
-        révoqué ne bloque pas la fermeture par le back-office.
+        révoqué ne bloque pas la fermeture par le back-office. Si le dernier comptage est périmé
+        (`409 CONFLICT_STATE`, ADR-421) : réactiver le terminal suspendu, ou recompter au back-office si le
+        terminal est révoqué (`countCashSession`, ADR-422).
+        Fermeture par moyen (ADR-351) : le dernier comptage doit déclarer chaque moyen « Autre » utilisé dans la
+        session, sinon `409 OTHER_COUNT_MISSING` et rien n'est écrit. Une seule écriture `CASH_CLOSE` : le compté et
+        les totaux déclarés passent en `A-TRANSIT` (une seule dette du guichet), les comptes `A-CAISSE` et
+        `A-AUTRE-*` sont soldés au théorique, l'écart total est porté au payeur désigné. La réponse porte
+        `other_lines` (théorique, déclaré et écart par moyen).
       security:
         - deviceMtls: []
           deviceToken: []
@@ -3861,6 +3924,153 @@ paths:
               $ref: '#/components/schemas/DeskDebtWriteoffRequest'
             example:
               reason: Dette non soldée 15 jours après la clôture.
+      responses:
+        '202':
+          $ref: '#/components/responses/ApprovalRequestAccepted'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /ledgers/{ledger_id}/other-payments/gaps:
+    get:
+      tags: [Guichet]
+      operationId: listOtherPaymentGaps
+      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
+      x-process: public
+      summary: Achats « Autre » sans ligne de relevé
+      description: |
+        Mission C (ADR-351). Achats « Autre » du grand livre qui n'ont ni contre-passation, ni ligne de relevé
+        rapprochée, ni perte confirmée. Lecture seule, par curseur. Rôles : `ORGANIZER_ADMIN`, `OPERATOR_ADMIN` de
+        l'événement ; autre rôle `403` ; grand livre d'un autre prestataire : `404`.
+      security:
+        - humanBearer: []
+      parameters:
+        - $ref: '#/components/parameters/LedgerId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Page d'achats sans ligne de relevé.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/OtherPaymentGap'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /other-payments/{other_payment_id}/receipt:
+    get:
+      tags: [Guichet]
+      operationId: getOtherPaymentReceipt
+      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
+      x-process: public
+      summary: Photo du reçu d'un achat « Autre »
+      description: |
+        Mission C (ADR-351, ADR-352). Photo déchiffrée (`image/jpeg` ou `image/png`), lisible par `ORGANIZER_ADMIN` et
+        `OPERATOR_ADMIN` de l'événement seulement (un caissier, un superviseur ou un autre prestataire : `403` ou
+        `404`). Réponse jamais mise en cache (`Cache-Control: no-store`). Chaque lecture est journalisée
+        (`RECEIPT_VIEWED`), sans la photo. Achat sans photo ou inconnu : `404` ; photo effacée (90 jours après le
+        rapprochement) : `410` ; stockage des photos indisponible : `503 SERVICE_UNAVAILABLE`.
+      security:
+        - humanBearer: []
+      parameters:
+        - $ref: '#/components/parameters/OtherPaymentId'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Photo du reçu.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Cache-Control:
+              description: 'Toujours `no-store`.'
+              schema:
+                type: string
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '410':
+          description: Photo effacée après le délai de conservation.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /ledgers/{ledger_id}/other-payments/{other_payment_id}/loss/approval-requests:
+    post:
+      tags: [Approbations]
+      operationId: requestOtherPaymentLoss
+      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
+      x-process: public
+      summary: Demander la confirmation de la perte d'un achat « Autre » (deux personnes)
+      description: |
+        Mission C (ADR-351). Action `OTHER_PAYMENT_LOSS`, charge `{other_payment_id, amount, reason}`
+        (`ledger_id` et `other_payment_id` viennent du chemin). Opération à deux personnes (ADR-74) : l'appel crée une
+        demande d'approbation (`PENDING`) et répond `202` ; rien n'est exécuté. Une seconde personne distincte
+        (`ORGANIZER_ADMIN` ou `OPERATOR_ADMIN`) l'approuve par `approveApprovalRequest` : écriture `ADJUSTMENT` (source
+        `BACKOFFICE`) du montant, du payeur des écarts vers `A-TRANSIT`. Achat déjà rapproché, contre-passé, déjà passé
+        en perte, ou montant au-delà de la dette : `409`.
+      security:
+        - humanBearer: []
+      parameters:
+        - $ref: '#/components/parameters/LedgerId'
+        - $ref: '#/components/parameters/OtherPaymentId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtherPaymentLossRequest'
+            example:
+              amount: 25000
+              reason: Paiement Wave jamais reçu sur le compte.
       responses:
         '202':
           $ref: '#/components/responses/ApprovalRequestAccepted'
@@ -4824,7 +5034,9 @@ paths:
       x-process: public
       summary: Confirmer le paiement d'une redevance
       description: |
-        Le prestataire déclare avoir payé la ligne (`paid_on`, `reference`) : la ligne passe de `TO_PAY` à `PAID`. Ligne qui
+        Le prestataire déclare avoir payé la ligne (`paid_on`, `reference`, `payout_id`) : la ligne passe de `TO_PAY` à `PAID`.
+        Le versement `PLATFORM` confirmé du même événement et du même montant doit être lié (`payout_id`, exigé par le
+        serveur) : sinon, ou déjà lié, `409 ROYALTY_PAYOUT_MISMATCH` (ADR-413). Ligne qui
         n'est pas à payer : `409 CONFLICT_STATE`. Aucune écriture dans le grand livre (ADR-328). Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet. Journalisé
         (`ROYALTY_PAYMENT_CONFIRMED`).
       parameters:
@@ -5018,14 +5230,15 @@ paths:
     get:
       tags: [Plateforme]
       operationId: listClosedDays
-      x-roles: [PLATFORM_ADMIN]
+      x-roles: [PLATFORM_ADMIN, OPERATOR_ADMIN]
       x-process: public
       summary: Lister les jours fermés d'un pays (plateforme)
       description: |
         Jours où les paiements bancaires ne sont pas traités, pour un pays (`country_code`, ISO 3166-1 alpha-2, obligatoire)
         et une année (`year`, année courante par défaut) : les jours de semaine (`WEEKLY`), les jours fixes de chaque année
         (`FIXED`) et les dates de l'année (`DATED`). `missing_dated_for_year` vaut `true` quand aucune date de l'année n'est
-        saisie pour le pays. Pays inconnu ou année invalide : `422 VALIDATION_FAILED`.
+        saisie pour le pays. Pays inconnu ou année invalide : `422 VALIDATION_FAILED`. `OPERATOR_ADMIN` lit les jours de
+        son prestataire et ceux du pays (`operator_id` null = jour du pays ; ADR-413).
       parameters:
         - $ref: '#/components/parameters/RequestId'
         - $ref: '#/components/parameters/AcceptLanguage'
@@ -5066,13 +5279,14 @@ paths:
     post:
       tags: [Plateforme]
       operationId: addClosedDay
-      x-roles: [PLATFORM_ADMIN]
+      x-roles: [PLATFORM_ADMIN, OPERATOR_ADMIN]
       x-process: public
       summary: Ajouter un jour fermé (plateforme)
       description: |
         Ajoute un jour de semaine, un jour fixe ou une date, selon `kind` (un seul des trois champs `weekday`,
         `month_day`, `on_date`). Jour déjà fermé : `409 CONFLICT_STATE` (« Ce jour est déjà fermé. »). Forme invalide :
         `422 VALIDATION_FAILED`. Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet. Journalisé (`CLOSED_DAY_ADDED`).
+        `PLATFORM_ADMIN` ajoute un jour du pays ; `OPERATOR_ADMIN` ajoute un jour de son seul prestataire (ADR-413).
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
         - $ref: '#/components/parameters/RequestId'
@@ -5111,11 +5325,13 @@ paths:
     delete:
       tags: [Plateforme]
       operationId: removeClosedDay
-      x-roles: [PLATFORM_ADMIN]
+      x-roles: [PLATFORM_ADMIN, OPERATOR_ADMIN]
       x-process: public
       summary: Retirer un jour fermé (plateforme)
       description: |
         Retire un jour fermé. Identifiant inconnu : `404 NOT_FOUND`. Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet. Journalisé (`CLOSED_DAY_REMOVED`).
+        Un jour passé, ou qui a servi à dater un versement, ne se retire pas : `409 CLOSED_DAY_LOCKED` (ADR-413).
+        `OPERATOR_ADMIN` retire les seuls jours de son prestataire.
       parameters:
         - name: closed_day_id
           in: path
@@ -5141,6 +5357,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
 
 
   /wallets/{wallet_id}/unblock/approval-requests:
@@ -9705,6 +9923,10 @@ paths:
         Crée la version suivante du niveau `OPERATOR` (contenu complet). Contrôles dans l'ordre : type, bornes fixes
         du catalogue, maximum du niveau supérieur ; premier échec : `422 VALIDATION_FAILED` (`violations`). Écriture
         concurrente : `409 CONFLICT_STATE`. Journalisé (`CONFIG_VERSION_CREATED`). Rôle : `OPERATOR_ADMIN`.
+        Réglages ajoutés (clés de `settings`) : `enrollment_max_failures_per_hour` (3 à 10, 6 par défaut, ADR-412),
+        `enrollment_alert_failures_per_hour` (5 à 200, 20 par défaut), et les plafonds du prestataire
+        `other_payment_proof_threshold_cap` et `other_payment_supervisor_threshold_cap` (ADR-351) qui bornent les deux
+        seuils de l'événement.
       parameters:
         - $ref: '#/components/parameters/OperatorId'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -11907,7 +12129,8 @@ paths:
       description: |
         Tant que le lot est `ORDERED` (`409` ensuite) : quantité, référence de commande, crédits offerts, caution et mode,
         politique de réutilisation. La quantité ne se modifie plus une fois le fichier de commande produit. Journalisé (avant /
-        après). Rôle : `ORGANIZER_ADMIN` de l'organisateur.
+        après). Rôle : `ORGANIZER_ADMIN` de l'organisateur. La caution et son mode ne changent plus après la
+        publication de l'événement : `409 DEPOSIT_FROZEN` (ADR-412).
       parameters:
         - $ref: '#/components/parameters/OperatorId'
         - $ref: '#/components/parameters/BatchId'
@@ -12769,7 +12992,10 @@ paths:
         est refusé (`409 PAYOUT_EXCEEDS_ENTITLEMENT`, `CL055`). IBAN invalide : `422 VALIDATION_FAILED`.
         Rôle selon le bénéficiaire : `ORGANIZER_ADMIN` (commerçants, organisateur), `OPERATOR_ADMIN` (prestataire,
         plateforme). Le paiement lui-même se fait hors système (l'API ne verse rien) ; le résultat s'enregistre par
-        `confirmPayout`.
+        `confirmPayout`. Grand livre `PLATFORM` : le versement unique du prestataire est préparé par le système, jamais
+        demandé ici (bénéficiaire `OPERATOR` : `409 PAYOUT_TRANSITION_REFUSED`) ; la redevance (`PLATFORM`) et le compte
+        légal (ligne `beneficiary_kind: LEGAL`, sans `beneficiary_party_id`) se demandent ici, à deux personnes (ADR-418,
+        ADR-420) ; `LEGACY` inchangé, et la ligne `LEGAL` y est refusée (`422`).
       parameters:
         - $ref: '#/components/parameters/LedgerId'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -12801,12 +13027,14 @@ paths:
     get:
       tags: []
       operationId: listPayouts
-      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
+      x-roles: [PLATFORM_ADMIN, OPERATOR_ADMIN, ORGANIZER_ADMIN]
       x-process: public
       summary: Lister les versements
       description: |
         Versements du grand livre, filtrables par statut et par lot. Ne porte jamais l'IBAN ni le numéro de destination.
-        Rôles : `ORGANIZER_ADMIN`, `OPERATOR_ADMIN`.
+        Rôles : `ORGANIZER_ADMIN`, `OPERATOR_ADMIN` (lecture) et `PLATFORM_ADMIN`. États `PREPARED` (préparé par le
+        système) et `BLOCKED` (bloqué avec motif) pour le versement unique du modèle `PLATFORM` (ADR-413).
+        `ORGANIZER_ADMIN` lit en modèle `LEGACY` seulement ; `PLATFORM_ADMIN`, en modèle `PLATFORM` seulement.
       parameters:
         - $ref: '#/components/parameters/LedgerId'
         - name: status
@@ -12815,7 +13043,7 @@ paths:
           description: 'Filtre par statut.'
           schema:
             type: string
-            enum: [INITIATED, CONFIRMED, FAILED]
+            enum: [INITIATED, CONFIRMED, FAILED, PREPARED, BLOCKED]
         - name: approval_request_id
           in: query
           required: false
@@ -12862,7 +13090,8 @@ paths:
       description: |
         Fichier à utiliser pour payer hors système : bénéficiaire, moyen, numéro ou IBAN, montant, référence. C'est le seul
         endroit où le numéro ou l'IBAN sortent de l'API. Journalisé (nombre de lignes, jamais les destinations). Réponse non
-        rejouée. Rôle : celui du lot (voir `requestPayoutBatch`).
+        rejouée. Rôle : celui du lot (voir `requestPayoutBatch`). Authentification de moins de 300 secondes exigée
+        (`401 REAUTH_REQUIRED` sinon, sans effet ; ADR-424).
       parameters:
         - $ref: '#/components/parameters/LedgerId'
         - name: approval_request_id
@@ -12900,13 +13129,16 @@ paths:
     post:
       tags: []
       operationId: confirmPayout
-      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
+      x-roles: [PLATFORM_ADMIN, OPERATOR_ADMIN, ORGANIZER_ADMIN]
       x-process: public
       summary: Enregistrer le résultat d'un versement
       description: |
         Après le paiement hors système : `CONFIRMED` avec `external_reference`, ou `FAILED` avec `failure_reason`. Écrit une
         transaction `PAYOUT_CONFIRMED` ou `PAYOUT_FAILED`. Un versement change de statut une seule fois ; un second résultat
-        reçoit `409 CONFLICT_STATE`. Rôle : celui du lot (voir `requestPayoutBatch`).
+        reçoit `409 CONFLICT_STATE`. Rôle : celui du lot (voir `requestPayoutBatch`). Versement unique `PLATFORM`
+        (ADR-413) : `PLATFORM_ADMIN` seul saisit le résultat (`OPERATOR_ADMIN` et `ORGANIZER_ADMIN` : `403`) ; la
+        saisie ne passe pas le versement : une autre personne la valide par `validatePayoutResult`
+        (`409 PAYOUT_SAME_PERSON` pour la même personne).
       parameters:
         - name: payout_id
           in: path
@@ -12927,6 +13159,217 @@ paths:
       responses:
         '200':
           description: Versement mis à jour.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payout'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /payouts/{payout_id}/validation:
+    post:
+      tags: []
+      operationId: validatePayout
+      x-roles: [PLATFORM_ADMIN]
+      x-process: public
+      summary: Valider un versement préparé
+      description: |
+        ADR-413. Une personne `PLATFORM_ADMIN` valide le versement unique `PLATFORM` préparé par le système :
+        `PREPARED` → `INITIATED`, écriture `PAYOUT_INITIATED`. Versement qui n'est pas `PREPARED` :
+        `409 PAYOUT_TRANSITION_REFUSED`. Écart accepté OP-N378 : une seule personne valide.
+      parameters:
+        - $ref: '#/components/parameters/PayoutId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Versement validé.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payout'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /payouts/{payout_id}/block:
+    post:
+      tags: []
+      operationId: blockPayout
+      x-roles: [PLATFORM_ADMIN]
+      x-process: public
+      summary: Bloquer un versement préparé
+      description: |
+        ADR-413. `PREPARED` → `BLOCKED`, motif obligatoire. Autre état : `409 PAYOUT_TRANSITION_REFUSED`.
+      parameters:
+        - $ref: '#/components/parameters/PayoutId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayoutBlock'
+      responses:
+        '200':
+          description: Versement bloqué.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payout'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /payouts/{payout_id}/unblock:
+    post:
+      tags: []
+      operationId: unblockPayout
+      x-roles: [PLATFORM_ADMIN]
+      x-process: public
+      summary: Débloquer un versement
+      description: |
+        ADR-413. `BLOCKED` → `PREPARED`. Autre état : `409 PAYOUT_TRANSITION_REFUSED`.
+      parameters:
+        - $ref: '#/components/parameters/PayoutId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Versement débloqué.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payout'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /payouts/{payout_id}/result-validation:
+    post:
+      tags: []
+      operationId: validatePayoutResult
+      x-roles: [PLATFORM_ADMIN]
+      x-process: public
+      summary: Valider le résultat saisi d'un versement
+      description: |
+        ADR-413. Une personne `PLATFORM_ADMIN` distincte de celle qui a saisi le résultat (`confirmPayout`) le valide :
+        écriture `PAYOUT_CONFIRMED` ou `PAYOUT_FAILED`. Même personne : `409 PAYOUT_SAME_PERSON`. Aucun résultat saisi
+        ou déjà validé : `409 PAYOUT_TRANSITION_REFUSED`. La validation porte sur la saisie lue (`result_entry_no`) :
+        une autre saisie entre-temps donne `409 PAYOUT_TRANSITION_REFUSED` (ADR-418).
+      parameters:
+        - $ref: '#/components/parameters/PayoutId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayoutResultValidation'
+      responses:
+        '200':
+          description: Résultat validé.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payout'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /payouts/{payout_id}/result/reject:
+    post:
+      tags: []
+      operationId: rejectPayoutResult
+      x-roles: [PLATFORM_ADMIN]
+      x-process: public
+      summary: Refuser le résultat saisi d'un versement
+      description: |
+        ADR-418. Une personne `PLATFORM_ADMIN` refuse un résultat saisi (`confirmPayout`) et pas encore validé, avec un
+        motif : la saisie est effacée et gardée au journal (`PAYOUT_RESULT_REJECTED`), rien n'est écrit au grand livre,
+        le versement reste `INITIATED` et un résultat peut être ressaisi. Le refus porte sur la saisie lue
+        (`result_entry_no`). Aucun résultat saisi, déjà validé ou autre saisie : `409 PAYOUT_TRANSITION_REFUSED`.
+      parameters:
+        - $ref: '#/components/parameters/PayoutId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayoutResultRejection'
+      responses:
+        '200':
+          description: Saisie refusée.
           headers:
             X-Request-Id:
               $ref: '#/components/headers/X-Request-Id'
@@ -15109,7 +15552,7 @@ paths:
         l'opération annoncée, une fois, dans les 5 min, et n'est jamais celui de la personne connectée.
         Refus : `403 APPROVAL_INVALID`, même corps pour un PIN faux, un valideur bloqué, sans droit, égal à la personne
         connectée ou une opération hors de la liste fermée (`releaseMedia`, `reversePayment`, `unlockVendor`,
-        `unlockCashier`). Le PIN et le jeton ne sont jamais journalisés ni conservés par l'idempotence.
+        `unlockCashier`, `createDeskTopup`). Le PIN et le jeton ne sont jamais journalisés ni conservés par l'idempotence.
       security:
         - deviceMtls: []
           deviceToken: []
@@ -16736,6 +17179,20 @@ components:
       schema:
         type: string
         format: uuid
+    PayoutId:
+      name: payout_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    OtherPaymentId:
+      name: other_payment_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
     PaymentIntentId:
       name: payment_intent_id
       in: path
@@ -17386,6 +17843,27 @@ components:
           (code faux, expiré, annulé, épuisé, inconnu ou compte non activable) (mission E).
         - `USER_HAS_OTHER_MANAGERS` (403) : désactivation refusée, la personne a des rôles hors de la gestion de
           l'appelant ; ces rôles ne sont pas listés (mission E).
+        - `OTHER_PAYMENT_NOT_ALLOWED` (409, `CL093`) : paiement « Autre » refusé (grand livre `LEGACY`, source hors
+          ligne ou passerelle) (mission C, ADR-351).
+        - `OTHER_PAYMENT_PROOF_REQUIRED` (422, `CL094`) : preuve du paiement « Autre » exigée au-delà du seuil de
+          preuve (mission C).
+        - `OTHER_COUNT_MISSING` (409, `CL096`) : fermeture refusée, un moyen « Autre » utilisé n'a pas de total
+          déclaré au dernier comptage (mission C).
+        - `RECEIPT_INVALID` (422) : photo du reçu refusée, ni JPEG ni PNG ou de plus de 2 Mio (mission C, ADR-352).
+        - `BREAKAGE_MISMATCH` (409) : casse confirmée différente du solde payé réel du bracelet (mission RS, ADR-412).
+        - `BREAKAGE_CONFIRMATION_REQUIRED` (422) : un solde payé reste et la restitution ne porte pas
+          `confirmed_breakage` (mission RS).
+        - `DEPOSIT_NOT_REFUNDABLE` (409) : caution de mode `FROM_BALANCE` (mode C), jamais rendue (mission RS).
+        - `DEPOSIT_FROZEN` (409, `CL097`) : caution d'un lot changée après la publication de l'événement
+          (mission RS).
+        - `PAYOUT_TRANSITION_REFUSED` (409, `CL098`) : transition de versement interdite (`PREPARED`, `BLOCKED`,
+          résultat) (mission RS, ADR-413).
+        - `PAYOUT_SAME_PERSON` (409, `CL099`) : résultat de versement validé par la personne qui l'a saisi
+          (mission RS).
+        - `CLOSED_DAY_LOCKED` (409, `CL100`) : jour fermé passé ou ayant servi à dater un versement, non retirable
+          (mission RS).
+        - `ROYALTY_PAYOUT_MISMATCH` (409, `CL101`) : redevance sans versement `PLATFORM` confirmé du même événement
+          et du même montant, ou déjà liée (mission RS).
       enum:
         - VALIDATION_FAILED
         - UNAUTHENTICATED
@@ -17496,6 +17974,18 @@ components:
         - STAFF_PIN_INVALID
         - ACTIVATION_CODE_INVALID
         - USER_HAS_OTHER_MANAGERS
+        - OTHER_PAYMENT_NOT_ALLOWED
+        - OTHER_PAYMENT_PROOF_REQUIRED
+        - OTHER_COUNT_MISSING
+        - RECEIPT_INVALID
+        - BREAKAGE_MISMATCH
+        - BREAKAGE_CONFIRMATION_REQUIRED
+        - DEPOSIT_NOT_REFUNDABLE
+        - DEPOSIT_FROZEN
+        - PAYOUT_TRANSITION_REFUSED
+        - PAYOUT_SAME_PERSON
+        - CLOSED_DAY_LOCKED
+        - ROYALTY_PAYOUT_MISMATCH
     PageMeta:
       type: object
       required: [next_cursor, has_more]
@@ -17537,7 +18027,7 @@ components:
       enum: [TOPUP, TOPUP_CASH, PROMO_CREDIT, PROMO_EXPIRY, ACTIVATION_FEE, DEPOSIT_TAKEN, DEPOSIT_REFUNDED,
              DEPOSIT_FORFEITED, PURCHASE, REVERSAL, PITCH_FEE, OPERATOR_FEE, PLATFORM_FEE, ANOMALY_RESOLUTION,
              CASH_CLOSE, CASH_DEPOSIT, PSP_SETTLEMENT, CHARGEBACK, BREAKAGE, PAYOUT_INITIATED,
-             PAYOUT_CONFIRMED, PAYOUT_FAILED, ADJUSTMENT, MERCHANT_DEBT_TRANSFER, DESK_DEBT_TO_OPERATOR]
+             PAYOUT_CONFIRMED, PAYOUT_FAILED, ADJUSTMENT, MERCHANT_DEBT_TRANSFER, DESK_DEBT_TO_OPERATOR, TOPUP_OTHER]
     TransactionSource:
       type: string
       enum: [ONLINE, OFFLINE_SYNC, EDGE_SYNC, PSP_WEBHOOK, BATCH, BACKOFFICE]
@@ -18698,6 +19188,14 @@ components:
             être celle-là (sinon `409 CONFLICT_STATE`).
         refund_deposit_by:
           $ref: '#/components/schemas/CashMovement'
+        confirmed_breakage:
+          type: integer
+          format: int64
+          minimum: 0
+          description: |
+            Casse confirmée par le guichet, en UV : le solde payé restant du bracelet. Exigée par le serveur quand un
+            solde payé reste (`422 BREAKAGE_CONFIRMATION_REQUIRED`) ; différente du solde réel :
+            `409 BREAKAGE_MISMATCH`.
     MediaReleaseResponse:
       type: object
       required: [media_id, media_status]
@@ -19260,6 +19758,10 @@ components:
           type: string
           minLength: 1
           maxLength: 64
+        payout_id:
+          type: string
+          format: uuid
+          description: Versement `PLATFORM` confirmé auquel la redevance est liée ; exigé par le serveur (ADR-413).
     RoyaltyContestDelay:
       type: object
       required: [operator_id, days, provisional, confirm_by]
@@ -19315,6 +19817,10 @@ components:
         created_at:
           type: string
           format: date-time
+        operator_id:
+          type: [string, 'null']
+          format: uuid
+          description: Prestataire du jour fermé ; `null` = jour du pays.
     ClosedDayCreate:
       type: object
       additionalProperties: false
@@ -19651,7 +20157,7 @@ components:
           writeOnly: true
         operation_id:
           type: string
-          enum: [releaseMedia, reversePayment, unlockVendor, unlockCashier]
+          enum: [releaseMedia, reversePayment, unlockVendor, unlockCashier, createDeskTopup]
           description: Liste fermée ; toute autre valeur est refusée.
         act_hash:
           type: string
@@ -19963,9 +20469,14 @@ components:
           type: boolean
 
     # ------------------------------------------------------------ Recharges
-    CashTopupRequest:
+    DeskTopupRequest:
       type: object
-      required: [amount, currency, occurred_at]
+      description: |
+        Recharge au guichet (`createDeskTopup`). `method` = `CASH` (espèces) ou `OTHER` (payée hors du système).
+        Règles tenues par le serveur : `other_method` obligatoire si `method = OTHER`, interdit sinon ; `proof`
+        admis seulement avec `OTHER`, exigé au-delà de `event.other_payment_proof_threshold` ; corps de 3 Mio
+        au plus.
+      required: [amount, currency, occurred_at, method]
       properties:
         amount:
           $ref: '#/components/schemas/Amount'
@@ -19978,19 +20489,134 @@ components:
           format: int64
         tap:
           $ref: '#/components/schemas/TapInput'
+        method:
+          type: string
+          enum: [CASH, OTHER]
+        other_method:
+          $ref: '#/components/schemas/OtherMethod'
+        proof:
+          $ref: '#/components/schemas/OtherPaymentProof'
         cash_tendered:
           type: integer
           format: int64
-          description: Espèces remises (pour calcul du rendu, informatif).
+          description: Espèces remises (pour calcul du rendu, informatif) ; moyen `CASH` seulement.
         cash_session_id:
           type: string
           format: uuid
           description: |
-            Facultatif. Une recharge `TOPUP_CASH` est rattachée à la session `OPEN` du terminal (SPECIFICATION
-            §5.3) ; fourni, il DOIT être celle-là (sinon `409 CONFLICT_STATE`).
+            Facultatif. Une recharge `TOPUP_CASH` ou `TOPUP_OTHER` est rattachée à la session `OPEN` du terminal
+            (SPECIFICATION §5.3) ; fourni, il DOIT être celle-là (sinon `409 CONFLICT_STATE`).
       oneOf:
         - required: [tap_id]
         - required: [tap]
+    OtherMethod:
+      type: string
+      description: Moyen d'un paiement fait hors du système (compte `A-AUTRE-<moyen>`).
+      enum: [WAVE, ORANGE_MONEY, CARD_TPE, BANK_TRANSFER, OTHER]
+    OtherPaymentProof:
+      description: |
+        Preuve d'un paiement « Autre » : les 4 derniers caractères de la référence, ou la photo du reçu (JPEG ou PNG,
+        2 Mio décodés au plus). La photo est chiffrée au stockage, lisible par `ORGANIZER_ADMIN` et `OPERATOR_ADMIN`
+        seulement (`getOtherPaymentReceipt`), et n'est jamais journalisée.
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [kind, reference_suffix]
+          properties:
+            kind:
+              type: string
+              const: REFERENCE_SUFFIX
+            reference_suffix:
+              type: string
+              pattern: '^[A-Za-z0-9]{4}$'
+        - type: object
+          additionalProperties: false
+          required: [kind, media_type, content_base64]
+          properties:
+            kind:
+              type: string
+              const: PHOTO
+            media_type:
+              type: string
+              enum: [image/jpeg, image/png]
+            content_base64:
+              type: string
+              maxLength: 2796204
+              description: Photo du reçu en base64 strict (2 Mio décodés au plus). Jamais d'exemple ni de journal.
+      discriminator:
+        propertyName: kind
+    DeskTopupResult:
+      description: |
+        Résultat de `createDeskTopup` : celui d'une recharge (`TopupResult`) et le moyen utilisé.
+      allOf:
+        - $ref: '#/components/schemas/TopupResult'
+        - type: object
+          required: [method]
+          properties:
+            method:
+              type: string
+              enum: [CASH, OTHER]
+            other_method:
+              oneOf:
+                - $ref: '#/components/schemas/OtherMethod'
+                - type: 'null'
+            other_payment_id:
+              type:
+                - string
+                - 'null'
+              format: uuid
+              description: Achat « Autre » créé (moyen `OTHER`) ; null pour `CASH`.
+    OtherCountLine:
+      type: object
+      description: |
+        Total déclaré d'un moyen « Autre » au comptage de la caisse (`countCashSession`), à l'aveugle. Un seul par
+        moyen : le serveur refuse un moyen en double (`422 VALIDATION_FAILED`), `uniqueItems` ne le disant pas.
+      required: [other_method, amount]
+      properties:
+        other_method:
+          $ref: '#/components/schemas/OtherMethod'
+        amount:
+          type: integer
+          format: int64
+          minimum: 0
+    OtherPaymentGap:
+      type: object
+      description: |
+        Achat « Autre » sans ligne de relevé rapprochée (vue `other_payment_gap`) : ni contre-passé, ni rapproché,
+        ni passé en perte.
+      required: [other_payment_id, ledger_id, tx_id, other_method, amount, created_at]
+      properties:
+        other_payment_id:
+          type: string
+          format: uuid
+        ledger_id:
+          type: string
+          format: uuid
+        tx_id:
+          type: string
+          format: uuid
+        other_method:
+          $ref: '#/components/schemas/OtherMethod'
+        amount:
+          $ref: '#/components/schemas/Amount'
+        created_at:
+          $ref: '#/components/schemas/Timestamp'
+        cash_session_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+    OtherPaymentLossRequest:
+      type: object
+      additionalProperties: false
+      required: [amount, reason]
+      properties:
+        amount:
+          $ref: '#/components/schemas/Amount'
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
     TopupResult:
       type: object
       required: [transaction_id, idempotency_key, type, status, amount, currency, wallet_id, balance_after]
@@ -20002,7 +20628,7 @@ components:
           type: string
         type:
           type: string
-          enum: [TOPUP_CASH, TOPUP]
+          enum: [TOPUP_CASH, TOPUP, TOPUP_OTHER]
         status:
           type: string
           enum: [SUCCEEDED]
@@ -20020,7 +20646,7 @@ components:
             - string
             - 'null'
           format: uuid
-          description: Session de caisse de la recharge (`TOPUP_CASH`) ; null pour une recharge PSP.
+          description: Session de caisse de la recharge (`TOPUP_CASH`, `TOPUP_OTHER`) ; null pour une recharge PSP.
         deposit:
           oneOf:
             - $ref: '#/components/schemas/DepositState'
@@ -21073,7 +21699,7 @@ components:
                 description: |
                   Le portefeuille est rattaché à un client identifié (`wallet_kyc_level = VERIFIED`) à la date de la
                   page. Choisit le palier des plafonds (`event.wallet_limits`). Absent : traiter comme non identifié
-                  (le palier le plus strict). Usage : `createCashTopup` (`422 WALLET_LIMIT_EXCEEDED`,
+                  (le palier le plus strict). Usage : `createDeskTopup` (`422 WALLET_LIMIT_EXCEEDED`,
                   `422 MONTHLY_TOPUP_LIMIT_EXCEEDED`, appliqués par `check_wallet_limits`).
               topup_month_paid: # AJOUT
                 type: integer
@@ -21082,7 +21708,7 @@ components:
                 description: |
                   Total des recharges (`TOPUP`, `TOPUP_CASH`) créditées au portefeuille payé pendant le mois UTC
                   de `to_posting_id` (même calcul que `check_wallet_limits`). La passerelle y ajoute ses propres
-                  recharges du mois. Usage : plafond mensuel de `createCashTopup`. Absent : traiter comme inconnu et
+                  recharges du mois. Usage : plafond mensuel de `createDeskTopup`. Absent : traiter comme inconnu et
                   refuser une recharge qui dépasserait le plafond mensuel du palier le plus strict.
         media:
           type: array
@@ -21134,7 +21760,7 @@ components:
           description: |
             Conditions que la passerelle ne peut pas déduire des écritures, pour qu'elle serve la caution, les frais
             d'activation et le plafond de recharge en espèces pendant `EDGE` (usage : `activateMedia`, `takeDeposit`,
-            `createCashTopup`). Servi sur la dernière page d'une passe (`has_more = false`), état courant du central,
+            `createDeskTopup`). Servi sur la dernière page d'une passe (`has_more = false`), état courant du central,
             limité à l'événement et au prestataire de la passerelle. Chaque clé est facultative : une clé absente
             signifie « inconnu » et la passerelle garde son refus (échec fermé). Champ absent : même comportement.
           properties:
@@ -21295,7 +21921,7 @@ components:
       description: |
         Réglages de l'événement. Usage : `getDeviceConfig` et `postDeviceHeartbeat` (blocs `event` et
         `terminal_settings`), refus `EVENT_CLOSING` / `LEDGER_LOCKED` des ventes et recharges, mode d'activation
-        autorisé de `activateMedia` (`422 ACTIVATION_MODE_NOT_ALLOWED`), plafonds de `createCashTopup`.
+        autorisé de `activateMedia` (`422 ACTIVATION_MODE_NOT_ALLOWED`), plafonds de `createDeskTopup`.
       required: [event_id, name, currency, minor_units, timezone, status, activation_modes, terminal_settings, wallet_limits]
       properties:
         event_id:
@@ -21478,7 +22104,7 @@ components:
     EdgeCashSession:
       type: object
       description: |
-        Session de caisse d'un terminal `TOPUP_DESK`. Usage : `createCashTopup` (`409 CONFLICT_STATE` sans
+        Session de caisse d'un terminal `TOPUP_DESK`. Usage : `createDeskTopup` (`409 CONFLICT_STATE` sans
         session `OPEN` du terminal, FR-015), `takeDeposit` en espèces (idem, `cash_session_id` facultatif de la
         requête) ; condition 3 de la tolérance du jeton de personne (la personne qui a ouvert la session). Le
         contrat public ne connaît que `OPEN` et `CLOSED` (`CashSession.status`) ; ici `CLOSING` existe aussi
@@ -21556,7 +22182,7 @@ components:
       type: object
       description: |
         Personne habilitée au guichet ou à l'approbation de terrain, avec ses seuls rôles `CASHIER` et
-        `SUPERVISOR`. Usage : `X-Staff-Authorization` de `createCashTopup`, `activateMedia`, `takeDeposit` (le
+        `SUPERVISOR`. Usage : `X-Staff-Authorization` de `createDeskTopup`, `activateMedia`, `takeDeposit` (le
         jeton prouve l'identité `issuer` + `subject` ; le prestataire, le statut et les rôles sont relus ici,
         comme `tx.identify` au central) ; `reversePayment` sur approbation d'un `SUPERVISOR` ; condition 2 de la
         tolérance du jeton expiré (même personne que `EdgeCashSession.opened_by`). Aucune coordonnée (courriel,
@@ -21722,7 +22348,7 @@ components:
           minimum: 1
         route:
           type: string
-          enum: [activateMedia, takeDeposit, createCashTopup]
+          enum: [activateMedia, takeDeposit, createDeskTopup]
         device_serial:
           type: string
         cash_session_id:
@@ -21848,6 +22474,28 @@ components:
             - string
             - 'null'
           format: uuid
+        other_lines:
+          type:
+            - array
+            - 'null'
+          description: |
+            Moyens « Autre » de la session : déclaré, et après la fermeture seulement `expected_amount` et
+            `difference` (comme `CashSession.expected_amount`) ; `null` pour la vue `AGENT` avant la fermeture.
+          items:
+            allOf:
+              - $ref: '#/components/schemas/OtherCountLine'
+              - type: object
+                properties:
+                  expected_amount:
+                    type:
+                      - integer
+                      - 'null'
+                    format: int64
+                  difference:
+                    type:
+                      - integer
+                      - 'null'
+                    format: int64
     KycVerificationCreate:
       type: object
       required: [id_type, id_country, id_last4, id_expires_on]
@@ -21990,6 +22638,9 @@ components:
         par un `SUPERVISOR` ou un `ORGANIZER_ADMIN` de l'événement de la vente, approuvée par une seconde personne).
         Dette du guichet (ADR-313) : `DESK_DEBT_WRITEOFF` → `requestDeskDebtWriteoff` (demandeur et valideur
         `PLATFORM_ADMIN`, distincts ; écrit `DESK_DEBT_TO_OPERATOR`).
+        Achats « Autre » (ADR-351) : `OTHER_PAYMENT_LOSS` → `requestOtherPaymentLoss` (charge
+        `{other_payment_id, amount, reason}` ; deux personnes distinctes, `ORGANIZER_ADMIN` ou `OPERATOR_ADMIN` ;
+        écrit `ADJUSTMENT`).
         Cible 2.0 (ADR-303, ADR-305 ; opérations à ajouter au contrat, SPECIFICATION 2.0 §3.4) : `APP_PSP_SELECTION` →
         `setAppPspSelection` (moyen de l'app du prestataire ; remplacera `EVENT_PSP_SELECTION`) ; `EVENT_SETTLE` et
         `EVENT_CLOSE` → `transitionEventStatus` (vers `SETTLING`, puis `CLOSED`) ; `OFFLINE_LIMITS_CHANGE` →
@@ -21999,7 +22650,7 @@ components:
              EVENT_GO_LIVE, EVENT_SETTINGS_CHANGE, EVENT_OPERATOR_SETTINGS_CHANGE, PARTICIPATION_CHANGE, FEE_RULE_CHANGE,
              CONTRACT_VERSION, PLATFORM_CONTRACT_VERSION, JURISDICTION_LIMITS_CHANGE,
              TAG_KEY_CREATE, TAG_DEK_ROTATE, TAG_KEY_RETIRE, SALE_REVERSAL, DESK_DEBT_WRITEOFF,
-             APP_PSP_SELECTION, EVENT_SETTLE, EVENT_CLOSE, OFFLINE_LIMITS_CHANGE]
+             APP_PSP_SELECTION, EVENT_SETTLE, EVENT_CLOSE, OFFLINE_LIMITS_CHANGE, OTHER_PAYMENT_LOSS]
     ApprovalRequestStatus:
       type: string
       description: |
@@ -22523,7 +23174,7 @@ components:
             properties:
               kind:
                 type: string
-                enum: [APP_TOPUP_TO_REFUND, EVENT_ENDED_STILL_LIVE]
+                enum: [APP_TOPUP_TO_REFUND, EVENT_ENDED_STILL_LIVE, CLOSING_LATE, PAYOUT_BLOCKED, ENROLLMENT_FAILURES]
               count:
                 type: integer
                 minimum: 1
@@ -22969,6 +23620,18 @@ components:
           type: object
           additionalProperties: true
           description: Taxes (`taxes`), arrondis et autres règles du pays.
+        default_payout_delay:
+          type: integer
+          minimum: 0
+          description: Délai de versement par défaut, en jours (3 par défaut).
+        default_payout_day_type:
+          type: string
+          enum: [BUSINESS, CALENDAR]
+          description: Type de jours du délai par défaut (`BUSINESS` par défaut).
+        payout_delay_max:
+          type: integer
+          minimum: 0
+          description: Délai de versement maximal d'un contrat, en jours (30 par défaut).
         provisional_fields:
           type: array
           description: Champs dont la valeur est un défaut provisoire de §17.2, à confirmer ; vide si tout a été saisi.
@@ -23031,6 +23694,15 @@ components:
         rules:
           type: object
           additionalProperties: true
+        default_payout_delay:
+          type: integer
+          minimum: 0
+        default_payout_day_type:
+          type: string
+          enum: [BUSINESS, CALENDAR]
+        payout_delay_max:
+          type: integer
+          minimum: 0
     Operator:
       type: object
       description: Prestataire (partie `OPERATOR`, §3.1), unité d'isolation des données.
@@ -23212,6 +23884,18 @@ components:
         chargeback_bearer:
           type: string
           enum: [ORGANIZER, OPERATOR]
+        payout_delay:
+          type:
+            - integer
+            - 'null'
+          minimum: 0
+          description: Délai de versement, en jours (`OPERATOR_ORGANIZER`) ; null = défaut du profil de législation.
+        payout_day_type:
+          type:
+            - string
+            - 'null'
+          enum: [BUSINESS, CALENDAR, null]
+          description: Jours ouvrés (`BUSINESS`) ou calendaires (`CALENDAR`) du délai de versement.
     PlatformContractCreate:
       type: object
       required: [valid_from, platform_fee_mode]
@@ -23247,6 +23931,14 @@ components:
           type: string
           enum: [ORGANIZER, OPERATOR]
           default: ORGANIZER
+        payout_delay:
+          type: integer
+          minimum: 0
+          description: Délai de versement, en jours (0 à `payout_delay_max` du profil de législation).
+        payout_day_type:
+          type: string
+          enum: [BUSINESS, CALENDAR]
+          description: Jours ouvrés (`BUSINESS`) ou calendaires (`CALENDAR`) du délai de versement.
     ContractVersionCreate:
       type: object
       description: |
@@ -23276,6 +23968,14 @@ components:
         chargeback_bearer:
           type: string
           enum: [ORGANIZER, OPERATOR]
+        payout_delay:
+          type: integer
+          minimum: 0
+          description: Délai de versement, en jours (0 à `payout_delay_max` du profil de législation).
+        payout_day_type:
+          type: string
+          enum: [BUSINESS, CALENDAR]
+          description: Jours ouvrés (`BUSINESS`) ou calendaires (`CALENDAR`) du délai de versement.
     ConfigLevel:
       type: string
       description: Niveau de la cascade de configuration (§4.2), du plus général au plus précis.
@@ -23365,7 +24065,8 @@ components:
       description: |
         Événement (`event`, §4.2, §9.8, §12.1). Montants en unités mineures de `currency`. Réglés par
         l'`ORGANIZER_ADMIN` : nom, dates, `identity_mode`, `activation_modes`,
-        `lost_media_policy`, `deposit_cash_return_single_max`, `reversal_window_minutes`. Réglés
+        `lost_media_policy`, `deposit_cash_return_single_max`, `other_payment_proof_threshold`,
+        `other_payment_supervisor_threshold`, `reversal_window_minutes`. Réglés
         par l'`OPERATOR_ADMIN` : les réglages des terminaux, `tap_replay_window_seconds`, `sync_deadline_hours`,
         `card_*`.
       required: [event_id, operator_id, organizer_id, name, currency, timezone, status, starts_at, ends_at,
@@ -23445,6 +24146,18 @@ components:
           format: int64
           minimum: 0
           description: Remboursement en espèces par une seule personne jusqu'à ce montant (ADR-53), plafonné par le prestataire.
+        other_payment_proof_threshold:
+          type: integer
+          format: int64
+          minimum: 0
+          default: 10000
+          description: Montant au-delà duquel un paiement « Autre » exige une preuve ; plafonné par le prestataire.
+        other_payment_supervisor_threshold:
+          type: integer
+          format: int64
+          minimum: 0
+          default: 50000
+          description: Montant au-delà duquel un paiement « Autre » exige un superviseur distinct du caissier ; plafonné par le prestataire.
         sync_deadline_hours:
           type: integer
           minimum: 1
@@ -23559,6 +24272,16 @@ components:
           type: integer
           format: int64
           minimum: 0
+        other_payment_proof_threshold:
+          type: integer
+          format: int64
+          minimum: 0
+          default: 10000
+        other_payment_supervisor_threshold:
+          type: integer
+          format: int64
+          minimum: 0
+          default: 50000
         reversal_window_minutes:
           type: integer
           minimum: 0
@@ -23569,6 +24292,7 @@ components:
         Modification d'un événement ; au moins une clé. Clés de l'`ORGANIZER_ADMIN` : `name`, `starts_at`, `ends_at`,
         `jurisdiction_id`, `contract_id`, `funds_holder`, `funds_holder_party_id`,
         `identity_mode`, `activation_modes`, `lost_media_policy`, `deposit_cash_return_single_max`,
+        `other_payment_proof_threshold`, `other_payment_supervisor_threshold`,
         `reversal_window_minutes`. Clés de l'`OPERATOR_ADMIN` : toutes les autres.
         Devise, fuseau et organisateur ne changent pas ; `funds_holder` seulement en `DRAFT`. Le champ `issuer` est retiré (ADR-307, ADR-313) : la plateforme est
         l'émettrice des UV, et `funds_model` n'est pas modifiable par l'API.
@@ -23621,6 +24345,16 @@ components:
           type: integer
           format: int64
           minimum: 0
+        other_payment_proof_threshold:
+          type: integer
+          format: int64
+          minimum: 0
+          default: 10000
+        other_payment_supervisor_threshold:
+          type: integer
+          format: int64
+          minimum: 0
+          default: 50000
         reversal_window_minutes:
           type: integer
           minimum: 0
@@ -24814,11 +25548,18 @@ components:
       description: |
         Un versement du lot. `msisdn` est exigé pour `WAVE` et `ORANGE_MONEY`, `iban` pour `BANK_TRANSFER` (validé
         ISO 13616) ; `CASH` n'en porte aucun. Ces destinations ne sont jamais rendues par les lectures.
-      required: [beneficiary_party_id, amount, currency, method]
+      required: [amount, currency, method]
       properties:
         beneficiary_party_id:
           type: string
           format: uuid
+          description: Exigé, sauf pour le compte légal (`beneficiary_kind`), où il est interdit ; sinon `422`.
+        beneficiary_kind:
+          type: string
+          enum: [LEGAL]
+          description: |
+            Compte légal, sans titulaire (ADR-420) : grand livre `PLATFORM` seulement, `OPERATOR_ADMIN`, deux
+            personnes, au plus le solde du compte légal. Absent pour toute autre ligne.
         amount:
           $ref: '#/components/schemas/Amount'
         currency:
@@ -24843,12 +25584,17 @@ components:
           type: string
           format: uuid
         approval_request_id:
-          type: string
+          type:
+            - string
+            - 'null'
           format: uuid
-          description: Lot (demande d'approbation `PAYOUT`).
+          description: Lot (demande d'approbation `PAYOUT`) ; null pour un versement préparé par le système (ADR-420).
         beneficiary_party_id:
-          type: string
+          type:
+            - string
+            - 'null'
           format: uuid
+          description: Null pour le versement du compte légal (ADR-420).
         amount:
           $ref: '#/components/schemas/Amount'
         currency:
@@ -24858,7 +25604,31 @@ components:
           enum: [BANK_TRANSFER, WAVE, ORANGE_MONEY, CASH]
         status:
           type: string
-          enum: [INITIATED, CONFIRMED, FAILED]
+          enum: [INITIATED, CONFIRMED, FAILED, PREPARED, BLOCKED]
+        due_date:
+          type:
+            - string
+            - 'null'
+          format: date
+          description: Échéance du versement unique `PLATFORM` (calendrier du pays, jours fermés du prestataire).
+        prepared_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: Préparation par le système (état `PREPARED`) ; null pour un versement de lot.
+        blocked_reason:
+          type:
+            - string
+            - 'null'
+          description: Motif du blocage (état `BLOCKED`) ; null sinon.
+        result_entry_no:
+          type: integer
+          minimum: 1
+          description: |
+            Numéro de la dernière saisie du résultat (modèle `PLATFORM`, ADR-418), absent avant toute saisie. Tant que
+            la saisie n'est pas validée (`INITIATED`), `external_reference` (payé) ou `failure_reason` (échec) la porte.
+            `validatePayoutResult` et `rejectPayoutResult` le renvoient.
         external_reference:
           type:
             - string
@@ -24874,8 +25644,11 @@ components:
           type: string
           format: uuid
         approved_by:
-          type: string
+          type:
+            - string
+            - 'null'
           format: uuid
+          description: Null tant que personne n'a validé (état `PREPARED` ou `BLOCKED`, ADR-420).
         confirmed_by:
           type:
             - string
@@ -24912,6 +25685,37 @@ components:
         failure_reason:
           type: string
           minLength: 3
+          maxLength: 500
+    PayoutBlock:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+    PayoutResultValidation:
+      type: object
+      additionalProperties: false
+      required: [result_entry_no]
+      properties:
+        result_entry_no:
+          type: integer
+          minimum: 1
+          description: Numéro de la saisie lue (`Payout.result_entry_no`).
+    PayoutResultRejection:
+      type: object
+      additionalProperties: false
+      required: [result_entry_no, reason]
+      properties:
+        result_entry_no:
+          type: integer
+          minimum: 1
+          description: Numéro de la saisie lue (`Payout.result_entry_no`).
+        reason:
+          type: string
+          minLength: 1
           maxLength: 500
     StatementImportResult:
       type: object

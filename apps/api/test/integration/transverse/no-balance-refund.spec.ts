@@ -323,6 +323,8 @@ describe('NFR-002 : aucune sortie d’argent d’un solde vers le festivalier', 
         tap: tapBody(m, 2),
         refund_deposit_by: { method: 'CASH' },
         cash_session_id: sessionId,
+        // ADR-411, ADR-412 : le guichet confirme la casse (les 3 000 UV payés).
+        confirmed_breakage: 3000,
       });
       expect(released.status).toBe(200);
       // Écritures vers un compte d'argent (caisse, PSP, banque) pour ce bracelet, hors prise de la caution.

@@ -97,8 +97,8 @@ describe('constructeurs « festival » — scénario de référence', () => {
 });
 
 describe('types du moteur', () => {
-  it('25 types de transaction (deux remboursements retirés, ADR-302 ; créance du guichet ajoutée, mission J)', () => {
-    expect(TRANSACTION_TYPES).toHaveLength(25);
+  it('26 types (deux remboursements retirés, ADR-302 ; créance du guichet, mission J ; « Autre », mission RS)', () => {
+    expect(TRANSACTION_TYPES).toHaveLength(26);
   });
 
   it('paramètres décimaux convertis depuis le texte', () => {

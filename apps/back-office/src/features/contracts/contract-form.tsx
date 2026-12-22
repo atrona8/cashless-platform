@@ -30,7 +30,11 @@ type Basis = NonNullable<S['ContractVersionCreate']['operator_fee_basis']>;
 const FEE_MODES = ['IN_POOL', 'INVOICED'] as const satisfies readonly FeeMode[];
 const BEARERS = ['ORGANIZER', 'OPERATOR'] as const satisfies readonly Bearer[];
 const BASES = ['GROSS', 'NET_OF_REFUNDS'] as const satisfies readonly Basis[];
+const DAY_TYPES = ['', 'BUSINESS', 'CALENDAR'] as const;
+type DayType = (typeof DAY_TYPES)[number];
 const MAX_BPS = 10000;
+// Borne de la base ; le maximum du pays est contrôlé par l'API (erreur de champ).
+const MAX_DELAY = 365;
 
 export type FormResult =
   | { kind: 'created' }
@@ -45,6 +49,8 @@ interface Form {
   breakage: string;
   feeBasis: Basis;
   chargeback: Bearer;
+  payoutDelay: string;
+  payoutDayType: DayType;
 }
 
 const DEFAULTS: Form = {
@@ -55,6 +61,8 @@ const DEFAULTS: Form = {
   breakage: '0',
   feeBasis: 'GROSS',
   chargeback: 'ORGANIZER',
+  payoutDelay: '',
+  payoutDayType: '',
 };
 
 /** Préremplissage depuis la version la plus récente ; la date d'effet reste à saisir. */
@@ -68,6 +76,8 @@ function prefill(latest: Contract | undefined): Form {
     breakage: String(latest.breakage_organizer_bps ?? 0),
     feeBasis: latest.operator_fee_basis,
     chargeback: latest.chargeback_bearer,
+    payoutDelay: latest.payout_delay == null ? '' : String(latest.payout_delay),
+    payoutDayType: latest.payout_day_type ?? '',
   };
 }
 
@@ -89,6 +99,8 @@ const FIELDS = [
   '/breakage_organizer_bps',
   '/operator_fee_basis',
   '/chargeback_bearer',
+  '/payout_delay',
+  '/payout_day_type',
 ];
 
 export function ContractForm({
@@ -115,8 +127,12 @@ export function ContractForm({
   const [form, setForm] = useState<Form>(() => prefill(latest));
   const formRef = useRef(form);
   formRef.current = form;
-  const msgRef = useRef({ date: '', bps: '' });
-  msgRef.current = { date: t('form.validFrom.required'), bps: t('form.breakage.invalid') };
+  const msgRef = useRef({ date: '', bps: '', delay: '' });
+  msgRef.current = {
+    date: t('form.validFrom.required'),
+    bps: t('form.breakage.invalid'),
+    delay: t('form.payoutDelay.invalid'),
+  };
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
   const root = useRef<HTMLDivElement>(null);
@@ -137,6 +153,10 @@ export function ContractForm({
         if (!/^\d{1,5}$/.test(f.breakage) || Number(f.breakage) > MAX_BPS) {
           throw localFailure('/breakage_organizer_bps', m.bps);
         }
+        const delay = f.payoutDelay.trim();
+        if (delay !== '' && (!/^\d{1,3}$/.test(delay) || Number(delay) > MAX_DELAY)) {
+          throw localFailure('/payout_delay', m.delay);
+        }
         body = {
           valid_from,
           offline_loss_bearer: f.offlineLoss,
@@ -144,6 +164,9 @@ export function ContractForm({
           breakage_organizer_bps: Number(f.breakage),
           operator_fee_basis: f.feeBasis,
           chargeback_bearer: f.chargeback,
+          // Vide : premier contrat, défaut du pays ; nouvelle version, valeur précédente gardée.
+          ...(delay !== '' ? { payout_delay: Number(delay) } : {}),
+          ...(f.payoutDayType !== '' ? { payout_day_type: f.payoutDayType } : {}),
         };
       }
       let op: BffOperationId;
@@ -224,7 +247,7 @@ export function ContractForm({
       >
         {values.map((v) => (
           <option key={v} value={v}>
-            {enumLabel(t, prefix, v)}
+            {v === '' ? t('form.payoutDayType.default') : enumLabel(t, prefix, v)}
           </option>
         ))}
       </select>
@@ -316,6 +339,32 @@ export function ContractForm({
               'bearer',
               '/chargeback_bearer',
               (v) => set({ chargeback: v }),
+            )}
+            <Label htmlFor={`${id}-delay`}>{t('form.payoutDelay')}</Label>
+            <Input
+              id={`${id}-delay`}
+              type="number"
+              inputMode="numeric"
+              step={1}
+              min={0}
+              value={form.payoutDelay}
+              disabled={pending}
+              aria-invalid={Boolean(fe('/payout_delay'))}
+              aria-describedby={`${id}-delay-hint`}
+              onChange={(e) => set({ payoutDelay: e.target.value })}
+            />
+            <p id={`${id}-delay-hint`} className="mt-1 text-xs text-ink3">
+              {t(isVersion ? 'form.payoutDelay.hint.version' : 'form.payoutDelay.hint.create')}
+            </p>
+            {err(fe('/payout_delay'))}
+            {select(
+              'daytype',
+              t('form.payoutDayType'),
+              form.payoutDayType,
+              DAY_TYPES,
+              'dayType',
+              '/payout_day_type',
+              (v) => set({ payoutDayType: v }),
             )}
           </>
         )}

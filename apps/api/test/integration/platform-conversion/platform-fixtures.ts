@@ -21,6 +21,48 @@ export interface PlatformEvent {
   waveConfigurationId: string;
 }
 
+/** Étapes de clôture exigées avant la préparation du versement unique (SPEC §12.1). */
+const CLOSING_STEPS = [
+  'BREAKAGE',
+  'DEPOSIT_FORFEIT',
+  'PROMO_EXPIRY',
+  'PITCH_FEES',
+  'OPERATOR_FEE',
+  'PLATFORM_FEE',
+];
+
+/** Événement terminé depuis 30 jours, clos (six étapes) et en règlement : amorçage seulement. */
+export async function settleEvent(
+  operatorId: string,
+  eventId: string,
+  actorId: string,
+): Promise<void> {
+  await withOwner(async (db) => {
+    await db.query(`SELECT set_config('app.operator_id', $1, false)`, [operatorId]);
+    await db.query('ALTER TABLE event DISABLE TRIGGER event_status_guard');
+    try {
+      await db.query(
+        `UPDATE event SET status = 'SETTLING', ends_at = now() - interval '30 days'
+          WHERE id = $1`,
+        [eventId],
+      );
+    } finally {
+      await db.query('ALTER TABLE event ENABLE TRIGGER event_status_guard');
+    }
+    await db.query(
+      `INSERT INTO closing_step (operator_id, event_id, step, status, done_by)
+       SELECT $1, $2, s, 'NOT_APPLICABLE', $3 FROM unnest($4::text[]) s`,
+      [operatorId, eventId, actorId, CLOSING_STEPS],
+    );
+    await db.query(
+      `INSERT INTO event_status_history (operator_id, event_id, from_status, to_status, actor_id,
+                                         changed_at)
+       VALUES ($1, $2, 'RECONCILING', 'SETTLING', $3, now() - interval '29 days')`,
+      [operatorId, eventId, actorId],
+    );
+  });
+}
+
 export class PlatformWorld {
   pw!: PspWorld;
   p!: PlatformEvent;

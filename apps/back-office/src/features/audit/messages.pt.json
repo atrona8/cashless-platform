@@ -213,6 +213,7 @@
   "objectType.journal_transaction": "Transação do diário",
   "objectType.jurisdiction_profile": "Perfil de jurisdição",
   "objectType.kyc_verification": "Verificação de identidade",
+  "objectType.ledger": "Livro-razão",
   "objectType.media": "Suporte",
   "objectType.media_batch": "Lote de suportes",
   "objectType.merchant_participation": "Participação de comerciante",
@@ -220,6 +221,7 @@
   "objectType.offline_snapshot": "Instantâneo offline",
   "objectType.operator_email_settings": "Definições de e-mail do prestador",
   "objectType.ops_alarm": "Alarme de operação técnica",
+  "objectType.other_payment": "Outro pagamento",
   "objectType.party": "Parte (prestador, organizador ou comerciante)",
   "objectType.payout": "Pagamento",
   "objectType.phone_model": "Modelo de telemóvel",
@@ -261,7 +263,14 @@
   "action.EDGE_GATEWAY_ROLE_CHANGED": "Função do gateway local alterada",
   "action.EDGE_REPLAY_CEILING": "Limite de repetição atingido",
   "action.EDGE_SNAPSHOT_KEY_REGISTERED": "Chave de instantâneo do gateway local registada",
+  "action.PAYOUT_BLOCKED": "Pagamento bloqueado",
+  "action.PAYOUT_RESULT_ENTERED": "Resultado do pagamento registado",
+  "action.PAYOUT_RESULT_REJECTED": "Resultado do pagamento recusado",
+  "action.PAYOUT_UNBLOCKED": "Pagamento desbloqueado",
+  "action.PAYOUT_VALIDATED": "Pagamento validado",
+  "action.PAYOUT_VIEWED": "Pagamento consultado pela plataforma",
   "action.PSP_SECRET_STORED": "Segredo PSP guardado no cofre",
   "action.PROFILE_VIEWED": "Perfil consultado",
-  "action.PROFILE_PHOTO_VIEWED": "Foto de perfil consultada"
+  "action.PROFILE_PHOTO_VIEWED": "Foto de perfil consultada",
+  "action.RECEIPT_VIEWED": "Foto do recibo consultada"
 }

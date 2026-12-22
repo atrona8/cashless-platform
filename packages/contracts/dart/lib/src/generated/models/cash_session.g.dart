@@ -25,6 +25,9 @@ CashSession _$CashSessionFromJson(Map<String, dynamic> json) => CashSession(
   cashCloseTransactionId: json['cash_close_transaction_id'] as String?,
   difference: (json['difference'] as num?)?.toInt(),
   cashDiffAnomalyId: json['cash_diff_anomaly_id'] as String?,
+  otherLines: (json['other_lines'] as List<dynamic>?)
+      ?.map((e) => CashSessionOtherLines.fromJson(e as Map<String, dynamic>))
+      .toList(),
 );
 
 Map<String, dynamic> _$CashSessionToJson(CashSession instance) =>
@@ -43,6 +46,7 @@ Map<String, dynamic> _$CashSessionToJson(CashSession instance) =>
       'cash_close_transaction_id': instance.cashCloseTransactionId,
       'difference': instance.difference,
       'cash_diff_anomaly_id': instance.cashDiffAnomalyId,
+      'other_lines': instance.otherLines,
     };
 
 const _$CashSessionStatusEnumMap = {

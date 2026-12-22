@@ -175,14 +175,15 @@ describe('NFR-007, SC-007 : isolation des routes et des tables de la mission 6 (
       listCashSessions: each('listCashSessions', (who) =>
         cw().bo('GET', `/events/${ev.eventId}/cash-sessions`, who),
       ),
-      createCashTopup: [
+      createDeskTopup: [
         {
-          op: 'createCashTopup',
+          op: 'createDeskTopup',
           who: 'festivalier de B',
           call: () =>
-            p().cust(custB, 'POST', '/topups/cash', {
+            p().cust(custB, 'POST', '/topups/desk', {
               amount: 1000,
               currency: 'XOF',
+              method: 'CASH',
               occurred_at: new Date().toISOString(),
             }),
         },

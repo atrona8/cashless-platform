@@ -43,6 +43,7 @@ export const TRANSACTION_TYPES: readonly string[] = [
   'ADJUSTMENT',
   'MERCHANT_DEBT_TRANSFER',
   'DESK_DEBT_TO_OPERATOR',
+  'TOPUP_OTHER',
 ];
 
 export interface AccountMappingLine {

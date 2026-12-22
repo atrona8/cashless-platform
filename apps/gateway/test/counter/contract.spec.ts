@@ -42,7 +42,7 @@ beforeAll(async () => {
 afterAll(async () => bench.close());
 
 const OURS: Array<[string, string]> = [
-  ['createCashTopup', '/topups/cash'],
+  ['createDeskTopup', '/topups/desk'],
   ['activateMedia', '/media/activations'],
   ['takeDeposit', '/media/{media_id}/deposit'],
 ];
@@ -103,23 +103,24 @@ describe('corps et réponses conformes au schéma', () => {
     expect(contractViolations('DepositState', r.json)).toEqual([]);
   });
 
-  it('recharge : requête, réponse 201 conforme à TopupResult', async () => {
+  it('recharge : requête, réponse 201 conforme à DeskTopupResult', async () => {
     const media = await seedMedia(bench);
     const body = {
       amount: 1000,
       currency: 'XOF',
+      method: 'CASH',
       occurred_at: bench.clock.now().toISOString(),
       tap: tapOf(media, bench),
     };
-    expect(contractViolations('CashTopupRequest', body)).toEqual([]);
+    expect(contractViolations('DeskTopupRequest', body)).toEqual([]);
     const r = await counterRequest(bench, device, {
-      path: '/v1/topups/cash',
+      path: '/v1/topups/desk',
       key: key(),
       epoch: 3,
       body,
     });
     expect(r.status).toBe(201);
-    expect(contractViolations('TopupResult', r.json)).toEqual([]);
+    expect(contractViolations('DeskTopupResult', r.json)).toEqual([]);
   });
 
   it('refus : 401, 403, 409, 422 conformes à Problem', async () => {
@@ -127,11 +128,12 @@ describe('corps et réponses conformes au schéma', () => {
     const base = {
       amount: 1000,
       currency: 'XOF',
+      method: 'CASH',
       occurred_at: bench.clock.now().toISOString(),
       tap: tapOf(media, bench),
     };
     const post = (o: Record<string, unknown>) =>
-      counterRequest(bench, device, { path: '/v1/topups/cash', key: key(), epoch: 3, ...o });
+      counterRequest(bench, device, { path: '/v1/topups/desk', key: key(), epoch: 3, ...o });
     const unauthenticated = await post({ staff: null, body: base });
     const stale = await post({ body: base, epoch: 99 });
     const over = await post({ body: { ...base, amount: 500_001 } });

@@ -279,5 +279,16 @@
   "value.GROSS": "Montante bruto",
   "value.NET_OF_REFUNDS": "Líquido de reembolsos",
   "value.IN_POOL": "Retirada do fundo",
-  "value.INVOICED": "Faturada"
+  "value.INVOICED": "Faturada",
+  "action.OTHER_PAYMENT_LOSS": "Perda de uma compra «Outro»",
+  "effect.OTHER_PAYMENT_LOSS": "A perda é registada no razão e imputada a quem assume as diferenças de caixa; a compra sai da lista de compras sem linha de extrato.",
+  "field.other_payment_id": "Compra «Outro»",
+  "field.payout_delay": "Prazo de pagamento (dias)",
+  "field.payout_day_type": "Tipo de dias do prazo",
+  "field.default_payout_delay": "Prazo de pagamento predefinido (dias)",
+  "field.default_payout_day_type": "Tipo de dias predefinido",
+  "field.payout_delay_max": "Prazo de pagamento máximo (dias)",
+  "value.LEGAL": "Conta legal",
+  "value.BUSINESS": "Dias úteis",
+  "value.CALENDAR": "Dias de calendário"
 }

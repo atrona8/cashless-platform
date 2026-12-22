@@ -38,5 +38,8 @@
   "wallet": "portefeuille {id}",
   "desk": "caisse {n}",
   "channel.CARD": "Carte",
-  "channel.OTHER": "Autre moyen"
+  "channel.OTHER": "Autre moyen",
+  "purpose.OTHER_PAYMENT": "Paiements « Autre » reçus",
+  "channel.TPE": "Carte sur TPE",
+  "channel.TRANSFER": "Virement"
 }

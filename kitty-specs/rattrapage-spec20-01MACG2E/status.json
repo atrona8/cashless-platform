@@ -1,0 +1,738 @@
+{
+  "event_count": 218,
+  "last_event_id": "01MAFXMQ279FDEJ5K3813RP6WJ",
+  "materialized_at": "2026-12-22T22:23:37.543790+00:00",
+  "mission_number": "29",
+  "mission_slug": "rattrapage-spec20-01MACG2E",
+  "mission_type": "software-dev",
+  "schema_version": 2,
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 21,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAFXJQFS95KGTD7FKQAQE3GB",
+      "last_transition_at": "2026-12-22T22:22:32.441898+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Inventaire : 116 lignes, 49 à décider, 67 écarts connus, 6 corrections qui affaiblissent la sécurité. ARRET : aucune ligne alignée avant la décision du porteur, ligne par ligne (FR-002).",
+        "Cycle 2 : quatre corrections de la relecture appliquees, AL-058 classee affaiblit",
+        "Cycle 2 verifie par l'orchestrateur. ARRET : aucun alignement avant la decision du porteur, ligne par ligne."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/rattrapage-spec20-01MACG2E-coord/kitty-specs/rattrapage-spec20-01MACG2E/tasks/WP01-inventaire-alignement/review-cycle-2.md",
+        "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP01-inventaire-alignement/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 76838,
+      "shell_pid_created_at": "1797867648.358789",
+      "subtasks": {
+        "T001": "done",
+        "T002": "done",
+        "T003": "done",
+        "T004": "done",
+        "T005": "done"
+      }
+    },
+    "WP02": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAFXJTKFG9XEWDF15XSMZKR4",
+      "last_transition_at": "2026-12-22T22:22:35.631709+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "SPEC 1.4 (suite) : règles de C, D, F, G écrites (commit f4237d225). Tableau FR->section dans le compte rendu. A relancer apres ce lot : Jest back-office action-roles.test.ts (nouvelle ligne OTHER_PAYMENT_LOSS du tableau 3.4 : WP11 ajoute l'entree dans APPROVAL_ACTION_ROLES). Points au porteur : portee de enrollment_max_failures_per_hour (code seul), rappels d'un evenement LIVE apres sa fin, alerte 48 h sur PREPARED, LEGACY sans ADR-397.",
+        "Corrections 1 à 4 de la relecture appliquées (commit ae1a90ff5) : 1 caution figée à la publication, garde à DRAFT en attendant RV ; 2 LEGACY = écart connu ADR-397 levé par MU (§11.4, §3.4) ; 3 LIVE 1 h après ends_at puis 6 h (ADR-306), sans SMS ; 4 photo obligatoire si PHOTO, jeton sous le seuil vérifié et consommé.",
+        "Cycle 2 : les 4 corrections de la relecture sont vérifiées par l'orchestrateur dans ae1a90ff5 ; canaux des rappels tranchés par le porteur (ADR-414). Garde de caution à la sortie de DRAFT tant que RV n'a pas créé la publication."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/rattrapage-spec20-01MACG2E-coord/kitty-specs/rattrapage-spec20-01MACG2E/tasks/WP02-spec-dabord/review-cycle-2.md",
+        "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP02-spec-dabord/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 72491,
+      "shell_pid_created_at": "1797867398.566807",
+      "subtasks": {
+        "T006": "done",
+        "T007": "done",
+        "T008": "done",
+        "T009": "done"
+      }
+    },
+    "WP03": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAFXK0QS0V0D7K7X0619AR9J",
+      "last_transition_at": "2026-12-22T22:22:41.913886+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "0136 (cc3de4542). pgTAP lot 113 verts, mutations vérifiées (CL093 x2, garde 2/3/5, CLOSING, check_wallet_limits x3, CL094, CL095 seuil/distinct/rôle, session OPEN, immuabilité, purpose, vue). Retouches hors carte: tests_definer_trigger_writers.sql (other_payment_guard), tests_offline_rights.sql (other_payment). Numérotation 0110 reprise; garde 5 et check_wallet_limits corrigés; attach_cash_tx non touché: rattachement via other_payment.cash_session_id; record_other_payment ajoutée. Renforcement: rôle SUPERVISOR vérifié en base. Echecs hors lot: tests_9b/14k_rights, refund_drops (rôle cluster cashless_bo_app étranger). Fichier à relire par une personne: post_transaction, gardes.",
+        "Relecture WP03 : corps repris de 0110 et du schema identiques (seuls ajouts annonces TOPUP_OTHER, CL093, caution); other_payment_guard ne fait que lire; other_payment sans droit hors ligne nouveau; 3 mutations rejouees et detectees; 25 suites pgTAP + sqlstate-map + errors + contract-stability verts. Reserves pour WP05/WP08 : cashless_app a arw sur other_payment tant que WP05 ne revoque pas (heritage du GRANT generique de roles.sql, contredit les commentaires 'aucun droit'); record_other_payment ne lie pas p_created_by a la transaction ni a la session, ni p_approval_jti a un usage unique (a porter par l'API WP08)."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/rattrapage-spec20-01MACG2E-coord/kitty-specs/rattrapage-spec20-01MACG2E/tasks/WP03-base-achat-autre/review-cycle-1.md",
+        "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP03-base-achat-autre/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 18856,
+      "shell_pid_created_at": "1797881612.538714",
+      "subtasks": {
+        "T010": "done",
+        "T011": "done",
+        "T012": "done",
+        "T013": "done",
+        "T014": "done",
+        "T015": "done"
+      }
+    },
+    "WP04": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAFXKA7T5RC05B9EVRGXHF8F",
+      "last_transition_at": "2026-12-22T22:22:51.642437+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "0137 (commit 364ac2975). Ecarts a interfaces-guichet 1.2 : (1) begin_cash_close repris de 0059:347 (garde d2 et verrou terminal gardes), seul ajout c2 (CL096 sur le dernier comptage) ; (2) cle (cash_session_id,count_no,other_method) ; (3) finish_cash_close redefinie depuis 0036 (0040 ne la redefinit pas) : sans ecriture seulement si tout est nul, transit = compte + declares, total par moyen, aucune ligne sur un moyen non utilise ; (4) record_other_counts ajoutee (GRANT EXECUTE a poser par WP05 : record_other_counts, cash_session_other_totals) ; (5) attendu lu par other_payment.cash_session_id + contre-passations (reverses_id), jamais account_balance. Choix : moyen entierement contre-passe exige une declaration a 0 (CL096 sinon) ; trigger d'immuabilite (renforcement leger) ; comptage deja declare : CL001 ; acteur/comptage d'un autre : P0002. desk_debt : colonne in_other_accounts en fin, security_invoker garde ; closing_new_conditions repris de 0107 + A-AUTRE-%. Aucune autre definition de dette >= 0106 (API non touchee). Retouches hors carte : tests_offline_rights.sql (liste de tables + cash_session_other_count), tests_platform_views_payout.sql (colonne in_other_accounts, ADR-351/411). Mutations verifiees (14 + CL096, dernier comptage, transit, par moyen, ligne parasite, sans ecriture, filtres desk_debt et DESK_DEBT_OPEN, OPEN, immuabilite, security_invoker...). pgTAP complet : seuls 9b_rights, 14k_rights, refund_drops echouent (cluster partage, connu). A faire relire par une personne : begin/finish_cash_close.",
+        "Review passed: diffs des corps vs 0059/0036/0107/0108 conformes, 6 mutations tuées, suites vertes"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/rattrapage-spec20-01MACG2E-coord/kitty-specs/rattrapage-spec20-01MACG2E/tasks/WP04-base-fermeture-par-moyen/review-cycle-1.md",
+        "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP04-base-fermeture-par-moyen/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 30955,
+      "shell_pid_created_at": "1797883417.051997",
+      "subtasks": {
+        "T016": "done",
+        "T017": "done",
+        "T018": "done",
+        "T019": "done",
+        "T020": "done"
+      }
+    },
+    "WP05": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 2,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAFXKGQ7P648KKJV2R1X8K7N",
+      "last_transition_at": "2026-12-22T22:22:58.280154+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "0138 + post-roles §28 + pgTAP (96). Ecarts: (a) receipt_photo.operator_id (RLS) ; (b) vue security_barrier + security_invoker ; (c) purge_receipt_photos a cashless_maint seul ; (d) record_other_payment, record_other_counts, cash_session_other_totals accordees aussi. Autres: CHECK des actions repris de 0132 (et non 0107) ; ciphertext impose a size+28 (iv,tag : format WP07) ; source et prestataire de l'ADJUSTMENT non reverifies (contraintes). Renforcements: photo exigee au commit (CL094) ; index unique loss_tx_id ; verrou de l'achat au rapprochement ; purge en echec visible si le proprietaire est soumis a la RLS (elle suppose, comme psp_event, un proprietaire qui l'ignore). Doute: read_receipt_photo ne recoit pas l'acteur, controle du role dans l'API seule ; variante proposee (p_actor + audit en base, modele read_psp_event_body), non codee. Hors carte: tests_payments (29 actions), tests_offline_rights, tests_payment_rights, tests_definer_trigger_writers (listes figees), tests_desk_other_payment (retire declencheur differe et FK dans sa transaction). Listes de droits: cashless_app +7, internes +8, cashless_maint +1. Mutations rouges: bornes, coherence, media, preuve, tenant, differe, immuabilite, echeances, purge, vue x3, CL082 x3, lignes de perte, droits §28 ; non mutes: verrou (concurrence), REVOKE des declencheurs (redit de la section 0). A trancher: photo d'un achat contre-passe jamais effacee ; p_now futur efface en avance ; contre-passation apres perte non refusee en base (WP10). Batterie: 117 suites, seules 9b, 14k, refund_drops rouges (cashless_bo_app). A faire relire par une personne: 0138, post-roles.sql.",
+        "Retour de relecture 1 corrige. (1) Rapprochement d'un achat : CL047 si montant ou sens differe, ou seconde ligne ; sous verrou de l'achat ; autres transactions inchangees. (2) Perte et contre-passation exclusives (CL082) par declencheur BEFORE INSERT sur journal_transaction, verrou FOR UPDATE ; prouve a deux sessions psql dans les deux ordres et dans l'ordre API, sans interblocage ; chacun des trois verrous (contre-passation, perte, rapprochement) retire fait rougir un scenario a deux sessions (non couvert par pgTAP). (3) Contre-passation partielle NON refusee : usage existant (WP03 : acceptee ; WP04 : attendu diminue ; commentaire 0137) ; elle sort l'achat des ecarts et interdit la perte : a trancher. (4) Purge : least(p_now, clock_timestamp()) pour l'echeance et purged_at. ADR-416 : rien a la contre-passation, fige par test. Comportement rapporte, inchange : un achat contre-passe ou en perte peut encore etre rapproche, et ce rapprochement pose alors une echeance de 90 j, y compris sur la photo d'un achat contre-passe (tension avec ADR-416). Inventaires : definer_trigger_writers, execute_grants, post-roles par. 28. Suite 111 tests ; mutations des nouveaux controles rouges ; batterie 117 suites, seules 9b, 14k, refund_drops rouges (cashless_bo_app) ; check-generated a jour.",
+        "Corrections de la relecture 1 vérifiées par l'orchestrateur sur cashless_rv05 : 7 suites vertes (receipts_gaps_loss 111/111), CL047 et CL082 lus et testés. Reste consigné : contre-passation partielle d'un TOPUP_OTHER admise (aucune route de l'API). À faire relire par une personne : 0138 et post-roles §28.",
+        "ADR-417 : reçus 143/143, mutations fonctions et droits rouges, batterie 114/117 (3 inventaires de rôles connus). 0138 et §28 à relire par une personne.",
+        "Relecture ADR-417 (4f96e8934, fccd99212) : sondes à deux sessions (rattachement/réservation, réservations, confirmations, perte/contre-passation), droits identiques après rejeu, mutations rouges sauf FOR UPDATE du rattachement ; batterie 117 suites, 3 échecs connus. Mineurs : ordre de claim, commentaire périmé de 0138, OP-N379 sans ADR ni report PRD."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/rattrapage-spec20-01MACG2E-coord/kitty-specs/rattrapage-spec20-01MACG2E/tasks/WP05-base-photo-ecarts-perte/review-cycle-2.md",
+        "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP05-base-photo-ecarts-perte/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 55326,
+      "shell_pid_created_at": "1797937910.475178",
+      "subtasks": {
+        "T021": "done",
+        "T022": "done",
+        "T023": "done",
+        "T024": "done",
+        "T025": "done",
+        "T026": "done"
+      }
+    },
+    "WP06": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAFXK3X8834RKCZM0WMCG6YS",
+      "last_transition_at": "2026-12-22T22:22:45.160271+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Reste pour WP11 et WP16 : erreurs tsc du back-office (approvals/effects.ts: OTHER_PAYMENT_LOSS manquant ; finance/payouts-tab.tsx: PREPARED et BLOCKED manquants) ; Jest du back-office a relancer. Relais de la photo du reçu (getOtherPaymentReceipt, image) laissé à WP11. Décomptes à vérifier : 241 opérations dans bff/operations.ts (6 ajoutées sur 235), 235 dans apps/back-office/src/lib/api/types.ts (non touché). check.mjs : remplacement épinglé ADR-351 (décision du porteur 21/12/2026). Hors carte : dart/lib/cashless_contracts.dart (sortie du générateur). Mutations faites : exception check.mjs, contract-baseline.json, roles.json. Fichiers à relire : contract-baseline.json, check.mjs.",
+        "Review passed: contrat = contract-delta + interfaces (8 operations, 12 ProblemCode fr/en, CL093-CL101), createCashTopup disparu, x-roles sans droit plus large, code genere regenere identique (TS, Dart, operation-roles), check.mjs 0, check.test.mjs complet 56/56 code 0, npm run check 0, tsc API 0, mutations x-edge-available refusees. Remarque non bloquante: typo dans la description de createDeskTopup ('Remplace createDeskTopup' au lieu de createCashTopup)."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/rattrapage-spec20-01MACG2E-coord/kitty-specs/rattrapage-spec20-01MACG2E/tasks/WP06-contrat/review-cycle-1.md",
+        "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP06-contrat/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 15560,
+      "shell_pid_created_at": "1797881400.193921",
+      "subtasks": {
+        "T027": "done",
+        "T028": "done",
+        "T029": "done",
+        "T030": "done",
+        "T060": "done",
+        "T061": "done",
+        "T062": "done"
+      }
+    },
+    "WP07": {
+      "actor": "merge",
+      "agent": null,
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 2,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAFXKM2NECEESWD3GY7VFY7B",
+      "last_transition_at": "2026-12-22T22:23:01.717909+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Commit 1cbd1e730. Hors carte: audit.service.ts (RECEIPT_VIEWED), app.module.ts (2 modules), tls.ts (anneau de production), config.spec.ts (RECEIPT_* hors loadConfig), maintenance/purge.spec.ts (travailleur receipt-purge, 17 lignes). Ecart au prompt, qui renforce: anneau lu par receiptKeyringSettings() hors loadConfig, processus public seul (OP-N324, precedent K/M2) ; la maintenance ne recoit pas la cle. Noms du coffre: sealReceipt/openReceipt (interfaces-guichet 3.1). Purge: clock_timestamp bornee en base. tsc vert (language.ts deja fait par WP06). WP11: regenerer back-office audit-codes (RECEIPT_VIEWED). Mutations rouges: magiques, borne+1, AAD prestataire seul, anneau absent admis, audit retire, SUPERVISOR, portee, no-store, intervalle, effacee servie. Jest cible 386/386 avant prettier, receipts 66/66 apres.",
+        "Temps 2 : envoi en deux temps, lecture hors transaction, effacement réserver-supprimer-confirmer (ADR-417). 634 tests ciblés, mutations rouges.",
+        "Rejet corrige : passage d'effacement borne (5 min, 5 echecs de suite, une tentative par cle), droits gardes par tests, lecture S3 bornee, AWS_ENDPOINT_URL_S3 refuse en production, prepare refuse sous transaction. 710 tests cibles.",
+        "Corrections de la relecture vérifiées par l'orchestrateur : e31f33661 lu, 501/503 sur cashless_rv07, tsc 0 ; les 2 rouges (settings-catalog) viennent du contrat de WP06, présents sur la lane d, portés par WP08 T038. Aucun essai sur un vrai S3 (mission HE). À faire relire par une personne : receipt-vault, s3-photo-store, config, tx-scope."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP07-coffre-photos/review-cycle-3.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
+      "subtasks": {
+        "T031": "done",
+        "T032": "done",
+        "T033": "done",
+        "T034": "done",
+        "T035": "done"
+      }
+    },
+    "WP08": {
+      "actor": "merge",
+      "agent": null,
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAFXKTFN1PB4X75RP49Y1ZKA",
+      "last_transition_at": "2026-12-22T22:23:08.277498+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Commit ebce03c27. Hors carte : bootstrap.ts et test/support/app.ts (parseur du corps), approval-binding.ts (+createDeskTopup, SPEC 3.4/ADR-351) et contrat ApprovalTokenCreate, contract-baseline.json (ADR-417), events.dto.ts, receipts.controller/service (503), libellés statements/me, tests unitaires alignés. Ecart affaiblissant la sécurité : aucun. Mutations rouges : répétition, EDGE, type annoncé, terminal, rattachement, 503 envoi et lecture, filtre et limite du corps, rôle du valideur, usage unique, LEGACY, plafond de réglage, assiette. Suites WP19 laissées rouges.",
+        "Constats du cycle 1 corriges. Hors carte : 0136 (lock_own_cash_session et garde), post-roles.sql, pgTAP desk_other_payment et execute_grants, device-identity (preIdentify), device-key-offline.spec.ts. Ecart affaiblissant la securite : aucun. 3 suites pgTAP rouges pour le role cashless_bo_app present sur le serveur partage.",
+        "Corrections de la relecture vérifiées par l'orchestrateur : e35031c93 lu, tsc 0, 291 tests d'intégration verts (topups, approval, receipts, cash-sessions) sur cashless_rv08. 12 unitaires de contrats et sqlstate-map à WP19 ; suites end-to-end non lancées (WP19). pgTAP : 3 rouges connus (rôles), rapportés par l'agent, non rejoués. À relire par une personne : 0136, post-roles.sql, real-device-identity, desk-body, desk-topup.service, contract-baseline."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP08-api-achat-guichet/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
+      "subtasks": {
+        "T036": "done",
+        "T037": "done",
+        "T038": "done",
+        "T039": "done",
+        "T040": "done",
+        "T041": "done"
+      }
+    },
+    "WP09": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAFXM0VZSKCTF48YR9F139JZ",
+      "last_transition_at": "2026-12-22T22:23:14.815851+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Commits 2252e5dc8 + 963ef1114. Retouches hors carte : cash-deposit-action et desk-debt dans owned_files ; aucune hors carte. Renforcement : CASHIER ne compte que sa session (403), SUPERVISOR de l'evenement pour un absent. Ecarts : total positif d'un moyen sans achat refuse (422) alors que SPEC 11.2 l'admet en surplus (base 0137) ; other_lines null pour AGENT avant fermeture (contrat) ; pas de second controle API OTHER_COUNT_MISSING (la base CL096 fait foi). Mutations verifiees rouges. Suites caisses + builders 241/241.",
+        "Relu : aucun controle mute restant ; cash-sessions 9/9 suites (92), close-concurrency, pgTAP cash_close_by_method et gardes verts ; 4 mutations d'integration et 3 du constructeur rouges ; sondes roles, aveugle, concurrence, extremes, LEGACY sans defaut. Rouges device-auth, topup-isolation, x-roles, topup-journey : hors lot (createCashTopup, operations d'autres lots ; journey 9/9 avec /topups/desk). Au porteur : vente apres le dernier comptage imputee au payeur (comme les especes de main, ne contredit pas la SPEC 11.2). Mineur : titres de test de plus de 100 car."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/rattrapage-spec20-01MACG2E-coord/kitty-specs/rattrapage-spec20-01MACG2E/tasks/WP09-api-fermeture-par-moyen/review-cycle-1.md",
+        "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP09-api-fermeture-par-moyen/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 64896,
+      "shell_pid_created_at": "1797951582.72581",
+      "subtasks": {
+        "T042": "done",
+        "T043": "done",
+        "T044": "done",
+        "T045": "done"
+      }
+    },
+    "WP10": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAFXM43YT73B5KFTDNHST5KB",
+      "last_transition_at": "2026-12-22T22:23:18.142378+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Commits e2636ec50, 9be267030. Hors carte : app.module.ts (import du module) ; errors/sqlstate-map.ts + son test (CL082 -> 409 CONFLICT_STATE, absent jusque-la). Choix : perte demandable seulement si A-TRANSIT la couvre (409), donc apres fermeture de la session ; CL047 reste 422 VALIDATION_FAILED. Aucun ecart affaiblissant la securite. A faire relire par une personne : other-payment-loss-action.ts et closing/backoffice.ts. Mutations : valideur=demandeur, rapproche (demande), borne<=achat, rattachement de la perte, payeur en dur, role SUPERVISOR, liste complete, portee, demande en attente, verrou consultatif, dette, LEGACY, CL082 non traduit, motif une ligne : toutes rouges ; controle retire a l'execution : vert, la base CL082 refuse seule. Rouges anterieurs au lot (WP19) : sqlstate-map (CL093-CL101 absents de la table du test), 11 de test/unit/contracts.",
+        "Relecture approuvee. Verifie : other-payments/reconciliation/cash-deposit 74 verts (1 ignore) ; approval/builders/status-matrix/errors 699/700 (rouge sqlstate-map CL093-CL101, anterieur, memes lignes sur lane f) ; 11 rouges unit/contracts identiques sur lane f ; eslint, prettier, tsc, check.mjs, 5 suites pgTAP verts. Sondes OK : PLATFORM_ADMIN, autre prestataire, auto-approbation, double approbation, contre-passation entre demande et approbation, RECONCILING/SETTLING. Non bloquant, pour WP19 : tests manquants (mutations vertes : achat d'un autre grand livre 404 malgre le titre du test, portee et cible a l'execution, demande echue, curseur a la microseconde ; RECONCILING/SETTLING) ; 500 sur curseur forge et motif avec NUL. Porteur : perte possible session ouverte (risque de double imputation a la fermeture) ; rapprochement accepte apres perte."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/rattrapage-spec20-01MACG2E-coord/kitty-specs/rattrapage-spec20-01MACG2E/tasks/WP10-api-ecarts-perte/review-cycle-1.md",
+        "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP10-api-ecarts-perte/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 42120,
+      "shell_pid_created_at": "1797948334.534018",
+      "subtasks": {
+        "T046": "done",
+        "T047": "done",
+        "T048": "done"
+      }
+    },
+    "WP11": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAFXKXQ2DS5PVG3XW25RY8Q6",
+      "last_transition_at": "2026-12-22T22:23:11.586663+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Commit 0e24458c9. Rouges attendus : settings-catalog.test jusqu'a WP08 (29/29 verts avec le catalogue de travail de la lane f), action-roles-drift jusqu'a WP10 (OTHER_PAYMENT_LOSS non enregistree par l'API). Hors carte : bff/operations.ts + route.ts (relais image), lib/api/types.ts, lib/nav/screen-map.json + docs carte-ecrans.md, approvals/{action-roles,effects,approvals-screen,payload-summary,messages}, audit/messages, event-settings/field-view.tsx, tests bff (added-rs, operations-*, route-receipt), approvals/context.test, config.test. Ecart au prompt : photo affichee en data: (la CSP refuse blob:, non elargie), donc pas de createObjectURL/revokeObjectURL ; motif 3 a 500 (contrat). Securite : aucun affaiblissement ; renforcements au relais (X-Requested-With, images seules, nosniff, CSP). 15 mutations detectees. A relire par une personne : receipt-viewer.tsx, route.ts.",
+        "Relecture WP11 (0e24458c9) approuvee. Jest back-office 3685 passes, 8 echecs (4 suites), 17 ignores ; tsc, eslint, prettier, i18n:status = 0. Echecs : settings-catalog (vert avec le catalogue de WP08), action-roles-drift (WP10), et deux NON annonces, anterieurs et sans lot : problem-codes (12 codes sans message en 5 langues) et account-label (usage OTHER_PAYMENT sans nom) : a attribuer avant la PR. Mineurs : relais sans borne de taille ; reauth avec saisie devenue invalide envoie un POST sans corps ; aucun test du droit du bouton photo seul (mutation M3 survivante). Retouches hors carte dont operations.ts (WP06) et route.ts. A relire par une personne : receipt-viewer.tsx, route.ts, operations.ts. Essai navigateur avec la vraie API avant la PR."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/rattrapage-spec20-01MACG2E-coord/kitty-specs/rattrapage-spec20-01MACG2E/tasks/WP11-back-office/review-cycle-1.md",
+        "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP11-back-office/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 92886,
+      "shell_pid_created_at": "1797941604.52755",
+      "subtasks": {
+        "T053": "done",
+        "T054": "done",
+        "T055": "done",
+        "T056": "done"
+      }
+    },
+    "WP12": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAFXK72EDV17XR0WNFAGYBVX",
+      "last_transition_at": "2026-12-22T22:22:48.398173+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "0139 + tests_deposit_freeze (16 ok); mutations: DRAFT retiré (échec 3-5...), contrôle de NEW.event_id retiré (échec 11,14,15); aucune retouche hors carte; garde sur état hors DRAFT, published_at = RV",
+        "Relecture WP12 : garde 0139 tenue (7 statuts, montant/mode/NULL-0, UPDATE direct, update_media_batch, ON CONFLICT, rattachement/déplacement) ; mutation DRAFT->true tuée (11 not ok). Réserves non bloquantes : course LIVE/caution sans verrou de l'événement (RV), CL097 non mappé tant que WP06 n'est pas fusionné, tests limités à LIVE.",
+        "FOR SHARE par id, preuve 2 sessions (race.sh), mutation sans FOR SHARE echoue, pgTAP CLOSING; pas de test Jest concurrent ajoute",
+        "Relecture 3 : conforme (CL097, 0139, ADR-412/414 report RV consigné), pgTAP 18/18, gardes vertes, mutation retirant le contrôle détectée, course avec la sortie de DRAFT fermée (FOR SHARE vérifié à deux sessions)"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/rattrapage-spec20-01MACG2E-coord/kitty-specs/rattrapage-spec20-01MACG2E/tasks/WP12-base-caution-figee/review-cycle-1.md",
+        "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP12-base-caution-figee/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 1645,
+      "shell_pid_created_at": "1797880360.933648",
+      "subtasks": {
+        "T063": "done",
+        "T064": "done",
+        "T065": "done",
+        "T066": "done"
+      }
+    },
+    "WP13": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAFXKDBSSTXB0HPJPR4C333R",
+      "last_transition_at": "2026-12-22T22:22:54.841970+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Casse confirmee (confirmed_breakage, 409 BREAKAGE_MISMATCH / 422 BREAKAGE_CONFIRMATION_REQUIRED) comparee au solde paye reel avant toute ecriture ; rendu caution mode C refuse (409 DEPOSIT_NOT_REFUNDABLE) ; DEPOSIT_FROZEN couvert par test (CL097 deja mappe par WP06/WP12). Hors carte: media-port-swap.spec.ts (borne SC-007 46->50 lignes), no-balance-refund.spec.ts (confirmed_breakage, ADR-411). Mutations verifiees (4). Tests ADR-411/412 reecrits: release-chaining caution FROM_BALANCE, deposit.spec rendu mode C. Limite: bracelet mode C HELD non restituable (release_media exige caution non HELD).",
+        "Relecture WP13 : casse confirmee comparee sous verrous avant ecriture, mode C jamais rendu (ADR-415), Jest cible 87/87, tsc 0, mutations M1 (5 rouges), M2, M4 (1 rouge chacune), M3 (5 rouges)"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/rattrapage-spec20-01MACG2E-coord/kitty-specs/rattrapage-spec20-01MACG2E/tasks/WP13-api-casse-caution/review-cycle-1.md",
+        "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP13-api-casse-caution/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 32069,
+      "shell_pid_created_at": "1797883537.729176",
+      "subtasks": {
+        "T067": "done",
+        "T068": "done",
+        "T069": "done",
+        "T070": "done",
+        "T071": "done"
+      }
+    },
+    "WP14": {
+      "actor": "merge",
+      "agent": null,
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 2,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAFXKQ9XR2XFYQK922CMVRH4",
+      "last_transition_at": "2026-12-22T22:23:05.021347+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Commit ba8571e56. pgTAP 118 suites: rouges connus (9b_rights 3, 14k_rights 5, refund_drops 44); offline_rights 'tuple concurrently updated' puis 213 ok seule. Jest API cible 510/514: operator-payout 2-4 rouges (lot OPERATOR sur PLATFORM refuse CL098, 500 tant que WP15 n'est pas fait); consignation rouge (OP-N379/N380, commit docs, hors lot). Retouches hors carte: post-roles.sql, tests_execute_grants, tests_ops_functions, tests_9b_rights, tests_definer_trigger_writers. 0139 absent (normal). Mutations faites.",
+        "Relecture corrigee (ADR-418) : etapes de cloture, reject_payout_result, redevance (CL101), LEGAL admis. pgTAP 118 suites : seuls 3 inventaires connus. Mutations et concurrence a deux sessions faites. Claim par implement refuse (WP05 non approuve).",
+        "Numero de saisie du resultat (p_entry_no). pgTAP 118 suites : seuls 3 inventaires connus. Mutations et concurrences rejouees sur le code final.",
+        "Retour de relecture 1 et complément (numéro de saisie) vérifiés par l'orchestrateur : 27b10ae35 et 577c52e7f lus, 8 suites vertes sur cashless_rv14 (payout_schedule 161). Limites : OP-N378, OP-N381. À faire relire par une personne : 0140, post-roles §29."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP14-base-versements/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
+      "subtasks": {
+        "T072": "done",
+        "T073": "done",
+        "T074": "done",
+        "T075": "done",
+        "T076": "done",
+        "T077": "done",
+        "T078": "done"
+      }
+    },
+    "WP15": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAFXM78VXNK7KH35ST26VHVP",
+      "last_transition_at": "2026-12-22T22:23:21.371454+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "WP15 implemente (9c92d835c contrat, 829c9f2b2). Verts: suites ciblees, payout-schedule 16/16. A traiter: approval_request_id/approved_by null sur PREPARED (contrat), identity-tenant-context et payout-target a relire par une personne, echecs anterieurs test/unit/contracts et registre BFF.",
+        "Cycle 1 + ADR-420 (244cefdf4, 45ce2c5ac). Hors carte (cycles 0 et 1): audit.service, identity-tenant-context, maintenance.module, BFF operations.ts, operation-roles, audit-codes et messages 5 langues, platform.dto, provisional-defaults, tests closed-days, purge, operator-payout, platform-fixtures, payout-roles. Mutations rouges: organisateur PLATFORM, garde LEGACY, journal liste/justificatif, lecture prestataire non journalisee, echec avale, LEGAL en LEGACY (demande, execution), solde, identifiant interdit, beneficiaire null, droit du prestataire. A traiter par WP16: payouts-tab.tsx ne compile pas (champs nullables).",
+        "Cycle 2 approuve. Cycle 1 et ADR-420 (2,7,8) verifies par sondes et 6 mutations rouges. Unitaires: 12 rouges anterieurs (contrat WP06); pgTAP: 3 inventaires de roles connus. WP16: compte legal affiche comme prestataire dans payload-summary.tsx, champs nullables. Porteur: destination masquee pour le valideur; releves d'une partie non journalises (preexistant)."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/rattrapage-spec20-01MACG2E-coord/kitty-specs/rattrapage-spec20-01MACG2E/tasks/WP15-api-versements/review-cycle-2.md",
+        "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP15-api-versements/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 83325,
+      "shell_pid_created_at": "1797953785.67118",
+      "subtasks": {
+        "T079": "done",
+        "T080": "done",
+        "T081": "done",
+        "T082": "done",
+        "T083": "done",
+        "T084": "done"
+      }
+    },
+    "WP16": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAFXMDKGY99E46ZQ4KBH6FBT",
+      "last_transition_at": "2026-12-22T22:23:27.856671+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Commit 3a99a3d54. Retouches hors carte : finance/{finance-page,payouts-tab}, approvals (payload-summary + messages), app/platform/payouts, nav (screen-map, nav-model, i18n/common, screens.json, carte-ecrans, test screen-map), relais (operations.ts, lib/api/types.ts, tests bff 248), test/ui/field-inventory/wpRS16.json. Ecart de sécurité : aucun. Limite : le DTO ne dit pas qui a saisi le résultat (memoire d'onglet, l'API juge). Mutations : 13/13 rouges puis restaurées. Echec connu dans la lane : action-roles-drift (OTHER_PAYMENT_LOSS, code API absent de la lane, présent en lane-h). Ecrans non vérifiés en navigateur.",
+        "Relecture WP16 : approuve. tsc 0, eslint 0, i18n 100 %, Jest back-office en 2 parts : 3745 passes, 17 sautes, 1 echec action-roles-drift (OTHER_PAYMENT_LOSS, lane h absente, prouve). 7 mutations rouges, restaurees. Non bloquant : demande de redevance batie sur la seule 1re page des droits (platform-model.tsx:72,75), noms commercant/organisateur en 8 caracteres dans le justificatif vu par la plateforme, textes '{n} jours, jours calendaires' et '1 jours'. Essai navigateur avec vraie API non fait."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/rattrapage-spec20-01MACG2E-coord/kitty-specs/rattrapage-spec20-01MACG2E/tasks/WP16-back-office-versements/review-cycle-1.md",
+        "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP16-back-office-versements/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 93187,
+      "shell_pid_created_at": "1797955949.490365",
+      "subtasks": {
+        "T085": "done",
+        "T086": "done",
+        "T087": "done",
+        "T088": "done"
+      }
+    },
+    "WP17": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAFXMADEY9V397FMBXFEA7PC",
+      "last_transition_at": "2026-12-22T22:23:24.591024+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "cb346c8b7. Hors carte : tests pgTAP enrollment_refusal, device_enrollment, ops_functions, execute_grants ; Jest devices/enrollment, maintenance/purge, offline/policy, bounds-validator, notifier/messages ; post-roles §30 ; maintenance.module, settings-catalog, operator-console.sql. Aucun élargissement de droit. Ouvert : catalogue copié du back-office (WP18) rouge attendu ; aucune langue préférée en base (envoi en fr). Mutations : CLOSED, borne 11, escalade au 3e, code fermé, SMS.",
+        "Relecture approuvee. pgTAP 119 suites (rouges attendus : 9b_rights, 14k_rights, refund_drops ; no_stats en delai sous charge, vert seul), Jest cible 631 verts + 2 rouges anterieurs (sqlstate-map CL093-101 ; faux d'attestation, cause WP07), tsc/eslint/prettier/contrat verts, 5 mutations. A SOUMETTRE AU PORTEUR AVANT LA PR : avec un reglage different de 6, les reponses distinguent un code d'enrolement ouvert d'un code inconnu/expire (prouve a 3 et 10) ; SETTLING sans rappel ; langue des rappels toujours fr en base. A consigner (WP20) : rafale simultanee 37x400 sur 40 au seuil 3 (anterieur). Mineur : es 'pendiente de el cierre' dans notifier/messages.ts ; reprise et abandon SMS de 0141 non testes."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/rattrapage-spec20-01MACG2E-coord/kitty-specs/rattrapage-spec20-01MACG2E/tasks/WP17-rappels-enrolement/review-cycle-1.md",
+        "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP17-rappels-enrolement/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 43423,
+      "shell_pid_created_at": "1797948409.99441",
+      "subtasks": {
+        "T089": "done",
+        "T090": "done",
+        "T091": "done",
+        "T092": "done",
+        "T093": "done",
+        "T094": "done",
+        "T095": "done"
+      }
+    },
+    "WP18": {
+      "actor": "merge",
+      "agent": null,
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAFXMGR0DGZBTH3BXQ1G8Y1J",
+      "last_transition_at": "2026-12-22T22:23:31.073092+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Retouches hors carte : features/config (catalogue et textes des deux réglages d'enrôlement, consigne du 22/12), test/ui/config/config.test.tsx (6 options au lieu de 4), lib/nav/screen-map.json et carte-ecrans.md (getEvent, listPayouts sur /dashboard). Écart au prompt : CLOSING_LATE sans 'depuis quand' (aucune opération du contrat ne le donne). Aucun écart de sécurité. Mutations vérifiées : filtre BLOCKED, motif, détails indisponibles, lien versements, motif nul, deux bornes. Rouges hors lot : action-roles-drift (WP10 non fusionné), gen-audit-codes (audit-codes à régénérer, PAYOUT_RESULT_REJECTED).",
+        "Relecture 1 : CLOSING_LATE affiche la fin de l'événement (ends_at, fuseau de l'événement ; 'Fin prévue' si future ; rien si absente) ; motifs distincts, 3 au plus, avec renvoi vers la liste ; aide d'enrôlement en fenêtre glissante ; tests des gardes can(). Mutations : date, fuseau, fin future, can getEvent, can listPayouts, has_more, limite de trois, distincts.",
+        "Cycle 1 vérifié par l'orchestrateur (règle du porteur du 02/12/2026) : diff a6b84b41e relu, jest 606/606 (17 suites), tsc, eslint, prettier, i18n:status code 0. Reste avant la PR : motif de blocage à essayer après fusion avec WP15, navigateur réel."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP18-back-office-g/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
+      "subtasks": {
+        "T096": "done",
+        "T097": "done",
+        "T098": "done"
+      }
+    },
+    "WP19": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAFXMKXAPM9FH7QE2EWXXRB8",
+      "last_transition_at": "2026-12-22T22:23:34.314416+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Code et tests commites jusqu'a 73a39ccd9 ; pgTAP 120 suites, seuls les inventaires de roles du serveur partage restent rouges ; back-office a rejouer apres fusion des lanes i, n, p",
+        "Cycle 2 : trois points bloquants corrigés (0143, 0144, occurrence-map-c), session du caissier vérifiée sur la passerelle ; ADR-422, 423",
+        "Cycle 2 : relecture independante (agent sonnet), approuve sans constat bloquant ; remarques 1 et 2 corrigees ensuite, OP-N385 consigne"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/rattrapage-spec20-01MACG2E-coord/kitty-specs/rattrapage-spec20-01MACG2E/tasks/WP19-passerelle-balayages/review-cycle-2.md",
+        "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP19-passerelle-balayages/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 62886,
+      "shell_pid_created_at": "1797967589.779178",
+      "subtasks": {
+        "T049": "done",
+        "T050": "done",
+        "T051": "done",
+        "T052": "done",
+        "T099": "done",
+        "T100": "done"
+      }
+    },
+    "WP20": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAFXMQ279FDEJ5K3813RP6WJ",
+      "last_transition_at": "2026-12-22T22:23:37.543790+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Lanes réunies, documents alignés, ADR-422 et ADR-424 codés",
+        "Relecture par un agent distinct : rejet, corrections f4132e730 vérifiées par lui, dernier constat (note C, 503) corrigé en 9311d5974 selon son texte, vérifié par l'orchestrateur",
+        "Commits postérieurs à l'approbation (délais jest, semis de démonstration), relus par un relecteur distinct",
+        "Approuvé sur 4cbd0d310 : délais jest et semis de démonstration"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "reference": "relecture distincte de 257a4767c..4cbd0d310",
+        "reviewer": "relecteur-sonnet-rs",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 65118,
+      "shell_pid_created_at": "1797968213.627687",
+      "subtasks": {
+        "T057": "done",
+        "T058": "done",
+        "T059": "done",
+        "T101": "done",
+        "T102": "done",
+        "T103": "done"
+      }
+    },
+    "WP21": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAFXJXNAFHY86W0XJZBC08DZ",
+      "last_transition_at": "2026-12-22T22:22:38.762865+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Plan alignment-plan.md : 27 lots L0 a L20c, 41 lignes en lots + 8 renvois ; aucun code ; 5 lignes affaiblissantes bloquees par L0 (OP, ADR, test de limite, PRD/PROMPTS) et detail porteur ; AL-046/057 bornes au porteur ; 5 lectures a confirmer (sec.2)",
+        "Review passed: 49 lignes couvertes (41 en lots L0-L20, 8 renvoyees); reserves L6/L7 LEGACY et L0 (AL-052, OP-N227) a traiter a la creation des lots"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/rattrapage-spec20-01MACG2E-coord/kitty-specs/rattrapage-spec20-01MACG2E/tasks/WP21-decoupage-alignements/review-cycle-1.md",
+        "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP21-decoupage-alignements/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 9652,
+      "shell_pid_created_at": "1797880956.849781",
+      "subtasks": {
+        "T104": "done",
+        "T105": "done",
+        "T106": "done"
+      }
+    }
+  }
+}

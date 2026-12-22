@@ -91,6 +91,7 @@ export class ActivationService {
         {
           operatorId: actor.operatorId,
           cashSessionId: actor.cashSession?.id ?? null,
+          userId: actor.userId,
           deviceId: actor.device.deviceId,
           audit: actor.audit,
           language,

@@ -4,6 +4,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'cash_session_other_lines.dart';
 import 'cash_session_status.dart';
 import 'last_count.dart';
 import 'timestamp.dart';
@@ -32,6 +33,7 @@ class CashSession {
     this.cashCloseTransactionId,
     this.difference,
     this.cashDiffAnomalyId,
+    this.otherLines,
   });
 
   factory CashSession.fromJson(Map<String, Object?> json) =>
@@ -75,6 +77,12 @@ class CashSession {
   final int? difference;
   @JsonKey(name: 'cash_diff_anomaly_id')
   final String? cashDiffAnomalyId;
+
+  /// Moyens « Autre » de la session : déclaré, et après la fermeture seulement `expected_amount` et.
+  /// `difference` (comme `CashSession.expected_amount`) ; `null` pour la vue `AGENT` avant la fermeture.
+  ///
+  @JsonKey(name: 'other_lines')
+  final List<CashSessionOtherLines>? otherLines;
 
   Map<String, Object?> toJson() => _$CashSessionToJson(this);
 }

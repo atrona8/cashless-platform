@@ -45,5 +45,10 @@
   "wd.7": "Domenica",
   "col.day": "Giorno",
   "col.label": "Etichetta",
-  "combo.empty": "Nessuna scelta disponibile."
+  "combo.empty": "Nessuna scelta disponibile.",
+  "subtitle.operator": "I suoi giorni di chiusura e quelli del paese: nessun versamento è datato in quei giorni.",
+  "tabs.label": "Calendario da consultare",
+  "tab.mine": "I miei giorni di chiusura",
+  "tab.country": "Giorni del paese",
+  "add.help.operator": "Il giorno vale solo per i suoi versamenti."
 }

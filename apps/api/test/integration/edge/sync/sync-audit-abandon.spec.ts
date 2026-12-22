@@ -63,7 +63,10 @@ describe('audit toléré, ordres locaux, lot abandonné', () => {
     const site = await seedSite(owner, world);
     const reply = await post(
       site,
-      makeBatch(site, purchases(site, 2), { extra: { staff_token_audit: [staff(1), staff(2)] } }),
+      makeBatch(site, purchases(site, 2), {
+        // Route de la passerelle pour une recharge au guichet (ADR-351, migration 0142).
+        extra: { staff_token_audit: [staff(1), staff(2, { route: 'createDeskTopup' })] },
+      }),
     );
     expect(reply.status).toBe(200);
     expect(

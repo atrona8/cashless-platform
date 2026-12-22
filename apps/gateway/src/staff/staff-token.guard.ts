@@ -21,7 +21,7 @@
 //   6. personne `ACTIVE` avec un rôle habilité dans l'état répliqué ;
 //   7. ligne d'audit `STAFF_TOKEN_TOLERATED`, dans la transaction de l'opération (`tolerance-audit`).
 // « Maintenant » est `GatewayClock.now()`, jamais l'horloge système. La tolérance ne vaut que pour
-// `activateMedia`, `takeDeposit` et `createCashTopup`, jamais ailleurs ni au central.
+// `activateMedia`, `takeDeposit` et `createDeskTopup`, jamais ailleurs ni au central.
 //
 // Le garde fait les conditions 1 à 6 dans une transaction de lecture ; chaque opération refait 2 à
 // 6 dans SA transaction (`StaffAuthorizer.authorize`) puis écrit la condition 7 : l'état qui compte
@@ -91,6 +91,8 @@ export interface CashSessionRow {
 
 export interface StaffAuthorization {
   claims: StaffClaims;
+  /** Personne liée au terminal par sa session (ADR-361), jamais lue de la requête. */
+  userId: string;
   /** Session de caisse du terminal (ouverte), ou la session citée ; `null` si aucune. */
   session: CashSessionRow | null;
   /** Présent si, et seulement si, le jeton est expiré et toléré : à auditer (condition 7). */
@@ -199,7 +201,7 @@ export class StaffAuthorizer {
     const session = await this.findSession(tx, ctx);
     if (!expired) {
       await this.assertPerson(tx, userId, false);
-      return { claims, session, tolerated: null };
+      return { claims, userId, session, tolerated: null };
     }
     // --- jeton expiré : tolérance R-20, dans l'ordre -------------------------------------------
     if (!TOLERANCE_ROUTES.has(ctx.route)) throw new StaffTokenRefused(0, 'route sans tolérance');
@@ -245,6 +247,7 @@ export class StaffAuthorizer {
     if (claims.jti === null) throw new StaffTokenRefused(7, 'jti absent : audit impossible');
     return {
       claims,
+      userId,
       session,
       tolerated: {
         subject: claims.subject,

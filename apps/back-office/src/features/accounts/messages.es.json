@@ -38,5 +38,8 @@
   "wallet": "monedero {id}",
   "desk": "caja {n}",
   "channel.CARD": "Tarjeta",
-  "channel.OTHER": "Otro medio"
+  "channel.OTHER": "Otro medio",
+  "purpose.OTHER_PAYMENT": "Pagos «Otro» recibidos",
+  "channel.TPE": "Tarjeta en datáfono",
+  "channel.TRANSFER": "Transferencia bancaria"
 }

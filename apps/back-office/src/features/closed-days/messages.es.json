@@ -45,5 +45,10 @@
   "wd.7": "Domingo",
   "col.day": "Día",
   "col.label": "Etiqueta",
-  "combo.empty": "No hay ninguna opción disponible."
+  "combo.empty": "No hay ninguna opción disponible.",
+  "subtitle.operator": "Sus días cerrados y los del país: ningún pago se fecha en esos días.",
+  "tabs.label": "Calendario que consultar",
+  "tab.mine": "Mis días cerrados",
+  "tab.country": "Días del país",
+  "add.help.operator": "El día solo se aplica a sus pagos."
 }

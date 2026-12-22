@@ -68,6 +68,18 @@ const TEMPLATES: Record<string, Record<Language, Template>> = {
     en: (v) =>
       `deposit_cash_return_single_max: ${v.requested} exceeds the maximum set by the operator, ${v.limit} (${v.source}).`,
   },
+  'operator.other_payment_proof_threshold_cap': {
+    fr: (v) =>
+      `other_payment_proof_threshold : ${v.requested} dépasse le maximum fixé par le prestataire, ${v.limit} (${v.source}).`,
+    en: (v) =>
+      `other_payment_proof_threshold: ${v.requested} exceeds the maximum set by the operator, ${v.limit} (${v.source}).`,
+  },
+  'operator.other_payment_supervisor_threshold_cap': {
+    fr: (v) =>
+      `other_payment_supervisor_threshold : ${v.requested} dépasse le maximum fixé par le prestataire, ${v.limit} (${v.source}).`,
+    en: (v) =>
+      `other_payment_supervisor_threshold: ${v.requested} exceeds the maximum set by the operator, ${v.limit} (${v.source}).`,
+  },
 };
 
 const FALLBACK: Record<Language, Template> = {

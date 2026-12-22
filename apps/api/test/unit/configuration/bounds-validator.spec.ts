@@ -34,7 +34,10 @@ describe('bornes fixes du catalogue', () => {
       if (type.kind !== 'int') return;
       // Les deux délais en ligne sont liés : la valeur testée seule ne doit pas déclencher la règle croisée.
       const current = { online_connect_timeout_ms: 1000, online_total_timeout_ms: 6000 };
-      const context: BoundsContext = { level: 'EVENT', current };
+      const { levels } = SETTINGS_CATALOG.get(key)!;
+      // Les limites d'enrôlement (mission RS) ne se règlent qu'au niveau du prestataire.
+      const level = levels.includes('EVENT') ? 'EVENT' : levels[0]!;
+      const context: BoundsContext = { level, current };
       const alone = (value: number) =>
         findViolations({ [key]: value }, context).filter((v) => v.rule === 'catalog.range');
       expect(alone(type.min)).toEqual([]);

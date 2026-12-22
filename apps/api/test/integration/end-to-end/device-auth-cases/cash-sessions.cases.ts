@@ -1,5 +1,5 @@
 // Cas de la matrice des preuves pour les routes de session de caisse (mission 6, lot WP08, T042 ; C-003 ;
-// OP-N70) : `POST /cash-sessions` et `POST /cash-sessions/{}/counts` (terminal ET personne, `@CounterAuth`),
+// OP-N70) : `POST /cash-sessions` (terminal ET personne, `@CounterAuth`), `POST /cash-sessions/{}/counts`,
 // `POST /cash-sessions/{}/close` et `GET /cash-sessions/{}` (garde exclusive `TerminalOrPersonGuard`, chemin
 // terminal : trois preuves ET `X-Staff-Authorization`, sans repli sur la personne seule).
 //
@@ -26,6 +26,7 @@ export function cases(): Record<string, RouteCase> {
     'POST /cash-sessions/{}/counts': {
       server: 'api',
       counter: true,
+      exclusive: 'person',
       path: () => `/cash-sessions/${sessionId}/counts`,
       body: () => ({ counted_amount: 1000, counted_at: new Date().toISOString() }),
       idempotencyKey: (c, who) => c.seqKey(who),

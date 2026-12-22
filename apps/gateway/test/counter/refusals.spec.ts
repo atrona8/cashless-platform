@@ -114,12 +114,13 @@ describe('ligne « Ouverture, relève, fermeture de session de caisse ou de vend
     const media = await seedMedia(bench);
     const before = await snapshot();
     const r = await counterRequest(bench, lone, {
-      path: '/v1/topups/cash',
+      path: '/v1/topups/desk',
       key: `${lone.serial}:1`,
       epoch: 3,
       body: {
         amount: 100,
         currency: 'XOF',
+        method: 'CASH',
         occurred_at: bench.clock.now().toISOString(),
         tap: tapOf(media, bench),
       },
@@ -137,12 +138,13 @@ describe('autorité hors ACTIVE : aucun guichet servi', () => {
     await bench.q(`UPDATE edge_authority SET state = 'STALE'`);
     const before = await snapshot();
     const r = await counterRequest(bench, device, {
-      path: '/v1/topups/cash',
+      path: '/v1/topups/desk',
       key: key(),
       epoch: 3,
       body: {
         amount: 100,
         currency: 'XOF',
+        method: 'CASH',
         occurred_at: bench.clock.now().toISOString(),
         tap: tapOf(media, bench),
       },

@@ -8,6 +8,7 @@ import {
   type Line,
 } from '../../types';
 import { balanced, push, requireId, requirePositive } from '../festival/lines';
+import { OTHER_METHOD_SUFFIXES, type OtherMethod } from '../festival/topup';
 
 export interface CashClosePayload {
   cashDesk: string;
@@ -15,19 +16,35 @@ export interface CashClosePayload {
   counted: bigint;
   /** Solde théorique de la caisse. */
   expected: bigint;
+  /** Moyens « Autre » utilisés dans la session : attendu et total déclaré (ADR-351). */
+  others?: readonly { method: OtherMethod; expected: bigint; declared: bigint }[];
 }
 
-/** Fermeture de caisse : le compté part en transit ; l'écart (manque ou surplus) va aux pertes de `cash_diff_bearer`. */
+/**
+ * Fermeture de caisse : le compté et les totaux « Autre » déclarés partent en transit, la caisse et
+ * les comptes `A-AUTRE-*` sont soldés au théorique ; l'écart total (manque ou surplus) va aux
+ * pertes de `cash_diff_bearer`.
+ */
 export function buildCashClose(
   command: LedgerCommand<'CASH_CLOSE', CashClosePayload>,
   ctx: BuildContext,
 ): Line[] {
-  const { cashDesk, counted, expected } = command.payload;
+  const { cashDesk, counted, expected, others = [] } = command.payload;
   // Théorique nul accepté (surplus seul) ; compté nul accepté (manque total) ; les deux nuls : rien à écrire.
   if (expected < 0n)
     throw new BuildError('VALIDATION_FAILED', 'solde théorique de la caisse : montant négatif');
   if (counted < 0n) throw new BuildError('VALIDATION_FAILED', 'espèces comptées : montant négatif');
-  if (counted === 0n && expected === 0n)
+  for (const other of others) {
+    if (other.expected < 0n || other.declared < 0n)
+      throw new BuildError('VALIDATION_FAILED', `moyen ${other.method} : montant négatif`);
+    if (!Object.hasOwn(OTHER_METHOD_SUFFIXES, other.method))
+      throw new BuildError('VALIDATION_FAILED', 'moyen « Autre » inconnu');
+  }
+  if (
+    counted === 0n &&
+    expected === 0n &&
+    others.every((o) => o.expected === 0n && o.declared === 0n)
+  )
     throw new BuildError(
       'VALIDATION_FAILED',
       'fermeture de caisse sans écriture : compté et théorique nuls',
@@ -35,14 +52,18 @@ export function buildCashClose(
   const { config } = ctx;
   const { org, ope } = partyAccounts(config);
   const lines: Line[] = [];
-  push(lines, money('A-TRANSIT'), counted);
+  const declared = others.reduce((sum, o) => sum + o.declared, 0n);
+  const otherExpected = others.reduce((sum, o) => sum + o.expected, 0n);
+  push(lines, money('A-TRANSIT'), counted + declared);
   // Manque : débit des pertes ; surplus : crédit du même compte.
   push(
     lines,
     config.cashDiffBearer === 'OPERATOR' ? ope('OPE_PERTES') : org('ORG_PERTES'),
-    expected - counted,
+    expected + otherExpected - counted - declared,
   );
   push(lines, money(`A-CAISSE-${requireId(cashDesk, 'caisse')}`), -expected);
+  for (const o of others)
+    push(lines, money(`A-AUTRE-${OTHER_METHOD_SUFFIXES[o.method]}`), -o.expected);
   return balanced(lines);
 }
 

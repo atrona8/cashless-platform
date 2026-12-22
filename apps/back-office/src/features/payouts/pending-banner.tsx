@@ -8,7 +8,7 @@ import { PayeeLabel } from './payee-label';
 
 export interface PendingBatch {
   approvalId: string;
-  lines: Array<{ beneficiary: string; amount: number; currency: string }>;
+  lines: Array<{ beneficiary: string; amount: number; currency: string; legal?: true }>;
 }
 
 /** Lecture des lignes figées dans la demande rendue (jamais recalculées, ni sommées). */
@@ -20,11 +20,20 @@ export function batchFromRequest(r: {
   const lines = Array.isArray(raw)
     ? raw.flatMap((l: unknown) => {
         const o = l as Record<string, unknown>;
-        return typeof o?.amount === 'number' &&
-          typeof o.beneficiary_party_id === 'string' &&
-          typeof o.currency === 'string'
-          ? [{ beneficiary: o.beneficiary_party_id, amount: o.amount, currency: o.currency }]
-          : [];
+        if (typeof o?.amount !== 'number' || typeof o.currency !== 'string') return [];
+        const { amount, currency, beneficiary_party_id: id } = o;
+        // La charge du compte légal porte l'identifiant du prestataire : sa nature se lit d'abord.
+        if (o.beneficiary_kind === 'LEGAL') {
+          return [
+            {
+              beneficiary: typeof id === 'string' ? id : '',
+              amount,
+              currency,
+              legal: true as const,
+            },
+          ];
+        }
+        return typeof id === 'string' ? [{ beneficiary: id, amount, currency }] : [];
       })
     : [];
   return { approvalId: String(r.approval_request_id), lines };
@@ -53,8 +62,8 @@ export function PendingBatchBanner({
         <ul className="mt-1 list-disc pl-5 text-sm">
           {batch.lines.map((l, i) => (
             <li key={`${l.beneficiary}:${i}`}>
-              <PayeeLabel kind={kinds?.get(l.beneficiary)} id={l.beneficiary} /> :{' '}
-              <Money minor={l.amount} currency={l.currency} />
+              <PayeeLabel kind={l.legal ? 'LEGAL' : kinds?.get(l.beneficiary)} id={l.beneficiary} />{' '}
+              : <Money minor={l.amount} currency={l.currency} />
             </li>
           ))}
         </ul>

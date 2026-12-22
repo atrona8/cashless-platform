@@ -1,13 +1,16 @@
-// Intégration (mission J, WP07 ; FR-007, SC-004) : en modèle PLATFORM, les droits des commerçants, de l'organisateur
-// et du prestataire forment UN droit du prestataire, payé en un seul versement ; la plateforme garde le sien. Le
-// justificatif liste chaque droit soldé. En LEGACY, rien ne change. Toute demande, approbation, confirmation et
-// lecture passe par la ROUTE ; les droits sont amorcés par des ajustements à deux personnes (amorçage seulement).
+// Intégration (mission J, WP07 ; FR-007, SC-004) : en modèle PLATFORM, les droits des commerçants,
+// de l'organisateur et du prestataire forment UN droit du prestataire, payé en un seul versement ;
+// la plateforme garde le sien. Le justificatif liste chaque droit soldé. En LEGACY, rien ne change.
+// Le versement unique est préparé par le système, validé par la plateforme, et son résultat saisi
+// puis validé par deux personnes (ADR-397, ADR-418 ; ADR-411) : plus aucune demande du prestataire.
+// Toute action passe par la ROUTE ; les droits sont amorcés par des ajustements à deux personnes et
+// la préparation est celle de la base (amorçage seulement).
 import { randomUUID } from 'node:crypto';
 import { withOwner } from '../../support/db';
 import type { TestPerson } from '../../support/fake-idp';
 import { ownerRows } from '../../support/media-fixtures';
 import { send, type TerminalResponse } from '../../support/test-terminal';
-import { PlatformWorld } from './platform-fixtures';
+import { PlatformWorld, settleEvent } from './platform-fixtures';
 
 jest.setTimeout(240_000);
 
@@ -15,9 +18,10 @@ const MSISDN = '+221770000001';
 
 describe('versement unique au prestataire (modèle PLATFORM)', () => {
   let x: PlatformWorld;
-  let operator2: TestPerson;
   let operatorB: TestPerson;
   let organizer2: TestPerson;
+  let operator2: TestPerson;
+  let platform2: TestPerson;
   let fundSeq = 0;
   let ledger = '';
 
@@ -40,6 +44,10 @@ describe('versement unique au prestataire (modèle PLATFORM)', () => {
       operator2 = await person(w.ops.a, 'OPERATOR_ADMIN', w.ops.a);
       operatorB = await person(w.ops.b, 'OPERATOR_ADMIN', w.ops.b);
       organizer2 = await person(w.ops.a, 'ORGANIZER_ADMIN', w.ids.organizerA);
+      platform2 = await w.idp.createPerson(db, {
+        operatorId: null,
+        roles: [{ role: 'PLATFORM_ADMIN', scopeType: 'PLATFORM' }],
+      });
       await db.query(`SELECT set_config('app.operator_id', $1, false)`, [w.ops.a]);
       // Comptes d'argent de sortie du moyen Wave (autorisés à passer en négatif : amorçage), sur chaque grand livre.
       for (const [lg, owner] of [
@@ -55,6 +63,8 @@ describe('versement unique au prestataire (modèle PLATFORM)', () => {
         );
       }
     });
+    await settleEvent(w.ops.a, x.p.eventId, w.operatorAdminA.userId);
+    await fund('A-BANQUE', -100_000);
   });
   afterAll(async () => {
     await x.close();
@@ -172,6 +182,32 @@ describe('versement unique au prestataire (modèle PLATFORM)', () => {
       [batchId],
     );
 
+  /** Préparation par la base ; identifiant du versement préparé, ou `undefined`. */
+  async function prepare(): Promise<string | undefined> {
+    await ownerRows('SELECT ops_prepare_due_payouts(clock_timestamp())');
+    const rows = await ownerRows<{ id: string }>(
+      `SELECT id FROM payout WHERE ledger_id = $1 AND status = 'PREPARED'`,
+      [ledger],
+    );
+    return rows[0]?.id;
+  }
+
+  /** Validation, saisie puis validation du résultat par la plateforme. */
+  async function pay(id: string, reference: string): Promise<void> {
+    const validated = await bo('POST', `/payouts/${id}/validation`, x.w.platformAdmin);
+    expect(validated.status).toBe(200);
+    const entered = await bo('POST', `/payouts/${id}/confirm`, x.w.platformAdmin, {
+      outcome: 'CONFIRMED',
+      external_reference: reference,
+    });
+    expect(entered.status).toBe(200);
+    const done = await bo('POST', `/payouts/${id}/result-validation`, platform2, {
+      result_entry_no: entered.body.result_entry_no,
+    });
+    expect(done.status).toBe(200);
+    expect(done.body.status).toBe('CONFIRMED');
+  }
+
   let m1: Awaited<ReturnType<typeof merchant>>;
   let m2: Awaited<ReturnType<typeof merchant>>;
   let payoutId = '';
@@ -197,39 +233,22 @@ describe('versement unique au prestataire (modèle PLATFORM)', () => {
     });
   });
 
-  it('2. lot : commerçant ou organisateur refusé, montant faux refusé, montant exact accepté puis soldé', async () => {
+  it('2. aucune demande du prestataire ; le versement préparé solde les droits', async () => {
     const merchantRes = await request([line(m1.partyId, 12_000)]);
     expect(merchantRes.status).toBe(422);
     const organizerRes = await request([line(x.w.ids.organizerA, 5_000)]);
     expect(organizerRes.status).toBe(422);
     const otherOperator = await request([line(x.w.ops.b, 26_500)]);
     expect(otherOperator.status).toBe(422);
-    // Montant faux : en dessous (ne solde pas tout) et au-dessus du droit unique.
-    for (const amount of [26_499, 26_501]) {
-      const res = await request([line(x.w.ops.a, amount)]);
-      expect(res.status).toBe(409);
-      expect(res.body.code).toBe('PAYOUT_EXCEEDS_ENTITLEMENT');
-    }
-    const { id, approved } = await batch([line(x.w.ops.a, 26_500)], x.w.operatorAdminA, operator2);
-    expect(approved.status).toBe(200);
-    expect(approved.body.status).toBe('EXECUTED');
-    const [payout] = await payoutOf(id);
-    payoutId = payout!.id;
-    expect(payout).toMatchObject({
-      status: 'INITIATED',
-      amount: '26500',
-      beneficiary_id: x.w.ops.a,
-    });
-    // Pendant le versement, le droit est dû au prestataire : plus rien de disponible, rien de payé deux fois.
-    const operator = (await entitlements()).find((r) => r.party_kind === 'OPERATOR')!;
-    expect(operator).toMatchObject({ available: 0, pending_payouts: 26_500 });
-    expect((await request([line(x.w.ops.a, 26_500)])).status).toBe(409);
-    const confirmed = await bo('POST', `/payouts/${payoutId}/confirm`, x.w.operatorAdminA, {
-      outcome: 'CONFIRMED',
-      external_reference: 'WAVE-PLT-1',
-    });
-    expect(confirmed.status).toBe(200);
-    expect(confirmed.body.status).toBe('CONFIRMED');
+    const own = await request([line(x.w.ops.a, 26_500)]);
+    expect([own.status, own.body.code]).toEqual([409, 'PAYOUT_TRANSITION_REFUSED']);
+    payoutId = (await prepare())!;
+    const [payout] = await ownerRows<{ amount: string; beneficiary_id: string }>(
+      'SELECT amount::text, beneficiary_id FROM payout WHERE id = $1',
+      [payoutId],
+    );
+    expect(payout).toEqual({ amount: '26500', beneficiary_id: x.w.ops.a });
+    await pay(payoutId, 'VIR-PLT-1');
     // Après confirmation (settle_payout), tous les droits regroupés sont à 0 ; celui de la plateforme reste.
     expect(await openClaims()).toBe(0);
     expect((await entitlements()).find((r) => r.party_kind === 'PLATFORM')!.available).toBe(900);
@@ -278,14 +297,14 @@ describe('versement unique au prestataire (modèle PLATFORM)', () => {
     expect((await bo('GET', `${path}?payout_id=${payoutId}`, operatorB)).status).toBe(404);
   });
 
-  it('3b. fige la limite d’ADR-315 et d’OP-N237 : un PLATFORM_ADMIN reçoit 403 ; ce test échouera le jour où l’accès sera élargi', async () => {
-    // Personne de la plateforme (sans prestataire), versement existant et payout_id valide : 403, pas 200 ni 404.
+  it('3b. OP-N237 levé pour le versement : un PLATFORM_ADMIN lit le justificatif', async () => {
     const res = await bo(
       'GET',
       `/ledgers/${ledger}/operator-payout-justification?payout_id=${payoutId}`,
       x.w.platformAdmin,
     );
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(200);
+    expect(res.body.total).toBe(26_500);
   });
 
   it('4. créance : droit réduit d’autant ; droit nul ou négatif : aucun versement', async () => {
@@ -294,15 +313,11 @@ describe('versement unique au prestataire (modèle PLATFORM)', () => {
     await fund('L-OPE-PERTES', -3_000);
     const operator = (await entitlements()).find((r) => r.party_kind === 'OPERATOR')!;
     expect(operator).toMatchObject({ net_claim: 7_000, available: 7_000 });
-    // Le versement ne laisse pas la créance de côté : 10 000 (les droits du commerçant seuls) est refusé.
-    const over = await request([line(x.w.ops.a, 10_000)]);
-    expect(over.status).toBe(409);
-    const { id, approved } = await batch([line(x.w.ops.a, 7_000)], x.w.operatorAdminA, operator2);
-    expect(approved.body.status).toBe('EXECUTED');
-    const [payout] = await payoutOf(id);
+    // Le versement préparé ne laisse pas la créance de côté.
+    const id = (await prepare())!;
     const res = await bo(
       'GET',
-      `/ledgers/${ledger}/operator-payout-justification?payout_id=${payout!.id}`,
+      `/ledgers/${ledger}/operator-payout-justification?payout_id=${id}`,
       x.w.operatorAdminA,
     );
     expect(res.body.total).toBe(7_000);
@@ -314,21 +329,14 @@ describe('versement unique au prestataire (modèle PLATFORM)', () => {
     );
     expect(amounts.get(m3.code)).toBe(10_000);
     expect(amounts.get('L-OPE-PERTES')).toBe(-3_000);
-    await bo('POST', `/payouts/${payout!.id}/confirm`, x.w.operatorAdminA, {
-      outcome: 'CONFIRMED',
-      external_reference: 'WAVE-PLT-2',
-    });
+    await pay(id, 'VIR-PLT-2');
     expect(await openClaims()).toBe(0);
     // Somme des droits nets négative (créance supérieure aux droits restants) : aucun versement possible.
     await merchant(x.p.eventId, ledger, 2_000);
     await fund('L-OPE-PERTES', -3_000);
     const negative = (await entitlements()).find((r) => r.party_kind === 'OPERATOR')!;
     expect(negative).toMatchObject({ net_claim: -1_000, available: 0 });
-    for (const amount of [1_000, 2_000]) {
-      const res = await request([line(x.w.ops.a, amount)]);
-      expect(res.status).toBe(409);
-      expect(res.body.code).toBe('PAYOUT_EXCEEDS_ENTITLEMENT');
-    }
+    expect(await prepare()).toBeUndefined();
   });
 
   it('5. LEGACY : un versement à un commerçant fonctionne comme avant', async () => {
@@ -352,6 +360,55 @@ describe('versement unique au prestataire (modèle PLATFORM)', () => {
       amount: '4000',
       beneficiary_id: m.partyId,
     });
+    // En LEGACY, la plateforme ne saisit aucun résultat (inchangé).
+    const platform = await bo('POST', `/payouts/${payout!.id}/confirm`, x.w.platformAdmin, {
+      outcome: 'CONFIRMED',
+      external_reference: 'PLT-LEGACY',
+    });
+    expect(platform.status).toBe(403);
+    // Les cinq écritures de la plateforme : refusées avant toute transaction du prestataire.
+    for (const [path, body] of [
+      ['validation', {}],
+      ['block', { reason: 'Motif' }],
+      ['unblock', {}],
+      ['result-validation', { result_entry_no: 1 }],
+      ['result/reject', { result_entry_no: 1, reason: 'Motif' }],
+    ] as const) {
+      const res = await bo('POST', `/payouts/${payout!.id}/${path}`, x.w.platformAdmin, body);
+      expect([path, res.status]).toEqual([path, 403]);
+    }
+    const listed = await bo('GET', `/ledgers/${lg}/payouts`, x.w.organizerAdminA);
+    expect(listed.status).toBe(200);
+    // Compte légal en LEGACY : la base l'admettrait ; une charge falsifiée échoue à l'exécution.
+    await withOwner(async (db) => {
+      await db.query(`SELECT set_config('app.operator_id', $1, false)`, [x.w.ops.a]);
+      await db.query(
+        `INSERT INTO account (operator_id, ledger_id, code, family, purpose, normal_side,
+                              allow_negative)
+         SELECT $1, $2, 'L-LEGAL-CASSE', 'CLAIM', 'LEGAL_BREAKAGE', 'C', false
+          WHERE NOT EXISTS (SELECT 1 FROM account
+            WHERE ledger_id = $2 AND code = 'L-LEGAL-CASSE')`,
+        [x.w.ops.a, lg],
+      );
+    });
+    await fund('L-LEGAL-CASSE', 50, lg);
+    await fund('L-OPE-FRAIS', 50, lg);
+    const asked = await request([line(x.w.ops.a, 50)], x.w.operatorAdminA, lg);
+    expect(asked.status).toBe(202);
+    const forged = String(asked.body.approval_request_id);
+    await withOwner(async (db) => {
+      await db.query('SET session_replication_role = replica');
+      await db.query(
+        `UPDATE approval_request
+            SET payload = jsonb_set(payload, '{lines,0,beneficiary_kind}', '"LEGAL"')
+          WHERE id = $1`,
+        [forged],
+      );
+      await db.query('SET session_replication_role = DEFAULT');
+    });
+    const refused = await bo('POST', `/approval-requests/${forged}/approve`, operator2, {});
+    expect(refused.body.status).toBe('FAILED');
+    expect(await payoutOf(forged)).toHaveLength(0);
     // Pas de justificatif en LEGACY : la vue est vide, 404.
     const res = await bo(
       'GET',

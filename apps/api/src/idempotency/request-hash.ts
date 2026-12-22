@@ -16,6 +16,7 @@ import canonicalize from 'canonicalize';
 import type { Request } from 'express';
 import type { CustomerRequest } from '../customer-identity/customer-identity.port';
 import type { DeviceRequest } from '../device-identity/device-identity.port';
+import { ProblemException } from '../errors/problem';
 import type { PrincipalRequest } from '../identity/principal';
 
 /** Taille minimale de la clé, comme les autres secrets HMAC du serveur. */
@@ -34,7 +35,15 @@ export interface RequestCaller {
 /** Corps absent ou vide → `null` (même empreinte qu'un corps JSON `null`). */
 function canonicalBody(body: unknown): string {
   const value = body === undefined || body === '' ? null : body;
-  return canonicalize(value) ?? 'null';
+  try {
+    return canonicalize(value) ?? 'null';
+  } catch {
+    // RFC 8785 : ni moitié de paire Unicode ni nombre non fini. Un refus, jamais un `500`.
+    throw new ProblemException('VALIDATION_FAILED', {
+      status: 422,
+      detail: 'Corps : texte Unicode ou nombre invalide.',
+    });
+  }
 }
 
 export function requestHash(

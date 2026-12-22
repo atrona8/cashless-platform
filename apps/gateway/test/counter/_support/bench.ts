@@ -757,7 +757,7 @@ export async function postTopup(
 ): Promise<Response> {
   sequence += 1;
   return counterRequest(bench, device, {
-    path: '/v1/topups/cash',
+    path: '/v1/topups/desk',
     key: o.key ?? `${device.serial}:${sequence}`,
     epoch: o.epoch ?? 3,
     staff: o.staff,
@@ -765,6 +765,7 @@ export async function postTopup(
     body: {
       amount: o.amount ?? 1000,
       currency: 'XOF',
+      method: 'CASH',
       occurred_at: bench.clock.now().toISOString(),
       tap: tapOf(media, bench),
       ...o.body,
