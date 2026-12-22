@@ -1,12 +1,13 @@
 -- 0138 : photo du reçu, écarts, perte confirmée d'un achat « Autre ». Mission RS, lot WP05 (repris
 -- de la mission C, lot WP03) ; ADR-351, ADR-352, ADR-411 ; FR-109, FR-113 à FR-115, NFR-003,
 -- NFR-004, C-001, C-003 à C-005 ; écarts E4 de interfaces-guichet.md §0.
--- FICHIER A FAIRE RELIRE PAR UNE PERSONNE (octets de photo chiffrés, purge hors prestataire,
--- fonctions SECURITY DEFINER, perte d'argent confirmée) : l'agent qui l'a écrit ne le relit pas.
--- 1. receipt_photo : photo chiffrée par l'API (la base ne reçoit jamais de clair), RLS forcée,
---    immuable hors effacement ; une photo est exigée quand proof_kind = PHOTO (contrôle différé).
--- 2. purge_after : rapprochement ou perte confirmée + 90 jours, jamais repoussé ;
---    purge_receipt_photos efface à l'échéance.
+-- FICHIER A FAIRE RELIRE PAR UNE PERSONNE (photo chiffrée, effacement hors prestataire, fonctions
+-- SECURITY DEFINER, perte d'argent confirmée) : l'agent qui l'a écrit ne le relit pas.
+-- 1. receipt_upload et receipt_photo : AUCUN octet de photo en base (ADR-417) : l'API chiffre et
+--    range l'objet dans un stockage S3 privé ; la base garde la clé d'objet et l'empreinte du
+--    chiffré. Envoi déclaré avant l'objet ; photo exigée quand proof_kind = PHOTO (différé).
+-- 2. purge_after : rapprochement ou perte confirmée + 90 jours, jamais repoussé ; la maintenance
+--    réserve les clés à supprimer puis confirme la suppression.
 -- 3. Vue other_payment_gap : achats sans contre-passation, sans ligne rapprochée, sans perte.
 -- 4. OTHER_PAYMENT_LOSS et record_other_payment_loss.
 -- 5. Gardes de l'argent : rapprochement d'un achat au montant exact et par une seule ligne ; perte
@@ -14,36 +15,53 @@
 --    (décision du porteur du 22/12/2026, ADR-416).
 -- Aucun GRANT ni nom de rôle (post-roles.sql, section 28).
 
--- 1. receipt_photo --------------------------------------------------------------------------------
--- size_bytes : taille du CLAIR. ciphertext = iv(12) || chiffré || tag(16) (AES-256-GCM, WP07) :
--- sa longueur vaut donc size_bytes + 28. sha256 : empreinte du clair.
+-- 1. receipt_upload, receipt_photo ----------------------------------------------------------------
+-- Un envoi est déclaré (et validé) AVANT l'envoi de l'objet : un objet jamais rattaché à un achat
+-- est ainsi connu et effacé. claimed_at : réservé pour suppression, plus jamais rattachable.
+CREATE TABLE receipt_upload (
+  object_key  text PRIMARY KEY CHECK (object_key
+    ~ '^receipts/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'),
+  operator_id uuid NOT NULL REFERENCES party(id),
+  created_at  timestamptz NOT NULL DEFAULT clock_timestamp(),
+  linked_at   timestamptz,
+  claimed_at  timestamptz,
+  deleted_at  timestamptz,
+  CONSTRAINT receipt_upload_deleted_after_claim CHECK (deleted_at IS NULL OR claimed_at IS NOT NULL)
+);
+CREATE INDEX receipt_upload_pending_idx ON receipt_upload (created_at) WHERE deleted_at IS NULL;
+ALTER TABLE receipt_upload ENABLE ROW LEVEL SECURITY;
+ALTER TABLE receipt_upload FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON receipt_upload
+  USING (operator_id = current_setting('app.operator_id', true)::uuid)
+  WITH CHECK (operator_id = current_setting('app.operator_id', true)::uuid);
+
+-- size_bytes et sha256 : du CLAIR. cipher_sha256 : de l'objet chiffré, contrôlé par l'API à la
+-- lecture.
 CREATE TABLE receipt_photo (
   other_payment_id uuid PRIMARY KEY REFERENCES other_payment(id),
   operator_id      uuid NOT NULL REFERENCES party(id),
-  ciphertext       bytea,
+  object_key       text NOT NULL UNIQUE REFERENCES receipt_upload(object_key),
+  cipher_sha256    text NOT NULL CHECK (cipher_sha256 ~ '^[0-9a-f]{64}$'),
   kid              text NOT NULL CHECK (length(kid) BETWEEN 1 AND 64),
   media_type       text NOT NULL CHECK (media_type IN ('image/jpeg', 'image/png')),
   size_bytes       int NOT NULL CHECK (size_bytes BETWEEN 1 AND 2097152),
   sha256           text NOT NULL CHECK (sha256 ~ '^[0-9a-f]{64}$'),
   purge_after      timestamptz,
-  purged_at        timestamptz,
-  CONSTRAINT receipt_photo_purged_iff_empty CHECK ((ciphertext IS NULL) = (purged_at IS NOT NULL))
+  purged_at        timestamptz
 );
-CREATE INDEX receipt_photo_purge_idx ON receipt_photo (purge_after) WHERE ciphertext IS NOT NULL;
 ALTER TABLE receipt_photo ENABLE ROW LEVEL SECURITY;
 ALTER TABLE receipt_photo FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON receipt_photo
   USING (operator_id = current_setting('app.operator_id', true)::uuid)
   WITH CHECK (operator_id = current_setting('app.operator_id', true)::uuid);
 
--- Seuls changent : ciphertext -> NULL, purged_at et purge_after (NULL -> valeur, une fois).
+-- Seuls changent : purge_after et purged_at (NULL -> valeur, une fois).
 CREATE FUNCTION receipt_photo_immutable() RETURNS trigger
 LANGUAGE plpgsql SET search_path = public, pg_temp AS $$
 BEGIN
   IF TG_OP = 'UPDATE'
-     AND (to_jsonb(NEW) - 'ciphertext' - 'purged_at' - 'purge_after')
-         = (to_jsonb(OLD) - 'ciphertext' - 'purged_at' - 'purge_after')
-     AND (NEW.ciphertext IS NULL OR NEW.ciphertext IS NOT DISTINCT FROM OLD.ciphertext)
+     AND (to_jsonb(NEW) - 'purged_at' - 'purge_after')
+         = (to_jsonb(OLD) - 'purged_at' - 'purge_after')
      AND (OLD.purged_at IS NULL OR NEW.purged_at IS NOT DISTINCT FROM OLD.purged_at)
      AND (OLD.purge_after IS NULL OR NEW.purge_after IS NOT DISTINCT FROM OLD.purge_after) THEN
     RETURN NEW;
@@ -56,11 +74,21 @@ CREATE TRIGGER receipt_photo_immutable BEFORE UPDATE OR DELETE ON receipt_photo
 CREATE TRIGGER receipt_photo_no_truncate BEFORE TRUNCATE ON receipt_photo
   FOR EACH STATEMENT EXECUTE FUNCTION receipt_photo_immutable();
 
--- Écriture : la base n'a pas la clé et ne contrôle pas le contenu (contrôle de format dans l'API).
-CREATE FUNCTION store_receipt_photo(p_other_payment uuid, p_ciphertext bytea, p_kid text,
-                                    p_media_type text, p_size int, p_sha256 text)
+CREATE FUNCTION begin_receipt_upload(p_object_key text) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+DECLARE v_operator uuid := nullif(current_setting('app.operator_id', true), '')::uuid;
+BEGIN
+  PERFORM assert_tenant(v_operator);
+  INSERT INTO receipt_upload (object_key, operator_id) VALUES (p_object_key, v_operator);
+END $$;
+REVOKE ALL ON FUNCTION begin_receipt_upload(text) FROM PUBLIC;
+
+-- Rattachement. La base n'a ni la clé ni l'objet (format contrôlé dans l'API). Le verrou de l'envoi
+-- est commun avec claim_receipt_deletions : un envoi réservé (puis effacé) n'est jamais rattaché.
+CREATE FUNCTION store_receipt_photo(p_other_payment uuid, p_object_key text, p_cipher_sha256 text,
+                                    p_kid text, p_media_type text, p_size int, p_sha256 text)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
-DECLARE op other_payment%ROWTYPE;
+DECLARE op other_payment%ROWTYPE; u receipt_upload%ROWTYPE;
 BEGIN
   SELECT * INTO op FROM other_payment WHERE id = p_other_payment;
   IF NOT FOUND THEN
@@ -74,34 +102,45 @@ BEGIN
   IF p_size IS NULL OR p_size NOT BETWEEN 1 AND 2097152 THEN
     RAISE EXCEPTION 'Photo de reçu : taille invalide' USING ERRCODE = 'CL001';
   END IF;
-  IF p_ciphertext IS NULL OR octet_length(p_ciphertext) <> p_size + 28 THEN
-    RAISE EXCEPTION 'Photo de reçu : contenu chiffré incohérent avec la taille'
-      USING ERRCODE = 'CL001';
-  END IF;
   IF p_media_type IS NULL OR p_media_type NOT IN ('image/jpeg', 'image/png') THEN
     RAISE EXCEPTION 'Photo de reçu : type de média refusé' USING ERRCODE = 'CL001';
   END IF;
-  INSERT INTO receipt_photo (other_payment_id, operator_id, ciphertext, kid, media_type,
-                             size_bytes, sha256)
-  VALUES (op.id, op.operator_id, p_ciphertext, p_kid, p_media_type, p_size, p_sha256)
+  SELECT * INTO u FROM receipt_upload
+   WHERE object_key = p_object_key AND operator_id = op.operator_id FOR UPDATE;
+  IF NOT FOUND OR u.linked_at IS NOT NULL OR u.claimed_at IS NOT NULL THEN
+    RAISE EXCEPTION 'Photo de reçu : envoi inconnu, déjà rattaché ou réservé à l''effacement'
+      USING ERRCODE = 'CL001';
+  END IF;
+  INSERT INTO receipt_photo (other_payment_id, operator_id, object_key, cipher_sha256, kid,
+                             media_type, size_bytes, sha256)
+  VALUES (op.id, op.operator_id, u.object_key, p_cipher_sha256, p_kid, p_media_type, p_size,
+          p_sha256)
   ON CONFLICT (other_payment_id) DO NOTHING;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Photo de reçu : une photo existe déjà' USING ERRCODE = 'CL001';
   END IF;
+  UPDATE receipt_upload SET linked_at = clock_timestamp() WHERE object_key = u.object_key;
 END $$;
-REVOKE ALL ON FUNCTION store_receipt_photo(uuid, bytea, text, text, int, text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION store_receipt_photo(uuid, text, text, text, text, int, text) FROM PUBLIC;
 
--- Seul chemin de lecture du chiffré. Aucune ligne : absente, ou d'un autre prestataire. Effacée :
--- ciphertext NULL et purged_at renseigné. Le rôle du lecteur et l'audit sont tenus par l'API.
+-- Seul chemin de lecture de la clé d'objet. Aucune ligne : absente, ou d'un autre prestataire.
+-- Échue (dès l'échéance, objet encore présent) ou effacée : object_key NULL. Le rôle du lecteur et
+-- l'audit sont tenus par l'API.
 CREATE FUNCTION read_receipt_photo(p_other_payment uuid)
-RETURNS TABLE (ciphertext bytea, kid text, media_type text, purged_at timestamptz)
+RETURNS TABLE (object_key text, cipher_sha256 text, kid text, media_type text,
+               purged_at timestamptz, expired boolean)
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
 #variable_conflict use_column
 DECLARE v_operator uuid := nullif(current_setting('app.operator_id', true), '')::uuid;
 BEGIN
   PERFORM assert_tenant(v_operator);
-  RETURN QUERY SELECT r.ciphertext, r.kid, r.media_type, r.purged_at FROM receipt_photo r
-                WHERE r.other_payment_id = p_other_payment AND r.operator_id = v_operator;
+  RETURN QUERY
+    SELECT CASE WHEN r.purged_at IS NULL AND NOT x.expired THEN r.object_key END,
+           r.cipher_sha256, r.kid, r.media_type, r.purged_at, x.expired
+      FROM receipt_photo r
+     CROSS JOIN LATERAL (SELECT coalesce(r.purge_after <= statement_timestamp(), false)
+                                  AS expired) x
+     WHERE r.other_payment_id = p_other_payment AND r.operator_id = v_operator;
 END $$;
 REVOKE ALL ON FUNCTION read_receipt_photo(uuid) FROM PUBLIC;
 
@@ -151,26 +190,54 @@ CREATE TRIGGER receipt_photo_purge_on_loss AFTER UPDATE OF loss_tx_id ON other_p
 -- Sans prestataire de session, comme purge_psp_event_bodies (0038) : suppose un propriétaire qui
 -- ignore la RLS forcée (limite héritée des ops_*, post-roles § 12c). Renforcement : avec un
 -- propriétaire soumis à la RLS, elle ne rend pas 0 en silence (photos gardées), elle échoue.
--- La date de l'appelant ne dépasse jamais l'heure du serveur (échéance et purged_at) : sans erreur,
--- pour qu'une horloge un peu en avance n'arrête pas le travail.
-CREATE FUNCTION purge_receipt_photos(p_now timestamptz) RETURNS integer
+-- Effacement (processus de maintenance), en trois temps : réserver, supprimer dans S3, confirmer.
+-- Sans prestataire de session, à l'heure du serveur : suppose un propriétaire qui ignore la RLS
+-- forcée (limite héritée des ops_*, post-roles § 12c) ; sinon elles échouent au lieu de ne rien
+-- rendre (photos gardées en silence). La maintenance ne reçoit que des clés d'objet.
+CREATE FUNCTION claim_receipt_deletions(p_limit int) RETURNS SETOF text
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
-DECLARE v_n integer; v_now timestamptz;
 BEGIN
-  IF p_now IS NULL THEN
-    RAISE EXCEPTION 'Effacement des photos : date obligatoire' USING ERRCODE = 'CL001';
+  IF p_limit IS NULL OR p_limit NOT BETWEEN 1 AND 1000 THEN
+    RAISE EXCEPTION 'Effacement des photos : taille de lot invalide' USING ERRCODE = 'CL001';
   END IF;
-  IF row_security_active('public.receipt_photo') THEN
+  IF row_security_active('public.receipt_upload') THEN
     RAISE EXCEPTION 'Effacement des photos : le propriétaire est soumis à la RLS'
       USING ERRCODE = 'insufficient_privilege';
   END IF;
-  v_now := least(p_now, clock_timestamp());
-  UPDATE receipt_photo SET ciphertext = NULL, purged_at = v_now
-   WHERE ciphertext IS NOT NULL AND purge_after IS NOT NULL AND purge_after <= v_now;
-  GET DIAGNOSTICS v_n = ROW_COUNT;
-  RETURN v_n;
+  RETURN QUERY
+    UPDATE receipt_upload c SET claimed_at = clock_timestamp()
+     WHERE c.object_key IN (
+       SELECT u.object_key FROM receipt_upload u
+        WHERE u.deleted_at IS NULL
+          AND (u.claimed_at IS NULL
+               OR u.claimed_at <= clock_timestamp() - interval '15 minutes')
+          AND ((u.linked_at IS NULL AND u.created_at <= clock_timestamp() - interval '24 hours')
+               OR EXISTS (SELECT 1 FROM receipt_photo p
+                           WHERE p.object_key = u.object_key
+                             AND p.purge_after <= clock_timestamp()))
+        ORDER BY u.created_at LIMIT p_limit
+          FOR UPDATE SKIP LOCKED)
+    RETURNING c.object_key;
 END $$;
-REVOKE ALL ON FUNCTION purge_receipt_photos(timestamptz) FROM PUBLIC;
+REVOKE ALL ON FUNCTION claim_receipt_deletions(int) FROM PUBLIC;
+
+-- L'objet est supprimé : on date l'effacement. Rejouable ; refusé pour une clé non réservée.
+CREATE FUNCTION confirm_receipt_deletion(p_object_key text) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+BEGIN
+  IF row_security_active('public.receipt_upload') THEN
+    RAISE EXCEPTION 'Effacement des photos : le propriétaire est soumis à la RLS'
+      USING ERRCODE = 'insufficient_privilege';
+  END IF;
+  UPDATE receipt_upload SET deleted_at = coalesce(deleted_at, clock_timestamp())
+   WHERE object_key = p_object_key AND claimed_at IS NOT NULL;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Effacement des photos : clé non réservée' USING ERRCODE = 'CL001';
+  END IF;
+  UPDATE receipt_photo SET purged_at = clock_timestamp()
+   WHERE object_key = p_object_key AND purged_at IS NULL;
+END $$;
+REVOKE ALL ON FUNCTION confirm_receipt_deletion(text) FROM PUBLIC;
 
 -- 3. Écarts ---------------------------------------------------------------------------------------
 -- Index d'appui de l'anti-jointure (et des recherches par transaction rapprochée) : les index de

@@ -565,15 +565,19 @@ CREATE TRIGGER other_payment_guard BEFORE INSERT ON other_payment
 
 -- Chemin d'écriture (cashless_app n'aura aucun INSERT sur la table ; droits : WP05). Appelée après
 -- post_transaction dans la même transaction ; les contrôles sont ceux du déclencheur, aucun n'est
--- contourné. Rejeu : même tx_id, champs égaux -> identifiant existant ; sinon CL001.
-CREATE FUNCTION record_other_payment(p_tx uuid, p_session uuid, p_other_method text, p_amount
-  bigint,
-                                     p_proof_kind text, p_reference_suffix text,
+-- contourné. Rejeu : même tx_id, champs égaux -> identifiant existant ; sinon CL001. p_id :
+-- identifiant de l'achat, choisi par l'API (ADR-417 : la photo chiffrée y est liée avant
+-- l'écriture).
+CREATE FUNCTION record_other_payment(p_id uuid, p_tx uuid, p_session uuid, p_other_method text,
+                                     p_amount bigint, p_proof_kind text, p_reference_suffix text,
                                      p_approved_by uuid, p_approval_jti text, p_created_by uuid)
 RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
-  t journal_transaction%ROWTYPE; ex other_payment%ROWTYPE; v_id uuid;
+  t journal_transaction%ROWTYPE; ex other_payment%ROWTYPE;
 BEGIN
+  IF p_id IS NULL THEN
+    RAISE EXCEPTION 'Achat « Autre » : identifiant obligatoire' USING ERRCODE = 'CL001';
+  END IF;
   SELECT * INTO t FROM journal_transaction WHERE id = p_tx;
   IF NOT FOUND THEN RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found'; END IF;
   PERFORM assert_tenant(tenant_of_ledger(t.ledger_id));
@@ -591,12 +595,17 @@ BEGIN
     END IF;
     RETURN ex.id;
   END IF;
-  INSERT INTO other_payment (operator_id, ledger_id, tx_id, cash_session_id, other_method, amount,
-                             proof_kind, reference_suffix, approved_by, approval_jti, created_by)
-  VALUES (t.operator_id, t.ledger_id, p_tx, p_session, p_other_method, p_amount, p_proof_kind,
-          p_reference_suffix, p_approved_by, p_approval_jti, p_created_by)
-  RETURNING id INTO v_id;
-  RETURN v_id;
+  IF EXISTS (SELECT 1 FROM other_payment WHERE id = p_id) THEN
+    RAISE EXCEPTION 'Achat « Autre » : identifiant déjà pris par une autre transaction'
+      USING ERRCODE = 'CL001';
+  END IF;
+  INSERT INTO other_payment (id, operator_id, ledger_id, tx_id, cash_session_id, other_method,
+                             amount, proof_kind, reference_suffix, approved_by, approval_jti,
+                             created_by)
+  VALUES (p_id, t.operator_id, t.ledger_id, p_tx, p_session, p_other_method, p_amount, p_proof_kind,
+          p_reference_suffix, p_approved_by, p_approval_jti, p_created_by);
+  RETURN p_id;
 END $$;
-REVOKE ALL ON FUNCTION record_other_payment(uuid, uuid, text, bigint, text, text, uuid, text, uuid)
+REVOKE ALL ON FUNCTION record_other_payment(uuid, uuid, uuid, text, bigint, text, text, uuid, text,
+                                            uuid)
   FROM PUBLIC;
