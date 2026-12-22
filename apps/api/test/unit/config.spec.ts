@@ -226,7 +226,14 @@ describe('loadConfig', () => {
 
   // `VENDOR_PIN_SECRET` n'est plus exigé de l'API (WP04) : il l'est de `vendorPinSettings`. L'anneau des photos
   // non plus (revue de K, M2) : il l'est de `profileKeyringSettings` (test/unit/profile/vault/profile-config.spec.ts).
-  const NOT_SHARED = new Set(['VENDOR_PIN_SECRET', 'PROFILE_KEYRING', 'PROFILE_ACTIVE_KID']);
+  // Anneau des reçus (mission RS, WP07) : même règle (test/unit/receipts/receipt-config.spec.ts).
+  const NOT_SHARED = new Set([
+    'VENDOR_PIN_SECRET',
+    'PROFILE_KEYRING',
+    'PROFILE_ACTIVE_KID',
+    'RECEIPT_KEYRING',
+    'RECEIPT_ACTIVE_KID',
+  ]);
   it.each(Object.keys(DEVICE_PRODUCTION).filter((name) => !NOT_SHARED.has(name)))(
     'production : %s obligatoire, absent ou vide refusé',
     (name) => {

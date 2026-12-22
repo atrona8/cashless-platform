@@ -465,6 +465,8 @@ const TEST_VENDOR_PIN_CALL_KEY = Buffer.from(
 const TEST_IBAN_KEY = Buffer.from('cashless-iban-key-de-test-uniq-0', 'utf8');
 /** Clé SMTP de test (32 octets), hors production seulement : sa valeur est publique. */
 const TEST_SMTP_KEY = Buffer.from('cashless-smtp-key-de-test-uniq-0', 'utf8');
+/** Clé des reçus de test (32 octets), hors production seulement : sa valeur est publique. */
+const TEST_RECEIPT_KEY = Buffer.from('cashless-receipt-key-de-test-u-0', 'utf8');
 /** Clé de la photo du profil de test (32 octets), hors production seulement : sa valeur est publique. */
 const TEST_PROFILE_KEY = Buffer.from('cashless-profile-key-de-test-u-0', 'utf8');
 
@@ -1051,6 +1053,62 @@ export function profileKeyringSettings(env: NodeJS.ProcessEnv = process.env): {
   if (!ring.has(profileActiveKid))
     throw new Error('PROFILE_ACTIVE_KID : doit désigner un kid de PROFILE_KEYRING');
   return { profileKeyring: ring, profileActiveKid };
+}
+
+/**
+ * Anneau de clés des photos de reçus « Autre » (`RECEIPT_KEYRING`, `RECEIPT_ACTIVE_KID`, ADR-352) :
+ * mêmes règles que l'anneau SMTP (décodage strict, 32 octets, production obligatoire, clé de test
+ * refusée). Dupliqué, non factorisé : les messages d'erreur des autres anneaux sont figés par des
+ * tests.
+ *
+ * Hors de `loadConfig` : OP-N324 n'accepte l'anneau que dans le processus public. Seul
+ * `ReceiptVaultModule`, importé par `AppModule`, l'appelle ; les autres processus, dont la
+ * maintenance qui efface les photos, ne le lisent ni ne l'exigent. Garde :
+ * `test/unit/receipts/receipt-config.spec.ts`.
+ */
+export function receiptKeyringSettings(env: NodeJS.ProcessEnv = process.env): {
+  receiptKeyring: ReadonlyMap<string, Buffer>;
+  receiptActiveKid: string;
+} {
+  const production = nodeEnv(env.NODE_ENV) === 'production';
+  const raw = env.RECEIPT_KEYRING;
+  const ring = new Map<string, Buffer>();
+  if (!raw) {
+    if (production)
+      throw new Error(
+        'RECEIPT_KEYRING manquant : anneau de clés des reçus obligatoire en production',
+      );
+    ring.set('test', TEST_RECEIPT_KEY);
+  } else {
+    raw.split(',').forEach((item, index) => {
+      const at = `RECEIPT_KEYRING : élément ${index + 1}`;
+      const colon = item.indexOf(':');
+      if (colon < 0) throw new Error(`${at} sans « : » (attendu kid:clé en base64)`);
+      const kid = item.slice(0, colon);
+      const encoded = item.slice(colon + 1);
+      if (!IBAN_KID.test(kid))
+        throw new Error(`${at} : kid invalide (1 à 32 caractères parmi A-Z a-z 0-9 _ -)`);
+      if (ring.has(kid)) throw new Error(`${at} : kid en double`);
+      const key = STRICT_BASE64.test(encoded) ? Buffer.from(encoded, 'base64') : Buffer.alloc(0);
+      if (
+        key.length !== 32 ||
+        key.toString('base64').replace(/=+$/, '') !== encoded.replace(/=+$/, '')
+      )
+        throw new Error(`${at} : clé de 32 octets en base64 attendue`);
+      if (production && key.equals(TEST_RECEIPT_KEY))
+        throw new Error('RECEIPT_KEYRING : clé de test refusée en production');
+      ring.set(kid, key);
+    });
+  }
+  const active = env.RECEIPT_ACTIVE_KID;
+  if (!active) {
+    if (raw || production)
+      throw new Error('RECEIPT_ACTIVE_KID manquant : kid actif de l’anneau des reçus obligatoire');
+  }
+  const receiptActiveKid = active || 'test';
+  if (!ring.has(receiptActiveKid))
+    throw new Error('RECEIPT_ACTIVE_KID : doit désigner un kid de RECEIPT_KEYRING');
+  return { receiptKeyring: ring, receiptActiveKid };
 }
 
 const PIN_PROCESS_OTHER_SECRETS = [

@@ -194,6 +194,8 @@ export type AuditAction =
   // Mission K (WP08) : lecture nominative d'un profil ou de sa photo par un tiers (identifiants seuls)
   | 'PROFILE_VIEWED'
   | 'PROFILE_PHOTO_VIEWED'
+  // Mission RS (WP07) : lecture de la photo d'un reçu « Autre » (identifiants et `kid` seuls).
+  | 'RECEIPT_VIEWED'
   // Mission E (personnel et droits) : jamais de code, de PIN ni de jeton (le type d'objet seul).
   | 'USER_ENABLED'
   // Mission AU (WP03) : réactivation rattrapée sur le serveur d'identité (aucune donnée personnelle).
