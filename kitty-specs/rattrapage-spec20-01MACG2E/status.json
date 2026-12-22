@@ -368,7 +368,8 @@
       "last_transition_at": "2026-12-22T11:31:29.758208+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Commit ba8571e56. pgTAP 118 suites: rouges connus (9b_rights 3, 14k_rights 5, refund_drops 44); offline_rights 'tuple concurrently updated' puis 213 ok seule. Jest API cible 510/514: operator-payout 2-4 rouges (lot OPERATOR sur PLATFORM refuse CL098, 500 tant que WP15 n'est pas fait); consignation rouge (OP-N379/N380, commit docs, hors lot). Retouches hors carte: post-roles.sql, tests_execute_grants, tests_ops_functions, tests_9b_rights, tests_definer_trigger_writers. 0139 absent (normal). Mutations faites."
+        "Commit ba8571e56. pgTAP 118 suites: rouges connus (9b_rights 3, 14k_rights 5, refund_drops 44); offline_rights 'tuple concurrently updated' puis 213 ok seule. Jest API cible 510/514: operator-payout 2-4 rouges (lot OPERATOR sur PLATFORM refuse CL098, 500 tant que WP15 n'est pas fait); consignation rouge (OP-N379/N380, commit docs, hors lot). Retouches hors carte: post-roles.sql, tests_execute_grants, tests_ops_functions, tests_9b_rights, tests_definer_trigger_writers. 0139 absent (normal). Mutations faites.",
+        "Relecture corrigee (ADR-418) : etapes de cloture, reject_payout_result, redevance (CL101), LEGAL admis. pgTAP 118 suites : seuls 3 inventaires connus. Mutations et concurrence a deux sessions faites. Claim par implement refuse (WP05 non approuve)."
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
