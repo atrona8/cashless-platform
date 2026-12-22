@@ -546,6 +546,20 @@ SELECT is((SELECT object_key FROM read_receipt_photo(pg_temp.op_id('e2'))), NULL
 SELECT is(pg_temp.due('rvp'), NULL::timestamptz,
   'ADR-416 : achat contre-passé, photo toujours sans échéance ni réservation');
 
+-- Une clé dont la suppression échoue sans cesse ne prend pas la place des clés jamais essayées.
+SELECT pg_temp.upload('orph-echec'), pg_temp.upload('orph-neuf');
+UPDATE receipt_upload SET created_at = clock_timestamp() - interval '30 days',
+       claimed_at = clock_timestamp() - interval '1 hour'
+ WHERE object_key = pg_temp.k('orph-echec');
+UPDATE receipt_upload SET created_at = clock_timestamp() - interval '30 hours'
+ WHERE object_key = pg_temp.k('orph-neuf');
+SELECT set_config('app.operator_id', '', true);
+SET LOCAL ROLE cashless_maint;
+SELECT is(pg_temp.claim(1), pg_temp.keys('orph-neuf'), 'clé jamais essayée rendue d''abord');
+SELECT is(pg_temp.claim(1), pg_temp.keys('orph-echec'), 'puis la clé en échec');
+RESET ROLE;
+SELECT pg_temp.op();
+
 -- Limite héritée (post-roles § 12c) : un propriétaire soumis à la RLS forcée ne voit aucune ligne ;
 -- les deux fonctions échouent au lieu de ne rien rendre. Rôle annulé par le ROLLBACK.
 CREATE ROLE t138_owner NOLOGIN NOSUPERUSER NOBYPASSRLS;

@@ -187,13 +187,12 @@ CREATE TRIGGER receipt_photo_purge_on_loss AFTER UPDATE OF loss_tx_id ON other_p
   FOR EACH ROW WHEN (OLD.loss_tx_id IS NULL AND NEW.loss_tx_id IS NOT NULL)
   EXECUTE FUNCTION receipt_photo_purge_on_loss();
 
--- Sans prestataire de session, comme purge_psp_event_bodies (0038) : suppose un propriétaire qui
--- ignore la RLS forcée (limite héritée des ops_*, post-roles § 12c). Renforcement : avec un
--- propriétaire soumis à la RLS, elle ne rend pas 0 en silence (photos gardées), elle échoue.
 -- Effacement (processus de maintenance), en trois temps : réserver, supprimer dans S3, confirmer.
 -- Sans prestataire de session, à l'heure du serveur : suppose un propriétaire qui ignore la RLS
 -- forcée (limite héritée des ops_*, post-roles § 12c) ; sinon elles échouent au lieu de ne rien
 -- rendre (photos gardées en silence). La maintenance ne reçoit que des clés d'objet.
+-- Les clés jamais essayées passent d'abord : une suppression qui échoue sans cesse ne bloque pas les
+-- autres.
 CREATE FUNCTION claim_receipt_deletions(p_limit int) RETURNS SETOF text
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 BEGIN
@@ -215,7 +214,7 @@ BEGIN
                OR EXISTS (SELECT 1 FROM receipt_photo p
                            WHERE p.object_key = u.object_key
                              AND p.purge_after <= clock_timestamp()))
-        ORDER BY u.created_at LIMIT p_limit
+        ORDER BY u.claimed_at NULLS FIRST, u.created_at LIMIT p_limit
           FOR UPDATE SKIP LOCKED)
     RETURNING c.object_key;
 END $$;
