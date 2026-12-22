@@ -7737,7 +7737,7 @@ Décision du porteur : 10/12/2026 ADR-341.
 
 - **Statut** : Acceptée, décision du porteur du 22/12/2026 (mission RS, WP05). Complète ADR-352.
 - **Contexte.** L'effacement à 90 jours part du rapprochement ou de la perte confirmée. Un achat contre-passé ne connaît ni l'un ni l'autre, sauf s'il était déjà rapproché : sa photo n'a alors aucune échéance. Constat de l'implémentation de WP05.
-- **Décision.** La photo est gardée et le cas rejoint OP-N325. Aucune échéance n'est posée à la contre-passation.
+- **Décision.** La photo est gardée et le cas rejoint OP-N325. Aucune échéance n'est posée à la contre-passation. Si une ligne de relevé est ensuite rapprochée de cet achat, l'échéance habituelle de 90 jours s'applique (ADR-352).
 - **Options écartées.** Effacer 90 jours après la contre-passation (recommandation de l'agent) ; effacer dès la contre-passation, ce qui supprime la preuve en cas de contestation.
 - **Risque.** Donnée personnelle gardée sans durée maximale. La photo reste chiffrée et lisible par `ORGANIZER_ADMIN` et `OPERATOR_ADMIN` seulement.
 - **Condition de levée** : durée maximale fixée par le porteur avec le juriste, avant la production, puis codée pour les achats jamais rapprochés et contre-passés. **Mission qui lève** : celle qui porte OP-N325 (mission d'hébergement).

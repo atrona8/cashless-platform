@@ -2757,6 +2757,27 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 
 ---
 
+## Mission AR — Archivage des photos de reçus (demande du porteur du 22/12/2026 ; OP-N380)
+
+> Besoin : à 90 jours, transférer la photo dans un stockage objet qui appartient à la plateforme au lieu de l'effacer, **si
+> la loi le permet**. Dépend de : avis écrit du juriste, mission HE (compte de stockage, clé au KMS). Sans avis, rien ne
+> change : effacement à 90 jours (ADR-352).
+>
+> Questions au juriste : finalité (litige, fraude, comptabilité) ; durée maximale de l'archive ; information du
+> festivalier ; pays d'hébergement et formalités CDP ; photos sans échéance (OP-N325, ADR-416). La durée ne peut pas être
+> illimitée sans son accord écrit.
+
+- [ ] Avis écrit du juriste
+- [ ] /spec-kitty.specify Archivage des photos de reçus (SPEC §13.5 ; ADR-352, ADR-416 ; ADR à écrire) : à l'échéance de 90 jours, copie chiffrée dans le stockage objet, vérifiée, puis effacement en base ; lecture sur demande motivée et auditée ; effacement définitif à la durée fixée par le juriste
+- [ ] /spec-kitty.plan Stockage S3 privé, clé d'archive au KMS distincte de `RECEIPT_KEYRING`, règle d'expiration, aucune suppression en base avant contrôle de l'empreinte, reprise après panne sans perte ni doublon ; `@aws-sdk/client-s3` déjà dans la pile ; droits soumis au porteur
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty merge --mission [slug réel]
+
+---
+
 ## Modèle — mission non prévue dans le découpage initial
 
 > Quand un nouveau besoin fonctionnel est décidé en cours de route plutôt que planifié ici dès l'origine, ajoute
