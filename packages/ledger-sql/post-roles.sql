@@ -1561,7 +1561,8 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION other_payment_immutable(), other_payment_guard(),
   cash_session_other_count_immutable(), receipt_photo_immutable(), other_payment_photo_required(),
-  receipt_photo_purge_on_match(), receipt_photo_purge_on_loss(), purge_receipt_photos(timestamptz)
+  receipt_photo_purge_on_match(), receipt_photo_purge_on_loss(), other_payment_match_guard(),
+  other_payment_reversal_guard(), purge_receipt_photos(timestamptz)
   FROM PUBLIC, cashless_app;
 GRANT EXECUTE ON FUNCTION ensure_other_payment_account(uuid, text),
   record_other_payment(uuid, uuid, text, bigint, text, text, uuid, text, uuid),

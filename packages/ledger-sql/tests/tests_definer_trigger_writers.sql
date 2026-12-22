@@ -141,7 +141,11 @@ SELECT is((SELECT string_agg(c.relname || ':' || p.proname, ' ' ORDER BY c.relna
   'external_statement_line:external_statement_line_update_guard '
   -- Mission RS (WP05, 0138) : au rapprochement, pose receipt_photo.purge_after (NULL -> +90 jours)
   -- et verrouille l'achat ; seul écrivain nouveau : receipt_photo (purge_after)
+  -- other_payment_match_guard (WP05) ne fait que verrouiller l'achat et refuser
+  'external_statement_line:other_payment_match_guard '
   'external_statement_line:receipt_photo_purge_on_match fee_rule:fee_rule_guard '
+  -- Mission RS (WP05, 0138) : ne fait que verrouiller l'achat contre-passé et refuser
+  'journal_transaction:other_payment_reversal_guard '
   -- Mission A (WP01, 0103, interfaces.md §1.4 bis) : garde d'insertion d'un grand livre sous autorité EDGE
   'ledger:ledger_insert_central_only '
   'media:log_media_status media_batch:log_batch_status '

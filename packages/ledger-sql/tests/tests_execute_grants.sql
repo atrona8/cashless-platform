@@ -343,6 +343,7 @@ SELECT ok(NOT has_function_privilege('cashless_app', f, 'EXECUTE'),
                     'other_payment_guard()', 'cash_session_other_count_immutable()',
                     'receipt_photo_immutable()', 'other_payment_photo_required()',
                     'receipt_photo_purge_on_match()', 'receipt_photo_purge_on_loss()',
+                    'other_payment_match_guard()', 'other_payment_reversal_guard()',
                     'ops_ledger_controls(text)', 'ops_overdue_payouts(interval)',
                     'ops_unmatched_statements(interval)', 'ops_new_open_anomalies(timestamptz)',
                     'ops_raise_alert(integer,jsonb)', 'ops_long_transactions(interval)']) f;

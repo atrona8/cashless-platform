@@ -9,6 +9,9 @@
 --    purge_receipt_photos efface à l'échéance.
 -- 3. Vue other_payment_gap : achats sans contre-passation, sans ligne rapprochée, sans perte.
 -- 4. OTHER_PAYMENT_LOSS et record_other_payment_loss.
+-- 5. Gardes de l'argent : rapprochement d'un achat au montant exact et par une seule ligne ; perte
+--    et contre-passation exclusives. Contre-passation d'un achat : sa photo reste sans échéance
+--    (décision du porteur du 22/12/2026, ADR-416).
 -- Aucun GRANT ni nom de rôle (post-roles.sql, section 28).
 
 -- 1. receipt_photo --------------------------------------------------------------------------------
@@ -117,18 +120,14 @@ CREATE CONSTRAINT TRIGGER other_payment_photo_required AFTER INSERT ON other_pay
   EXECUTE FUNCTION other_payment_photo_required();
 
 -- 2. Échéance d'effacement et effacement ----------------------------------------------------------
--- Rapprochement d'une ligne sur la transaction de l'achat. Le verrou de l'achat met en file une
--- perte concurrente (record_other_payment_loss), qui relit alors la ligne rapprochée.
+-- Rapprochement d'une ligne sur la transaction de l'achat (montant contrôlé en section 5).
 CREATE FUNCTION receipt_photo_purge_on_match() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
-DECLARE v_id uuid;
 BEGIN
-  SELECT id INTO v_id FROM other_payment
-   WHERE tx_id = NEW.matched_tx_id AND operator_id = NEW.operator_id FOR UPDATE;
-  IF FOUND THEN
-    UPDATE receipt_photo SET purge_after = clock_timestamp() + interval '90 days'
-     WHERE other_payment_id = v_id AND purge_after IS NULL;
-  END IF;
+  UPDATE receipt_photo r SET purge_after = clock_timestamp() + interval '90 days'
+    FROM other_payment o
+   WHERE o.tx_id = NEW.matched_tx_id AND o.operator_id = NEW.operator_id
+     AND r.other_payment_id = o.id AND r.purge_after IS NULL;
   RETURN NULL;
 END $$;
 REVOKE ALL ON FUNCTION receipt_photo_purge_on_match() FROM PUBLIC;
@@ -152,9 +151,11 @@ CREATE TRIGGER receipt_photo_purge_on_loss AFTER UPDATE OF loss_tx_id ON other_p
 -- Sans prestataire de session, comme purge_psp_event_bodies (0038) : suppose un propriétaire qui
 -- ignore la RLS forcée (limite héritée des ops_*, post-roles § 12c). Renforcement : avec un
 -- propriétaire soumis à la RLS, elle ne rend pas 0 en silence (photos gardées), elle échoue.
+-- La date de l'appelant ne dépasse jamais l'heure du serveur (échéance et purged_at) : sans erreur,
+-- pour qu'une horloge un peu en avance n'arrête pas le travail.
 CREATE FUNCTION purge_receipt_photos(p_now timestamptz) RETURNS integer
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
-DECLARE v_n integer;
+DECLARE v_n integer; v_now timestamptz;
 BEGIN
   IF p_now IS NULL THEN
     RAISE EXCEPTION 'Effacement des photos : date obligatoire' USING ERRCODE = 'CL001';
@@ -163,8 +164,9 @@ BEGIN
     RAISE EXCEPTION 'Effacement des photos : le propriétaire est soumis à la RLS'
       USING ERRCODE = 'insufficient_privilege';
   END IF;
-  UPDATE receipt_photo SET ciphertext = NULL, purged_at = p_now
-   WHERE ciphertext IS NOT NULL AND purge_after IS NOT NULL AND purge_after <= p_now;
+  v_now := least(p_now, clock_timestamp());
+  UPDATE receipt_photo SET ciphertext = NULL, purged_at = v_now
+   WHERE ciphertext IS NOT NULL AND purge_after IS NOT NULL AND purge_after <= v_now;
   GET DIAGNOSTICS v_n = ROW_COUNT;
   RETURN v_n;
 END $$;
@@ -242,3 +244,53 @@ BEGIN
   END;
 END $$;
 REVOKE ALL ON FUNCTION record_other_payment_loss(uuid, uuid) FROM PUBLIC;
+
+-- 5. Gardes de l'argent ---------------------------------------------------------------------------
+-- SPEC « Comptes Autre » (ADR-351) : un achat se rapproche d'UNE ligne de même montant et de même
+-- sens (ligne positive : entrée sur le compte). Sans quoi une ligne quelconque sortirait l'achat
+-- des écarts, poserait l'échéance de la photo et interdirait la perte à deux. Le verrou de l'achat
+-- met en file une seconde ligne, ou une perte, concurrentes. Les autres transactions ne changent
+-- pas.
+CREATE FUNCTION other_payment_match_guard() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+DECLARE op other_payment%ROWTYPE;
+BEGIN
+  SELECT * INTO op FROM other_payment
+   WHERE tx_id = NEW.matched_tx_id AND operator_id = NEW.operator_id FOR UPDATE;
+  IF NOT FOUND THEN RETURN NEW; END IF;
+  IF NEW.amount <> op.amount THEN
+    RAISE EXCEPTION 'Rapprochement : montant ou sens différent de celui de l''achat'
+      USING ERRCODE = 'CL047';
+  END IF;
+  IF EXISTS (SELECT 1 FROM external_statement_line l
+              WHERE l.matched_tx_id = NEW.matched_tx_id AND l.id <> NEW.id) THEN
+    RAISE EXCEPTION 'Rapprochement : achat déjà rapproché d''une ligne' USING ERRCODE = 'CL047';
+  END IF;
+  RETURN NEW;
+END $$;
+REVOKE ALL ON FUNCTION other_payment_match_guard() FROM PUBLIC;
+CREATE TRIGGER other_payment_match_guard BEFORE UPDATE OF matched_tx_id
+  ON external_statement_line FOR EACH ROW
+  WHEN (OLD.matched_tx_id IS NULL AND NEW.matched_tx_id IS NOT NULL)
+  EXECUTE FUNCTION other_payment_match_guard();
+
+-- Perte et contre-passation d'un même achat ne coexistent pas (la dette du guichet baisserait deux
+-- fois). post_transaction ne verrouille pas other_payment : ce verrou, commun avec
+-- record_other_payment_loss, couvre les deux ordres. Ordre des verrous : la contre-passation prend
+-- l'achat AVANT les soldes (A-AUTRE, C-CONVERSION, portefeuille) ; la perte tient les soldes de
+-- A-TRANSIT et du payeur, qu'une contre-passation d'achat ne touche pas, puis l'achat.
+CREATE FUNCTION other_payment_reversal_guard() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+DECLARE v_loss uuid;
+BEGIN
+  SELECT loss_tx_id INTO v_loss FROM other_payment
+   WHERE tx_id = NEW.reverses_id AND operator_id = NEW.operator_id FOR UPDATE;
+  IF v_loss IS NOT NULL THEN
+    RAISE EXCEPTION 'Contre-passation refusée : achat déjà passé en perte' USING ERRCODE = 'CL082';
+  END IF;
+  RETURN NEW;
+END $$;
+REVOKE ALL ON FUNCTION other_payment_reversal_guard() FROM PUBLIC;
+CREATE TRIGGER other_payment_reversal_guard BEFORE INSERT ON journal_transaction
+  FOR EACH ROW WHEN (NEW.type = 'REVERSAL')
+  EXECUTE FUNCTION other_payment_reversal_guard();

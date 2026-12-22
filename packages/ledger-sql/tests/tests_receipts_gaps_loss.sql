@@ -171,24 +171,29 @@ SELECT is(pg_temp.code($$DELETE FROM receipt_photo$$), 'CL001', 'aucun DELETE');
 SELECT is(pg_temp.code($$TRUNCATE receipt_photo$$), 'CL001', 'aucun TRUNCATE');
 
 -- ===== 2. Rapprochement, échéance, vue ==========================================================
-CREATE FUNCTION pg_temp.match(p_key text, p_ref text) RETURNS text LANGUAGE plpgsql AS $$
-DECLARE v_line bigint; v_e text;
+-- Importe une ligne sur A-AUTRE-WAVE et la rapproche de p_tx (import et rapprochement annulés
+-- ensemble en cas de refus).
+CREATE FUNCTION pg_temp.match_tx(p_tx uuid, p_ref text, p_amount bigint,
+                                 p_event text DEFAULT '138d01') RETURNS text LANGUAGE plpgsql AS $$
+DECLARE v_line bigint;
+  v_by uuid := pg_temp.id(CASE p_event WHEN '138d02' THEN '138e11' ELSE '138e02' END);
 BEGIN
-  SELECT e INTO v_e FROM buy WHERE k = p_key;
-  PERFORM import_statement_lines(jsonb_build_object('ledger_id', pg_temp.lg(v_e),
-      'account_id', pg_temp.acc(v_e, 'A-AUTRE-WAVE'), 'source', 'WAVE',
+  PERFORM import_statement_lines(jsonb_build_object('ledger_id', pg_temp.lg(p_event),
+      'account_id', pg_temp.acc(p_event, 'A-AUTRE-WAVE'), 'source', 'WAVE',
       'file_sha256', md5(p_ref) || md5(p_ref), 'statement_date', '2026-01-10',
-      'closing_balance', 0, 'currency', 'XOF',
-      'imported_by', pg_temp.id(CASE v_e WHEN '138d02' THEN '138e11' ELSE '138e02' END)),
+      'closing_balance', 0, 'currency', 'XOF', 'imported_by', v_by),
     jsonb_build_array(jsonb_build_object('external_ref', p_ref, 'value_date', '2026-01-10',
-      'amount', (SELECT amount FROM other_payment WHERE id = pg_temp.op_id(p_key)),
-      'currency', 'XOF')));
+      'amount', p_amount, 'currency', 'XOF')));
   SELECT id INTO v_line FROM external_statement_line WHERE external_ref = p_ref;
-  PERFORM match_statement_line(v_line, pg_temp.tx(p_key), NULL,
-    pg_temp.id(CASE v_e WHEN '138d02' THEN '138e11' ELSE '138e02' END));
+  PERFORM match_statement_line(v_line, p_tx, NULL, v_by);
   RETURN 'OK';
-EXCEPTION WHEN OTHERS THEN RETURN SQLSTATE || ' ' || SQLERRM;
+EXCEPTION WHEN OTHERS THEN RETURN SQLSTATE;
 END $$;
+-- La ligne d'un achat : son montant par défaut.
+CREATE FUNCTION pg_temp.match(p_key text, p_ref text, p_amount bigint DEFAULT NULL) RETURNS text
+LANGUAGE sql AS $$
+  SELECT pg_temp.match_tx(b.tx, p_ref, coalesce(p_amount, o.amount), b.e)
+    FROM buy b JOIN other_payment o ON o.id = b.id WHERE b.k = p_key $$;
 CREATE FUNCTION pg_temp.gap(p_key text) RETURNS int LANGUAGE sql AS
   $$ SELECT count(*)::int FROM other_payment_gap WHERE other_payment_id = pg_temp.op_id(p_key) $$;
 SELECT is(pg_temp.gap('p1'), 1, 'achat seul : en écart (session encore ouverte comprise)');
@@ -196,7 +201,15 @@ SELECT results_eq($$SELECT ledger_id, tx_id, other_method, amount, cash_session_
     FROM other_payment_gap WHERE other_payment_id = pg_temp.op_id('p1')$$,
   $$SELECT pg_temp.lg('138d01'), pg_temp.tx('p1'), 'WAVE'::text, 20000::bigint,
            (SELECT cash_session_id FROM sess WHERE e = '138d01')$$, 'colonnes de la vue');
+-- SPEC « Comptes Autre » (ADR-351) : une ligne de même montant et de même sens, et une seule.
+SELECT is(pg_temp.match('p1', 'ref-p1-a', -1), 'CL047', 'ligne de -1 : refusée');
+SELECT is(pg_temp.match('p1', 'ref-p1-b', 1), 'CL047', 'ligne de +1 : refusée');
+SELECT is(pg_temp.match('p1', 'ref-p1-c', 19999), 'CL047', 'ligne d''une unité de moins : refusée');
+SELECT is(pg_temp.match('p1', 'ref-p1-d', -20000), 'CL047', 'montant opposé : refusé');
+SELECT is(pg_temp.gap('p1'), 1, 'après les refus : toujours en écart');
+SELECT is(pg_temp.due('p1'), NULL::timestamptz, 'après les refus : aucune échéance');
 SELECT is(pg_temp.match('p1', 'ref-p1'), 'OK', 'ligne de relevé rapprochée sur l''achat');
+SELECT is(pg_temp.match('p1', 'ref-p1-bis'), 'CL047', 'seconde ligne pour le même achat : refusée');
 SELECT ok(pg_temp.in_90_days(pg_temp.due('p1')), 'rapprochement : échéance à 90 jours');
 SELECT is(pg_temp.gap('p1'), 0, 'rapproché : absent des écarts');
 SELECT is(pg_temp.due('p2'), NULL::timestamptz, 'les autres photos restent sans échéance');
@@ -208,6 +221,26 @@ SELECT post_transaction(pg_temp.lg('138d01'), 'REVERSAL', 'rv-rv', clock_timesta
   (SELECT jsonb_agg(jsonb_build_object('account_id', account_id, 'amount', -amount))
      FROM posting WHERE transaction_id = pg_temp.tx('rv')), pg_temp.id('138d01'), pg_temp.tx('rv'));
 SELECT is(pg_temp.gap('rv'), 0, 'contre-passé : absent des écarts');
+-- Les autres types de transaction se rapprochent comme avant (ici la contre-passation, autre
+-- montant que celui de l'achat).
+SELECT is(pg_temp.match_tx((SELECT id FROM journal_transaction WHERE idempotency_key = 'rv-rv'),
+  'ref-rv-rv', -1), 'OK', 'autre type de transaction : rapprochement inchangé');
+-- Contre-passation partielle : admise (attendu de la caisse, WP03 et WP04).
+SELECT pg_temp.buy('pa', 300);
+CREATE FUNCTION pg_temp.reverse(p_key text) RETURNS text LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM post_transaction(pg_temp.lg('138d01'), 'REVERSAL', 'rv-' || p_key, clock_timestamp(),
+    'ONLINE', (SELECT jsonb_agg(jsonb_build_object('account_id', account_id, 'amount', -amount))
+                 FROM posting WHERE transaction_id = pg_temp.tx(p_key)),
+    pg_temp.id('138d01'), pg_temp.tx(p_key));
+  RETURN 'OK';
+EXCEPTION WHEN OTHERS THEN RETURN SQLSTATE;
+END $$;
+-- Décision du porteur du 22/12/2026 (ADR-416) : photo d'un achat contre-passé gardée sans échéance.
+SELECT pg_temp.buy('rvp', 20000, 'PHOTO');
+SELECT is(pg_temp.store('rvp'), 'OK', 'photo de l''achat à contre-passer');
+SELECT is(pg_temp.reverse('rvp'), 'OK', 'achat avec photo contre-passé');
+SELECT is(pg_temp.due('rvp'), NULL::timestamptz, 'ADR-416 : contre-passé, aucune échéance posée');
 -- Cloisonnement de la vue (invocateur cashless_app, RLS des trois tables).
 SELECT pg_temp.op('138a02');
 SELECT pg_temp.buy('o2', 20000, 'PHOTO', '138d02');
@@ -286,6 +319,7 @@ SELECT is((SELECT loss_tx_id FROM other_payment WHERE id = pg_temp.op_id('l1')),
 SELECT ok(pg_temp.in_90_days(pg_temp.due('l1')), 'perte : échéance à 90 jours');
 SELECT is(pg_temp.gap('l1'), 0, 'en perte : absent des écarts');
 SELECT is(pg_temp.lose('l1', pg_temp.a('spare')), 'CL082', 'deuxième perte : refusée');
+SELECT is(pg_temp.reverse('l1'), 'CL082', 'contre-passation après la perte : refusée');
 CREATE TEMP TABLE due1 AS SELECT pg_temp.due('l1') AS d;
 SELECT is(pg_temp.match('l1', 'ref-l1'), 'OK', 'rapprochement après la perte : admis');
 SELECT is(pg_temp.due('l1'), (SELECT d FROM due1), 'second événement : échéance non repoussée');
@@ -294,6 +328,7 @@ SELECT is(pg_temp.code($$UPDATE receipt_photo SET purge_after = purge_after + in
 SELECT pg_temp.buy('l2', 100);
 SELECT is(pg_temp.lose('l2', pg_temp.a('partial')), 'OK',
   'montant partiel, payeur plateforme (L-OPE-PERTES) : accepté');
+SELECT is(pg_temp.reverse('l2'), 'CL082', 'contre-passation après une perte partielle : refusée');
 SELECT pg_temp.buy('l4', 100);
 SELECT is(pg_temp.lose('l4', pg_temp.a('partial')), 'CL001',
   'une écriture ne vaut que pour un achat');
@@ -354,26 +389,40 @@ SELECT is(pg_temp.code(s), '42501', 'cashless_app : refusé : ' || s)
 RESET ROLE;
 
 -- ===== 5. Effacement ============================================================================
-SELECT pg_temp.match('o2', 'ref-o2') FROM pg_temp.op('138a02');
+SELECT is(pg_temp.match('o2', 'ref-o2'), 'OK', 'achat du second prestataire rapproché')
+  FROM pg_temp.op('138a02');
 SELECT pg_temp.op();
-CREATE TEMP TABLE first AS SELECT min(purge_after) AS d, max(purge_after) AS m FROM receipt_photo;
-GRANT SELECT ON first TO cashless_maint;
 SELECT is((SELECT count(*)::int FROM receipt_photo WHERE purge_after IS NOT NULL), 3,
   'trois photos à échéance (p1, l1, o2), deux prestataires');
+-- Une date d'appelant future est ramenée à l'heure du serveur.
 SELECT set_config('app.operator_id', '', true);
 SET LOCAL ROLE cashless_maint;
 SELECT is(pg_temp.code($$SELECT purge_receipt_photos(NULL)$$), 'CL001', 'date obligatoire');
-SELECT is(purge_receipt_photos((SELECT d - interval '1 hour' FROM first)), 0,
-  '89 jours et 23 heures : rien n''est effacé');
-SELECT is(purge_receipt_photos((SELECT d FROM first)), 1, 'à l''échéance exacte : effacée');
-SELECT is(purge_receipt_photos((SELECT m FROM first)), 2,
-  'sans prestataire de session : les deux prestataires en un appel');
-SELECT is(purge_receipt_photos((SELECT m FROM first)), 0, 'rejouée : rien');
 SELECT is(purge_receipt_photos(clock_timestamp() + interval '100 years'), 0,
-  'échéance NULL : jamais effacée');
+  'date future : aucune photo non échue effacée');
 RESET ROLE;
+-- Échéances passées posées par le propriétaire, dans la transaction de test seulement.
+ALTER TABLE receipt_photo DISABLE TRIGGER receipt_photo_immutable;
+CREATE TEMP TABLE first AS SELECT clock_timestamp() - interval '2 days' AS d,
+                                  clock_timestamp() - interval '1 day' AS m;
+GRANT SELECT ON first TO cashless_maint;
+UPDATE receipt_photo SET purge_after = (SELECT d FROM first)
+ WHERE other_payment_id = pg_temp.op_id('p1');
+UPDATE receipt_photo SET purge_after = (SELECT m FROM first)
+ WHERE other_payment_id IN (pg_temp.op_id('l1'), pg_temp.op_id('o2'));
+ALTER TABLE receipt_photo ENABLE TRIGGER receipt_photo_immutable;
+SET LOCAL ROLE cashless_maint;
+SELECT is(purge_receipt_photos((SELECT d - interval '1 hour' FROM first)), 0,
+  'une heure avant l''échéance : rien n''est effacé');
+SELECT is(purge_receipt_photos((SELECT d FROM first)), 1, 'à l''échéance exacte : effacée');
+SELECT is(purge_receipt_photos(clock_timestamp() + interval '100 years'), 2,
+  'sans prestataire de session : les deux prestataires en un appel');
+SELECT is(purge_receipt_photos(clock_timestamp()), 0, 'rejouée : rien');
+RESET ROLE;
+SELECT ok((SELECT max(purged_at) <= clock_timestamp() FROM receipt_photo),
+  'date future : purged_at reste à l''heure du serveur');
 SELECT is((SELECT count(*)::int FROM receipt_photo WHERE ciphertext IS NOT NULL
-             AND purge_after IS NULL), 3, 'les photos des écarts ouverts restent (p2, x1, v1)');
+             AND purge_after IS NULL), 4, 'les photos sans échéance restent (p2, x1, v1, rvp)');
 SELECT pg_temp.op();
 SELECT results_eq($$SELECT ciphertext IS NULL, purged_at = (SELECT d FROM first)
     FROM read_receipt_photo(pg_temp.op_id('p1'))$$, $$VALUES (true, true)$$,
