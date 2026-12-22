@@ -59,7 +59,7 @@ const ALREADY_CHARGED =
 /** Refus de l'exécution : la demande passe FAILED avec ce motif lisible. */
 const SQL_FAILURES: Readonly<Record<string, string>> = {
   CL007: OVER_DEBT,
-  CL082: ALREADY_SETTLED,
+  CL082: 'Achat déjà soldé, ou manque déjà imputé au payeur à la fermeture de la caisse.',
   CL003: 'Grand livre verrouillé : perte impossible.',
   CL004: 'Événement en clôture : perte impossible.',
   CL005: 'Période close : perte impossible.',

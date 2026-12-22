@@ -864,7 +864,7 @@ ADR des patchs renumérotés 243 à 306. Puis :
   refusable (ADR-418), droit changé après préparation à trancher (OP-N381) ; annulation partielle d'un achat « Autre »
   à fermer avant toute route qui la permettrait (OP-N379) ;
   décisions d'ADR-420 : compte légal payable par l'API, lectures de la plateforme journalisées, rapprochement refusé après
-  une perte (annulation de perte à venir, OP-N384), langue préférée du personnel à venir (OP-N383) ;
+  une perte (annulation de perte à venir, OP-N384 ; perte confirmée avant le rapprochement des autres achats d'une caisse en manque à trancher, OP-N386, ADR-426), langue préférée du personnel à venir (OP-N383) ;
   comptage d'une caisse au back-office par un superviseur si le terminal est révoqué, fermeture par un autre (ADR-422,
   OP-N385), plafond mensuel comptant les achats « Autre » (ADR-423), connexion récente pour l'export des versements (ADR-424), écrans livrés le 22/12/2026 ;
   OP-N225 levé ; OP-N237 levé en partie : créance d'une dette de guichet et configuration PSP de la plateforme encore fermées ;

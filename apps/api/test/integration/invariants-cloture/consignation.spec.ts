@@ -221,8 +221,8 @@ describe('consignation de la mission 12b-1', () => {
     // Revue post-fusion de la mission AU (PR #76) : OP-N367 à OP-N370.
     // Phase 3 de l’audit : OP-N371 et OP-N372 (ADR-398), OP-N373 (ADR-399), OP-N374 (ADR-401), OP-N375 (ADR-404), OP-N376 (ADR-406).
     // Mission 14o : OP-N377 (ADR-410). Mission RS : OP-N378 (ADR-413), OP-N379 (WP05), OP-N380 (mission AR), OP-N381 (WP14),
-    // OP-N382 à OP-N384 (ADR-420), OP-N385 (ADR-422).
-    expect(rows.filter((r) => Number(r.slice(4)) > 385)).toEqual([]);
+    // OP-N382 à OP-N384 (ADR-420), OP-N385 (ADR-422), OP-N386 (ADR-426).
+    expect(rows.filter((r) => Number(r.slice(4)) > 386)).toEqual([]);
   });
 
   it.each(OPS_12B1)('%s : ligne du tableau, fiche du §16 et reprise par un ADR', (op) => {

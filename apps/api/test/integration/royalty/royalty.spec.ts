@@ -46,7 +46,12 @@ describe('redevance de la plateforme (listRoyaltyLines … setRoyaltyContestDela
   const ledgerCounts = async () =>
     (
       await ownerRows<{ p: string; j: string }>(
-        `SELECT (SELECT count(*) FROM posting)::text AS p, (SELECT count(*) FROM journal_transaction)::text AS j`,
+        // Prestataires de cette suite seulement : la base est partagée avec les suites parallèles.
+        `SELECT (SELECT count(*) FROM posting p JOIN journal_transaction t ON t.id = p.transaction_id
+                  WHERE t.operator_id = ANY($1::uuid[]))::text AS p,
+                (SELECT count(*) FROM journal_transaction
+                  WHERE operator_id = ANY($1::uuid[]))::text AS j`,
+        [[w.ops.a, w.ops.b]],
       )
     )[0]!;
   const row = async (id: string) =>

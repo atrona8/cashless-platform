@@ -550,7 +550,8 @@ END $$;
 -- Session 23 : rien déclaré, tout le manque est déjà au payeur.
 SELECT pg_temp.open(23);
 SELECT pg_temp.oth(23, 'WAVE', 5000, 's23-wave');
-SELECT is(pg_temp.room('s23-wave'), NULL::bigint, 'session ouverte : aucun plafond de session');
+SELECT is(pg_temp.room('s23-wave'), NULL::bigint, 'session ouverte : plafond inconnu');
+SELECT is(pg_temp.lose('s23-wave', 1), 'CL082', 'session ouverte : perte refusée par la base');
 SELECT pg_temp.cnt(23, 0, '{"WAVE":0}');
 SELECT pg_temp.beg(23);
 SELECT is(pg_temp.fin(23, pg_temp.ctx(23, 'x', 0, 0, '{"WAVE":5000}', 0)), 'OK', 's23 : fermée');
@@ -570,6 +571,9 @@ SELECT pg_temp.cnt(24, 0, '{"WAVE":9000,"ORANGE_MONEY":700}');
 SELECT pg_temp.beg(24);
 SELECT is(pg_temp.fin(24, pg_temp.ctx(24, 'x', 0, 0, '{"WAVE":12000,"ORANGE_MONEY":700}', 9700)),
   'OK', 's24 : fermée');
+-- Borne d'OP-N386 : avant tout rapprochement, les pertes s'arrêtent au total déclaré.
+SELECT is(pg_temp.lose('s24-a', 9001), 'CL001', 'perte au-dessus de l''achat : refusée');
+SELECT is(pg_temp.room('s24-c'), 9000::bigint, 'OP-N386 : rien de rapproché, plafond au déclaré');
 SELECT is(pg_temp.room('s24-a'), 9000::bigint, 'plafond : dernier comptage, ce moyen seulement');
 SELECT is(pg_temp.room('s24-om'), 700::bigint, 'l''autre moyen a son propre plafond');
 INSERT INTO external_statement_line (operator_id, ledger_id, account_id, source, external_ref,

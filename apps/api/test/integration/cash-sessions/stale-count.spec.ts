@@ -18,6 +18,9 @@ describe.each([['LEGACY'], ['PLATFORM']] as const)('comptage périmé, %s', (mod
   let c: CashWorld;
   beforeAll(async () => {
     c = await createCashWorld(model === 'PLATFORM' ? { fundsModel: 'PLATFORM' } : {});
+    // Écoute une fois pour toutes : sans cela, supertest ferme le serveur à la fin d'une requête
+    // pendant qu'une autre, simultanée, en lit l'adresse.
+    await c.app.listen(0);
   });
   afterAll(async () => {
     await c?.close();

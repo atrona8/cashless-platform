@@ -43,6 +43,7 @@ SELECT pg_temp.id(u), pg_temp.id(op), 'https://idp.test', 's' || u, u || '@test'
 INSERT INTO role_assignment (user_id, role, scope_type, scope_id, granted_by)
 VALUES (pg_temp.id('138e01'), 'CASHIER', 'EVENT', pg_temp.id('138d01'), NULL),
        (pg_temp.id('138e01'), 'CASHIER', 'EVENT', pg_temp.id('138d03'), NULL),
+       (pg_temp.id('138e02'), 'SUPERVISOR', 'EVENT', pg_temp.id('138d01'), NULL),
        (pg_temp.id('138e11'), 'CASHIER', 'EVENT', pg_temp.id('138d02'), NULL);
 INSERT INTO device (id, operator_id, kind, app_mode, event_id, serial)
 VALUES (pg_temp.id('138f01'), pg_temp.id('138a01'), 'TOPUP', 'TOPUP_DESK', pg_temp.id('138d01'),
@@ -336,6 +337,26 @@ CREATE FUNCTION pg_temp.a(p text) RETURNS uuid LANGUAGE sql AS
   $$ SELECT tx FROM adj WHERE k = p $$;
 SELECT pg_temp.buy('l1', 20000, 'PHOTO');
 SELECT is(pg_temp.store('l1'), 'OK', 'photo de l1');
+SELECT pg_temp.buy(k, 100) FROM unnest(ARRAY['l2', 'l4', 'l3']) k;
+-- Une perte exige la session fermée (0145, ADR-426) : tout est déclaré, aucun manque. Puis une
+-- session neuve pour les achats suivants.
+CREATE FUNCTION pg_temp.close_and_reopen() RETURNS void LANGUAGE plpgsql AS $$
+DECLARE s uuid := (SELECT cash_session_id FROM sess WHERE e = '138d01'); c int; w bigint; t uuid;
+BEGIN
+  SELECT expected INTO w FROM cash_session_other_totals(s);
+  c := count_cash_session(s, 0, pg_temp.id('138e01'), pg_temp.id('138f01'));
+  PERFORM record_other_counts(s, c, pg_temp.id('138e01'),
+    jsonb_build_array(jsonb_build_object('other_method', 'WAVE', 'amount', w)));
+  PERFORM begin_cash_close(s, pg_temp.id('138e02'));
+  t := post_transaction(pg_temp.lg('138d01'), 'CASH_CLOSE', 'cash-close:' || s, clock_timestamp(),
+    'ONLINE', jsonb_build_array(pg_temp.ln('138d01', 'A-TRANSIT', w),
+      pg_temp.ln('138d01', 'A-AUTRE-WAVE', -w)));
+  PERFORM finish_cash_close(s, pg_temp.id('138e02'), t);
+  UPDATE sess SET cash_session_id = (SELECT o.cash_session_id
+    FROM open_cash_session(pg_temp.id('138f01'), pg_temp.id('138e01')) o) WHERE e = '138d01';
+END $$;
+SELECT is(pg_temp.lose('l1', pg_temp.a('full')), 'CL082', 'session ouverte : perte refusée');
+SELECT pg_temp.close_and_reopen();
 SELECT is(pg_temp.lose('l1', NULL), 'CL001', 'sans écriture : refusé');
 SELECT is(pg_temp.lose('l1', pg_temp.tx('p1')), 'CL001', 'transaction d''achat : refusée');
 -- Lignes conformes, seul le type diffère.
@@ -369,16 +390,13 @@ SELECT is((SELECT count(*)::int FROM external_statement_line
 SELECT is(pg_temp.due('l1'), (SELECT d FROM due1), 'refus : échéance inchangée');
 SELECT is(pg_temp.code($$UPDATE receipt_photo SET purge_after = purge_after + interval '1 day'
   WHERE other_payment_id = pg_temp.op_id('l1')$$), 'CL001', 'échéance posée : immuable');
-SELECT pg_temp.buy('l2', 100);
 SELECT is(pg_temp.lose('l2', pg_temp.a('partial')), 'OK',
   'montant partiel, payeur plateforme (L-OPE-PERTES) : accepté');
 SELECT is(pg_temp.reverse('l2'), 'CL082', 'contre-passation après une perte partielle : refusée');
-SELECT pg_temp.buy('l4', 100);
 SELECT is(pg_temp.lose('l4', pg_temp.a('partial')), 'CL001',
   'une écriture ne vaut que pour un achat');
 SELECT is(pg_temp.lose('p1', pg_temp.a('other')), 'CL082', 'achat rapproché : refusé');
 SELECT is(pg_temp.lose('rv', pg_temp.a('other')), 'CL082', 'achat contre-passé : refusé');
-SELECT pg_temp.buy('l3', 100);
 SELECT pg_temp.op('138a02');
 SELECT is(pg_temp.lose('l3', pg_temp.a('other')), 'P0002', 'autre prestataire : refusé');
 SELECT pg_temp.op();

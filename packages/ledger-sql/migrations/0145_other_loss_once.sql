@@ -5,12 +5,13 @@
 -- Règle : pour une session fermée et un moyen, la somme des pertes ne dépasse pas ce que la
 -- fermeture a mis en transit (le plus petit du déclaré et de l'attendu), moins les achats déjà
 -- rapprochés.
--- Session non fermée : l'API refuse déjà la perte (SPEC §11.3) ; rien ne change ici.
+-- Session non fermée : la perte est refusée ici aussi (l'API seule le faisait), le manque n'est pas
+-- encore imputé.
 -- Renforcement seulement. Corps de record_other_payment_loss repris de 0138 ; droits conservés
 -- (CREATE OR REPLACE) ; aucun rôle nommé ici, droit de la fonction neuve dans post-roles.sql.
 -- A FAIRE RELIRE PAR UNE PERSONNE (argent, fonction DEFINER).
 
--- NULL : session non fermée (aucun plafond de session). Sinon, ce qu'une perte peut encore prendre.
+-- NULL : session non fermée (aucune perte possible). Sinon, ce qu'une perte peut encore prendre.
 CREATE FUNCTION other_payment_loss_room(p_other_payment uuid) RETURNS bigint
 LANGUAGE sql STABLE SECURITY INVOKER SET search_path = public, pg_temp AS $$
   SELECT CASE WHEN s.status = 'CLOSED' THEN greatest(0,
@@ -71,8 +72,8 @@ BEGIN
   PERFORM pg_advisory_xact_lock(hashtextextended('other-payment-loss-session:'
                                                  || op.cash_session_id, 0));
   v_room := other_payment_loss_room(op.id);
-  IF v_loss > v_room THEN
-    RAISE EXCEPTION 'Perte refusée : le manque de ce moyen est déjà imputé à la fermeture'
+  IF v_room IS NULL OR v_loss > v_room THEN
+    RAISE EXCEPTION 'Perte refusée : session non fermée, ou manque déjà imputé à la fermeture'
       USING ERRCODE = 'CL082';
   END IF;
   BEGIN
