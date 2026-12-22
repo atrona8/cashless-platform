@@ -1,5 +1,6 @@
 // Configuration lue dans l'environnement (pas de @nestjs/config : aucune dépendance ajoutée).
-import { isAbsolute } from 'node:path';
+import { tmpdir } from 'node:os';
+import { isAbsolute, join } from 'node:path';
 import { nodeEnv } from '@cashless/shared-rules';
 import { Secret } from '../psp/secret';
 
@@ -1109,6 +1110,37 @@ export function receiptKeyringSettings(env: NodeJS.ProcessEnv = process.env): {
   if (!ring.has(receiptActiveKid))
     throw new Error('RECEIPT_ACTIVE_KID : doit désigner un kid de RECEIPT_KEYRING');
   return { receiptKeyring: ring, receiptActiveKid };
+}
+
+/** Stockage des photos (ADR-417) : `PHOTO_STORE`, `PHOTO_STORE_BUCKET`, `PHOTO_STORE_DIR`. */
+export interface PhotoStoreSettings {
+  production: boolean;
+  /** Hors production : `fake` par défaut ; en production : absent = `real`, `fake` = refus. */
+  mode: ExternalMode;
+  bucket: string | null;
+  /** Dossier du faux, absolu ; le même pour les deux processus d'un poste. */
+  dir: string;
+  /** Compartiment des scellements : jamais celui des photos. */
+  sealBucket: string | null;
+  aws: { region: string; endpoint: string | null };
+}
+
+/**
+ * Hors de `loadConfig`, comme les anneaux des photos : seuls les processus qui touchent au stockage
+ * la lisent (`photo-store.module.ts`). `AWS_ENDPOINT_URL` en production est refusé par `loadConfig`.
+ */
+export function photoStoreSettings(env: NodeJS.ProcessEnv = process.env): PhotoStoreSettings {
+  const production = nodeEnv(env.NODE_ENV) === 'production';
+  const dir = env.PHOTO_STORE_DIR || join(tmpdir(), 'cashless-photo-store');
+  if (!isAbsolute(dir)) throw new Error('PHOTO_STORE_DIR : chemin absolu attendu');
+  return {
+    production,
+    mode: externalMode(env, 'PHOTO_STORE', production),
+    bucket: env.PHOTO_STORE_BUCKET || null,
+    dir,
+    sealBucket: env.SEAL_COPY_BUCKET || null,
+    aws: { region: env.AWS_REGION || 'eu-west-3', endpoint: env.AWS_ENDPOINT_URL || null },
+  };
 }
 
 const PIN_PROCESS_OTHER_SECRETS = [

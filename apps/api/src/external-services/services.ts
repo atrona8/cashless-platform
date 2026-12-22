@@ -7,6 +7,8 @@ export const EXTERNAL_SERVICES = [
   'psp.secrets',
   'kms',
   'seal-copy',
+  // Mission RS (ADR-417) : compartiment S3 privé des photos ; essai à la mission HE.
+  'photo-store',
   // Mission 12b-2 : autorité des terminaux et signataire des jetons d'appareil.
   'device-ca',
   'device-token-signer',
