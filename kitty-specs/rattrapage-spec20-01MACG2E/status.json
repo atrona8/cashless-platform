@@ -1,7 +1,7 @@
 {
-  "event_count": 103,
-  "last_event_id": "01MAEQKPNB5V3KH7A1ESAC6GE6",
-  "materialized_at": "2026-12-22T11:18:58.475746+00:00",
+  "event_count": 104,
+  "last_event_id": "01MAERAE57XAQSP2J1FD7DH9D6",
+  "materialized_at": "2026-12-22T11:31:23.432471+00:00",
   "mission_number": "",
   "mission_slug": "rattrapage-spec20-01MACG2E",
   "mission_type": "",
@@ -10,12 +10,12 @@
     "approved": 9,
     "blocked": 0,
     "canceled": 0,
-    "claimed": 0,
+    "claimed": 1,
     "done": 0,
     "for_review": 0,
     "in_progress": 0,
     "in_review": 0,
-    "planned": 12
+    "planned": 11
   },
   "work_packages": {
     "WP01": {
@@ -357,15 +357,15 @@
       }
     },
     "WP14": {
-      "actor": "claude",
+      "actor": "user",
       "agent": null,
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "implementer_of_record": "claude",
-      "lane": "planned",
-      "last_event_id": "01MAEPYR1FWQT81J47W96ZBV2G",
-      "last_transition_at": "2026-12-22T11:07:31.759481+00:00",
+      "lane": "claimed",
+      "last_event_id": "01MAERAE57XAQSP2J1FD7DH9D6",
+      "last_transition_at": "2026-12-22T11:31:23.432471+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Commit ba8571e56. pgTAP 118 suites: rouges connus (9b_rights 3, 14k_rights 5, refund_drops 44); offline_rights 'tuple concurrently updated' puis 213 ok seule. Jest API cible 510/514: operator-payout 2-4 rouges (lot OPERATOR sur PLATFORM refuse CL098, 500 tant que WP15 n'est pas fait); consignation rouge (OP-N379/N380, commit docs, hors lot). Retouches hors carte: post-roles.sql, tests_execute_grants, tests_ops_functions, tests_9b_rights, tests_definer_trigger_writers. 0139 absent (normal). Mutations faites."
@@ -378,17 +378,17 @@
         "reviewer": "claude",
         "verdict": "changes_requested"
       },
-      "role": "reviewer",
+      "role": "implementer",
       "shell_pid": null,
       "shell_pid_created_at": null,
       "subtasks": {
-        "T072": "planned",
-        "T073": "planned",
-        "T074": "planned",
-        "T075": "planned",
-        "T076": "planned",
-        "T077": "planned",
-        "T078": "planned"
+        "T072": "done",
+        "T073": "done",
+        "T074": "done",
+        "T075": "done",
+        "T076": "done",
+        "T077": "done",
+        "T078": "done"
       }
     },
     "WP15": {
