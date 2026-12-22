@@ -2592,7 +2592,8 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 - [ ] spec-kitty merge --mission [slug réel]
 
 > **Décisions du 22/12/2026 (relecture de WP14)** : ADR-418 (redevance et casse légale à deux, `rejectPayoutResult`) ; OP-N381 (versement
-> périmé ou résidu après préparation) à trancher avant le premier événement `PLATFORM` réel.
+> périmé ou résidu après préparation) à trancher avant le premier événement `PLATFORM` réel ; OP-N379 (ADR-419) : à lever
+> par toute mission qui ajoute une route de contre-passation d'un achat « Autre ».
 
 ---
 

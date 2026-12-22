@@ -226,3 +226,4 @@ grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son �
 - **ADR-418 (22/12/2026)** : `interfaces.md`, dernière section, prime pour WP14, WP15 et WP16. **WP15** ajoute `rejectPayoutResult` au contrat,
   corrige la description de `requestPayoutBatch` (refus pour `OPERATOR` seulement) et met dans son commit la ligne
   `Décision du porteur : 22/12/2026 ADR-418`.
+- **WP19** (OP-N379, ADR-419) : un test prouve qu'aucune route de l'API n'écrit de `REVERSAL` sur un `TOPUP_OTHER`.
