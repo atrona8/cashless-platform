@@ -231,3 +231,6 @@ grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son �
   `validatePayoutResult` et `rejectPayoutResult` prennent `result_entry_no` (`interfaces.md`, dernière section).
 - **WP08, contrat** : ajout du `503` (`interfaces-guichet.md` §9, dernier point) ; le commit porte la ligne
   `Décision du porteur : 22/12/2026 ADR-417`. **WP20** : réglages `PHOTO_STORE*` à décrire avec l'anneau.
+- **WP07 approuvé (22/12/2026)** : `prepare` refuse à l'exécution d'être appelé dans une transaction `TenantTx` ou `PlatformTx`
+  (`db/tx-scope.ts`). **WP08** : `settings-catalog.spec.ts` est rouge depuis le contrat de WP06 (deux seuils absents du catalogue) ;
+  T038 le remet au vert. **WP19** : `prettier` signale `staff-accounts.spec.ts` et `notifier-production.spec.ts` (antérieurs à RS).
