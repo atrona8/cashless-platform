@@ -2591,6 +2591,9 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 - [ ] /spec-kitty.accept --mission [slug réel]
 - [ ] spec-kitty merge --mission [slug réel]
 
+> **Décisions du 22/12/2026 (relecture de WP14)** : ADR-418 (redevance et casse légale à deux, `rejectPayoutResult`) ; OP-N381 (versement
+> périmé ou résidu après préparation) à trancher avant le premier événement `PLATFORM` réel.
+
 ---
 
 ## Mission RS — Rattrapage de la SPEC 2.0 : C, D, F, G et alignement sur la SPEC (décision du porteur du 21/12/2026)

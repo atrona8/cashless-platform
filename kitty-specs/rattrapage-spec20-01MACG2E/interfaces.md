@@ -113,3 +113,14 @@ Chaque ajout et retrait est pinné dans `contract-baseline.json` avec `Décision
 
 - `ProblemCode` : fr et en (WP06). Textes du back-office : fr, en, es, it, pt (WP11, WP16, WP18).
 - Rappels et alertes envoyés (`notifier/messages.ts`) : fr, en, es, it, pt (WP17) ; `MessageLocale` étendu.
+
+## Correction du 22/12/2026 — versements (ADR-418 ; prime sur les sections précédentes)
+
+- `ops_prepare_due_payouts` et `validate_payout` exigent les six étapes de clôture (`closing_step`) : ignoré à la préparation, `CL098` à
+  la validation.
+- `requestPayoutBatch` sur `PLATFORM` : `OPERATOR` refusé (`CL098`) ; `PLATFORM` et `LEGAL` admis, à deux personnes.
+- `reject_payout_result(p_payout uuid, p_reason text, p_actor uuid)` (WP14) : résultat saisi et non validé seulement (`CL098` sinon) ;
+  motif de 1 à 500 caractères (`CL001`) ; efface la saisie, garde sa trace, permet une nouvelle saisie.
+- `POST /payouts/{payout_id}/result/reject`, `rejectPayoutResult`, `PLATFORM_ADMIN`, corps `{ reason }`, réponse `Payout` (WP15 : contrat, API ;
+  WP16 : bouton « Refuser la saisie »). Ajout rétrocompatible, accepté par le porteur le 22/12/2026.
+- Montant changé entre préparation et validation : refus (`CL055`), plus strict que « baisse seulement ».

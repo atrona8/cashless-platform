@@ -387,6 +387,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-415 | Pas de restitution d'un bracelet dont la caution est de mode C (mission RS) | Acceptée, décision du porteur du 21/12/2026 |
 | ADR-416 | Photo du reçu d'un achat « Autre » contre-passé gardée sans échéance, en attendant la durée maximale fixée avec le juriste (OP-N325) ; complète ADR-352 | Acceptée, décision du porteur du 22/12/2026 |
 | ADR-417 | Photos (reçus « Autre », puis profil) dans un stockage S3 privé, chiffrées par l'API, au lieu de la base ; modifie ADR-352 et ADR-354 | Acceptée, décision du porteur du 22/12/2026 |
+| ADR-418 | Modèle `PLATFORM` : redevance et casse légale versées sur demande à deux personnes ; résultat de versement refusable puis ressaisi ; complète ADR-413 | Acceptée, décision du porteur du 22/12/2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7755,3 +7756,13 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Risque.** L'effacement n'est plus dans la transaction de la base : entre l'échéance et la suppression de l'objet, la photo existe encore, mais l'API refuse de la servir dès l'échéance (410). Le guichet dépend de S3 pour une preuve par photo ; les 4 caractères de la référence restent possibles. La clé reste dans la configuration du processus public (OP-N324, OP-N326, inchangés).
 - **Portée par** : reçus, mission RS (WP05, WP07) ; photos de profil, mission PS ; compartiment réel, région et droits IAM, mission HE.
 - **Tests.** Démarrage de production refusé avec le factice ; objet S3 illisible sans la clé ; envoi orphelin effacé, envoi rattaché jamais ; photo échue refusée avant même la suppression ; reprise après panne de S3.
+
+## ADR-418 — Redevance et casse légale demandées à deux ; résultat d'un versement refusable
+
+- **Statut** : Acceptée, décisions du porteur du 22/12/2026 (mission RS, relecture de WP14). Complète ADR-413 et ADR-397.
+- **Contexte.** La SPEC refusait `requestPayoutBatch` en entier sur un grand livre `PLATFORM`, alors que le système ne prépare que le versement du prestataire : la redevance et la casse due au compte légal n'avaient plus de voie, et `CLOSED` devenait impossible. Par ailleurs, un résultat mal saisi ne pouvait être ni corrigé ni refusé.
+- **Décision.** (1) Sur un grand livre `PLATFORM`, `requestPayoutBatch` reste ouvert aux bénéficiaires `PLATFORM` et `LEGAL`, avec les droits et les deux personnes d'aujourd'hui (`OPERATOR_ADMIN`, puis approbation). Il est refusé pour `OPERATOR` (`CL098`). (2) `rejectPayoutResult` : un `PLATFORM_ADMIN` refuse un résultat saisi et pas encore validé, avec un motif obligatoire ; l'action est tracée, rien n'est écrit au grand livre, le versement reste `INITIATED`, et un résultat peut être ressaisi. La validation exige toujours une autre personne que celle de la dernière saisie.
+- **Options écartées.** Demande par la plateforme à deux ; préparation par le système (aurait élargi OP-N378) ; laisser le résultat faux sans issue.
+- **Risque.** Le prestataire peut retarder la demande de versement de la redevance : l'événement ne passe alors pas `CLOSED`. Aucun droit nouveau sur l'argent.
+- **Portée par** : mission RS, WP14 (base), WP15 (contrat et API), WP16 (écran).
+- **Test.** `OPERATOR` refusé, `PLATFORM` et `LEGAL` admis à deux personnes ; refus sans motif, sans saisie ou après validation rejeté ; après un refus, la personne qui ressaisit ne valide pas.

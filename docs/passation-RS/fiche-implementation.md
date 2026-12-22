@@ -223,3 +223,6 @@ grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son �
 - **Verrou du serveur de test (22/12/2026)** : `reset-db.sh`, tout rejeu de `roles.sql` ou `post-roles.sql` et toute mutation de droits
   passent par `bash <R>/docs/passation-RS/scripts/base-seule.sh <commande>` ; `pgtap-par.sh` prend ce verrou lui-même. Il attend son
   tour 9 minutes au plus (délai Bash de 600000 ms) ; code 75 : relancer. Il remplace la vérification par `pgrep`.
+- **ADR-418 (22/12/2026)** : `interfaces.md`, dernière section, prime pour WP14, WP15 et WP16. **WP15** ajoute `rejectPayoutResult` au contrat,
+  corrige la description de `requestPayoutBatch` (refus pour `OPERATOR` seulement) et met dans son commit la ligne
+  `Décision du porteur : 22/12/2026 ADR-418`.
