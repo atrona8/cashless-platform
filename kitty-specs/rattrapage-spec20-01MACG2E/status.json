@@ -303,6 +303,9 @@
       "last_event_id": "01MAETNMHWHJETDNNR0W5TB00J",
       "last_transition_at": "2026-12-22T12:12:27.580719+00:00",
       "model": "__resolved_model_absent__",
+      "notes": [
+        "Commit 0e24458c9. Rouges attendus : settings-catalog.test jusqu'a WP08 (29/29 verts avec le catalogue de travail de la lane f), action-roles-drift jusqu'a WP10 (OTHER_PAYMENT_LOSS non enregistree par l'API). Hors carte : bff/operations.ts + route.ts (relais image), lib/api/types.ts, lib/nav/screen-map.json + docs carte-ecrans.md, approvals/{action-roles,effects,approvals-screen,payload-summary,messages}, audit/messages, event-settings/field-view.tsx, tests bff (added-rs, operations-*, route-receipt), approvals/context.test, config.test. Ecart au prompt : photo affichee en data: (la CSP refuse blob:, non elargie), donc pas de createObjectURL/revokeObjectURL ; motif 3 a 500 (contrat). Securite : aucun affaiblissement ; renforcements au relais (X-Requested-With, images seules, nosniff, CSP). 15 mutations detectees. A relire par une personne : receipt-viewer.tsx, route.ts."
+      ],
       "provider": "__resolved_provider_absent__",
       "role": "implementer",
       "shell_pid": 86199,
