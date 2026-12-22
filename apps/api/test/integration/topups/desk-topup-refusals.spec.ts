@@ -1,4 +1,4 @@
-// Intégration : refus de la recharge en espèces (`createCashTopup`, FR-004, FR-005 ; ADR-89). Chaque refus est
+// Intégration : refus de la recharge en espèces (`createDeskTopup`, FR-004, FR-005 ; ADR-89). Chaque refus est
 // prouvé sans écriture : aucune ligne `journal_transaction`, `posting`, `cash_session_tx`, et la lecture du
 // bracelet n'est pas consommée. Le bracelet est valide partout ailleurs : un refus ne peut venir que du motif testé.
 import { randomUUID } from 'node:crypto';
@@ -228,6 +228,7 @@ describe('recharge en espèces : refus', () => {
       currency: 'XOF',
       occurred_at: new Date().toISOString(),
       tap_id: tap.body.tap_id,
+      method: 'CASH',
     };
     const byId = await c.topup(body);
     expect(byId.status).toBe(409);
@@ -252,6 +253,7 @@ describe('recharge en espèces : refus', () => {
       currency: 'XOF',
       occurred_at: new Date().toISOString(),
       tap_id: Number(consumedTap[0]!.id),
+      method: 'CASH',
     });
     expect(again.status).toBe(409);
     expect(again.body.code).toBe('TAP_UNUSABLE');
@@ -292,6 +294,7 @@ describe('recharge en espèces : refus', () => {
       currency: 'XOF',
       occurred_at: new Date().toISOString(),
       tap_id: registered.body.tap_id,
+      method: 'CASH',
     });
     expect(res.status).toBe(404);
     expect(JSON.stringify(res.body)).not.toContain(foreign.id);

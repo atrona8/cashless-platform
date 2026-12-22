@@ -1,8 +1,8 @@
-// Intégration : recharge en espèces au guichet (`createCashTopup`, FR-004, FR-005, FR-007, FR-008 ; contrat
-// `POST /topups/cash`). Écrite en source `ONLINE` par le serveur, rattachée à la session ouverte du terminal,
+// Intégration : recharge en espèces au guichet (`createDeskTopup`, FR-004, FR-005, FR-007, FR-008 ; contrat
+// `POST /topups/desk`). Écrite en source `ONLINE` par le serveur, rattachée à la session ouverte du terminal,
 // jamais découpée ; la caution due est prise ensuite, dans une transaction distincte.
 import { LedgerEngineService } from '../../../src/ledger/ledger-engine.service';
-import { CashTopupService } from '../../../src/topups/cash/cash-topup.service';
+import { DeskTopupService } from '../../../src/topups/desk/desk-topup.service';
 import { createCashWorld, type CashWorld } from '../../support/cash-fixtures';
 import { ledgerIsSound, ownerRows as rows } from '../../support/media-fixtures';
 
@@ -31,6 +31,9 @@ describe('recharge en espèces au guichet', () => {
       transaction_id: expect.any(String),
       idempotency_key: expect.stringMatching(/^TEST-.+:0001$/),
       type: 'TOPUP_CASH',
+      method: 'CASH',
+      other_method: null,
+      other_payment_id: null,
       status: 'SUCCEEDED',
       amount: 5000,
       currency: 'XOF',
@@ -308,7 +311,7 @@ describe('recharge en espèces au guichet', () => {
     }
   });
 
-  // Mesure côté serveur, autour de `CashTopupService.create` (verrous, grand livre, rattachement, registre,
+  // Mesure côté serveur, autour de `DeskTopupService.create` (verrous, grand livre, rattachement, registre,
   // enregistrement de la réponse idempotente), jamais autour du client. Écartée sous `SKIP_LATENCY`.
   const latency = process.env.SKIP_LATENCY ? it.skip : it;
   latency(
@@ -316,7 +319,7 @@ describe('recharge en espèces au guichet', () => {
     async () => {
       const m = await c.fresh(c.batches.plain);
       await c.activate(m);
-      const service = c.app.get(CashTopupService);
+      const service = c.app.get(DeskTopupService);
       const original = service.create.bind(service);
       const durations: number[] = [];
       const spy = jest.spyOn(service, 'create').mockImplementation(async (args, tx) => {

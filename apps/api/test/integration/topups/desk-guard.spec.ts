@@ -1,5 +1,5 @@
 // Intégration : la session décide de la caisse (FR-004, FR-008 ; A8, A27), prouvée par l'API. Pour chaque route
-// d'espèces (`createCashTopup`, `takeDeposit`, `refundDeposit`) : sans session ouverte du
+// d'espèces (`createDeskTopup`, `takeDeposit`, `refundDeposit`) : sans session ouverte du
 // terminal, 409 et rien d'écrit ; avec session, réussite, rattachement à la session et `cash_session_id` renvoyé.
 // Aucune réponse de ces routes, ni de la lecture des sessions par un `CASHIER`, ne porte de solde de la caisse.
 import { randomUUID } from 'node:crypto';
@@ -67,7 +67,7 @@ describe('garde de caisse : la session ouverte du terminal, par l’API', () => 
     return m;
   };
 
-  it('createCashTopup : sans session 409, rien d’écrit ; avec session 201, rattachée, cash_session_id renvoyé', async () => {
+  it('createDeskTopup : sans session 409, rien d’écrit ; avec session 201, rattachée, cash_session_id renvoyé', async () => {
     const m = await c.fresh(c.batches.plain);
     expect((await c.activate(m)).status).toBe(201);
     const before = await c.counts();

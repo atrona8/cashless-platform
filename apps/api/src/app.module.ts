@@ -47,7 +47,7 @@ import { RoyaltyModule } from './royalty/royalty.module';
 import { KycModule } from './kyc/kyc.module';
 import { ReconciliationModule } from './reconciliation/reconciliation.module';
 import { UsersModule } from './identity/users/users.module';
-import { CashTopupModule } from './topups/cash/cash-topup.module';
+import { DeskTopupModule } from './topups/desk/desk-topup.module';
 import { PspTopupsModule } from './topups/psp/psp-topups.module';
 import { ChargebacksModule } from './chargebacks/chargebacks.module';
 import { ClosingModule } from './closing/closing.module';
@@ -132,7 +132,7 @@ import { WorkerRegistry } from './processes/worker';
     CashSessionsModule,
     // Mission hors-ligne-snapshots-lots (lot WP14) : politique hors ligne et risque.
     OfflinePolicyModule,
-    CashTopupModule,
+    DeskTopupModule,
     PspTopupsModule,
     WebhooksModule,
     WhatsAppWebhookModule,

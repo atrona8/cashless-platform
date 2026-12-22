@@ -3,8 +3,8 @@
 import type { FeeRule } from '@cashless/shared-rules';
 
 /**
- * Les 25 types de transaction, dans l'ordre de la contrainte CHECK de journal_transaction.type ;
- * `DESK_DEBT_TO_OPERATOR` (migration 0107, mission J) est le dernier.
+ * Les 26 types de transaction, dans l'ordre de la contrainte CHECK de journal_transaction.type ;
+ * `TOPUP_OTHER` (migration 0136, mission RS) est le dernier.
  */
 export const TRANSACTION_TYPES = [
   'TOPUP',
@@ -32,6 +32,7 @@ export const TRANSACTION_TYPES = [
   'ADJUSTMENT',
   'MERCHANT_DEBT_TRANSFER',
   'DESK_DEBT_TO_OPERATOR',
+  'TOPUP_OTHER',
 ] as const;
 export type TransactionType = (typeof TRANSACTION_TYPES)[number];
 

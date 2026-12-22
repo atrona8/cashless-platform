@@ -1,13 +1,13 @@
 // Latence des recharges (mission 6, lot WP14, T072 ; NFR-006, NFR-009). EN SÉRIE, HTTPS réel, vraie base.
 //   (a) NFR-006 : 200 notifications authentifiées, temps mesuré côté serveur autour de `WebhookIntake.receive` (de la
 //       vérification de la signature au `200`, les deux transactions comprises) : p95 <= 500 ms ;
-//   (b) NFR-009 : 200 recharges espèces, mesurées autour de `CashTopupService.create` : p95 <= 200 ms.
+//   (b) NFR-009 : 200 recharges espèces, mesurées autour de `DeskTopupService.create` : p95 <= 200 ms.
 // Seuils exacts, jamais relâchés pour passer. p50, p99 et maximum écrits sur la sortie. Écartée de la passe parallèle
 // (`SKIP_LATENCY=1`) et lancée SEULE ensuite par la CI (ledger-tests.yml) : aucune autre suite en parallèle.
 // Écritures directes en base : amorçage seulement (bracelets, portefeuilles, recharges PENDING d'avant la mesure).
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
-import { CashTopupService } from '../../../src/topups/cash/cash-topup.service';
+import { DeskTopupService } from '../../../src/topups/desk/desk-topup.service';
 import { WebhookIntake } from '../../../src/webhooks/webhook-intake.service';
 import { withOwner } from '../../support/db';
 import {
@@ -94,7 +94,7 @@ describe('NFR-006, NFR-009 : latence des recharges (indicatif, local)', () => {
     `NFR-009 : ${CALLS} recharges espèces en série : p95 <= ${CASH_P95_MS} ms (serveur seul)`,
     async () => {
       const cw = w.p.sw;
-      const service = cw.api.app.get(CashTopupService, { strict: false });
+      const service = cw.api.app.get(DeskTopupService, { strict: false });
       const t = await cw.terminal();
       await cw.open(t, cw.w.cashierA);
       const batchId = await withOwner((db) =>

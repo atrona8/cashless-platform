@@ -14,7 +14,9 @@ enum ApprovalTokenCreateOperationId {
   @JsonValue('unlockVendor')
   unlockVendor('unlockVendor'),
   @JsonValue('unlockCashier')
-  unlockCashier('unlockCashier');
+  unlockCashier('unlockCashier'),
+  @JsonValue('createDeskTopup')
+  createDeskTopup('createDeskTopup');
 
   const ApprovalTokenCreateOperationId(this.json);
 

@@ -26,6 +26,7 @@ import { DEVICE_IDENTITY } from '../device-identity/device-identity.port';
 import { OFFLINE_OPERATION_PROCESSOR } from '../offline/batches/batch.types';
 import { applyBatchBody } from '../offline/batches/batch-body';
 import { applyProfilePhotoBody } from '../profile/self/photo-body';
+import { applyDeskTopupBody } from '../topups/desk/desk-body';
 import { assertEdgeSwitchOpen } from '../db/edge-switch-probe';
 import { assertEdgeProcessAllowed } from '../edge/gateway-v2-startup';
 import { applyEdgeSyncBody } from '../edge/sync/edge-sync-body';
@@ -289,6 +290,8 @@ export async function serve(
   if (cors) app.enableCors({ origin: '*', exposedHeaders: '*' });
   // `POST /offline-batches` lit son corps lui-même (1 Mio), avant l'analyseur global qui reste à 100 ko (WP18).
   applyBatchBody(app);
+  // `POST /topups/desk` (photo du reçu, 3 Mio) : même principe (mission RS, WP08).
+  applyDeskTopupBody(app);
   // Mission K (WP06) : `PUT …/profile/photo` (3 Mio), avant l'analyseur global.
   applyProfilePhotoBody(app);
   // `POST /edge/sync-batches` : même principe, 1 Mio, écouteur `edge` seulement (WP13, OP-N95).

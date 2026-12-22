@@ -28,7 +28,7 @@ export const RECEIPT_READERS = [
 
 /**
  * Le stockage ne rend pas la photo attendue ou ne répond pas. Message fixe : ni clé d'objet, ni
- * cause d'origine. Le contrat n'a pas de 503 pour ces deux opérations.
+ * cause d'origine. `UNAVAILABLE` est traduit en 503 par les deux routes (ADR-417).
  */
 export class ReceiptStorageError extends Error {
   constructor(readonly reason: 'UNAVAILABLE' | 'MISSING' | 'ALTERED') {

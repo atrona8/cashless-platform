@@ -256,11 +256,15 @@ describe('photo d’un reçu « Autre »', () => {
   });
 
   /** Lecture refusée parce que l'objet n'est pas celui que la base attend : 500, aucun octet. */
-  const expectStorageFailure = async (id: string, reason: string) => {
+  const expectStorageFailure = async (
+    id: string,
+    reason: string,
+    [status, problem]: [number, string] = [500, 'INTERNAL_ERROR'],
+  ) => {
     const open = jest.spyOn(app.get(ReceiptVault, { strict: false }), 'openReceipt');
     const res = await read(world.w.operatorAdminA, id);
-    expect(res.status).toBe(500);
-    expect(code(res.bytes)).toBe('INTERNAL_ERROR');
+    expect(res.status).toBe(status);
+    expect(code(res.bytes)).toBe(problem);
     expect(res.bytes.includes(Buffer.from(SENTINEL))).toBe(false);
     expect(logs.join('')).toContain(reason);
     expect(open).not.toHaveBeenCalled();
@@ -292,11 +296,14 @@ describe('photo d’un reçu « Autre »', () => {
     expect(logs.join('')).not.toContain((await photoRow(lost.otherPaymentId)).object_key);
   });
 
-  it('stockage en panne à la lecture : 500 nommé, sans détail', async () => {
+  it('stockage en panne à la lecture : 503 (ADR-417), sans détail', async () => {
     const spy = jest
       .spyOn(store, 'get')
       .mockRejectedValueOnce(new PhotoStoreError('get', 'Timeout'));
-    await expectStorageFailure(withPhoto.otherPaymentId, 'RECEIPT_STORAGE_UNAVAILABLE');
+    await expectStorageFailure(withPhoto.otherPaymentId, 'RECEIPT_STORAGE_UNAVAILABLE', [
+      503,
+      'SERVICE_UNAVAILABLE',
+    ]);
     spy.mockRestore();
   });
 

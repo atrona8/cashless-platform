@@ -2543,6 +2543,7 @@ paths:
         superviseur distinct du caissier est obligatoire : absent `403 APPROVAL_REQUIRED`, refusé
         `403 APPROVAL_INVALID` ; envoyé sans nécessité, il est vérifié puis consommé. Corps de 3 Mio au plus
         (`413`). La photo n'est jamais renvoyée ni journalisée.
+        Stockage des photos indisponible : `503 SERVICE_UNAVAILABLE`, rien n'est écrit ; rejouer avec la même clé.
         Plafonds réglementaires appliqués par `check_wallet_limits` : au-delà, `422 WALLET_LIMIT_EXCEEDED` ou
         `422 MONTHLY_TOPUP_LIMIT_EXCEEDED` et rien n'est écrit. Si une caution `DUE` existe, elle est prélevée
         ensuite dans une transaction distincte (`DEPOSIT_TAKEN`) ; le champ `deposit` porte l'état de la
@@ -2634,6 +2635,8 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '422':
           $ref: '#/components/responses/Unprocessable'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   /topups/psp:
     post:
@@ -3987,7 +3990,7 @@ paths:
         `OPERATOR_ADMIN` de l'événement seulement (un caissier, un superviseur ou un autre prestataire : `403` ou
         `404`). Réponse jamais mise en cache (`Cache-Control: no-store`). Chaque lecture est journalisée
         (`RECEIPT_VIEWED`), sans la photo. Achat sans photo ou inconnu : `404` ; photo effacée (90 jours après le
-        rapprochement) : `410`.
+        rapprochement) : `410` ; stockage des photos indisponible : `503 SERVICE_UNAVAILABLE`.
       security:
         - humanBearer: []
       parameters:
@@ -4028,6 +4031,8 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   /ledgers/{ledger_id}/other-payments/{other_payment_id}/loss/approval-requests:
     post:
@@ -15480,7 +15485,7 @@ paths:
         l'opération annoncée, une fois, dans les 5 min, et n'est jamais celui de la personne connectée.
         Refus : `403 APPROVAL_INVALID`, même corps pour un PIN faux, un valideur bloqué, sans droit, égal à la personne
         connectée ou une opération hors de la liste fermée (`releaseMedia`, `reversePayment`, `unlockVendor`,
-        `unlockCashier`). Le PIN et le jeton ne sont jamais journalisés ni conservés par l'idempotence.
+        `unlockCashier`, `createDeskTopup`). Le PIN et le jeton ne sont jamais journalisés ni conservés par l'idempotence.
       security:
         - deviceMtls: []
           deviceToken: []
@@ -20085,7 +20090,7 @@ components:
           writeOnly: true
         operation_id:
           type: string
-          enum: [releaseMedia, reversePayment, unlockVendor, unlockCashier]
+          enum: [releaseMedia, reversePayment, unlockVendor, unlockCashier, createDeskTopup]
           description: Liste fermée ; toute autre valeur est refusée.
         act_hash:
           type: string

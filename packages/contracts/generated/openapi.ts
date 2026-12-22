@@ -1007,6 +1007,7 @@ export type paths = {
          *     superviseur distinct du caissier est obligatoire : absent `403 APPROVAL_REQUIRED`, refusé
          *     `403 APPROVAL_INVALID` ; envoyé sans nécessité, il est vérifié puis consommé. Corps de 3 Mio au plus
          *     (`413`). La photo n'est jamais renvoyée ni journalisée.
+         *     Stockage des photos indisponible : `503 SERVICE_UNAVAILABLE`, rien n'est écrit ; rejouer avec la même clé.
          *     Plafonds réglementaires appliqués par `check_wallet_limits` : au-delà, `422 WALLET_LIMIT_EXCEEDED` ou
          *     `422 MONTHLY_TOPUP_LIMIT_EXCEEDED` et rien n'est écrit. Si une caution `DUE` existe, elle est prélevée
          *     ensuite dans une transaction distincte (`DEPOSIT_TAKEN`) ; le champ `deposit` porte l'état de la
@@ -1567,7 +1568,7 @@ export type paths = {
          *     `OPERATOR_ADMIN` de l'événement seulement (un caissier, un superviseur ou un autre prestataire : `403` ou
          *     `404`). Réponse jamais mise en cache (`Cache-Control: no-store`). Chaque lecture est journalisée
          *     (`RECEIPT_VIEWED`), sans la photo. Achat sans photo ou inconnu : `404` ; photo effacée (90 jours après le
-         *     rapprochement) : `410`.
+         *     rapprochement) : `410` ; stockage des photos indisponible : `503 SERVICE_UNAVAILABLE`.
          */
         get: operations["getOtherPaymentReceipt"];
         put?: never;
@@ -6533,7 +6534,7 @@ export type paths = {
          *     l'opération annoncée, une fois, dans les 5 min, et n'est jamais celui de la personne connectée.
          *     Refus : `403 APPROVAL_INVALID`, même corps pour un PIN faux, un valideur bloqué, sans droit, égal à la personne
          *     connectée ou une opération hors de la liste fermée (`releaseMedia`, `reversePayment`, `unlockVendor`,
-         *     `unlockCashier`). Le PIN et le jeton ne sont jamais journalisés ni conservés par l'idempotence.
+         *     `unlockCashier`, `createDeskTopup`). Le PIN et le jeton ne sont jamais journalisés ni conservés par l'idempotence.
          */
         post: operations["createApprovalToken"];
         delete?: never;
@@ -8779,7 +8780,7 @@ export type components = {
              * @description Liste fermée ; toute autre valeur est refusée.
              * @enum {string}
              */
-            operation_id: "releaseMedia" | "reversePayment" | "unlockVendor" | "unlockCashier";
+            operation_id: "releaseMedia" | "reversePayment" | "unlockVendor" | "unlockCashier" | "createDeskTopup";
             /**
              * @description SHA-256 de la requête canonique (méthode, chemin, corps en JSON canonique JCS RFC 8785, sans le jeton),
              *     calculé par le terminal ; l'API l'enregistre, elle le compare à la requête reçue à l'usage.
@@ -16260,6 +16261,7 @@ export interface operations {
             409: components["responses"]["Conflict"];
             413: components["responses"]["PayloadTooLarge"];
             422: components["responses"]["Unprocessable"];
+            503: components["responses"]["ServiceUnavailable"];
         };
     };
     initiatePspTopup: {
@@ -17667,6 +17669,7 @@ export interface operations {
                     "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            503: components["responses"]["ServiceUnavailable"];
         };
     };
     requestOtherPaymentLoss: {

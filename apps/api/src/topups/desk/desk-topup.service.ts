@@ -1,24 +1,35 @@
-// Recharge en espèces au guichet (`createCashTopup`, mission 6, lot WP09, T044 et T046 ; FR-004, FR-005, FR-007,
-// FR-008 ; A8, A27, A33). Ordre dans UNE transaction : terminal FOR UPDATE (en tête), autorisation, mode
-// `TOPUP_DESK`, devise, SESSION ouverte (avant toute écriture), lecture du bracelet, `TOPUP_CASH` par le moteur
-// (source `ONLINE` fixée ici : jamais lue du corps, jamais de découpage), rattachement à la session
-// (`attach_cash_tx`), lecture consommée, numéro au registre (`accept`), audit.
+// Achat d'UV au guichet (`createDeskTopup` ; mission 6 WP09, mission RS WP08 ; FR-004 à FR-008, FR-101 à FR-117 ;
+// ADR-351, ADR-352, ADR-417). Ordre dans UNE transaction : terminal FOR UPDATE (en tête), autorisation, mode
+// `TOPUP_DESK`, devise, SESSION ouverte (avant toute écriture), lecture du bracelet, jeton du superviseur s'il est
+// présenté, écriture par le moteur (source `ONLINE` fixée ici : jamais lue du corps, jamais de découpage),
+// rattachement à la session (`attach_cash_tx` en espèces, `record_other_payment` sinon), lecture consommée, numéro au
+// registre (`accept`), audit.
+//
+// Moyen `CASH` : `TOPUP_CASH`, comme avant. Moyen `OTHER` : `TOPUP_OTHER`, modèle `PLATFORM` seul (CL093) ; preuve et
+// superviseur exigés par la base aux seuils de l'événement à l'instant de l'écriture (CL094, CL095). L'auteur
+// enregistré est la personne authentifiée ; le valideur, celui du jeton, consommé une seule fois.
+//
+// Photo du reçu : envoyée AVANT la transaction (`prepare`), rattachée dedans (`attach`). Pour qu'aucune requête
+// refusée n'atteigne le stockage, la même écriture est d'abord jouée à blanc puis annulée (`rehearse`).
 //
 // Le portefeuille crédité est celui de l'attribution ouverte du bracelet (jamais un champ du corps) ; la caisse
 // est celle de la session (jamais un champ du corps). `occurred_at` du terminal est informatif : l'heure écrite est
 // celle de la base. Aucune réponse ne porte le solde ou le théorique de la caisse (A27).
 //
-// Registre des numéros : `TOPUP_CASH` est un type chaîné (sync_protocol.md §3.3 ; recharge hors ligne permise sous
-// `cash_topup_offline`) : réussite rangée dans la transaction (`accept`), refus définitif 4xx en transaction
+// Registre des numéros : réussite rangée dans la transaction (`accept`), refus définitif 4xx en transaction
 // séparée (`reject`). `content_sha256` : `seq`, `type`, `occurred_at`, `amount`, `currency`, `tap` (jamais
-// `tap_id`, champ d'état : §3.3), à l'image de `purchaseContent`.
+// `tap_id`, champ d'état : §3.3), à l'image de `purchaseContent`. Le moyen et la preuve n'y entrent pas : c'est
+// l'empreinte de la requête entière (idempotence) qui refuse leur changement sous la même clé.
 //
 // Caution due (R-06) : prise par `afterCredit`, APRÈS le COMMIT du crédit, dans une transaction distincte. Un
 // échec de caution n'altère jamais le crédit ni la réponse.
+import { randomUUID } from 'node:crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import type { Request } from 'express';
+import { checkApprovalGrant } from '../../approval/issue/approval-binding';
+import { consumeOnsiteApproval, type OnsiteRequest } from '../../approval/onsite/onsite-approval';
 import { AuditService, type AuditContext } from '../../audit/audit.service';
-import type { TxClient } from '../../db/tenant-tx';
+import { TenantTx, type TxClient } from '../../db/tenant-tx';
 import { assertDeviceMode, type DeviceContext } from '../../device-identity/device-identity.port';
 import { ProblemException } from '../../errors/problem';
 import { resolveProblem } from '../../errors/problem.filter';
@@ -35,11 +46,18 @@ import { tapProblem, type TapInput } from '../../media/taps/taps.dto';
 import { conflict, invalid } from '../../organization/platform/platform.dto';
 import { chainedContent, contentSha256 } from '@cashless/shared-rules';
 import { DeviceSeqRegistry, isRegistrable } from '../../payments/device-seq-registry';
-import { parseCashTopup, type CashTopupInput } from './cash-topup.dto';
+import { checkReceipt, ReceiptRejectedError } from '../../receipts/receipt-format';
+import {
+  ReceiptsService,
+  ReceiptStorageError,
+  type PreparedReceipt,
+} from '../../receipts/receipts.service';
+import type { OtherMethod } from '../../ledger/builders/festival/topup';
+import { parseDeskTopup, type DeskTopupInput } from './desk-topup.dto';
 
 const CASH_ACCOUNT_PREFIX = 'A-CAISSE-';
 
-export interface CashTopupArgs {
+export interface DeskTopupArgs {
   req: Request;
   device: DeviceContext;
   seq: bigint;
@@ -48,10 +66,13 @@ export interface CashTopupArgs {
   language: Language;
 }
 
-export interface CashTopupResult {
+export interface DeskTopupResult {
   transaction_id: string;
   idempotency_key: string;
-  type: 'TOPUP_CASH';
+  type: 'TOPUP_CASH' | 'TOPUP_OTHER';
+  method: 'CASH' | 'OTHER';
+  other_method: OtherMethod | null;
+  other_payment_id: string | null;
   status: 'SUCCEEDED';
   amount: number;
   currency: string;
@@ -67,6 +88,9 @@ interface Progress {
   audit: AuditContext | null;
 }
 
+/** Annule la répétition à blanc : levée après la dernière écriture, attrapée aussitôt. */
+class Rehearsed extends Error {}
+
 /** Contenu chaîné de la recharge, calculé sur le corps TEL QUE REÇU (un corps mal formé a aussi un contenu). */
 function topupContent(seq: bigint, body: unknown): Buffer | null {
   if (typeof body !== 'object' || body === null || Array.isArray(body)) return null;
@@ -74,7 +98,7 @@ function topupContent(seq: bigint, body: unknown): Buffer | null {
   return contentSha256(
     chainedContent({
       seq,
-      type: 'TOPUP_CASH',
+      type: raw.method === 'OTHER' ? 'TOPUP_OTHER' : 'TOPUP_CASH',
       occurred_at: raw.occurred_at,
       amount: raw.amount,
       currency: raw.currency,
@@ -84,8 +108,8 @@ function topupContent(seq: bigint, body: unknown): Buffer | null {
 }
 
 @Injectable()
-export class CashTopupService {
-  private readonly log = new Logger(CashTopupService.name);
+export class DeskTopupService {
+  private readonly log = new Logger(DeskTopupService.name);
 
   constructor(
     private readonly counter: CounterAccess,
@@ -95,22 +119,37 @@ export class CashTopupService {
     private readonly activation: ActivationService,
     private readonly audit: AuditService,
     private readonly registry: DeviceSeqRegistry,
+    private readonly receipts: ReceiptsService,
+    private readonly tenant: TenantTx,
   ) {}
 
   async create(
-    args: CashTopupArgs,
+    args: DeskTopupArgs,
     tx: IdempotentTx,
   ): Promise<{
-    result: CashTopupResult;
+    result: DeskTopupResult;
     operatorId: string;
     mediaId: string;
     audit: AuditContext;
   }> {
     const progress: Progress = { tap: null, mediaId: null, audit: null };
     try {
-      const input = parseCashTopup(args.body);
+      const input = parseDeskTopup(args.body);
       progress.tap = input.tap;
-      const result = await tx.run((client) => this.write(client, args, input, progress));
+      // Identifiant de l'achat « Autre » choisi ici : la photo chiffrée y est liée avant l'écriture.
+      const purchaseId = randomUUID();
+      let receipt: PreparedReceipt | null = null;
+      if (input.method === 'OTHER' && input.proof?.kind === 'PHOTO') {
+        await this.rehearse(args, input, progress, purchaseId);
+        receipt = await this.receipts.prepare(
+          args.device.operatorId,
+          purchaseId,
+          input.proof.base64,
+        );
+      }
+      const result = await tx.run((client) =>
+        this.write(client, args, input, progress, purchaseId, receipt),
+      );
       return {
         result,
         operatorId: args.device.operatorId,
@@ -137,12 +176,35 @@ export class CashTopupService {
 
   // ------------------------------------------------------------------------------ l'écriture
 
+  /**
+   * L'écriture entière, sans la photo, puis annulée : rôle, session, bracelet, plafonds, seuils et jeton sont jugés
+   * par le code et la base mêmes qui écriront, avant tout envoi au stockage. Rien n'est validé, le jeton n'est pas
+   * consommé. Le contrôle différé « photo obligatoire » ne joue qu'à la validation : elle n'a pas lieu.
+   */
+  private async rehearse(
+    args: DeskTopupArgs,
+    input: DeskTopupInput,
+    progress: Progress,
+    purchaseId: string,
+  ): Promise<void> {
+    try {
+      await this.tenant.run(args.device.operatorId, async (client) => {
+        await this.write(client, args, input, progress, purchaseId, null);
+        throw new Rehearsed();
+      });
+    } catch (error) {
+      if (!(error instanceof Rehearsed)) throw error;
+    }
+  }
+
   private async write(
     client: TxClient,
-    args: CashTopupArgs,
-    input: CashTopupInput,
+    args: DeskTopupArgs,
+    input: DeskTopupInput,
     progress: Progress,
-  ): Promise<CashTopupResult> {
+    purchaseId: string,
+    receipt: PreparedReceipt | null,
+  ): Promise<DeskTopupResult> {
     const { device, language } = args;
     // 1. Terminal pris FOR UPDATE en première instruction (ordre global des verrous) ; heure de la base.
     const clock = await client.query<{ now: Date }>(
@@ -158,9 +220,17 @@ export class CashTopupService {
     assertDeviceMode(actor.device, ['TOPUP_DESK']);
     if (input.currency !== actor.currency)
       throw invalid('currency : la devise de l’événement de ce terminal est attendue.');
+    // « Autre » crédite : jamais quand la passerelle détient l'autorité de débit (contrat).
+    if (input.method === 'OTHER' && actor.debitAuthority === 'EDGE')
+      throw new ProblemException('OTHER_PAYMENT_NOT_ALLOWED');
     const session = requireCashSession(actor, language, input.cashSessionId);
     if (!session.code.startsWith(CASH_ACCOUNT_PREFIX))
       throw new Error('compte de la session de caisse : code inattendu');
+    // Format et taille de la photo, et type annoncé égal au type reconnu à ses octets.
+    if (input.method === 'OTHER' && input.proof?.kind === 'PHOTO') {
+      if (checkReceipt(input.proof.base64).mediaType !== input.proof.mediaType)
+        throw new ReceiptRejectedError();
+    }
     // 3. Le bracelet : lecture embarquée ou citée, visible de l'organisateur, actif, portefeuille de l'attribution.
     const presented: RegisteredTap = input.tap
       ? await this.taps.registerOrRefuse(client, device, input.tap)
@@ -193,9 +263,21 @@ export class CashTopupService {
         'Le portefeuille de ce bracelet n’appartient pas à l’événement de ce terminal.',
       );
     const walletId = row.wallet_id;
-    // 4. Le crédit : source `ONLINE` fixée ici, caisse = celle de la session.
-    const result = await this.engine.execute(client, {
-      type: 'TOPUP_CASH',
+    // 4. Le jeton présenté : consommé ici (usage unique, avec le travail), et émis pour CE terminal.
+    const approval = (args.req as OnsiteRequest).onsiteApproval;
+    let approver: string | null = null;
+    if (approval) {
+      approver = await consumeOnsiteApproval(client, args.req, this.audit);
+      await checkApprovalGrant(
+        client,
+        approval.jti,
+        approval.operationId,
+        approval.actHash,
+        device.deviceId,
+      );
+    }
+    // 5. Le crédit : source `ONLINE` fixée ici, caisse = celle de la session.
+    const command = {
       source: 'ONLINE',
       idempotencyKey: args.key,
       occurredAt,
@@ -205,21 +287,66 @@ export class CashTopupService {
       deviceId: device.deviceId,
       mediaId,
       createdBy: actor.userId,
-      payload: {
-        walletId,
-        cashDesk: session.code.slice(CASH_ACCOUNT_PREFIX.length),
-        amount: input.amount,
-      },
       metadata: {
         cash_session_id: session.id,
         device_occurred_at: input.occurredAt.toISOString(),
       },
-    });
+    } as const;
+    // Le compte `A-AUTRE-<moyen>` doit exister avant l'écriture ; hors `PLATFORM` : CL093.
+    if (input.method === 'OTHER') {
+      await client.query('SELECT ensure_other_payment_account($1, $2)', [
+        actor.ledgerId,
+        input.otherMethod,
+      ]);
+    }
+    const result = await this.engine.execute(
+      client,
+      input.method === 'CASH'
+        ? {
+            ...command,
+            type: 'TOPUP_CASH',
+            payload: {
+              walletId,
+              cashDesk: session.code.slice(CASH_ACCOUNT_PREFIX.length),
+              amount: input.amount,
+            },
+          }
+        : {
+            ...command,
+            type: 'TOPUP_OTHER',
+            approvedBy: approver ?? undefined,
+            payload: { walletId, otherMethod: input.otherMethod, amount: input.amount },
+          },
+    );
     const transactionId = result.transactionId;
-    if (!transactionId) throw new Error('recharge en espèces : transaction non écrite');
-    await client.query('SELECT attach_cash_tx($1, $2)', [session.id, transactionId]);
+    if (!transactionId) throw new Error('recharge au guichet : transaction non écrite');
+    let otherPaymentId: string | null = null;
+    if (input.method === 'CASH') {
+      await client.query('SELECT attach_cash_tx($1, $2)', [session.id, transactionId]);
+    } else {
+      const proof = input.proof;
+      const recorded = await client.query<{ id: string }>(
+        'SELECT record_other_payment($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) AS id',
+        [
+          purchaseId,
+          transactionId,
+          session.id,
+          input.otherMethod,
+          input.amount.toString(),
+          proof?.kind ?? null,
+          proof?.kind === 'REFERENCE_SUFFIX' ? proof.referenceSuffix : null,
+          approver,
+          approver ? approval!.jti : null,
+          actor.userId,
+        ],
+      );
+      otherPaymentId = recorded.rows[0]!.id;
+      // Rejeu au grand livre : l'achat existant garde sa photo, l'envoi en trop sera effacé.
+      if (receipt && otherPaymentId === purchaseId)
+        await this.receipts.attach(client, otherPaymentId, receipt);
+    }
     if (presented.tapId) await this.taps.consume(client, presented.tapId, transactionId);
-    // 5. Le numéro, dans la même transaction que l'écriture.
+    // 6. Le numéro, dans la même transaction que l'écriture.
     const content = topupContent(args.seq, args.body);
     if (content === null) throw new Error('contenu du registre : corps non objet après validation');
     await this.registry.accept(client, {
@@ -228,7 +355,7 @@ export class CashTopupService {
       content,
       transactionId,
     });
-    // 6. Réponse : soldes du portefeuille et état de la caution, lus dans CETTE transaction.
+    // 7. Réponse : soldes du portefeuille et état de la caution, lus dans CETTE transaction.
     const wallet = await this.activation.walletSummary(client, walletId);
     const deposit = await this.deposits.state(client, mediaId);
     await this.audit.record(client, {
@@ -243,12 +370,23 @@ export class CashTopupService {
         cash_session_id: session.id,
         device_id: device.deviceId,
         media_id: mediaId,
+        ...(input.method === 'OTHER'
+          ? {
+              method: input.method,
+              other_method: input.otherMethod,
+              other_payment_id: otherPaymentId,
+              proof_kind: input.proof?.kind ?? null,
+            }
+          : {}),
       },
     });
     return {
       transaction_id: transactionId,
       idempotency_key: args.key,
-      type: 'TOPUP_CASH',
+      type: input.method === 'CASH' ? 'TOPUP_CASH' : 'TOPUP_OTHER',
+      method: input.method,
+      other_method: input.method === 'OTHER' ? input.otherMethod : null,
+      other_payment_id: otherPaymentId,
       status: 'SUCCEEDED',
       amount: Number(input.amount),
       currency: actor.currency,
@@ -265,8 +403,8 @@ export class CashTopupService {
    * Transaction annulée : le refus définitif 4xx est rangé au registre (transaction séparée, validée), puis les
    * effets durables d'une lecture suspecte sont rejoués seuls (`settleRefusal`), et l'erreur repart.
    */
-  private async refuse(error: unknown, args: CashTopupArgs, progress: Progress): Promise<never> {
-    const visible = error instanceof TapRefused ? this.tapError(error) : error;
+  private async refuse(error: unknown, args: DeskTopupArgs, progress: Progress): Promise<never> {
+    const visible = this.visibleError(error);
     const problem = resolveProblem(visible);
     const content = topupContent(args.seq, args.body);
     let registryError: { error: unknown } | null = null;
@@ -289,6 +427,17 @@ export class CashTopupService {
       }
     }
     throw registryError ? registryError.error : visible;
+  }
+
+  private visibleError(error: unknown): unknown {
+    if (error instanceof TapRefused) return this.tapError(error);
+    if (error instanceof ReceiptRejectedError) return new ProblemException('RECEIPT_INVALID');
+    // Stockage des photos en panne : rien n'est écrit, la clé est relâchée (503, rejouable).
+    if (error instanceof ReceiptStorageError) {
+      this.log.error(error.message); // raison seule, sans clé d'objet
+      return new ProblemException('SERVICE_UNAVAILABLE');
+    }
+    return error;
   }
 
   private tapError(error: TapRefused): ProblemException {

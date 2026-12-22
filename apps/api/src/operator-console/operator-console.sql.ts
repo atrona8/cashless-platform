@@ -6,11 +6,12 @@
 const localDay = (instant: string): string => `(${instant} AT TIME ZONE e.timezone)::date`;
 const TODAY = `(now() AT TIME ZONE e.timezone)::date`;
 
-/** Événements `LIVE` du prestataire, avec achats du jour (PSP réussis + espèces) et anomalies ouvertes. */
+/** Événements `LIVE` du prestataire, achats du jour (PSP réussis, espèces, « Autre ») et anomalies ouvertes. */
 export const LIVE_EVENTS = `
   SELECT e.id AS event_id, e.name, e.organizer_id, o.legal_name AS organizer_name, e.ends_at,
          trim(e.currency) AS currency, (e.ends_at IS NOT NULL AND e.ends_at < now()) AS ended,
-         (coalesce(psp.total, 0) + coalesce(cash.total, 0))::text AS topups_today,
+         (coalesce(psp.total, 0) + coalesce(cash.total, 0) + coalesce(other.total, 0))::text
+           AS topups_today,
          coalesce(psp.app, 0)::text AS topups_today_app,
          coalesce(an.n, 0)::int AS open_anomalies
     FROM event e
@@ -26,6 +27,12 @@ export const LIVE_EVENTS = `
         JOIN posting p ON p.transaction_id = jt.id AND p.amount > 0
        WHERE jt.operator_id = $1 AND jt.event_id = e.id AND jt.type = 'TOPUP_CASH'
          AND ${localDay('jt.occurred_at')} = ${TODAY}) cash ON true
+    LEFT JOIN LATERAL (
+      SELECT sum(o.amount) AS total
+        FROM other_payment o
+        JOIN journal_transaction jt ON jt.id = o.tx_id
+       WHERE o.operator_id = $1 AND jt.operator_id = $1 AND jt.event_id = e.id
+         AND ${localDay('jt.occurred_at')} = ${TODAY}) other ON true
     LEFT JOIN LATERAL (
       SELECT count(*) AS n
         FROM anomaly a JOIN ledger l ON l.id = a.ledger_id

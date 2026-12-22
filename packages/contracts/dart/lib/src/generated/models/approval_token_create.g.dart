@@ -31,4 +31,5 @@ const _$ApprovalTokenCreateOperationIdEnumMap = {
   ApprovalTokenCreateOperationId.reversePayment: 'reversePayment',
   ApprovalTokenCreateOperationId.unlockVendor: 'unlockVendor',
   ApprovalTokenCreateOperationId.unlockCashier: 'unlockCashier',
+  ApprovalTokenCreateOperationId.createDeskTopup: 'createDeskTopup',
 };
