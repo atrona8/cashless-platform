@@ -474,7 +474,7 @@ SELECT is((SELECT count(*)::int FROM operator_payout_justification
 -- Règlement à deux personnes (ADR-397) : après validation du résultat, droits nuls hors plateforme.
 CREATE FUNCTION pg_temp.settle(p_payout uuid, p_ref text) RETURNS text LANGUAGE sql AS $$
   SELECT enter_payout_result(p_payout, 'CONFIRMED', p_ref, NULL, pg_temp.id('108e94'));
-  SELECT (validate_payout_result(p_payout, pg_temp.id('108e95'))).status
+  SELECT (validate_payout_result(p_payout, 1, pg_temp.id('108e95'))).status
 $$;
 SELECT is(pg_temp.settle((SELECT id FROM payout WHERE ledger_id = pg_temp.lg('108e04')), 'REF-108'),
   'CONFIRMED', 'versement confirmé');

@@ -1599,8 +1599,8 @@ REVOKE ALL ON FUNCTION
 GRANT EXECUTE ON FUNCTION ops_prepare_due_payouts(timestamptz) TO cashless_maint;
 GRANT EXECUTE ON FUNCTION
   validate_payout(uuid, uuid), block_payout(uuid, text, uuid), unblock_payout(uuid, uuid),
-  enter_payout_result(uuid, text, text, text, uuid), validate_payout_result(uuid, uuid),
-  reject_payout_result(uuid, text, uuid),
+  enter_payout_result(uuid, text, text, text, uuid), validate_payout_result(uuid, int, uuid),
+  reject_payout_result(uuid, text, int, uuid),
   settle_payout(uuid, text, text, text, uuid),
   create_payout_batch(uuid, uuid, jsonb, uuid, uuid),
   royalty_line_transition(uuid, text, uuid, text, date, text, uuid)

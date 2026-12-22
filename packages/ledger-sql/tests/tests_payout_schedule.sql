@@ -318,24 +318,26 @@ SELECT is(pg_temp.code($$SELECT enter_payout_result(pg_temp.pid('14e01'), 'CONFI
 SELECT is(pg_temp.code($$SELECT enter_payout_result(pg_temp.pid('14e01'), 'CONFIRMED', ' ', NULL,
   pg_temp.id('14c01'))$$), 'CL001', 'référence requise');
 SELECT is(pg_temp.code($$SELECT validate_payout_result(pg_temp.pid('14e01'),
-  pg_temp.id('14c02'))$$), 'CL098', 'aucun résultat saisi : rien à valider');
+  1, pg_temp.id('14c02'))$$), 'CL098', 'aucun résultat saisi : rien à valider');
 -- Refus d'une saisie (ADR-418).
 SELECT is(pg_temp.code($$SELECT reject_payout_result(pg_temp.pid('14e01'), 'x',
-  pg_temp.id('14c01'))$$), 'CL098', 'rien de saisi : rien à refuser');
+  1, pg_temp.id('14c01'))$$), 'CL098', 'rien de saisi : rien à refuser');
 SELECT is(pg_temp.code($$SELECT reject_payout_result(pg_temp.pid('14e02'), 'x',
-  pg_temp.id('14c01'))$$), 'CL098', 'pas de refus avant la validation du versement');
+  1, pg_temp.id('14c01'))$$), 'CL098', 'pas de refus avant la validation du versement');
 SELECT is(pg_temp.code($$SELECT enter_payout_result(pg_temp.pid('14e01'), 'FAILED', NULL,
   'saisie erronée', pg_temp.id('14c03'))$$), NULL, 'résultat saisi à tort');
+SELECT is((SELECT result_entry_no FROM payout WHERE id = pg_temp.pid('14e01')), 1,
+  'première saisie : numéro 1');
 SELECT is(pg_temp.code($$SELECT reject_payout_result(pg_temp.pid('14e01'), 'erreur',
-  pg_temp.id('14c04'))$$), 'CL041', 'le prestataire ne refuse pas');
+  1, pg_temp.id('14c04'))$$), 'CL041', 'le prestataire ne refuse pas');
 SELECT is(pg_temp.code($$SELECT reject_payout_result(pg_temp.pid('14e01'), '  ',
-  pg_temp.id('14c01'))$$), 'CL001', 'refus : motif obligatoire');
-SELECT is(pg_temp.code($$SELECT reject_payout_result(pg_temp.pid('14e01'), NULL,
+  1, pg_temp.id('14c01'))$$), 'CL001', 'refus : motif obligatoire');
+SELECT is(pg_temp.code($$SELECT reject_payout_result(pg_temp.pid('14e01'), NULL, 1,
   pg_temp.id('14c01'))$$), 'CL001', 'refus : motif NULL');
 SELECT is(pg_temp.code($$SELECT reject_payout_result(pg_temp.pid('14e01'), repeat('m', 501),
-  pg_temp.id('14c01'))$$), 'CL001', 'refus : 500 caractères au plus');
+  1, pg_temp.id('14c01'))$$), 'CL001', 'refus : 500 caractères au plus');
 SELECT is(pg_temp.code($$SELECT reject_payout_result(pg_temp.pid('14e09'), 'x',
-  pg_temp.id('14c01'))$$), 'P0002', 'refus hors du prestataire de la transaction : introuvable');
+  1, pg_temp.id('14c01'))$$), 'P0002', 'refus hors du prestataire de la transaction : introuvable');
 RESET SESSION AUTHORIZATION;
 CREATE TEMP TABLE avant_refus AS
   SELECT (SELECT count(*) FROM posting) AS p, (SELECT count(*) FROM journal_transaction) AS j;
@@ -343,53 +345,77 @@ SET LOCAL SESSION AUTHORIZATION t140_app;
 SELECT is((SELECT status || '|' || coalesce(result_kind, '-') || '|'
               || coalesce(result_entered_by::text, '-') || '|' || coalesce(result_reason, '-')
              FROM reject_payout_result(pg_temp.pid('14e01'), ' erreur de saisie ',
-                                       pg_temp.id('14c01'))),
+                                       1, pg_temp.id('14c01'))),
   'INITIATED|-|-|-', 'refus : saisie effacée, toujours INITIATED');
 SELECT is(pg_temp.code($$SELECT validate_payout_result(pg_temp.pid('14e01'),
-  pg_temp.id('14c02'))$$), 'CL098', 'rien à valider après un refus');
+  1, pg_temp.id('14c02'))$$), 'CL098', 'rien à valider après un refus');
 SELECT is(pg_temp.code($$SELECT reject_payout_result(pg_temp.pid('14e01'), 'x',
-  pg_temp.id('14c01'))$$), 'CL098', 'refusé une seule fois');
+  1, pg_temp.id('14c01'))$$), 'CL098', 'refusé une seule fois');
 RESET SESSION AUTHORIZATION;
 SELECT is((SELECT p || '|' || j FROM avant_refus),
   (SELECT count(*) || '|' || (SELECT count(*) FROM journal_transaction) FROM posting),
   'le refus n''écrit rien au grand livre');
 SELECT is((SELECT actor_id || '|' || actor_role || '|' || (before ->> 'result_kind') || '|'
               || (before ->> 'result_reason') || '|' || (before ->> 'result_entered_by') || '|'
-              || (after ->> 'reason')
+              || (after ->> 'reason') || '|'
+              || (before ->> 'result_entry_no')
              FROM audit_log WHERE action = 'PAYOUT_RESULT_REJECTED'
               AND object_id = pg_temp.pid('14e01')::text),
   pg_temp.id('14c01') || '|PLATFORM_ADMIN|FAILED|saisie erronée|' || pg_temp.id('14c03')
-    || '|erreur de saisie', 'la trace garde la saisie refusée, son auteur et le motif');
+    || '|erreur de saisie|1', 'la trace garde la saisie refusée, son auteur et le motif');
 SET LOCAL SESSION AUTHORIZATION t140_app;
 SELECT is((SELECT status || '|' || result_kind || '|' || result_entered_by
              FROM enter_payout_result(pg_temp.pid('14e01'), 'CONFIRMED', 'REF-1', NULL,
                                       pg_temp.id('14c02'))),
   'INITIATED|CONFIRMED|' || pg_temp.id('14c02'), 'la saisie ne règle pas le versement');
+SELECT is((SELECT result_entry_no FROM payout WHERE id = pg_temp.pid('14e01')), 2,
+  'seconde saisie : numéro 2');
 SELECT is(pg_temp.code($$SELECT enter_payout_result(pg_temp.pid('14e01'), 'CONFIRMED', 'REF-1',
   NULL, pg_temp.id('14c02'))$$), NULL, 'rejeu identique de la saisie');
+SELECT is((SELECT result_entry_no FROM payout WHERE id = pg_temp.pid('14e01')), 2,
+  'rejeu : même numéro ; le numéro refusé n''est pas réutilisé');
+-- La décision porte sur la saisie lue : un numéro périmé ou absent est refusé, rien n'est écrit.
+SELECT is(pg_temp.code($$SELECT validate_payout_result(pg_temp.pid('14e01'), 1,
+  pg_temp.id('14c01'))$$), 'CL098', 'validation avec le numéro de la saisie refusée');
+SELECT is(pg_temp.code($$SELECT validate_payout_result(pg_temp.pid('14e01'), NULL,
+  pg_temp.id('14c01'))$$), 'CL098', 'validation sans numéro');
+SELECT is(pg_temp.code($$SELECT reject_payout_result(pg_temp.pid('14e01'), 'x', 1,
+  pg_temp.id('14c01'))$$), 'CL098', 'refus avec le numéro de la saisie refusée');
+SELECT is(pg_temp.code($$SELECT reject_payout_result(pg_temp.pid('14e01'), 'x', NULL,
+  pg_temp.id('14c01'))$$), 'CL098', 'refus sans numéro');
+SELECT is((SELECT status || '|' || result_kind || '|' || result_entry_no FROM payout
+            WHERE id = pg_temp.pid('14e01')), 'INITIATED|CONFIRMED|2', 'rien n''est écrit');
+SELECT is((SELECT status || '|' || result_entry_no
+             FROM reject_payout_result(pg_temp.pid('14e01'), 'à ressaisir', 2,
+                                       pg_temp.id('14c01'))),
+  'INITIATED|2', 'refus avec le numéro courant : accepté, numéro conservé');
+SELECT is(pg_temp.code($$SELECT enter_payout_result(pg_temp.pid('14e01'), 'CONFIRMED', 'REF-1',
+  NULL, pg_temp.id('14c02'))$$), NULL, 'troisième saisie');
+SELECT is(pg_temp.code($$SELECT validate_payout_result(pg_temp.pid('14e01'), 2,
+  pg_temp.id('14c01'))$$), 'CL098', 'validation avec l''avant-dernier numéro');
 SELECT is(pg_temp.code($$SELECT enter_payout_result(pg_temp.pid('14e01'), 'FAILED', NULL, 'non',
   pg_temp.id('14c03'))$$), 'CL098', 'une saisie ne se remplace pas');
 SELECT is(pg_temp.code($$SELECT validate_payout_result(pg_temp.pid('14e01'),
-  pg_temp.id('14c02'))$$), 'CL099', 'la personne qui a saisi ne valide pas');
+  3, pg_temp.id('14c02'))$$), 'CL099', 'la personne qui a saisi ne valide pas');
 SELECT is(pg_temp.code($$SELECT validate_payout_result(pg_temp.pid('14e01'),
-  pg_temp.id('14c04'))$$), 'CL041', 'le prestataire ne valide pas');
+  3, pg_temp.id('14c04'))$$), 'CL041', 'le prestataire ne valide pas');
 SELECT is((SELECT status || '|' || external_ref || '|' || confirmed_by
-             FROM validate_payout_result(pg_temp.pid('14e01'), pg_temp.id('14c01'))),
+             FROM validate_payout_result(pg_temp.pid('14e01'), 3, pg_temp.id('14c01'))),
   'CONFIRMED|REF-1|' || pg_temp.id('14c01'),
   'une autre personne valide (y compris celle qui a validé le versement, payé)');
 SELECT is(pg_temp.code($$SELECT validate_payout_result(pg_temp.pid('14e01'),
-  pg_temp.id('14c03'))$$), 'CL098', 'validé une seule fois');
+  3, pg_temp.id('14c03'))$$), 'CL098', 'validé une seule fois');
 SELECT is(pg_temp.code($$SELECT reject_payout_result(pg_temp.pid('14e01'), 'x',
-  pg_temp.id('14c03'))$$), 'CL098', 'un résultat validé ne se refuse pas');
+  3, pg_temp.id('14c03'))$$), 'CL098', 'un résultat validé ne se refuse pas');
 -- Échec : le valideur est aussi distinct de celui qui a validé le versement (ADR-214).
 SELECT is(pg_temp.code($$SELECT validate_payout(pg_temp.pid('14e03'), pg_temp.id('14c01'))$$), NULL,
   'e03 validé');
 SELECT is(pg_temp.code($$SELECT enter_payout_result(pg_temp.pid('14e03'), 'FAILED', NULL,
   'compte fermé', pg_temp.id('14c02'))$$), NULL, 'échec saisi');
 SELECT is(pg_temp.code($$SELECT validate_payout_result(pg_temp.pid('14e03'),
-  pg_temp.id('14c01'))$$), 'CL041', 'échec : pas par celui qui a validé le versement');
+  1, pg_temp.id('14c01'))$$), 'CL041', 'échec : pas par celui qui a validé le versement');
 SELECT is((SELECT status || '|' || failure_reason
-             FROM validate_payout_result(pg_temp.pid('14e03'), pg_temp.id('14c03'))),
+             FROM validate_payout_result(pg_temp.pid('14e03'), 1, pg_temp.id('14c03'))),
   'FAILED|compte fermé', 'échec validé par un tiers');
 RESET SESSION AUTHORIZATION;
 SELECT is(ops_prepare_due_payouts(NULL), 1, 'après un échec, un nouvel ordre est préparé');
@@ -398,6 +424,8 @@ SELECT is((pg_temp.po('14e03')).amount || '|' || (pg_temp.po('14e03')).status, '
 SELECT is(pg_temp.code($$UPDATE payout SET status = 'CONFIRMED'
   WHERE id = (pg_temp.po('14e03')).id$$), 'CL098',
   'garde : PREPARED ne passe pas directement CONFIRMED');
+SELECT is(pg_temp.code($$UPDATE payout SET result_entry_no = 9
+  WHERE id = (pg_temp.po('14e03')).id$$), 'CL001', 'garde : numéro de saisie figé');
 SELECT is(pg_temp.code($$UPDATE payout SET approved_by = gen_random_uuid()
   WHERE id = (pg_temp.po('14e03')).id$$), 'CL001', 'garde : colonnes figées');
 SELECT is(pg_temp.code($$UPDATE payout SET amount = 1 WHERE id = pg_temp.pid('14e01')$$), 'CL029',
@@ -466,12 +494,12 @@ SELECT is(pg_temp.pay('14201', pg_temp.pid('14e01')), 'CL101',
 SELECT is(pg_temp.code($$SELECT enter_payout_result((SELECT id FROM plt), 'CONFIRMED', 'R-PLT',
   NULL, pg_temp.id('14c01'))$$), NULL, 'résultat de la redevance saisi');
 SELECT is(pg_temp.code($$SELECT validate_payout_result((SELECT id FROM plt),
-  pg_temp.id('14c02'))$$), NULL, 'résultat de la redevance validé');
+  1, pg_temp.id('14c02'))$$), NULL, 'résultat de la redevance validé');
 SELECT is(pg_temp.pay('14202', (SELECT id FROM plt)), 'CL101', 'autre événement, même montant');
 SELECT is(pg_temp.code($$SELECT enter_payout_result((SELECT id FROM plt7), 'CONFIRMED', 'R7',
   NULL, pg_temp.id('14c01'))$$), NULL, 'e07 : résultat saisi');
 SELECT is(pg_temp.code($$SELECT validate_payout_result((SELECT id FROM plt7),
-  pg_temp.id('14c02'))$$), NULL, 'e07 : résultat validé');
+  1, pg_temp.id('14c02'))$$), NULL, 'e07 : résultat validé');
 SELECT is(pg_temp.pay('14202', (SELECT id FROM plt7)), 'CL101',
   'versement confirmé à la plateforme, même événement, montant différent');
 SELECT is(pg_temp.pay('14204', pg_temp.pid('14e01')), 'CL101',
@@ -559,8 +587,8 @@ SELECT is(pg_temp.who(f), w, f) FROM (VALUES
   ('block_payout(uuid,text,uuid)', 'cashless_app'),
   ('unblock_payout(uuid,uuid)', 'cashless_app'),
   ('enter_payout_result(uuid,text,text,text,uuid)', 'cashless_app'),
-  ('validate_payout_result(uuid,uuid)', 'cashless_app'),
-  ('reject_payout_result(uuid,text,uuid)', 'cashless_app'),
+  ('validate_payout_result(uuid,integer,uuid)', 'cashless_app'),
+  ('reject_payout_result(uuid,text,integer,uuid)', 'cashless_app'),
   ('payout_closing_done(uuid)', '-'),
   ('operator_payout_justification_for_platform(uuid,uuid)', 'cashless_platform'),
   ('settle_payout_core(uuid,text,text,text,uuid)', '-'),

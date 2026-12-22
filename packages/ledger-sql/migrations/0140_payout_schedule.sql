@@ -56,7 +56,9 @@ ALTER TABLE payout
   ADD COLUMN result_entered_at     timestamptz,
   ADD COLUMN result_kind           text,
   ADD COLUMN result_ref            text,
-  ADD COLUMN result_reason         text;
+  ADD COLUMN result_reason         text,
+  -- numéro de la saisie courante : la validation et le refus portent sur la saisie lue
+  ADD COLUMN result_entry_no       int NOT NULL DEFAULT 0 CHECK (result_entry_no >= 0);
 
 ALTER TABLE payout ALTER COLUMN approved_by DROP NOT NULL;
 ALTER TABLE payout
@@ -291,9 +293,9 @@ BEGIN
   ELSIF OLD.status = 'PREPARED' AND NEW.status = 'INITIATED' THEN
     v_free := ARRAY['status', 'approved_by', 'initiated_tx_id', 'initiated_at'];
   ELSIF OLD.status = 'INITIATED' AND NEW.status = 'INITIATED' AND OLD.result_kind IS NULL
-        AND NEW.result_kind IS NOT NULL THEN
+        AND NEW.result_kind IS NOT NULL AND NEW.result_entry_no = OLD.result_entry_no + 1 THEN
     v_free := ARRAY['result_entered_by', 'result_entered_at', 'result_kind', 'result_ref',
-                    'result_reason'];
+                    'result_reason', 'result_entry_no'];
   ELSIF OLD.status = 'INITIATED' AND NEW.status = 'INITIATED' AND OLD.result_kind IS NOT NULL
         AND NEW.result_kind IS NULL AND NEW.result_ref IS NULL AND NEW.result_reason IS NULL THEN
     v_free := ARRAY['result_entered_by', 'result_entered_at', 'result_kind', 'result_ref',
@@ -525,7 +527,8 @@ BEGIN
     RAISE EXCEPTION 'Versement : un résultat est déjà saisi' USING ERRCODE = 'CL098';
   END IF;
   UPDATE payout SET result_entered_by = p_actor, result_entered_at = clock_timestamp(),
-                    result_kind = p_outcome, result_ref = v_ref, result_reason = v_reason
+                    result_kind = p_outcome, result_ref = v_ref, result_reason = v_reason,
+                    result_entry_no = result_entry_no + 1
    WHERE id = po.id RETURNING * INTO po;
   RETURN po;
 END $$;
@@ -533,8 +536,9 @@ REVOKE ALL ON FUNCTION enter_payout_result(uuid, text, text, text, uuid) FROM PU
 
 -- Refus d'une saisie non validée (ADR-418) : la saisie est effacée et recopiée, avec le motif,
 -- dans le journal d'audit (chaîné, ajout seul). Aucune écriture au grand livre. Le verrou de ligne
--- le met en série avec la validation.
-CREATE FUNCTION reject_payout_result(p_payout uuid, p_reason text, p_actor uuid) RETURNS payout
+-- le met en série avec la validation. p_entry_no : numéro de la saisie lue (result_entry_no).
+CREATE FUNCTION reject_payout_result(p_payout uuid, p_reason text, p_entry_no int,
+                                     p_actor uuid) RETURNS payout
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE po payout%ROWTYPE; v_reason text := nullif(btrim(coalesce(p_reason, '')), '');
 BEGIN
@@ -549,24 +553,29 @@ BEGIN
   IF po.status <> 'INITIATED' OR po.result_kind IS NULL THEN
     RAISE EXCEPTION 'Versement : aucun résultat à refuser (%)', po.status USING ERRCODE = 'CL098';
   END IF;
+  IF p_entry_no IS DISTINCT FROM po.result_entry_no THEN
+    RAISE EXCEPTION 'Versement : la saisie à refuser n''est plus celle qui a été lue'
+      USING ERRCODE = 'CL098';
+  END IF;
   INSERT INTO audit_log (operator_id, actor_id, actor_role, action, object_type, object_id, before,
                          after, origin)
   VALUES (po.operator_id, p_actor, 'PLATFORM_ADMIN', 'PAYOUT_RESULT_REJECTED', 'payout',
           po.id::text,
           jsonb_build_object('result_kind', po.result_kind, 'result_ref', po.result_ref,
             'result_reason', po.result_reason, 'result_entered_by', po.result_entered_by,
-            'result_entered_at', po.result_entered_at),
+            'result_entered_at', po.result_entered_at, 'result_entry_no', po.result_entry_no),
           jsonb_build_object('reason', v_reason), 'BACKOFFICE');
   UPDATE payout SET result_entered_by = NULL, result_entered_at = NULL, result_kind = NULL,
                     result_ref = NULL, result_reason = NULL
    WHERE id = po.id RETURNING * INTO po;
   RETURN po;
 END $$;
-REVOKE ALL ON FUNCTION reject_payout_result(uuid, text, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION reject_payout_result(uuid, text, int, uuid) FROM PUBLIC;
 
 -- La personne qui a saisi ne valide jamais (CL099). Échec : le noyau exige aussi un valideur
 -- distinct de celui qui a validé (ou préparé) le versement (ADR-214, CL041).
-CREATE FUNCTION validate_payout_result(p_payout uuid, p_actor uuid) RETURNS payout
+CREATE FUNCTION validate_payout_result(p_payout uuid, p_entry_no int, p_actor uuid)
+RETURNS payout
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE po payout%ROWTYPE;
 BEGIN
@@ -582,13 +591,17 @@ BEGIN
      OR NOT EXISTS (SELECT 1 FROM ledger WHERE id = po.ledger_id AND funds_model = 'PLATFORM') THEN
     RAISE EXCEPTION 'Versement : aucun résultat à valider (%)', po.status USING ERRCODE = 'CL098';
   END IF;
+  IF p_entry_no IS DISTINCT FROM po.result_entry_no THEN
+    RAISE EXCEPTION 'Versement : la saisie à valider n''est plus celle qui a été lue'
+      USING ERRCODE = 'CL098';
+  END IF;
   IF po.result_entered_by = p_actor THEN
     RAISE EXCEPTION 'Le résultat ne peut être validé par la personne qui l''a saisi'
       USING ERRCODE = 'CL099';
   END IF;
   RETURN settle_payout_core(po.id, po.result_kind, po.result_ref, po.result_reason, p_actor);
 END $$;
-REVOKE ALL ON FUNCTION validate_payout_result(uuid, uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION validate_payout_result(uuid, int, uuid) FROM PUBLIC;
 
 -- 10. Lot manuel : LEGACY inchangé ; PLATFORM : la ligne du prestataire est refusée --------------
 ALTER FUNCTION create_payout_batch(uuid, uuid, jsonb, uuid, uuid)

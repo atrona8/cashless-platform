@@ -254,8 +254,8 @@ SELECT is(pg_temp.fns('cashless_app'), pg_temp.sigs(ARRAY[
   -- 0140 : mission RS (F), WP14 (post-roles.sql §29, ADR-413) : validation, blocage, résultat à
   -- deux personnes, redevance liée à son versement
   'validate_payout(uuid,uuid)', 'block_payout(uuid,text,uuid)', 'unblock_payout(uuid,uuid)',
-  'enter_payout_result(uuid,text,text,text,uuid)', 'validate_payout_result(uuid,uuid)',
-  'reject_payout_result(uuid,text,uuid)',
+  'enter_payout_result(uuid,text,text,text,uuid)', 'validate_payout_result(uuid,integer,uuid)',
+  'reject_payout_result(uuid,text,integer,uuid)',
   'royalty_line_transition(uuid,text,uuid,text,date,text,uuid)'
 ]::text[]::regprocedure[]),
   'cashless_app : liste exacte des fonctions exécutables');
