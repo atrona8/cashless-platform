@@ -5,6 +5,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { Pool, PoolClient } from 'pg';
 import { ProblemException } from '../errors/problem';
 import { PG_POOL } from './pool.token';
+import { markTransaction } from './tx-scope';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Identifiant qui ne désigne aucun prestataire : voir `TenantTx.unscoped`. */
@@ -36,7 +37,7 @@ export class TenantTx {
     try {
       await client.query('BEGIN');
       await client.query("SELECT set_config('app.operator_id', $1, true)", [operatorId]);
-      const result = await fn(client);
+      const result = await markTransaction(() => fn(client));
       await client.query('COMMIT');
       return result;
     } catch (error) {
@@ -79,7 +80,7 @@ export class TenantTx {
     const client = await this.pool.connect();
     try {
       await client.query('BEGIN');
-      const result = await fn(client);
+      const result = await markTransaction(() => fn(client));
       await client.query('COMMIT');
       return result;
     } catch (error) {
@@ -106,7 +107,7 @@ export class TenantTx {
     const client = await this.pool.connect();
     try {
       await client.query('BEGIN READ ONLY');
-      const result = await fn(client);
+      const result = await markTransaction(() => fn(client));
       await client.query('COMMIT');
       return result;
     } catch (error) {

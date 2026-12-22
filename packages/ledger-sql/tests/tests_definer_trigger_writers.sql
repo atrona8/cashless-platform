@@ -138,7 +138,14 @@ SELECT is((SELECT string_agg(c.relname || ':' || p.proname, ' ' ORDER BY c.relna
   'event:event_closed_royalty_line event:event_jurisdiction_bounds '
   'event:event_references_guard event:sale_reversal_request_event_closed event_psp_selection:event_psp_selection_guard '
   'external_statement_line:external_statement_line_scope_guard '
-  'external_statement_line:external_statement_line_update_guard fee_rule:fee_rule_guard '
+  'external_statement_line:external_statement_line_update_guard '
+  -- Mission RS (WP05, 0138) : au rapprochement, pose receipt_photo.purge_after (NULL -> +90 jours)
+  -- et verrouille l'achat ; seul écrivain nouveau : receipt_photo (purge_after)
+  -- other_payment_match_guard (WP05) ne fait que verrouiller l'achat et refuser
+  'external_statement_line:other_payment_match_guard '
+  'external_statement_line:receipt_photo_purge_on_match fee_rule:fee_rule_guard '
+  -- Mission RS (WP05, 0138) : ne fait que verrouiller l'achat contre-passé et refuser
+  'journal_transaction:other_payment_reversal_guard '
   -- Mission A (WP01, 0103, interfaces.md §1.4 bis) : garde d'insertion d'un grand livre sous autorité EDGE
   'ledger:ledger_insert_central_only '
   'media:log_media_status media_batch:log_batch_status '
@@ -151,7 +158,10 @@ SELECT is((SELECT string_agg(c.relname || ':' || p.proname, ' ' ORDER BY c.relna
   'operator_sms_account:operator_sms_account_rate_guard '
   -- Mission RS (WP03, 0136, ADR-351) : other_payment_guard ne fait que lire (seuils, session) ; seul
   -- record_other_payment écrit other_payment.
-  'other_payment:other_payment_guard '
+  -- WP05 (0138) : other_payment_photo_required ne fait que lire et refuser ;
+  -- receipt_photo_purge_on_loss écrit receipt_photo.purge_after seulement
+  'other_payment:other_payment_guard other_payment:other_payment_photo_required '
+  'other_payment:receipt_photo_purge_on_loss '
   'payout:payout_scope_guard point_of_sale:point_of_sale_guard '
   -- Mission passerelle-locale (WP13, 0066, décision 38 du porteur) : check_balanced (déclencheur de contrainte
   -- différé posting_balanced) passe en DEFINER pour que le COMMIT d'une écriture sous cashless_edge lise `posting`

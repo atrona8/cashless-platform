@@ -14,6 +14,12 @@ BEGIN;
 \ir _grants_for_tests.sql
 CREATE EXTENSION IF NOT EXISTS pgtap;
 SELECT no_plan();
+-- Cette suite éprouve 0136 seule. Deux ajouts de 0138, éprouvés par tests_receipts_gaps_loss, sont
+-- retirés dans sa transaction (annulée) : la photo exigée à la validation (ses achats PHOTO n'en
+-- ont pas, et l'événement en attente empêcherait le TRUNCATE) et la clé étrangère de receipt_photo
+-- (elle refuserait le TRUNCATE avant le déclencheur).
+DROP TRIGGER other_payment_photo_required ON other_payment;
+ALTER TABLE receipt_photo DROP CONSTRAINT receipt_photo_other_payment_id_fkey;
 
 CREATE FUNCTION pg_temp.id(p text) RETURNS uuid LANGUAGE sql IMMUTABLE AS
   $$ SELECT ('00000000-0000-0000-0000-' || lpad(p, 12, '0'))::uuid $$;
@@ -291,7 +297,8 @@ DECLARE r text;
 BEGIN
   r := pg_temp.top(p_event, p_key, p_amount, p_method);
   IF r <> 'OK' THEN RETURN r; END IF;
-  PERFORM record_other_payment(pg_temp.txid(p_event, p_key), pg_temp.sess(p_session), p_method,
+  PERFORM record_other_payment(gen_random_uuid(), pg_temp.txid(p_event, p_key),
+    pg_temp.sess(p_session), p_method,
     p_amount, p_proof, p_suffix, p_appr, NULL, coalesce(p_by, pg_temp.id('136e01')));
   RETURN 'OK';
 EXCEPTION WHEN OTHERS THEN RETURN SQLSTATE || ' ' || SQLERRM;
@@ -367,12 +374,14 @@ SELECT is(left(pg_temp.rec('op-closing', 1000, p_session => 3), 5), 'CL029',
   'session CLOSING : CL029');
 SELECT is(left(pg_temp.rec('op-closed', 1000, p_session => 4), 5), 'CL029',
   'session CLOSED : CL029');
-SELECT is(pg_temp.code(format($f$SELECT record_other_payment(%L, %L, 'WAVE', 1000, NULL, NULL, NULL,
+SELECT is(pg_temp.code(format($f$SELECT record_other_payment(gen_random_uuid(),
+  %L, %L, 'WAVE', 1000, NULL, NULL, NULL,
   NULL, %L)$f$,
   pg_temp.txid('136d01', 'op-closed'), gen_random_uuid(), pg_temp.id('136e01'))), 'P0002',
   'session inconnue : refusée');
 SELECT is(pg_temp.top('136d05', 'ps-autre', 1000), 'OK', 'achat d''un autre événement');
-SELECT is(pg_temp.code(format($f$SELECT record_other_payment(%L, %L, 'WAVE', 1000, NULL, NULL, NULL,
+SELECT is(pg_temp.code(format($f$SELECT record_other_payment(gen_random_uuid(),
+  %L, %L, 'WAVE', 1000, NULL, NULL, NULL,
   NULL, %L)$f$,
   pg_temp.txid('136d05', 'ps-autre'), pg_temp.sess(1), pg_temp.id('136e01'))), 'CL029',
   'session d''un autre grand livre : CL029');
@@ -383,16 +392,19 @@ SELECT is(pg_temp.code(format($f$SELECT post_transaction(%L, 'TOPUP_OTHER', 'op-
   pg_temp.other_lines('136d01', 'WAVE', 1000)::text, pg_temp.id('136d01'), pg_temp.id('136f02'))),
     'OK',
   'achat posté avec le terminal 2');
-SELECT is(pg_temp.code(format($f$SELECT record_other_payment(%L, %L, 'WAVE', 1000, NULL, NULL, NULL,
+SELECT is(pg_temp.code(format($f$SELECT record_other_payment(gen_random_uuid(),
+  %L, %L, 'WAVE', 1000, NULL, NULL, NULL,
   NULL, %L)$f$,
   pg_temp.txid('136d01', 'op-dev'), pg_temp.sess(1), pg_temp.id('136e01'))), 'CL029',
   'terminal de la transaction différent de celui de la session : CL029');
-SELECT is(pg_temp.code(format($f$SELECT record_other_payment(%L, %L, 'WAVE', 1000, NULL, NULL, NULL,
+SELECT is(pg_temp.code(format($f$SELECT record_other_payment(gen_random_uuid(),
+  %L, %L, 'WAVE', 1000, NULL, NULL, NULL,
   NULL, %L)$f$,
   pg_temp.txid('136d01', 'op-dev'), pg_temp.sess(2), pg_temp.id('136e01'))), 'OK',
   'même transaction avec la session du bon terminal : acceptée');
 -- Transaction : type, montant, moyen, grand livre.
-SELECT is(pg_temp.code(format($f$SELECT record_other_payment(%L, %L, 'WAVE', 1000, NULL, NULL, NULL,
+SELECT is(pg_temp.code(format($f$SELECT record_other_payment(gen_random_uuid(),
+  %L, %L, 'WAVE', 1000, NULL, NULL, NULL,
   NULL, %L)$f$,
   pg_temp.txid('136d01', 'tp-psp'), pg_temp.sess(1), pg_temp.id('136e01'))), 'P0002',
   'transaction inconnue : refusée');
@@ -400,16 +412,19 @@ SELECT is(pg_temp.try_post('136d01', 'TOPUP', 'tp-psp', jsonb_build_array(
     pg_temp.ln('136d01', 'A-PSP-WAVE', 1000), pg_temp.ln('136d01', 'C-CONVERSION', -1000),
     pg_temp.ln('136d01', 'C-CONVERSION', 1000), pg_temp.lw('136d01', -1000))), 'OK',
       'TOPUP de comparaison');
-SELECT is(pg_temp.code(format($f$SELECT record_other_payment(%L, %L, 'WAVE', 1000, NULL, NULL, NULL,
+SELECT is(pg_temp.code(format($f$SELECT record_other_payment(gen_random_uuid(),
+  %L, %L, 'WAVE', 1000, NULL, NULL, NULL,
   NULL, %L)$f$,
   pg_temp.txid('136d01', 'tp-psp'), pg_temp.sess(1), pg_temp.id('136e01'))), 'CL001',
   'transaction d''un autre type : CL001');
 SELECT is(pg_temp.top('136d01', 'op-mt', 4000), 'OK', 'achat de 4000 par Wave');
-SELECT is(pg_temp.code(format($f$SELECT record_other_payment(%L, %L, 'WAVE', 3999, NULL, NULL, NULL,
+SELECT is(pg_temp.code(format($f$SELECT record_other_payment(gen_random_uuid(),
+  %L, %L, 'WAVE', 3999, NULL, NULL, NULL,
   NULL, %L)$f$,
   pg_temp.txid('136d01', 'op-mt'), pg_temp.sess(1), pg_temp.id('136e01'))), 'CL001',
   'montant différent de celui de la transaction : CL001');
-SELECT is(pg_temp.code(format($f$SELECT record_other_payment(%L, %L, 'ORANGE_MONEY', 4000, NULL,
+SELECT is(pg_temp.code(format($f$SELECT record_other_payment(gen_random_uuid(),
+  %L, %L, 'ORANGE_MONEY', 4000, NULL,
   NULL, NULL, NULL, %L)$f$,
   pg_temp.txid('136d01', 'op-mt'), pg_temp.sess(1), pg_temp.id('136e01'))), 'CL001',
   'moyen différent de celui de la transaction : CL001');
@@ -420,17 +435,36 @@ SELECT is(pg_temp.code(format($f$INSERT INTO other_payment (operator_id, ledger_
   pg_temp.lg('136d05'), pg_temp.txid('136d01', 'op-mt'), pg_temp.sess(1), pg_temp.id('136e01'))),
     'CL001',
   'INSERT direct : grand livre différent de celui de la transaction : CL001');
-SELECT is(pg_temp.code(format($f$SELECT record_other_payment(%L, %L, 'WAVE', 4000, NULL, NULL, NULL,
+SELECT is(pg_temp.code(format($f$SELECT record_other_payment(gen_random_uuid(),
+  %L, %L, 'WAVE', 4000, NULL, NULL, NULL,
   NULL, %L)$f$,
   pg_temp.txid('136d01', 'op-mt'), pg_temp.sess(1), pg_temp.id('136e01'))), 'OK',
     'enregistrement de 4000');
+-- Identifiant choisi par l'API (ADR-417).
+SELECT is(pg_temp.top('136d01', 'op-id', 1000), 'OK', 'achat à identifiant choisi');
+CREATE FUNCTION pg_temp.rec_id(p_id uuid, p_key text) RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.code(format($f$SELECT record_other_payment(%L, %L, %L, 'WAVE', 1000, NULL, NULL,
+    NULL, NULL, %L)$f$, p_id, pg_temp.txid('136d01', p_key), pg_temp.sess(2),
+    pg_temp.id('136e01'))) $$;
+SELECT is(pg_temp.rec_id(NULL, 'op-id'), 'CL001', 'identifiant absent : CL001');
+SELECT is((SELECT record_other_payment(pg_temp.id('136aaa'), pg_temp.txid('136d01', 'op-id'),
+    pg_temp.sess(2), 'WAVE', 1000, NULL, NULL, NULL, NULL, pg_temp.id('136e01'))),
+  pg_temp.id('136aaa'), 'l''identifiant de l''achat est celui de l''appelant');
+SELECT is((SELECT record_other_payment(pg_temp.id('136abb'), pg_temp.txid('136d01', 'op-id'),
+    pg_temp.sess(2), 'WAVE', 1000, NULL, NULL, NULL, NULL, pg_temp.id('136e01'))),
+  pg_temp.id('136aaa'), 'rejeu avec un autre identifiant : rend l''existant');
+SELECT is(pg_temp.top('136d01', 'op-id2', 1000), 'OK', 'second achat');
+SELECT is(pg_temp.rec_id(pg_temp.id('136aaa'), 'op-id2'), 'CL001',
+  'identifiant déjà pris par une autre transaction : CL001');
 -- Rejeu.
-SELECT is((SELECT record_other_payment(pg_temp.txid('136d01', 'op-mt'), pg_temp.sess(1), 'WAVE',
+SELECT is((SELECT record_other_payment(gen_random_uuid(), pg_temp.txid('136d01', 'op-mt'),
+    pg_temp.sess(1), 'WAVE',
   4000,
     NULL, NULL, NULL, NULL, pg_temp.id('136e01'))),
   (SELECT id FROM other_payment WHERE tx_id = pg_temp.txid('136d01', 'op-mt')),
   'rejeu identique : rend l''identifiant existant');
-SELECT is(pg_temp.code(format($f$SELECT record_other_payment(%L, %L, 'WAVE', 4000, 'PHOTO', NULL,
+SELECT is(pg_temp.code(format($f$SELECT record_other_payment(gen_random_uuid(),
+  %L, %L, 'WAVE', 4000, 'PHOTO', NULL,
   NULL, NULL, %L)$f$,
   pg_temp.txid('136d01', 'op-mt'), pg_temp.sess(1), pg_temp.id('136e01'))), 'CL001',
   'rejeu avec une preuve différente : CL001');
@@ -467,7 +501,8 @@ SELECT is((SELECT count(*)::int FROM other_payment) > 0, true,
   'RLS : le prestataire lit ses lignes');
 SELECT set_config('app.operator_id', pg_temp.id('136a02')::text, true);
 RESET ROLE;
-SELECT is(pg_temp.code(format($f$SELECT record_other_payment(%L, %L, 'WAVE', 4000, NULL, NULL, NULL,
+SELECT is(pg_temp.code(format($f$SELECT record_other_payment(gen_random_uuid(),
+  %L, %L, 'WAVE', 4000, NULL, NULL, NULL,
   NULL, %L)$f$,
   pg_temp.txid('136d01', 'op-mt'), pg_temp.sess(1), pg_temp.id('136e01'))), 'P0002',
   'record_other_payment : prestataire étranger refusé');

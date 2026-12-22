@@ -9,6 +9,7 @@ import { StaffMirrorReconcileModule } from '../identity/staff-mirror/staff-mirro
 import { EdgeMaintenanceModule } from '../edge/maintenance/edge-maintenance.module';
 import { ClosingRemindersModule } from '../notifications/closing-reminders.worker';
 import { ProfilePurgeModule } from '../profile/purge/profile-purge.worker';
+import { ReceiptPurgeModule } from '../receipts/receipt-purge.worker';
 import { SealingModule } from '../sealing/sealing.module';
 import { ControlsModule } from './controls/controls.module';
 import { ProcessBaseModule } from './process-base';
@@ -26,6 +27,9 @@ import { ProcessBaseModule } from './process-base';
     ClosingRemindersModule,
     // Mission K (WP09) : purge des profils échus (`purge_expired_profiles`).
     ProfilePurgeModule,
+    // Mission RS (WP07, ADR-417) : effacement des photos de reçus échues ; le stockage y est ouvert
+    // en suppression seule, sans clé de chiffrement.
+    ReceiptPurgeModule,
     // Mission E (WP05) : comptes miroirs du royaume des terminaux (`staff_mirror_reconcile`).
     StaffMirrorReconcileModule,
   ],
