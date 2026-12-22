@@ -291,3 +291,12 @@ grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son �
   `approval_request_id` quand il est nul ; l'échec validé par le valideur du versement rend `403` générique : proposer refuser puis ressaisir.
 - **Relecture humaine en plus** : `0140`, `0141`, `post-roles.sql` §29-30, `payouts/payout-target.ts`, `payouts/payouts.service.ts`,
   `identity/identity-tenant-context.ts`, `closing/cash.ts`, `cash-sessions.service.ts`.
+- **WP09 et WP18 approuvés (22/12/2026)**. **WP19** :
+  - `topup-journey`, `device-auth-matrix`, `topup-isolation` : passer à `/topups/desk` avec `method: 'CASH'` (essayé : `topup-journey` 9/9) ;
+  - `x-roles-matrix` : 8 cas manquants, 1 orphelin, et 5 rôles déclarés refusés en `403` dans la lane g (`closed-days` pour
+    `OPERATOR_ADMIN`, `listPayouts` et `confirmPayout` pour `PLATFORM_ADMIN`). La lane g n'a pas WP15, qui sert ces routes : cause
+    probable, à prouver après fusion de la lane m ; sinon, défaut du code et non du test ;
+  - dates en portugais illisibles (« 2 03, 05:00 », `formatDateTime` de `apps/back-office/src/lib/format`), antérieur à RS ;
+  - avec WP15 fusionné : le motif d'un versement bloqué s'affiche au tableau de bord (`listPayouts?status=BLOCKED`).
+  - **En attente du porteur** : une vente faite après le dernier comptage n'empêche pas la fermeture ; elle devient un manque au
+    payeur (sondé : 1 000 en Wave sans anomalie, 1 000 en espèces avec `CASH_DIFF`). Ne rien coder avant sa réponse.
