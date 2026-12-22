@@ -234,3 +234,10 @@ grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son �
 - **WP07 approuvé (22/12/2026)** : `prepare` refuse à l'exécution d'être appelé dans une transaction `TenantTx` ou `PlatformTx`
   (`db/tx-scope.ts`). **WP08** : `settings-catalog.spec.ts` est rouge depuis le contrat de WP06 (deux seuils absents du catalogue) ;
   T038 le remet au vert. **WP19** : `prettier` signale `staff-accounts.spec.ts` et `notifier-production.spec.ts` (antérieurs à RS).
+- **Constats de WP11 (22/12/2026)** :
+  - **WP10** : enregistrer l'action `OTHER_PAYMENT_LOSS` avec `ORGANIZER_ADMIN` et `OPERATOR_ADMIN` (`action-roles-drift` du back-office
+    est rouge jusque-là) ; motif de 3 à 500 caractères (contrat).
+  - **WP16** : ajouter `PREPARED` et `BLOCKED` au filtre des versements.
+  - **WP19** : rejouer `settings-catalog.test` et `action-roles-drift` du back-office après la fusion de WP08 et WP10 ; corriger dans
+    `openapi.yaml` la description d'`OtherPaymentProof` (« chiffrée en base » : la photo est dans S3, ADR-417).
+  - **Avant la PR** : essai des écrans de WP11 dans un vrai navigateur, contre la vraie API (photo sous la CSP, contraste, clavier).
