@@ -21,4 +21,7 @@ Map<String, dynamic> _$AlertsToJson(Alerts instance) => <String, dynamic>{
 const _$KindEnumMap = {
   Kind.appTopupToRefund: 'APP_TOPUP_TO_REFUND',
   Kind.eventEndedStillLive: 'EVENT_ENDED_STILL_LIVE',
+  Kind.closingLate: 'CLOSING_LATE',
+  Kind.payoutBlocked: 'PAYOUT_BLOCKED',
+  Kind.enrollmentFailures: 'ENROLLMENT_FAILURES',
 };

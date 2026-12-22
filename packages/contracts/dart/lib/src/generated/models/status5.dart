@@ -11,7 +11,11 @@ enum Status5 {
   @JsonValue('CONFIRMED')
   confirmed('CONFIRMED'),
   @JsonValue('FAILED')
-  failed('FAILED');
+  failed('FAILED'),
+  @JsonValue('PREPARED')
+  prepared('PREPARED'),
+  @JsonValue('BLOCKED')
+  blocked('BLOCKED');
 
   const Status5(this.json);
 

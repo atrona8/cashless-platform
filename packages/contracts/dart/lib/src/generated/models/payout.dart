@@ -26,6 +26,9 @@ class Payout {
     required this.initiatedAt,
     required this.initiatedBy,
     required this.approvedBy,
+    this.dueDate,
+    this.preparedAt,
+    this.blockedReason,
     this.externalReference,
     this.failureReason,
     this.confirmedBy,
@@ -50,6 +53,18 @@ class Payout {
   final Currency currency;
   final PayoutMethod method;
   final PayoutStatus status;
+
+  /// Échéance du versement unique `PLATFORM` (calendrier du pays, jours fermés du prestataire).
+  @JsonKey(name: 'due_date')
+  final DateTime? dueDate;
+
+  /// Préparation par le système (état `PREPARED`) ; null pour un versement de lot.
+  @JsonKey(name: 'prepared_at')
+  final DateTime? preparedAt;
+
+  /// Motif du blocage (état `BLOCKED`) ; null sinon.
+  @JsonKey(name: 'blocked_reason')
+  final String? blockedReason;
   @JsonKey(name: 'external_reference')
   final String? externalReference;
   @JsonKey(name: 'failure_reason')
