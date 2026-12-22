@@ -205,3 +205,10 @@ grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son �
     chacun ; la garde de la contre-passation après perte est en base, plus à écrire dans WP10.
   - **WP07** : `purge_receipt_photos` borne la date à l'heure du serveur : les tests ne simulent pas l'échéance par une date
     future, ils posent une échéance passée.
+- **Constats de WP07 (22/12/2026)** :
+  - **WP08** : `ReceiptsService.store(tx, otherPaymentId, operatorId, base64)`, dans la transaction de l'achat ; il lève
+    `ReceiptRejectedError`, à traduire en `RECEIPT_INVALID`.
+  - **WP11** : régénérer `audit-codes` du back-office (`RECEIPT_VIEWED`).
+  - **WP20** : consigner dans OP-N324 et ADR-352 que l'anneau des photos est lu par le seul processus public
+    (`receiptKeyringSettings()`, hors `loadConfig`) ; ajouter `RECEIPT_KEYRING` et `RECEIPT_ACTIVE_KID` à la configuration de
+    production décrite pour l'hébergement.
