@@ -1,7 +1,7 @@
 {
-  "event_count": 129,
-  "last_event_id": "01MAEW7NW1J64WF2WRAZMF612B",
-  "materialized_at": "2026-12-22T12:39:47.329235+00:00",
+  "event_count": 132,
+  "last_event_id": "01MAEWZS6F7WKCANB6YWKMEYFR",
+  "materialized_at": "2026-12-22T12:52:57.009964+00:00",
   "mission_number": "",
   "mission_slug": "rattrapage-spec20-01MACG2E",
   "mission_type": "software-dev",
@@ -13,8 +13,8 @@
     "claimed": 0,
     "done": 0,
     "for_review": 0,
-    "in_progress": 0,
-    "in_review": 1,
+    "in_progress": 1,
+    "in_review": 0,
     "planned": 8
   },
   "work_packages": {
@@ -264,29 +264,36 @@
     },
     "WP08": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": null,
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
-      "force_count": 0,
+      "force_count": 1,
       "implementer_of_record": "claude",
-      "lane": "in_review",
-      "last_event_id": "01MAEW7NW1J64WF2WRAZMF612B",
-      "last_transition_at": "2026-12-22T12:39:47.329235+00:00",
+      "lane": "in_progress",
+      "last_event_id": "01MAEWZS6F7WKCANB6YWKMEYFR",
+      "last_transition_at": "2026-12-22T12:52:57.009964+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Commit ebce03c27. Hors carte : bootstrap.ts et test/support/app.ts (parseur du corps), approval-binding.ts (+createDeskTopup, SPEC 3.4/ADR-351) et contrat ApprovalTokenCreate, contract-baseline.json (ADR-417), events.dto.ts, receipts.controller/service (503), libellés statements/me, tests unitaires alignés. Ecart affaiblissant la sécurité : aucun. Mutations rouges : répétition, EDGE, type annoncé, terminal, rattachement, 503 envoi et lecture, filtre et limite du corps, rôle du valideur, usage unique, LEGACY, plafond de réglage, assiette. Suites WP19 laissées rouges."
       ],
       "provider": "__resolved_provider_absent__",
-      "role": "reviewer",
-      "shell_pid": 4862,
-      "shell_pid_created_at": "1797943178.307994",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/rattrapage-spec20-01MACG2E-coord/kitty-specs/rattrapage-spec20-01MACG2E/tasks/WP08-api-achat-guichet/review-cycle-1.md",
+        "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP08-api-achat-guichet/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "changes_requested"
+      },
+      "role": "implementer",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
       "subtasks": {
-        "T036": "done",
-        "T037": "done",
-        "T038": "done",
-        "T039": "done",
-        "T040": "done",
-        "T041": "done"
+        "T036": "planned",
+        "T037": "planned",
+        "T038": "planned",
+        "T039": "planned",
+        "T040": "planned",
+        "T041": "planned"
       }
     },
     "WP09": {
