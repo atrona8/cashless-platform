@@ -1046,6 +1046,14 @@ describe('loadConfig : services externes (mission 12b-1)', () => {
     ).toThrow(/AWS_ENDPOINT_URL/);
   });
 
+  it('AWS_ENDPOINT_URL_S3 (lue par le SDK seul) : refusé en production', () => {
+    const url = 'http://127.0.0.1:4566';
+    expect(() => loadConfig({ ...LOCAL, AWS_ENDPOINT_URL_S3: url })).not.toThrow();
+    expect(() =>
+      loadConfig({ ...PRODUCTION, SEAL_COPY_BUCKET: 'b', AWS_ENDPOINT_URL_S3: url }),
+    ).toThrow(/AWS_ENDPOINT_URL_S3/);
+  });
+
   it('PSP_HTTP_TIMEOUT_MS : 1 000 à 30 000', () => {
     expect(loadConfig({ ...LOCAL, PSP_HTTP_TIMEOUT_MS: '5000' }).pspHttpTimeoutMs).toBe(5000);
     expect(() => loadConfig({ ...LOCAL, PSP_HTTP_TIMEOUT_MS: '999' })).toThrow(

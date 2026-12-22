@@ -21,7 +21,7 @@ import {
 } from '../../../src/receipts/receipt-purge.worker';
 import { ReceiptVault } from '../../../src/receipts/receipt-vault';
 import { ReceiptsService } from '../../../src/receipts/receipts.service';
-import { PHOTO_ERASER } from '../../../src/security/port-tokens';
+import { PHOTO_ACCESS, PHOTO_ERASER } from '../../../src/security/port-tokens';
 import { APP_URL, MAINT_URL, resetDatabase } from '../../support/db';
 import { ownerRows } from '../../support/media-fixtures';
 import {
@@ -128,6 +128,7 @@ describe('effacement des photos de reçus', () => {
     try {
       expect(Object.keys(eraser).sort()).toEqual(['delete', 'isFake']);
       expect(() => moduleRef.get(ReceiptVault, { strict: false })).toThrow();
+      expect(() => moduleRef.get(PHOTO_ACCESS, { strict: false })).toThrow();
       expect(() => moduleRef.get(ReceiptsService, { strict: false })).toThrow();
     } finally {
       await moduleRef.close();
@@ -198,10 +199,115 @@ describe('effacement des photos de reçus', () => {
       // Nouvel essai bien avant l'intervalle d'un jour, une fois la réservation (15 min) passée.
       expect(await worker.runOnce(t0 + 60_000)).toBe(0);
       await age([stuck.key], 'claimed_at', '16 minutes');
-      expect(await worker.runOnce(t0 + 901_000)).toBe(1);
+      expect(await worker.runOnce(t0 + 1_000_000)).toBe(1);
       expect(await state(stuck)).toEqual(PURGED);
       expect(worker.alarm()).toBe(0);
     } finally {
+      await moduleRef.close();
+    }
+  });
+
+  /** Ne laisse rien à effacer des essais précédents, puis pose `count` envois orphelins. */
+  async function orphans(count: number): Promise<void> {
+    await ownerRows(
+      `UPDATE receipt_upload u SET claimed_at = clock_timestamp(), deleted_at = clock_timestamp()
+        WHERE u.deleted_at IS NULL
+          AND (u.linked_at IS NULL OR EXISTS (SELECT 1 FROM receipt_photo p
+                 WHERE p.object_key = u.object_key AND p.purge_after <= clock_timestamp()))`,
+    );
+    await ownerRows(
+      `INSERT INTO receipt_upload (object_key, operator_id, created_at)
+       SELECT 'receipts/' || gen_random_uuid(), $1, clock_timestamp() - interval '25 hours'
+         FROM generate_series(1, $2::int)`,
+      [world.w.ops.a, count],
+    );
+  }
+
+  /** Le temps des réservations en base avance de `ago`. */
+  const elapse = (ago: string) =>
+    ownerRows(
+      `UPDATE receipt_upload SET claimed_at = claimed_at - $1::interval
+        WHERE deleted_at IS NULL AND claimed_at IS NOT NULL`,
+      [ago],
+    );
+
+  /** Effaceur en temps simulé : chaque suppression dure 10 s, `Date.now` et la base avancent. */
+  async function simulated(fails: (call: number) => boolean, seconds = 10) {
+    const started = await start();
+    const calls: string[] = [];
+    const real = Date.now.bind(Date);
+    let offset = 0;
+    const clock = jest.spyOn(Date, 'now').mockImplementation(() => real() + offset);
+    const spy = jest.spyOn(started.eraser, 'delete').mockImplementation(async (key) => {
+      calls.push(key);
+      offset += seconds * 1000;
+      await elapse(`${seconds} seconds`);
+      // Garde-fou de l'essai : un passage sans borne finit quand même.
+      if (calls.length < 700 && fails(calls.length)) throw new PhotoStoreError('delete', 'Timeout');
+    });
+    const close = async () => {
+      clock.mockRestore();
+      spy.mockRestore();
+      await started.moduleRef.close();
+    };
+    return { worker: started.worker, calls, close };
+  }
+
+  it('500 clés, stockage muet : arrêt après 5 échecs, alarme, reprise sans attendre un jour', async () => {
+    await orphans(500);
+    const { worker, calls, close } = await simulated(() => true);
+    try {
+      const t0 = Date.now();
+      expect(await worker.runOnce(t0)).toBe(0);
+      expect(calls).toHaveLength(5);
+      expect(worker.alarm()).toBe(4);
+      expect(await worker.runOnce(t0 + 60_000)).toBe(0);
+      expect(calls).toHaveLength(5);
+      await elapse('16 minutes');
+      await worker.runOnce(t0 + 1_100_000);
+      // Les clés jamais essayées passent devant.
+      expect(calls).toHaveLength(10);
+      expect(new Set(calls).size).toBe(10);
+    } finally {
+      await close();
+    }
+  });
+
+  it('stockage lent : 5 minutes au plus par passage, reprise après les réservations', async () => {
+    await orphans(50);
+    const { worker, calls, close } = await simulated(() => false);
+    try {
+      const t0 = Date.now();
+      expect(await worker.runOnce(t0)).toBe(30);
+      expect(worker.alarm()).toBe(0);
+      await elapse('16 minutes');
+      // 16 minutes après le DÉBUT ne suffisent pas : l'attente part de la fin du passage.
+      expect(await worker.runOnce(t0 + 1_000_000)).toBe(0);
+      expect(await worker.runOnce(t0 + 1_300_000)).toBe(20);
+      expect(calls).toHaveLength(50);
+    } finally {
+      await close();
+    }
+  });
+
+  it('échecs isolés : les autres clés sont effacées, chacune tentée une fois par passage', async () => {
+    await orphans(150);
+    // Sans durée simulée, mais chaque appel fait expirer les réservations.
+    const { moduleRef, worker, eraser } = await start();
+    const calls: string[] = [];
+    const spy = jest.spyOn(eraser, 'delete').mockImplementation(async (key) => {
+      calls.push(key);
+      await elapse('20 minutes');
+      if (calls.length % 2 === 0 && calls.length < 700)
+        throw new PhotoStoreError('delete', 'Timeout');
+    });
+    try {
+      expect(await worker.runOnce()).toBe(75);
+      expect(calls).toHaveLength(150);
+      expect(new Set(calls).size).toBe(150);
+      expect(worker.alarm()).toBe(4);
+    } finally {
+      spy.mockRestore();
       await moduleRef.close();
     }
   });

@@ -151,15 +151,24 @@ describe('portée des modules', () => {
     return [...seen].map((f) => relative(SRC, f));
   }
 
+  const importersOf = (name: string): string[] =>
+    readdirSync(SRC, { recursive: true, encoding: 'utf8' })
+      .filter((f) => f.endsWith('.ts'))
+      .filter((f) =>
+        new RegExp(`import \\{[^}]*\\b${name}\\b[^}]*\\} from`).test(
+          readFileSync(join(SRC, f), 'utf8'),
+        ),
+      );
+
   it('la maintenance atteint l’effaceur, jamais le coffre ni le module d’écriture et lecture', () => {
     const files = reachable('processes/maintenance.module.ts');
     expect(files).toContain(join('receipts', 'photo-store.module.ts'));
     expect(files).not.toContain(join('receipts', 'receipt-vault.ts'));
-    const importers = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
-      .filter((f) => f.endsWith('.ts'))
-      .filter((f) =>
-        /import \{[^}]*\bPhotoStoreModule\b[^}]*\} from/.test(readFileSync(join(SRC, f), 'utf8')),
-      );
-    expect(importers).toEqual(['app.module.ts']);
+    expect(importersOf('PhotoStoreModule')).toEqual(['app.module.ts']);
+  });
+
+  it('le droit de supprimer n’est importé que par le travailleur d’effacement', () => {
+    expect(importersOf('PhotoEraserModule')).toEqual([join('receipts', 'receipt-purge.worker.ts')]);
+    expect(reachable('app.module.ts')).not.toContain(join('receipts', 'receipt-purge.worker.ts'));
   });
 });

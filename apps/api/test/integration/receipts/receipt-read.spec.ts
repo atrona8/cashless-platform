@@ -16,7 +16,7 @@ import { AuditService } from '../../../src/audit/audit.service';
 import { loadConfig } from '../../../src/config/config';
 import { ReceiptVault } from '../../../src/receipts/receipt-vault';
 import { ReceiptsService } from '../../../src/receipts/receipts.service';
-import { PHOTO_ACCESS } from '../../../src/security/port-tokens';
+import { PHOTO_ACCESS, PHOTO_ERASER } from '../../../src/security/port-tokens';
 import { PhotoStoreError, type PhotoAccess } from '../../../src/receipts/photo-store';
 import { createTestApp } from '../../support/app';
 import { connect, OWNER_URL, resetDatabase } from '../../support/db';
@@ -97,6 +97,11 @@ describe('photo d’un reçu « Autre »', () => {
     rmSync(dir, { recursive: true, force: true });
     if (savedDir === undefined) delete process.env.PHOTO_STORE_DIR;
     else process.env.PHOTO_STORE_DIR = savedDir;
+  });
+
+  it('le processus public réel ne reçoit pas le droit de supprimer', () => {
+    expect(() => app.get(PHOTO_ERASER, { strict: false })).toThrow();
+    expect(Object.keys(store).sort()).toEqual(['get', 'isFake', 'put']);
   });
 
   it.each([

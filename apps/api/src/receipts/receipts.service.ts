@@ -9,13 +9,14 @@ import { createHash, randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { AuditService } from '../audit/audit.service';
 import { TenantTx, type TxClient } from '../db/tenant-tx';
+import { inTransaction } from '../db/tx-scope';
 import { ProblemException } from '../errors/problem';
 import type { Role } from '../identity/principal';
 import { exercisedRole, resolveChain } from '../identity/scope-resolver';
 import { notFound } from '../organization/platform/platform.dto';
 import type { TenantActor } from '../organization/tenant/tenant-access';
 import { PHOTO_ACCESS } from '../security/port-tokens';
-import type { PhotoAccess } from './photo-store';
+import { PhotoStoreError, type PhotoAccess } from './photo-store';
 import { checkReceipt, type ReceiptMediaType } from './receipt-format';
 import { ReceiptVault } from './receipt-vault';
 
@@ -69,6 +70,8 @@ export class ReceiptsService {
     otherPaymentId: string,
     base64: string,
   ): Promise<PreparedReceipt> {
+    // Sinon l'envoi serait déclaré sans être validé, et l'objet envoyé sous verrou.
+    if (inTransaction()) throw new Error('RECEIPT_PREPARE_IN_TRANSACTION');
     const photo = checkReceipt(base64);
     const sealed = this.vault.sealReceipt(photo.bytes, { operatorId, otherPaymentId });
     const objectKey = `receipts/${randomUUID()}`;
@@ -119,8 +122,10 @@ export class ReceiptsService {
     let object: Buffer | null;
     try {
       object = await this.photos.get(found.objectKey);
-    } catch {
-      throw new ReceiptStorageError('UNAVAILABLE');
+    } catch (error) {
+      // Un objet plus grand que ce que l'API écrit n'est pas le nôtre.
+      const tooLarge = error instanceof PhotoStoreError && error.reason === 'TooLarge';
+      throw new ReceiptStorageError(tooLarge ? 'ALTERED' : 'UNAVAILABLE');
     }
     if (object === null) throw new ReceiptStorageError('MISSING');
     if (sha256(object) !== found.cipherSha256) throw new ReceiptStorageError('ALTERED');

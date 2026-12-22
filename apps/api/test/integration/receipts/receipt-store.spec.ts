@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { Pool } from 'pg';
 import { AuditService } from '../../../src/audit/audit.service';
 import { receiptKeyringSettings } from '../../../src/config/config';
+import { PlatformTx } from '../../../src/db/platform-tx';
 import { TenantTx } from '../../../src/db/tenant-tx';
 import { LocalPhotoStore } from '../../../src/receipts/local-photo-store';
 import { PhotoStoreError, type PhotoStore } from '../../../src/receipts/photo-store';
@@ -147,6 +148,19 @@ describe('photo d’un reçu : envoi et rattachement', () => {
     expect((await readFile(join(dir, orphan!.object_key))).length).toBe(PHOTO.length + 28);
     await age([orphan!.object_key], 'created_at', '25 hours');
     expect(await claim()).toContain(orphan!.object_key);
+  });
+
+  it('prepare dans une transaction ouverte : refusé, rien n’est déclaré ni envoyé', async () => {
+    const before = (await uploads()).length;
+    const receipts = service();
+    const tx = new TenantTx(pool);
+    for (const open of [
+      () => tx.run(world.w.ops.a, () => receipts.prepare(world.w.ops.a, randomUUID(), BASE64)),
+      () => tx.withoutTenant(() => receipts.prepare(world.w.ops.a, randomUUID(), BASE64)),
+      () => new PlatformTx(pool).run(() => receipts.prepare(world.w.ops.a, randomUUID(), BASE64)),
+    ])
+      await expect(open()).rejects.toThrow('RECEIPT_PREPARE_IN_TRANSACTION');
+    expect((await uploads()).length).toBe(before);
   });
 
   it('envoi préparé pour un autre achat : rattachement refusé', async () => {

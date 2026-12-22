@@ -1830,9 +1830,11 @@ function externalServiceSettings(
     whatsapp: externalMode(env, 'WHATSAPP', production),
     identityAdmin: externalMode(env, 'IDENTITY_ADMIN', production),
   };
+  // Le SDK lit aussi `AWS_ENDPOINT_URL_S3` seul : photos des reçus et copie des scellements.
+  for (const name of ['AWS_ENDPOINT_URL', 'AWS_ENDPOINT_URL_S3'] as const)
+    if (production && env[name])
+      throw new Error(`${name} posé : adresse de service de test interdite en production`);
   const endpoint = env.AWS_ENDPOINT_URL;
-  if (production && endpoint !== undefined && endpoint !== '')
-    throw new Error('AWS_ENDPOINT_URL posé : adresse de service de test interdite en production');
   const bucket = env.SEAL_COPY_BUCKET || null;
   // Posé explicitement seulement : en production, `real` par défaut sans seau est refusé plus loin (garde de
   // WP10 : copie des scellements non activée ou seau absent = démarrage refusé), pas ici, pour ne pas empêcher

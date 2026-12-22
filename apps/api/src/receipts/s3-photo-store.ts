@@ -2,6 +2,7 @@
 // `sealing/s3-seal-copy.ts`, sans Object Lock : somme SHA-256 contrôlée par S3, `If-None-Match: *`
 // (aucun écrasement), chaque opération bornée dans le temps, corps de la réponse compris.
 // Identifiants AWS : chaîne par défaut du SDK. Les erreurs ne portent ni le compartiment ni la clé.
+import type { Readable } from 'node:stream';
 import {
   DeleteObjectCommand,
   GetObjectCommand,
@@ -10,8 +11,11 @@ import {
 } from '@aws-sdk/client-s3';
 import { assertObjectKey, PhotoStoreError, type PhotoStore } from './photo-store';
 import type { PhotoStoreOperation } from './photo-store';
+import { RECEIPT_MAX_BYTES } from './receipt-format';
 
 export const PHOTO_STORE_TIMEOUT_MS = 10_000;
+/** Plus grand objet écrit : la photo la plus grande, son vecteur (12) et son étiquette (16). */
+export const PHOTO_OBJECT_MAX_BYTES = RECEIPT_MAX_BYTES + 28;
 
 export class S3PhotoStore implements PhotoStore {
   readonly isFake = false;
@@ -58,7 +62,7 @@ export class S3PhotoStore implements PhotoStore {
           { abortSignal },
         );
         if (out.Body === undefined) return null;
-        return Buffer.from(await out.Body.transformToByteArray());
+        return readBounded(out.Body as Readable, out.ContentLength);
       });
     } catch (error) {
       if (error instanceof PhotoStoreError && error.reason === 'NoSuchKey') return null;
@@ -101,6 +105,24 @@ export class S3PhotoStore implements PhotoStore {
       clearTimeout(timer);
     }
   }
+}
+
+/** Au plus `PHOTO_OBJECT_MAX_BYTES` en mémoire : taille annoncée, puis octets réellement reçus. */
+async function readBounded(body: Readable, announced: number | undefined): Promise<Buffer> {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  try {
+    if ((announced ?? 0) > PHOTO_OBJECT_MAX_BYTES) throw new PhotoStoreError('get', 'TooLarge');
+    for await (const chunk of body as AsyncIterable<Buffer>) {
+      size += chunk.length;
+      if (size > PHOTO_OBJECT_MAX_BYTES) throw new PhotoStoreError('get', 'TooLarge');
+      chunks.push(chunk);
+    }
+  } catch (error) {
+    body.destroy();
+    throw error;
+  }
+  return Buffer.concat(chunks);
 }
 
 /** Code AWS seulement : jamais le message du SDK. */

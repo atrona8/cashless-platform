@@ -211,3 +211,44 @@ describe('LocalPhotoStore', () => {
     assertNeutral(error, objectKey, bytes);
   });
 });
+
+describe('S3PhotoStore.get : taille bornée (2 Mio + 28)', () => {
+  const max = 2 * 1024 * 1024 + 28;
+
+  it('au maximum : rendu ; un octet de plus annoncé : TooLarge', async () => {
+    const server = await startFakeS3(BUCKET);
+    const store = new S3PhotoStore(s3ClientFor(server), BUCKET);
+    try {
+      const full = key();
+      await store.put(full, Buffer.alloc(max));
+      expect((await store.get(full))?.length).toBe(max);
+      const over = key();
+      await store.put(over, Buffer.alloc(max + 1));
+      expect((await failure(store.get(over))).reason).toBe('TooLarge');
+    } finally {
+      await server.close();
+    }
+  });
+
+  it('taille non annoncée : la lecture s’arrête au dépassement', async () => {
+    let sent = 0;
+    const server = await startFakeServer((req, res) => {
+      res.statusCode = 200;
+      const chunk = Buffer.alloc(256 * 1024);
+      // Réponse sans fin, en morceaux : seul l'abandon par le client l'arrête.
+      const push = () => {
+        if (res.destroyed) return;
+        sent += chunk.length;
+        res.write(chunk, () => setImmediate(push));
+      };
+      push();
+    });
+    try {
+      const store = new S3PhotoStore(s3ClientFor(server), BUCKET, 5_000);
+      expect((await failure(store.get(key()))).reason).toBe('TooLarge');
+      expect(sent).toBeLessThan(64 * 1024 * 1024);
+    } finally {
+      await server.close();
+    }
+  });
+});
