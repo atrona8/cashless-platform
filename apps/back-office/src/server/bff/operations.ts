@@ -1,4 +1,4 @@
-// Sécurité : liste fermée des 241 opérations relayées vers l'API (R-05, C-001) ; le reste rend 404.
+// Sécurité : liste fermée des 247 opérations relayées vers l'API (R-05, C-001) ; le reste rend 404.
 // Le relais ne juge d'aucun droit (NFR-002) : l'API juge. À faire relire par une personne.
 
 export interface BffOperation {
@@ -35,6 +35,11 @@ export interface BffOperation {
   intParams?: Record<string, { min: number; max: number }>;
   /** Peut rendre text/csv. */
   csv?: true;
+  /**
+   * Photo (donnée personnelle) : le relais exige `X-Requested-With: bo` (ni navigation, ni balise `<img>`), et ne
+   * relaie un succès que s'il est `image/jpeg` ou `image/png`, avec `nosniff` et une CSP fermée.
+   */
+  image?: true;
   /**
    * Relaie l'en-tête `X-Audit-Reason` du navigateur (motif d'une lecture croisée, 14m, ADR-337). Obligatoire pour
    * l'opération qui le porte ; jamais relayé pour les autres. Le motif n'est jamais journalisé (`log.ts`).
@@ -592,7 +597,11 @@ export const BFF_OPERATIONS = {
     'ledger_id',
   ]),
   // Mission RS (ADR-351, ADR-413) : achats « Autre » (écarts, perte à deux) et versement unique de la plateforme.
-  // La photo du reçu (`getOtherPaymentReceipt`, image) n'est pas relayée ici : elle a son relais propre (WP11).
+  // Photo du reçu : image seulement (`image`, voir plus haut), réservée par l'API à l'organisateur et au prestataire.
+  getOtherPaymentReceipt: {
+    ...get('/other-payments/{other_payment_id}/receipt', ['other_payment_id']),
+    image: true,
+  },
   listOtherPaymentGaps: get('/ledgers/{ledger_id}/other-payments/gaps', ['ledger_id'], [...PAGE]),
   requestOtherPaymentLoss: post(
     '/ledgers/{ledger_id}/other-payments/{other_payment_id}/loss/approval-requests',

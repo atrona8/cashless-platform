@@ -263,5 +263,6 @@
   "action.EDGE_SNAPSHOT_KEY_REGISTERED": "Chiave di istantanea del gateway registrata",
   "action.PSP_SECRET_STORED": "Segreto PSP salvato nel caveau",
   "action.PROFILE_VIEWED": "Profilo consultato",
-  "action.PROFILE_PHOTO_VIEWED": "Foto del profilo consultata"
+  "action.PROFILE_PHOTO_VIEWED": "Foto del profilo consultata",
+  "action.RECEIPT_VIEWED": "Foto della ricevuta consultata"
 }

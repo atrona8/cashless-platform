@@ -279,5 +279,8 @@
   "value.GROSS": "Importo lordo",
   "value.NET_OF_REFUNDS": "Al netto dei rimborsi",
   "value.IN_POOL": "Prelevato dal fondo",
-  "value.INVOICED": "Fatturato"
+  "value.INVOICED": "Fatturato",
+  "action.OTHER_PAYMENT_LOSS": "Perdita di un acquisto «Altro»",
+  "effect.OTHER_PAYMENT_LOSS": "La perdita è registrata nel libro mastro e addebitata a chi sostiene le differenze di cassa; l'acquisto esce dall'elenco degli acquisti senza riga di estratto conto.",
+  "field.other_payment_id": "Acquisto «Altro»"
 }

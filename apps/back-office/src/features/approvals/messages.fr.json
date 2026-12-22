@@ -279,5 +279,8 @@
   "value.GROSS": "Montant brut",
   "value.NET_OF_REFUNDS": "Net des remboursements",
   "value.IN_POOL": "Prélevée dans la cagnotte",
-  "value.INVOICED": "Facturée"
+  "value.INVOICED": "Facturée",
+  "action.OTHER_PAYMENT_LOSS": "Perte d'un achat « Autre »",
+  "effect.OTHER_PAYMENT_LOSS": "La perte est écrite au grand livre et portée au payeur des écarts ; l'achat quitte la liste des achats sans ligne de relevé.",
+  "field.other_payment_id": "Achat « Autre »"
 }

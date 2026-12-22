@@ -121,5 +121,13 @@
   "setting.deposit_cash_return_single_max_cap.label": "Plafond de la caution rendue en espèces par une seule personne",
   "setting.deposit_cash_return_single_max_cap.help": "Maximum fixé aux événements pour la caution qu’une seule personne peut rendre en espèces.",
   "operatorSettings.title": "Réglages du prestataire",
-  "operatorSettings.subtitle": "Réglages communs à tous les événements du prestataire, et plafond hors ligne."
+  "operatorSettings.subtitle": "Réglages communs à tous les événements du prestataire, et plafond hors ligne.",
+  "setting.other_payment_proof_threshold.label": "Paiement « Autre » : preuve exigée au-delà de",
+  "setting.other_payment_proof_threshold.help": "Au-delà de ce montant, une photo du reçu ou les 4 derniers caractères de la référence sont exigés. Limité par le maximum du prestataire.",
+  "setting.other_payment_supervisor_threshold.label": "Paiement « Autre » : superviseur exigé au-delà de",
+  "setting.other_payment_supervisor_threshold.help": "Au-delà de ce montant, un superviseur différent du caissier doit approuver l'achat. Limité par le maximum du prestataire.",
+  "setting.other_payment_proof_threshold_cap.label": "Plafond du seuil de preuve des paiements « Autre »",
+  "setting.other_payment_proof_threshold_cap.help": "Maximum que les événements peuvent choisir pour le seuil de preuve.",
+  "setting.other_payment_supervisor_threshold_cap.label": "Plafond du seuil de superviseur des paiements « Autre »",
+  "setting.other_payment_supervisor_threshold_cap.help": "Maximum que les événements peuvent choisir pour le seuil du superviseur."
 }

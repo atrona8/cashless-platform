@@ -263,5 +263,6 @@
   "action.EDGE_SNAPSHOT_KEY_REGISTERED": "Chave de instantâneo do gateway local registada",
   "action.PSP_SECRET_STORED": "Segredo PSP guardado no cofre",
   "action.PROFILE_VIEWED": "Perfil consultado",
-  "action.PROFILE_PHOTO_VIEWED": "Foto de perfil consultada"
+  "action.PROFILE_PHOTO_VIEWED": "Foto de perfil consultada",
+  "action.RECEIPT_VIEWED": "Foto do recibo consultada"
 }

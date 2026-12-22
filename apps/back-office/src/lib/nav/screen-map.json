@@ -936,7 +936,10 @@
       "listStatementLines",
       "matchStatementLine",
       "getLedgerReconciliation",
-      "getEventRemainingBalances"
+      "getEventRemainingBalances",
+      "listOtherPaymentGaps",
+      "getOtherPaymentReceipt",
+      "requestOtherPaymentLoss"
     ],
     "manques": [],
     "nav": {
@@ -1424,7 +1427,10 @@
       "exportAccounting",
       "listStatementLines",
       "importAccountStatement",
-      "matchStatementLine"
+      "matchStatementLine",
+      "listOtherPaymentGaps",
+      "getOtherPaymentReceipt",
+      "requestOtherPaymentLoss"
     ],
     "manques": [],
     "nav": null

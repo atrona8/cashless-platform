@@ -97,7 +97,7 @@ Entrées hors maquette (pages servies sans écran équivalent) : 17.
 | ORG-18 | Versements de l’organisateur | servi | Argent | — | `listPayoutEntitlements`, `listPayouts`, `requestPayoutBatch`, `exportPayoutBatch` | — |
 | ORG-19 | Relevés et exports | servi | Argent | — | `getPartyStatement`, `exportAccounting` | — |
 | ORG-21 | Identifications des clients de l'événement | servi | Terrain | — | `listKycVerifications`, `revokeKycVerification` | — |
-| ORG-22 | Rapprochement des relevés | servi | Argent | — | `importAccountStatement`, `listStatementLines`, `matchStatementLine`, `getLedgerReconciliation`, `getEventRemainingBalances` | — |
+| ORG-22 | Rapprochement des relevés | servi | Argent | — | `importAccountStatement`, `listStatementLines`, `matchStatementLine`, `getLedgerReconciliation`, `getEventRemainingBalances`, `listOtherPaymentGaps`, `getOtherPaymentReceipt`, `requestOtherPaymentLoss` | — |
 | ORG-23 | Dépôts d'espèces en banque | servi | Argent | `/[locale]/cash-deposits` | `listCashDeposits`, `requestCashDeposit` | — |
 | ORG-24 | Vendeurs de l’organisateur | servi | Personnes | `/[locale]/vendors` | `listVendors`, `getVendor` | — |
 
@@ -143,7 +143,7 @@ Entrées hors maquette (pages servies sans écran équivalent) : 17.
 | BO-09 | Moyens de paiement (PSP) | Réglages | `/[locale]/psp` | `listPspConfigurations` | settings 2 (OPE, ORG) |
 | BO-10 | PSP d'un organisateur | — | `/[locale]/psp/[organizerId]` | `listPspConfigurations`, `listOrganizers`, `createPspConfiguration`, `storePspSecret`, `listApprovalRequests` | — |
 | BO-11 | Configuration PSP | — | `/[locale]/psp/config/[pspConfigId]` | `getPspConfiguration`, `requestPspConfigurationChange` | — |
-| BO-12 | Finances d'un événement | — | `/[locale]/finance/[eventId]` | `getPartyStatement`, `getEventRemainingBalances`, `listCashSessions`, `listPayoutEntitlements`, `listPayouts`, `getLedgerReconciliation`, `exportAccounting`, `listStatementLines`, `importAccountStatement`, `matchStatementLine` | — |
+| BO-12 | Finances d'un événement | — | `/[locale]/finance/[eventId]` | `getPartyStatement`, `getEventRemainingBalances`, `listCashSessions`, `listPayoutEntitlements`, `listPayouts`, `getLedgerReconciliation`, `exportAccounting`, `listStatementLines`, `importAccountStatement`, `matchStatementLine`, `listOtherPaymentGaps`, `getOtherPaymentReceipt`, `requestOtherPaymentLoss` | — |
 | BO-13 | Session de caisse | — | `/[locale]/finance/[eventId]/cash/[cashSessionId]` | `getCashSession` | — |
 | BO-14 | Mes événements | Accueil | `/[locale]/merchant` | `listMerchantEvents` | main 0 (MCH) |
 | BO-15 | Redevance de la plateforme (vue du prestataire) | Argent | `/[locale]/royalty` | `listRoyaltyLines`, `getRoyaltyContestDelay`, `confirmRoyaltyPayment`, `contestRoyaltyLine` | money 1 (OPE) |

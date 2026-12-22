@@ -263,5 +263,6 @@
   "action.EDGE_SNAPSHOT_KEY_REGISTERED": "Clave de instantánea de pasarela registrada",
   "action.PSP_SECRET_STORED": "Secreto de PSP guardado en la caja fuerte",
   "action.PROFILE_VIEWED": "Perfil consultado",
-  "action.PROFILE_PHOTO_VIEWED": "Foto de perfil consultada"
+  "action.PROFILE_PHOTO_VIEWED": "Foto de perfil consultada",
+  "action.RECEIPT_VIEWED": "Foto del recibo consultada"
 }

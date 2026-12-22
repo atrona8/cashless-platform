@@ -29,6 +29,8 @@ type Entitlement = components['schemas']['PayoutEntitlement'];
 type Payout = components['schemas']['Payout'];
 
 const STATUS_TONE: Record<Payout['status'], BadgeTone> = {
+  PREPARED: 'neutral',
+  BLOCKED: 'danger',
   INITIATED: 'warn',
   CONFIRMED: 'ok',
   FAILED: 'danger',

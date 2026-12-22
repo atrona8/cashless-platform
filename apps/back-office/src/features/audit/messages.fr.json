@@ -263,5 +263,6 @@
   "action.EDGE_SNAPSHOT_KEY_REGISTERED": "Clé d'instantané de passerelle enregistrée",
   "action.PSP_SECRET_STORED": "Secret PSP déposé dans le coffre",
   "action.PROFILE_VIEWED": "Profil consulté",
-  "action.PROFILE_PHOTO_VIEWED": "Photo de profil consultée"
+  "action.PROFILE_PHOTO_VIEWED": "Photo de profil consultée",
+  "action.RECEIPT_VIEWED": "Photo du reçu consultée"
 }

@@ -279,5 +279,8 @@
   "value.GROSS": "Gross amount",
   "value.NET_OF_REFUNDS": "Net of refunds",
   "value.IN_POOL": "Taken from the pool",
-  "value.INVOICED": "Invoiced"
+  "value.INVOICED": "Invoiced",
+  "action.OTHER_PAYMENT_LOSS": "Loss of an “Other” purchase",
+  "effect.OTHER_PAYMENT_LOSS": "The loss is recorded in the ledger and charged to the party that bears cash differences; the purchase leaves the list of purchases without a statement line.",
+  "field.other_payment_id": "“Other” purchase"
 }

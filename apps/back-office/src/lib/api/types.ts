@@ -1,15 +1,23 @@
 import type { components, operations } from '@cashless/contracts';
 
 /**
- * Les 235 opérations de la liste fermée du relais (`contracts/bff-operations.md` : premier lot,
+ * Les 247 opérations de la liste fermée du relais (`contracts/bff-operations.md` : premier lot,
  * second lot et
- * 22 de la mission 14d, 15 de la mission 14e, 31 de la mission 14f, 4 de la mission 14h, 16 de la mission 14i, 17 de la mission 14m, 23 de la mission K, 27 de la mission AU, 3 du lot WP16 de l’AU). Copie navigateur de la
+ * 22 de la mission 14d, 15 de la mission 14e, 31 de la mission 14f, 4 de la mission 14h, 16 de la mission 14i, 17 de la mission 14m, 23 de la mission K, 27 de la mission AU, 3 du lot WP16 de l’AU,
+ * 7 de la mission RS). Copie navigateur de la
  * liste serveur `BFF_OPERATIONS` (WP04) : ce module ne doit pas importer le code serveur. Chaque nom est
  * vérifié par le compilateur contre `operations` du contrat.
  */
 export type BffOperationId = Extract<
   keyof operations,
   | 'getStaffProfile'
+  | 'listOtherPaymentGaps'
+  | 'getOtherPaymentReceipt'
+  | 'requestOtherPaymentLoss'
+  | 'validatePayout'
+  | 'blockPayout'
+  | 'unblockPayout'
+  | 'validatePayoutResult'
   | 'listEvents'
   | 'getEvent'
   | 'getResolvedEventConfig'

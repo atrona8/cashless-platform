@@ -22,6 +22,7 @@ import { useStaff } from '@/lib/staff/staff-context';
 import { COHERENCE_MESSAGES } from '@/features/coherence/messages';
 import { ReasonNote } from '@/features/coherence/reason-note';
 import { financeMessages } from './messages';
+import { OtherLines } from './other-lines';
 import { useFinanceEvent } from './use-finance-event';
 
 export function CashSessionPage({
@@ -147,6 +148,9 @@ function Detail({ eventId, cashSessionId }: { eventId: string; cashSessionId: st
           </CardContent>
         </Card>
       ) : null}
+      {s && ev ? (
+        <OtherLines lines={s.other_lines} closed={s.status === 'CLOSED'} currency={ev.currency} />
+      ) : null}
       {s && ev && s.status === 'OPEN' && s.last_count && can('closeCashSession') ? (
         <div className="mt-4 max-w-2xl space-y-3">
           {confirming ? (
@@ -189,11 +193,13 @@ function Detail({ eventId, cashSessionId }: { eventId: string; cashSessionId: st
           ) : null}
           {failure && !close.state.needsReauth ? (
             <Banner tone={failure.status === 409 || failure.status === 403 ? 'warn' : 'danger'}>
-              {failure.status === 409
-                ? t('cash.close.conflict')
-                : failure.status === 403
-                  ? t('cash.close.forbidden')
-                  : messageForFailure(failure, tc)}
+              {failure.code === 'OTHER_COUNT_MISSING'
+                ? t('cash.close.otherCountMissing')
+                : failure.status === 409
+                  ? t('cash.close.conflict')
+                  : failure.status === 403
+                    ? t('cash.close.forbidden')
+                    : messageForFailure(failure, tc)}
             </Banner>
           ) : null}
         </div>

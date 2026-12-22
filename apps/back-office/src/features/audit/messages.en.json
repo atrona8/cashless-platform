@@ -263,5 +263,6 @@
   "action.EDGE_SNAPSHOT_KEY_REGISTERED": "Gateway snapshot key registered",
   "action.PSP_SECRET_STORED": "PSP secret stored in the vault",
   "action.PROFILE_VIEWED": "Profile viewed",
-  "action.PROFILE_PHOTO_VIEWED": "Profile photo viewed"
+  "action.PROFILE_PHOTO_VIEWED": "Profile photo viewed",
+  "action.RECEIPT_VIEWED": "Receipt photo viewed"
 }
