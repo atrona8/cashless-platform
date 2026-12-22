@@ -274,7 +274,8 @@
       "last_transition_at": "2026-12-22T13:13:06.280625+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
-        "Commit ebce03c27. Hors carte : bootstrap.ts et test/support/app.ts (parseur du corps), approval-binding.ts (+createDeskTopup, SPEC 3.4/ADR-351) et contrat ApprovalTokenCreate, contract-baseline.json (ADR-417), events.dto.ts, receipts.controller/service (503), libellés statements/me, tests unitaires alignés. Ecart affaiblissant la sécurité : aucun. Mutations rouges : répétition, EDGE, type annoncé, terminal, rattachement, 503 envoi et lecture, filtre et limite du corps, rôle du valideur, usage unique, LEGACY, plafond de réglage, assiette. Suites WP19 laissées rouges."
+        "Commit ebce03c27. Hors carte : bootstrap.ts et test/support/app.ts (parseur du corps), approval-binding.ts (+createDeskTopup, SPEC 3.4/ADR-351) et contrat ApprovalTokenCreate, contract-baseline.json (ADR-417), events.dto.ts, receipts.controller/service (503), libellés statements/me, tests unitaires alignés. Ecart affaiblissant la sécurité : aucun. Mutations rouges : répétition, EDGE, type annoncé, terminal, rattachement, 503 envoi et lecture, filtre et limite du corps, rôle du valideur, usage unique, LEGACY, plafond de réglage, assiette. Suites WP19 laissées rouges.",
+        "Constats du cycle 1 corriges. Hors carte : 0136 (lock_own_cash_session et garde), post-roles.sql, pgTAP desk_other_payment et execute_grants, device-identity (preIdentify), device-key-offline.spec.ts. Ecart affaiblissant la securite : aucun. 3 suites pgTAP rouges pour le role cashless_bo_app present sur le serveur partage."
       ],
       "provider": "__resolved_provider_absent__",
       "review": null,
