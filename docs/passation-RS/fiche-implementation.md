@@ -220,3 +220,6 @@ grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son �
   `enter_payout_result` et `validate_payout_result` ; `royalty_line_transition` a 7 arguments ; passer `operator_id` aux jours fermés du
   prestataire ; planifier `ops_prepare_due_payouts` ; `Payout` du contrat exige `approval_request_id` et `approved_by`, absents d'un
   versement `PREPARED` : le signaler à l'orchestrateur avant de toucher au contrat ; un versement préparé n'a ni IBAN ni destinataire.
+- **Verrou du serveur de test (22/12/2026)** : `reset-db.sh`, tout rejeu de `roles.sql` ou `post-roles.sql` et toute mutation de droits
+  passent par `bash <R>/docs/passation-RS/scripts/base-seule.sh <commande>` ; `pgtap-par.sh` prend ce verrou lui-même. Il attend son
+  tour 9 minutes au plus (délai Bash de 600000 ms) ; code 75 : relancer. Il remplace la vérification par `pgrep`.
