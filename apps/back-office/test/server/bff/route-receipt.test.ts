@@ -86,6 +86,31 @@ describe('relais de la photo du reçu', () => {
     },
   );
 
+  const MAX = 2 * 1024 * 1024;
+  const sized = (size: number, headers: Record<string, string> = {}) =>
+    new Response(new Uint8Array(size), {
+      status: 200,
+      headers: { 'content-type': 'image/png', ...headers },
+    });
+
+  it('2 Mio : relayée en entier', async () => {
+    fetchMock.mockResolvedValue(sized(MAX));
+    const res = await get();
+    expect(res.status).toBe(200);
+    expect((await res.arrayBuffer()).byteLength).toBe(MAX);
+  });
+
+  it.each([
+    ['sans longueur annoncée', {}],
+    ['longueur annoncée fausse', { 'content-length': '10' }],
+  ])('2 Mio et 1 octet, %s : 502, aucun octet de la photo', async (_n, headers) => {
+    fetchMock.mockResolvedValue(sized(MAX + 1, headers));
+    const res = await get();
+    expect(res.status).toBe(502);
+    expect(res.headers.get('content-type')).toBe('application/problem+json');
+    expect((await res.arrayBuffer()).byteLength).toBeLessThan(1000);
+  });
+
   it.each([403, 404, 410, 503])('refus %s de l’API : statut relayé', async (status) => {
     fetchMock.mockResolvedValue(upstream(status, 'application/problem+json'));
     const res = await get();

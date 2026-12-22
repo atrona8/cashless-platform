@@ -5,7 +5,7 @@ jest.mock('@/lib/api/bff-client', () => {
   return { ...actual, bffGet: jest.fn(), bffPost: jest.fn() };
 });
 
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ApprovalDetail } from '@/features/approvals/approval-detail';
 import { checkLoss, amountText } from '@/features/finance/loss-input';
@@ -299,6 +299,35 @@ describe('demande de perte', () => {
     await userEvent.type(dialog.getByLabelText('Motif (une seule ligne)'), 'Jamais reçu');
     await send();
     expect(await dialog.findByRole('button', { name: /authentifier/i })).toBeInTheDocument();
+    expect(screen.queryByText(/Demande envoyée/)).toBeNull();
+    open.mockRestore();
+  });
+});
+
+describe('demande de perte : reprise après réauthentification', () => {
+  it('un montant devenu invalide n’envoie rien', async () => {
+    const open = jest.spyOn(window, 'open').mockReturnValue(null);
+    post.mockRejectedValueOnce(new ApiFailure({ status: 401, code: 'REAUTH_REQUIRED' }));
+    routeGet(get, handlers(page([gap(PAY_1)])));
+    show();
+    await userEvent.click(await screen.findByRole('button', { name: /^Demander une perte/ }));
+    const dialog = within(screen.getByRole('dialog'));
+    await userEvent.type(dialog.getByLabelText('Motif (une seule ligne)'), 'Jamais reçu');
+    await userEvent.click(dialog.getByRole('button', { name: 'Envoyer la demande' }));
+    await dialog.findByRole('button', { name: /authentifier/i });
+    fireEvent.change(dialog.getByLabelText('Montant de la perte (XOF)'), {
+      target: { value: '30000' },
+    });
+    act(() => {
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          origin: window.location.origin,
+          data: { type: 'bo-reauth-done' },
+        }),
+      );
+    });
+    expect(await dialog.findByText(/ne peut pas dépasser/)).toBeInTheDocument();
+    expect(post).toHaveBeenCalledTimes(1);
     expect(screen.queryByText(/Demande envoyée/)).toBeNull();
     open.mockRestore();
   });

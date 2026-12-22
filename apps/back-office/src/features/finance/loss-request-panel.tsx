@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { SidePanel } from '@/components/ui/side-panel';
-import { bffPost, type ApiFailure } from '@/lib/api/bff-client';
+import { ApiFailure, bffPost } from '@/lib/api/bff-client';
 import type { Ok } from '@/lib/api/types';
 import { useWrite } from '@/lib/api/use-write';
 import { messageForFailure } from '@/lib/errors';
@@ -51,14 +51,24 @@ export function LossRequestPanel({
   const values = useRef({ amount, reason });
   values.current = { amount, reason };
   const purchase = { amount: gap.amount, currency };
+  /** Contrôle la saisie courante et montre ses erreurs ; sans corps : rien à envoyer. */
+  const check = () => {
+    const checked = checkLoss(values.current, purchase);
+    setErrors({ amount: checked.amount, reason: checked.reason });
+    return checked.body;
+  };
   const { state, submit, reauthenticate } = useWrite(
-    (idempotencyKey) =>
-      bffPost<LossRequested>(
+    async (idempotencyKey) => {
+      // Recontrôlé à chaque envoi : la reprise après réauthentification ne passe pas par le formulaire.
+      const body = check();
+      if (!body) throw new ApiFailure({ status: 422, code: 'VALIDATION_FAILED' });
+      return bffPost<LossRequested>(
         'requestOtherPaymentLoss',
         { ledger_id: gap.ledger_id, other_payment_id: gap.other_payment_id },
-        checkLoss(values.current, purchase).body,
+        body,
         { idempotencyKey },
-      ),
+      );
+    },
     { onSuccess: onDone },
   );
   const { pending, failure, needsReauth } = state;
@@ -66,9 +76,7 @@ export function LossRequestPanel({
   async function onSubmit(ev: FormEvent): Promise<void> {
     ev.preventDefault();
     if (pending) return;
-    const checked = checkLoss(values.current, purchase);
-    setErrors({ amount: checked.amount, reason: checked.reason });
-    if (!checked.body) return; // aucun appel
+    if (!check()) return; // aucun appel
     await submit();
   }
 
