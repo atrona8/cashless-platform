@@ -14,6 +14,12 @@ BEGIN;
 \ir _grants_for_tests.sql
 CREATE EXTENSION IF NOT EXISTS pgtap;
 SELECT no_plan();
+-- Cette suite éprouve 0136 seule. Deux ajouts de 0138, éprouvés par tests_receipts_gaps_loss, sont
+-- retirés dans sa transaction (annulée) : la photo exigée à la validation (ses achats PHOTO n'en
+-- ont pas, et l'événement en attente empêcherait le TRUNCATE) et la clé étrangère de receipt_photo
+-- (elle refuserait le TRUNCATE avant le déclencheur).
+DROP TRIGGER other_payment_photo_required ON other_payment;
+ALTER TABLE receipt_photo DROP CONSTRAINT receipt_photo_other_payment_id_fkey;
 
 CREATE FUNCTION pg_temp.id(p text) RETURNS uuid LANGUAGE sql IMMUTABLE AS
   $$ SELECT ('00000000-0000-0000-0000-' || lpad(p, 12, '0'))::uuid $$;

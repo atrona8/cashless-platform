@@ -1538,3 +1538,35 @@ REVOKE ALL ON FUNCTION app_user_mark_kc_sync_pending(uuid), app_user_clear_kc_sy
 GRANT EXECUTE ON FUNCTION app_user_mark_kc_sync_pending(uuid) TO cashless_app;
 GRANT EXECUTE ON FUNCTION app_user_clear_kc_sync(uuid), app_user_kc_sync_pending(int),
   staff_mirror_missing(int), staff_mirror_register_missing(uuid, text) TO cashless_maint;
+
+-- --------------------------------------------------------------------------------------------
+-- 28. Mission C, lot WP05, migrations 0136 à 0138 ; ADR-351, ADR-352. Rejouable.
+-- A FAIRE RELIRE PAR UNE PERSONNE (droits de la base, photo chiffrée).
+-- cashless_app : SELECT seul sur other_payment, cash_session_other_count et other_payment_gap ;
+-- sur receipt_photo, SELECT de toutes les colonnes SAUF ciphertext (lu par read_receipt_photo) ;
+-- aucun INSERT, UPDATE, DELETE, TRUNCATE (roles.sql les rend à chaque rejeu : retirés ici).
+-- cashless_maint : EXECUTE purge_receipt_photos SEULEMENT (cashless_app, à aucun moment).
+-- Fonctions de déclencheur : à personne. Aucun autre rôle n'a de droit sur ces relations.
+-- --------------------------------------------------------------------------------------------
+REVOKE ALL ON other_payment, receipt_photo, cash_session_other_count, other_payment_gap
+  FROM PUBLIC, cashless_app;
+GRANT SELECT ON other_payment, cash_session_other_count, other_payment_gap TO cashless_app;
+DO $$
+DECLARE cols text;
+BEGIN
+  SELECT string_agg(quote_ident(attname), ', ' ORDER BY attnum) INTO cols FROM pg_attribute
+   WHERE attrelid = 'public.receipt_photo'::regclass AND attnum > 0 AND NOT attisdropped
+     AND attname <> 'ciphertext';
+  EXECUTE format('GRANT SELECT (%s) ON receipt_photo TO cashless_app', cols);
+END $$;
+REVOKE ALL ON FUNCTION other_payment_immutable(), other_payment_guard(),
+  cash_session_other_count_immutable(), receipt_photo_immutable(), other_payment_photo_required(),
+  receipt_photo_purge_on_match(), receipt_photo_purge_on_loss(), purge_receipt_photos(timestamptz)
+  FROM PUBLIC, cashless_app;
+GRANT EXECUTE ON FUNCTION ensure_other_payment_account(uuid, text),
+  record_other_payment(uuid, uuid, text, bigint, text, text, uuid, text, uuid),
+  cash_session_other_totals(uuid), record_other_counts(uuid, int, uuid, jsonb),
+  store_receipt_photo(uuid, bytea, text, text, int, text), read_receipt_photo(uuid),
+  record_other_payment_loss(uuid, uuid)
+  TO cashless_app;
+GRANT EXECUTE ON FUNCTION purge_receipt_photos(timestamptz) TO cashless_maint;

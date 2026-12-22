@@ -1,0 +1,244 @@
+-- 0138 : photo du reçu, écarts, perte confirmée d'un achat « Autre ». Mission RS, lot WP05 (repris
+-- de la mission C, lot WP03) ; ADR-351, ADR-352, ADR-411 ; FR-109, FR-113 à FR-115, NFR-003,
+-- NFR-004, C-001, C-003 à C-005 ; écarts E4 de interfaces-guichet.md §0.
+-- FICHIER A FAIRE RELIRE PAR UNE PERSONNE (octets de photo chiffrés, purge hors prestataire,
+-- fonctions SECURITY DEFINER, perte d'argent confirmée) : l'agent qui l'a écrit ne le relit pas.
+-- 1. receipt_photo : photo chiffrée par l'API (la base ne reçoit jamais de clair), RLS forcée,
+--    immuable hors effacement ; une photo est exigée quand proof_kind = PHOTO (contrôle différé).
+-- 2. purge_after : rapprochement ou perte confirmée + 90 jours, jamais repoussé ;
+--    purge_receipt_photos efface à l'échéance.
+-- 3. Vue other_payment_gap : achats sans contre-passation, sans ligne rapprochée, sans perte.
+-- 4. OTHER_PAYMENT_LOSS et record_other_payment_loss.
+-- Aucun GRANT ni nom de rôle (post-roles.sql, section 28).
+
+-- 1. receipt_photo --------------------------------------------------------------------------------
+-- size_bytes : taille du CLAIR. ciphertext = iv(12) || chiffré || tag(16) (AES-256-GCM, WP07) :
+-- sa longueur vaut donc size_bytes + 28. sha256 : empreinte du clair.
+CREATE TABLE receipt_photo (
+  other_payment_id uuid PRIMARY KEY REFERENCES other_payment(id),
+  operator_id      uuid NOT NULL REFERENCES party(id),
+  ciphertext       bytea,
+  kid              text NOT NULL CHECK (length(kid) BETWEEN 1 AND 64),
+  media_type       text NOT NULL CHECK (media_type IN ('image/jpeg', 'image/png')),
+  size_bytes       int NOT NULL CHECK (size_bytes BETWEEN 1 AND 2097152),
+  sha256           text NOT NULL CHECK (sha256 ~ '^[0-9a-f]{64}$'),
+  purge_after      timestamptz,
+  purged_at        timestamptz,
+  CONSTRAINT receipt_photo_purged_iff_empty CHECK ((ciphertext IS NULL) = (purged_at IS NOT NULL))
+);
+CREATE INDEX receipt_photo_purge_idx ON receipt_photo (purge_after) WHERE ciphertext IS NOT NULL;
+ALTER TABLE receipt_photo ENABLE ROW LEVEL SECURITY;
+ALTER TABLE receipt_photo FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON receipt_photo
+  USING (operator_id = current_setting('app.operator_id', true)::uuid)
+  WITH CHECK (operator_id = current_setting('app.operator_id', true)::uuid);
+
+-- Seuls changent : ciphertext -> NULL, purged_at et purge_after (NULL -> valeur, une fois).
+CREATE FUNCTION receipt_photo_immutable() RETURNS trigger
+LANGUAGE plpgsql SET search_path = public, pg_temp AS $$
+BEGIN
+  IF TG_OP = 'UPDATE'
+     AND (to_jsonb(NEW) - 'ciphertext' - 'purged_at' - 'purge_after')
+         = (to_jsonb(OLD) - 'ciphertext' - 'purged_at' - 'purge_after')
+     AND (NEW.ciphertext IS NULL OR NEW.ciphertext IS NOT DISTINCT FROM OLD.ciphertext)
+     AND (OLD.purged_at IS NULL OR NEW.purged_at IS NOT DISTINCT FROM OLD.purged_at)
+     AND (OLD.purge_after IS NULL OR NEW.purge_after IS NOT DISTINCT FROM OLD.purge_after) THEN
+    RETURN NEW;
+  END IF;
+  RAISE EXCEPTION 'Photo de reçu : ligne immuable (% refusé)', TG_OP USING ERRCODE = 'CL001';
+END $$;
+REVOKE ALL ON FUNCTION receipt_photo_immutable() FROM PUBLIC;
+CREATE TRIGGER receipt_photo_immutable BEFORE UPDATE OR DELETE ON receipt_photo
+  FOR EACH ROW EXECUTE FUNCTION receipt_photo_immutable();
+CREATE TRIGGER receipt_photo_no_truncate BEFORE TRUNCATE ON receipt_photo
+  FOR EACH STATEMENT EXECUTE FUNCTION receipt_photo_immutable();
+
+-- Écriture : la base n'a pas la clé et ne contrôle pas le contenu (contrôle de format dans l'API).
+CREATE FUNCTION store_receipt_photo(p_other_payment uuid, p_ciphertext bytea, p_kid text,
+                                    p_media_type text, p_size int, p_sha256 text)
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+DECLARE op other_payment%ROWTYPE;
+BEGIN
+  SELECT * INTO op FROM other_payment WHERE id = p_other_payment;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Photo de reçu : achat inconnu' USING ERRCODE = 'CL001';
+  END IF;
+  PERFORM assert_tenant(op.operator_id);
+  IF op.proof_kind IS DISTINCT FROM 'PHOTO' THEN
+    RAISE EXCEPTION 'Photo de reçu : la preuve de cet achat n''est pas une photo'
+      USING ERRCODE = 'CL001';
+  END IF;
+  IF p_size IS NULL OR p_size NOT BETWEEN 1 AND 2097152 THEN
+    RAISE EXCEPTION 'Photo de reçu : taille invalide' USING ERRCODE = 'CL001';
+  END IF;
+  IF p_ciphertext IS NULL OR octet_length(p_ciphertext) <> p_size + 28 THEN
+    RAISE EXCEPTION 'Photo de reçu : contenu chiffré incohérent avec la taille'
+      USING ERRCODE = 'CL001';
+  END IF;
+  IF p_media_type IS NULL OR p_media_type NOT IN ('image/jpeg', 'image/png') THEN
+    RAISE EXCEPTION 'Photo de reçu : type de média refusé' USING ERRCODE = 'CL001';
+  END IF;
+  INSERT INTO receipt_photo (other_payment_id, operator_id, ciphertext, kid, media_type,
+                             size_bytes, sha256)
+  VALUES (op.id, op.operator_id, p_ciphertext, p_kid, p_media_type, p_size, p_sha256)
+  ON CONFLICT (other_payment_id) DO NOTHING;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Photo de reçu : une photo existe déjà' USING ERRCODE = 'CL001';
+  END IF;
+END $$;
+REVOKE ALL ON FUNCTION store_receipt_photo(uuid, bytea, text, text, int, text) FROM PUBLIC;
+
+-- Seul chemin de lecture du chiffré. Aucune ligne : absente, ou d'un autre prestataire. Effacée :
+-- ciphertext NULL et purged_at renseigné. Le rôle du lecteur et l'audit sont tenus par l'API.
+CREATE FUNCTION read_receipt_photo(p_other_payment uuid)
+RETURNS TABLE (ciphertext bytea, kid text, media_type text, purged_at timestamptz)
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+#variable_conflict use_column
+DECLARE v_operator uuid := nullif(current_setting('app.operator_id', true), '')::uuid;
+BEGIN
+  PERFORM assert_tenant(v_operator);
+  RETURN QUERY SELECT r.ciphertext, r.kid, r.media_type, r.purged_at FROM receipt_photo r
+                WHERE r.other_payment_id = p_other_payment AND r.operator_id = v_operator;
+END $$;
+REVOKE ALL ON FUNCTION read_receipt_photo(uuid) FROM PUBLIC;
+
+-- Renforcement : un achat dont la preuve est une photo a sa photo à la validation.
+CREATE FUNCTION other_payment_photo_required() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM receipt_photo r WHERE r.other_payment_id = NEW.id) THEN
+    RAISE EXCEPTION 'Une preuve du paiement est exigée' USING ERRCODE = 'CL094';
+  END IF;
+  RETURN NULL;
+END $$;
+REVOKE ALL ON FUNCTION other_payment_photo_required() FROM PUBLIC;
+CREATE CONSTRAINT TRIGGER other_payment_photo_required AFTER INSERT ON other_payment
+  DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN (NEW.proof_kind = 'PHOTO')
+  EXECUTE FUNCTION other_payment_photo_required();
+
+-- 2. Échéance d'effacement et effacement ----------------------------------------------------------
+-- Rapprochement d'une ligne sur la transaction de l'achat. Le verrou de l'achat met en file une
+-- perte concurrente (record_other_payment_loss), qui relit alors la ligne rapprochée.
+CREATE FUNCTION receipt_photo_purge_on_match() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+DECLARE v_id uuid;
+BEGIN
+  SELECT id INTO v_id FROM other_payment
+   WHERE tx_id = NEW.matched_tx_id AND operator_id = NEW.operator_id FOR UPDATE;
+  IF FOUND THEN
+    UPDATE receipt_photo SET purge_after = clock_timestamp() + interval '90 days'
+     WHERE other_payment_id = v_id AND purge_after IS NULL;
+  END IF;
+  RETURN NULL;
+END $$;
+REVOKE ALL ON FUNCTION receipt_photo_purge_on_match() FROM PUBLIC;
+CREATE TRIGGER receipt_photo_purge_on_match AFTER UPDATE OF matched_tx_id
+  ON external_statement_line FOR EACH ROW
+  WHEN (OLD.matched_tx_id IS NULL AND NEW.matched_tx_id IS NOT NULL)
+  EXECUTE FUNCTION receipt_photo_purge_on_match();
+
+CREATE FUNCTION receipt_photo_purge_on_loss() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+BEGIN
+  UPDATE receipt_photo SET purge_after = clock_timestamp() + interval '90 days'
+   WHERE other_payment_id = NEW.id AND purge_after IS NULL;
+  RETURN NULL;
+END $$;
+REVOKE ALL ON FUNCTION receipt_photo_purge_on_loss() FROM PUBLIC;
+CREATE TRIGGER receipt_photo_purge_on_loss AFTER UPDATE OF loss_tx_id ON other_payment
+  FOR EACH ROW WHEN (OLD.loss_tx_id IS NULL AND NEW.loss_tx_id IS NOT NULL)
+  EXECUTE FUNCTION receipt_photo_purge_on_loss();
+
+-- Sans prestataire de session, comme purge_psp_event_bodies (0038) : suppose un propriétaire qui
+-- ignore la RLS forcée (limite héritée des ops_*, post-roles § 12c). Renforcement : avec un
+-- propriétaire soumis à la RLS, elle ne rend pas 0 en silence (photos gardées), elle échoue.
+CREATE FUNCTION purge_receipt_photos(p_now timestamptz) RETURNS integer
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+DECLARE v_n integer;
+BEGIN
+  IF p_now IS NULL THEN
+    RAISE EXCEPTION 'Effacement des photos : date obligatoire' USING ERRCODE = 'CL001';
+  END IF;
+  IF row_security_active('public.receipt_photo') THEN
+    RAISE EXCEPTION 'Effacement des photos : le propriétaire est soumis à la RLS'
+      USING ERRCODE = 'insufficient_privilege';
+  END IF;
+  UPDATE receipt_photo SET ciphertext = NULL, purged_at = p_now
+   WHERE ciphertext IS NOT NULL AND purge_after IS NOT NULL AND purge_after <= p_now;
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+  RETURN v_n;
+END $$;
+REVOKE ALL ON FUNCTION purge_receipt_photos(timestamptz) FROM PUBLIC;
+
+-- 3. Écarts ---------------------------------------------------------------------------------------
+-- Index d'appui de l'anti-jointure (et des recherches par transaction rapprochée) : les index de
+-- 0083 ne couvrent que les lignes NON rapprochées ou le compte.
+CREATE INDEX external_statement_line_matched_tx_idx ON external_statement_line (matched_tx_id)
+  WHERE matched_tx_id IS NOT NULL;
+
+-- security_invoker : la RLS des trois tables s'applique à l'appelant.
+CREATE VIEW other_payment_gap WITH (security_barrier = true, security_invoker = true) AS
+SELECT o.id AS other_payment_id, o.ledger_id, o.tx_id, o.other_method, o.amount, o.created_at,
+       o.cash_session_id
+  FROM other_payment o
+ WHERE o.loss_tx_id IS NULL
+   AND NOT EXISTS (SELECT 1 FROM journal_transaction r WHERE r.reverses_id = o.tx_id)
+   AND NOT EXISTS (SELECT 1 FROM external_statement_line l WHERE l.matched_tx_id = o.tx_id);
+
+-- 4. Perte confirmée ------------------------------------------------------------------------------
+-- Dernière définition 0132, reprise à l'identique ; OTHER_PAYMENT_LOSS ajoutée à la fin.
+ALTER TABLE approval_request DROP CONSTRAINT approval_request_action_check;
+ALTER TABLE approval_request ADD CONSTRAINT approval_request_action_check CHECK (action IN (
+  'ADJUSTMENT', 'ANOMALY_RESOLUTION', 'WAIVE_SEQ_GAP', 'FORCE_CENTRAL_AUTHORITY',
+  'REINSTATE_MEDIA', 'PAYOUT', 'DEVICE_JOURNAL_IMPORT', 'KYC_REVOCATION', 'PSP_CONFIGURATION',
+  'EVENT_PSP_SELECTION', 'EVENT_GO_LIVE', 'EVENT_SETTINGS_CHANGE',
+  'EVENT_OPERATOR_SETTINGS_CHANGE', 'PARTICIPATION_CHANGE', 'FEE_RULE_CHANGE', 'CONTRACT_VERSION',
+  'PLATFORM_CONTRACT_VERSION', 'JURISDICTION_LIMITS_CHANGE', 'TAG_KEY_CREATE', 'TAG_DEK_ROTATE',
+  'TAG_KEY_RETIRE', 'SALE_REVERSAL', 'WALLET_UNBLOCK', 'CASH_DEPOSIT', 'DESK_DEBT_WRITEOFF',
+  'EVENT_SETTLE', 'EVENT_CLOSE', 'OFFLINE_LIMITS_CHANGE', 'OTHER_PAYMENT_LOSS')) NOT VALID;
+
+-- Une écriture de perte ne vaut que pour un achat.
+CREATE UNIQUE INDEX other_payment_loss_tx_once ON other_payment (loss_tx_id)
+  WHERE loss_tx_id IS NOT NULL;
+
+-- L'ADJUSTMENT est déjà écrit ; les contraintes de journal_transaction garantissent sa source
+-- BACKOFFICE et ses deux personnes, son grand livre fixe le prestataire. On contrôle le reste et on
+-- rattache la perte. Verrou de l'achat, puis relecture du rapprochement, de la
+-- contre-passation et de la perte.
+CREATE FUNCTION record_other_payment_loss(p_other_payment uuid, p_tx uuid) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+DECLARE
+  op other_payment%ROWTYPE; t journal_transaction%ROWTYPE;
+  v_lines int; v_loss bigint; v_transit bigint;
+BEGIN
+  PERFORM assert_tenant((SELECT operator_id FROM other_payment WHERE id = p_other_payment));
+  SELECT * INTO op FROM other_payment WHERE id = p_other_payment FOR UPDATE;
+  IF op.loss_tx_id IS NOT NULL
+     OR EXISTS (SELECT 1 FROM external_statement_line l WHERE l.matched_tx_id = op.tx_id)
+     OR EXISTS (SELECT 1 FROM journal_transaction r WHERE r.reverses_id = op.tx_id) THEN
+    RAISE EXCEPTION 'Perte refusée : achat rapproché, contre-passé ou déjà en perte'
+      USING ERRCODE = 'CL082';
+  END IF;
+  SELECT * INTO t FROM journal_transaction WHERE id = p_tx;
+  IF NOT FOUND OR t.type <> 'ADJUSTMENT' OR t.ledger_id <> op.ledger_id THEN
+    RAISE EXCEPTION 'Perte : écriture absente, d''un autre type ou d''un autre grand livre'
+      USING ERRCODE = 'CL001';
+  END IF;
+  -- Exactement deux lignes : le compte de pertes du payeur au débit, A-TRANSIT au crédit.
+  SELECT count(*),
+         coalesce(sum(p.amount) FILTER (WHERE a.code IN ('L-OPE-PERTES', 'L-ORG-PERTES')
+                                          AND p.amount > 0), 0),
+         coalesce(sum(p.amount) FILTER (WHERE a.code = 'A-TRANSIT'), 0)
+    INTO v_lines, v_loss, v_transit
+    FROM posting p JOIN account a ON a.id = p.account_id WHERE p.transaction_id = t.id;
+  IF v_lines <> 2 OR v_loss <= 0 OR v_transit <> -v_loss OR v_loss > op.amount THEN
+    RAISE EXCEPTION 'Perte : lignes de l''écriture invalides ou montant supérieur à l''achat'
+      USING ERRCODE = 'CL001';
+  END IF;
+  BEGIN
+    UPDATE other_payment SET loss_tx_id = t.id WHERE id = op.id;
+  EXCEPTION WHEN unique_violation THEN
+    RAISE EXCEPTION 'Perte : écriture déjà rattachée à un autre achat' USING ERRCODE = 'CL001';
+  END;
+END $$;
+REVOKE ALL ON FUNCTION record_other_payment_loss(uuid, uuid) FROM PUBLIC;

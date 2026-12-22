@@ -242,7 +242,14 @@ SELECT is(pg_temp.fns('cashless_app'), pg_temp.sigs(ARRAY[
   -- 0116, 0118 et 0120 : mission 14m, WP02 (post-roles.sql §22, ADR-333 à ADR-336) : demandes d'annulation, notifications, code du caissier
   'sale_reversal_request_create(uuid,uuid,uuid,text,text)', 'sale_reversal_request_decide(uuid,uuid,boolean,text)',
   'record_reversal_request_attribution(uuid,uuid)', 'staff_notification_mark_read(uuid,uuid)',
-  'cashier_activation_code_issue(uuid,text,uuid)'
+  'cashier_activation_code_issue(uuid,text,uuid)',
+  -- 0136 à 0138 : mission RS (C), WP05 (post-roles.sql §28, ADR-351, ADR-352) : achat « Autre »,
+  -- totaux déclarés par moyen, photo du reçu (écriture, lecture), perte confirmée
+  'ensure_other_payment_account(uuid,text)',
+  'record_other_payment(uuid,uuid,text,bigint,text,text,uuid,text,uuid)',
+  'cash_session_other_totals(uuid)', 'record_other_counts(uuid,integer,uuid,jsonb)',
+  'store_receipt_photo(uuid,bytea,text,text,integer,text)', 'read_receipt_photo(uuid)',
+  'record_other_payment_loss(uuid,uuid)'
 ]::text[]::regprocedure[]),
   'cashless_app : liste exacte des fonctions exécutables');
 SELECT ok(NOT has_function_privilege('cashless_app', f, 'EXECUTE'),
@@ -331,6 +338,11 @@ SELECT ok(NOT has_function_privilege('cashless_app', f, 'EXECUTE'),
                     'ops_verify_ledger_seals(uuid,integer)', 'ops_verify_audit_chain(uuid,timestamptz)',
                     -- 0106 : détenteur du guichet, lu par open_cash_session (DEFINER) seulement
                     'ledger_desk_holder(uuid)',
+                    -- mission RS (C), WP05 : effacement (cashless_maint) et déclencheurs
+                    'purge_receipt_photos(timestamptz)', 'other_payment_immutable()',
+                    'other_payment_guard()', 'cash_session_other_count_immutable()',
+                    'receipt_photo_immutable()', 'other_payment_photo_required()',
+                    'receipt_photo_purge_on_match()', 'receipt_photo_purge_on_loss()',
                     'ops_ledger_controls(text)', 'ops_overdue_payouts(interval)',
                     'ops_unmatched_statements(interval)', 'ops_new_open_anomalies(timestamptz)',
                     'ops_raise_alert(integer,jsonb)', 'ops_long_transactions(interval)']) f;
@@ -411,10 +423,13 @@ SELECT is(pg_temp.fns('cashless_maint'), pg_temp.sigs(ARRAY[
   'staff_mirror_reconcile()', 'staff_mirror_mark_synced(uuid,boolean)',
   -- mission AU, WP02 (0134) : rattrapage Keycloak et comptes miroirs, rien d'autre
   'app_user_clear_kc_sync(uuid)', 'app_user_kc_sync_pending(integer)',
-  'staff_mirror_missing(integer)', 'staff_mirror_register_missing(uuid,text)'
+  'staff_mirror_missing(integer)', 'staff_mirror_register_missing(uuid,text)',
+  -- mission RS (C), WP05 (§28) : effacement des photos de reçus échues, rien d'autre
+  'purge_receipt_photos(timestamp with time zone)'
 ]::text[]::regprocedure[]),
   'cashless_maint : les deux purges (OP-N75), les trois fonctions de la passerelle, la promotion des demandes de '
-  'remboursement, les quatorze ops_* (mission 9b) et les rappels de clôture (mission 14m), rien d''autre');
+  'remboursement, les quatorze ops_* (mission 9b), les rappels de clôture (mission 14m) et '
+  || 'l''effacement des photos de reçus (mission RS), rien d''autre');
 -- Mission 14m, WP02 (post-roles.sql §22, ADR-335) : processus notifier. Liste figée : exactement deux fonctions.
 SELECT is(pg_temp.fns('cashless_notifier'), pg_temp.sigs(ARRAY[
   'ops_claim_deliveries(text,integer)', 'ops_finish_delivery(uuid,text,text)'

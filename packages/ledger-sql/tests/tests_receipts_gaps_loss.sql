@@ -1,0 +1,393 @@
+-- Photo du reçu, achats « Autre » sans ligne de relevé, perte confirmée, droits (migration 0138 et
+-- post-roles.sql §28 ; mission RS, lot WP05, repris de la mission C ; ADR-351, ADR-352, ADR-411 ;
+-- FR-109, FR-113 à FR-115, NFR-003, NFR-004, C-001, C-003 à C-005) — pgTAP, écrit à la main.
+-- Lancer : PGDATABASE=<base> bash docs/passation-RS/scripts/pgtap.sh
+-- tests/tests_receipts_gaps_loss.sql
+-- Les « photos » sont quelques octets sans signification (jamais un vrai reçu, jamais une clé).
+\set ON_ERROR_STOP 1
+\set QUIET 1
+BEGIN;
+\ir _grants_for_tests.sql
+CREATE EXTENSION IF NOT EXISTS pgtap;
+SELECT no_plan();
+
+CREATE FUNCTION pg_temp.id(p text) RETURNS uuid LANGUAGE sql IMMUTABLE AS
+  $$ SELECT ('00000000-0000-0000-0000-' || lpad(p, 12, '0'))::uuid $$;
+CREATE FUNCTION pg_temp.code(p text) RETURNS text LANGUAGE plpgsql AS $$
+BEGIN EXECUTE p; RETURN 'OK'; EXCEPTION WHEN OTHERS THEN RETURN SQLSTATE; END $$;
+CREATE FUNCTION pg_temp.op(p text DEFAULT '138a01') RETURNS void LANGUAGE sql AS
+  $$ SELECT set_config('app.operator_id', pg_temp.id(p)::text, true) $$;
+
+-- Données (propriétaire). Deux prestataires ; événements PLATFORM : d01 (prestataire 1), d02
+-- (prestataire 2), d03 (prestataire 1, A-TRANSIT laissé à zéro).
+INSERT INTO party (id, kind, legal_name, created_at)
+VALUES (pg_temp.id('138a00'), 'PLATFORM', 'Plateforme 0138', '1900-01-01');
+INSERT INTO party (id, kind, legal_name, country_code)
+VALUES (pg_temp.id('138a01'), 'OPERATOR', 'Prestataire 0138', 'SN'),
+       (pg_temp.id('138a02'), 'OPERATOR', 'Autre prestataire 0138', 'SN');
+INSERT INTO party (id, kind, operator_id, legal_name, country_code)
+VALUES (pg_temp.id('138b01'), 'ORGANIZER', pg_temp.id('138a01'), 'Organisateur 0138', 'SN'),
+       (pg_temp.id('138b02'), 'ORGANIZER', pg_temp.id('138a02'), 'Organisateur 0138 bis', 'SN');
+INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination)
+VALUES (pg_temp.id('138c01'), 'SN', 138001, '2026-01-01', 'LEGAL_ACCOUNT');
+INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,
+                   funds_holder, issuer, status, funds_model, ends_at)
+SELECT pg_temp.id(e), pg_temp.id(op), pg_temp.id(o), 'Événement ' || e, 'XOF', 'Africa/Dakar',
+       pg_temp.id('138c01'), 'ORGANIZER', 'ORGANIZER', 'LIVE', 'PLATFORM', clock_timestamp()
+  FROM (VALUES ('138d01', '138a01', '138b01'), ('138d02', '138a02', '138b02'),
+               ('138d03', '138a01', '138b01')) AS v(e, op, o);
+-- Personnes : e01/e11 caissiers (prestataires 1 et 2), e02 seconde personne.
+INSERT INTO app_user (id, operator_id, issuer, subject, email, display_name)
+SELECT pg_temp.id(u), pg_temp.id(op), 'https://idp.test', 's' || u, u || '@test', 'Personne ' || u
+  FROM (VALUES ('138e01', '138a01'), ('138e02', '138a01'), ('138e11', '138a02')) v(u, op);
+INSERT INTO role_assignment (user_id, role, scope_type, scope_id, granted_by)
+VALUES (pg_temp.id('138e01'), 'CASHIER', 'EVENT', pg_temp.id('138d01'), NULL),
+       (pg_temp.id('138e01'), 'CASHIER', 'EVENT', pg_temp.id('138d03'), NULL),
+       (pg_temp.id('138e11'), 'CASHIER', 'EVENT', pg_temp.id('138d02'), NULL);
+INSERT INTO device (id, operator_id, kind, app_mode, event_id, serial)
+VALUES (pg_temp.id('138f01'), pg_temp.id('138a01'), 'TOPUP', 'TOPUP_DESK', pg_temp.id('138d01'),
+        'C0138-01'),
+       (pg_temp.id('138f02'), pg_temp.id('138a02'), 'TOPUP', 'TOPUP_DESK', pg_temp.id('138d02'),
+        'C0138-02'),
+       (pg_temp.id('138f03'), pg_temp.id('138a01'), 'TOPUP', 'TOPUP_DESK', pg_temp.id('138d03'),
+        'C0138-03');
+
+CREATE FUNCTION pg_temp.lg(p_event text) RETURNS uuid LANGUAGE sql AS
+  $$ SELECT id FROM ledger WHERE scope_type = 'EVENT' AND scope_id = pg_temp.id(p_event) $$;
+CREATE FUNCTION pg_temp.acc(p_event text, p_code text) RETURNS uuid LANGUAGE sql AS
+  $$ SELECT id FROM account WHERE ledger_id = pg_temp.lg(p_event) AND code = p_code $$;
+CREATE FUNCTION pg_temp.ln(p_event text, p_code text, p_amount bigint) RETURNS jsonb
+LANGUAGE sql AS $$ SELECT jsonb_build_object('account_id', pg_temp.acc(p_event, p_code),
+                                             'amount', p_amount) $$;
+CREATE TEMP TABLE sess (e text PRIMARY KEY, cash_session_id uuid);
+SELECT pg_temp.op();
+SELECT open_event_ledger(pg_temp.id(e)), open_event_wallet(pg_temp.id(e))
+  FROM unnest(ARRAY['138d01', '138d03']) e;
+INSERT INTO sess SELECT '138d01', s.cash_session_id
+  FROM open_cash_session(pg_temp.id('138f01'), pg_temp.id('138e01')) s;
+INSERT INTO sess SELECT '138d03', s.cash_session_id
+  FROM open_cash_session(pg_temp.id('138f03'), pg_temp.id('138e01')) s;
+SELECT pg_temp.op('138a02');
+SELECT open_event_ledger(pg_temp.id('138d02')), open_event_wallet(pg_temp.id('138d02'));
+INSERT INTO sess SELECT '138d02', s.cash_session_id
+  FROM open_cash_session(pg_temp.id('138f02'), pg_temp.id('138e11')) s;
+SELECT pg_temp.op();
+
+-- Achat « Autre » WAVE (écriture puis other_payment) : rend l'identifiant de l'achat.
+CREATE TEMP TABLE buy (k text PRIMARY KEY, id uuid, tx uuid, e text);
+CREATE FUNCTION pg_temp.buy(p_key text, p_amount bigint, p_proof text DEFAULT NULL,
+                            p_event text DEFAULT '138d01') RETURNS uuid LANGUAGE plpgsql AS $$
+DECLARE v_tx uuid; v_id uuid;
+BEGIN
+  PERFORM ensure_other_payment_account(pg_temp.lg(p_event), 'WAVE');
+  v_tx := post_transaction(pg_temp.lg(p_event), 'TOPUP_OTHER', p_key, clock_timestamp(), 'ONLINE',
+    jsonb_build_array(pg_temp.ln(p_event, 'A-AUTRE-WAVE', p_amount),
+      pg_temp.ln(p_event, 'C-CONVERSION', -p_amount),
+      pg_temp.ln(p_event, 'C-CONVERSION', p_amount),
+      (SELECT jsonb_build_object('account_id', a.id, 'amount', -p_amount) FROM account a
+        WHERE a.ledger_id = pg_temp.lg(p_event) AND a.purpose = 'WALLET_PAID')),
+    pg_temp.id(p_event));
+  v_id := record_other_payment(v_tx, (SELECT cash_session_id FROM sess WHERE e = p_event), 'WAVE',
+    p_amount, p_proof, CASE p_proof WHEN 'REFERENCE_SUFFIX' THEN 'AB12' END, NULL, NULL,
+    pg_temp.id(CASE p_event WHEN '138d02' THEN '138e11' ELSE '138e01' END));
+  INSERT INTO pg_temp.buy VALUES (p_key, v_id, v_tx, p_event);
+  RETURN v_id;
+END $$;
+CREATE FUNCTION pg_temp.op_id(p_key text) RETURNS uuid LANGUAGE sql AS
+  $$ SELECT id FROM buy WHERE k = p_key $$;
+CREATE FUNCTION pg_temp.tx(p_key text) RETURNS uuid LANGUAGE sql AS
+  $$ SELECT tx FROM buy WHERE k = p_key $$;
+-- Contenu chiffré factice : p_size octets de « clair » + 28 (iv et tag).
+CREATE FUNCTION pg_temp.blob(p_size int, p_byte text DEFAULT 'ab') RETURNS bytea LANGUAGE sql AS
+  $$ SELECT decode(repeat(p_byte, p_size + 28), 'hex') $$;
+CREATE FUNCTION pg_temp.store(p_key text, p_size int DEFAULT 4,
+                              p_media text DEFAULT 'image/png') RETURNS text
+LANGUAGE sql AS $$
+  SELECT pg_temp.code(format('SELECT store_receipt_photo(%L, pg_temp.blob(%s), ''k1'', %L, %s, %L)',
+    pg_temp.op_id(p_key), p_size, p_media, p_size, repeat('a', 64))) $$;
+CREATE FUNCTION pg_temp.due(p_key text) RETURNS timestamptz LANGUAGE sql AS
+  $$ SELECT purge_after FROM receipt_photo WHERE other_payment_id = pg_temp.op_id(p_key) $$;
+CREATE FUNCTION pg_temp.in_90_days(p timestamptz) RETURNS boolean LANGUAGE sql AS $$
+  SELECT p BETWEEN clock_timestamp() + interval '90 days' - interval '1 minute'
+               AND clock_timestamp() + interval '90 days' $$;
+
+-- ===== 1. Photo : écriture, lecture, refus ======================================================
+SELECT pg_temp.buy('p1', 20000, 'PHOTO');
+SELECT is(pg_temp.store('p1'), 'OK', 'photo rangée');
+SELECT results_eq(
+  $$SELECT ciphertext, kid, media_type, purged_at FROM read_receipt_photo(pg_temp.op_id('p1'))$$,
+  $$SELECT pg_temp.blob(4), 'k1'::text, 'image/png'::text, NULL::timestamptz$$,
+  'lecture : octets identiques');
+SELECT is(pg_temp.due('p1'), NULL::timestamptz, 'sans rapprochement ni perte : aucune échéance');
+SELECT is(pg_temp.store('p1'), 'CL001', 'deuxième photo refusée');
+SELECT pg_temp.buy('r1', 20000, 'REFERENCE_SUFFIX');
+SELECT is(pg_temp.store('r1'), 'CL001', 'preuve par référence : photo refusée');
+SELECT pg_temp.buy('n1', 100);
+SELECT is(pg_temp.store('n1'), 'CL001', 'achat sans preuve : photo refusée');
+SELECT is(pg_temp.code($$SELECT store_receipt_photo(pg_temp.id('1'), pg_temp.blob(4), 'k1',
+  'image/png', 4, repeat('a', 64))$$), 'CL001', 'achat inconnu : refusé');
+-- Bornes (l'achat p2 reçoit ensuite la plus grande photo admise).
+SELECT pg_temp.buy('p2', 20000, 'PHOTO');
+SELECT is(pg_temp.store('p2', 2097153), 'CL001', '2 097 153 octets : refusés');
+SELECT is(pg_temp.store('p2', 0), 'CL001', 'taille nulle : refusée');
+SELECT is(pg_temp.store('p2', 4, 'image/gif'), 'CL001', 'type image/gif : refusé');
+SELECT is(pg_temp.code(format($f$SELECT store_receipt_photo(%L, pg_temp.blob(4), 'k1',
+  'image/png', 5, repeat('a', 64))$f$, pg_temp.op_id('p2'))), 'CL001', 'taille fausse : refusée');
+SELECT is(pg_temp.code(format($f$SELECT store_receipt_photo(%L, ''::bytea, 'k1', 'image/png', 4,
+  repeat('a', 64))$f$, pg_temp.op_id('p2'))), 'CL001', 'contenu vide : refusé');
+SELECT is(pg_temp.code(format($f$SELECT store_receipt_photo(%L, pg_temp.blob(4), 'k1',
+  'image/png', 4, 'zz')$f$, pg_temp.op_id('p2'))), '23514', 'empreinte mal formée : refusée');
+SELECT is(pg_temp.store('p2', 2097152, 'image/jpeg'), 'OK', '2 097 152 octets en JPEG : acceptés');
+-- Autre prestataire.
+SELECT pg_temp.buy('x1', 20000, 'PHOTO', '138d01');
+SELECT pg_temp.op('138a02');
+SELECT is((SELECT count(*)::int FROM read_receipt_photo(pg_temp.op_id('p1'))), 0,
+  'autre prestataire : aucune ligne lue');
+SELECT is(pg_temp.store('x1'), 'P0002', 'autre prestataire : écriture refusée');
+SELECT set_config('app.operator_id', '', true);
+SELECT is(pg_temp.code($$SELECT * FROM read_receipt_photo(pg_temp.op_id('p1'))$$), 'P0002',
+  'sans prestataire de session : lecture refusée');
+SELECT pg_temp.op();
+SELECT is(pg_temp.store('x1'), 'OK', 'photo de x1 rangée par son prestataire');
+
+-- Contrôle différé : une photo existe à la validation quand la preuve est une photo.
+CREATE FUNCTION pg_temp.validate(p_key text, p_photo boolean) RETURNS text LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM pg_temp.buy(p_key, 20000, 'PHOTO');
+  IF p_photo THEN PERFORM pg_temp.store(p_key); END IF;
+  SET CONSTRAINTS other_payment_photo_required IMMEDIATE;
+  SET CONSTRAINTS other_payment_photo_required DEFERRED;
+  RETURN 'OK';
+EXCEPTION WHEN OTHERS THEN RETURN SQLSTATE;
+END $$;
+SELECT is(pg_temp.validate('v0', false), 'CL094', 'PHOTO sans photo à la validation : refusé');
+SELECT is(pg_temp.validate('v1', true), 'OK', 'PHOTO avec photo : validé');
+
+-- Immuabilité.
+SELECT is(pg_temp.code($$UPDATE receipt_photo SET kid = 'k2'$$), 'CL001', 'kid immuable');
+SELECT is(pg_temp.code($$UPDATE receipt_photo SET ciphertext = pg_temp.blob(4, 'cd')
+  WHERE other_payment_id = pg_temp.op_id('p1')$$), 'CL001', 'contenu non remplaçable');
+SELECT is(pg_temp.code($$DELETE FROM receipt_photo$$), 'CL001', 'aucun DELETE');
+SELECT is(pg_temp.code($$TRUNCATE receipt_photo$$), 'CL001', 'aucun TRUNCATE');
+
+-- ===== 2. Rapprochement, échéance, vue ==========================================================
+CREATE FUNCTION pg_temp.match(p_key text, p_ref text) RETURNS text LANGUAGE plpgsql AS $$
+DECLARE v_line bigint; v_e text;
+BEGIN
+  SELECT e INTO v_e FROM buy WHERE k = p_key;
+  PERFORM import_statement_lines(jsonb_build_object('ledger_id', pg_temp.lg(v_e),
+      'account_id', pg_temp.acc(v_e, 'A-AUTRE-WAVE'), 'source', 'WAVE',
+      'file_sha256', md5(p_ref) || md5(p_ref), 'statement_date', '2026-01-10',
+      'closing_balance', 0, 'currency', 'XOF',
+      'imported_by', pg_temp.id(CASE v_e WHEN '138d02' THEN '138e11' ELSE '138e02' END)),
+    jsonb_build_array(jsonb_build_object('external_ref', p_ref, 'value_date', '2026-01-10',
+      'amount', (SELECT amount FROM other_payment WHERE id = pg_temp.op_id(p_key)),
+      'currency', 'XOF')));
+  SELECT id INTO v_line FROM external_statement_line WHERE external_ref = p_ref;
+  PERFORM match_statement_line(v_line, pg_temp.tx(p_key), NULL,
+    pg_temp.id(CASE v_e WHEN '138d02' THEN '138e11' ELSE '138e02' END));
+  RETURN 'OK';
+EXCEPTION WHEN OTHERS THEN RETURN SQLSTATE || ' ' || SQLERRM;
+END $$;
+CREATE FUNCTION pg_temp.gap(p_key text) RETURNS int LANGUAGE sql AS
+  $$ SELECT count(*)::int FROM other_payment_gap WHERE other_payment_id = pg_temp.op_id(p_key) $$;
+SELECT is(pg_temp.gap('p1'), 1, 'achat seul : en écart (session encore ouverte comprise)');
+SELECT results_eq($$SELECT ledger_id, tx_id, other_method, amount, cash_session_id
+    FROM other_payment_gap WHERE other_payment_id = pg_temp.op_id('p1')$$,
+  $$SELECT pg_temp.lg('138d01'), pg_temp.tx('p1'), 'WAVE'::text, 20000::bigint,
+           (SELECT cash_session_id FROM sess WHERE e = '138d01')$$, 'colonnes de la vue');
+SELECT is(pg_temp.match('p1', 'ref-p1'), 'OK', 'ligne de relevé rapprochée sur l''achat');
+SELECT ok(pg_temp.in_90_days(pg_temp.due('p1')), 'rapprochement : échéance à 90 jours');
+SELECT is(pg_temp.gap('p1'), 0, 'rapproché : absent des écarts');
+SELECT is(pg_temp.due('p2'), NULL::timestamptz, 'les autres photos restent sans échéance');
+SELECT is(pg_temp.match('n1', 'ref-n1'), 'OK', 'achat sans photo : rapprochement inchangé');
+-- Contre-passation.
+SELECT pg_temp.buy('rv', 300);
+SELECT is(pg_temp.gap('rv'), 1, 'avant contre-passation : en écart');
+SELECT post_transaction(pg_temp.lg('138d01'), 'REVERSAL', 'rv-rv', clock_timestamp(), 'ONLINE',
+  (SELECT jsonb_agg(jsonb_build_object('account_id', account_id, 'amount', -amount))
+     FROM posting WHERE transaction_id = pg_temp.tx('rv')), pg_temp.id('138d01'), pg_temp.tx('rv'));
+SELECT is(pg_temp.gap('rv'), 0, 'contre-passé : absent des écarts');
+-- Cloisonnement de la vue (invocateur cashless_app, RLS des trois tables).
+SELECT pg_temp.op('138a02');
+SELECT pg_temp.buy('o2', 20000, 'PHOTO', '138d02');
+SELECT is(pg_temp.store('o2'), 'OK', 'photo du second prestataire');
+GRANT SELECT ON buy TO cashless_app;
+SET LOCAL ROLE cashless_app;
+SELECT is((SELECT count(*)::int FROM other_payment_gap),
+  1, 'prestataire 2 : son seul achat en écart');
+SELECT pg_temp.op();
+SELECT is((SELECT count(*)::int FROM other_payment_gap
+            WHERE ledger_id NOT IN (SELECT id FROM ledger)), 0, 'prestataire 1 : ses seuls achats');
+SELECT is((SELECT count(*)::int FROM other_payment_gap WHERE amount = 20000), 4,
+  'prestataire 1 : p2, r1, x1, v1 (celui du prestataire 2 exclu)');
+RESET ROLE;
+
+-- ===== 3. Perte confirmée =======================================================================
+CREATE FUNCTION pg_temp.adj(p_key text, p_lines jsonb, p_event text DEFAULT '138d01')
+RETURNS uuid LANGUAGE sql AS $$
+  SELECT post_transaction(pg_temp.lg(p_event), 'ADJUSTMENT', p_key, clock_timestamp(),
+    'BACKOFFICE', p_lines, NULL, NULL, pg_temp.id('138e01'), pg_temp.id('138e02')) $$;
+-- L'écriture de perte : payeur +a, A-TRANSIT -a.
+CREATE FUNCTION pg_temp.loss_adj(p_key text, p_amount bigint, p_payer text DEFAULT 'L-ORG-PERTES',
+                                 p_event text DEFAULT '138d01') RETURNS uuid LANGUAGE sql AS $$
+  SELECT pg_temp.adj(p_key, jsonb_build_array(pg_temp.ln(p_event, p_payer, p_amount),
+    pg_temp.ln(p_event, 'A-TRANSIT', -p_amount)), p_event) $$;
+CREATE FUNCTION pg_temp.lose(p_key text, p_tx uuid) RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.code(format('SELECT record_other_payment_loss(%L, %L)', pg_temp.op_id(p_key),
+                             p_tx)) $$;
+SELECT is(pg_temp.code($$SELECT pg_temp.loss_adj('trop-tot', 100, 'L-ORG-PERTES', '138d03')$$),
+  'CL007', 'perte au-delà de A-TRANSIT : refusée à l''écriture de l''ADJUSTMENT');
+-- A-TRANSIT de d01 approvisionné (fixture).
+SELECT pg_temp.adj('dette', jsonb_build_array(pg_temp.ln('138d01', 'A-TRANSIT', 500000),
+  pg_temp.ln('138d01', 'L-OPE-FRAIS', -500000)));
+CREATE TEMP TABLE adj AS
+  SELECT 'full' AS k, pg_temp.loss_adj('a-full', 20000) AS tx
+  UNION ALL SELECT 'partial', pg_temp.loss_adj('a-partial', 50, 'L-OPE-PERTES')
+  UNION ALL SELECT 'other', pg_temp.loss_adj('a-other', 100)
+  UNION ALL SELECT 'spare', pg_temp.loss_adj('a-spare', 100)
+  UNION ALL SELECT 'over', pg_temp.loss_adj('a-over', 20001)
+  UNION ALL SELECT 'nopayer', pg_temp.adj('a-nopayer', jsonb_build_array(
+      pg_temp.ln('138d01', 'L-ORG-COM', 100), pg_temp.ln('138d01', 'A-TRANSIT', -100)))
+  UNION ALL SELECT 'notransit', pg_temp.adj('a-notransit', jsonb_build_array(
+      pg_temp.ln('138d01', 'L-ORG-PERTES', 100), pg_temp.ln('138d01', 'L-ORG-COM', -100)))
+  UNION ALL SELECT 'unrelated', pg_temp.adj('a-unrelated', jsonb_build_array(
+      pg_temp.ln('138d01', 'L-ORG-COM', 100), pg_temp.ln('138d01', 'L-OPE-FRAIS', -100)))
+  UNION ALL SELECT 'four', pg_temp.adj('a-four', jsonb_build_array(
+      pg_temp.ln('138d01', 'L-ORG-PERTES', 100), pg_temp.ln('138d01', 'A-TRANSIT', -100),
+      pg_temp.ln('138d01', 'L-ORG-COM', 100), pg_temp.ln('138d01', 'L-OPE-FRAIS', -100)))
+  UNION ALL SELECT 'inverse', pg_temp.adj('a-inverse', jsonb_build_array(
+      pg_temp.ln('138d01', 'A-TRANSIT', 100), pg_temp.ln('138d01', 'L-ORG-PERTES', -100)));
+CREATE FUNCTION pg_temp.a(p text) RETURNS uuid LANGUAGE sql AS
+  $$ SELECT tx FROM adj WHERE k = p $$;
+SELECT pg_temp.buy('l1', 20000, 'PHOTO');
+SELECT is(pg_temp.store('l1'), 'OK', 'photo de l1');
+SELECT is(pg_temp.lose('l1', NULL), 'CL001', 'sans écriture : refusé');
+SELECT is(pg_temp.lose('l1', pg_temp.tx('p1')), 'CL001', 'transaction d''achat : refusée');
+-- Lignes conformes, seul le type diffère.
+SELECT is(pg_temp.lose('l1', (SELECT post_transaction(pg_temp.lg('138d01'), 'ANOMALY_RESOLUTION',
+    'a-type', clock_timestamp(), 'BACKOFFICE', jsonb_build_array(
+      pg_temp.ln('138d01', 'L-ORG-PERTES', 100), pg_temp.ln('138d01', 'A-TRANSIT', -100)),
+    NULL, NULL, pg_temp.id('138e01'), pg_temp.id('138e02')))), 'CL001',
+  'écriture d''un autre type : refusée');
+SELECT is(pg_temp.lose('l1', (SELECT pg_temp.adj('a-d03', jsonb_build_array(
+    pg_temp.ln('138d03', 'A-TRANSIT', 100), pg_temp.ln('138d03', 'L-OPE-FRAIS', -100)), '138d03'))),
+  'CL001', 'ajustement d''un autre grand livre : refusé');
+SELECT is(pg_temp.lose('l1', (SELECT pg_temp.loss_adj('a-d03-loss', 100, 'L-ORG-PERTES',
+    '138d03'))), 'CL001', 'perte écrite sur un autre grand livre : refusée');
+SELECT is(pg_temp.lose('l1', pg_temp.a(k)), 'CL001', 'lignes refusées : ' || k)
+  FROM unnest(ARRAY['nopayer', 'notransit', 'unrelated', 'four', 'inverse', 'over']) k;
+SELECT is((SELECT loss_tx_id FROM other_payment WHERE id = pg_temp.op_id('l1')), NULL::uuid,
+  'aucun refus ne pose la perte');
+SELECT is(pg_temp.gap('l1'), 1, 'avant la perte : en écart');
+SELECT is(pg_temp.lose('l1', pg_temp.a('full')), 'OK', 'perte du montant plein acceptée');
+SELECT is((SELECT loss_tx_id FROM other_payment WHERE id = pg_temp.op_id('l1')), pg_temp.a('full'),
+  'loss_tx_id posé');
+SELECT ok(pg_temp.in_90_days(pg_temp.due('l1')), 'perte : échéance à 90 jours');
+SELECT is(pg_temp.gap('l1'), 0, 'en perte : absent des écarts');
+SELECT is(pg_temp.lose('l1', pg_temp.a('spare')), 'CL082', 'deuxième perte : refusée');
+CREATE TEMP TABLE due1 AS SELECT pg_temp.due('l1') AS d;
+SELECT is(pg_temp.match('l1', 'ref-l1'), 'OK', 'rapprochement après la perte : admis');
+SELECT is(pg_temp.due('l1'), (SELECT d FROM due1), 'second événement : échéance non repoussée');
+SELECT is(pg_temp.code($$UPDATE receipt_photo SET purge_after = purge_after + interval '1 day'
+  WHERE other_payment_id = pg_temp.op_id('l1')$$), 'CL001', 'échéance posée : immuable');
+SELECT pg_temp.buy('l2', 100);
+SELECT is(pg_temp.lose('l2', pg_temp.a('partial')), 'OK',
+  'montant partiel, payeur plateforme (L-OPE-PERTES) : accepté');
+SELECT pg_temp.buy('l4', 100);
+SELECT is(pg_temp.lose('l4', pg_temp.a('partial')), 'CL001',
+  'une écriture ne vaut que pour un achat');
+SELECT is(pg_temp.lose('p1', pg_temp.a('other')), 'CL082', 'achat rapproché : refusé');
+SELECT is(pg_temp.lose('rv', pg_temp.a('other')), 'CL082', 'achat contre-passé : refusé');
+SELECT pg_temp.buy('l3', 100);
+SELECT pg_temp.op('138a02');
+SELECT is(pg_temp.lose('l3', pg_temp.a('other')), 'P0002', 'autre prestataire : refusé');
+SELECT pg_temp.op();
+SELECT is(pg_temp.code($$SELECT record_other_payment_loss(pg_temp.id('1'), pg_temp.a('other'))$$),
+  'P0002', 'achat inconnu : introuvable');
+SELECT is(pg_temp.lose('l3', pg_temp.a('other')), 'OK', 'écriture libre : acceptée');
+SELECT lives_ok(format($f$INSERT INTO approval_request (operator_id, action, payload, requested_by)
+  VALUES (%L, 'OTHER_PAYMENT_LOSS', '{}', %L)$f$, pg_temp.id('138a01'), pg_temp.id('138e01')),
+  'approval_request : action OTHER_PAYMENT_LOSS acceptée');
+
+-- ===== 4. Droits ================================================================================
+SELECT is((SELECT count(*)::int FROM pg_roles r,
+             unnest(ARRAY['other_payment', 'receipt_photo', 'cash_session_other_count',
+                          'other_payment_gap']) t,
+             unnest(ARRAY['INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER']) p
+            WHERE r.rolname LIKE 'cashless\_%' AND has_table_privilege(r.rolname, t, p)), 0,
+  'aucun rôle applicatif n''a de droit d''écriture sur les quatre relations');
+SELECT is((SELECT count(*)::int FROM pg_roles r, pg_attribute a,
+             unnest(ARRAY['INSERT', 'UPDATE']) p
+            WHERE r.rolname LIKE 'cashless\_%' AND a.attnum > 0 AND NOT a.attisdropped
+              AND a.attrelid IN ('other_payment'::regclass, 'receipt_photo'::regclass,
+                                 'cash_session_other_count'::regclass,
+                                 'other_payment_gap'::regclass)
+              AND has_column_privilege(r.rolname, a.attrelid, a.attnum, p)), 0,
+  'aucun droit d''écriture par colonne non plus');
+SELECT is((SELECT count(*)::int FROM pg_roles r WHERE r.rolname LIKE 'cashless\_%'
+              AND has_column_privilege(r.rolname, 'receipt_photo', 'ciphertext', 'SELECT')), 0,
+  'ciphertext : lu par aucun rôle applicatif');
+SELECT is((SELECT array_agg(r.rolname::text || ':' || t ORDER BY r.rolname, t::text COLLATE "C")
+             FROM pg_roles r,
+             unnest(ARRAY['other_payment', 'cash_session_other_count', 'other_payment_gap']) t
+            WHERE r.rolname LIKE 'cashless\_%' AND has_table_privilege(r.rolname, t, 'SELECT')),
+  ARRAY['cashless_app:cash_session_other_count', 'cashless_app:other_payment',
+        'cashless_app:other_payment_gap'], 'lecture : cashless_app seul');
+SET LOCAL ROLE cashless_app;
+SELECT is(pg_temp.code($$SELECT ciphertext FROM receipt_photo$$), '42501',
+  'cashless_app : SELECT ciphertext refusé');
+SELECT is(pg_temp.code($$SELECT other_payment_id, purge_after FROM receipt_photo$$), 'OK',
+  'cashless_app : les autres colonnes sont lisibles');
+SELECT is((SELECT count(*)::int FROM read_receipt_photo(pg_temp.op_id('p1'))), 1,
+  'cashless_app : lecture par la fonction');
+SELECT is(pg_temp.code(s), '42501', 'cashless_app : refusé : ' || s)
+  FROM unnest(ARRAY[
+    'INSERT INTO other_payment DEFAULT VALUES', 'UPDATE other_payment SET amount = 1',
+    'DELETE FROM other_payment', 'INSERT INTO receipt_photo DEFAULT VALUES',
+    'UPDATE receipt_photo SET purge_after = now()', 'DELETE FROM receipt_photo',
+    'INSERT INTO cash_session_other_count DEFAULT VALUES',
+    'UPDATE cash_session_other_count SET declared_amount = 1',
+    'DELETE FROM cash_session_other_count',
+    'UPDATE other_payment_gap SET amount = 1',
+    'SELECT purge_receipt_photos(clock_timestamp())']) s;
+RESET ROLE;
+
+-- ===== 5. Effacement ============================================================================
+SELECT pg_temp.match('o2', 'ref-o2') FROM pg_temp.op('138a02');
+SELECT pg_temp.op();
+CREATE TEMP TABLE first AS SELECT min(purge_after) AS d, max(purge_after) AS m FROM receipt_photo;
+GRANT SELECT ON first TO cashless_maint;
+SELECT is((SELECT count(*)::int FROM receipt_photo WHERE purge_after IS NOT NULL), 3,
+  'trois photos à échéance (p1, l1, o2), deux prestataires');
+SELECT set_config('app.operator_id', '', true);
+SET LOCAL ROLE cashless_maint;
+SELECT is(pg_temp.code($$SELECT purge_receipt_photos(NULL)$$), 'CL001', 'date obligatoire');
+SELECT is(purge_receipt_photos((SELECT d - interval '1 hour' FROM first)), 0,
+  '89 jours et 23 heures : rien n''est effacé');
+SELECT is(purge_receipt_photos((SELECT d FROM first)), 1, 'à l''échéance exacte : effacée');
+SELECT is(purge_receipt_photos((SELECT m FROM first)), 2,
+  'sans prestataire de session : les deux prestataires en un appel');
+SELECT is(purge_receipt_photos((SELECT m FROM first)), 0, 'rejouée : rien');
+SELECT is(purge_receipt_photos(clock_timestamp() + interval '100 years'), 0,
+  'échéance NULL : jamais effacée');
+RESET ROLE;
+SELECT is((SELECT count(*)::int FROM receipt_photo WHERE ciphertext IS NOT NULL
+             AND purge_after IS NULL), 3, 'les photos des écarts ouverts restent (p2, x1, v1)');
+SELECT pg_temp.op();
+SELECT results_eq($$SELECT ciphertext IS NULL, purged_at = (SELECT d FROM first)
+    FROM read_receipt_photo(pg_temp.op_id('p1'))$$, $$VALUES (true, true)$$,
+  'après effacement : contenu NULL, purged_at rendu');
+
+-- Limite héritée (post-roles § 12c) : un propriétaire soumis à la RLS forcée ne peut pas purger ;
+-- la fonction échoue au lieu de rendre 0 en silence. Rôle annulé par le ROLLBACK.
+CREATE ROLE t138_owner NOLOGIN NOSUPERUSER NOBYPASSRLS;
+GRANT CREATE, USAGE ON SCHEMA public TO t138_owner;
+ALTER TABLE receipt_photo OWNER TO t138_owner;
+ALTER FUNCTION purge_receipt_photos(timestamptz) OWNER TO t138_owner;
+SELECT set_config('app.operator_id', '', true);
+SELECT is(pg_temp.code($$SELECT purge_receipt_photos(clock_timestamp())$$), '42501',
+  'propriétaire soumis à la RLS : échec visible, aucun contournement');
+
+SELECT * FROM finish();
+ROLLBACK;
