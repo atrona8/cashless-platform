@@ -386,6 +386,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-414 | Rappels de clôture par e-mail et notification du back-office seulement ; SMS et WhatsApp retirés de ces rappels (mission RS) ; modifie ADR-335 | Acceptée, décision du porteur du 21/12/2026 |
 | ADR-415 | Pas de restitution d'un bracelet dont la caution est de mode C (mission RS) | Acceptée, décision du porteur du 21/12/2026 |
 | ADR-416 | Photo du reçu d'un achat « Autre » contre-passé gardée sans échéance, en attendant la durée maximale fixée avec le juriste (OP-N325) ; complète ADR-352 | Acceptée, décision du porteur du 22/12/2026 |
+| ADR-417 | Photos (reçus « Autre », puis profil) dans un stockage S3 privé, chiffrées par l'API, au lieu de la base ; modifie ADR-352 et ADR-354 | Acceptée, décision du porteur du 22/12/2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7742,3 +7743,15 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Risque.** Donnée personnelle gardée sans durée maximale. La photo reste chiffrée et lisible par `ORGANIZER_ADMIN` et `OPERATOR_ADMIN` seulement.
 - **Condition de levée** : durée maximale fixée par le porteur avec le juriste, avant la production, puis codée pour les achats jamais rapprochés et contre-passés. **Mission qui lève** : celle qui porte OP-N325 (mission d'hébergement).
 - **Test** (WP19) : seuls ces deux cas laissent `purge_after` vide ; un achat rapproché ou en perte a toujours une échéance.
+
+## ADR-417 — Photos dans un stockage S3 privé, chiffrées par l'API
+
+- **Statut** : Acceptée, décision du porteur du 22/12/2026 (mission RS). Modifie ADR-352 et ADR-354 sur le lieu de stockage seulement : chiffrement, lecteurs, audit et durées ne changent pas.
+- **Contexte.** ADR-352 et ADR-354 rangent les photos chiffrées dans PostgreSQL, parce que le S3 du projet (scellements) est en Object Lock COMPLIANCE, sans suppression possible. Le porteur attendait un stockage S3.
+- **Décision.** Un second compartiment S3, privé, sans Object Lock ni versions conservées, distinct de celui des scellements. L'API chiffre la photo (AES-256-GCM, anneau actuel) avant l'envoi : S3 ne reçoit jamais de clair. La base garde la clé d'objet (UUID aléatoire, sans donnée personnelle), l'empreinte du chiffré, le `kid`, le type, la taille, l'échéance et la date d'effacement.
+- **Ordre des écritures.** Envoi déclaré en base et validé, objet envoyé, puis achat et référence écrits dans une même transaction. Un envoi jamais rattaché après 24 heures est effacé. L'effacement supprime l'objet d'abord, puis date `purged_at` : une panne se rejoue sans perte ni oubli.
+- **Droits S3.** Processus public : écrire et lire, ni supprimer ni lister. Maintenance : supprimer seulement ; elle n'a pas la clé. Accès public bloqué, TLS exigé.
+- **Hors production.** Stockage factice dans un dossier local. Il est refusé en production, avec un test ; le vrai est refusé aussi tant qu'il n'est pas essayé (`PRODUCTION_ENABLED_SERVICES`).
+- **Risque.** L'effacement n'est plus dans la transaction de la base : entre l'échéance et la suppression de l'objet, la photo existe encore, mais l'API refuse de la servir dès l'échéance (410). Le guichet dépend de S3 pour une preuve par photo ; les 4 caractères de la référence restent possibles. La clé reste dans la configuration du processus public (OP-N324, OP-N326, inchangés).
+- **Portée par** : reçus, mission RS (WP05, WP07) ; photos de profil, mission PS ; compartiment réel, région et droits IAM, mission HE.
+- **Tests.** Démarrage de production refusé avec le factice ; objet S3 illisible sans la clé ; envoi orphelin effacé, envoi rattaché jamais ; photo échue refusée avant même la suppression ; reprise après panne de S3.

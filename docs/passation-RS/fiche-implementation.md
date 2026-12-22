@@ -212,3 +212,7 @@ grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son �
   - **WP20** : consigner dans OP-N324 et ADR-352 que l'anneau des photos est lu par le seul processus public
     (`receiptKeyringSettings()`, hors `loadConfig`) ; ajouter `RECEIPT_KEYRING` et `RECEIPT_ACTIVE_KID` à la configuration de
     production décrite pour l'hébergement.
+- **Photos dans S3 (22/12/2026, ADR-417)** : `interfaces-guichet.md` §9 (E5) prime sur les consignes précédentes de WP05 et WP07 et
+  sur leurs prompts. **WP08** : `prepare` avant la transaction de l'achat, `attach` dedans ; `record_other_payment` reçoit donc
+  l'identifiant de l'achat en premier paramètre. Au rejeu, s'il rend un autre identifiant, ne pas appeler `attach` : l'envoi en trop
+  est effacé après 24 heures.

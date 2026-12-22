@@ -1644,7 +1644,7 @@ La recharge n'est pas du chiffre d'affaires, ni les ventes des commerçants exte
 - Exception : la clé de signature des snapshots de la passerelle n'est pas dans le KMS (§9.4).
 - Secrets applicatifs (identifiants PSP, secrets de webhooks) dans AWS Secrets Manager, rattachés au titulaire du compte marchand (§11.1).
 - Clés des terminaux dans l'Android Keystore (non exportables) ; données locales chiffrées (SQLCipher).
-- **Photos des reçus « Autre »** (ADR-352) : chiffrées par l'API (AES-256-GCM) avec l'anneau `RECEIPT_KEYRING` (clé active `RECEIPT_ACTIVE_KID`) de la configuration du processus, sur le modèle d'`IBAN_KEYRING`. Un démarrage en production sans anneau est refusé. **Écart accepté par le porteur le 11/12/2026** (secret plus exposé, OP-N324) : la clé n'est pas dans le KMS ; levé par la mission d'hébergement (clé au KMS, chiffrement par enveloppe). Aucune photo dans un journal.
+- **Photos des reçus « Autre »** (ADR-352, ADR-417) : rangées dans un compartiment S3 privé, distinct de celui des scellements et sans verrou ; la base ne garde que la clé d'objet, l'empreinte et l'échéance ; une photo échue n'est plus servie, même avant sa suppression ; chiffrées par l'API avant l'envoi (AES-256-GCM) avec l'anneau `RECEIPT_KEYRING` (clé active `RECEIPT_ACTIVE_KID`) de la configuration du processus, sur le modèle d'`IBAN_KEYRING`. Un démarrage en production sans anneau est refusé. **Écart accepté par le porteur le 11/12/2026** (secret plus exposé, OP-N324) : la clé n'est pas dans le KMS ; levé par la mission d'hébergement (clé au KMS, chiffrement par enveloppe). Aucune photo dans un journal.
 
 ### 13.3 Journal d'audit
 
