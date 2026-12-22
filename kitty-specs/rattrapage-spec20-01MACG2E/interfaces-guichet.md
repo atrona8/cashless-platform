@@ -182,3 +182,44 @@ signale dans la note du lot ; il ne se tranche jamais en silence. `M/` = `packag
 (`desk-topup.controller.ts`, `desk-topup.service.ts`, `desk-topup.dto.ts`, `desk-topup.module.ts`) ; les suites
 `apps/api/test/integration/topups/cash-topup*.spec.ts` et `cash-desk-guard.spec.ts` deviennent
 `desk-topup*.spec.ts`, `desk-guard.spec.ts` (WP08). Passerelle : WP19.
+
+## 9. Correction E5 — photos dans S3 (22/12/2026, ADR-417 ; prime sur §1.3, §3 et les prompts WP05 et WP07)
+
+**Base (WP05, `0138`, modifiée directement : non fusionnée).** Aucun octet de photo en base.
+
+- `receipt_upload` : `object_key text` PK (`^receipts/<uuid v4>$`), `operator_id`, `created_at`, `linked_at`, `claimed_at`,
+  `deleted_at`. RLS forcée. `cashless_app` n'a aucun droit direct.
+- `receipt_photo` : `ciphertext` remplacé par `object_key` (unique, → `receipt_upload`) et `cipher_sha256` (64 hexa) ; le reste ne
+  change pas. Immuable, sauf `purge_after` et `purged_at` (NULL → valeur, une fois).
+- `begin_receipt_upload(p_object_key text) → void` (`cashless_app`) : prestataire de la session ; validée seule, avant l'envoi.
+- `store_receipt_photo(p_other_payment uuid, p_object_key text, p_cipher_sha256 text, p_kid text, p_media_type text, p_size int,
+  p_sha256 text) → void` (`cashless_app`) : verrouille l'envoi ; `CL001` s'il est inconnu, d'un autre prestataire, déjà rattaché,
+  réservé ou effacé ; pose `linked_at`. `CL094` à la validation, inchangé.
+- `read_receipt_photo(p_other_payment uuid) → (object_key, cipher_sha256, kid, media_type, purged_at, expired boolean)` ;
+  `expired` = échéance atteinte. Une photo échue ou effacée rend `object_key` NULL.
+- `claim_receipt_deletions(p_limit int) → setof text` (`cashless_maint`) : clés à supprimer, à l'heure du serveur : photos échues, et
+  envois sans rattachement depuis 24 heures. Pose `claimed_at` ; une clé réservée et non confirmée est rendue de nouveau après
+  15 minutes. Un envoi réservé ne peut plus être rattaché. `FOR UPDATE SKIP LOCKED`.
+- `confirm_receipt_deletion(p_object_key text) → void` (`cashless_maint`) : pose `deleted_at`, et `purged_at` de la photo ; `CL001` si
+  la clé n'est pas réservée ; rejouable.
+- `record_other_payment(p_id uuid, …)` (`0136`, non fusionnée, modifiée par WP05) : l'identifiant de l'achat vient de l'API, en premier
+  paramètre, pour que l'AAD de la photo reste liée à l'achat ; NULL refusé (`CL001`). Au rejeu, elle rend l'identifiant existant,
+  comme avant ; un même `p_id` pour une autre transaction est refusé.
+- `purge_receipt_photos` disparaît. La maintenance ne lit ni montant, ni achat, ni prestataire.
+
+**API (WP07).**
+
+- Port `PhotoStore` : `put(key, bytes)`, `get(key) → Buffer | null`, `delete(key)` (absent = réussi). `S3PhotoStore` sur le modèle
+  de `sealing/s3-seal-copy.ts` (`IfNoneMatch: '*'`, somme SHA-256, erreurs sans compartiment ni clé, délais bornés).
+  `LocalPhotoStore` (dossier `PHOTO_STORE_DIR`, `isFake`) hors production seulement. `PHOTO_STORE=fake|real`, `PHOTO_STORE_BUCKET`,
+  service `photo-store` : mêmes refus en production que `seal-copy` (factice, non essayé, sans compartiment, ou compartiment
+  égal à celui des scellements).
+- `ReceiptsService.prepare(operatorId, otherPaymentId, base64) → PreparedReceipt` : contrôle, chiffre, déclare l'envoi (transaction
+  validée), envoie. À appeler **avant** la transaction de l'achat, jamais pendant : aucun appel réseau sous verrou. L'appelant
+  fournit l'identifiant de l'achat (AAD). `ReceiptsService.attach(tx, otherPaymentId, prepared)` dans la transaction.
+- S3 indisponible : l'achat n'est pas écrit ; `503` du contrat s'il existe pour l'opération, sinon le signaler.
+- Lecture : audit, puis `get` hors transaction ; empreinte du chiffré contrôlée avant l'ouverture ; échue ou effacée : `410`.
+- Effacement : réserver, supprimer dans S3, confirmer ; un échec sur une clé n'arrête pas les autres.
+- **`503` (décision du porteur du 22/12/2026)** : stockage des photos indisponible, `createDeskTopup` et `getOtherPaymentReceipt` répondent
+  `503` avec un code du contrat ; achat : rien n'est écrit, le même appel peut être rejoué avec la même clé d'idempotence. WP08 l'ajoute
+  au contrat (réutiliser une réponse et un code `503` existants s'il y en a) et traduit `ReceiptStorageError` dans les deux routes.

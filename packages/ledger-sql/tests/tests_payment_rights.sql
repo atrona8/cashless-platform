@@ -251,12 +251,13 @@ SELECT is((SELECT array_agg(viewname::text ORDER BY viewname) FROM pg_views v
               'balance_drift', 'counter_time_inversion', 'batch_inventory', 'ledgers_to_seal',
               'offline_snapshot_rows')),
   ARRAY['anomaly_overview', 'desk_debt', 'edge_device_seq_acked', 'issuance_coverage',
-        'operator_payout_justification', 'platform_cash_position', 'sale_overview',
-        'vendor_public'],
+        'operator_payout_justification', 'other_payment_gap', 'platform_cash_position',
+        'sale_overview', 'vendor_public'],
   'vues : vendor_public, edge_device_seq_acked (0063, passerelle), sale_overview et anomaly_overview (0102, mission '
   || '11b), platform_cash_position, desk_debt, issuance_coverage et operator_payout_justification '
-  || '(0108, mission J) sont les seules vues ajoutées depuis la mission 5a (une vue nouvelle doit être '
-  || 'fermée en écriture ici)');
+  || '(0108, mission J), other_payment_gap (0138, mission RS ; fermée en écriture par '
+  || 'tests_receipts_gaps_loss.sql) sont les seules vues ajoutées depuis la mission 5a (une vue '
+  || 'nouvelle doit être fermée en écriture ici)');
 -- edge_device_seq_acked (0063) : lecture étroite des terminaux de l'événement de la passerelle appelante. Ni PUBLIC ni
 -- aucun rôle cashless_* autre que cashless_app n'y écrit. cashless_app : roles.sql lui redonne arw sur toutes les vues
 -- (WP09 le retire) ; l'écriture est donc seulement bornée ici pour les autres rôles, et reste à fermer en WP09.

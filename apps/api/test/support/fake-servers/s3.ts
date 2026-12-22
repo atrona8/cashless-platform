@@ -108,6 +108,12 @@ export async function startFakeS3(bucket = 'cashless-seals-test'): Promise<FakeS
     }
     if (req.method === 'DELETE' && objects.get(key)?.lockMode === 'COMPLIANCE')
       return xmlError(res, 403, 'AccessDenied', 'objet verrouillé');
+    // Objet non verrouillé (photos, ADR-417) : supprimé ; un absent répond comme S3, sans erreur.
+    if (req.method === 'DELETE') {
+      objects.delete(key);
+      res.statusCode = 204;
+      return void res.end();
+    }
     return xmlError(res, 405, 'MethodNotAllowed', 'méthode non simulée');
   };
   const server = await startFakeServer(handler);

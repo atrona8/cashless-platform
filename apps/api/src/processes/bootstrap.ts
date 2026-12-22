@@ -50,6 +50,8 @@ import {
   ATTESTATION_VERIFIER,
   DEVICE_CA,
   EDGE_CA,
+  PHOTO_ACCESS,
+  PHOTO_ERASER,
   SEAL_COPY,
   TOKEN_SIGNER,
 } from '../security/port-tokens';
@@ -87,6 +89,9 @@ export function assertProcessIsSafe(app: INestApplicationContext): AppConfig {
     'le coffre des secrets PSP': optional(app, PSP_SECRET_STORE),
     'le processeur d’opérations hors ligne': optional(app, OFFLINE_OPERATION_PROCESSOR),
     'la copie externe des scellements': optional(app, SEAL_COPY),
+    // ADR-417 : un seul des deux existe dans un processus.
+    'le stockage des photos (écriture et lecture)': optional(app, PHOTO_ACCESS),
+    'le stockage des photos (effacement)': optional(app, PHOTO_ERASER),
     'l’envoi des e-mails d’essai': optional(app, MAIL_SENDER),
     // Mission 14m, WP07 (règle 2) : SMS du prestataire et horloge des rappels (faux d'essai).
     'l’envoi des SMS du prestataire': optional(app, SMS_SENDER),

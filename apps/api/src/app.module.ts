@@ -62,6 +62,9 @@ import { VendorPinModule } from './vendor-pin/vendor-pin.module';
 import { VendorsModule } from './vendors/vendors.module';
 import { MeModule } from './customer-app/me.module';
 import { ProfilePhoneModule } from './profile/phone/profile-phone.module';
+import { PhotoStoreModule } from './receipts/photo-store.module';
+import { ReceiptsModule } from './receipts/receipts.module';
+import { ReceiptVaultModule } from './receipts/receipt-vault';
 import { RequestIdMiddleware } from './http/request-id.middleware';
 import { PlatformModule } from './organization/platform/platform.module';
 import { ClosedDaysModule } from './platform/closed-days/closed-days.module';
@@ -75,6 +78,11 @@ import { WorkerRegistry } from './processes/worker';
     IbanVaultModule,
     // Mission K (WP05) : coffre de la photo du profil (OP-N326), processus public seulement.
     ProfileVaultModule,
+    // Mission RS (WP07) : coffre des photos de reçus (OP-N324), processus public seulement.
+    ReceiptVaultModule,
+    // Mission RS (WP07, ADR-417) : stockage des photos, écrire et lire seulement.
+    PhotoStoreModule,
+    ReceiptsModule,
     HealthModule,
     IdempotencyModule,
     IdentityModule,

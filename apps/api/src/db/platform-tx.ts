@@ -12,6 +12,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { Pool } from 'pg';
 import { PG_PLATFORM_POOL } from './pool.token';
 import type { TxClient } from './tenant-tx';
+import { markTransaction } from './tx-scope';
 
 @Injectable()
 export class PlatformTx {
@@ -22,7 +23,7 @@ export class PlatformTx {
     try {
       await client.query('BEGIN');
       await client.query("SELECT set_config('app.scope', 'platform', true)");
-      const result = await fn(client);
+      const result = await markTransaction(() => fn(client));
       await client.query('COMMIT');
       return result;
     } catch (error) {
