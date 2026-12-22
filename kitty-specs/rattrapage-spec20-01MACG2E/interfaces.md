@@ -119,7 +119,7 @@ Chaque ajout et retrait est pinné dans `contract-baseline.json` avec `Décision
 - `ops_prepare_due_payouts` et `validate_payout` exigent les six étapes de clôture (`closing_step`) : ignoré à la préparation, `CL098` à
   la validation.
 - `requestPayoutBatch` sur `PLATFORM` : `OPERATOR` refusé (`CL098`) ; `PLATFORM` et `LEGAL` admis, à deux personnes.
-- `reject_payout_result(p_payout uuid, p_reason text, p_actor uuid)` (WP14) : résultat saisi et non validé seulement (`CL098` sinon) ;
+- `reject_payout_result(p_payout uuid, p_reason text, p_entry_no int, p_actor uuid)`, `validate_payout_result(p_payout uuid, p_entry_no int, p_actor uuid)` (WP14) : résultat saisi et non validé seulement (`CL098` sinon) ;
   motif de 1 à 500 caractères (`CL001`) ; efface la saisie, garde sa trace, permet une nouvelle saisie.
 - `POST /payouts/{payout_id}/result/reject`, `rejectPayoutResult`, `PLATFORM_ADMIN`, corps `{ reason }`, réponse `Payout` (WP15 : contrat, API ;
   WP16 : bouton « Refuser la saisie »). Ajout rétrocompatible, accepté par le porteur le 22/12/2026.
