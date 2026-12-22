@@ -273,6 +273,21 @@ grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son �
     `RECONCILING` et `SETTLING` ;
   - 500 au lieu d'un refus de validation : curseur forgé `t="1"` ou `"2026"` (`other-payment-gaps.service.ts:80`, même défaut dans
     `cash-deposit-list`), motif avec un caractère NUL ou un surrogate isolé (`reasonOf`).
-  - **En attente du porteur** : une ligne de relevé arrivée après une perte confirmée se rapproche (200) et la perte reste écrite.
-    Ne rien coder avant sa réponse.
+  - une ligne de relevé arrivée après une perte confirmée : décidé, voir ADR-420 ci-dessous.
   - **Relecture humaine** : `other-payment-loss-action.ts`, `ledger/builders/closing/backoffice.ts`.
+- **ADR-420 (22/12/2026), décisions du porteur** ; elle prime sur les prompts et les interfaces.
+  - **WP15** : points 2, 7 et 8, avec les corrections de sa relecture ; le commit du contrat porte `Décision du porteur : 22/12/2026 ADR-420`.
+  - **WP19** : point 3 (garde de rapprochement dans `0138`, à la main et à l'import) ; point 4 (`SETTLING` dans `0141`) ; test de borne du point 1,
+    et commentaire « aucun oracle » d'`enrollment_code_limit` (`0141`) à corriger.
+- **WP17 approuvé (22/12/2026)**. **WP19** : `enrollment.spec.ts:969`, ajouter dans `compile`
+  `.overrideProvider(PHOTO_ACCESS).useValue({ isFake: false })` (`PHOTO_ACCESS` de `security/port-tokens`) ; `notifier/messages.ts`,
+  « pendiente de el cierre » devient « del cierre » ; commentaire périmé de `purge.spec.ts` ; tests pgTAP qui tombent si `0141` n'appelle
+  plus `ops_reminder_realign` ou n'abandonne plus les SMS et WhatsApp en attente ; description de `payout-overdue.worker.ts`.
+  **WP20** : précontrôle d'essais non atomique (seuil 3, 40 essais simultanés : 37 réponses 400), antérieur ; SPEC §3.4 omet
+  `setOrganizerOfflinePolicy` ; `setDeviceOfflinePolicy` reste immédiat (ADR-373) contre FR-403 ; comptage d'une session d'autrui fermé
+  par l'API seule (WP09), pas par la base. **WP18** : textes des trois alertes en cinq langues, deux réglages d'enrôlement au catalogue ;
+  le contrat des alertes n'a que `kind`, `count` et `event_id` : ne pas l'étendre.
+- **WP15 vers WP16** : garder le corps de `validatePayoutResult` au relais (lane i a `'none'`) ; ne pas grouper les versements par
+  `approval_request_id` quand il est nul ; l'échec validé par le valideur du versement rend `403` générique : proposer refuser puis ressaisir.
+- **Relecture humaine en plus** : `0140`, `0141`, `post-roles.sql` §29-30, `payouts/payout-target.ts`, `payouts/payouts.service.ts`,
+  `identity/identity-tenant-context.ts`, `closing/cash.ts`, `cash-sessions.service.ts`.

@@ -863,6 +863,8 @@ ADR des patchs renumérotés 243 à 306. Puis :
   de profil comprises (mission PS) ; versements `PLATFORM` : redevance et casse légale demandées à deux, résultat mal saisi
   refusable (ADR-418), droit changé après préparation à trancher (OP-N381) ; annulation partielle d'un achat « Autre »
   à fermer avant toute route qui la permettrait (OP-N379) ;
+  décisions d'ADR-420 : compte légal payable par l'API, lectures de la plateforme journalisées, rapprochement refusé après
+  une perte (annulation de perte à venir, OP-N384), langue préférée du personnel à venir (OP-N383) ;
 - D. Un bracelet = un événement, activation au premier crédit, `deposit_policy` ; passage `RETIRED` placé après la casse
   écrite en tête du règlement par B ;
 - E. Personnel et droits (réduction de droits Q1, connexion du personnel, `createApprovalToken`) ; code d'activation d'un caissier

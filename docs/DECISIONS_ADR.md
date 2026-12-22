@@ -7783,3 +7783,20 @@ le fait apparaître après coup.
 - **Risque.** Avec un accès SQL sous `cashless_app` seulement : un écart pourrait être masqué par une contre-passation de 1 XOF. Aucun chemin par l'API.
 - **Condition de levée** : avant toute route qui contre-passe un achat « Autre ». Soit la contre-passation partielle est refusée, soit le reste demeure en écart et la perte se borne à ce reste. **Mission qui lève** : celle qui ajoute cette route.
 - **Test de borne** : WP19 vérifie qu'aucune route de l'API n'écrit de `REVERSAL` sur un `TOPUP_OTHER`.
+
+## ADR-420 — Décisions issues des relectures de WP09, WP10, WP15 et WP17
+
+- **Statut** : Acceptée, décisions du porteur du 22/12/2026 (mission RS). Complète ADR-313, ADR-315, ADR-351, ADR-413, ADR-414 et ADR-418.
+- **Décision.**
+  1. **Essais d'enrôlement (écart accepté, OP-N382).** Le réglage de 3 à 10 vaut pour un code ouvert ; inconnu, utilisé ou expiré, le seuil reste à 6. Le moment du `429` peut donc révéler qu'un code est ouvert.
+  2. **Versement `PREPARED`.** `Payout.approval_request_id` et `Payout.approved_by` restent présents et valent `null` tant que personne n'a validé.
+  3. **Argent reçu après une perte (OP-N384).** Le rapprochement est refusé (`409 CONFLICT_STATE`), la ligne reste non rapprochée et visible. L'import d'un relevé n'échoue pas pour autant.
+  4. **Rappels en `SETTLING`.** Mêmes échéances et même escalade que `CLOSING` et `RECONCILING`.
+  5. **Langue des rappels (OP-N383).** Reportée à une mission suivante.
+  6. **Moyen « Autre » sans achat.** Un total non nul déclaré est refusé ; la SPEC §11.2, qui en faisait un surplus, est corrigée.
+  7. **Lectures de la plateforme.** Toute lecture d'un versement ou de son justificatif par une personne de la plateforme chez un prestataire est journalisée au nom de cette personne (condition d'ADR-315).
+  8. **Compte légal.** `requestPayoutBatch` accepte une ligne `LEGAL`, sans titulaire, sur un grand livre `PLATFORM`, avec les droits et les deux personnes d'ADR-418. Sans cela, la casse due au compte légal n'a aucune voie par l'API et le grand livre reste `CLOSING` après la clôture (§12.1).
+- **Risque.** (1) Un attaquant qui connaît le réglage distingue un code ouvert d'un code inconnu ; faible, les codes font environ 60 bits et la limite par adresse demeure. (3) La perte reste à la charge du payeur jusqu'à une annulation. (6) Un vrai surplus sur ce moyen se traite hors du comptage. (8) La destination du compte légal est saisie par le demandeur et contrôlée par la seconde personne.
+- **Portée par** : WP15 (2, 7, 8), WP19 (1 pour le test, 3, 4), WP09 (6, déjà codé).
+- **Condition de levée** : OP-N382, mission HE ; OP-N383, mission sur le compte du personnel ; OP-N384, mission qui ajoute l'annulation d'une perte, avant le premier événement `PLATFORM` réel.
+- **Tests de borne.** (1) Seuil refusé hors de 3 à 10 ; un code non ouvert est refusé après 6 échecs quel que soit le réglage, et les réponses avant le seuil sont identiques. (3) Un achat en perte n'est jamais rapproché, à la main ou à l'import. (7) Chaque lecture de la plateforme laisse une ligne au journal. (8) Une même personne ne demande et n'approuve pas ; jamais plus que le solde du compte légal.
