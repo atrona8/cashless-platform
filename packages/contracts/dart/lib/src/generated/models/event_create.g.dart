@@ -13,6 +13,10 @@ EventCreate _$EventCreateFromJson(Map<String, dynamic> json) => EventCreate(
   timezone: json['timezone'] as String,
   jurisdictionId: json['jurisdiction_id'] as String,
   fundsHolder: $enumDecode(_$FundsHolderEnumMap, json['funds_holder']),
+  otherPaymentProofThreshold:
+      (json['other_payment_proof_threshold'] as num?)?.toInt() ?? 10000,
+  otherPaymentSupervisorThreshold:
+      (json['other_payment_supervisor_threshold'] as num?)?.toInt() ?? 50000,
   startsAt: json['starts_at'] == null
       ? null
       : DateTime.parse(json['starts_at'] as String),
@@ -53,6 +57,9 @@ Map<String, dynamic> _$EventCreateToJson(EventCreate instance) =>
       'activation_modes': instance.activationModes,
       'lost_media_policy': instance.lostMediaPolicy,
       'deposit_cash_return_single_max': instance.depositCashReturnSingleMax,
+      'other_payment_proof_threshold': instance.otherPaymentProofThreshold,
+      'other_payment_supervisor_threshold':
+          instance.otherPaymentSupervisorThreshold,
       'reversal_window_minutes': instance.reversalWindowMinutes,
     };
 

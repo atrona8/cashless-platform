@@ -34,6 +34,11 @@ Contract _$ContractFromJson(Map<String, dynamic> json) => Contract(
     json['cash_diff_bearer'],
   ),
   breakageOrganizerBps: (json['breakage_organizer_bps'] as num?)?.toInt(),
+  payoutDelay: (json['payout_delay'] as num?)?.toInt(),
+  payoutDayType: $enumDecodeNullable(
+    _$ContractPayoutDayTypeEnumMap,
+    json['payout_day_type'],
+  ),
 );
 
 Map<String, dynamic> _$ContractToJson(Contract instance) => <String, dynamic>{
@@ -49,6 +54,8 @@ Map<String, dynamic> _$ContractToJson(Contract instance) => <String, dynamic>{
   'breakage_organizer_bps': instance.breakageOrganizerBps,
   'operator_fee_basis': instance.operatorFeeBasis,
   'chargeback_bearer': instance.chargebackBearer,
+  'payout_delay': instance.payoutDelay,
+  'payout_day_type': instance.payoutDayType,
 };
 
 const _$ContractKindEnumMap = {
@@ -82,4 +89,10 @@ const _$ContractCashDiffBearerEnumMap = {
   ContractCashDiffBearer.organizer: 'ORGANIZER',
   ContractCashDiffBearer.valueOperator: 'OPERATOR',
   ContractCashDiffBearer.valueNull: null,
+};
+
+const _$ContractPayoutDayTypeEnumMap = {
+  ContractPayoutDayType.business: 'BUSINESS',
+  ContractPayoutDayType.calendar: 'CALENDAR',
+  ContractPayoutDayType.valueNull: null,
 };

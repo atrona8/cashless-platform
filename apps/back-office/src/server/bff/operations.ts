@@ -1,4 +1,4 @@
-// Sécurité : liste fermée des 235 opérations relayées vers l'API (R-05, C-001) ; le reste rend 404.
+// Sécurité : liste fermée des 241 opérations relayées vers l'API (R-05, C-001) ; le reste rend 404.
 // Le relais ne juge d'aucun droit (NFR-002) : l'API juge. À faire relire par une personne.
 
 export interface BffOperation {
@@ -591,6 +591,17 @@ export const BFF_OPERATIONS = {
   requestDeskDebtWriteoff: post('/ledgers/{ledger_id}/desk-debt-writeoffs/approval-requests', [
     'ledger_id',
   ]),
+  // Mission RS (ADR-351, ADR-413) : achats « Autre » (écarts, perte à deux) et versement unique de la plateforme.
+  // La photo du reçu (`getOtherPaymentReceipt`, image) n'est pas relayée ici : elle a son relais propre (WP11).
+  listOtherPaymentGaps: get('/ledgers/{ledger_id}/other-payments/gaps', ['ledger_id'], [...PAGE]),
+  requestOtherPaymentLoss: post(
+    '/ledgers/{ledger_id}/other-payments/{other_payment_id}/loss/approval-requests',
+    ['ledger_id', 'other_payment_id'],
+  ),
+  validatePayout: post('/payouts/{payout_id}/validation', ['payout_id'], 'none'),
+  blockPayout: post('/payouts/{payout_id}/block', ['payout_id']),
+  unblockPayout: post('/payouts/{payout_id}/unblock', ['payout_id'], 'none'),
+  validatePayoutResult: post('/payouts/{payout_id}/result-validation', ['payout_id'], 'none'),
   listFeeRules: get(`${OP}/fee-rules`, ['operator_id'], ['scope_type', 'scope_id', ...PAGE]),
   createFeeRule: post(`${OP}/fee-rules`, ['operator_id']),
   replaceFeeRule: post(`${OP}/fee-rules/{fee_rule_id}/replacements`, [

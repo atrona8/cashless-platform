@@ -5,6 +5,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'jurisdiction_profile_breakage_destination.dart';
+import 'jurisdiction_profile_default_payout_day_type.dart';
 import 'provisional_fields.dart';
 
 part 'jurisdiction_profile.g.dart';
@@ -28,6 +29,9 @@ class JurisdictionProfile {
     this.unidentifiedMaxBalance,
     this.unidentifiedMonthlyLimit,
     this.identifiedMonthlyLimit,
+    this.defaultPayoutDelay,
+    this.defaultPayoutDayType,
+    this.payoutDelayMax,
   });
 
   factory JurisdictionProfile.fromJson(Map<String, Object?> json) =>
@@ -59,6 +63,18 @@ class JurisdictionProfile {
 
   /// Taxes (`taxes`), arrondis et autres règles du pays.
   final dynamic rules;
+
+  /// Délai de versement par défaut, en jours (3 par défaut).
+  @JsonKey(name: 'default_payout_delay')
+  final int? defaultPayoutDelay;
+
+  /// Type de jours du délai par défaut (`BUSINESS` par défaut).
+  @JsonKey(name: 'default_payout_day_type')
+  final JurisdictionProfileDefaultPayoutDayType? defaultPayoutDayType;
+
+  /// Délai de versement maximal d'un contrat, en jours (30 par défaut).
+  @JsonKey(name: 'payout_delay_max')
+  final int? payoutDelayMax;
 
   /// Champs dont la valeur est un défaut provisoire de §17.2, à confirmer ; vide si tout a été saisi.
   @JsonKey(name: 'provisional_fields')

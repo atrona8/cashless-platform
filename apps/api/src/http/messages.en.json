@@ -434,5 +434,53 @@
   "USER_HAS_OTHER_MANAGERS": {
     "title": "Deactivation refused",
     "detail": "You cannot deactivate this person. Contact the operator administrator."
+  },
+  "OTHER_PAYMENT_NOT_ALLOWED": {
+    "title": "Other payment not allowed",
+    "detail": "Other payment not allowed here."
+  },
+  "OTHER_PAYMENT_PROOF_REQUIRED": {
+    "title": "Proof of payment required",
+    "detail": "Proof of payment is required."
+  },
+  "OTHER_COUNT_MISSING": {
+    "title": "Declared total missing",
+    "detail": "Declared total missing for a method."
+  },
+  "RECEIPT_INVALID": {
+    "title": "Receipt photo rejected",
+    "detail": "Receipt photo rejected (format or size)."
+  },
+  "BREAKAGE_MISMATCH": {
+    "title": "Confirmed breakage differs",
+    "detail": "The confirmed breakage does not match the remaining paid balance."
+  },
+  "BREAKAGE_CONFIRMATION_REQUIRED": {
+    "title": "Breakage confirmation required",
+    "detail": "A paid balance remains on this media: confirm the breakage amount."
+  },
+  "DEPOSIT_NOT_REFUNDABLE": {
+    "title": "Deposit not refundable",
+    "detail": "The deposit of this mode is never refunded."
+  },
+  "DEPOSIT_FROZEN": {
+    "title": "Deposit frozen",
+    "detail": "The deposit can no longer change once the event is published."
+  },
+  "PAYOUT_TRANSITION_REFUSED": {
+    "title": "Payout transition refused",
+    "detail": "This payout cannot move to that state."
+  },
+  "PAYOUT_SAME_PERSON": {
+    "title": "Another person must validate",
+    "detail": "The result must be validated by someone other than the person who entered it."
+  },
+  "CLOSED_DAY_LOCKED": {
+    "title": "Closed day locked",
+    "detail": "This closed day is past or has dated a payout: it can no longer be removed."
+  },
+  "ROYALTY_PAYOUT_MISMATCH": {
+    "title": "Payout link mismatch",
+    "detail": "The royalty requires a confirmed payout of the same event and amount, not already linked."
   }
 }
