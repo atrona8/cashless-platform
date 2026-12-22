@@ -859,7 +859,10 @@ ADR des patchs renumérotés 243 à 306. Puis :
   `ORGANIZER_ADMIN` et `OPERATOR_ADMIN`, seuils de l'organisateur sous plafond du prestataire ; OP-N325 (durée de garde
   d'une photo jamais rapprochée, achat contre-passé compris (ADR-416), à la recette avec le juriste) ; demande du porteur du 22/12/2026 :
   archiver les photos à 90 jours dans un stockage objet de la plateforme au lieu de les effacer, **si le juriste le permet**
-  (OP-N380, mission AR) ;
+  (OP-N380, mission AR) ; **stockage S3 privé au lieu de la base** (ADR-417, décision du porteur du 22/12/2026), photos
+  de profil comprises (mission PS) ; versements `PLATFORM` : redevance et casse légale demandées à deux, résultat mal saisi
+  refusable (ADR-418), droit changé après préparation à trancher (OP-N381) ; annulation partielle d'un achat « Autre »
+  à fermer avant toute route qui la permettrait (OP-N379) ;
 - D. Un bracelet = un événement, activation au premier crédit, `deposit_policy` ; passage `RETIRED` placé après la casse
   écrite en tête du règlement par B ;
 - E. Personnel et droits (réduction de droits Q1, connexion du personnel, `createApprovalToken`) ; code d'activation d'un caissier

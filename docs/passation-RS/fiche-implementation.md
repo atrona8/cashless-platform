@@ -205,3 +205,27 @@ grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son �
     chacun ; la garde de la contre-passation après perte est en base, plus à écrire dans WP10.
   - **WP07** : `purge_receipt_photos` borne la date à l'heure du serveur : les tests ne simulent pas l'échéance par une date
     future, ils posent une échéance passée.
+- **Constats de WP07 (22/12/2026)** :
+  - **WP08** : `ReceiptsService.store(tx, otherPaymentId, operatorId, base64)`, dans la transaction de l'achat ; il lève
+    `ReceiptRejectedError`, à traduire en `RECEIPT_INVALID`.
+  - **WP11** : régénérer `audit-codes` du back-office (`RECEIPT_VIEWED`).
+  - **WP20** : consigner dans OP-N324 et ADR-352 que l'anneau des photos est lu par le seul processus public
+    (`receiptKeyringSettings()`, hors `loadConfig`) ; ajouter `RECEIPT_KEYRING` et `RECEIPT_ACTIVE_KID` à la configuration de
+    production décrite pour l'hébergement.
+- **Photos dans S3 (22/12/2026, ADR-417)** : `interfaces-guichet.md` §9 (E5) prime sur les consignes précédentes de WP05 et WP07 et
+  sur leurs prompts. **WP08** : `prepare` avant la transaction de l'achat, `attach` dedans ; `record_other_payment` reçoit donc
+  l'identifiant de l'achat en premier paramètre. Au rejeu, s'il rend un autre identifiant, ne pas appeler `attach` : l'envoi en trop
+  est effacé après 24 heures.
+- **Constats de WP14 (22/12/2026), pour WP15** : traduire `CL098` (aujourd'hui un `500`, 3 tests d'`operator-payout` rouges) ; appeler
+  `enter_payout_result` et `validate_payout_result` ; `royalty_line_transition` a 7 arguments ; passer `operator_id` aux jours fermés du
+  prestataire ; planifier `ops_prepare_due_payouts` ; `Payout` du contrat exige `approval_request_id` et `approved_by`, absents d'un
+  versement `PREPARED` : le signaler à l'orchestrateur avant de toucher au contrat ; un versement préparé n'a ni IBAN ni destinataire.
+- **Verrou du serveur de test (22/12/2026)** : `reset-db.sh`, tout rejeu de `roles.sql` ou `post-roles.sql` et toute mutation de droits
+  passent par `bash <R>/docs/passation-RS/scripts/base-seule.sh <commande>` ; `pgtap-par.sh` prend ce verrou lui-même. Il attend son
+  tour 9 minutes au plus (délai Bash de 600000 ms) ; code 75 : relancer. Il remplace la vérification par `pgrep`.
+- **ADR-418 (22/12/2026)** : `interfaces.md`, dernière section, prime pour WP14, WP15 et WP16. **WP15** ajoute `rejectPayoutResult` au contrat,
+  corrige la description de `requestPayoutBatch` (refus pour `OPERATOR` seulement) et met dans son commit la ligne
+  `Décision du porteur : 22/12/2026 ADR-418`.
+- **WP19** (OP-N379, ADR-419) : un test prouve qu'aucune route de l'API n'écrit de `REVERSAL` sur un `TOPUP_OTHER`.
+- **WP14 → WP15** : les tests Jest qui préparent ou valident un versement `PLATFORM` doivent poser les six `closing_step` ;
+  `validatePayoutResult` et `rejectPayoutResult` prennent `result_entry_no` (`interfaces.md`, dernière section).

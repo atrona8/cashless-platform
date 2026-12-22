@@ -4,6 +4,7 @@
 # Usage : PGDATABASE=cashless_wpXX PARTS=4 bash pgtap-par.sh   (racine d'une lane, base remise à zéro, sans connexion)
 set -u
 D=$(cd "$(dirname "$0")" && pwd)
+[ "${CASHLESS_ROLES_VERROU:-}" = 1 ] || exec bash "$D/base-seule.sh" bash "$D/pgtap-par.sh" "$@"
 export PGHOST=${PGHOST:-127.0.0.1} PGPORT=${PGPORT:-5433} PGUSER=${PGUSER:-postgres}
 B=/Library/PostgreSQL/18/bin
 SRC=${PGDATABASE:?PGDATABASE obligatoire}
