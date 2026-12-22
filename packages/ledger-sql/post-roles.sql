@@ -1592,7 +1592,7 @@ REVOKE ALL ON FUNCTION
   contract_payout_delay_guard(), event_payout_delay_guard(), payout_schedule(uuid),
   payout_due_date(uuid), payout_system_actor(), payout_require_platform_admin(uuid),
   payout_operator_entitlement(uuid), payout_transition_guard(),
-  settle_payout_core(uuid, text, text, text, uuid),
+  settle_payout_core(uuid, text, text, text, uuid), payout_closing_done(uuid),
   create_payout_batch_core(uuid, uuid, jsonb, uuid, uuid),
   closed_day_remove_guard(), royalty_payout_link_guard()
   FROM PUBLIC, cashless_app, cashless_platform, cashless_maint;
@@ -1600,6 +1600,7 @@ GRANT EXECUTE ON FUNCTION ops_prepare_due_payouts(timestamptz) TO cashless_maint
 GRANT EXECUTE ON FUNCTION
   validate_payout(uuid, uuid), block_payout(uuid, text, uuid), unblock_payout(uuid, uuid),
   enter_payout_result(uuid, text, text, text, uuid), validate_payout_result(uuid, uuid),
+  reject_payout_result(uuid, text, uuid),
   settle_payout(uuid, text, text, text, uuid),
   create_payout_batch(uuid, uuid, jsonb, uuid, uuid),
   royalty_line_transition(uuid, text, uuid, text, date, text, uuid)

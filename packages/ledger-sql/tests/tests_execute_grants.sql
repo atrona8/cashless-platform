@@ -255,6 +255,7 @@ SELECT is(pg_temp.fns('cashless_app'), pg_temp.sigs(ARRAY[
   -- deux personnes, redevance liée à son versement
   'validate_payout(uuid,uuid)', 'block_payout(uuid,text,uuid)', 'unblock_payout(uuid,uuid)',
   'enter_payout_result(uuid,text,text,text,uuid)', 'validate_payout_result(uuid,uuid)',
+  'reject_payout_result(uuid,text,uuid)',
   'royalty_line_transition(uuid,text,uuid,text,date,text,uuid)'
 ]::text[]::regprocedure[]),
   'cashless_app : liste exacte des fonctions exécutables');
@@ -358,6 +359,7 @@ SELECT ok(NOT has_function_privilege('cashless_app', f, 'EXECUTE'),
                     'payout_schedule(uuid)', 'payout_due_date(uuid)',
                     'payout_operator_entitlement(uuid)', 'payout_require_platform_admin(uuid)',
                     'closed_day_remove_guard()', 'royalty_payout_link_guard()',
+                    'payout_closing_done(uuid)',
                     'ops_ledger_controls(text)', 'ops_overdue_payouts(interval)',
                     'ops_unmatched_statements(interval)', 'ops_new_open_anomalies(timestamptz)',
                     'ops_raise_alert(integer,jsonb)', 'ops_long_transactions(interval)']) f;

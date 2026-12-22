@@ -73,8 +73,28 @@ SELECT pg_temp.id(e), pg_temp.id(o), pg_temp.id(g), 'Événement ' || e, 'XOF', 
    ('14e07', '14a01', '14b01', 'SETTLING', 'PLATFORM', '2026-01-02 22:00+00', NULL),
    ('14e08', '14a01', '14b01', 'SETTLING', 'PLATFORM', '2026-01-02 22:00+00', NULL),
    ('14e09', '14a02', '14b02', 'SETTLING', 'PLATFORM', '2026-01-02 22:00+00', NULL),
-   ('14e10', '14a01', '14b01', 'SETTLING', 'PLATFORM', '2026-01-02 22:00+00', NULL))
+   ('14e10', '14a01', '14b01', 'SETTLING', 'PLATFORM', '2026-01-02 22:00+00', NULL),
+   ('14e11', '14a01', '14b01', 'SETTLING', 'PLATFORM', '2026-01-02 22:00+00', NULL),
+   ('14e12', '14a01', '14b01', 'SETTLING', 'PLATFORM', '2026-01-02 22:00+00', NULL))
    v(e, o, g, s, m, t, c);
+INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination)
+VALUES (pg_temp.id('14d02'), 'SN', 140002, '2026-01-01', 'LEGAL_ACCOUNT');
+INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,
+                   funds_holder, issuer, status, funds_model, ends_at)
+VALUES (pg_temp.id('14e15'), pg_temp.id('14a01'), pg_temp.id('14b01'), 'Événement 14e15', 'XOF',
+        'Africa/Dakar', pg_temp.id('14d02'), 'ORGANIZER', 'ORGANIZER', 'LIVE', 'PLATFORM',
+        '2026-01-02 22:00+00');
+-- Les six étapes de clôture (SPEC §12.1) ; e11 et e12 : PLATFORM_FEE manque.
+CREATE FUNCTION pg_temp.steps(p text, p_step text[]) RETURNS void LANGUAGE sql AS $$
+  INSERT INTO closing_step (operator_id, event_id, step, status, done_by)
+  SELECT e.operator_id, e.id, x, 'NOT_APPLICABLE', pg_temp.id('14c04')
+    FROM event e, unnest(p_step) x WHERE e.id = pg_temp.id(p)
+$$;
+SELECT pg_temp.steps(e, ARRAY['BREAKAGE', 'DEPOSIT_FORFEIT', 'PROMO_EXPIRY', 'PITCH_FEES',
+    'OPERATOR_FEE']) FROM unnest(ARRAY['14e01', '14e02', '14e03', '14e04', '14e05', '14e06',
+    '14e07', '14e08', '14e09', '14e10', '14e11', '14e12']) e;
+SELECT pg_temp.steps(e, ARRAY['PLATFORM_FEE']) FROM unnest(ARRAY['14e01', '14e02', '14e03',
+    '14e04', '14e05', '14e06', '14e07', '14e08', '14e09', '14e10']) e;
 INSERT INTO event_status_history (operator_id, event_id, from_status, to_status, actor_id,
                                   changed_at)
 SELECT e.operator_id, e.id, 'RECONCILING', 'SETTLING', pg_temp.id('14c04'),
@@ -96,7 +116,7 @@ LANGUAGE sql AS $$
     pg_temp.id(p), NULL, pg_temp.id('14c04'), pg_temp.id('14c05'))
 $$;
 SELECT open_event_ledger(pg_temp.id(e)) FROM unnest(ARRAY['14e01', '14e02', '14e03', '14e04',
-  '14e05', '14e06', '14e07', '14e08', '14e10']) e;
+  '14e05', '14e06', '14e07', '14e08', '14e10', '14e11', '14e12', '14e15']) e;
 SELECT set_config('app.operator_id', pg_temp.id('14a02')::text, true);
 SELECT open_event_ledger(pg_temp.id('14e09'));
 SELECT pg_temp.fund('14e09', 'L-OPE-CASSE', 90, 'f9');
@@ -109,7 +129,10 @@ SELECT pg_temp.fund('14e01', 'L-PLT-REDEV', 50, 'f3');
 SELECT pg_temp.fund('14e07', 'L-PLT-REDEV', 50, 'f3');
 SELECT pg_temp.fund('14e08', 'L-ORG-PROMO', -40, 'f1');
 SELECT pg_temp.fund('14e10', 'L-PLT-REDEV', 118, 'f1');
-SELECT pg_temp.fund(e, 'A-BANQUE', -20000, 'bank') FROM unnest(ARRAY['14e01', '14e03', '14e10']) e;
+SELECT pg_temp.fund(e, 'L-OPE-CASSE', 700, 'f1') FROM unnest(ARRAY['14e11', '14e12']) e;
+SELECT pg_temp.fund('14e15', 'L-LEGAL-CASSE', 90, 'f1');
+SELECT pg_temp.fund(e, 'A-BANQUE', -20000, 'bank')
+  FROM unnest(ARRAY['14e01', '14e03', '14e07', '14e10', '14e15']) e;
 
 -- 2. Jours fermés et date due ---------------------------------------------------------------------
 INSERT INTO closed_day (id, country_code, kind, weekday, label, created_by) VALUES
@@ -203,6 +226,31 @@ RESET SESSION AUTHORIZATION;
 SELECT is(ops_prepare_due_payouts(NULL), 1, 'le passage suivant relit le montant');
 SELECT is((pg_temp.po('14e02')).amount, 625::bigint, 'montant relu : 625');
 
+-- Les six étapes de clôture, à la préparation puis à la validation.
+SELECT is((SELECT count(*)::int FROM payout
+            WHERE ledger_id IN (pg_temp.lg('14e11'), pg_temp.lg('14e12'))), 0,
+  'étape de clôture manquante : rien n''est préparé');
+SELECT pg_temp.steps('14e11', ARRAY['PLATFORM_FEE']);
+SELECT is(ops_prepare_due_payouts(NULL), 1, 'la sixième étape faite : préparé');
+SELECT is((pg_temp.po('14e11')).amount, 700::bigint, 'e11 préparé pour 700');
+-- Ligne PREPARED posée à la main sur un événement sans ses six étapes, montant exact.
+INSERT INTO payout (operator_id, ledger_id, beneficiary_id, amount, method, status, initiated_by,
+                    initiated_at, origin_account_id, due_date, prepared_at, prepared_by_system)
+SELECT operator_id, pg_temp.lg('14e12'), beneficiary_id, 700, method, 'PREPARED', initiated_by,
+       initiated_at, pg_temp.acc('14e12', 'L-OPE-VERS'), due_date, prepared_at, true
+  FROM pg_temp.po('14e11');
+SET LOCAL SESSION AUTHORIZATION t140_app;
+SELECT is(pg_temp.code(format($$SELECT validate_payout(%L, %L)$$, (SELECT id FROM payout
+    WHERE ledger_id = pg_temp.lg('14e12')), pg_temp.id('14c01'))), 'CL098',
+  'étape de clôture manquante : validation refusée');
+RESET SESSION AUTHORIZATION;
+SELECT pg_temp.steps('14e12', ARRAY['PLATFORM_FEE']);
+SET LOCAL SESSION AUTHORIZATION t140_app;
+SELECT is(pg_temp.code(format($$SELECT validate_payout(%L, %L)$$, (SELECT id FROM payout
+    WHERE ledger_id = pg_temp.lg('14e12')), pg_temp.id('14c01'))), NULL,
+  'les six étapes faites : validé');
+RESET SESSION AUTHORIZATION;
+
 -- 4. Validation, blocage --------------------------------------------------------------------------
 CREATE TEMP TABLE ids AS SELECT e, (pg_temp.po(e)).id FROM unnest(ARRAY['14e01', '14e02', '14e03',
   '14e09']) e;
@@ -271,6 +319,48 @@ SELECT is(pg_temp.code($$SELECT enter_payout_result(pg_temp.pid('14e01'), 'CONFI
   pg_temp.id('14c01'))$$), 'CL001', 'référence requise');
 SELECT is(pg_temp.code($$SELECT validate_payout_result(pg_temp.pid('14e01'),
   pg_temp.id('14c02'))$$), 'CL098', 'aucun résultat saisi : rien à valider');
+-- Refus d'une saisie (ADR-418).
+SELECT is(pg_temp.code($$SELECT reject_payout_result(pg_temp.pid('14e01'), 'x',
+  pg_temp.id('14c01'))$$), 'CL098', 'rien de saisi : rien à refuser');
+SELECT is(pg_temp.code($$SELECT reject_payout_result(pg_temp.pid('14e02'), 'x',
+  pg_temp.id('14c01'))$$), 'CL098', 'pas de refus avant la validation du versement');
+SELECT is(pg_temp.code($$SELECT enter_payout_result(pg_temp.pid('14e01'), 'FAILED', NULL,
+  'saisie erronée', pg_temp.id('14c03'))$$), NULL, 'résultat saisi à tort');
+SELECT is(pg_temp.code($$SELECT reject_payout_result(pg_temp.pid('14e01'), 'erreur',
+  pg_temp.id('14c04'))$$), 'CL041', 'le prestataire ne refuse pas');
+SELECT is(pg_temp.code($$SELECT reject_payout_result(pg_temp.pid('14e01'), '  ',
+  pg_temp.id('14c01'))$$), 'CL001', 'refus : motif obligatoire');
+SELECT is(pg_temp.code($$SELECT reject_payout_result(pg_temp.pid('14e01'), NULL,
+  pg_temp.id('14c01'))$$), 'CL001', 'refus : motif NULL');
+SELECT is(pg_temp.code($$SELECT reject_payout_result(pg_temp.pid('14e01'), repeat('m', 501),
+  pg_temp.id('14c01'))$$), 'CL001', 'refus : 500 caractères au plus');
+SELECT is(pg_temp.code($$SELECT reject_payout_result(pg_temp.pid('14e09'), 'x',
+  pg_temp.id('14c01'))$$), 'P0002', 'refus hors du prestataire de la transaction : introuvable');
+RESET SESSION AUTHORIZATION;
+CREATE TEMP TABLE avant_refus AS
+  SELECT (SELECT count(*) FROM posting) AS p, (SELECT count(*) FROM journal_transaction) AS j;
+SET LOCAL SESSION AUTHORIZATION t140_app;
+SELECT is((SELECT status || '|' || coalesce(result_kind, '-') || '|'
+              || coalesce(result_entered_by::text, '-') || '|' || coalesce(result_reason, '-')
+             FROM reject_payout_result(pg_temp.pid('14e01'), ' erreur de saisie ',
+                                       pg_temp.id('14c01'))),
+  'INITIATED|-|-|-', 'refus : saisie effacée, toujours INITIATED');
+SELECT is(pg_temp.code($$SELECT validate_payout_result(pg_temp.pid('14e01'),
+  pg_temp.id('14c02'))$$), 'CL098', 'rien à valider après un refus');
+SELECT is(pg_temp.code($$SELECT reject_payout_result(pg_temp.pid('14e01'), 'x',
+  pg_temp.id('14c01'))$$), 'CL098', 'refusé une seule fois');
+RESET SESSION AUTHORIZATION;
+SELECT is((SELECT p || '|' || j FROM avant_refus),
+  (SELECT count(*) || '|' || (SELECT count(*) FROM journal_transaction) FROM posting),
+  'le refus n''écrit rien au grand livre');
+SELECT is((SELECT actor_id || '|' || actor_role || '|' || (before ->> 'result_kind') || '|'
+              || (before ->> 'result_reason') || '|' || (before ->> 'result_entered_by') || '|'
+              || (after ->> 'reason')
+             FROM audit_log WHERE action = 'PAYOUT_RESULT_REJECTED'
+              AND object_id = pg_temp.pid('14e01')::text),
+  pg_temp.id('14c01') || '|PLATFORM_ADMIN|FAILED|saisie erronée|' || pg_temp.id('14c03')
+    || '|erreur de saisie', 'la trace garde la saisie refusée, son auteur et le motif');
+SET LOCAL SESSION AUTHORIZATION t140_app;
 SELECT is((SELECT status || '|' || result_kind || '|' || result_entered_by
              FROM enter_payout_result(pg_temp.pid('14e01'), 'CONFIRMED', 'REF-1', NULL,
                                       pg_temp.id('14c02'))),
@@ -289,6 +379,8 @@ SELECT is((SELECT status || '|' || external_ref || '|' || confirmed_by
   'une autre personne valide (y compris celle qui a validé le versement, payé)');
 SELECT is(pg_temp.code($$SELECT validate_payout_result(pg_temp.pid('14e01'),
   pg_temp.id('14c03'))$$), 'CL098', 'validé une seule fois');
+SELECT is(pg_temp.code($$SELECT reject_payout_result(pg_temp.pid('14e01'), 'x',
+  pg_temp.id('14c03'))$$), 'CL098', 'un résultat validé ne se refuse pas');
 -- Échec : le valideur est aussi distinct de celui qui a validé le versement (ADR-214).
 SELECT is(pg_temp.code($$SELECT validate_payout(pg_temp.pid('14e03'), pg_temp.id('14c01'))$$), NULL,
   'e03 validé');
@@ -319,10 +411,12 @@ SELECT ok(EXISTS (SELECT 1 FROM ops_overdue_payouts(interval '-1 minute') o
 -- 6. Lot manuel -----------------------------------------------------------------------------------
 INSERT INTO approval_request (id, operator_id, action, target_id, payload, requested_by)
 SELECT pg_temp.id(r), pg_temp.id('14a01'), 'PAYOUT', pg_temp.lg(e), '{}', pg_temp.id('14c04')
-  FROM (VALUES ('14101', '14e06'), ('14102', '14e10'), ('14103', '14e04')) v(r, e);
+  FROM (VALUES ('14101', '14e06'), ('14102', '14e10'), ('14103', '14e04'), ('14104', '14e15'),
+               ('14105', '14e07')) v(r, e);
 UPDATE approval_request SET status = 'APPROVED', decided_by = pg_temp.id('14c05'), decided_at =
   now()
- WHERE id IN (pg_temp.id('14101'), pg_temp.id('14102'), pg_temp.id('14103'));
+ WHERE id IN (pg_temp.id('14101'), pg_temp.id('14102'), pg_temp.id('14103'), pg_temp.id('14104'),
+              pg_temp.id('14105'));
 CREATE FUNCTION pg_temp.batch(p text, p_req text, p_ben text, p_party text, p_amount bigint)
 RETURNS jsonb LANGUAGE sql AS $$
   SELECT create_payout_batch(pg_temp.lg(p), pg_temp.id(p_req), jsonb_build_array(
@@ -338,6 +432,10 @@ SELECT is(pg_temp.code($$SELECT pg_temp.batch('14e04', '14103', 'OPERATOR', '14a
   'LEGACY inchangé');
 SELECT is(pg_temp.code($$SELECT pg_temp.batch('14e10', '14102', 'PLATFORM', 'PLT', 118)$$), NULL,
   'PLATFORM : la redevance reste payée par le lot à deux personnes');
+SELECT is(pg_temp.code($$SELECT pg_temp.batch('14e15', '14104', 'LEGAL', '14a01', 90)$$), NULL,
+  'PLATFORM : la casse du compte légal reste demandée à deux');
+SELECT is(pg_temp.code($$SELECT pg_temp.batch('14e07', '14105', 'PLATFORM', 'PLT', 50)$$), NULL,
+  'e07 : redevance de 50 demandée');
 SELECT is(pg_temp.code($$SELECT create_payout_batch_core(pg_temp.lg('14e06'), pg_temp.id('14101'),
   '[]', pg_temp.id('14c04'), pg_temp.id('14c05'))$$), '42501', 'le noyau n''est pas exécutable');
 RESET SESSION AUTHORIZATION;
@@ -346,8 +444,10 @@ RESET SESSION AUTHORIZATION;
 INSERT INTO royalty_line (id, operator_id, event_id, event_name, operator_name, currency,
                           amount_ttc, amount_ht, amount_tax, status)
 SELECT pg_temp.id(l), pg_temp.id('14a01'), pg_temp.id(e), 'x', 'x', 'XOF', a, a, 0, 'TO_PAY'
-  FROM (VALUES ('14201', '14e10', 118), ('14202', '14e07', 118), ('14203', '14e06', 118)) v(l, e,
-  a);
+  FROM (VALUES ('14201', '14e10', 118), ('14202', '14e07', 118), ('14203', '14e06', 118),
+               ('14204', '14e01', 1000), ('14205', '14e04', 118)) v(l, e, a);
+CREATE TEMP TABLE plt7 AS SELECT id FROM payout WHERE ledger_id = pg_temp.lg('14e07');
+GRANT SELECT ON plt7 TO PUBLIC;
 CREATE TEMP TABLE plt AS SELECT id FROM payout WHERE ledger_id = pg_temp.lg('14e10');
 GRANT SELECT ON plt TO PUBLIC;
 CREATE FUNCTION pg_temp.pay(p_line text, p_payout uuid) RETURNS text LANGUAGE plpgsql AS $$
@@ -368,6 +468,17 @@ SELECT is(pg_temp.code($$SELECT enter_payout_result((SELECT id FROM plt), 'CONFI
 SELECT is(pg_temp.code($$SELECT validate_payout_result((SELECT id FROM plt),
   pg_temp.id('14c02'))$$), NULL, 'résultat de la redevance validé');
 SELECT is(pg_temp.pay('14202', (SELECT id FROM plt)), 'CL101', 'autre événement, même montant');
+SELECT is(pg_temp.code($$SELECT enter_payout_result((SELECT id FROM plt7), 'CONFIRMED', 'R7',
+  NULL, pg_temp.id('14c01'))$$), NULL, 'e07 : résultat saisi');
+SELECT is(pg_temp.code($$SELECT validate_payout_result((SELECT id FROM plt7),
+  pg_temp.id('14c02'))$$), NULL, 'e07 : résultat validé');
+SELECT is(pg_temp.pay('14202', (SELECT id FROM plt7)), 'CL101',
+  'versement confirmé à la plateforme, même événement, montant différent');
+SELECT is(pg_temp.pay('14204', pg_temp.pid('14e01')), 'CL101',
+  'versement confirmé au prestataire, même événement, même montant');
+SELECT is(pg_temp.pay('14205', (SELECT id FROM plt)), 'CL101',
+  'LEGACY : aucun versement lié à la ligne');
+SELECT is(pg_temp.pay('14205', NULL), NULL, 'LEGACY : paiement sans versement inchangé');
 SELECT is(pg_temp.pay('14201', (SELECT id FROM plt)), NULL, 'ligne payée avec son versement');
 RESET SESSION AUTHORIZATION;
 SELECT is((SELECT status || '|' || (payout_id = (SELECT id FROM plt))::text FROM royalty_line
@@ -379,7 +490,6 @@ SELECT is(pg_temp.code($$UPDATE royalty_line SET status = 'PAID', paid_on = curr
   WHERE id = pg_temp.id('14203')$$), 'CL101', 'garde : un versement ne paie pas une autre ligne');
 SELECT ok(EXISTS (SELECT 1 FROM pg_indexes WHERE indexname = 'royalty_line_payout'
                    AND indexdef LIKE 'CREATE UNIQUE%'), 'un versement, une ligne (unicité)');
--- Montant différent : ligne d'un second événement réglé avec son propre versement.
 SELECT is(pg_temp.code($$UPDATE royalty_line SET status = 'PAID', paid_on = current_date,
   payment_reference = 'R', paid_by = pg_temp.id('14c04') WHERE id = pg_temp.id('14202')$$), 'CL101',
   'garde : PAID sans versement refusé même hors fonction');
@@ -450,6 +560,8 @@ SELECT is(pg_temp.who(f), w, f) FROM (VALUES
   ('unblock_payout(uuid,uuid)', 'cashless_app'),
   ('enter_payout_result(uuid,text,text,text,uuid)', 'cashless_app'),
   ('validate_payout_result(uuid,uuid)', 'cashless_app'),
+  ('reject_payout_result(uuid,text,uuid)', 'cashless_app'),
+  ('payout_closing_done(uuid)', '-'),
   ('operator_payout_justification_for_platform(uuid,uuid)', 'cashless_platform'),
   ('settle_payout_core(uuid,text,text,text,uuid)', '-'),
   ('create_payout_batch_core(uuid,uuid,jsonb,uuid,uuid)', '-'),

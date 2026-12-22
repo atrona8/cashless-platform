@@ -427,6 +427,12 @@ SELECT pg_temp.id(u), 'PLATFORM_ADMIN', 'PLATFORM', NULL, NULL
 ALTER TABLE event DISABLE TRIGGER event_status_guard;   -- fixtures (annulé par ROLLBACK)
 UPDATE event SET status = 'SETTLING', ends_at = clock_timestamp() - interval '30 days'
  WHERE id IN (pg_temp.id('108e04'), pg_temp.id('108e05'));
+INSERT INTO closing_step (operator_id, event_id, step, status, done_by)
+SELECT operator_id, id, x, 'NOT_APPLICABLE', gen_random_uuid() FROM event,
+  unnest(ARRAY['BREAKAGE', 'DEPOSIT_FORFEIT', 'PROMO_EXPIRY', 'PITCH_FEES',
+               'OPERATOR_FEE', 'PLATFORM_FEE']) x
+ WHERE id IN (pg_temp.id('108e04'), pg_temp.id('108e05'))
+ ON CONFLICT DO NOTHING;
 SELECT ok(ops_prepare_due_payouts(NULL) >= 1, 'préparation par le système');
 SELECT is((SELECT amount FROM payout WHERE ledger_id = pg_temp.lg('108e05')), 600::bigint,
   'créance passée (400) retenue : versement préparé de 600, la somme signée des droits');
@@ -507,6 +513,12 @@ SELECT pg_temp.adj('108e08', 'g:bank', jsonb_build_array(pg_temp.ln('108e08', 'A
   pg_temp.ln('108e08', 'S-ATTENTE', -30000)));
 UPDATE event SET status = 'SETTLING', ends_at = clock_timestamp() - interval '30 days'
  WHERE id = pg_temp.id('108e08');
+INSERT INTO closing_step (operator_id, event_id, step, status, done_by)
+SELECT operator_id, id, x, 'NOT_APPLICABLE', gen_random_uuid() FROM event,
+  unnest(ARRAY['BREAKAGE', 'DEPOSIT_FORFEIT', 'PROMO_EXPIRY', 'PITCH_FEES',
+               'OPERATOR_FEE', 'PLATFORM_FEE']) x
+ WHERE id = pg_temp.id('108e08')
+ ON CONFLICT DO NOTHING;
 SELECT is(ops_prepare_due_payouts(NULL), 1, 'créance 5000 et droits 20000 : un versement préparé');
 SELECT is((SELECT amount FROM payout WHERE ledger_id = pg_temp.lg('108e08')), 15000::bigint,
   'créance 5000 et droits 20000 : montant 15000, créance retenue');

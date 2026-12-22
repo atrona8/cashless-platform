@@ -12,7 +12,8 @@
 --     auteurs distincts (système, personne de la plateforme) ;
 --   * create_payout_batch refuse, sur un grand livre PLATFORM, la seule ligne du prestataire (le
 --     versement unique) : les lignes PLATFORM (redevance) et LEGAL restent au lot à deux personnes,
---     sans quoi aucun événement avec redevance ne pourrait passer CLOSED.
+--     sans quoi aucun événement avec redevance ne pourrait passer CLOSED (ADR-418).
+-- ADR-418 : les six étapes de clôture précèdent tout versement ; un résultat saisi se refuse.
 
 -- 1. Colonnes -------------------------------------------------------------------------------------
 ALTER TABLE contract
@@ -220,6 +221,16 @@ LANGUAGE sql STABLE SET search_path = public, pg_temp AS $$
 $$;
 REVOKE ALL ON FUNCTION payout_operator_entitlement(uuid) FROM PUBLIC;
 
+-- SPEC §12.1, ADR-418 : les six étapes de clôture, PUIS les versements (closing_step, ajout seul).
+CREATE FUNCTION payout_closing_done(p_event uuid) RETURNS boolean
+LANGUAGE sql STABLE SET search_path = public, pg_temp AS $$
+  SELECT count(*) = 6 FROM closing_step
+   WHERE event_id = p_event
+     AND step IN ('BREAKAGE', 'DEPOSIT_FORFEIT', 'PROMO_EXPIRY', 'PITCH_FEES', 'OPERATOR_FEE',
+                  'PLATFORM_FEE')
+$$;
+REVOKE ALL ON FUNCTION payout_closing_done(uuid) FROM PUBLIC;
+
 -- 5. Justificatif ---------------------------------------------------------------------------------
 -- 0108 (versement initié : lignes de PAYOUT_INITIATED) plus le versement préparé ou bloqué (droits
 -- nets courants, ce que la validation soldera).
@@ -258,8 +269,9 @@ $$;
 REVOKE ALL ON FUNCTION operator_payout_justification_for_platform(uuid, uuid) FROM PUBLIC;
 
 -- 6. Transitions ----------------------------------------------------------------------------------
--- PREPARED <-> BLOCKED ; PREPARED -> INITIATED ; INITIATED : saisie du résultat une seule fois,
--- puis CONFIRMED ou FAILED. Le montant ne change que sur un versement PREPARED du système.
+-- PREPARED <-> BLOCKED ; PREPARED -> INITIATED ; INITIATED : saisie du résultat, effacée en bloc
+-- par un refus, puis CONFIRMED ou FAILED. Le montant ne change que sur un versement PREPARED
+-- du système.
 CREATE OR REPLACE FUNCTION payout_transition_guard() RETURNS trigger
 LANGUAGE plpgsql SET search_path = public, pg_temp AS $$
 DECLARE
@@ -280,6 +292,10 @@ BEGIN
     v_free := ARRAY['status', 'approved_by', 'initiated_tx_id', 'initiated_at'];
   ELSIF OLD.status = 'INITIATED' AND NEW.status = 'INITIATED' AND OLD.result_kind IS NULL
         AND NEW.result_kind IS NOT NULL THEN
+    v_free := ARRAY['result_entered_by', 'result_entered_at', 'result_kind', 'result_ref',
+                    'result_reason'];
+  ELSIF OLD.status = 'INITIATED' AND NEW.status = 'INITIATED' AND OLD.result_kind IS NOT NULL
+        AND NEW.result_kind IS NULL AND NEW.result_ref IS NULL AND NEW.result_reason IS NULL THEN
     v_free := ARRAY['result_entered_by', 'result_entered_at', 'result_kind', 'result_ref',
                     'result_reason'];
   ELSIF OLD.status = 'INITIATED' THEN
@@ -323,6 +339,7 @@ BEGIN
     PERFORM pg_advisory_xact_lock(hashtextextended('payout-prepare:' || c.ledger_id, 0));
     SELECT * INTO s FROM payout_schedule(c.event_id);
     CONTINUE WHEN s.due_date IS NULL OR s.due_date > (v_now AT TIME ZONE c.timezone)::date;
+    CONTINUE WHEN NOT payout_closing_done(c.event_id);
     v_amount := payout_operator_entitlement(c.ledger_id);
     CONTINUE WHEN v_amount <= 0;              -- aucun versement nul ou négatif
     SELECT * INTO po FROM payout
@@ -372,6 +389,10 @@ BEGIN
 
   IF po.status <> 'PREPARED' OR lg.funds_model <> 'PLATFORM' THEN
     RAISE EXCEPTION 'Versement : validation impossible depuis %', po.status USING ERRCODE = 'CL098';
+  END IF;
+  IF lg.scope_type <> 'EVENT' OR NOT payout_closing_done(lg.scope_id) THEN
+    RAISE EXCEPTION 'Versement : les six étapes de clôture ne sont pas faites'
+      USING ERRCODE = 'CL098';
   END IF;
   -- Montant relu au justificatif : il doit valoir exactement le montant préparé (les lignes soldent
   -- chaque droit). S'il a changé, le passage suivant de la préparation le relit.
@@ -465,8 +486,8 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION settle_payout(uuid, text, text, text, uuid) FROM PUBLIC;
 
--- Saisie unique : un rejeu identique rend la ligne ; toute autre saisie est refusée, pour que la
--- seconde personne valide bien ce qu'elle a lu.
+-- Une saisie à la fois : un rejeu identique rend la ligne ; toute autre saisie est refusée tant
+-- que la précédente n'a pas été refusée (reject_payout_result).
 CREATE FUNCTION enter_payout_result(p_payout uuid, p_outcome text, p_ref text, p_reason text,
                                     p_actor uuid)
 RETURNS payout LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
@@ -509,6 +530,39 @@ BEGIN
   RETURN po;
 END $$;
 REVOKE ALL ON FUNCTION enter_payout_result(uuid, text, text, text, uuid) FROM PUBLIC;
+
+-- Refus d'une saisie non validée (ADR-418) : la saisie est effacée et recopiée, avec le motif,
+-- dans le journal d'audit (chaîné, ajout seul). Aucune écriture au grand livre. Le verrou de ligne
+-- le met en série avec la validation.
+CREATE FUNCTION reject_payout_result(p_payout uuid, p_reason text, p_actor uuid) RETURNS payout
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+DECLARE po payout%ROWTYPE; v_reason text := nullif(btrim(coalesce(p_reason, '')), '');
+BEGIN
+  SELECT * INTO po FROM payout WHERE id = p_payout;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found'; END IF;
+  PERFORM assert_tenant(po.operator_id);
+  PERFORM payout_require_platform_admin(p_actor);
+  IF v_reason IS NULL OR char_length(v_reason) > 500 THEN
+    RAISE EXCEPTION 'Refus : motif de 1 à 500 caractères requis' USING ERRCODE = 'CL001';
+  END IF;
+  SELECT * INTO po FROM payout WHERE id = p_payout FOR UPDATE;
+  IF po.status <> 'INITIATED' OR po.result_kind IS NULL THEN
+    RAISE EXCEPTION 'Versement : aucun résultat à refuser (%)', po.status USING ERRCODE = 'CL098';
+  END IF;
+  INSERT INTO audit_log (operator_id, actor_id, actor_role, action, object_type, object_id, before,
+                         after, origin)
+  VALUES (po.operator_id, p_actor, 'PLATFORM_ADMIN', 'PAYOUT_RESULT_REJECTED', 'payout',
+          po.id::text,
+          jsonb_build_object('result_kind', po.result_kind, 'result_ref', po.result_ref,
+            'result_reason', po.result_reason, 'result_entered_by', po.result_entered_by,
+            'result_entered_at', po.result_entered_at),
+          jsonb_build_object('reason', v_reason), 'BACKOFFICE');
+  UPDATE payout SET result_entered_by = NULL, result_entered_at = NULL, result_kind = NULL,
+                    result_ref = NULL, result_reason = NULL
+   WHERE id = po.id RETURNING * INTO po;
+  RETURN po;
+END $$;
+REVOKE ALL ON FUNCTION reject_payout_result(uuid, text, uuid) FROM PUBLIC;
 
 -- La personne qui a saisi ne valide jamais (CL099). Échec : le noyau exige aussi un valideur
 -- distinct de celui qui a validé (ou préparé) le versement (ADR-214, CL041).
@@ -574,7 +628,7 @@ CREATE TRIGGER closed_day_remove_guard BEFORE DELETE ON closed_day
   FOR EACH ROW EXECUTE FUNCTION closed_day_remove_guard();
 
 -- 12. Redevance liée à un versement (CL101) -------------------------------------------------------
--- Événement PLATFORM seulement (LEGACY inchangé) : PAID exige un versement CONFIRMED au
+-- Événement LEGACY : aucun versement lié. Événement PLATFORM : PAID exige un versement CONFIRMED au
 -- bénéficiaire PLATFORM, du grand livre de l'événement, du même montant, lié à une seule ligne.
 CREATE FUNCTION royalty_payout_link_guard() RETURNS trigger
 LANGUAGE plpgsql SET search_path = public, pg_temp AS $$
@@ -582,6 +636,12 @@ BEGIN
   IF NEW.payout_id IS DISTINCT FROM OLD.payout_id
      AND NOT (OLD.status <> 'PAID' AND NEW.status = 'PAID') THEN
     RAISE EXCEPTION 'Redevance : le versement ne se lie qu''au paiement' USING ERRCODE = 'CL101';
+  END IF;
+  -- La clé étrangère ignore la RLS : hors modèle plateforme, aucun versement ne se lie.
+  IF NEW.payout_id IS NOT NULL AND NEW.payout_id IS DISTINCT FROM OLD.payout_id
+     AND NOT EXISTS (SELECT 1 FROM event WHERE id = NEW.event_id AND funds_model = 'PLATFORM') THEN
+    RAISE EXCEPTION 'Redevance : aucun versement lié hors modèle plateforme'
+      USING ERRCODE = 'CL101';
   END IF;
   IF NEW.status = 'PAID' AND OLD.status <> 'PAID'
      AND EXISTS (SELECT 1 FROM event WHERE id = NEW.event_id AND funds_model = 'PLATFORM') THEN
