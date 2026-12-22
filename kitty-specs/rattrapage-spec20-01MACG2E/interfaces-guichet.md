@@ -220,3 +220,6 @@ signale dans la note du lot ; il ne se tranche jamais en silence. `M/` = `packag
 - S3 indisponible : l'achat n'est pas écrit ; `503` du contrat s'il existe pour l'opération, sinon le signaler.
 - Lecture : audit, puis `get` hors transaction ; empreinte du chiffré contrôlée avant l'ouverture ; échue ou effacée : `410`.
 - Effacement : réserver, supprimer dans S3, confirmer ; un échec sur une clé n'arrête pas les autres.
+- **`503` (décision du porteur du 22/12/2026)** : stockage des photos indisponible, `createDeskTopup` et `getOtherPaymentReceipt` répondent
+  `503` avec un code du contrat ; achat : rien n'est écrit, le même appel peut être rejoué avec la même clé d'idempotence. WP08 l'ajoute
+  au contrat (réutiliser une réponse et un code `503` existants s'il y en a) et traduit `ReceiptStorageError` dans les deux routes.
