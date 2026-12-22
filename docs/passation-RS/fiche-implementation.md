@@ -191,3 +191,11 @@ grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son �
   3 minutes. Une seule batterie à la fois, et aucun `reset-db.sh` pendant ce temps (les rôles sont communs au serveur). Sur ce
   serveur, seuls `tests_9b_rights` (3), `tests_14k_rights` (5) et `tests_refund_drops` (44) échouent, sur l'inventaire des rôles.
 - **Veille du Mac** : capot fermé sur batterie, le poste s'endort et fausse les tests de durée (`tests_edge_media_to_pack` 38).
+- **Constats de WP05 (22/12/2026)** :
+  - **WP07** : `ciphertext` fait la taille du clair + 28 octets (iv 12, tag 16) ; un achat `PHOTO` sans photo est refusé à la
+    validation de la transaction (`CL094`) : achat et photo s'écrivent dans la même transaction (WP07 et WP08).
+  - **WP07** : la base ne contrôle pas le rôle du lecteur ; l'API le fait, un test le prouve pour chaque rôle refusé.
+  - **WP10** : la base accepte une contre-passation après une perte confirmée (double correction) : la refuser, avec un test ;
+    choisir le compte de pertes selon le contrat, jamais selon le corps de la requête.
+  - **WP19** (ADR-416, OP-N325) : un test prouve que seuls un achat jamais rapproché et un achat contre-passé laissent
+    `purge_after` vide ; rapproché ou en perte, l'échéance existe toujours.

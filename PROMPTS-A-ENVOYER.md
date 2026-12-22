@@ -2334,7 +2334,7 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 
 > **Hérité de la mission C (11/12/2026, ADR-351, ADR-352 ; OP-N324, OP-N325)** : **mission d'hébergement** : clé des photos
 > de reçus « Autre » (`RECEIPT_KEYRING`) à passer sous KMS (OP-N324, écart de sécurité accepté) ; **recette** : durée maximale
-> de garde d'une photo d'achat jamais rapproché à fixer avec le juriste (OP-N325) ; relecture humaine de
+> de garde d'une photo d'achat jamais rapproché, ou contre-passé (ADR-416), à fixer avec le juriste (OP-N325) ; relecture humaine de
 > `0123_desk_other_payment.sql` et du coffre des photos.
 >
 > **Hérité de la mission K (12/12/2026, ADR-354 ; OP-N326, OP-N327, OP-N328)** : **mission d'hébergement** : clé des photos

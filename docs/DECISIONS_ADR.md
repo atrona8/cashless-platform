@@ -384,6 +384,8 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-412 | Mission RS : restes de C, D, F et G de la SPEC 2.0 en une mission, avec le code, avant MU ; modifie l'ordre d'ADR-408 et de D-046 | Acceptée, décision du porteur du 21/12/2026, risque accepté |
 | ADR-413 | Versement unique préparé par le système, validé par une personne de la plateforme ; la plateforme agit sur le versement, le prestataire le lit ; redevance liée à un versement `PLATFORM` (mission RS, OP-N378) | Acceptée, décision du porteur du 21/12/2026, risque accepté |
 | ADR-414 | Rappels de clôture par e-mail et notification du back-office seulement ; SMS et WhatsApp retirés de ces rappels (mission RS) ; modifie ADR-335 | Acceptée, décision du porteur du 21/12/2026 |
+| ADR-415 | Pas de restitution d'un bracelet dont la caution est de mode C (mission RS) | Acceptée, décision du porteur du 21/12/2026 |
+| ADR-416 | Photo du reçu d'un achat « Autre » contre-passé gardée sans échéance, en attendant la durée maximale fixée avec le juriste (OP-N325) ; complète ADR-352 | Acceptée, décision du porteur du 22/12/2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7730,3 +7732,13 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Options écartées.** Acquérir la caution à la restitution : cette écriture tomberait hors de la phase `SETTLING`. Délier le bracelet en gardant la caution `HELD` : il faudrait modifier `release_media` et interdire la réémission du bracelet.
 - **Risque.** Un bracelet de mode C ne se réemploie pas pendant l'événement. Aucun affaiblissement de la sécurité.
 - **Portée par** : mission RS, WP13. **Test** : la restitution d'un bracelet de mode C dont la caution est `HELD` rend `409 DEPOSIT_NOT_REFUNDABLE`, avec ou sans demande de rendu, et n'écrit rien.
+
+## ADR-416 — Photo du reçu d'un achat « Autre » contre-passé : gardée, durée maximale à fixer
+
+- **Statut** : Acceptée, décision du porteur du 22/12/2026 (mission RS, WP05). Complète ADR-352.
+- **Contexte.** L'effacement à 90 jours part du rapprochement ou de la perte confirmée. Un achat contre-passé ne connaît ni l'un ni l'autre, sauf s'il était déjà rapproché : sa photo n'a alors aucune échéance. Constat de l'implémentation de WP05.
+- **Décision.** La photo est gardée et le cas rejoint OP-N325. Aucune échéance n'est posée à la contre-passation.
+- **Options écartées.** Effacer 90 jours après la contre-passation (recommandation de l'agent) ; effacer dès la contre-passation, ce qui supprime la preuve en cas de contestation.
+- **Risque.** Donnée personnelle gardée sans durée maximale. La photo reste chiffrée et lisible par `ORGANIZER_ADMIN` et `OPERATOR_ADMIN` seulement.
+- **Condition de levée** : durée maximale fixée par le porteur avec le juriste, avant la production, puis codée pour les achats jamais rapprochés et contre-passés. **Mission qui lève** : celle qui porte OP-N325 (mission d'hébergement).
+- **Test** (WP19) : seuls ces deux cas laissent `purge_after` vide ; un achat rapproché ou en perte a toujours une échéance.

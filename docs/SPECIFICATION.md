@@ -1671,7 +1671,7 @@ Appareil rooté, attestation invalide ou application altérée : révocation. Co
 | Journal d'audit | Traçabilité | **À fixer** (juriste) | À fixer |
 | Codes à usage unique | Connexion | **À fixer** (technique) | Purge |
 | Notifications WhatsApp (corps bruts) | Preuve d'envoi | 30 jours (ADR-343, OP-N319) | Purge |
-| Photo d'un reçu « Autre » | Rapprochement | 90 jours après le rapprochement (ADR-352) ; sans limite si jamais rapproché (OP-N325) | Effacement |
+| Photo d'un reçu « Autre » | Rapprochement | 90 jours après le rapprochement (ADR-352) ; ou la perte confirmée ; sans limite si jamais rapproché, achat contre-passé compris (OP-N325, ADR-416) | Effacement |
 | Journal local d'un terminal | Reprise | 7 à 30 jours après acquittement (§9.8) | Effacement par l'app |
 
 Les durées « à fixer » bloquent la production.
