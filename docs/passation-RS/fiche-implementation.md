@@ -262,3 +262,17 @@ grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son �
   - **WP19** : `device-keys-503` compte les deux nouveaux 503. **WP20** : consigner ce défaut et sa correction.
   - Chaque agent et relecteur pose `PGDATABASE` pour TOUTES les commandes de test, unitaires compris (un passage a visé
     `cashless_test` par erreur).
+- **WP10 approuvé (22/12/2026)**. **WP19** ajoute, test rouge d'abord, dans `apps/api/src/other-payments/` :
+  - (renforcement, à dire dans le commit) une perte n'est demandée et exécutée que si la session de caisse de l'achat est `CLOSED`,
+    sinon `409 CONFLICT_STATE` : la perte réduit la dette du guichet (SPEC §11.3), qui naît à la fermeture. Sans cela, une perte
+    couverte par d'autres fonds d'`A-TRANSIT`, suivie d'un montant non déclaré à la fermeture, peut charger deux fois le payeur
+    (raisonné par le relecteur, non sondé : le prouver par un test de bout en bout avec la fermeture de WP09) ;
+  - le message « supérieure à la dette » trompe quand la dette est encore en `A-AUTRE-*` ;
+  - tests manquants, mutations restées vertes : achat d'un autre grand livre (`other-payment-loss-action.ts:107`, 404 jamais asserté
+    dans le cas LEGACY), portée et cible relues à l'exécution, demande échue, curseur tronqué à la milliseconde ; perte en
+    `RECONCILING` et `SETTLING` ;
+  - 500 au lieu d'un refus de validation : curseur forgé `t="1"` ou `"2026"` (`other-payment-gaps.service.ts:80`, même défaut dans
+    `cash-deposit-list`), motif avec un caractère NUL ou un surrogate isolé (`reasonOf`).
+  - **En attente du porteur** : une ligne de relevé arrivée après une perte confirmée se rapproche (200) et la perte reste écrite.
+    Ne rien coder avant sa réponse.
+  - **Relecture humaine** : `other-payment-loss-action.ts`, `ledger/builders/closing/backoffice.ts`.
