@@ -50,8 +50,9 @@ const activated = async () => {
 };
 const written = async () => {
   const [r] = await rows<{ purchases: number; uses: number }>(
-    `SELECT (SELECT count(*)::int FROM other_payment) AS purchases,
-            (SELECT count(*)::int FROM approval_token_use) AS uses`,
+    `SELECT (SELECT count(*)::int FROM other_payment WHERE operator_id = $1) AS purchases,
+            (SELECT count(*)::int FROM approval_token_use WHERE operator_id = $1) AS uses`,
+    [c.w.ops.a],
   );
   return { ...(await c.counts()), ...r! };
 };

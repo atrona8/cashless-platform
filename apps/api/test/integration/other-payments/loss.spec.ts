@@ -92,7 +92,12 @@ const refusedRequest = async (
   code: string,
 ) => {
   const count = async () =>
-    (await rows<{ n: number }>('SELECT count(*)::int AS n FROM approval_request'))[0]!.n;
+    (
+      await rows<{ n: number }>(
+        'SELECT count(*)::int AS n FROM approval_request WHERE operator_id = $1',
+        [x.c.w.ops.a],
+      )
+    )[0]!.n;
   const before = await count();
   const res = await send();
   expect([res.status, res.body.code]).toEqual([status, code]);

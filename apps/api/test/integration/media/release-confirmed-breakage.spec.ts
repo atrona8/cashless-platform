@@ -134,13 +134,14 @@ describe('casse confirmée par le serveur', () => {
     await app.close();
   });
 
-  /** Nombre de lignes du grand livre, de l'audit et des restitutions : doit rester fixe sur un refus. */
+  /** Nombre de lignes du grand livre, de l'audit et des restitutions du prestataire : doit rester fixe sur un refus. */
   const footprint = () =>
     rows<{ tx: number; posting: number; audit: number; released: number }>(
-      `SELECT (SELECT count(*) FROM journal_transaction)::int AS tx,
-              (SELECT count(*) FROM posting)::int AS posting,
-              (SELECT count(*) FROM audit_log WHERE action = 'MEDIA_RELEASED')::int AS audit,
-              (SELECT count(*) FROM media WHERE status = 'RELEASED')::int AS released`,
+      `SELECT (SELECT count(*) FROM journal_transaction WHERE operator_id = $1)::int AS tx,
+              (SELECT count(*) FROM posting WHERE operator_id = $1)::int AS posting,
+              (SELECT count(*) FROM audit_log WHERE operator_id = $1 AND action = 'MEDIA_RELEASED')::int AS audit,
+              (SELECT count(*) FROM media WHERE operator_id = $1 AND status = 'RELEASED')::int AS released`,
+      [w.ops.a],
     ).then((r) => r[0]!);
   const refused = async (m: SeededMedia, body: object, status: number, code: string) => {
     const before = await footprint();

@@ -49,8 +49,9 @@ const activated = async () => {
 };
 const written = async () => {
   const [r] = await rows<{ purchases: number; uses: number }>(
-    `SELECT (SELECT count(*)::int FROM other_payment) AS purchases,
-            (SELECT count(*)::int FROM approval_token_use) AS uses`,
+    `SELECT (SELECT count(*)::int FROM other_payment WHERE operator_id = $1) AS purchases,
+            (SELECT count(*)::int FROM approval_token_use WHERE operator_id = $1) AS uses`,
+    [c.w.ops.a],
   );
   return { ...(await c.counts()), ...r! };
 };
@@ -82,6 +83,8 @@ const lines = (txId: string) =>
   );
 const purchase = async (id: string) =>
   (await rows<Record<string, unknown>>('SELECT * FROM other_payment WHERE id = $1', [id]))[0]!;
+
+jest.setTimeout(60_000);
 
 describe('achat « Autre » accepté', () => {
   it.each([

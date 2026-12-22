@@ -39,12 +39,14 @@ const held = async () => {
   expect((await activate(c.w.cashierA, media)).status).toBe(201);
   return media;
 };
+/** Lignes du prestataire du test seulement : la base est partagée avec les suites voisines. */
 const footprint = () =>
   rows<{ tx: number; movements: number; held: number; active: number }>(
-    `SELECT (SELECT count(*) FROM journal_transaction)::int AS tx,
-            (SELECT count(*) FROM cash_session_tx)::int AS movements,
-            (SELECT count(*) FROM media WHERE deposit_status = 'HELD')::int AS held,
-            (SELECT count(*) FROM media WHERE status = 'ACTIVE')::int AS active`,
+    `SELECT (SELECT count(*) FROM journal_transaction WHERE operator_id = $1)::int AS tx,
+            (SELECT count(*) FROM cash_session_tx WHERE operator_id = $1)::int AS movements,
+            (SELECT count(*) FROM media WHERE operator_id = $1 AND deposit_status = 'HELD')::int AS held,
+            (SELECT count(*) FROM media WHERE operator_id = $1 AND status = 'ACTIVE')::int AS active`,
+    [c.w.ops.a],
   ).then((r) => r[0]!);
 const refused = async (send: () => Promise<{ status: number; body: { code?: string } }>) => {
   const before = await footprint();
