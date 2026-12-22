@@ -375,10 +375,6 @@ CREATE FUNCTION pg_temp.batch(p_event text, p_req text, p_lines jsonb) RETURNS j
 CREATE FUNCTION pg_temp.try_batch(p_event text, p_req text, p_lines jsonb) RETURNS text LANGUAGE plpgsql AS $$
 BEGIN PERFORM pg_temp.batch(p_event, p_req, p_lines); RETURN 'OK';
 EXCEPTION WHEN OTHERS THEN RETURN SQLSTATE || ' ' || SQLERRM; END $$;
-SELECT is(left(pg_temp.try_batch('108e05', '108abe', jsonb_build_array(
-    pg_temp.pl('"OPERATOR"', pg_temp.id('108a01'), 100))), 4), 'CL05',
-  'droit négatif seul : le prestataire n''est pas payé (CL055)');
-
 -- ===== 6. Versement unique en PLATFORM (e04)
 -- =========================================================
 -- Droits : commerçants 5000 et 3000 ; organisateur 2000 - 150 ; prestataire 700 ; plateforme 300 et
@@ -413,18 +409,30 @@ SELECT is(pg_temp.try_batch('108e04', '108ab2', jsonb_build_array(
 SELECT is(pg_temp.try_batch('108e04', '108ab3', jsonb_build_array(
     pg_temp.pl('"OPERATOR"', pg_temp.id('108a01'), 1000),
     pg_temp.pl('"ORGANIZER"', pg_temp.id('108b01'), 1850))),
-  'CL001 Versement : en modèle plateforme, seul le prestataire ou la plateforme est payé',
+  'CL098 Versement unique : préparé par le système en modèle plateforme',
   'PLATFORM : un lot qui mêle le prestataire et l''organisateur est refusé en entier');
--- Montant faux : CL055 (trop peu, trop).
-SELECT is(left(pg_temp.try_batch('108e04', '108ab4', jsonb_build_array(
-    pg_temp.pl('"OPERATOR"', pg_temp.id('108a01'), 10000))), 4), 'CL05', 'montant trop faible : CL055');
-SELECT is(left(pg_temp.try_batch('108e04', '108ab5', jsonb_build_array(
-    pg_temp.pl('"OPERATOR"', pg_temp.id('108a01'), 11000))), 4), 'CL05', 'montant trop élevé : CL055');
+-- 0140 (SPEC §11.4, ADR-413, ADR-411) : en PLATFORM, le lot ne paie plus le prestataire (CL098) ;
+-- le système prépare le versement unique et un PLATFORM_ADMIN le valide.
+SELECT is(left(pg_temp.try_batch('108e04', '108ab6', jsonb_build_array(
+    pg_temp.pl('"OPERATOR"', pg_temp.id('108a01'), 10550))), 5), 'CL098',
+  'PLATFORM : requestPayoutBatch refusé pour le versement unique');
 SELECT is((SELECT count(*)::int FROM payout WHERE ledger_id = pg_temp.lg('108e04')), 0,
   'aucun versement écrit par les refus');
--- Montant exact : 5000 + 3000 + 1850 + 700 = 10550.
-SELECT is(pg_temp.try_batch('108e04', '108ab6', jsonb_build_array(
-    pg_temp.pl('"OPERATOR"', pg_temp.id('108a01'), 10550))), 'OK', 'montant exact : accepté');
+INSERT INTO app_user (id, operator_id, issuer, subject, email, display_name)
+SELECT pg_temp.id(u), NULL, 'https://idp.test', 's0' || u, u || '@test', u
+  FROM unnest(ARRAY['108e93', '108e94', '108e95']) u;
+INSERT INTO role_assignment (user_id, role, scope_type, scope_id, granted_by)
+SELECT pg_temp.id(u), 'PLATFORM_ADMIN', 'PLATFORM', NULL, NULL
+  FROM unnest(ARRAY['108e93', '108e94', '108e95']) u;
+ALTER TABLE event DISABLE TRIGGER event_status_guard;   -- fixtures (annulé par ROLLBACK)
+UPDATE event SET status = 'SETTLING', ends_at = clock_timestamp() - interval '30 days'
+ WHERE id IN (pg_temp.id('108e04'), pg_temp.id('108e05'));
+SELECT ok(ops_prepare_due_payouts(NULL) >= 1, 'préparation par le système');
+SELECT is((SELECT amount FROM payout WHERE ledger_id = pg_temp.lg('108e05')), 600::bigint,
+  'créance passée (400) retenue : versement préparé de 600, la somme signée des droits');
+SELECT is((SELECT status FROM validate_payout((SELECT id FROM payout
+    WHERE ledger_id = pg_temp.lg('108e04')), pg_temp.id('108e93'))), 'INITIATED',
+  'montant exact : validé');
 SELECT is((SELECT count(*)::int FROM payout WHERE ledger_id = pg_temp.lg('108e04')), 1,
   'un seul versement, au prestataire');
 SELECT is((SELECT beneficiary_id FROM payout WHERE ledger_id = pg_temp.lg('108e04')), pg_temp.id('108a01'),
@@ -457,26 +465,28 @@ SELECT is((SELECT string_agg(k || ':' || n, ',' ORDER BY k) FROM (
 SELECT is((SELECT count(*)::int FROM operator_payout_justification
             WHERE ledger_id = pg_temp.lg('108e04') AND party_id = pg_temp.id('108a00')), 0,
   'justificatif : la plateforme n''y figure pas');
--- Rejeu du même lot : même résultat, rien d'écrit.
-SELECT is(pg_temp.try_batch('108e04', '108ab6', jsonb_build_array(
-    pg_temp.pl('"OPERATOR"', pg_temp.id('108a01'), 10550))), 'OK', 'rejeu du lot : accepté');
-SELECT is((SELECT count(*)::int FROM payout WHERE ledger_id = pg_temp.lg('108e04')), 1, 'rejeu : rien d''écrit');
--- Règlement : après settle_payout, droits nuls pour tous (hors plateforme).
-SELECT is((SELECT status FROM settle_payout((SELECT id FROM payout WHERE ledger_id = pg_temp.lg('108e04')),
-            'CONFIRMED', 'REF-108', NULL, pg_temp.id('108e91'))), 'CONFIRMED', 'versement confirmé');
+-- Règlement à deux personnes (ADR-397) : après validation du résultat, droits nuls hors plateforme.
+CREATE FUNCTION pg_temp.settle(p_payout uuid, p_ref text) RETURNS text LANGUAGE sql AS $$
+  SELECT enter_payout_result(p_payout, 'CONFIRMED', p_ref, NULL, pg_temp.id('108e94'));
+  SELECT (validate_payout_result(p_payout, pg_temp.id('108e95'))).status
+$$;
+SELECT is(pg_temp.settle((SELECT id FROM payout WHERE ledger_id = pg_temp.lg('108e04')), 'REF-108'),
+  'CONFIRMED', 'versement confirmé');
 SELECT is((SELECT count(*)::int FROM party_position WHERE ledger_id = pg_temp.lg('108e04')
             AND owner_party_id <> pg_temp.id('108a00') AND net_claim <> 0), 0,
   'après le règlement : droit net nul pour tous les commerçants, l''organisateur et le prestataire');
 SELECT is(pg_temp.bal('108e04', 'L-VERS-ENCOURS'), 0::bigint, 'après le règlement : aucun versement en cours');
 SELECT is(pg_temp.bal('108e04', 'A-BANQUE'), 9450::bigint, 'l''argent est sorti de A-BANQUE (20000 - 10550)');
-SELECT is(pg_temp.try_batch('108e04', '108ab7', jsonb_build_array(
-    pg_temp.pl('"OPERATOR"', pg_temp.id('108a01'), 1))) LIKE 'CL055%', true,
-  'plus aucun droit à solder : tout versement du prestataire est refusé');
+SELECT is(ops_prepare_due_payouts(NULL), 0, 'plus aucun droit à solder : rien n''est préparé');
 -- La plateforme : comportement actuel (droit de la plateforme, L-PLT-VERS).
 SELECT is(left(pg_temp.try_batch('108e04', '108ab8', jsonb_build_array(
     pg_temp.pl('"PLATFORM"', pg_temp.id('108a00'), 800))), 4), 'CL05', 'plateforme : au-delà de son droit, CL055');
 SELECT is(pg_temp.try_batch('108e04', '108ab9', jsonb_build_array(
     pg_temp.pl('"PLATFORM"', pg_temp.id('108a00'), 700))), 'OK', 'plateforme : son droit (300 + 400), accepté');
+SELECT is(pg_temp.try_batch('108e04', '108ab9', jsonb_build_array(
+    pg_temp.pl('"PLATFORM"', pg_temp.id('108a00'), 700))), 'OK', 'rejeu du lot : accepté');
+SELECT is((SELECT count(*)::int FROM payout WHERE ledger_id = pg_temp.lg('108e04')
+            AND beneficiary_id = pg_temp.id('108a00')), 1, 'rejeu : rien d''écrit');
 SELECT is((SELECT count(*)::int FROM operator_payout_justification
             WHERE ledger_id = pg_temp.lg('108e04')), 5,
   'le versement de la plateforme n''ajoute rien au justificatif du prestataire');
@@ -495,12 +505,13 @@ SELECT pg_temp.adj('108e08', 'g:cr', jsonb_build_array(pg_temp.ln('108e08', 'L-O
   pg_temp.ln('108e08', 'S-ATTENTE', -5000)));
 SELECT pg_temp.adj('108e08', 'g:bank', jsonb_build_array(pg_temp.ln('108e08', 'A-BANQUE', 30000),
   pg_temp.ln('108e08', 'S-ATTENTE', -30000)));
-SELECT is(left(pg_temp.try_batch('108e08', '108abc', jsonb_build_array(
-    pg_temp.pl('"OPERATOR"', pg_temp.id('108a01'), 20000))), 4), 'CL05',
-  'créance 5000 et droits 20000 : un versement de 20000 est refusé (CL055)');
-SELECT is(pg_temp.try_batch('108e08', '108abb', jsonb_build_array(
-    pg_temp.pl('"OPERATOR"', pg_temp.id('108a01'), 15000))), 'OK',
-  'créance 5000 et droits 20000 : le versement de 15000 est accepté');
+UPDATE event SET status = 'SETTLING', ends_at = clock_timestamp() - interval '30 days'
+ WHERE id = pg_temp.id('108e08');
+SELECT is(ops_prepare_due_payouts(NULL), 1, 'créance 5000 et droits 20000 : un versement préparé');
+SELECT is((SELECT amount FROM payout WHERE ledger_id = pg_temp.lg('108e08')), 15000::bigint,
+  'créance 5000 et droits 20000 : montant 15000, créance retenue');
+SELECT is((SELECT status FROM validate_payout((SELECT id FROM payout
+    WHERE ledger_id = pg_temp.lg('108e08')), pg_temp.id('108e93'))), 'INITIATED', '15000 validé');
 SELECT is((SELECT array_agg(a.code || '=' || p.amount ORDER BY a.code) FROM payout po
              JOIN posting p ON p.transaction_id = po.initiated_tx_id JOIN account a ON a.id = p.account_id
             WHERE po.ledger_id = pg_temp.lg('108e08')),
@@ -509,11 +520,12 @@ SELECT is((SELECT array_agg(a.code || '=' || p.amount ORDER BY a.code) FROM payo
 SELECT is((SELECT count(*)::int FROM party_position WHERE ledger_id = pg_temp.lg('108e08')
             AND owner_party_id <> pg_temp.id('108a00') AND net_claim <> 0), 0,
   'tous les comptes de droit sont soldés après le versement');
+SELECT is(pg_temp.settle((SELECT id FROM payout WHERE ledger_id = pg_temp.lg('108e08')), 'REF-8'),
+  'CONFIRMED', 'e08 réglé');
 SELECT pg_temp.adj('108e08', 'g:cr2', jsonb_build_array(pg_temp.ln('108e08', 'L-OPE-PERTES', 3000),
   pg_temp.ln('108e08', 'S-ATTENTE', -3000)));
-SELECT is(left(pg_temp.try_batch('108e08', '108aba', jsonb_build_array(
-    pg_temp.pl('"OPERATOR"', pg_temp.id('108a01'), 3000))), 4), 'CL05',
-  'créance supérieure aux droits (somme <= 0) : refus (CL055)');
+SELECT is(ops_prepare_due_payouts(NULL), 0,
+  'créance supérieure aux droits (somme <= 0) : aucun versement préparé');
 
 -- ===== 7. Témoin LEGACY (e03) : comportement actuel
 -- ===================================================

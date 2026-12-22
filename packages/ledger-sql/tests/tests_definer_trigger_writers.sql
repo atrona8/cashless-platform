@@ -128,6 +128,8 @@ SELECT is((SELECT string_agg(c.relname || ':' || p.proname, ' ' ORDER BY c.relna
             WHERE NOT t.tgisinternal AND p.prosecdef AND c.relnamespace = 'public'::regnamespace
               AND p.proname <> 'edge_ref_trigger'),
   'account:account_hot_switch account_mapping:account_mapping_scope_guard app_user:app_user_guard audit_log:audit_log_chain '
+  -- Mission RS (WP14, 0140) : lit payout et refuse le retrait ; n'écrit rien
+  'closed_day:closed_day_remove_guard '
   'closing_step:closing_step_scope_guard config_version:config_version_assign contract:contract_version_assign '
   'customer_profile:customer_profile_guard '
   'device_seq_registry:close_offline_batch_retry event:event_closed_end_staff_roles '

@@ -130,8 +130,8 @@ INSERT INTO m9b VALUES
  ('account_mapping_scope_guard()', true, NULL),
  ('account_mapping_append_only()', true, NULL);
 SELECT is((SELECT count(*) FROM m9b WHERE grantee = 'cashless_maint'), 15::bigint, 'cashless_maint : quinze ops_* (14m : ops_issue_closing_reminders)');
-SELECT is((SELECT count(*) FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND proname LIKE 'ops\_%'), 19::bigint,
-  'ops_* : aucune fonction de plus que les dix-neuf listées (14m : cinq ajoutées)');
+SELECT is((SELECT count(*) FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND proname LIKE 'ops\_%'), 20::bigint,
+  'ops_* : aucune fonction de plus que les vingt listées (14m : cinq ; RS : ops_prepare_due_payouts)');
 
 CREATE TEMP TABLE r9b (r text PRIMARY KEY);
 INSERT INTO r9b VALUES ('cashless_app'), ('cashless_platform'), ('cashless_tagkeys'), ('cashless_perso'),

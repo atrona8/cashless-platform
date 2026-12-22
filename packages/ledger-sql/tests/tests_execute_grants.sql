@@ -249,7 +249,12 @@ SELECT is(pg_temp.fns('cashless_app'), pg_temp.sigs(ARRAY[
   'record_other_payment(uuid,uuid,text,bigint,text,text,uuid,text,uuid)',
   'cash_session_other_totals(uuid)', 'record_other_counts(uuid,integer,uuid,jsonb)',
   'store_receipt_photo(uuid,bytea,text,text,integer,text)', 'read_receipt_photo(uuid)',
-  'record_other_payment_loss(uuid,uuid)'
+  'record_other_payment_loss(uuid,uuid)',
+  -- 0140 : mission RS (F), WP14 (post-roles.sql §29, ADR-413) : validation, blocage, résultat à
+  -- deux personnes, redevance liée à son versement
+  'validate_payout(uuid,uuid)', 'block_payout(uuid,text,uuid)', 'unblock_payout(uuid,uuid)',
+  'enter_payout_result(uuid,text,text,text,uuid)', 'validate_payout_result(uuid,uuid)',
+  'royalty_line_transition(uuid,text,uuid,text,date,text,uuid)'
 ]::text[]::regprocedure[]),
   'cashless_app : liste exacte des fonctions exécutables');
 SELECT ok(NOT has_function_privilege('cashless_app', f, 'EXECUTE'),
@@ -344,6 +349,13 @@ SELECT ok(NOT has_function_privilege('cashless_app', f, 'EXECUTE'),
                     'receipt_photo_immutable()', 'other_payment_photo_required()',
                     'receipt_photo_purge_on_match()', 'receipt_photo_purge_on_loss()',
                     'other_payment_match_guard()', 'other_payment_reversal_guard()',
+                    -- mission RS (F), WP14 : préparation, noyaux, calculs et gardes
+                    'ops_prepare_due_payouts(timestamptz)',
+                    'settle_payout_core(uuid,text,text,text,uuid)',
+                    'create_payout_batch_core(uuid,uuid,jsonb,uuid,uuid)',
+                    'payout_schedule(uuid)', 'payout_due_date(uuid)',
+                    'payout_operator_entitlement(uuid)', 'payout_require_platform_admin(uuid)',
+                    'closed_day_remove_guard()', 'royalty_payout_link_guard()',
                     'ops_ledger_controls(text)', 'ops_overdue_payouts(interval)',
                     'ops_unmatched_statements(interval)', 'ops_new_open_anomalies(timestamptz)',
                     'ops_raise_alert(integer,jsonb)', 'ops_long_transactions(interval)']) f;
@@ -355,7 +367,9 @@ SELECT is(pg_temp.fns('cashless_platform'), pg_temp.sigs(ARRAY[
   -- mission 14i, WP02 (post-roles.sql §2.2 et §20, ADR-328) : transition des lignes de redevance par la plateforme
   'royalty_line_transition(uuid,text,uuid,text,date,text)',
   -- mission 14k, WP03 (post-roles.sql § 21, ADR-330) : retrait d'un administrateur de la plateforme
-  'revoke_platform_admin(uuid,uuid,text,uuid)'
+  'revoke_platform_admin(uuid,uuid,text,uuid)',
+  -- mission RS (F), WP14 (§29, ADR-413) : lecture étroite du justificatif
+  'operator_payout_justification_for_platform(uuid,uuid)'
 ]::text[]::regprocedure[]),
   'cashless_platform : liste exacte des fonctions exécutables');
 SELECT is(pg_temp.fns('cashless_tagkeys'), pg_temp.sigs(ARRAY[
@@ -426,11 +440,14 @@ SELECT is(pg_temp.fns('cashless_maint'), pg_temp.sigs(ARRAY[
   'app_user_clear_kc_sync(uuid)', 'app_user_kc_sync_pending(integer)',
   'staff_mirror_missing(integer)', 'staff_mirror_register_missing(uuid,text)',
   -- mission RS (C), WP05 (§28) : effacement des photos de reçus échues, rien d'autre
-  'purge_receipt_photos(timestamp with time zone)'
+  'purge_receipt_photos(timestamp with time zone)',
+  -- mission RS (F), WP14 (§29) : préparation des versements dus, rien d'autre
+  'ops_prepare_due_payouts(timestamp with time zone)'
 ]::text[]::regprocedure[]),
   'cashless_maint : les deux purges (OP-N75), les trois fonctions de la passerelle, la promotion des demandes de '
   'remboursement, les quatorze ops_* (mission 9b), les rappels de clôture (mission 14m) et '
-  || 'l''effacement des photos de reçus (mission RS), rien d''autre');
+  || 'l''effacement des photos de reçus et la préparation des versements (mission RS), rien '
+  || 'd''autre');
 -- Mission 14m, WP02 (post-roles.sql §22, ADR-335) : processus notifier. Liste figée : exactement deux fonctions.
 SELECT is(pg_temp.fns('cashless_notifier'), pg_temp.sigs(ARRAY[
   'ops_claim_deliveries(text,integer)', 'ops_finish_delivery(uuid,text,text)'

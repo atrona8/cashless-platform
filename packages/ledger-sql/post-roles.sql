@@ -142,7 +142,8 @@ BEGIN
     -- contestation par prestataire (écrit par la plateforme), jours fermés (sans tenant)
     ('royalty_line',          'true',                                            NULL),
     ('royalty_contest_delay', 'true',                                            'true'),
-    ('closed_day',            'true',                                            'true')
+    -- 0140 : la plateforme ne tient que les jours du pays (ceux d'un prestataire : § 29)
+    ('closed_day',            'operator_id IS NULL',                             'operator_id IS NULL')
   ) AS v(tbl, can_read, can_write)
   LOOP
     EXECUTE format('DROP POLICY IF EXISTS platform_read ON %I', t.tbl);
@@ -1360,8 +1361,10 @@ GRANT EXECUTE ON FUNCTION stand_call_create(uuid, text, text), stand_call_cancel
   stand_call_close(uuid, uuid, text), royalty_line_transition(uuid, text, uuid, text, date, text) TO cashless_app;
 DROP POLICY IF EXISTS platform_delete ON closed_day;
 DROP POLICY IF EXISTS platform_delete_bound ON closed_day;
-CREATE POLICY platform_delete ON closed_day FOR DELETE TO cashless_platform USING (true);
-CREATE POLICY platform_delete_bound ON closed_day AS RESTRICTIVE FOR DELETE TO cashless_platform USING (true);
+CREATE POLICY platform_delete ON closed_day FOR DELETE TO cashless_platform
+  USING (operator_id IS NULL);
+CREATE POLICY platform_delete_bound ON closed_day AS RESTRICTIVE FOR DELETE TO cashless_platform
+  USING (operator_id IS NULL);
 
 -- -----------------------------------------------------------------------------------------------
 -- 21. Mission 14k, lot WP03 (migration 0115 ; ADR-330 ; interfaces-lots § 1).
@@ -1571,3 +1574,43 @@ GRANT EXECUTE ON FUNCTION ensure_other_payment_account(uuid, text),
   record_other_payment_loss(uuid, uuid)
   TO cashless_app;
 GRANT EXECUTE ON FUNCTION purge_receipt_photos(timestamptz) TO cashless_maint;
+
+-- --------------------------------------------------------------------------------------------
+-- 29. Mission RS, F, lot WP14, migration 0140 ; ADR-413, OP-N378. Rejouable.
+-- A FAIRE RELIRE PAR UNE PERSONNE (droits de la base, argent).
+-- cashless_maint : EXECUTE ops_prepare_due_payouts SEULEMENT (aucun droit de table, aucun montant).
+-- cashless_app : les fonctions d'écriture du versement (le rôle PLATFORM_ADMIN est contrôlé DANS
+-- chacune, et par l'API) ; closed_day : lit le pays et les siens, écrit les siens seulement.
+-- cashless_platform : lecture étroite du justificatif ; aucun droit de table sur payout ni la vue.
+-- Noyaux, calculs, gardes et fonctions de déclencheur : à personne.
+-- --------------------------------------------------------------------------------------------
+REVOKE ALL ON FUNCTION
+  contract_payout_delay_guard(), event_payout_delay_guard(), payout_schedule(uuid),
+  payout_due_date(uuid), payout_system_actor(), payout_require_platform_admin(uuid),
+  payout_operator_entitlement(uuid), payout_transition_guard(),
+  settle_payout_core(uuid, text, text, text, uuid),
+  create_payout_batch_core(uuid, uuid, jsonb, uuid, uuid),
+  closed_day_remove_guard(), royalty_payout_link_guard()
+  FROM PUBLIC, cashless_app, cashless_platform, cashless_maint;
+GRANT EXECUTE ON FUNCTION ops_prepare_due_payouts(timestamptz) TO cashless_maint;
+GRANT EXECUTE ON FUNCTION
+  validate_payout(uuid, uuid), block_payout(uuid, text, uuid), unblock_payout(uuid, uuid),
+  enter_payout_result(uuid, text, text, text, uuid), validate_payout_result(uuid, uuid),
+  settle_payout(uuid, text, text, text, uuid),
+  create_payout_batch(uuid, uuid, jsonb, uuid, uuid),
+  royalty_line_transition(uuid, text, uuid, text, date, text, uuid)
+  TO cashless_app;
+GRANT EXECUTE ON FUNCTION operator_payout_justification_for_platform(uuid, uuid)
+  TO cashless_platform;
+
+GRANT SELECT, INSERT, DELETE ON closed_day TO cashless_app;
+DROP POLICY IF EXISTS app_read ON closed_day;
+DROP POLICY IF EXISTS app_insert ON closed_day;
+DROP POLICY IF EXISTS app_delete ON closed_day;
+CREATE POLICY app_read ON closed_day FOR SELECT TO cashless_app
+  USING (operator_id IS NULL
+         OR operator_id = nullif(current_setting('app.operator_id', true), '')::uuid);
+CREATE POLICY app_insert ON closed_day FOR INSERT TO cashless_app
+  WITH CHECK (operator_id = nullif(current_setting('app.operator_id', true), '')::uuid);
+CREATE POLICY app_delete ON closed_day FOR DELETE TO cashless_app
+  USING (operator_id = nullif(current_setting('app.operator_id', true), '')::uuid);
