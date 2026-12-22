@@ -186,3 +186,8 @@ grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son �
   - un montant de casse confirmé non nul alors que le solde est nul : 409 `BREAKAGE_MISMATCH` ;
   - un portefeuille d'un autre grand livre qui garde un solde : `BALANCE_OUTSTANDING`, et rien n'est écrit ;
   - deux restitutions concurrentes du même bracelet : une seule casse est écrite.
+- **Batterie pgTAP complète (22/12/2026)** : `PGDATABASE=cashless_wpXX PARTS=4 bash <R>/docs/passation-RS/scripts/pgtap-par.sh`
+  depuis la racine de la lane, après `reset-db.sh`. Mêmes suites que `pgtap.sh`, réparties sur des copies de la base ; environ
+  3 minutes. Une seule batterie à la fois, et aucun `reset-db.sh` pendant ce temps (les rôles sont communs au serveur). Sur ce
+  serveur, seuls `tests_9b_rights` (3), `tests_14k_rights` (5) et `tests_refund_drops` (44) échouent, sur l'inventaire des rôles.
+- **Veille du Mac** : capot fermé sur batterie, le poste s'endort et fausse les tests de durée (`tests_edge_media_to_pack` 38).
