@@ -490,6 +490,24 @@ SELECT is(pg_temp.code($$UPDATE other_payment SET loss_tx_id = NULL
 SELECT is(pg_temp.code($$UPDATE other_payment SET loss_tx_id = pg_temp.txid('136d01', 'to-ok'),
   amount = 1 WHERE tx_id = pg_temp.txid('136d01', 'op-10000')$$), 'CL001',
   'loss_tx_id avec un autre champ modifié : CL001');
+-- La session est celle de l'auteur (SPEC §3.3, §5.3, FR-102).
+SELECT is(left(pg_temp.rec('op-autre-caissier', 1000, p_by => pg_temp.id('136e03')), 5), 'CL029',
+  'achat d''un caissier dans la session d''un autre : CL029');
+CREATE FUNCTION pg_temp.own(p_session uuid, p_actor uuid) RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.code(format('SELECT lock_own_cash_session(%L, %L)', p_session, p_actor)) $$;
+SELECT is(pg_temp.own(pg_temp.sess(1), pg_temp.id('136e01')), 'OK',
+  'lock_own_cash_session : sa propre session ouverte');
+SELECT is(pg_temp.own(pg_temp.sess(1), pg_temp.id('136e03')), 'CL029',
+  'lock_own_cash_session : session d''un autre, CL029');
+SELECT is(pg_temp.own(pg_temp.sess(1), NULL), 'CL029', 'lock_own_cash_session : sans personne');
+SELECT is(pg_temp.own(pg_temp.sess(3), pg_temp.id('136e01')), 'CL029',
+  'lock_own_cash_session : session CLOSING, CL029');
+SELECT is(pg_temp.own(gen_random_uuid(), pg_temp.id('136e01')), 'P0002',
+  'lock_own_cash_session : session inconnue');
+SELECT set_config('app.operator_id', pg_temp.id('136a02')::text, true);
+SELECT is(pg_temp.own(pg_temp.sess(1), pg_temp.id('136e01')), 'P0002',
+  'lock_own_cash_session : prestataire étranger');
+SELECT pg_temp.op();
 -- Cloisonnement.
 SELECT set_config('app.operator_id', pg_temp.id('136a02')::text, true);
 GRANT SELECT ON other_payment TO cashless_app;       -- le propriétaire de test est superutilisateur

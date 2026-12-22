@@ -1566,7 +1566,7 @@ REVOKE ALL ON FUNCTION other_payment_immutable(), other_payment_guard(),
   receipt_photo_purge_on_match(), receipt_photo_purge_on_loss(), other_payment_match_guard(),
   other_payment_reversal_guard(), claim_receipt_deletions(int), confirm_receipt_deletion(text)
   FROM PUBLIC, cashless_app;
-GRANT EXECUTE ON FUNCTION ensure_other_payment_account(uuid, text),
+GRANT EXECUTE ON FUNCTION ensure_other_payment_account(uuid, text), lock_own_cash_session(uuid, uuid),
   record_other_payment(uuid, uuid, uuid, text, bigint, text, text, uuid, text, uuid),
   cash_session_other_totals(uuid), record_other_counts(uuid, int, uuid, jsonb),
   begin_receipt_upload(text), store_receipt_photo(uuid, text, text, text, text, int, text),

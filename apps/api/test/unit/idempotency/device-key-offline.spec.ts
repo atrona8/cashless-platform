@@ -51,7 +51,7 @@ describe('plus de Number(seq) dans les fichiers du lot', () => {
   it.each([
     'payments/device-seq-registry.ts',
     'idempotency/device-key.ts',
-    'topups/cash/cash-topup.service.ts',
+    'topups/desk/desk-topup.service.ts',
     'reversals/reversal.dto.ts',
     'payments/payments.service.ts',
   ])('%s', (file) => {

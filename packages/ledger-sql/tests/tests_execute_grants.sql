@@ -245,7 +245,7 @@ SELECT is(pg_temp.fns('cashless_app'), pg_temp.sigs(ARRAY[
   'cashier_activation_code_issue(uuid,text,uuid)',
   -- 0136 à 0138 : mission RS (C), WP05 (post-roles.sql §28, ADR-351, ADR-352) : achat « Autre »,
   -- totaux déclarés par moyen, photo du reçu (envoi, rattachement, lecture), perte confirmée
-  'ensure_other_payment_account(uuid,text)',
+  'ensure_other_payment_account(uuid,text)', 'lock_own_cash_session(uuid,uuid)',
   'record_other_payment(uuid,uuid,uuid,text,bigint,text,text,uuid,text,uuid)',
   'cash_session_other_totals(uuid)', 'record_other_counts(uuid,integer,uuid,jsonb)',
   'begin_receipt_upload(text)', 'store_receipt_photo(uuid,text,text,text,text,integer,text)',

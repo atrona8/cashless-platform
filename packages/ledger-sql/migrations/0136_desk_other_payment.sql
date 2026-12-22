@@ -557,11 +557,34 @@ BEGIN
         'CL095';
     END IF;
   END IF;
+  -- 5. La session est celle de l'auteur (SPEC §5.3, FR-102) : jamais la caisse d'un autre caissier.
+  IF s.opened_by IS DISTINCT FROM NEW.created_by THEN
+    RAISE EXCEPTION 'Achat « Autre » : session de caisse d''une autre personne'
+      USING ERRCODE = 'CL029';
+  END IF;
   RETURN NEW;
 END $$;
 REVOKE ALL ON FUNCTION other_payment_guard() FROM PUBLIC;
 CREATE TRIGGER other_payment_guard BEFORE INSERT ON other_payment
   FOR EACH ROW EXECUTE FUNCTION other_payment_guard();
+
+-- Vente au guichet (espèces ou « Autre ») : la session doit être OUVERTE et avoir été ouverte par la
+-- personne authentifiée (SPEC §3.3, §5.3, §8.5, FR-102). Verrou partagé tenu jusqu'à la fin de la
+-- transaction. Session absente ou d'un autre prestataire : P0002 ; sinon CL029, rien d'écrit.
+CREATE FUNCTION lock_own_cash_session(p_session uuid, p_actor uuid) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+DECLARE
+  v_operator uuid := nullif(current_setting('app.operator_id', true), '')::uuid;
+  s cash_session%ROWTYPE;
+BEGIN
+  SELECT * INTO s FROM cash_session cs
+   WHERE cs.cash_session_id = p_session AND cs.operator_id = v_operator FOR SHARE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found'; END IF;
+  IF s.status <> 'OPEN' OR p_actor IS NULL OR s.opened_by IS DISTINCT FROM p_actor THEN
+    RAISE EXCEPTION 'Session de caisse non ouverte par cette personne' USING ERRCODE = 'CL029';
+  END IF;
+END $$;
+REVOKE ALL ON FUNCTION lock_own_cash_session(uuid, uuid) FROM PUBLIC;
 
 -- Chemin d'écriture (cashless_app n'aura aucun INSERT sur la table ; droits : WP05). Appelée après
 -- post_transaction dans la même transaction ; les contrôles sont ceux du déclencheur, aucun n'est

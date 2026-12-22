@@ -7,10 +7,14 @@ import type { INestApplication } from '@nestjs/common';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { API_PREFIX } from '../../config/config';
 import { TenantTx } from '../../db/tenant-tx';
+import {
+  DEVICE_IDENTITY,
+  type DeviceIdentityPort,
+} from '../../device-identity/device-identity.port';
 import { ProblemException } from '../../errors/problem';
 import { IDENTITY_VERIFIER, type IdentityVerifier } from '../../identity/oidc-verifier';
 import { STAFF_AUTHORIZATION_HEADER } from '../../identity/staff-token.decorator';
-import { deviceBodyGate, gatedBody, type BodyGate } from '../../offline/batches/body-gate';
+import { gatedBody, type BodyGate } from '../../offline/batches/body-gate';
 
 export const DESK_BODY_BYTES = 3 * 1_048_576;
 
@@ -37,14 +41,16 @@ export function deskTopupBodyMiddleware(req: Request, res: Response, next: NextF
 }
 
 /**
- * Terminal prouvé ET jeton de session d'une personne active. Le rôle et la liaison : les gardes. `undefined` si le
- * processus n'a pas ces identités (il ne sert pas la route) : le corps n'est alors jamais lu.
+ * Terminal prouvé ET session de personne valide, non révoquée, ouverte sur CE terminal (`staff_session_check`, comme
+ * la garde). Le rôle : le contrôleur. `undefined` si le processus n'a pas ces identités (il ne sert pas la route) :
+ * le corps n'est alors jamais lu.
  */
 function deskGate(app: INestApplication): BodyGate | undefined {
-  const device = deviceBodyGate(app);
+  let devices: DeviceIdentityPort;
   let verifier: IdentityVerifier;
   let tx: TenantTx;
   try {
+    devices = app.get<DeviceIdentityPort>(DEVICE_IDENTITY, { strict: false });
     verifier = app.get<IdentityVerifier>(IDENTITY_VERIFIER, { strict: false });
     tx = app.get(TenantTx, { strict: false });
   } catch {
@@ -52,15 +58,25 @@ function deskGate(app: INestApplication): BodyGate | undefined {
   }
   return async (req) => {
     const token = /^Bearer\s+(\S+)\s*$/i.exec(req.header(STAFF_AUTHORIZATION_HEADER) ?? '')?.[1];
-    if (!token || !device || !(await device(req))) return false;
+    const device = token ? await devices.preIdentify?.(req) : null;
+    if (!token || !device) return false;
     const verified = await verifier.verifyStaffSession(token);
+    if (!verified.tokenId) return false;
     const { rows } = await tx.withoutTenant((client) =>
-      client.query<{ status: string }>('SELECT status FROM identify_staff_mirror($1, $2)', [
-        verified.issuer,
-        verified.subject,
+      client.query<{ user_id: string; operator_id: string | null; status: string }>(
+        'SELECT user_id, operator_id, status FROM identify_staff_mirror($1, $2)',
+        [verified.issuer, verified.subject],
+      ),
+    );
+    const person = rows[0];
+    if (person?.status !== 'ACTIVE' || person.operator_id !== device.operatorId) return false;
+    const session = await tx.run(device.operatorId, (client) =>
+      client.query<{ user_id: string | null }>('SELECT staff_session_check($1, $2) AS user_id', [
+        verified.tokenId,
+        device.deviceId,
       ]),
     );
-    return rows[0]?.status === 'ACTIVE';
+    return session.rows[0]?.user_id === person.user_id;
   };
 }
 

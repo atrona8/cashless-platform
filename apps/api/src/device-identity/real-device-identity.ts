@@ -128,6 +128,12 @@ export class RealDeviceIdentity implements DeviceIdentityPort {
     return (await this.proofs(req, true)) !== null;
   }
 
+  async preIdentify(req: Request): Promise<DeviceClaims | null> {
+    const proofs = await this.proofs(req, true);
+    if (!proofs) return null;
+    return { deviceId: proofs.device.deviceId, operatorId: proofs.device.operatorId };
+  }
+
   /** Étapes 1 à 4 ; `quiet` : refus sans journal (filtre préalable, la garde refera et journalisera). */
   private async proofs(req: Request, quiet: boolean): Promise<Proofs | null> {
     const refused = (step: Step, reason: string, deviceId?: string): null =>

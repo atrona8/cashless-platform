@@ -29,6 +29,7 @@ import type { Request } from 'express';
 import { checkApprovalGrant } from '../../approval/issue/approval-binding';
 import { consumeOnsiteApproval, type OnsiteRequest } from '../../approval/onsite/onsite-approval';
 import { AuditService, type AuditContext } from '../../audit/audit.service';
+import { CascadeService } from '../../configuration/cascade.service';
 import { TenantTx, type TxClient } from '../../db/tenant-tx';
 import { assertDeviceMode, type DeviceContext } from '../../device-identity/device-identity.port';
 import { ProblemException } from '../../errors/problem';
@@ -121,6 +122,7 @@ export class DeskTopupService {
     private readonly registry: DeviceSeqRegistry,
     private readonly receipts: ReceiptsService,
     private readonly tenant: TenantTx,
+    private readonly cascade: CascadeService,
   ) {}
 
   async create(
@@ -197,6 +199,35 @@ export class DeskTopupService {
     }
   }
 
+  private async enforceCappedThresholds(
+    client: TxClient,
+    eventId: string,
+    input: Extract<DeskTopupInput, { method: 'OTHER' }>,
+    approver: string | null,
+  ): Promise<void> {
+    const config = await this.cascade.resolveForEvent(client, eventId);
+    const { rows } = await client.query<{ proof: string; supervisor: string }>(
+      `SELECT other_payment_proof_threshold::text AS proof,
+              other_payment_supervisor_threshold::text AS supervisor FROM event WHERE id = $1`,
+      [eventId],
+    );
+    const applied = (own: string, capKey: string): bigint => {
+      const cap = config[capKey]?.value;
+      return typeof cap === 'number' && BigInt(cap) < BigInt(own) ? BigInt(cap) : BigInt(own);
+    };
+    const event = rows[0]!;
+    if (
+      input.amount > applied(event.proof, 'other_payment_proof_threshold_cap') &&
+      input.proof === null
+    )
+      throw new ProblemException('OTHER_PAYMENT_PROOF_REQUIRED');
+    if (
+      input.amount > applied(event.supervisor, 'other_payment_supervisor_threshold_cap') &&
+      approver === null
+    )
+      throw new ProblemException('APPROVAL_REQUIRED');
+  }
+
   private async write(
     client: TxClient,
     args: DeskTopupArgs,
@@ -226,6 +257,9 @@ export class DeskTopupService {
     const session = requireCashSession(actor, language, input.cashSessionId);
     if (!session.code.startsWith(CASH_ACCOUNT_PREFIX))
       throw new Error('compte de la session de caisse : code inattendu');
+    // La session est celle de la personne authentifiée, ligne verrouillée : jamais celle d'un autre caissier
+    // (SPEC §3.3, FR-102). Avant toute écriture, toute photo envoyée et tout jeton consommé.
+    await client.query('SELECT lock_own_cash_session($1, $2)', [session.id, actor.userId]);
     // Format et taille de la photo, et type annoncé égal au type reconnu à ses octets.
     if (input.method === 'OTHER' && input.proof?.kind === 'PHOTO') {
       if (checkReceipt(input.proof.base64).mediaType !== input.proof.mediaType)
@@ -276,6 +310,10 @@ export class DeskTopupService {
         device.deviceId,
       );
     }
+    // Seuils « Autre » : le plus petit de l'événement et du plafond du prestataire à cet instant. La base ne juge
+    // que ceux de l'événement ; un plafond abaissé après le réglage s'applique ici.
+    if (input.method === 'OTHER')
+      await this.enforceCappedThresholds(client, actor.eventId, input, approver);
     // 5. Le crédit : source `ONLINE` fixée ici, caisse = celle de la session.
     const command = {
       source: 'ONLINE',

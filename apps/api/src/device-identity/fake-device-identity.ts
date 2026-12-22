@@ -18,6 +18,10 @@ export class FakeDeviceIdentity implements DeviceIdentityPort {
     return { deviceId: deviceId.toLowerCase(), operatorId: operatorId.toLowerCase() };
   }
 
+  preIdentify(req: Request): Promise<DeviceClaims | null> {
+    return this.identify(req);
+  }
+
   async preAuthenticate(req: Request): Promise<boolean> {
     return (await this.identify(req)) !== null;
   }
