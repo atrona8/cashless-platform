@@ -156,7 +156,7 @@
     },
     "WP05": {
       "actor": "claude",
-      "agent": "claude",
+      "agent": null,
       "agent_profile": "__resolved_profile_absent__",
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
@@ -169,6 +169,7 @@
         "0138 + post-roles §28 + pgTAP (96). Ecarts: (a) receipt_photo.operator_id (RLS) ; (b) vue security_barrier + security_invoker ; (c) purge_receipt_photos a cashless_maint seul ; (d) record_other_payment, record_other_counts, cash_session_other_totals accordees aussi. Autres: CHECK des actions repris de 0132 (et non 0107) ; ciphertext impose a size+28 (iv,tag : format WP07) ; source et prestataire de l'ADJUSTMENT non reverifies (contraintes). Renforcements: photo exigee au commit (CL094) ; index unique loss_tx_id ; verrou de l'achat au rapprochement ; purge en echec visible si le proprietaire est soumis a la RLS (elle suppose, comme psp_event, un proprietaire qui l'ignore). Doute: read_receipt_photo ne recoit pas l'acteur, controle du role dans l'API seule ; variante proposee (p_actor + audit en base, modele read_psp_event_body), non codee. Hors carte: tests_payments (29 actions), tests_offline_rights, tests_payment_rights, tests_definer_trigger_writers (listes figees), tests_desk_other_payment (retire declencheur differe et FK dans sa transaction). Listes de droits: cashless_app +7, internes +8, cashless_maint +1. Mutations rouges: bornes, coherence, media, preuve, tenant, differe, immuabilite, echeances, purge, vue x3, CL082 x3, lignes de perte, droits §28 ; non mutes: verrou (concurrence), REVOKE des declencheurs (redit de la section 0). A trancher: photo d'un achat contre-passe jamais effacee ; p_now futur efface en avance ; contre-passation apres perte non refusee en base (WP10). Batterie: 117 suites, seules 9b, 14k, refund_drops rouges (cashless_bo_app). A faire relire par une personne: 0138, post-roles.sql."
       ],
       "provider": "__resolved_provider_absent__",
+      "review": null,
       "review_result": {
         "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/rattrapage-spec20-01MACG2E-coord/kitty-specs/rattrapage-spec20-01MACG2E/tasks/WP05-base-photo-ecarts-perte/review-cycle-1.md",
         "reference": "review-cycle://rattrapage-spec20-01MACG2E/WP05-base-photo-ecarts-perte/review-cycle-1.md",
@@ -176,15 +177,15 @@
         "verdict": "changes_requested"
       },
       "role": "reviewer",
-      "shell_pid": 16738,
-      "shell_pid_created_at": "1797934142.114553",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
       "subtasks": {
-        "T021": "done",
-        "T022": "done",
-        "T023": "done",
-        "T024": "done",
-        "T025": "done",
-        "T026": "done"
+        "T021": "planned",
+        "T022": "planned",
+        "T023": "planned",
+        "T024": "planned",
+        "T025": "planned",
+        "T026": "planned"
       }
     },
     "WP06": {
