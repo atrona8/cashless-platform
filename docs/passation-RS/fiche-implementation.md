@@ -310,3 +310,9 @@ grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son �
   fusion des lanes n et q : rejouer `action-roles-drift` et la suite du back-office. **WP20** : le contrat ne dit pas qui a saisi un résultat de
   versement (l'écran s'en remet au 409 de l'API) ; le solde du compte légal n'est pas exposé ; nouvel écran BO-18 (`/platform/payouts`).
   **Relecture humaine en plus** : `apps/back-office/src/server/bff/operations.ts`.
+- **WP19, relecture (22/12/2026)**, trois points bloquants corrigés : migrations `0143` (ADR-423) et `0144` (ADR-422), commentaire
+  d'`occurrence-map-c`. **Lot après la fusion des lanes i, n, p, q** (aucun code avant, ces lanes modifient le même écran) :
+  - écran `cash-session-page.tsx` : comptage au back-office si le terminal est révoqué (espèces et moyens « Autre »), message de fermeture qui
+    dit de recompter ; cinq langues ; opération au relais (`operations.ts`) et dans `screen-map.json` (SUP-09) ;
+  - `exportPayoutBatch` : connexion récente (ADR-424), test rouge d'abord, description du contrat, relais et reconnexion à l'écran.
+  **Relecture humaine en plus** : `0142`, `0143`, `0144`, `cash-sessions.service.ts`. **WP20** : OP-N385, ADR-422 à 424.

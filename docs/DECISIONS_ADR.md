@@ -389,6 +389,11 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-417 | Photos (reçus « Autre », puis profil) dans un stockage S3 privé, chiffrées par l'API, au lieu de la base ; modifie ADR-352 et ADR-354 | Acceptée, décision du porteur du 22/12/2026 |
 | ADR-418 | Modèle `PLATFORM` : redevance et casse légale versées sur demande à deux personnes ; résultat de versement refusable puis ressaisi ; complète ADR-413 | Acceptée, décision du porteur du 22/12/2026 |
 | ADR-419 | Contre-passation partielle d'un achat « Autre » admise par la base tant qu'aucune route ne la permet (OP-N379) | Acceptée, décision du porteur du 22/12/2026 |
+| ADR-420 | Décisions issues des relectures de WP09, WP10, WP15 et WP17 | Acceptée, décision du porteur du 22/12/2026 |
+| ADR-421 | Pas de fermeture de caisse sur un comptage périmé | Acceptée, décision du porteur du 22/12/2026 |
+| ADR-422 | Comptage au back-office quand le terminal de la caisse est révoqué | Acceptée, décision du porteur du 22/12/2026 |
+| ADR-423 | Le plafond mensuel compte les achats « Autre » | Acceptée, décision du porteur du 22/12/2026 |
+| ADR-424 | Connexion récente exigée pour exporter les versements (à coder) | Acceptée, décision du porteur du 22/12/2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7810,3 +7815,30 @@ le fait apparaître après coup.
 - **Options écartées.** Laisser fermer en signalant une anomalie ; garder le comportement.
 - **Risque.** Le caissier recompte s'il a vendu après son comptage. Aucun affaiblissement : le comptage reste à l'aveugle et le fermeur reste étranger aux comptages.
 - **Portée par** : mission RS, WP19. **Tests** : vente en espèces, vente « Autre », contre-passation et caution après le comptage refusent la fermeture ; un nouveau comptage la permet ; vente simultanée à la fermeture ; onzième comptage admis si le dixième est périmé, refusé sinon ; le refus ne révèle aucun montant.
+
+## ADR-422 — Comptage au back-office quand le terminal de la caisse est révoqué
+
+- **Statut** : Acceptée, décision du porteur du 22/12/2026 (mission RS, relecture de WP19). Complète ADR-421 et ADR-351.
+- **Contexte.** Un comptage périmé refuse la fermeture (ADR-421) et le recomptage exigeait le terminal de la session. Terminal révoqué : aucun recomptage possible, la session restait ouverte et bloquait la clôture de l'événement, alors que le contrat promettait qu'un terminal révoqué ne bloque pas la fermeture. Même impasse, plus ancienne, pour une session jamais comptée.
+- **Décision.** Si, et seulement si, le terminal de la session est révoqué, un `SUPERVISOR` de l'événement saisit le comptage au back-office (`countCashSession`, `humanBearer`, sans terminal). Le comptage reste à l'aveugle et il est audité (`terminal_revoked`). Un autre superviseur ferme : il en faut donc deux. Terminal actif ou suspendu : `409 CONFLICT_STATE` ; un terminal suspendu se réactive.
+- **Contrôle en base.** `count_cash_session` admettait un comptage sans terminal pour tout caissier, seule l'API l'empêchait ; la migration 0144 exige un terminal révoqué et un superviseur.
+- **Options écartées.** Fermer avec une anomalie (qui peut révoquer un terminal ferait fermer sur un comptage périmé) ; garder le blocage.
+- **Risque.** Un superviseur compte une caisse sans le terminal : sa saisie n'a que son compte comme preuve. Bornes : terminal révoqué (définitif, motivé, audité), deux superviseurs, audit. Un événement avec un seul superviseur doit en nommer un second.
+- **Portée par** : mission RS, WP19 (base, API, contrat) ; écran du back-office dans le lot qui suit la fusion des lanes. **Tests** : `revoked-count.spec.ts`, `tests_cash_sessions.sql` §9.
+
+## ADR-423 — Le plafond mensuel compte les achats « Autre »
+
+- **Statut** : Acceptée, décision du porteur du 22/12/2026 (mission RS, relecture de WP19). Complète ADR-351 ; corrige SPEC §6.3.
+- **Contexte.** SPEC §6.3 ne comptait que `TOPUP` et `TOPUP_CASH` ; §5.3 applique à `TOPUP_OTHER` les plafonds de `TOPUP_CASH`. La base refusait déjà en comptant les achats « Autre » (0136), mais la marge annoncée (`wallet_topup_headroom`) et le cumul envoyé à la passerelle (`topup_month_paid`) les oubliaient : un paiement PSP pouvait être accepté puis refusé (`CL009`).
+- **Décision.** Le plafond mensuel compte `TOPUP`, `TOPUP_CASH` et `TOPUP_OTHER`, dans le refus, la marge et la passerelle (migration 0143).
+- **Option écartée.** Ne pas les compter : le plafond réglementaire se contournerait au guichet.
+- **Risque.** Aucun affaiblissement. Les montants des plafonds restent à confirmer par le juriste (ADR-48).
+- **Portée par** : mission RS, WP19. **Tests** : `tests_desk_other_payment.sql` §2, `tests_edge_replication.sql` §5.
+
+## ADR-424 — Connexion récente exigée pour exporter les versements
+
+- **Statut** : Acceptée, décision du porteur du 22/12/2026 (mission RS). Complète ADR-420 (risque 8).
+- **Contexte.** Le fichier de `exportPayoutBatch` contient les numéros de compte et de téléphone complets, nécessaires au paiement ; une session laissée ouverte suffisait à le télécharger.
+- **Décision.** `exportPayoutBatch` exige une authentification de moins de 300 secondes (`401 REAUTH_REQUIRED` sinon), comme les autres actions sensibles. Le contenu du fichier ne change pas. La seconde personne continue de voir la destination masquée.
+- **Risque.** Renforcement. Le fichier téléchargé reste en clair sur le poste de la personne.
+- **Portée par** : lot séparé de la mission RS, après WP19 (à coder). **Tests** : authentification ancienne refusée sans contenu, récente acceptée.
