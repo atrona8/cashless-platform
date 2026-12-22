@@ -7824,7 +7824,7 @@ le fait apparaître après coup.
 - **Contrôle en base.** `count_cash_session` admettait un comptage sans terminal pour tout caissier, seule l'API l'empêchait ; la migration 0144 exige un terminal révoqué et un superviseur.
 - **Options écartées.** Fermer avec une anomalie (qui peut révoquer un terminal ferait fermer sur un comptage périmé) ; garder le blocage.
 - **Risque.** Un superviseur compte une caisse sans le terminal : sa saisie n'a que son compte comme preuve. Bornes : terminal révoqué (définitif, motivé, audité), deux superviseurs, audit. Un événement avec un seul superviseur doit en nommer un second.
-- **Portée par** : mission RS, WP19 (base, API, contrat) ; écran du back-office dans le lot qui suit la fusion des lanes. **Tests** : `revoked-count.spec.ts`, `tests_cash_sessions.sql` §9.
+- **Portée par** : mission RS, WP19 (base, API, contrat) ; écran du back-office dans le lot qui suit la fusion des lanes. **Condition de levée** : OP-N385, revue par la mission HE après le premier événement réel. **Tests** : `revoked-count.spec.ts`, `tests_cash_sessions.sql` §9.
 
 ## ADR-423 — Le plafond mensuel compte les achats « Autre »
 

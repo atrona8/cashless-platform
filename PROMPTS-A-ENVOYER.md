@@ -2595,7 +2595,8 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 > périmé ou résidu après préparation) à trancher avant le premier événement `PLATFORM` réel ; OP-N379 (ADR-419) : à lever
 > par toute mission qui ajoute une route de contre-passation d'un achat « Autre ».
 >
-> **Décisions du 22/12/2026 (ADR-420)** : à reprendre par la mission **HE** : OP-N382 (seuil unique des codes d'enrôlement). Par une
+> **Décisions du 22/12/2026 (ADR-420, ADR-422)** : à reprendre par la mission **HE** : OP-N382 (seuil unique des codes d'enrôlement)
+> et OP-N385 (comptage au back-office d'une caisse au terminal révoqué : revoir ce droit après le premier événement réel). Par une
 > mission à créer avant le premier événement `PLATFORM` réel : OP-N384 (annulation d'une perte à deux personnes). Par une mission
 > sur le compte du personnel : OP-N383 (langue préférée).
 
