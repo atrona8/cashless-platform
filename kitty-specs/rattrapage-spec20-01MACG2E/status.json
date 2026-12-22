@@ -1,7 +1,7 @@
 {
-  "event_count": 133,
-  "last_event_id": "01MAEY4NZ8A2WT6BS0D6YQVDGG",
-  "materialized_at": "2026-12-22T13:13:06.280625+00:00",
+  "event_count": 134,
+  "last_event_id": "01MAEYD4YEJAVFSP17A6NRXMJV",
+  "materialized_at": "2026-12-22T13:17:43.759080+00:00",
   "mission_number": "",
   "mission_slug": "rattrapage-spec20-01MACG2E",
   "mission_type": "",
@@ -12,9 +12,9 @@
     "canceled": 0,
     "claimed": 0,
     "done": 0,
-    "for_review": 1,
+    "for_review": 0,
     "in_progress": 0,
-    "in_review": 0,
+    "in_review": 1,
     "planned": 8
   },
   "work_packages": {
@@ -269,9 +269,9 @@
       "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "implementer_of_record": "claude",
-      "lane": "for_review",
-      "last_event_id": "01MAEY4NZ8A2WT6BS0D6YQVDGG",
-      "last_transition_at": "2026-12-22T13:13:06.280625+00:00",
+      "lane": "in_review",
+      "last_event_id": "01MAEYD4YEJAVFSP17A6NRXMJV",
+      "last_transition_at": "2026-12-22T13:17:43.759080+00:00",
       "model": "__resolved_model_absent__",
       "notes": [
         "Commit ebce03c27. Hors carte : bootstrap.ts et test/support/app.ts (parseur du corps), approval-binding.ts (+createDeskTopup, SPEC 3.4/ADR-351) et contrat ApprovalTokenCreate, contract-baseline.json (ADR-417), events.dto.ts, receipts.controller/service (503), libellés statements/me, tests unitaires alignés. Ecart affaiblissant la sécurité : aucun. Mutations rouges : répétition, EDGE, type annoncé, terminal, rattachement, 503 envoi et lecture, filtre et limite du corps, rôle du valideur, usage unique, LEGACY, plafond de réglage, assiette. Suites WP19 laissées rouges.",
@@ -285,7 +285,7 @@
         "reviewer": "claude",
         "verdict": "changes_requested"
       },
-      "role": "implementer",
+      "role": "reviewer",
       "shell_pid": null,
       "shell_pid_created_at": null,
       "subtasks": {
