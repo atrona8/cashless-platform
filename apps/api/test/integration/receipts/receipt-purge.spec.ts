@@ -1,46 +1,81 @@
-// Effacement des photos de reçus (mission RS, WP07 ; NFR-004, OP-N325, ADR-416) : travailleur
-// `receipt-purge` du processus `maintenance`, sous la vraie connexion `cashless_maint`. Les
-// échéances sont posées dans le passé : la base borne la date à l'heure du serveur.
+// Effacement des photos de reçus (mission RS, WP07 ; NFR-004, OP-N325, ADR-416, ADR-417) :
+// travailleur `receipt-purge` du processus `maintenance`, sous la vraie connexion `cashless_maint` :
+// réserver, supprimer dans le stockage, confirmer. Les échéances sont posées dans le passé.
 import 'reflect-metadata';
+import { existsSync } from 'node:fs';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { Test } from '@nestjs/testing';
+import { Pool } from 'pg';
+import { AuditService } from '../../../src/audit/audit.service';
+import { receiptKeyringSettings } from '../../../src/config/config';
+import { TenantTx } from '../../../src/db/tenant-tx';
 import { MaintenanceProcessModule } from '../../../src/processes/maintenance.module';
 import { WorkerRegistry } from '../../../src/processes/worker';
+import { LocalPhotoStore } from '../../../src/receipts/local-photo-store';
+import { PhotoStoreError, type PhotoEraser } from '../../../src/receipts/photo-store';
 import {
   receiptPurgeIntervalSeconds,
   ReceiptPurgeWorker,
 } from '../../../src/receipts/receipt-purge.worker';
-import { checkReceipt } from '../../../src/receipts/receipt-format';
 import { ReceiptVault } from '../../../src/receipts/receipt-vault';
 import { ReceiptsService } from '../../../src/receipts/receipts.service';
-import { AuditService } from '../../../src/audit/audit.service';
-import { receiptKeyringSettings } from '../../../src/config/config';
-import { APP_URL, MAINT_URL, resetDatabase, withOwner } from '../../support/db';
+import { PHOTO_ERASER } from '../../../src/security/port-tokens';
+import { APP_URL, MAINT_URL, resetDatabase } from '../../support/db';
 import { ownerRows } from '../../support/media-fixtures';
-import { createReceiptWorld, type ReceiptWorld } from './receipt-fixtures';
+import {
+  age,
+  createReceiptWorld,
+  expire,
+  openTransactions,
+  photoRow,
+  type ReceiptWorld,
+} from './receipt-fixtures';
 import { tinyPng } from './receipt-png';
 
 const BASE64 = tinyPng().toString('base64');
 
 jest.setTimeout(60_000);
 
+interface Photo {
+  id: string;
+  key: string;
+}
+
 describe('effacement des photos de reçus', () => {
-  const saved = process.env.DATABASE_URL_MAINT;
+  const saved = {
+    maint: process.env.DATABASE_URL_MAINT,
+    dir: process.env.PHOTO_STORE_DIR,
+  };
   let world: ReceiptWorld;
   let receipts: ReceiptsService;
+  let dir: string;
+  let pool: Pool;
 
   beforeAll(async () => {
     resetDatabase();
+    dir = await mkdtemp(join(tmpdir(), 'receipt-purge-'));
     process.env.DATABASE_URL_MAINT = MAINT_URL;
+    process.env.PHOTO_STORE_DIR = dir;
+    pool = new Pool({ connectionString: APP_URL });
     world = await createReceiptWorld();
-    expect(checkReceipt(BASE64).mediaType).toBe('image/png');
     receipts = new ReceiptsService(
       new ReceiptVault(receiptKeyringSettings({ NODE_ENV: 'test' })),
       new AuditService(),
+      new TenantTx(pool),
+      new LocalPhotoStore(dir),
     );
   });
-  afterAll(() => {
-    if (saved === undefined) delete process.env.DATABASE_URL_MAINT;
-    else process.env.DATABASE_URL_MAINT = saved;
+  afterAll(async () => {
+    await pool.end();
+    await rm(dir, { recursive: true, force: true });
+    for (const [name, value] of [
+      ['DATABASE_URL_MAINT', saved.maint],
+      ['PHOTO_STORE_DIR', saved.dir],
+    ] as const)
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
   });
 
   async function start() {
@@ -48,35 +83,34 @@ describe('effacement des photos de reçus', () => {
       imports: [MaintenanceProcessModule],
     }).compile();
     await moduleRef.init();
-    return { moduleRef, worker: moduleRef.get(ReceiptPurgeWorker, { strict: false }) };
+    return {
+      moduleRef,
+      worker: moduleRef.get(ReceiptPurgeWorker, { strict: false }),
+      eraser: moduleRef.get<PhotoEraser>(PHOTO_ERASER, { strict: false }),
+    };
   }
 
-  /** Photo dont l'échéance est `due` (intervalle SQL avant maintenant) ou absente (`null`). */
-  async function photo(due: string | null): Promise<string> {
+  /** Photo dont l'échéance est `due` (intervalle avant maintenant) ou absente (`null`). */
+  async function photo(due: string | null): Promise<Photo> {
     const { otherPaymentId } = await world.purchase({ receipts, base64: BASE64 });
-    if (due !== null)
-      await withOwner((db) =>
-        db.query(
-          `UPDATE receipt_photo SET purge_after = clock_timestamp() - $2::interval
-            WHERE other_payment_id = $1`,
-          [otherPaymentId, due],
-        ),
-      );
-    return otherPaymentId;
+    if (due !== null) await expire(otherPaymentId, due);
+    return { id: otherPaymentId, key: (await photoRow(otherPaymentId)).object_key };
   }
 
-  const state = async (id: string) =>
-    (
-      await ownerRows<{ kept: boolean; purged: boolean }>(
-        `SELECT ciphertext IS NOT NULL AS kept, purged_at IS NOT NULL AS purged
-           FROM receipt_photo WHERE other_payment_id = $1`,
-        [id],
-      )
-    )[0]!;
-  const KEPT = { kept: true, purged: false };
-  const PURGED = { kept: false, purged: true };
+  const state = async ({ id, key }: Photo) => {
+    const [row] = await ownerRows<{ purged: boolean; deleted: boolean }>(
+      `SELECT p.purged_at IS NOT NULL AS purged, u.deleted_at IS NOT NULL AS deleted
+         FROM receipt_photo p JOIN receipt_upload u USING (object_key)
+        WHERE p.other_payment_id = $1`,
+      [id],
+    );
+    return { object: existsSync(join(dir, key)), ...row! };
+  };
+  const KEPT = { object: true, purged: false, deleted: false };
+  const PURGED = { object: false, purged: true, deleted: true };
+  const later = (worker: ReceiptPurgeWorker, t0: number) => t0 + worker.intervalSeconds * 1000 + 1;
 
-  it('enregistré au processus maintenance ; décrit sans rien écrire', async () => {
+  it('enregistré au processus maintenance ; décrit sans rien effacer', async () => {
     const due = await photo('1 day');
     const { moduleRef, worker } = await start();
     try {
@@ -89,21 +123,39 @@ describe('effacement des photos de reçus', () => {
     }
   });
 
-  it('efface les seules photos échues, sous cashless_maint ; second passage à 0', async () => {
+  it('le processus maintenance ne sait que supprimer, sans clé de chiffrement', async () => {
+    const { moduleRef, eraser } = await start();
+    try {
+      expect(Object.keys(eraser).sort()).toEqual(['delete', 'isFake']);
+      expect(() => moduleRef.get(ReceiptVault, { strict: false })).toThrow();
+      expect(() => moduleRef.get(ReceiptsService, { strict: false })).toThrow();
+    } finally {
+      await moduleRef.close();
+    }
+  });
+
+  it('efface objet et date des seules photos échues et des envois orphelins', async () => {
     const due = await photo('1 second');
     const overdue = await photo('24 hours');
     const never = await photo(null);
-    // Échéance future posée à l'écriture : intacte.
     const future = await photo('-1 day');
+    const orphan = await receipts.prepare(
+      world.w.ops.a,
+      '00000000-0000-4000-8000-000000000001',
+      BASE64,
+    );
+    await age([orphan.objectKey], 'created_at', '25 hours');
     const { moduleRef, worker } = await start();
     try {
       const t0 = Date.now();
-      expect(await worker.runOnce(t0)).toBeGreaterThanOrEqual(2);
+      expect(await worker.runOnce(t0)).toBeGreaterThanOrEqual(3);
       expect(await state(due)).toEqual(PURGED);
       expect(await state(overdue)).toEqual(PURGED);
       expect(await state(never)).toEqual(KEPT);
       expect(await state(future)).toEqual(KEPT);
-      expect(await worker.runOnce(t0 + worker.intervalSeconds * 1000 + 1)).toBe(0);
+      expect(existsSync(join(dir, orphan.objectKey))).toBe(false);
+      expect(await worker.runOnce(later(worker, t0))).toBe(0);
+      expect(worker.alarm()).toBe(0);
     } finally {
       await moduleRef.close();
     }
@@ -117,10 +169,79 @@ describe('effacement des photos de reçus', () => {
       const late = await photo('24 hours');
       expect(await worker.runOnce(t0 + 1000)).toBe(0);
       expect(await state(late)).toEqual(KEPT);
-      expect(await worker.runOnce(t0 + worker.intervalSeconds * 1000 + 1)).toBe(1);
+      expect(await worker.runOnce(later(worker, t0))).toBe(1);
       expect(await state(late)).toEqual(PURGED);
     } finally {
       await moduleRef.close();
+    }
+  });
+
+  it('une clé en échec n’arrête pas les autres et revient après sa réservation', async () => {
+    const first = await photo('3 days');
+    const stuck = await photo('2 days');
+    const last = await photo('1 day');
+    const { moduleRef, worker, eraser } = await start();
+    const real = eraser.delete.bind(eraser);
+    const spy = jest.spyOn(eraser, 'delete').mockImplementation(async (key) => {
+      expect(await openTransactions('cashless_maint')).toBe(0);
+      if (key === stuck.key) throw new PhotoStoreError('delete', 'Timeout');
+      await real(key);
+    });
+    try {
+      const t0 = Date.now();
+      expect(await worker.runOnce(t0)).toBe(2);
+      expect(await state(first)).toEqual(PURGED);
+      expect(await state(last)).toEqual(PURGED);
+      expect(await state(stuck)).toEqual(KEPT);
+      expect(worker.alarm()).toBe(4);
+      spy.mockRestore();
+      // Nouvel essai bien avant l'intervalle d'un jour, une fois la réservation (15 min) passée.
+      expect(await worker.runOnce(t0 + 60_000)).toBe(0);
+      await age([stuck.key], 'claimed_at', '16 minutes');
+      expect(await worker.runOnce(t0 + 901_000)).toBe(1);
+      expect(await state(stuck)).toEqual(PURGED);
+      expect(worker.alarm()).toBe(0);
+    } finally {
+      await moduleRef.close();
+    }
+  });
+
+  it('suppression réussie mais non confirmée : rejouée sans perte ni oubli', async () => {
+    const due = await photo('1 day');
+    await ownerRows('SELECT claim_receipt_deletions(100)');
+    await new LocalPhotoStore(dir).delete(due.key);
+    await age([due.key], 'claimed_at', '16 minutes');
+    const { moduleRef, worker } = await start();
+    try {
+      expect(await worker.runOnce()).toBe(1);
+      expect(await state(due)).toEqual(PURGED);
+    } finally {
+      await moduleRef.close();
+    }
+  });
+
+  it('deux effaceurs : chaque clé est supprimée une fois', async () => {
+    const photos = [await photo('1 day'), await photo('1 day'), await photo('1 day')];
+    const a = await start();
+    const b = await start();
+    const deleted: string[] = [];
+    for (const { eraser } of [a, b]) {
+      const real = eraser.delete.bind(eraser);
+      jest.spyOn(eraser, 'delete').mockImplementation(async (key) => {
+        deleted.push(key);
+        // Laisse à l'autre effaceur le temps de réserver pendant cette suppression.
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        await real(key);
+      });
+    }
+    try {
+      const [n, m] = await Promise.all([a.worker.runOnce(), b.worker.runOnce()]);
+      expect(n + m).toBe(3);
+      expect([...deleted].sort()).toEqual(photos.map((p) => p.key).sort());
+      for (const p of photos) expect(await state(p)).toEqual(PURGED);
+    } finally {
+      await a.moduleRef.close();
+      await b.moduleRef.close();
     }
   });
 

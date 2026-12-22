@@ -1,8 +1,8 @@
 // Monde de test des photos de reçus (mission RS, WP07) : un événement `PLATFORM` en service, une
 // session de caisse ouverte, et des achats « Autre » écrits par le propriétaire de la base
 // (`post_transaction` puis `record_other_payment`) : la route d'achat est au lot WP08. La photo est
-// rangée par le vrai `ReceiptsService.store`, sous le rôle applicatif, dans la même transaction que
-// l'achat (CL094 sinon).
+// envoyée par le vrai `ReceiptsService.prepare` AVANT la transaction de l'achat, puis rattachée par
+// `attach` sous le rôle applicatif, dans cette transaction (CL094 sinon).
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import { Client } from 'pg';
@@ -33,10 +33,15 @@ export interface ReceiptWorld {
   /** OPERATOR_ADMIN du prestataire B. */
   otherOperatorAdmin: TestPerson;
   /**
-   * Achat « Autre » de l'événement. `store` range la photo (achat à preuve `PHOTO`) ; sans lui,
-   * l'achat porte les 4 derniers caractères d'une référence.
+   * Achat « Autre » de l'événement. `photo` l'envoie et la rattache (achat à preuve `PHOTO`) ; sans
+   * elle, l'achat porte les 4 derniers caractères d'une référence. `rollback` : la transaction de
+   * l'achat est annulée après le rattachement.
    */
-  purchase(store?: { receipts: ReceiptsService; base64: string }): Promise<Purchase>;
+  purchase(photo?: {
+    receipts: ReceiptsService;
+    base64: string;
+    rollback?: boolean;
+  }): Promise<Purchase>;
 }
 
 export async function createReceiptWorld(): Promise<ReceiptWorld> {
@@ -97,7 +102,9 @@ export async function createReceiptWorld(): Promise<ReceiptWorld> {
     };
   });
 
-  const purchase: ReceiptWorld['purchase'] = async (store) => {
+  const purchase: ReceiptWorld['purchase'] = async (photo) => {
+    const otherPaymentId = randomUUID();
+    const prepared = await photo?.receipts.prepare(w.ops.a, otherPaymentId, photo.base64);
     const client: Client = await connect(OWNER_URL);
     try {
       await client.query('BEGIN');
@@ -116,26 +123,25 @@ export async function createReceiptWorld(): Promise<ReceiptWorld> {
           [ledgerId, `receipt:${randomUUID()}`, amount, walletId, eventId],
         )
       ).rows[0].id as string;
-      const otherPaymentId = (
-        await client.query(
-          `SELECT record_other_payment($1, $2, 'WAVE', $3, $4, $5, NULL, NULL, $6) AS id`,
-          [
-            txId,
-            sessionId,
-            amount,
-            store ? 'PHOTO' : 'REFERENCE_SUFFIX',
-            store ? null : 'AB12',
-            cashier.userId,
-          ],
-        )
-      ).rows[0].id as string;
-      if (store) {
+      await client.query(
+        `SELECT record_other_payment($1, $2, $3, 'WAVE', $4, $5, $6, NULL, NULL, $7)`,
+        [
+          otherPaymentId,
+          txId,
+          sessionId,
+          amount,
+          photo ? 'PHOTO' : 'REFERENCE_SUFFIX',
+          photo ? null : 'AB12',
+          cashier.userId,
+        ],
+      );
+      if (prepared) {
         // Même transaction que l'achat ; le rôle applicatif est celui de l'API.
         await client.query('SET LOCAL ROLE cashless_app');
-        await store.receipts.store(client, otherPaymentId, w.ops.a, store.base64);
+        await photo!.receipts.attach(client, otherPaymentId, prepared);
         await client.query('RESET ROLE');
       }
-      await client.query('COMMIT');
+      await client.query(photo?.rollback ? 'ROLLBACK' : 'COMMIT');
       return { otherPaymentId, txId };
     } finally {
       await client.end();
@@ -159,3 +165,46 @@ export const receiptViews = (otherPaymentId: string) =>
       WHERE action = 'RECEIPT_VIEWED' AND object_id = $1 ORDER BY seq`,
     [otherPaymentId],
   );
+
+export interface StoredPhoto {
+  object_key: string;
+  cipher_sha256: string;
+  kid: string;
+  media_type: string;
+  size_bytes: number;
+  sha256: string;
+}
+
+/** Ligne de la photo, lue par le propriétaire (la clé d'objet est refusée à l'API). */
+export const photoRow = async (otherPaymentId: string) =>
+  (
+    await ownerRows<StoredPhoto>('SELECT * FROM receipt_photo WHERE other_payment_id = $1', [
+      otherPaymentId,
+    ])
+  )[0]!;
+
+/** Échéance posée dans le passé (jamais dans le futur : la base juge à l'heure du serveur). */
+export const expire = (otherPaymentId: string, ago = '1 day') =>
+  ownerRows(
+    `UPDATE receipt_photo SET purge_after = clock_timestamp() - $2::interval
+      WHERE other_payment_id = $1`,
+    [otherPaymentId, ago],
+  );
+
+/** Envois rendus orphelins depuis plus de 24 heures. */
+export const age = (keys: string[], column: 'created_at' | 'claimed_at', ago: string) =>
+  ownerRows(
+    `UPDATE receipt_upload SET ${column} = clock_timestamp() - $2::interval
+      WHERE object_key = ANY($1)`,
+    [keys, ago],
+  );
+
+/** Sessions d'un rôle qui tiennent une transaction ouverte sur la base de test. */
+export const openTransactions = async (role: 'cashless_app' | 'cashless_maint') =>
+  (
+    await ownerRows<{ n: number }>(
+      `SELECT count(*)::int AS n FROM pg_stat_activity
+        WHERE datname = current_database() AND usename = $1 AND xact_start IS NOT NULL`,
+      [role],
+    )
+  )[0]!.n;

@@ -2,7 +2,9 @@
 // `getOtherPaymentReceipt` réservée à ORGANIZER_ADMIN et OPERATOR_ADMIN de l'événement, chaque
 // lecture auditée avant d'être rendue, aucun octet de photo hors du chiffré.
 import 'reflect-metadata';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { format } from 'node:util';
 import { ConsoleLogger, type INestApplication } from '@nestjs/common';
@@ -12,15 +14,19 @@ import { parse } from 'yaml';
 import { AppModule } from '../../../src/app.module';
 import { AuditService } from '../../../src/audit/audit.service';
 import { loadConfig } from '../../../src/config/config';
-import { ReceiptRejectedError } from '../../../src/receipts/receipt-format';
 import { ReceiptVault } from '../../../src/receipts/receipt-vault';
 import { ReceiptsService } from '../../../src/receipts/receipts.service';
+import { PHOTO_ACCESS } from '../../../src/security/port-tokens';
+import { PhotoStoreError, type PhotoAccess } from '../../../src/receipts/photo-store';
 import { createTestApp } from '../../support/app';
-import { connect, OWNER_URL, resetDatabase, withOwner } from '../../support/db';
+import { connect, OWNER_URL, resetDatabase } from '../../support/db';
 import type { TestPerson } from '../../support/fake-idp';
 import { ownerRows } from '../../support/media-fixtures';
 import {
   createReceiptWorld,
+  expire,
+  openTransactions,
+  photoRow,
   receiptViews,
   type Purchase,
   type ReceiptWorld,
@@ -38,6 +44,10 @@ describe('photo d’un reçu « Autre »', () => {
   let app: INestApplication;
   let receipts: ReceiptsService;
   let withPhoto: Purchase;
+  let store: PhotoAccess;
+  const dir = mkdtempSync(join(tmpdir(), 'receipt-read-'));
+  const savedDir = process.env.PHOTO_STORE_DIR;
+  const objectPath = async (id: string) => join(dir, (await photoRow(id)).object_key);
   const logs: string[] = [];
   const answers: string[] = [];
 
@@ -59,6 +69,7 @@ describe('photo d’un reçu « Autre »', () => {
   const code = (bytes: Buffer) => (JSON.parse(bytes.toString('utf8')) as { code: string }).code;
 
   beforeAll(async () => {
+    process.env.PHOTO_STORE_DIR = dir;
     resetDatabase();
     // Capture de tout ce qui sort du processus : journaux de Nest, console, flux standard.
     for (const stream of [process.stdout, process.stderr]) {
@@ -77,35 +88,15 @@ describe('photo d’un reçu « Autre »', () => {
     // Les applications de test se taisent : journaux rétablis pour pouvoir les fouiller.
     app.useLogger(new ConsoleLogger());
     receipts = app.get(ReceiptsService, { strict: false });
+    store = app.get<PhotoAccess>(PHOTO_ACCESS, { strict: false });
     withPhoto = await world.purchase({ receipts, base64: BASE64 });
   });
   afterAll(async () => {
     jest.restoreAllMocks();
     await app.close();
-  });
-
-  it('rangée chiffrée : taille + 28, empreinte et type du clair', async () => {
-    const [row] = await ownerRows<{
-      ciphertext: Buffer;
-      kid: string;
-      media_type: string;
-      size_bytes: number;
-      sha256: string;
-    }>('SELECT * FROM receipt_photo WHERE other_payment_id = $1', [withPhoto.otherPaymentId]);
-    expect(row!.ciphertext).toHaveLength(PHOTO.length + 28);
-    expect(row!.ciphertext.includes(Buffer.from(SENTINEL))).toBe(false);
-    expect(row!.media_type).toBe('image/png');
-    expect(row!.size_bytes).toBe(PHOTO.length);
-    expect(row!.sha256).toMatch(/^[0-9a-f]{64}$/);
-    expect(row!.kid).toBe('test');
-  });
-
-  it('photo refusée : erreur nommée, rien n’est écrit', async () => {
-    const before = await ownerRows('SELECT 1 FROM other_payment');
-    await expect(
-      world.purchase({ receipts, base64: Buffer.from(`GIF89a${SENTINEL}`).toString('base64') }),
-    ).rejects.toBeInstanceOf(ReceiptRejectedError);
-    expect(await ownerRows('SELECT 1 FROM other_payment')).toHaveLength(before.length);
+    rmSync(dir, { recursive: true, force: true });
+    if (savedDir === undefined) delete process.env.PHOTO_STORE_DIR;
+    else process.env.PHOTO_STORE_DIR = savedDir;
   });
 
   it.each([
@@ -223,22 +214,85 @@ describe('photo d’un reçu « Autre »', () => {
     }
   });
 
-  it('photo effacée : 410, et la lecture n’est pas auditée', async () => {
-    const purged = await world.purchase({ receipts, base64: BASE64 });
-    // Échéance posée dans le passé (jamais une date future : la purge est bornée à l'heure).
-    await withOwner((db) =>
-      db.query(
-        `UPDATE receipt_photo SET purge_after = clock_timestamp() - interval '1 day'
-          WHERE other_payment_id = $1`,
-        [purged.otherPaymentId],
-      ),
+  it('photo échue : 410 dès l’échéance, objet encore présent ; effacée : 410', async () => {
+    const due = await world.purchase({ receipts, base64: BASE64 });
+    await expire(due.otherPaymentId, '1 second');
+    const get = jest.spyOn(store, 'get');
+    const expired = await read(world.w.operatorAdminA, due.otherPaymentId);
+    expect(expired.status).toBe(410);
+    expect(expired.headers['content-type']).toContain('application/problem+json');
+    expect((await readFile(await objectPath(due.otherPaymentId))).length).toBeGreaterThan(0);
+    // Effacée par la maintenance : réservation, suppression, confirmation.
+    await ownerRows('SELECT claim_receipt_deletions(100)');
+    await ownerRows('SELECT confirm_receipt_deletion($1)', [
+      (await photoRow(due.otherPaymentId)).object_key,
+    ]);
+    expect((await read(world.w.organizerAdminA, due.otherPaymentId)).status).toBe(410);
+    expect((await read(world.cashier, due.otherPaymentId)).status).toBe(403);
+    expect(get).not.toHaveBeenCalled();
+    expect(await receiptViews(due.otherPaymentId)).toHaveLength(0);
+    get.mockRestore();
+  });
+
+  it('l’objet est lu hors de toute transaction, après la ligne d’audit validée', async () => {
+    const seen: Array<{ open: number; views: number }> = [];
+    const real = store.get.bind(store);
+    const before = (await receiptViews(withPhoto.otherPaymentId)).length;
+    const spy = jest.spyOn(store, 'get').mockImplementation(async (key) => {
+      seen.push({
+        open: await openTransactions('cashless_app'),
+        views: (await receiptViews(withPhoto.otherPaymentId)).length - before,
+      });
+      return real(key);
+    });
+    expect((await read(world.w.operatorAdminA, withPhoto.otherPaymentId)).status).toBe(200);
+    spy.mockRestore();
+    expect(seen).toEqual([{ open: 0, views: 1 }]);
+  });
+
+  /** Lecture refusée parce que l'objet n'est pas celui que la base attend : 500, aucun octet. */
+  const expectStorageFailure = async (id: string, reason: string) => {
+    const open = jest.spyOn(app.get(ReceiptVault, { strict: false }), 'openReceipt');
+    const res = await read(world.w.operatorAdminA, id);
+    expect(res.status).toBe(500);
+    expect(code(res.bytes)).toBe('INTERNAL_ERROR');
+    expect(res.bytes.includes(Buffer.from(SENTINEL))).toBe(false);
+    expect(logs.join('')).toContain(reason);
+    expect(open).not.toHaveBeenCalled();
+    open.mockRestore();
+  };
+
+  it('objet altéré : refusé avant l’ouverture', async () => {
+    const altered = await world.purchase({ receipts, base64: BASE64 });
+    const path = await objectPath(altered.otherPaymentId);
+    const bytes = await readFile(path);
+    bytes[20]! ^= 1;
+    await writeFile(path, bytes);
+    await expectStorageFailure(altered.otherPaymentId, 'RECEIPT_STORAGE_ALTERED');
+  });
+
+  it('objet d’un autre achat mis à sa place : refusé', async () => {
+    const target = await world.purchase({ receipts, base64: BASE64 });
+    await writeFile(
+      await objectPath(target.otherPaymentId),
+      await readFile(await objectPath(withPhoto.otherPaymentId)),
     );
-    await withOwner((db) => db.query('SELECT purge_receipt_photos(clock_timestamp())'));
-    const res = await read(world.w.operatorAdminA, purged.otherPaymentId);
-    expect(res.status).toBe(410);
-    expect(res.headers['content-type']).toContain('application/problem+json');
-    expect(await receiptViews(purged.otherPaymentId)).toHaveLength(0);
-    expect((await read(world.cashier, purged.otherPaymentId)).status).toBe(403);
+    await expectStorageFailure(target.otherPaymentId, 'RECEIPT_STORAGE_ALTERED');
+  });
+
+  it('objet absent d’une photo non échue : erreur nommée, sans détail', async () => {
+    const lost = await world.purchase({ receipts, base64: BASE64 });
+    await rm(await objectPath(lost.otherPaymentId));
+    await expectStorageFailure(lost.otherPaymentId, 'RECEIPT_STORAGE_MISSING');
+    expect(logs.join('')).not.toContain((await photoRow(lost.otherPaymentId)).object_key);
+  });
+
+  it('stockage en panne à la lecture : 500 nommé, sans détail', async () => {
+    const spy = jest
+      .spyOn(store, 'get')
+      .mockRejectedValueOnce(new PhotoStoreError('get', 'Timeout'));
+    await expectStorageFailure(withPhoto.otherPaymentId, 'RECEIPT_STORAGE_UNAVAILABLE');
+    spy.mockRestore();
   });
 
   it('ni octet de photo dans un journal, une erreur, l’audit ou une colonne', async () => {
