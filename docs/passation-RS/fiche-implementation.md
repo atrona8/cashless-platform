@@ -315,4 +315,6 @@ grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son �
   - écran `cash-session-page.tsx` : comptage au back-office si le terminal est révoqué (espèces et moyens « Autre »), message de fermeture qui
     dit de recompter ; cinq langues ; opération au relais (`operations.ts`) et dans `screen-map.json` (SUP-09) ;
   - `exportPayoutBatch` : connexion récente (ADR-424), test rouge d'abord, description du contrat, relais et reconnexion à l'écran.
-  **Relecture humaine en plus** : `0142`, `0143`, `0144`, `cash-sessions.service.ts`. **WP20** : OP-N385, ADR-422 à 424.
+  **Relecture humaine en plus** : `0142`, `0143`, `0144`, `cash-sessions.service.ts`. **WP20** : ADR-422 à 424.
+  Session d'un collègue : la passerelle l'acceptait pour les espèces et les cautions, le central la refusait déjà ; corrigé
+  (`requireUsableSession`, SPEC §3.3). Relecture humaine : `counter-common.ts`.
