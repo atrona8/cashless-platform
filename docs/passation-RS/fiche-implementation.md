@@ -300,3 +300,10 @@ grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son �
   - avec WP15 fusionné : le motif d'un versement bloqué s'affiche au tableau de bord (`listPayouts?status=BLOCKED`).
   - **En attente du porteur** : une vente faite après le dernier comptage n'empêche pas la fermeture ; elle devient un manque au
     payeur (sondé : 1 000 en Wave sans anomalie, 1 000 en espèces avec `CASH_DIFF`). Ne rien coder avant sa réponse.
+- **WP15 approuvé (22/12/2026)**. **WP16** : `approvals/payload-summary.tsx:211` montrerait le compte légal comme le prestataire (la demande
+  porte son identifiant avec `beneficiary_kind: LEGAL`) : lire `beneficiary_kind` d'abord, texte « Compte légal » ; `payouts-tab.tsx` ne
+  compile plus (`approval_request_id`, `approved_by`, `beneficiary_party_id` nullables) ; l'organisateur reçoit `403` sur les versements,
+  les droits et l'export en `PLATFORM` : ne pas lui montrer ces écrans dans ce modèle. **WP19** : `x-roles-matrix` est verte sur la lane m ;
+  description de `listPayouts` (organisateur refusé en `PLATFORM`) ; `reject_payout_result` (`0140`) journalise sans IP (SPEC §13.3).
+  **Relecture humaine en plus** : `payouts/payout-action.ts` (ligne `LEGAL`), `operator-payout-justification.controller.ts`.
+  **À soumettre au porteur** : la seconde personne ne voit pas la destination complète d'un versement (`approval.mapper.ts:77`).
