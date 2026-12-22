@@ -229,3 +229,5 @@ grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son �
 - **WP19** (OP-N379, ADR-419) : un test prouve qu'aucune route de l'API n'écrit de `REVERSAL` sur un `TOPUP_OTHER`.
 - **WP14 → WP15** : les tests Jest qui préparent ou valident un versement `PLATFORM` doivent poser les six `closing_step` ;
   `validatePayoutResult` et `rejectPayoutResult` prennent `result_entry_no` (`interfaces.md`, dernière section).
+- **WP08, contrat** : ajout du `503` (`interfaces-guichet.md` §9, dernier point) ; le commit porte la ligne
+  `Décision du porteur : 22/12/2026 ADR-417`. **WP20** : réglages `PHOTO_STORE*` à décrire avec l'anneau.
