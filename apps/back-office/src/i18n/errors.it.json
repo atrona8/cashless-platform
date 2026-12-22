@@ -117,7 +117,7 @@
   "errors.STAFF_PIN_INVALID": "Questo PIN non è valido.",
   "errors.ACTIVATION_CODE_INVALID": "Questo codice di attivazione non è valido.",
   "errors.OTHER_PAYMENT_NOT_ALLOWED": "I pagamenti «Altro» non sono ammessi qui (vecchio libro mastro o operazione offline). Incassate in contanti o usate uno sportello online.",
-  "errors.OTHER_PAYMENT_PROOF_REQUIRED": "Da questo importo è richiesta una prova del pagamento. Aggiungete la foto della ricevuta o gli ultimi 4 caratteri del riferimento.",
+  "errors.OTHER_PAYMENT_PROOF_REQUIRED": "Oltre questo importo è richiesta una prova del pagamento. Aggiungete la foto della ricevuta o gli ultimi 4 caratteri del riferimento.",
   "errors.OTHER_COUNT_MISSING": "Un mezzo «Altro» utilizzato non ha un totale dichiarato. Ricontate dichiarando ogni mezzo, poi chiudete la sessione.",
   "errors.RECEIPT_INVALID": "La foto della ricevuta è rifiutata. Rifatela in formato JPEG o PNG, di 2 MiB al massimo.",
   "errors.BREAKAGE_MISMATCH": "Il residuo confermato non corrisponde al saldo pagato del braccialetto. Rileggete il saldo, poi confermate quell'importo.",

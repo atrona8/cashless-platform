@@ -117,7 +117,7 @@
   "errors.STAFF_PIN_INVALID": "Este PIN no es válido.",
   "errors.ACTIVATION_CODE_INVALID": "Este código de activación no es válido.",
   "errors.OTHER_PAYMENT_NOT_ALLOWED": "Los pagos «Otro» no se admiten aquí (libro mayor antiguo u operación sin conexión). Cobre en efectivo o use una taquilla en línea.",
-  "errors.OTHER_PAYMENT_PROOF_REQUIRED": "Se exige un justificante del pago a partir de este importe. Añada la foto del recibo o los 4 últimos caracteres de la referencia.",
+  "errors.OTHER_PAYMENT_PROOF_REQUIRED": "Se exige un justificante del pago por encima de este importe. Añada la foto del recibo o los 4 últimos caracteres de la referencia.",
   "errors.OTHER_COUNT_MISSING": "Un medio «Otro» utilizado no tiene total declarado. Vuelva a contar declarando cada medio y cierre la sesión.",
   "errors.RECEIPT_INVALID": "La foto del recibo se rechaza. Hágala de nuevo en formato JPEG o PNG, de 2 MiB como máximo.",
   "errors.BREAKAGE_MISMATCH": "La pérdida confirmada no coincide con el saldo pagado de la pulsera. Vuelva a leer el saldo y confirme ese importe.",
