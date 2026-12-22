@@ -2334,7 +2334,7 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 
 > **Hérité de la mission C (11/12/2026, ADR-351, ADR-352 ; OP-N324, OP-N325)** : **mission d'hébergement** : clé des photos
 > de reçus « Autre » (`RECEIPT_KEYRING`) à passer sous KMS (OP-N324, écart de sécurité accepté) ; **recette** : durée maximale
-> de garde d'une photo d'achat jamais rapproché à fixer avec le juriste (OP-N325) ; relecture humaine de
+> de garde d'une photo d'achat jamais rapproché, ou contre-passé (ADR-416), à fixer avec le juriste (OP-N325) ; relecture humaine de
 > `0123_desk_other_payment.sql` et du coffre des photos.
 >
 > **Hérité de la mission K (12/12/2026, ADR-354 ; OP-N326, OP-N327, OP-N328)** : **mission d'hébergement** : clé des photos
@@ -2642,6 +2642,10 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 >
 > **Droits retirés, un test de refus pour chacun** (C-D01-007) : création d'événement par le prestataire ; politique hors ligne
 > générale de l'organisateur ; code d'enrôlement par l'`OPERATOR_ADMIN` (D-010) ; frais `OPERATOR_CONTRACT` dès `LIVE`.
+>
+> **Hérité de RS (SPEC §7.9, FR-202)** : la caution d'un lot est figée dès la publication. La garde de RS (`0139`, `CL097`) se
+> déclenche à la sortie de `DRAFT`, faute de publication en base ; l'étendre à `event.published_at` dans la migration qui le crée,
+> avec un test : caution changée après publication et avant `LIVE` → refus.
 
 - [ ] /spec-kitty.specify Règles marquées « à coder par la mission v3 » dans SPECIFICATION et `sync_protocol.md` : publication, acceptation et refus de l'événement, contrat négocié et modèles (ADR-383 à 391) ; grand livre créé à l'acceptation (§4.4) ; grand livre commun (§4.2, §12.1) ; remise à zéro annuelle `uv_deadline` ; hors ligne par événement avec reprise des plafonds (ADR-393) ; résultat d'un versement à deux personnes (ADR-397) ; acceptation par un seul administrateur réauthentifié et avertissement si un seul administrateur (ADR-398) ; statuts d'annulation d'une vente (§3.4) ; annulations hors ligne contrôlées et lignes de vente invalides (`sync_protocol.md` §7.2, §7.3) ; jeton d'approbation pour fermer une caisse au guichet (§3.4) ; version minimale de l'app des terminaux (§8.2) ; `REVERSAL_NOT_ALLOWED` en 422 (ADR-123) ; profils hors XOF et XAF refusés (§4.1).
 - [ ] /spec-kitty.plan Contrat d'abord, avec `contract-baseline.json` et la décision du porteur ; version majeure de `info.version` ; une migration par sujet ; confirmer ADR-392 (encore « Proposée ») avant de coder ; tests de borne d'OP-N371 et OP-N372 ; écrans du back-office en cinq langues ; durée de réauthentification de 300 s à confirmer.
@@ -2750,6 +2754,27 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 - [ ] /spec-kitty.plan Outil de charge et dépendances d'observabilité à soumettre au porteur (ADR-78) ; données de taille réaliste ; rôle applicatif ; machine sans autre activité
 - [ ] /spec-kitty.specify Limite de débit générale (charte API-4 ; `docs/08-pile-logicielle.md` §4) : emplacement des compteurs partagés à décider par le porteur
 - [ ] /spec-kitty.tasks, puis implement, review et accept pour chaque lot
+
+---
+
+## Mission AR — Archivage des photos de reçus (demande du porteur du 22/12/2026 ; OP-N380)
+
+> Besoin : à 90 jours, transférer la photo dans un stockage objet qui appartient à la plateforme au lieu de l'effacer, **si
+> la loi le permet**. Dépend de : avis écrit du juriste, mission HE (compte de stockage, clé au KMS). Sans avis, rien ne
+> change : effacement à 90 jours (ADR-352).
+>
+> Questions au juriste : finalité (litige, fraude, comptabilité) ; durée maximale de l'archive ; information du
+> festivalier ; pays d'hébergement et formalités CDP ; photos sans échéance (OP-N325, ADR-416). La durée ne peut pas être
+> illimitée sans son accord écrit.
+
+- [ ] Avis écrit du juriste
+- [ ] /spec-kitty.specify Archivage des photos de reçus (SPEC §13.5 ; ADR-352, ADR-416 ; ADR à écrire) : à l'échéance de 90 jours, copie chiffrée dans le stockage objet, vérifiée, puis effacement en base ; lecture sur demande motivée et auditée ; effacement définitif à la durée fixée par le juriste
+- [ ] /spec-kitty.plan Stockage S3 privé, clé d'archive au KMS distincte de `RECEIPT_KEYRING`, règle d'expiration, aucune suppression en base avant contrôle de l'empreinte, reprise après panne sans perte ni doublon ; `@aws-sdk/client-s3` déjà dans la pile ; droits soumis au porteur
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty merge --mission [slug réel]
 
 ---
 

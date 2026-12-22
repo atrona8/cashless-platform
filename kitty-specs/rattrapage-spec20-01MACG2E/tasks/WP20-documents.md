@@ -99,7 +99,7 @@ l'app terminal annoncent le retrait de `createCashTopup` avant la fusion. Les AD
   Ne les modifie pas ; signale seulement ce qui y reste faux. `docs/02-use-case-diagram.md` cite aussi `createCashTopup` : hors carte, à signaler.
 - **Ce que le code fait gagne** : avant d'écrire une règle, vérifie-la dans le code de ta lane (`grep` des noms de `interfaces-guichet.md`) ;
   une différence entre document et code est un constat à signaler, jamais une phrase inventée. Priorité des sources : `SPECIFICATION.md`
-  §0.3 (tests exécutables > schéma SQL, `openapi.yaml` > SPEC > PRD).
+  §0.3 (ADR-411 : SPEC > tests exécutables > schéma réel, `openapi.yaml` > PRD).
 - **Ne réécris pas ce qui est à d'autres missions** : les passages de la SPEC 2.0 cible sur les deux détenteurs qui concernent le
   versement programmé (§11.4), la liaison de l'app (§6.6, §6.7, `APP_*`, `LIAISON_SETTLEMENT`) ou les grands livres `LEGACY` restent ; tu
   y ajoutes seulement « sauf modèle `PLATFORM` (ADR-313, ADR-351) » quand la phrase décrit le guichet. Ne supprime jamais une ligne : nuance-la.

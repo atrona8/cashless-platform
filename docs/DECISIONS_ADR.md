@@ -383,6 +383,9 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-411 | La SPEC passe au premier rang de la règle de priorité (R1 de la SPEC 2.0) ; tests, schéma et contrat alignés sur elle ; modifie ADR-307 et ADR-394 | Acceptée, décision du porteur du 21/12/2026, risque accepté |
 | ADR-412 | Mission RS : restes de C, D, F et G de la SPEC 2.0 en une mission, avec le code, avant MU ; modifie l'ordre d'ADR-408 et de D-046 | Acceptée, décision du porteur du 21/12/2026, risque accepté |
 | ADR-413 | Versement unique préparé par le système, validé par une personne de la plateforme ; la plateforme agit sur le versement, le prestataire le lit ; redevance liée à un versement `PLATFORM` (mission RS, OP-N378) | Acceptée, décision du porteur du 21/12/2026, risque accepté |
+| ADR-414 | Rappels de clôture par e-mail et notification du back-office seulement ; SMS et WhatsApp retirés de ces rappels (mission RS) ; modifie ADR-335 | Acceptée, décision du porteur du 21/12/2026 |
+| ADR-415 | Pas de restitution d'un bracelet dont la caution est de mode C (mission RS) | Acceptée, décision du porteur du 21/12/2026 |
+| ADR-416 | Photo du reçu d'un achat « Autre » contre-passé gardée sans échéance, en attendant la durée maximale fixée avec le juriste (OP-N325) ; complète ADR-352 | Acceptée, décision du porteur du 22/12/2026 |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -7713,3 +7716,29 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Test de borne.** La validation est refusée à toute personne qui n'est pas `PLATFORM_ADMIN`, à tout montant supérieur au justificatif et à tout bénéficiaire hors `OPERATOR`, `PLATFORM`, `LEGAL` ; la préparation est refusée à toute personne ; le résultat validé par la personne qui l'a saisi est refusé (mission RS, lot des versements).
 - **À faire relire par une personne** : la fonction de préparation, `settle_payout`, les droits de `cashless_maint` et `cashless_platform`.
 
+## ADR-414 — Rappels de clôture par e-mail et notification du back-office seulement
+
+- **Statut** : Acceptée, décision du porteur du 21/12/2026 (mission RS). **Modifie ADR-335** : le SMS n'est plus un canal des rappels de clôture ni de leur escalade ; WhatsApp non plus (mission W). Revient aux canaux de l'ADR-306, point 1.
+- **Contexte.** ADR-335 (10/12/2026) avait ajouté le SMS à ces rappels, puis la mission W WhatsApp. Le cadrage de RS écrivait « aucun SMS » par hypothèse ; la contradiction a été soumise au porteur.
+- **Décision.** Un rappel ou une escalade crée une notification du back-office et un e-mail, rien d'autre. Le processus `notifier`, les comptes SMS et WhatsApp et les codes à usage unique ne changent pas.
+- **Risque.** Un organisateur qui ne lit ni ses e-mails ni le back-office ne voit pas le retard ; l'escalade aux `OPERATOR_ADMIN` après trois rappels le limite. Aucun affaiblissement de la sécurité.
+- **Portée par** : mission RS, WP17. **Test** : un rappel et une escalade ne créent aucune livraison `SMS` ni `WHATSAPP`.
+
+## ADR-415 — Pas de restitution d'un bracelet dont la caution est de mode C
+
+- **Statut** : Acceptée, décision du porteur du 21/12/2026 (mission RS, WP13). Complète ADR-302 (point 6) et ADR-412.
+- **Contexte.** La SPEC (§7.9) dit qu'une caution de mode C (`FROM_BALANCE`) n'est jamais rendue, « c'est le prix du bracelet », et qu'elle s'acquiert à la clôture du lot (`DEPOSIT_FORFEITED`). Elle ne disait pas ce que devient la restitution d'un tel bracelet au guichet. WP13 a constaté qu'elle échouait sur `DEPOSIT_OUTSTANDING` : `release_media` (0105) exige une caution qui ne soit pas `HELD`.
+- **Décision.** Le festivalier garde un bracelet dont la caution de mode C est `HELD`. Sa restitution est refusée par `409 DEPOSIT_NOT_REFUNDABLE`, sans rien écrire, quelle que soit la demande de rendu. La caution s'acquiert à la clôture du lot, comme avant. Aucune écriture au grand livre ne s'ajoute, et `release_media` ne change pas.
+- **Options écartées.** Acquérir la caution à la restitution : cette écriture tomberait hors de la phase `SETTLING`. Délier le bracelet en gardant la caution `HELD` : il faudrait modifier `release_media` et interdire la réémission du bracelet.
+- **Risque.** Un bracelet de mode C ne se réemploie pas pendant l'événement. Aucun affaiblissement de la sécurité.
+- **Portée par** : mission RS, WP13. **Test** : la restitution d'un bracelet de mode C dont la caution est `HELD` rend `409 DEPOSIT_NOT_REFUNDABLE`, avec ou sans demande de rendu, et n'écrit rien.
+
+## ADR-416 — Photo du reçu d'un achat « Autre » contre-passé : gardée, durée maximale à fixer
+
+- **Statut** : Acceptée, décision du porteur du 22/12/2026 (mission RS, WP05). Complète ADR-352.
+- **Contexte.** L'effacement à 90 jours part du rapprochement ou de la perte confirmée. Un achat contre-passé ne connaît ni l'un ni l'autre, sauf s'il était déjà rapproché : sa photo n'a alors aucune échéance. Constat de l'implémentation de WP05.
+- **Décision.** La photo est gardée et le cas rejoint OP-N325. Aucune échéance n'est posée à la contre-passation. Si une ligne de relevé est ensuite rapprochée de cet achat, l'échéance habituelle de 90 jours s'applique (ADR-352).
+- **Options écartées.** Effacer 90 jours après la contre-passation (recommandation de l'agent) ; effacer dès la contre-passation, ce qui supprime la preuve en cas de contestation.
+- **Risque.** Donnée personnelle gardée sans durée maximale. La photo reste chiffrée et lisible par `ORGANIZER_ADMIN` et `OPERATOR_ADMIN` seulement.
+- **Condition de levée** : durée maximale fixée par le porteur avec le juriste, avant la production, puis codée pour les achats jamais rapprochés et contre-passés. **Mission qui lève** : celle qui porte OP-N325 (mission d'hébergement).
+- **Test** (WP19) : seuls ces deux cas laissent `purge_after` vide ; un achat rapproché ou en perte a toujours une échéance.

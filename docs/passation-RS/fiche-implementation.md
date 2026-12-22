@@ -157,3 +157,51 @@ grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son �
 - Consignes héritées de l'analyse de la mission C (11/12/2026) : voir `docs/passation-C/fiche-implementation.md`, même
   section ; elles valent pour WP03 à WP11 (numéros de lot de RS : C-WP01→WP03, WP02→WP04, WP03→WP05, WP04→WP06,
   WP06→WP07, WP05→WP08, WP07→WP09, WP08→WP10, WP10→WP11, WP09→WP19, WP11→WP20).
+- **Relecture de WP06 (21/12/2026)** :
+  - **WP19** : corriger la description de `createDeskTopup` dans `openapi.yaml`, qui dit « Remplace `createDeskTopup` »
+    au lieu de `createCashTopup`, puis régénérer avec `npm run generate` et `generate:dart`. Balayer aussi
+    `/topups/cash` dans `tools/demo-data/seed-*.ts`, `tools/audit-ui/seed-activite.ts` et
+    `tools/activite-simulee/generer.ts`.
+  - **WP15** : dans le contrat, `confirmPayout` reste ouvert aux rôles du cas LEGACY. Le serveur réserve donc à
+    `PLATFORM_ADMIN` le versement `PLATFORM`, et un test le prouve.
+  - **WP11 et WP16** : `tsc` du back-office (`approvals/effects.ts` : `OTHER_PAYMENT_LOSS` ;
+    `finance/payouts-tab.tsx` : `PREPARED`, `BLOCKED`) ; relais de `getOtherPaymentReceipt` dans le back-office (WP11) ;
+    décomptes « 241 » (`operations.ts`) et « 235 » (`lib/api/types.ts`).
+- **Pgtap complet** : `tests_9b_rights`, `tests_14k_rights` et `tests_refund_drops` échouent sur le cluster partagé, parce
+  que le rôle `cashless_bo_app` y existe sans venir du dépôt. Ce n'est pas un défaut du lot. L'orchestrateur rejoue ces
+  suites sur un cluster propre avant la PR.
+- **Relecture de WP03 (21/12/2026)** :
+  - **WP05** : `cashless_app` a encore `arw` sur `other_payment`, hérité du GRANT générique de `roles.sql`. WP05 pose le
+    `REVOKE ALL ON other_payment FROM cashless_app`, et un test prouve que `cashless_app` n'a plus aucun droit direct.
+  - **WP08** : `record_other_payment` ne lie pas `p_created_by` au caissier et n'impose pas l'usage unique de
+    `approval_jti`. Des sondes l'ont montré : un `created_by` falsifié passe, et un même jeton est accepté deux fois.
+    L'API passe donc le caissier authentifié, jamais une valeur du corps de la requête, et consomme le jeton d'approbation
+    une seule fois. Un test couvre chacun des deux points. Si l'usage unique ne peut pas être garanti côté API, le
+    signaler à l'orchestrateur avant de coder : une garde en base serait alors nécessaire.
+- **WP19, suites rouges depuis le contrat de WP06** (constat de WP13) : `media-isolation`, `device-isolation` et
+  `device-auth-matrix` (décompte « 50 opérations » et cas de route), `edge-routes-named`, `debit-authority` (liste des
+  opérations) et `test/unit/contracts` (contrat 12b-1, `receivePspWebhook`). WP19 les aligne.
+- **WP05, droits de WP04** : `GRANT EXECUTE` sur `record_other_counts` et `cash_session_other_totals` dans `post-roles.sql`.
+- **Relecture de WP13 (21/12/2026)** : tests à ajouter dans WP19 pour la restitution :
+  - un montant de casse confirmé non nul alors que le solde est nul : 409 `BREAKAGE_MISMATCH` ;
+  - un portefeuille d'un autre grand livre qui garde un solde : `BALANCE_OUTSTANDING`, et rien n'est écrit ;
+  - deux restitutions concurrentes du même bracelet : une seule casse est écrite.
+- **Batterie pgTAP complète (22/12/2026)** : `PGDATABASE=cashless_wpXX PARTS=4 bash <R>/docs/passation-RS/scripts/pgtap-par.sh`
+  depuis la racine de la lane, après `reset-db.sh`. Mêmes suites que `pgtap.sh`, réparties sur des copies de la base ; environ
+  3 minutes. Une seule batterie à la fois, et aucun `reset-db.sh` pendant ce temps (les rôles sont communs au serveur). Sur ce
+  serveur, seuls `tests_9b_rights` (3), `tests_14k_rights` (5) et `tests_refund_drops` (44) échouent, sur l'inventaire des rôles.
+- **Veille du Mac** : capot fermé sur batterie, le poste s'endort et fausse les tests de durée (`tests_edge_media_to_pack` 38).
+- **Constats de WP05 (22/12/2026)** :
+  - **WP07** : `ciphertext` fait la taille du clair + 28 octets (iv 12, tag 16) ; un achat `PHOTO` sans photo est refusé à la
+    validation de la transaction (`CL094`) : achat et photo s'écrivent dans la même transaction (WP07 et WP08).
+  - **WP07** : la base ne contrôle pas le rôle du lecteur ; l'API le fait, un test le prouve pour chaque rôle refusé.
+  - **WP10** : la base accepte une contre-passation après une perte confirmée (double correction) : la refuser, avec un test ;
+    choisir le compte de pertes selon le contrat, jamais selon le corps de la requête.
+  - **WP19** (ADR-416, OP-N325) : un test prouve que seuls un achat jamais rapproché et un achat contre-passé laissent
+    `purge_after` vide ; rapproché ou en perte, l'échéance existe toujours.
+- **Relecture de WP05 (22/12/2026)**, corrections en cours dans `0138` :
+  - rapprocher un `TOPUP_OTHER` exige le même montant et le même sens (`CL047`) ; perte et contre-passation s'excluent
+    (`CL082`) ; une contre-passation partielle est refusée. **WP10** traduit ces refus en erreurs du contrat, avec un test
+    chacun ; la garde de la contre-passation après perte est en base, plus à écrire dans WP10.
+  - **WP07** : `purge_receipt_photos` borne la date à l'heure du serveur : les tests ne simulent pas l'échéance par une date
+    future, ils posent une échéance passée.
