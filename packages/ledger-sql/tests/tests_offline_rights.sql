@@ -123,7 +123,9 @@ SELECT is((SELECT coalesce(string_agg(c.relname, ' ' ORDER BY c.relname), '') FR
  'whatsapp_webhook_receipt',
  -- 0129 : mission E, WP03 (aucun droit à cashless_app : bornées par tests_staff_login.sql)
  'vendor_activation_code', 'staff_pin_lock', 'staff_mirror_account', 'staff_session',
- 'approval_token_grant'])), '',
+ 'approval_token_grant',
+ -- 0136 : mission RS, WP03 (aucun droit à cashless_app avant WP05 : borné par tests_desk_other_payment.sql)
+ 'other_payment'])), '',
   'aucune table de public hors de la liste d''avant 0043 et des dix tables de la mission');
 SELECT is((SELECT count(*)::int FROM new_tables n JOIN pg_class c ON c.relname = n.t
             AND c.relnamespace = 'public'::regnamespace), 10, 'les dix tables nouvelles existent');

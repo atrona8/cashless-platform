@@ -2642,6 +2642,10 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 >
 > **Droits retirés, un test de refus pour chacun** (C-D01-007) : création d'événement par le prestataire ; politique hors ligne
 > générale de l'organisateur ; code d'enrôlement par l'`OPERATOR_ADMIN` (D-010) ; frais `OPERATOR_CONTRACT` dès `LIVE`.
+>
+> **Hérité de RS (SPEC §7.9, FR-202)** : la caution d'un lot est figée dès la publication. La garde de RS (`0139`, `CL097`) se
+> déclenche à la sortie de `DRAFT`, faute de publication en base ; l'étendre à `event.published_at` dans la migration qui le crée,
+> avec un test : caution changée après publication et avant `LIVE` → refus.
 
 - [ ] /spec-kitty.specify Règles marquées « à coder par la mission v3 » dans SPECIFICATION et `sync_protocol.md` : publication, acceptation et refus de l'événement, contrat négocié et modèles (ADR-383 à 391) ; grand livre créé à l'acceptation (§4.4) ; grand livre commun (§4.2, §12.1) ; remise à zéro annuelle `uv_deadline` ; hors ligne par événement avec reprise des plafonds (ADR-393) ; résultat d'un versement à deux personnes (ADR-397) ; acceptation par un seul administrateur réauthentifié et avertissement si un seul administrateur (ADR-398) ; statuts d'annulation d'une vente (§3.4) ; annulations hors ligne contrôlées et lignes de vente invalides (`sync_protocol.md` §7.2, §7.3) ; jeton d'approbation pour fermer une caisse au guichet (§3.4) ; version minimale de l'app des terminaux (§8.2) ; `REVERSAL_NOT_ALLOWED` en 422 (ADR-123) ; profils hors XOF et XAF refusés (§4.1).
 - [ ] /spec-kitty.plan Contrat d'abord, avec `contract-baseline.json` et la décision du porteur ; version majeure de `info.version` ; une migration par sujet ; confirmer ADR-392 (encore « Proposée ») avant de coder ; tests de borne d'OP-N371 et OP-N372 ; écrans du back-office en cinq langues ; durée de réauthentification de 300 s à confirmer.
