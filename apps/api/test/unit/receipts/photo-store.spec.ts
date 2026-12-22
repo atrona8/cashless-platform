@@ -230,6 +230,20 @@ describe('S3PhotoStore.get : taille bornée (2 Mio + 28)', () => {
     }
   });
 
+  it('taille annoncée trop grande : refusée avant de lire le corps', async () => {
+    // Le corps n'arrive jamais : sans le contrôle de l'annonce, la lecture finirait en Timeout.
+    const server = await startFakeServer((_req, res) => {
+      res.writeHead(200, { 'content-length': String(max + 1) });
+      res.write(Buffer.alloc(16));
+    });
+    try {
+      const store = new S3PhotoStore(s3ClientFor(server), BUCKET, 2_000);
+      expect((await failure(store.get(key()))).reason).toBe('TooLarge');
+    } finally {
+      await server.close();
+    }
+  });
+
   it('taille non annoncée : la lecture s’arrête au dépassement', async () => {
     let sent = 0;
     const server = await startFakeServer((req, res) => {
