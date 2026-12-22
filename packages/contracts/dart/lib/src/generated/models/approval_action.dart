@@ -30,6 +30,9 @@ import 'package:json_annotation/json_annotation.dart';
 /// par un `SUPERVISOR` ou un `ORGANIZER_ADMIN` de l'événement de la vente, approuvée par une seconde personne).
 /// Dette du guichet (ADR-313) : `DESK_DEBT_WRITEOFF` → `requestDeskDebtWriteoff` (demandeur et valideur.
 /// `PLATFORM_ADMIN`, distincts ; écrit `DESK_DEBT_TO_OPERATOR`).
+/// Achats « Autre » (ADR-351) : `OTHER_PAYMENT_LOSS` → `requestOtherPaymentLoss` (charge.
+/// `{other_payment_id, amount, reason}` ; deux personnes distinctes, `ORGANIZER_ADMIN` ou `OPERATOR_ADMIN` ;.
+/// écrit `ADJUSTMENT`).
 /// Cible 2.0 (ADR-303, ADR-305 ; opérations à ajouter au contrat, SPECIFICATION 2.0 §3.4) : `APP_PSP_SELECTION` →.
 /// `setAppPspSelection` (moyen de l'app du prestataire ; remplacera `EVENT_PSP_SELECTION`) ; `EVENT_SETTLE` et.
 /// `EVENT_CLOSE` → `transitionEventStatus` (vers `SETTLING`, puis `CLOSED`) ; `OFFLINE_LIMITS_CHANGE` →.
@@ -94,7 +97,9 @@ enum ApprovalAction {
   @JsonValue('EVENT_CLOSE')
   eventClose('EVENT_CLOSE'),
   @JsonValue('OFFLINE_LIMITS_CHANGE')
-  offlineLimitsChange('OFFLINE_LIMITS_CHANGE');
+  offlineLimitsChange('OFFLINE_LIMITS_CHANGE'),
+  @JsonValue('OTHER_PAYMENT_LOSS')
+  otherPaymentLoss('OTHER_PAYMENT_LOSS');
 
   const ApprovalAction(this.json);
 

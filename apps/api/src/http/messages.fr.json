@@ -434,5 +434,53 @@
   "USER_HAS_OTHER_MANAGERS": {
     "title": "Désactivation refusée",
     "detail": "Cette personne ne peut pas être désactivée par vous. Adressez-vous à l'administrateur du prestataire."
+  },
+  "OTHER_PAYMENT_NOT_ALLOWED": {
+    "title": "Paiement « Autre » non admis",
+    "detail": "Paiement « Autre » non admis ici."
+  },
+  "OTHER_PAYMENT_PROOF_REQUIRED": {
+    "title": "Preuve du paiement exigée",
+    "detail": "Une preuve du paiement est exigée."
+  },
+  "OTHER_COUNT_MISSING": {
+    "title": "Total déclaré manquant",
+    "detail": "Total déclaré manquant pour un moyen."
+  },
+  "RECEIPT_INVALID": {
+    "title": "Photo du reçu refusée",
+    "detail": "Photo du reçu refusée (format ou taille)."
+  },
+  "BREAKAGE_MISMATCH": {
+    "title": "Casse confirmée différente",
+    "detail": "La casse confirmée ne correspond pas au solde payé restant."
+  },
+  "BREAKAGE_CONFIRMATION_REQUIRED": {
+    "title": "Casse à confirmer",
+    "detail": "Un solde payé reste sur ce support : confirmez le montant de la casse."
+  },
+  "DEPOSIT_NOT_REFUNDABLE": {
+    "title": "Caution non remboursable",
+    "detail": "La caution de ce mode n'est jamais rendue."
+  },
+  "DEPOSIT_FROZEN": {
+    "title": "Caution figée",
+    "detail": "La caution ne peut plus changer après la publication de l'événement."
+  },
+  "PAYOUT_TRANSITION_REFUSED": {
+    "title": "Transition de versement refusée",
+    "detail": "Ce versement ne peut pas passer à cet état."
+  },
+  "PAYOUT_SAME_PERSON": {
+    "title": "Validation par une autre personne",
+    "detail": "Le résultat doit être validé par une autre personne que celle qui l'a saisi."
+  },
+  "CLOSED_DAY_LOCKED": {
+    "title": "Jour fermé verrouillé",
+    "detail": "Ce jour fermé est passé ou a servi à dater un versement : il ne peut plus être retiré."
+  },
+  "ROYALTY_PAYOUT_MISMATCH": {
+    "title": "Versement lié incorrect",
+    "detail": "La redevance exige un versement confirmé du même événement et du même montant, non déjà lié."
   }
 }

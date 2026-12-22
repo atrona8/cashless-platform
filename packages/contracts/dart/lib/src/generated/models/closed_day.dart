@@ -19,6 +19,7 @@ class ClosedDay {
     required this.onDate,
     required this.label,
     required this.createdAt,
+    this.operatorId,
   });
 
   factory ClosedDay.fromJson(Map<String, Object?> json) =>
@@ -37,6 +38,10 @@ class ClosedDay {
   final String label;
   @JsonKey(name: 'created_at')
   final DateTime createdAt;
+
+  /// Prestataire du jour fermé ; `null` = jour du pays.
+  @JsonKey(name: 'operator_id')
+  final String? operatorId;
 
   Map<String, Object?> toJson() => _$ClosedDayToJson(this);
 }

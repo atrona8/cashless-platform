@@ -24,6 +24,8 @@ class EventCreate {
     required this.timezone,
     required this.jurisdictionId,
     required this.fundsHolder,
+    this.otherPaymentProofThreshold = 10000,
+    this.otherPaymentSupervisorThreshold = 50000,
     this.startsAt,
     this.endsAt,
     this.contractId,
@@ -63,6 +65,10 @@ class EventCreate {
   final EventCreateLostMediaPolicy? lostMediaPolicy;
   @JsonKey(name: 'deposit_cash_return_single_max')
   final int? depositCashReturnSingleMax;
+  @JsonKey(name: 'other_payment_proof_threshold')
+  final int otherPaymentProofThreshold;
+  @JsonKey(name: 'other_payment_supervisor_threshold')
+  final int otherPaymentSupervisorThreshold;
   @JsonKey(name: 'reversal_window_minutes')
   final int? reversalWindowMinutes;
 

@@ -8,6 +8,7 @@ import 'contract_version_create_cash_diff_bearer.dart';
 import 'contract_version_create_chargeback_bearer.dart';
 import 'contract_version_create_offline_loss_bearer.dart';
 import 'contract_version_create_operator_fee_basis.dart';
+import 'contract_version_create_payout_day_type.dart';
 import 'contract_version_create_platform_fee_mode.dart';
 import 'timestamp.dart';
 
@@ -26,6 +27,8 @@ class ContractVersionCreate {
     this.breakageOrganizerBps,
     this.operatorFeeBasis,
     this.chargebackBearer,
+    this.payoutDelay,
+    this.payoutDayType,
   });
 
   factory ContractVersionCreate.fromJson(Map<String, Object?> json) =>
@@ -45,6 +48,14 @@ class ContractVersionCreate {
   final ContractVersionCreateOperatorFeeBasis? operatorFeeBasis;
   @JsonKey(name: 'chargeback_bearer')
   final ContractVersionCreateChargebackBearer? chargebackBearer;
+
+  /// Délai de versement, en jours (0 à `payout_delay_max` du profil de législation).
+  @JsonKey(name: 'payout_delay')
+  final int? payoutDelay;
+
+  /// Jours ouvrés (`BUSINESS`) ou calendaires (`CALENDAR`) du délai de versement.
+  @JsonKey(name: 'payout_day_type')
+  final ContractVersionCreatePayoutDayType? payoutDayType;
 
   Map<String, Object?> toJson() => _$ContractVersionCreateToJson(this);
 }
