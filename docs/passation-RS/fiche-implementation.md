@@ -298,8 +298,7 @@ grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son �
     probable, à prouver après fusion de la lane m ; sinon, défaut du code et non du test ;
   - dates en portugais illisibles (« 2 03, 05:00 », `formatDateTime` de `apps/back-office/src/lib/format`), antérieur à RS ;
   - avec WP15 fusionné : le motif d'un versement bloqué s'affiche au tableau de bord (`listPayouts?status=BLOCKED`).
-  - **En attente du porteur** : une vente faite après le dernier comptage n'empêche pas la fermeture ; elle devient un manque au
-    payeur (sondé : 1 000 en Wave sans anomalie, 1 000 en espèces avec `CASH_DIFF`). Ne rien coder avant sa réponse.
+  - vente faite après le dernier comptage : décidé, fermeture refusée (**ADR-421**), à coder par WP19.
 - **WP15 approuvé (22/12/2026)**. **WP16** : `approvals/payload-summary.tsx:211` montrerait le compte légal comme le prestataire (la demande
   porte son identifiant avec `beneficiary_kind: LEGAL`) : lire `beneficiary_kind` d'abord, texte « Compte légal » ; `payouts-tab.tsx` ne
   compile plus (`approval_request_id`, `approved_by`, `beneficiary_party_id` nullables) ; l'organisateur reçoit `403` sur les versements,

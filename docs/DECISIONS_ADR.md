@@ -7800,3 +7800,13 @@ le fait apparaître après coup.
 - **Portée par** : WP15 (2, 7, 8), WP19 (1 pour le test, 3, 4), WP09 (6, déjà codé).
 - **Condition de levée** : OP-N382, mission HE ; OP-N383, mission sur le compte du personnel ; OP-N384, mission qui ajoute l'annulation d'une perte, avant le premier événement `PLATFORM` réel.
 - **Tests de borne.** (1) Seuil refusé hors de 3 à 10 ; un code non ouvert est refusé après 6 échecs quel que soit le réglage, et les réponses avant le seuil sont identiques. (3) Un achat en perte n'est jamais rapproché, à la main ou à l'import. (7) Chaque lecture de la plateforme laisse une ligne au journal. (8) Une même personne ne demande et n'approuve pas ; jamais plus que le solde du compte légal.
+
+## ADR-421 — Pas de fermeture de caisse sur un comptage périmé
+
+- **Statut** : Acceptée, décision du porteur du 22/12/2026 (mission RS, relecture de WP09). Complète ADR-351.
+- **Contexte.** Une vente faite après le dernier comptage n'empêchait pas la fermeture : elle devenait un manque imputé au payeur, sans anomalie pour un moyen « Autre ». Sondé en relecture ; même comportement des espèces dans `main` (lecture du code).
+- **Décision.** La fermeture est refusée (`409 CONFLICT_STATE`) si une opération a touché la session, en espèces ou par un moyen « Autre », après son dernier comptage. La base décide sous le verrou de la session ; l'API rend un message qui demande un nouveau comptage, sans montant. Le code d'erreur et la structure du contrat ne changent pas. La règle vaut pour les deux modèles (`LEGACY` et `PLATFORM`).
+- **Borne de 10 comptages.** Un onzième comptage est admis seulement si le précédent est périmé ; sinon la session ne pourrait plus se fermer.
+- **Options écartées.** Laisser fermer en signalant une anomalie ; garder le comportement.
+- **Risque.** Le caissier recompte s'il a vendu après son comptage. Aucun affaiblissement : le comptage reste à l'aveugle et le fermeur reste étranger aux comptages.
+- **Portée par** : mission RS, WP19. **Tests** : vente en espèces, vente « Autre », contre-passation et caution après le comptage refusent la fermeture ; un nouveau comptage la permet ; vente simultanée à la fermeture ; onzième comptage admis si le dixième est périmé, refusé sinon ; le refus ne révèle aucun montant.
