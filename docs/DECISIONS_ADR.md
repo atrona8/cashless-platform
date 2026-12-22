@@ -6716,6 +6716,13 @@ Décision du porteur : 10/12/2026 ADR-341.
   rapprochement a posteriori. Production fermée par OP-B3.
 - **Références.** SPEC 2.0 §5, §8.5, §11.2, §11.3 ; `kitty-specs/guichet-deux-detenteurs-01M9K9KD/plan.md`.
 
+**Complément du 22/12/2026 (mission RS, WP08), confirmé par le porteur.** `createDeskTopup` entre dans la liste fermée des
+opérations du jeton d'approbation (`ApprovalTokenCreate.operation_id`, `createApprovalToken`) : le contrat l'avait omis, et tout
+achat « Autre » au-dessus de `other_payment_supervisor_threshold` était refusé. Règles du jeton inchangées (SPEC §3.4) : 5 min,
+usage unique, lié à l'action et au terminal, valideur `SUPERVISOR` de l'événement distinct du caissier. Risque accepté : un
+superviseur complice ou un code volé permet un gros achat « Autre » sans paiement réel ; le rapprochement avec le relevé (§11.3)
+le fait apparaître après coup.
+
 ## ADR-352 — Photo du reçu « Autre » chiffrée en base, clé dans la configuration du processus
 
 - **Statut** : Acceptée par le porteur le 11/12/2026 (`DM-01M9KACSPWAK6D58NJFFC8YRGF`, `DM-01M9KAD17R70BH320981TVEEMS`).

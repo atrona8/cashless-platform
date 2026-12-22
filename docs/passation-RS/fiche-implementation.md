@@ -248,4 +248,6 @@ grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son �
     avec un test, ou dire pourquoi non.
   - **À consigner avant la PR** : un corps de plus de 100 ko sur les autres routes rend 500 au lieu de 413 (antérieur à RS).
   - `createDeskTopup` ajouté à la liste fermée du jeton de superviseur (SPEC §3.2 et §3.4, ADR-351 ; oubli de WP06) : ajout au
-    contrat **soumis au porteur**, la ligne de décision du commit (ADR-417) ne couvre que le 503.
+    contrat **confirmé par le porteur le 22/12/2026** (complément d'ADR-351) ; la
+    ligne de décision du commit (ADR-417) ne couvre que le 503 : le prochain commit qui touche au contrat cite aussi
+    `Décision du porteur : 22/12/2026 ADR-351`.
