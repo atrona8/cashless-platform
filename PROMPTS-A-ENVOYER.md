@@ -29,7 +29,9 @@ Détail : `audit-spec/18_D17_synthese/ordre_de_travail.md`. Elle remplace celle 
 | 1 | Phase 3 de l'audit (documents) ; démarches du porteur : juriste, comptable, auditeur, accès Wave, Orange Money et SMS | — |
 | 1 bis | **14o** Graphes de l'événement au back-office (décision du porteur du 21/12/2026 : avant MU ; lectures seulement) | Étape 1 |
 | 1 ter | **RS** Rattrapage de la SPEC 2.0 : C, D, F, G et alignement des tests sur la SPEC (décision du porteur du 21/12/2026, ADR-411, ADR-412 : avant MU) | Après 14o |
-| 2 | **MU** Modèle unique | Étape 1 ; après RS |
+| 1 quater | Changements du collaborateur (décision du porteur du 23/12/2026 : avant MU) | RS |
+| 2 | **MU** Modèle unique | Étape 1 ; après RS et les changements du collaborateur |
+| 2 bis | **AL** Alignement du code sur la SPEC, puis **PE** Pertes « Autre » (ordre fixé par le porteur le 23/12/2026 ; avant le premier événement réel) | MU |
 | 3 | **RV** Revue v3 ; **HE** Hébergement (peut avancer en même temps) | MU ; région confirmée pour HE |
 | 4 | Applications mobiles (10b, 12) contre le contrat de RV ; petites missions : **CT**, **AF**, **EA** (D, C et F passées dans RS) | RV |
 | 5 | 13 Recette V1, puis test d'intrusion | Étapes 2 à 4, avis du juriste |
@@ -2632,9 +2634,35 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 - [ ] spec-kitty merge --mission [slug réel]
 - [ ] revue post-fusion, relecture humaine des fichiers listés plus haut
 
+## Mission AL — Alignement du code sur la SPEC (décisions du porteur du 21/12/2026, ADR-411 ; inscrite le 23/12/2026)
+
+> **Pourquoi** : RS a livré l'inventaire (WP01, 49 lignes à décider) et son découpage (WP21, lots `L0` à `L20`, environ 27), mais aucun
+> de ces lots n'a été lancé ni inscrit ici. Oubli constaté le 23/12/2026, après la fusion de RS.
+>
+> Dépend de : MU (ordre du porteur du 23/12/2026 : collaborateur, MU, AL, PE). À finir avant le premier événement réel.
+> Sources : `kitty-specs/rattrapage-spec20-01MACG2E/alignment-inventory.md` (décisions en tête) et `alignment-plan.md` (lots, réserves au §9).
+>
+> **Déjà décidé** : 41 lignes corrigées selon l'inventaire ; AL-089 et AL-058 : corriger le code ; AL-046 et AL-057 (écritures manuelles au
+> grand livre) : coder à deux personnes. **Déjà fait par RS** : AL-011 pour la recharge et la caution au guichet (`lock_own_cash_session`).
+>
+> **Soumis au porteur avant tout code** : les bornes d'AL-046 et AL-057 ; le détail des cinq alignements qui affaiblissent la sécurité
+> (AL-009 SMS du prestataire, AL-055 numéro de pièce complet, AL-062 guichet sur iOS, AL-074 corps des webhooks refusés, AL-097 arrêt des
+> transactions longues), chacun avec son point ouvert, son ADR et son test de limite (lot `L0`) ; tout changement du contrat (`L4a`, `L8`,
+> `L11`, `L15`, `L20b` ; `L8` rétrécit le contrat) ; AL-047, qui revient sur la décision d'OP-N227 ; la reprise des vendeurs existants (`L4`).
+>
+> **À faire relire par une personne** : droits de la base (`L2`, `L13`, `L19`), clés (`L14`), grand livre (`L5`, `L7`, `L20`).
+
+- [ ] /spec-kitty.specify Alignement du code sur la SPECIFICATION (ADR-411) : revérifier d'abord les 49 lignes de l'inventaire dans le code actuel et noter pour chacune faite, à faire ou sans objet ; puis couvrir les lots `L0` à `L20` : identification, vendeurs habilités par point de vente, frais et version de configuration, profil de législation et comptes PSP, casse du prestataire, durée du QR, réglages et contraintes, preuves, relevé par article, vues en `security_invoker`, destruction programmée des clés, alignements qui affaiblissent la sécurité, écritures manuelles à deux personnes.
+- [ ] /spec-kitty.plan Partir d'`alignment-plan.md` ; migrations au premier numéro libre (après `0145`) ; chaque règle entre par un test qui échoue ; `PLATFORM` seul, `LEGACY` étant retiré par MU ; un seul lot à la fois sur `post-roles.sql` et sur le contrat ; `L0` avant `L15` à `L20`.
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel : alignement-spec-…]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty merge --mission [slug réel]
+
 ## Mission PE — Pertes « Autre » : rapprochement préalable et annulation à deux (écrite le 23/12/2026)
 
-> Dépend de : RS. À livrer avant le premier événement `PLATFORM` réel ; ordre par rapport à MU à fixer par le porteur.
+> Dépend de : AL (ordre du porteur du 23/12/2026 : collaborateur, MU, AL, PE). À livrer avant le premier événement `PLATFORM` réel.
 > Le contrat d'API gagnerait sans doute une action d'annulation : liste soumise au porteur avant le code.
 >
 > **Fichiers d'argent à faire relire par une personne** : `other_payment_loss_room`, action `OTHER_PAYMENT_LOSS`, migration.

@@ -805,11 +805,15 @@ OP-N46, OP-N50 et OP-N54 proposées par l'agent et confirmées par le porteur le
   - G, clôture : rappels (1 h, 6 h, puis quotidiens) et escalade au prestataire après trois, alertes de retard au tableau de
     bord du prestataire, action à deux `OFFLINE_LIMITS_CHANGE`, réglages `enrollment_*_failures_per_hour` ;
   - alignement d'ADR-411 : inventaire des contradictions entre la SPEC et les tests, le schéma et le contrat (hors règles « à
-    coder » d'une autre mission), puis tests et code alignés sur la SPEC.
+    coder » d'une autre mission) ; les corrections validées le 21/12/2026 n'ont pas été codées par RS : mission AL.
   Écart accepté au plan (ADR-413, OP-N378) : versement validé par une seule personne de la plateforme, levé par HE.
   Abandonnés et non repris : deux détenteurs et compensation, versements par bénéficiaire, « un bracelet = un événement » au
   sens strict, borne. Hors RS : H (avis du juriste), I et applications mobiles. Le collaborateur prépare d'autres changements :
   ils viendront après RS.
+- AL. Alignement du code sur la SPEC (ADR-411, décisions du porteur du 21/12/2026, inscrite le 23/12/2026) : corrections de
+  l'inventaire de RS (49 lignes, lots `L0` à `L20`), dont vendeurs habilités par point de vente, QR à 60 s, partage de la casse du
+  prestataire, règles de frais non appliquées refusées, destruction programmée des clés, écritures manuelles à deux personnes.
+  Après MU et avant PE (ordre du porteur du 23/12/2026) ; bornes et alignements qui affaiblissent la sécurité soumis au porteur avant le code.
 - MU. Modèle d'argent unique : retrait de `LEGACY`, scénario de référence réécrit, schéma consolidé (ADR-407, ADR-400).
 - RV. Revue v3 : publication et contrat négocié, hors ligne par événement, et tous les changements du contrat d'API de l'audit.
 - HE. Hébergement et production : dettes de sécurité levées, second facteur, reprise en 1 heure, alertes, guide d'exploitation.
