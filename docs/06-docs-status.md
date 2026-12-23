@@ -294,6 +294,7 @@
 | 22/12/2026 | revue de la mission : un défaut bloquant corrigé avant la fusion (perte « Autre » qui pouvait charger deux fois le payeur ; migration `0145`, ADR-426, OP-N386) | `rattrapage-spec20-01MACG2E` | B-review | SPECIFICATION §11.3, DECISIONS_ADR, POINTS_OUVERTS ; diagrammes et contrat non touchés | Résultat: Mis à jour |
 | 22/12/2026 | fusion dans `main` (PR #83, `0ee742ed0`, CI verte) et compte rendu de la revue de la mission | `rattrapage-spec20-01MACG2E` | B-merge (statut) | statuts dans 02, 04, 05, 07, spec-index.json, docs-state.json ; `mission-review-report.md` créé | Résultat: Mis à jour |
 | 23/12/2026 | décision du porteur sur OP-N386 : rapprochement des autres achats exigé avant une perte (ADR-427), à coder | mission PE, à créer | amont (nouveau besoin) | SPECIFICATION §11.3 (« à coder »), DECISIONS_ADR, POINTS_OUVERTS, PRD, PROMPTS-A-ENVOYER ; diagrammes et contrat non touchés | Résultat: Mis à jour |
+| 23/12/2026 | oubli de RS constaté : alignements validés le 21/12/2026 (WP01, WP21) ni codés ni inscrits | mission AL, à créer | amont (besoin non reporté) | PROMPTS-A-ENVOYER (mission AL, feuille de route), PRD, `mission-review-report.md` de RS ; diagrammes et contrat non touchés | Résultat: Mis à jour |
 Note : les diagrammes globaux 02 à 04 et les flux de 05 écrits avant la mission 4 sont en **repli Mermaid**
 (`excalidraw-diagram-skill` absent) ; depuis la mission 4, les diagrammes de cas d'usage et de séquence des missions,
 et le flux de 05 ajouté le 21/10/2026, sont faits avec `/illustre` (préférence du porteur du 13/10/2026).

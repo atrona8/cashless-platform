@@ -41,6 +41,13 @@ Aucun affaiblissement de sécurité non consigné n'a été trouvé.
 - OP-N379 (contre-passation partielle d'un achat « Autre »), OP-N381 (droit changé après préparation d'un versement),
   OP-N384 (annulation d'une perte).
 
+## Complément du 23/12/2026 : alignements non codés
+
+Cette revue ne l'avait pas signalé : la partie A de RS s'est arrêtée à l'inventaire (WP01) et au découpage (WP21). Les corrections
+validées par le porteur le 21/12/2026 (`alignment-plan.md`, lots `L0` à `L20`) n'ont pas été lancées, ni inscrites dans
+`PROMPTS-A-ENVOYER.md` et `PRD.md`. Absence confirmée dans le code pour AL-002, 008, 009, 014, 047, 058, 062 et 064 (contrat) ; AL-011
+est fait pour la recharge et la caution au guichet ; les autres lignes ne sont pas revérifiées. Elles sont portées par la mission AL.
+
 ## Notes non bloquantes
 
 1. Les plafonds du prestataire sur les seuils « Autre » ne sont contrôlés que par l'API (`desk-topup.service.ts`).
