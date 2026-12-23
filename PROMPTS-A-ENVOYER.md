@@ -2596,9 +2596,9 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 > par toute mission qui ajoute une route de contre-passation d'un achat « Autre ».
 >
 > **Décisions du 22/12/2026 (ADR-420, ADR-422)** : à reprendre par la mission **HE** : OP-N382 (seuil unique des codes d'enrôlement)
-> et OP-N385 (comptage au back-office d'une caisse au terminal révoqué : revoir ce droit après le premier événement réel). Par une
-> mission à créer avant le premier événement `PLATFORM` réel : OP-N384 (annulation d'une perte à deux personnes) et OP-N386
-> (ADR-426 : exiger ou non le rapprochement des autres achats d'une caisse en manque avant une perte). Par une mission
+> et OP-N385 (comptage au back-office d'une caisse au terminal révoqué : revoir ce droit après le premier événement réel). Par la
+> mission **PE**, avant le premier événement `PLATFORM` réel : OP-N384 (annulation d'une perte à deux personnes) et OP-N386
+> (ADR-427 : rapprochement des autres achats d'une caisse en manque exigé avant une perte). Par une mission
 > sur le compte du personnel : OP-N383 (langue préférée). **OP-N237 n'est levé qu'en partie** par RS : passer une dette de guichet en
 > créance et créer la configuration PSP de la plateforme restent à livrer avant le premier événement `PLATFORM` réel.
 
@@ -2631,6 +2631,21 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 - [ ] /spec-kitty.accept --mission [slug réel]
 - [ ] spec-kitty merge --mission [slug réel]
 - [ ] revue post-fusion, relecture humaine des fichiers listés plus haut
+
+## Mission PE — Pertes « Autre » : rapprochement préalable et annulation à deux (écrite le 23/12/2026)
+
+> Dépend de : RS. À livrer avant le premier événement `PLATFORM` réel ; ordre par rapport à MU à fixer par le porteur.
+> Le contrat d'API gagnerait sans doute une action d'annulation : liste soumise au porteur avant le code.
+>
+> **Fichiers d'argent à faire relire par une personne** : `other_payment_loss_room`, action `OTHER_PAYMENT_LOSS`, migration.
+
+- [ ] /spec-kitty.specify Pertes « Autre » (SPECIFICATION §3.4, §11.3 ; ADR-420, ADR-426, ADR-427 ; OP-N384, OP-N386) : dans une caisse fermée avec un manque, une perte est refusée en base tant que les autres achats de la même session et du même moyen ne sont pas rapprochés ; issue pour plusieurs achats jamais reçus dans la même caisse, qui ne doivent pas se bloquer l'un l'autre, soumise au porteur ; annulation d'une perte confirmée, à deux personnes et avec motif, quand l'argent arrive ensuite, suivie du rapprochement normal.
+- [ ] /spec-kitty.plan Chaque règle entre par un test qui échoue ; migration au premier numéro libre (après `0145`) ; plafond d'ADR-426 conservé ; `.sql` générés jamais modifiés à la main ; écrans du back-office en cinq langues.
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel : pertes-autre-…]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty merge --mission [slug réel]
 
 ## Mission MU — Modèle d'argent unique (audit, D-043, ADR-407 ; écrite le 21/12/2026)
 

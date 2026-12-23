@@ -35,8 +35,9 @@ Aucun affaiblissement de sécurité non consigné n'a été trouvé.
 
 ## Autres points ouverts
 
-- **OP-N386, décision du porteur** : une perte confirmée avant le rapprochement des autres achats d'une caisse en manque
+- **OP-N386, tranché le 23/12/2026** : une perte confirmée avant le rapprochement des autres achats d'une caisse en manque
   peut encore charger le payeur en trop.
+  Le porteur exige ce rapprochement d'abord (ADR-427, à coder par la mission PE).
 - OP-N379 (contre-passation partielle d'un achat « Autre »), OP-N381 (droit changé après préparation d'un versement),
   OP-N384 (annulation d'une perte).
 
