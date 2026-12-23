@@ -262,11 +262,12 @@
       "revue_post_fusion": "kitty-specs/corrections-audit-01M9XGQ7/mission-review-report.md"
     },
     "rattrapage-spec20-01MACG2E": {
-      "statut": "acceptée et consolidée sur feat le 22/12/2026 (squash c1b6b9efd, 21 lots), PR vers main ; ADR-411 à ADR-425, OP-N378 à OP-N385",
-      "verifie_le": "2026-12-22T20:06:23Z",
+      "statut": "fusionnée dans main le 22/12/2026 par la PR #83 (0ee742ed0) ; squash c1b6b9efd, 21 lots ; revue PASS WITH NOTES ; ADR-411 à ADR-426, OP-N378 à OP-N386",
+      "verifie_le": "2026-12-22T23:50:00Z",
       "addendum_plan_applique": true,
       "addendum_review_applique": true,
-      "spec_index_a_jour": true
+      "spec_index_a_jour": true,
+      "revue_post_fusion": "kitty-specs/rattrapage-spec20-01MACG2E/mission-review-report.md"
     }
   },
   "derniere_passe": {

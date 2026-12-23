@@ -7885,3 +7885,13 @@ admise par la base (ADR-419, OP-N379) ; argent reçu après une perte (OP-N384) 
 - **Risque.** Renforcement. Conséquence visible : un achat non déclaré à la fermeture reste dans la liste des écarts, sans perte à écrire, puisque le payeur l'a déjà supporté.
 - **Limite connue.** Le plafond se calcule avec les rapprochements déjà faits. Si une session a un manque à la fermeture et que la perte est confirmée AVANT le rapprochement de ses autres achats du même moyen, le payeur peut encore être chargé en trop : OP-N386.
 - **Portée par** : mission RS. **Tests** : `tests_cash_close_by_method.sql` (partie 7), `loss.spec.ts` (« manque déjà imputé à la fermeture »).
+
+## ADR-427 — Une perte « Autre » attend le rapprochement des autres achats d'une caisse en manque
+
+- **Statut** : Acceptée, décision du porteur du 23/12/2026 (OP-N386). **À coder.** Complète ADR-426.
+- **Contexte.** Le plafond d'ADR-426 ne connaît que les rapprochements déjà faits. Si une caisse ferme avec un manque et que la perte est confirmée avant le rapprochement des autres achats du même moyen, le payeur peut être chargé en trop.
+- **Décision.** Pour une session fermée avec un manque sur un moyen « Autre », une perte est refusée tant que les autres achats de cette session et de ce moyen ne sont pas rapprochés. La base porte le refus.
+- **Option écartée.** Garder le jugement des deux personnes : rien ne corrigerait une perte écrite trop tôt, faute d'annulation (OP-N384).
+- **Risque.** Renforcement. Une perte peut attendre plus longtemps.
+- **À régler à la spécification.** Deux achats jamais reçus dans la même caisse s'attendraient l'un l'autre sans fin : prévoir une issue, par exemple traiter ensemble les achats restants, sans dépasser le plafond d'ADR-426. L'issue retenue est soumise au porteur.
+- **Portée par** : mission PE, avant le premier événement `PLATFORM` réel. D'ici là, la limite d'ADR-426 demeure (borne testée : jamais plus que le total déclaré).

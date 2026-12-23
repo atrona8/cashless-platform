@@ -3200,7 +3200,7 @@
   {
     "mission": "rattrapage-spec20-01MACG2E",
     "titre_cas_usage": "Rattrapage de la SPEC 2.0 : guichet « Autre », caution, versements, rappels de clôture, alignement",
-    "statut": "acceptée et consolidée sur feat le 22/12/2026 (squash c1b6b9efd, 21 lots), PR vers main",
+    "statut": "fusionnée dans main le 22/12/2026 par la PR #83 (0ee742ed0) ; squash c1b6b9efd, 21 lots ; revue PASS WITH NOTES",
     "user_stories": [
       {
         "titre": "SPEC et dépôt alignés",
