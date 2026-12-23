@@ -813,7 +813,7 @@ OP-N46, OP-N50 et OP-N54 proposées par l'agent et confirmées par le porteur le
 - AL. Alignement du code sur la SPEC (ADR-411, décisions du porteur du 21/12/2026, inscrite le 23/12/2026) : corrections de
   l'inventaire de RS (49 lignes, lots `L0` à `L20`), dont vendeurs habilités par point de vente, QR à 60 s, partage de la casse du
   prestataire, règles de frais non appliquées refusées, destruction programmée des clés, écritures manuelles à deux personnes.
-  Après les changements du collaborateur ; bornes et alignements qui affaiblissent la sécurité soumis au porteur avant le code.
+  Après MU et avant PE (ordre du porteur du 23/12/2026) ; bornes et alignements qui affaiblissent la sécurité soumis au porteur avant le code.
 - MU. Modèle d'argent unique : retrait de `LEGACY`, scénario de référence réécrit, schéma consolidé (ADR-407, ADR-400).
 - RV. Revue v3 : publication et contrat négocié, hors ligne par événement, et tous les changements du contrat d'API de l'audit.
 - HE. Hébergement et production : dettes de sécurité levées, second facteur, reprise en 1 heure, alertes, guide d'exploitation.
