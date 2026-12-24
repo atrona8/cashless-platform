@@ -7922,3 +7922,22 @@ admise par la base (ADR-419, OP-N379) ; argent reçu après une perte (OP-N384) 
 - **Option écartée.** Ne pas ouvrir l'accès : le virement resterait impossible par l'API.
 - **Risque.** Droit plus large (OP-N388) : un défaut du filtre montrerait à la plateforme d'autres demandes d'un prestataire. Bornes : un test de refus par autre action, qui échoue si l'accès s'élargit ; relecture par une personne avant la fusion.
 - **Portée par** : mission MU, lot WP10.
+
+## ADR-431 — Le justificatif d'un versement refait après un échec garde le détail par partie
+
+- **Statut** : Acceptée, décision du porteur du 24/12/2026 (mission MU, OP-N389). **À coder.** Précise SPEC §11.4.
+- **Contexte.** Un versement en échec recrédite tout son montant sur `L-OPE-VERS`. Le justificatif du versement refait n'a donc plus qu'une ligne ; le détail ne se lit que sur le versement échoué.
+- **Décision.** Le justificatif du versement refait reprend les lignes du versement échoué, à la place de la part recréditée, y compris après plusieurs échecs. Seule la vue de lecture change : ni écriture, ni montant, ni droit. Le total reste égal au montant du versement.
+- **Option écartée.** Corriger dans AL, ou garder ainsi.
+- **Risque.** `validate_payout` relit le montant dans cette vue : un total faux laisserait passer ou bloquerait un versement. Bornes : test d'égalité du total, avec zéro, un et deux échecs ; relecture par une personne.
+- **Portée par** : mission MU, lot WP07 (T083).
+
+## ADR-432 — Suspension d'une configuration PSP de la plateforme : ouverte par la mission HE
+
+- **Statut** : Acceptée, décision du porteur du 24/12/2026 (OP-N392). **À coder.** Complète ADR-315.
+- **Contexte.** Personne ne peut suspendre par l'API une configuration PSP dont la plateforme est titulaire : 403 au `OPERATOR_ADMIN` comme au `PLATFORM_ADMIN`, et la base refuse le cumul des deux rôles. Création et activation ont la même limite (OP-N237).
+- **Décision.** La mission HE ouvre ensemble création, activation et suspension au `PLATFORM_ADMIN`. MU n'ouvre aucun droit de plus.
+- **Options écartées.** Ouvrir la suspension seule dans MU, à deux personnes ou à une seule.
+- **Risque.** D'ici là, un compte PSP compromis ne se coupe que par un accès direct à la base. Aucun argent réel ne circule avant HE.
+- **Condition de levée.** Avant le premier événement réel : suspension par l'API prouvée par un test, refus au `OPERATOR_ADMIN` gardé. D'ici là, un test de refus aux deux rôles échoue si l'accès s'élargit.
+- **Portée par** : mission HE.

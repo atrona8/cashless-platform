@@ -21,6 +21,7 @@ subtasks:
 - T035
 - T036
 - T037
+- T083
 phase: Phase 3 - Retrait
 agent: claude
 history:
@@ -32,12 +33,14 @@ authoritative_surface: packages/ledger-sql/migrations/
 create_intent:
 - packages/ledger-sql/migrations/0147_single_funds_model_functions.sql
 - packages/ledger-sql/tests/tests_single_model_functions.sql
+- packages/ledger-sql/tests/tests_payout_justification_retry.sql
 - docs/passation-MU/protection/WP07.md
 execution_mode: code_change
 model: sonnet
 owned_files:
 - packages/ledger-sql/migrations/0147_single_funds_model_functions.sql
 - packages/ledger-sql/tests/tests_single_model_functions.sql
+- packages/ledger-sql/tests/tests_payout_justification_retry.sql
 - docs/passation-MU/protection/WP07.md
 role: implementer
 ---
@@ -94,6 +97,12 @@ LC_ALL=C LANG=C spec-kitty agent action implement WP07 --agent claude --mission 
 
 - Diff définition par définition avec la sauvegarde : seules les lignes annoncées changent. Mets la liste dans la note.
 - Batterie pgTAP complète, puis `payment-latency.spec.ts` seule, avant et après, sur la même machine (NFR-002).
+
+## Sous-tâche T083 : Justificatif d'un versement refait (ADR-431, OP-N389)
+
+- Ajout du porteur du 24/12/2026. Section séparée en fin de `0147`, et suite `tests_payout_justification_retry.sql` écrite d'abord, en échec.
+- `operator_payout_justification` : la part de `L-OPE-VERS` venue d'un `PAYOUT_FAILED` est remplacée par les lignes du versement échoué, sur un versement `PREPARED`, `BLOCKED` ou engagé. Cas à prouver : aucun échec (lignes identiques à avant), un échec, deux échecs, échec puis nouveaux droits arrivés entre-temps.
+- Le total reste égal au montant du versement dans chaque cas : `validate_payout` le relit ici. Mêmes colonnes, même ordre, mêmes droits. Aucune écriture au grand livre ne change ; si la vue ne suffit pas, arrête-toi et signale-le.
 
 ## Definition of Done
 

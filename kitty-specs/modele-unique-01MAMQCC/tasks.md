@@ -67,6 +67,7 @@ Suivi : `spec-kitty agent tasks mark-status Txxx --status done --mission modele-
 | T035 | Couverture, position, dette | WP07 |  |
 | T036 | Versements | WP07 |  |
 | T037 | Comparaison et mesure | WP07 |  |
+| T083 | Justificatif d'un versement refait (ADR-431) | WP07 |  |
 | T038 | Tests qui échouent d'abord | WP08 | [P] |
 | T039 | Table | WP08 | [P] |
 | T040 | Fonction d'écriture | WP08 | [P] |
@@ -250,6 +251,7 @@ T034 Ouverture, caisse, écriture (WP07)
 T035 Couverture, position, dette (WP07)
 T036 Versements (WP07)
 T037 Comparaison et mesure (WP07)
+T083 Justificatif d'un versement refait (WP07)
 
 Depends on WP03, WP05, WP06, WP16
 

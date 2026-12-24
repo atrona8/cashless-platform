@@ -818,6 +818,8 @@ OP-N46, OP-N50 et OP-N54 proposées par l'agent et confirmées par le porteur le
   du 24/12/2026 : `funds_model` retiré du contrat d'API dans la mission (ADR-428) ; **virement d'un PSP vers la banque de la
   plateforme** enregistré par deux administrateurs de la plateforme, avec montant net et référence bancaire, jamais au-delà du
   solde du PSP (ADR-429, ADR-430, OP-N387) : sans lui, l'argent d'une carte ne peut pas être versé au prestataire.
+  Le justificatif d'un versement refait après un échec garde son détail par partie (ADR-431). La suspension d'une
+  configuration PSP de la plateforme, impossible aujourd'hui par l'API, est portée par la mission HE (ADR-432, OP-N392).
 - RV. Revue v3 : publication et contrat négocié, hors ligne par événement, et tous les changements du contrat d'API de l'audit.
 - HE. Hébergement et production : dettes de sécurité levées, second facteur, reprise en 1 heure, alertes, guide d'exploitation.
   Obligatoire avant tout argent réel.

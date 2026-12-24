@@ -5231,7 +5231,8 @@ au §5.7, vocabulaire du remboursement retiré de `sync_protocol.md`. Restent à
 
 ### Mission MU : constat du scénario de référence (24/12/2026)
 
-- **OP-N389, justificatif d'un versement refait après un échec.** Ouvert, à trancher par le porteur. Quand le versement
+- **OP-N389, justificatif d'un versement refait après un échec.** **Tranché par le porteur le
+  24/12/2026 (ADR-431) : à corriger dans MU, lot WP07.** Quand le versement
   unique au prestataire échoue (`PAYOUT_FAILED`), `settle_payout` recrédite tout le montant sur `L-OPE-VERS`. Le versement
   refait a le bon montant, mais son justificatif tient en une ligne : le détail par partie (§11.4) ne se lit plus que sur
   le versement échoué. Constaté dans le scénario (99 608, 17 lignes puis une seule), confirmé par le relecteur de WP06.
@@ -5247,7 +5248,8 @@ au §5.7, vocabulaire du remboursement retiré de `sync_protocol.md`. Restent à
   moyens, bénéficiaires, IBAN et numéro masqués. Il ne peut pas décider. SPEC §11.4 l'écarte des versements. Cause :
   `PAYOUT_ROLES` (`payout-action.ts`) admet encore son rôle, et `canSee` (`approval.service.ts`) ne regarde que ce rôle.
   Antérieur à MU (OP-N160 b, limité alors aux lots mixtes). Correction : retirer le rôle, donc réduction de droits.
-- **OP-N392, personne ne peut suspendre une configuration PSP de la plateforme.** Ouvert, à trancher par le porteur.
+- **OP-N392, personne ne peut suspendre une configuration PSP de la plateforme.** **Tranché par le porteur le
+  24/12/2026 (ADR-432) : ouvert par la mission HE, avec la création et l'activation, avant le premier événement réel.**
   `requestPspConfigurationChange` répond 403 à un `OPERATOR_ADMIN` (« exige un `PLATFORM_ADMIN` ») et 403 à un
   `PLATFORM_ADMIN` (action réservée au rôle de prestataire) ; la base refuse qu'une personne cumule les deux
   (`role_assignment_guard`, `0128`). Seul un accès direct à la base le permet. Risque : un compte PSP compromis ne se coupe

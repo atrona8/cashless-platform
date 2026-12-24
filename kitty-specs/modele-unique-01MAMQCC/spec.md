@@ -178,7 +178,7 @@ Le porteur montre un événement complet, carte comprise, dont l'argent suit le 
 
 | ID | Title | Constraint | Category | Priority | Status |
 |----|-------|------------|----------|----------|--------|
-| C-001 | Aucune règle d'argent nouvelle | Hors le virement PSP (déjà décrit en SPEC §5.4), aucune règle d'argent n'est ajoutée ni changée. Tout autre écart est soumis au porteur. | Business | High | Open |
+| C-001 | Aucune règle d'argent nouvelle | Hors le virement PSP (déjà décrit en SPEC §5.4), aucune règle d'argent n'est ajoutée ni changée. Le justificatif d'un versement refait (ADR-431, ajout du porteur du 24/12/2026) ne change que la lecture. Tout autre écart est soumis au porteur. | Business | High | Open |
 | C-002 | Sécurité | Aucun droit élargi, aucun contrôle retiré hors de l'ancien modèle. Seule exception, acceptée par le porteur le 24/12/2026 : l'accès d'un administrateur de la plateforme à une demande de virement PSP d'un prestataire (ADR-430). Un affaiblissement découvert en route est soumis au porteur avant le code (règle du 13/10/2026). | Security | High | Open |
 | C-003 | Contrat soumis | La liste exacte des retraits et des ajouts du contrat est soumise au porteur avant le code ; tout retrait hors liste est refusé par la CI. | Process | High | Open |
 | C-004 | Fichiers générés | Les fichiers `.sql` générés ne se modifient jamais à la main ; le schéma d'origine et les migrations déjà fusionnées ne se modifient pas. | Technical | High | Open |
