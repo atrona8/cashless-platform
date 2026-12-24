@@ -105,3 +105,8 @@ Gardes à relancer selon le diff : `tests_execute_grants.sql`, `tests_definer_se
 - 24/12/2026 (relecture WP06) : WP14 vérifie dans son parcours l'échec de versement refusé à la personne qui l'a validé (`CL041`),
   sorti du parcours de clôture et gardé dans `tests_payout_schedule`. OP-N389 (justificatif après échec) : ne rien corriger sans
   décision du porteur.
+- 24/12/2026 (relecture WP03) : `tests_payouts.sql` vérifie `CL041` et les transitions sur `settle_payout_core` : WP07 et WP09 gardent
+  ces contrôles. Pour WP13, `funds_model` ne reste, côté suites de la base, que dans `single_funds_model*`.
+- 24/12/2026 (relecture WP03), retouches sans urgence, confiées à WP07 : `tests_payouts.sql:352`, préférer `"LEGAL"` + `85a002` pour le
+  « bénéficiaire d'un autre prestataire » (presque un doublon aujourd'hui) ; ajouter à `protection/WP03.md` le test retiré « le grand
+  livre recopie le modèle » (`tests_platform_ledger.sql`).
