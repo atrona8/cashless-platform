@@ -9,7 +9,7 @@
 
 ### Q-D04-02
 - question: Peut-on changer les dates d'un événement après l'acceptation du contrat ? (C-D04-002)
-- options: A. Oui, report ou prolongation proposés par l'organisateur et acceptés par le prestataire, contrat gardé | B. Prolongation en `LIVE` seulement ; un report refait la publication et le contrat | C. Non | D. Je ne sais pas
+- options: A. Oui, report ou prolongation proposés par l'organisateur et acceptés par le partenaire, contrat gardé | B. Prolongation en `LIVE` seulement ; un report refait la publication et le contrat | C. Non | D. Je ne sais pas
 - recommandation: A
 - constat_lié: C-D04-002
 - statut: RÉPONDU

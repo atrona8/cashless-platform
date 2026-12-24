@@ -5,7 +5,7 @@
 - **Branche** : planification et fusion sur `feat/back-office-finition` (PR vers `main`).
 - **Nature** : back-office surtout ; **quatre opérations ajoutées au contrat** (décision du porteur du 09/12/2026, ADR-330) :
   `listPlatformAdmins`, `revokePlatformAdmin` (réauthentification, refus sur soi et sur le dernier), `listKycVerifications`
-  (`OPERATOR_ADMIN` de son prestataire, `ORGANIZER_ADMIN` d'un événement de son organisateur, 4 derniers caractères de
+  (`OPERATOR_ADMIN` de son partenaire, `ORGANIZER_ADMIN` d'un événement de son organisateur, 4 derniers caractères de
   la pièce seulement), `listCashDeposits`. **Aucun autre droit élargi.** Formes : `<M>/contracts/interfaces-lots.md`,
   `<M>/contracts/contract-additions.md`, `<M>/data-model.md`.
 - **Règle 1 de `CLAUDE.md`** : tout écart qui élargit un droit, retire ou reporte un contrôle, ou expose une valeur

@@ -131,7 +131,7 @@ une écriture sans réauthentification ni clé d'idempotence ; un `202` présent
 écrase la saisie de l'autre ; un code de rattachement gardé dans l'état, l'URL, le stockage ou un journal ; le
 justificatif visible pour le `PLATFORM_ADMIN` ; un vendeur d'un commerçant externe ou d'un autre organisateur lu par un
 `ORGANIZER_ADMIN`, ou un `404` qui diffère de l'inexistant ; un `PLATFORM_ADMIN` qui réactive un profil mixte sans
-session de prestataire ; un compte orphelin jamais retrouvé ; une réactivation Keycloak jamais rattrapée ; un délai
+session de partenaire ; un compte orphelin jamais retrouvé ; une réactivation Keycloak jamais rattrapée ; un délai
 réseau retirable sans test rouge ; un PIN gardé par le processus `vendor-pin`, ou un rejeu qui compte un essai ; une
 clé de texte absente dans une langue ; une route sans entrée de menu ni lien entrant ; une tâche fréquente à plus de
 deux clics ; une violation axe-core grave ou critique.
@@ -143,7 +143,7 @@ deux clics ; une violation axe-core grave ou critique.
 - **WP02 approuvé** (15/12/2026). `0134` : `app_user_mark_kc_sync_pending(p_user)` (à `cashless_app`), `app_user_clear_kc_sync`,
   `app_user_kc_sync_pending`, `staff_mirror_missing` (à `cashless_maint`) ; écriture directe de la marque refusée par le
   déclencheur `app_user_kc_sync_guard` (`CL001`). **Limite acceptée en relecture, à consigner par WP15** : la pose ne
-  reçoit pas l'acteur ; en session de prestataire elle accepte toute personne `ACTIVE` du prestataire (effet : seulement
+  reçoit pas l'acteur ; en session de partenaire elle accepte toute personne `ACTIVE` du partenaire (effet : seulement
   `setEnabled(true)` dans Keycloak d'une personne déjà active en base). **WP03** : ne l'appelle que depuis la réactivation.
 - **WP06 approuvé** (15/12/2026, cycle 1 : refus des valeurs faites uniquement de points). Relais : 230 opérations ;
   `textParams` (`manufacturer`, `model`) refusés en `404` sans appel amont ; `route.ts` rend `404` pour un paramètre texte

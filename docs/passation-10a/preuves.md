@@ -59,7 +59,7 @@ quand `SKIP_LATENCY` est posé (`jest.config.cjs`) : les lancer sans cette varia
 | C-002 | `revoke.spec.ts` (« l'auteur ne valide pas sa demande ») ; OP-N164 ; ADR-227 | vert ; SPECIFICATION §6.3 point 5 amendé le 23/11/2026 (décision du porteur), OP-N164 levé |
 | C-003 | `integration/customer-auth/otp-chain.spec.ts` (« un fournisseur non factice : aucun en-tête X-Test-Otp-Code »), `production-refusals.spec.ts` | 5/5, 35/35 |
 | C-004 | OP-N163 à OP-N169, ADR-225 à ADR-231, reports dans `PROMPTS-A-ENVOYER.md` et `PRD.md` | consignés par WP11 |
-| C-005 | `sql/tests_kyc_functions.sql` section 9 (agent sans numéro accepté, autre numéro accepté, numéro du client refusé, client d'un autre prestataire accepté), `create.spec.ts` (« limite C-005 : agent sans numéro, 201 ») | verts (WP01, WP05) ; échouent si la règle s'élargit ou se resserre |
+| C-005 | `sql/tests_kyc_functions.sql` section 9 (agent sans numéro accepté, autre numéro accepté, numéro du client refusé, client d'un autre partenaire accepté), `create.spec.ts` (« limite C-005 : agent sans numéro, 201 ») | verts (WP01, WP05) ; échouent si la règle s'élargit ou se resserre |
 | C-006 | aucun test (plafonds du Sénégal provisoires, §6.5, ADR-48) | sans objet pour le code ; non présentés comme validés |
 | C-007 | aucun `.sql` généré de `packages/ledger-sql/` modifié : seuls `post-roles.sql` et `src/migrate.ts` (écrits à la main) changent en dehors de `migrations/` et `tests/` | vérifié par `git diff --name-only` contre `main` (WP11) |
 

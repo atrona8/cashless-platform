@@ -6,13 +6,13 @@ Relecteur : agent indépendant (aucune ligne du lot écrite). Verdict : **retour
 
 1. **`end-to-end/offline-isolation` rouge dans la passe parallèle de la CI** (`SKIP_LATENCY=1 npm test`).
    `digest()` (offline-isolation.spec.ts:~221-250) interroge les tables en propriétaire (la RLS ne s'applique pas) : le
-   `set_config('app.operator_id')` ne filtre rien, l'empreinte « par prestataire » couvre donc TOUTES les lignes de la
+   `set_config('app.operator_id')` ne filtre rien, l'empreinte « par partenaire » couvre donc TOUTES les lignes de la
    base ; toute suite voisine qui écrit entre l'avant et l'après la fait échouer. Reproduit :
    `SKIP_LATENCY=1 npx jest end-to-end/offline-isolation test/integration/offline/processing test/integration/offline/batches --maxWorkers=4`
    donne 8 échecs (« rien n'a bougé », « aucune écriture »). Verte seule (8 suites e2e offline en `--runInBand` : 72/72).
    La suite n'est pas dans la liste `SKIP_LATENCY` de `jest.config.cjs` : la CI sera rouge (ou instable).
-   Correction préférée : filtrer chaque requête de l'empreinte par `operator_id` du prestataire (ou par les
-   `device_id`/`ledger_id` du prestataire) ; à défaut, l'ajouter à la liste et à l'étape « suites seules » du workflow.
+   Correction préférée : filtrer chaque requête de l'empreinte par `operator_id` du partenaire (ou par les
+   `device_id`/`ledger_id` du partenaire) ; à défaut, l'ajouter à la liste et à l'étape « suites seules » du workflow.
    (Le suivi attribuait cela à « une comparaison d'état global » sans le corriger ni l'écarter de la passe parallèle.)
 2. **`npm run lint` échoue (5 erreurs)**, or la CI a une étape « Lint et vérification des types » avant les tests :
    `apps/api/test/support/offline-dataset.ts:508` (`any`, WP21) ; hérités : `src/offline/processing/offline-operation.processor.ts:335`
@@ -74,7 +74,7 @@ Relecteur : agent indépendant (aucune ligne du lot écrite). Verdict : **retour
 
 - **Migrations 0053 -> 0054 -> 0055 -> 0057 : équivalence.** Lecture : la vue `offline_snapshot_rows` = affectation ouverte x
   média x portefeuille (`schema_grand_livre_cashless.sql:2362`), donc « token absent de la vue du grand livre » <=> « aucun
-  média de ce prestataire portant ce jeton avec affectation ouverte dans un portefeuille du grand livre » (retraits en
+  média de ce partenaire portant ce jeton avec affectation ouverte dans un portefeuille du grand livre » (retraits en
   EXCEPT, clé primaire `(ledger_id, token_hash)`) ; le sur-ensemble `cand` couvre chacune des cinq conditions du filtre
   conservé. `assert_tenant` reste la première instruction effective (après `tenant_of_ledger` pur, comme en 0053), SECURITY
   DEFINER, `search_path` figé, `CREATE OR REPLACE` conserve propriétaire et ACL, aucun GRANT. Le test pgTAP recopie 0053 en

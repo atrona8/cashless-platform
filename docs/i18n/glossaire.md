@@ -22,7 +22,7 @@ termes à l'identique ; un terme absent se propose ici avant d'être employé.
 |---|---|---|---|---|---|
 | 1 | plateforme | platform | plataforma | piattaforma | plataforma |
 | 2 | administrateur de la plateforme | platform administrator | administrador de la plataforma | amministratore della piattaforma | administrador da plataforma |
-| 3 | prestataire | operator | prestador | operatore | prestador |
+| 3 | partenaire | operator | prestador | operatore | prestador |
 | 4 | organisateur | organizer | organizador | organizzatore | organizador |
 | 5 | événement | event | evento | evento | evento |
 | 6 | commerçant | merchant | comerciante | esercente | comerciante |
@@ -89,7 +89,7 @@ termes à l'identique ; un terme absent se propose ici avant d'être employé.
 
 ## Points de vigilance
 
-- « Prestataire » (operator) et « prestataire de paiement » (PSP) sont deux notions : ne jamais abréger l'un par
+- « Partenaire » (operator) et « prestataire de paiement » (PSP) sont deux notions : ne jamais abréger l'un par
   l'autre ; PSP s'écrit « PSP » dans toutes les langues après la première mention.
 - « Redevance » (royalty) : la part due à la plateforme ; ne pas confondre avec « frais » (règles de frais).
 - « Support » (medium) : l'objet physique ; « appareil » (device) : le terminal ou la tablette ; « terminal » : le

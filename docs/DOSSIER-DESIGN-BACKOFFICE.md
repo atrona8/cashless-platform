@@ -12,7 +12,7 @@ L'interface web à construire est le **back-office**, déjà prévu dans le proj
 
 Ce que le projet tranche déjà :
 
-- **Publics** : plateforme, prestataire, organisateur, commerçant (`SPECIFICATION.md` §1.2). Le festivalier n'a pas de portail web en V1 (§1.3) : il passe par l'app Flutter.
+- **Publics** : plateforme, partenaire, organisateur, commerçant (`SPECIFICATION.md` §1.2). Le festivalier n'a pas de portail web en V1 (§1.3) : il passe par l'app Flutter.
 - **Pile** : Next.js 15, React 19, Tailwind 4, shadcn/ui, TanStack Query 5, axios, types générés depuis `openapi.yaml` (`docs/08-pile-logicielle.md` §2).
 - **Langues** : toutes les interfaces en français et en anglais (§15) ; étendu le 17/11 à l'espagnol, au portugais et à l'italien pour le back-office.
 - **Contrat** : `packages/contracts/openapi.yaml` (OpenAPI 3.1, 185 chemins, 222 opérations) fait foi.
@@ -44,12 +44,12 @@ Depuis le 18/11/2026, les routes des missions 9a (remboursements) et 9b (clôtur
 
 ## Acteurs et permissions
 
-Six rôles du personnel utilisent le back-office, chacun sur une portée. \[déduit : `StaffRole`, `RoleScopeType`, SPECIFICATION §3.2\] Une même personne peut avoir plusieurs rôles sur plusieurs portées. Le front doit donc proposer un **sélecteur d'espace** (prestataire, organisateur, événement, commerçant). La portée s'emboite : plateforme ⊃ prestataire ⊃ organisateur ⊃ événement ; prestataire ⊃ commerçant.
+Six rôles du personnel utilisent le back-office, chacun sur une portée. \[déduit : `StaffRole`, `RoleScopeType`, SPECIFICATION §3.2\] Une même personne peut avoir plusieurs rôles sur plusieurs portées. Le front doit donc proposer un **sélecteur d'espace** (partenaire, organisateur, événement, commerçant). La portée s'emboite : plateforme ⊃ partenaire ⊃ organisateur ⊃ événement ; partenaire ⊃ commerçant.
 
 | Rôle | Portée | Ce qu'il fait au back-office |
 | --- | --- | --- |
-| `PLATFORM_ADMIN` | Plateforme | Prestataires, contrats plateforme–prestataire, redevances, profils de législation, configuration plateforme, autres administrateurs plateforme |
-| `OPERATOR_ADMIN` | Prestataire | Organisateurs, commerçants, contrats, configuration du prestataire, clés de bracelet, plafond hors ligne, configurations PSP, personnes et rôles, terminaux, bascule vers la passerelle |
+| `PLATFORM_ADMIN` | Plateforme | Partenaires, contrats plateforme–partenaire, redevances, profils de législation, configuration plateforme, autres administrateurs plateforme |
+| `OPERATOR_ADMIN` | Partenaire | Organisateurs, commerçants, contrats, configuration du partenaire, clés de bracelet, plafond hors ligne, configurations PSP, personnes et rôles, terminaux, bascule vers la passerelle |
 | `ORGANIZER_ADMIN` | Organisateur ou événement | Événements et leurs statuts, participations, points de vente, frais, catalogues, lots de bracelets, terminaux et codes d'enrôlement, politique hors ligne, choix des PSP, sessions de caisse, dépôts en banque, remboursements |
 | `SUPERVISOR` | Événement | Trous de séquence, import du journal d'un terminal révoqué, liste noire, annulation hors délai, sessions de caisse ; seconde personne des actions à deux |
 | `MERCHANT_ADMIN` | Commerçant | Vendeurs et PIN, catalogue si l'organisateur le délègue, consultation de ses paiements et participations |
@@ -59,7 +59,7 @@ Deux acteurs restent hors du back-office. `PERSONALIZER` est l'agent du **poste 
 
 Règles transverses \[déduit\] :
 
-- Le prestataire de la session vient de l'identité, jamais d'un paramètre (§10.3). Un objet d'un autre prestataire répond `404` neutre : le front ne doit pas distinguer « absent » et « interdit ».
+- Le partenaire de la session vient de l'identité, jamais d'un paramètre (§10.3). Un objet d'un autre partenaire répond `404` neutre : le front ne doit pas distinguer « absent » et « interdit ».
 - Le valideur d'une action à deux doit avoir le rôle exigé sur la même portée et être distinct de l'auteur. Le bouton « Approuver » est masqué à l'auteur.
 - Les rôles par opération sont dans les descriptions du contrat ; l'API les vérifie dans ses services. Le front s'en sert pour masquer, pas pour protéger.
 
@@ -88,18 +88,18 @@ Je propose **47 écrans** en cinq espaces : 40 sont servis par l'API au 18/11/20
 | T5 | Introuvable ou accès refusé, session expirée | Tous | — |
 | T6 | Préférences : langue | Tous | Local |
 | **Plateforme** |  |  |  |
-| P1 | Prestataires : liste et création | `PLATFORM_ADMIN` | Servi |
-| P2 | Fiche prestataire : contrats plateforme et versions, redevances, plafond hors ligne | `PLATFORM_ADMIN` | Servi |
+| P1 | Partenaires : liste et création | `PLATFORM_ADMIN` | Servi |
+| P2 | Fiche partenaire : contrats plateforme et versions, redevances, plafond hors ligne | `PLATFORM_ADMIN` | Servi |
 | P3 | Profils de législation : liste, fiche, nouvelle version | `PLATFORM_ADMIN` | Servi |
 | P4 | Configuration de la plateforme : versions | `PLATFORM_ADMIN` | Servi |
 | P5 | Administrateurs de la plateforme | `PLATFORM_ADMIN` | Servi |
-| **Prestataire** |  |  |  |
+| **Partenaire** |  |  |  |
 | O1 | Organisateurs : liste et création | `OPERATOR_ADMIN` | Servi |
 | O2 | Fiche organisateur : contrats et versions, configuration, politique hors ligne | `OPERATOR_ADMIN`, `ORGANIZER_ADMIN` | Servi |
 | O3 | Commerçants : liste, fiche, création | `OPERATOR_ADMIN`, `ORGANIZER_ADMIN` | Servi |
 | O4 | Personnes et rôles : liste, fiche, attribution, retrait, désactivation | `OPERATOR_ADMIN`, `ORGANIZER_ADMIN` | Servi |
-| O5 | Configuration du prestataire et règles de frais | `OPERATOR_ADMIN` | Servi |
-| O6 | Plafond hors ligne du prestataire | `OPERATOR_ADMIN` | Servi |
+| O5 | Configuration du partenaire et règles de frais | `OPERATOR_ADMIN` | Servi |
+| O6 | Plafond hors ligne du partenaire | `OPERATOR_ADMIN` | Servi |
 | O7 | Clés de bracelet : liste, fiche, création, rotation, retrait (à deux) | `OPERATOR_ADMIN` | Servi |
 | O8 | Travaux de clé et contrôles quotidiens | `OPERATOR_ADMIN` | Servi |
 | O9 | Configurations PSP : liste, fiche, activation ou suspension (à deux) | `OPERATOR_ADMIN` | Servi |
@@ -203,7 +203,7 @@ Les composants se déduisent des formes du contrat : 222 schémas, au moins 12 �
 | Carte de demande d'approbation | `ApprovalRequest`, `ApprovalAction` | `PENDING`, `EXPIRED` avec compte à rebours (24 h), `EXECUTED`, `FAILED` ; auteur ne peut pas approuver | T3, T4, bannière dans les écrans d'origine |
 | Bannière « envoyé pour approbation » | réponses `202` | lien vers la demande, état suivi | O7, O9, E3, E10, E13, E14 |
 | Fenêtre de confirmation d'action critique | révocation, liste noire, clôture de lot, passage de statut | simple, avec ressaisie du nom, avec note obligatoire | O11, E3, E7, E8, T4 |
-| Jauge de risque hors ligne | `getEventOfflineRisk`, politique `capped` | sous plafond, plafonné par le prestataire | E9 |
+| Jauge de risque hors ligne | `getEventOfflineRisk`, politique `capped` | sous plafond, plafonné par le partenaire | E9 |
 | Tableau des versions | configurations, contrats, profils, catalogues versionnés | version courante, historique, date d'effet | P2 à P4, O2, O5, E6 |
 | Code d'enrôlement en QR | `createDeviceEnrollmentCode` | QR, code en clair, expiration, déjà utilisé | O12 |
 | Indicateur d'autorité de débit | `DebitAuthorityState`, époque | central, passerelle, bascule en cours | O13, en-tête de l'événement |
@@ -302,7 +302,7 @@ Sept décisions ont été prises le 17/11 (marquées « Décidé »). Restent ou
 | --- | --- | --- | --- |
 | 1 | Qui code le back-office : l'équipe déléguée prévue, ou vous avec Claude dans ce dépôt ? | Vous, dans le monorepo (`apps/backoffice`), pour profiter des types générés et de la charte | Plan de la mission 11 |
 | 2 | Faut-il ouvrir une mission serveur pour les manques 1, 2, 3, 5 et 6 avant le back-office ? | Oui, en parallèle, avant les écrans d'activité | `PROMPTS-A-ENVOYER.md`, `PRD.md` |
-| 3 | Ordre de livraison des espaces | Revu le 17/11, dans l'ordre des dépendances : socle et transverse, plateforme, prestataire, organisateur et événement, commerçant | Spec de la mission 11 |
+| 3 | Ordre de livraison des espaces | Revu le 17/11, dans l'ordre des dépendances : socle et transverse, plateforme, partenaire, organisateur et événement, commerçant | Spec de la mission 11 |
 | 4 | Parcours pilote | Revu le 17/11 : créer un organisateur et son contrat, créer un événement, lire ses conditions, demander `LIVE`, faire approuver par une seconde personne | Spec de la mission 11 |
 | 5 | Niveau d'accessibilité | **Décidé** : WCAG 2.2 AA, sans lecteurs d'écran en V1 | Charte |
 | 6 | Obligations légales par pays d'exploitation | **Décidé** : non bloquant pour la V1, à vérifier plus tard | Charte |

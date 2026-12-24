@@ -45,7 +45,7 @@ des tests de la mission ; ils ne contiennent aucune donnée réelle, et aucun IB
 | 19 | `exportAccounting` | `GET /operators/{operator_id}/accounting-exports` | `OPERATOR_ADMIN`, `ORGANIZER_ADMIN` (son entité) | `200` CSV |
 
 (La ligne 18 compte deux opérations sur un même chemin : 20 en tout.) Une personne dont le rôle ne convient pas reçoit `403` ;
-un objet d'un autre prestataire ou d'un autre organisateur reçoit `404`, sans indice sur son existence.
+un objet d'un autre partenaire ou d'un autre organisateur reçoit `404`, sans indice sur son existence.
 
 ## 3. Clôture d'un événement
 
@@ -76,11 +76,11 @@ POST …/closing-steps/PITCH_FEES           -> 200 { "step": "PITCH_FEES", "stat
                                                    "summary": { "total": 25000, "lines": [ … ] } }
 ```
 
-Étapes de l'exemple : droits de place 25 000, frais du prestataire 6 000, redevance de la plateforme 1 017, casse 20 000 (16 000
-à l'organisateur, 4 000 au prestataire), caution acquise 2 000, crédits offerts expirés 1 000. `status` d'une étape :
+Étapes de l'exemple : droits de place 25 000, frais du partenaire 6 000, redevance de la plateforme 1 017, casse 20 000 (16 000
+à l'organisateur, 4 000 au partenaire), caution acquise 2 000, crédits offerts expirés 1 000. `status` d'une étape :
 `TODO`, `DONE` ou `NOT_APPLICABLE` (la régularisation des frais est sans objet quand la base de calcul est brute). Exécuter une
 étape hors de son statut ou hors d'ordre : `409 CLOSING_CONDITION_NOT_MET`. Règle de casse : si le contrat prévoit que la casse
-va au prestataire (`breakage_destination = OPERATOR`), elle va entièrement au prestataire.
+va au partenaire (`breakage_destination = OPERATOR`), elle va entièrement au partenaire.
 
 **Soldes restants** : `GET …/remaining-balances` rend `wallet_count`, `paid_total`, `cash_due_total`, `promo_total`. Le CSV
 (`format=csv`) a les colonnes `wallet_id,paid,cash_due,promo`.
@@ -96,7 +96,7 @@ pending_payouts`. Un nouveau versement ne dépasse jamais `available`.
 | Bénéficiaire du versement | Rôle de l'auteur et du valideur |
 |---|---|
 | un commerçant, l'organisateur | `ORGANIZER_ADMIN` |
-| le prestataire, la plateforme | `OPERATOR_ADMIN` |
+| le partenaire, la plateforme | `OPERATOR_ADMIN` |
 | un lot qui mélange les deux | les deux rôles, chez l'auteur **et** chez le valideur |
 
 **Demande** (`202`) :
@@ -109,7 +109,7 @@ POST /ledgers/{ledger_id}/payout-batches/approval-requests
 ```
 
 `method` : `BANK_TRANSFER` (avec `iban`), `WAVE` ou `ORANGE_MONEY` (avec `msisdn` au format `+…`). `CASH` est refusé (`422`). Un
-bénéficiaire qui n'est ni commerçant, ni organisateur, ni prestataire, ni plateforme : `422`. L'IBAN et le numéro sont masqués dans
+bénéficiaire qui n'est ni commerçant, ni organisateur, ni partenaire, ni plateforme : `422`. L'IBAN et le numéro sont masqués dans
 la demande qu'on relit et dans le journal d'audit (`SN08****************3035`) ; ils ne sont en clair que dans l'export.
 
 **Validation** : `POST /approval-requests/{approval_request_id}/approve` par une autre personne. Réponse `200` avec `status` :
@@ -194,7 +194,7 @@ que l'importeur déclare : il n'est pas recoupé avec la somme des lignes (limit
 **Relevé d'une partie** : `GET /operators/{operator_id}/events/{event_id}/statements/{party_kind}` avec `party_kind` =
 `MERCHANT`, `ORGANIZER`, `OPERATOR` ou `PLATFORM` ; `party_id` pour un commerçant. Rôles : `MERCHANT_ADMIN` (son commerçant),
 `ORGANIZER_ADMIN`, `OPERATOR_ADMIN` pour le commerçant ; `ORGANIZER_ADMIN`, `OPERATOR_ADMIN` pour l'organisateur ;
-`OPERATOR_ADMIN` pour le prestataire ; `PLATFORM_ADMIN` pour la plateforme. Une partie hors de son périmètre : `404`.
+`OPERATOR_ADMIN` pour le partenaire ; `PLATFORM_ADMIN` pour la plateforme. Une partie hors de son périmètre : `404`.
 Pagination par curseur (`limit`, `cursor`, `has_more`, `next_cursor`). **Ordre des lignes = ordre d'écriture au grand livre.**
 L'organisateur voit une catégorie « Ventes internes » (les ventes et annulations de ses commerçants internes, hors commissions).
 `closing_balance` (facultatif au contrat) **n'est pas servi** dans le JSON ; le CSV (`format=csv`, colonnes

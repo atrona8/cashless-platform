@@ -82,11 +82,11 @@ Le précédent audit (7 décembre : « 40 écrans sur 62 non codés ») décrit 
 - **Défauts : 33.** Bloquants 4 · Majeurs 20 · Mineurs 9.
 - **Contrat :** 228 opérations ouvertes au back-office ; **52 sans aucun écran** (dont une partie sert aux terminaux).
 - **Les 5 défauts les plus graves :**
-  1. UX-001 : la plateforme ne peut pas inviter le premier administrateur d'un prestataire (fiche PLT-03).
-  2. UX-002 : le prestataire ne peut pas inviter ni retirer les administrateurs d'un organisateur (OPE-04, décision Q1 non réalisée).
+  1. UX-001 : la plateforme ne peut pas inviter le premier administrateur d'un partenaire (fiche PLT-03).
+  2. UX-002 : le partenaire ne peut pas inviter ni retirer les administrateurs d'un organisateur (OPE-04, décision Q1 non réalisée).
   3. UX-003 : l'organisateur ne peut pas inviter le premier administrateur d'un commerçant (ORG-07).
   4. UX-004 : le commerçant ne peut ni inviter ni retirer ses administrateurs (MCH-08 en lecture seule ; contrat qui refuse encore le rôle, Q4 incomplète).
-  5. UX-025 et UX-026 : menus fourre-tout et doublons (19 entrées dans un groupe sans titre pour le prestataire).
+  5. UX-025 et UX-026 : menus fourre-tout et doublons (19 entrées dans un groupe sans titre pour le partenaire).
 - **Pourquoi les quatre premiers sont bloquants :** la chaîne d'invitation (§3 du prompt) est coupée à trois maillons sur quatre. Sans administrateurs d'organisateur, aucun passage à deux (`EVENT_GO_LIVE`, `EVENT_SETTLE`, `EVENT_CLOSE`) ne peut être validé.
 - **Bonne nouvelle :** les autres maillons existent et les 3 passages d'étape à deux, les versements, la supervision et les approbations sont codés et testés (tests d'interface et e2e).
 
@@ -96,8 +96,8 @@ Résultat établi par lecture du code, pas par parcours réel (voir limite).
 
 | CU | Cas | Rôle(s) | Résultat | Étape de blocage | Défauts |
 |---|---|---|---|---|---|
-| CU-01 | Créer le prestataire | PLATFORM_ADMIN | NON_VERIFIABLE | — | — |
-| CU-02 | Inviter l'administrateur du prestataire | PLATFORM_ADMIN | BLOQUE | 1 : fiche PLT-03 | UX-001 |
+| CU-01 | Créer le partenaire | PLATFORM_ADMIN | NON_VERIFIABLE | — | — |
+| CU-02 | Inviter l'administrateur du partenaire | PLATFORM_ADMIN | BLOQUE | 1 : fiche PLT-03 | UX-001 |
 | CU-03 | Activer le compte (invitation 72 h) | invité | NON_VERIFIABLE | — | UX-012 |
 | CU-04 | Inviter deux administrateurs d'organisateur | OPERATOR_ADMIN x2 | BLOQUE | 1 : fiche OPE-04 | UX-002 |
 | CU-05 | Créer l'événement | ORGANIZER_ADMIN | NON_VERIFIABLE | — | — |
@@ -135,9 +135,9 @@ Pour chaque cas, les étapes détaillées, comptes et résultats attendus sont d
 | CU | Écrans de départ | Préalable | Références |
 |---|---|---|---|
 | CU-01 | PLT-02 | compte PLATFORM_ADMIN | SPEC §3.2 |
-| CU-02 | PLT-03, PLT-10 | prestataire créé | SPEC §3.2 ; carte p.2 |
+| CU-02 | PLT-03, PLT-10 | partenaire créé | SPEC §3.2 ; carte p.2 |
 | CU-03 | COM-02 | invitation envoyée | carte p.1 (72 h) |
-| CU-04 | OPE-02, OPE-03, OPE-04 | administrateur prestataire actif | Q1 ; carte p.2 |
+| CU-04 | OPE-02, OPE-03, OPE-04 | administrateur partenaire actif | Q1 ; carte p.2 |
 | CU-05 | ORG-01, ORG-02 | 2 administrateurs d'organisateur | carte p.3 |
 | CU-06 | ORG-04, ORG-20, ORG-05, OPE-07 | événement en Brouillon | carte p.3 ; Q10 |
 | CU-07 | ORG-06, ORG-07, ORG-08 | événement | carte p.2 |
@@ -168,19 +168,19 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 
 ### Bloquants
 
-#### UX-001 — Pas d'invitation du premier administrateur du prestataire
+#### UX-001 — Pas d'invitation du premier administrateur du partenaire
 - **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : CU-02 (bouton « Inviter un administrateur » sur PLT-03, lien reçu au courrier du banc).
 - **Rôle et écran :** PLATFORM_ADMIN ; PLT-03 ; URL /fr/operators/{operatorId}
-- **Pour le reproduire :** Accueil plateforme > Prestataires > ouvrir un prestataire.
-- **Attendu :** Chaîne §3 maillon 1 : la plateforme invite l'administrateur du prestataire (PLT-02, PLT-03, PLT-10). SPEC §3.2.
+- **Pour le reproduire :** Accueil plateforme > Partenaires > ouvrir un partenaire.
+- **Attendu :** Chaîne §3 maillon 1 : la plateforme invite l'administrateur du partenaire (PLT-02, PLT-03, PLT-10). SPEC §3.2.
 - **Constat :** La fiche n'a aucune action d'invitation : ses opérations sont getOperator, listOrganizers, listPlatformContracts. createUser et grantRole ne sont appelées que par l'écran Personnel (staff), absent de la barre du profil PLT.
-- **Preuve :** apps/back-office/src/lib/nav/screen-map.json (PLT-03, ORG-11 : nav.profiles = ORG) ; features/staff/staff-screen.tsx:49 (choix du prestataire réservé à PLATFORM_ADMIN, sans entrée de menu)
+- **Preuve :** apps/back-office/src/lib/nav/screen-map.json (PLT-03, ORG-11 : nav.profiles = ORG) ; features/staff/staff-screen.tsx:49 (choix du partenaire réservé à PLATFORM_ADMIN, sans entrée de menu)
 - **Correction proposée :** Ajouter à PLT-03 un onglet Administrateurs : inviter, retirer (createUser + grantRole). Voir ecrans_manquants.json.
 
 #### UX-002 — Pas d'onglet Administrateurs sur la fiche de l'organisateur
 - **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : CU-04 (deux invitations depuis OPE-04).
 - **Rôle et écran :** OPERATOR_ADMIN ; OPE-04 ; URL /fr/organizers/{organizerId}
-- **Pour le reproduire :** Prestataire > Organisateurs > ouvrir un organisateur.
+- **Pour le reproduire :** Partenaire > Organisateurs > ouvrir un organisateur.
 - **Attendu :** Décision Q1 : OPE-04 a un onglet Administrateurs avec Inviter et Retirer. Chaîne maillon 2 : deux administrateurs d'organisateur requis pour les passages à deux.
 - **Constat :** La fiche n'appelle que getOrganizer et listOrganizerContracts. La création d'un organisateur (createOrganizer) n'invite personne. Aucun moyen dans le menu OPE d'inviter un ORGANIZER_ADMIN.
 - **Preuve :** apps/back-office/src/lib/nav/screen-map.json (OPE-03, OPE-04 : operations) ; features/organizers/organizer-detail.tsx (aucune occurrence de createUser/grantRole)
@@ -246,17 +246,17 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 #### UX-014 — Les fiches ne sont pas modifiables
 - **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : boutons « Modifier » des fiches (CU-29, accessibilité PLT/OPE/ORG) ; opérations appelées par `features/operators`, `organizers`, `merchants`, `events/participation-detail`.
 - **Rôle et écran :** OPERATOR_ADMIN, ORGANIZER_ADMIN ; PLT-03, OPE-04, ORG-08 ; URL —
-- **Pour le reproduire :** Ouvrir une fiche prestataire, organisateur, commerçant, participation ou point de vente.
+- **Pour le reproduire :** Ouvrir une fiche partenaire, organisateur, commerçant, participation ou point de vente.
 - **Attendu :** Corriger une faute de saisie sans recréer l'objet.
 - **Constat :** updateOperator, updateOrganizer, updateMerchant, updateParticipation, renamePointOfSale sans écran.
 - **Preuve :** rapport §4
 - **Correction proposée :** Ajouter Modifier aux fiches (les participations changent à deux en cours d'événement : PARTICIPATION_CHANGE).
 
-#### UX-015 — Plafond hors ligne du prestataire et politique de l'organisateur sans écran
+#### UX-015 — Plafond hors ligne du partenaire et politique de l'organisateur sans écran
 - **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : CU-06 et écrans OPE-07 (plafond) et ORG-05 (politique), opérations appelées par `features/offline-policy`.
 - **Rôle et écran :** OPERATOR_ADMIN, ORGANIZER_ADMIN ; OPE-07, ORG-05 ; URL —
 - **Pour le reproduire :** Réglages hors ligne.
-- **Attendu :** Carte p.2 : plafonds hors ligne maximaux (prestataire, à deux en cours), politique de l'événement (organisateur).
+- **Attendu :** Carte p.2 : plafonds hors ligne maximaux (partenaire, à deux en cours), politique de l'événement (organisateur).
 - **Constat :** Seuls les niveaux événement et terminal ont un écran (offline-policy). getOfflineCeiling, setOfflineCeiling, getOrganizerOfflinePolicy, setOrganizerOfflinePolicy n'en ont pas.
 - **Preuve :** rapport §4
 - **Correction proposée :** Ajouter les deux niveaux manquants à OPE-07 et ORG-05.
@@ -273,7 +273,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 #### UX-017 — Correspondances comptables sans écran
 - **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : OPE-19 `features/account-mappings` (CU-16 à CU-31, accessibilité OPE).
 - **Rôle et écran :** OPERATOR_ADMIN, ORGANIZER_ADMIN ; — ; URL —
-- **Pour le reproduire :** Prestataire > Finances.
+- **Pour le reproduire :** Partenaire > Finances.
 - **Attendu :** Export comptable : correspondance des comptes versionnée (SPEC §comptabilité, OP-N3).
 - **Constat :** listAccountMappings et createAccountMappingVersion n'ont aucun écran ; l'export (exportAccounting) existe.
 - **Preuve :** rapport §4
@@ -309,7 +309,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 #### UX-021 — Travaux de clé : relance et contrôles quotidiens sans écran
 - **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : CU-30 (demande à deux de clé), sections Travaux et Contrôles quotidiens d’OPE-08.
 - **Rôle et écran :** OPERATOR_ADMIN ; OPE-08 ; URL /fr/tag-keys
-- **Pour le reproduire :** Prestataire > Clés des bracelets.
+- **Pour le reproduire :** Partenaire > Clés des bracelets.
 - **Attendu :** Relancer un travail en échec ; lire les comptes rendus du contrôle quotidien.
 - **Constat :** retryTagKeyJob et listTagKeyCheckRuns sans écran.
 - **Preuve :** rapport §4
@@ -324,7 +324,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Preuve :** rapport §4
 - **Correction proposée :** Afficher l'état après l'envoi et dans la fiche.
 
-#### UX-023 — Justificatif du versement unique au prestataire sans écran
+#### UX-023 — Justificatif du versement unique au partenaire sans écran
 - **Statut après AU (WP15, 16/12/2026) : levé.** Preuve : `features/payouts/justification-panel.tsx` ; CU-16 joué à vide (aucun versement au banc).
 - **Rôle et écran :** PLATFORM_ADMIN, OPERATOR_ADMIN ; OPE-09, PLT-07 ; URL —
 - **Pour le reproduire :** Versements.
@@ -336,7 +336,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 #### UX-024 — Grand livre de l'app sans action
 - **Statut après AU (WP15, 16/12/2026) : rattaché à la mission H.** Preuve : OPE-12 en lecture seule avec le message « Les actions arrivent avec la mission H » (CU-21) ; serveur du grand livre de l’app = mission H.
 - **Rôle et écran :** OPERATOR_ADMIN ; OPE-12 ; URL /fr/app-ledger
-- **Pour le reproduire :** Prestataire > Grand livre de l'app.
+- **Pour le reproduire :** Partenaire > Grand livre de l'app.
 - **Attendu :** Carte p.2 : écritures du grand livre de l'app (remboursement à la main), à deux.
 - **Constat :** Écran en lecture seule, classé partiel par la carte du code : « attend la mission H ».
 - **Preuve :** apps/back-office/src/lib/nav/screen-map.json:403
@@ -356,7 +356,7 @@ Capture : aucune (audit sans exécution). La preuve est le fichier et la ligne c
 - **Rôle et écran :** PLT, OPE, ORG, SUP, MCH ; barre latérale ; URL —
 - **Pour le reproduire :** Ouvrir la barre OPE.
 - **Attendu :** Un thème au même endroit et sous le même nom (étape 4).
-- **Constat :** Accueil : « Tableau de bord » (BO-01) et « Tableau de bord du prestataire » (OPE-01). Configuration : BO-06, OPE-07, ORG-04. Paiements en ligne : BO-09, OPE-06, BO-16. Événements : « Mes événements » (ORG-01) et BO-14 pour le commerçant.
+- **Constat :** Accueil : « Tableau de bord » (BO-01) et « Tableau de bord du partenaire » (OPE-01). Configuration : BO-06, OPE-07, ORG-04. Paiements en ligne : BO-09, OPE-06, BO-16. Événements : « Mes événements » (ORG-01) et BO-14 pour le commerçant.
 - **Preuve :** apps/back-office/src/lib/nav/screen-map.json
 - **Correction proposée :** Fusionner les doublons (voir §Menus, écrans hors maquette).
 
@@ -539,7 +539,7 @@ Méthode : pour chaque opération ouverte à un rôle du back-office, recherche 
 | Application festivalier (mode, moyens, frais) | OPE-06, BO-16, OPE-17 | OPE-06, BO-16 (`setEventPspSelection`), OPE-17 (`createFeeRule`) | à rejouer |
 | Politique hors ligne : événement, terminal | ORG-05 | ORG-05 | — |
 | Politique hors ligne : organisateur | aucun | aucun | UX-015 |
-| Plafond hors ligne : prestataire | aucun | aucun | UX-015 |
+| Plafond hors ligne : partenaire | aucun | aucun | UX-015 |
 | Contrats plateforme et organisateur | PLT-03, OPE-04 | PLT-04, OPE-05 (nouvelle version) | corriger la fiche : UX-014 |
 | Profil de législation | PLT-05 | PLT-06 | — |
 | Redevance de la plateforme | PLT-07 (versements) | aucun | UX-016 |
@@ -574,7 +574,7 @@ Méthode : pour chaque opération ouverte à un rôle du back-office, recherche 
 | BO-09, BO-10, BO-11 Paiements en ligne | **Garder**, renommer « Prestataires de paiement » | libellé technique |
 | BO-12, BO-13 Finances et caisse | **Garder** : servent ORG-18, ORG-19, SUP-09 par onglet | éviter 3 entrées vers une page |
 | BO-14 Mes événements (commerçant) | **Garder** : c'est l'accueil du commerçant (remplace MCH-01) | à maquetter |
-| BO-15 Redevance (vue prestataire) | **Garder** et regrouper avec PLT-07 | même thème |
+| BO-15 Redevance (vue partenaire) | **Garder** et regrouper avec PLT-07 | même thème |
 | BO-16 Choix des moyens par événement | **Fusionner** dans ORG-20 | même thème |
 | BO-17 Relevé du commerçant | **Garder** (MCH-07) | — |
 
@@ -616,7 +616,7 @@ Thèmes : **1 Accueil · 2 Événement (choisi en haut) · 3 Personnes · 4 Terr
 | Thème | Entrée | Écrans | Cas |
 |---|---|---|---|
 | Accueil | Vue d'ensemble | PLT-01 | tous |
-| Personnes | Prestataires | PLT-02, PLT-03 | CU-01, CU-02 |
+| Personnes | Partenaires | PLT-02, PLT-03 | CU-01, CU-02 |
 | Personnes | Administrateurs de la plateforme | PLT-10 | CU-22 |
 | Argent | Redevance | PLT-07, règles (nouveau) | CU-16 |
 | Argent | Dette du guichet | PLT-11 | CU-16 |
@@ -633,7 +633,7 @@ Thèmes : **1 Accueil · 2 Événement (choisi en haut) · 3 Personnes · 4 Terr
 |---|---|---|---|
 | Accueil | Tableau de bord | OPE-01 (remplace BO-01) | CU-24 |
 | Personnes | Organisateurs | OPE-02, OPE-03, OPE-04 | CU-04 |
-| Personnes | Administrateurs du prestataire | OPE-13 | CU-22 |
+| Personnes | Administrateurs du partenaire | OPE-13 | CU-22 |
 | Événement | Terminaux, Anomalies, Réglages de l'événement | ORG-09, ORG-15, OPE-07 | CU-10, CU-28 |
 | Terrain | Recherche et bracelets | BO-02, BO-03, BO-04 | CU-19 |
 | Terrain | Portefeuilles bloqués | OPE-14 | CU-27 |

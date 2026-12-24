@@ -44,7 +44,7 @@ Solde payé nul : champ absent ou à 0. Une app qui n'envoie pas ce champ ne pou
 - **`confirmRoyaltyPayment`**, événement en modèle `PLATFORM` : `payout_id` est exigé et désigne un versement confirmé au bénéficiaire
   `PLATFORM`, du même événement et du même montant. En modèle `LEGACY`, ne pas l'envoyer. Sinon : `409 ROYALTY_PAYOUT_MISMATCH`.
 - **Caution d'un lot** : elle ne change plus une fois l'événement sorti du brouillon, `409 DEPOSIT_FROZEN` (ADR-412).
-- **Jours fermés** : `listClosedDays`, `addClosedDay` et `removeClosedDay` sont ouvertes à `OPERATOR_ADMIN` pour son prestataire. Un
+- **Jours fermés** : `listClosedDays`, `addClosedDay` et `removeClosedDay` sont ouvertes à `OPERATOR_ADMIN` pour son partenaire. Un
   jour passé, ou qui a servi à dater un versement encore préparé ou bloqué, ne se retire plus : `409 CLOSED_DAY_LOCKED`.
 - **Tableau de bord** : trois alertes de plus, `CLOSING_LATE`, `PAYOUT_BLOCKED`, `ENROLLMENT_FAILURES`. Un client doit accepter une
   valeur inconnue.

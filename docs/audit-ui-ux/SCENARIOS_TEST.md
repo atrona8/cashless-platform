@@ -3,20 +3,20 @@
 Format Étant donné / Quand / Alors. Tout objet créé commence par `AUDIT-`. Comptes : à remplir par Fadel ; les mots de passe ne sont jamais écrits ici. Ces scénarios sont faits pour être rejoués à la main puis automatisés avec Playwright (les écrans nouveaux ont déjà des gabarits dans `apps/back-office/e2e/demo`). Les mentions « aujourd'hui » rappellent un défaut connu : le scénario doit échouer tant qu'il n'est pas corrigé.
 
 
-## CU-01 — Créer le prestataire
+## CU-01 — Créer le partenaire
 Rôles : PLATFORM_ADMIN
 
 **Étape 1** (compte : PLATFORM_ADMIN [compte])
 - Étant donné l'accueil plateforme est ouvert
-- Quand je clique Prestataires puis Créer un prestataire et remplis la fiche AUDIT-Prestataire
-- Alors le prestataire apparaît dans la liste, sa fiche s'ouvre
+- Quand je clique Partenaires puis Créer un partenaire et remplis la fiche AUDIT-Prestataire
+- Alors le partenaire apparaît dans la liste, sa fiche s'ouvre
 
 
-## CU-02 — Inviter l'administrateur du prestataire
+## CU-02 — Inviter l'administrateur du partenaire
 Rôles : PLATFORM_ADMIN
 
 **Étape 1** (compte : PLATFORM_ADMIN [compte])
-- Étant donné la fiche du prestataire AUDIT-Prestataire est ouverte
+- Étant donné la fiche du partenaire AUDIT-Prestataire est ouverte
 - Quand je cherche Inviter un administrateur
 - Alors une invitation est créée pour l'e-mail saisi et l'état « invité » s'affiche (aujourd'hui : action absente, UX-001)
 
@@ -34,7 +34,7 @@ Rôles : invité
 Rôles : OPERATOR_ADMIN x2
 
 **Étape 1** (compte : OPERATOR_ADMIN [compte 1])
-- Étant donné le prestataire est actif
+- Étant donné le partenaire est actif
 - Quand j'ouvre Organisateurs, crée AUDIT-Organisateur puis invite deux administrateurs
 - Alors les deux invitations sont visibles ; avec un seul administrateur un bandeau l'indique (UX-002)
 

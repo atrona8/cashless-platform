@@ -50,13 +50,13 @@ l'essentiel est ici. **Toute commande `spec-kitty` se lance avec `LC_ALL=C LANG=
   au plus, hors carte, signalée.
 - **Base** : seul **WP04 écrit `post-roles.sql` et `roles.sql`**. WP01 à WP03 n'accordent ni ne
   retirent aucun droit et testent leurs objets en propriétaire. Toute fonction nouvelle : `REVOKE
-  ALL … FROM PUBLIC` ; `SECURITY DEFINER` : `SET search_path = public, pg_temp` et prestataire de
+  ALL … FROM PUBLIC` ; `SECURITY DEFINER` : `SET search_path = public, pg_temp` et partenaire de
   session vérifié. Aucun `DELETE`.
 - Tant que WP04 n'est pas fusionné, les suites de droits figées (`tests_execute_grants`, etc.)
   échouent sur les nouveaux objets : normal, ne les touche pas.
 - **Chaque contrôle ajouté a une mutation vérifiée** : retire le contrôle, constate que ton test
   échoue, remets-le ; note la mutation et son résultat dans la note de lane.
-- **Comptages en test** : toujours limités au prestataire ou à l'objet du test, jamais toute la
+- **Comptages en test** : toujours limités au partenaire ou à l'objet du test, jamais toute la
   base (suites parallèles en CI, PR #15 et #22).
 
 ## Base de données (Docker, partagée)
@@ -99,7 +99,7 @@ l'essentiel est ici. **Toute commande `spec-kitty` se lance avec `LC_ALL=C LANG=
 
 ## Relecture (agent distinct de l'implémenteur)
 - Pars de « Ce que le relecteur doit casser ». Tente aussi : droits de la base, contournement de
-  garde, fuite d'un code (base, journaux, audit, réponse), isolation entre prestataires, tests qui
+  garde, fuite d'un code (base, journaux, audit, réponse), isolation entre partenaires, tests qui
   ne prouvent pas ce qu'ils disent, comptages sur toute la base, écarts à `interfaces.md` non
   signalés. Relance toi-même les tests sur `cashless_wpXX`.
 - Verdict : `… move-task WPxx --to approved --mission … --note "…"` ou `--to planned

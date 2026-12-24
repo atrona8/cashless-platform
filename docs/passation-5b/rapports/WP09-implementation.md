@@ -59,7 +59,7 @@ Réponse : `429 RATE_LIMITED`, `Retry-After: 1`, rien lu ni écrit. Aucun verrou
 1. **`vendor_pin_check` a bien une purge** : `0031` §5 remplace `purge_device_enrollment_attempts()`
    (signature égale) qui supprime aussi les essais de PIN de plus de 24 h, et le travailleur
    `device-maintenance.ts` l'appelle déjà. La dette « aucune purge » relevée au WP07 semble donc
-   inexacte ; ce lot n'a besoin de rien de plus. Réserve : la fonction tourne sans prestataire et
+   inexacte ; ce lot n'a besoin de rien de plus. Réserve : la fonction tourne sans partenaire et
    compte sur un propriétaire qui ignore la RLS (même hypothèse que 0022) ; avec un propriétaire
    non superutilisateur et `FORCE ROW LEVEL SECURITY`, elle ne supprimerait rien.
 2. **PIN dans l'empreinte de requête d'idempotence** : `api_idempotency.request_hash` est un HMAC
@@ -104,6 +104,6 @@ Commandes depuis la lane : `npx eslint .` → 0 problème ; `npx tsc --noEmit -p
 | FR-026 (vendeurs) | `vendors.spec.ts` : « audit VENDOR_CREATED… », « …audit débloqué » ; `vendor-sessions.spec.ts` : audit OPENED / PIN_FAILED / LOCKED / CLOSED ; `vendor-sessions.service.spec.ts` |
 | NFR-002 (réponses, audit) | `vendors.spec.ts` : registre d'idempotence et audit sans PIN ni `$argon2` ; `vendor-sessions.spec.ts` : « renvoi de la même clé… » (registre sans PIN) ; `vendors.dto.spec.ts` (liste blanche) |
 | NFR-004 | `vendor-sessions.spec.ts` : « PIN faux, inconnu, autre commerçant, désactivé, bloqué → même statut, même corps » ; `vendor-sessions.service.spec.ts` : empreinte factice quand A ne rend rien |
-| NFR-007 (vendeurs) | `vendors.spec.ts` : « hors périmètre ou autre prestataire → 404 neutre, rien écrit », « rôle non admis → 403 » ; `vendor-sessions.spec.ts` : « liste = vendeurs actifs non bloqués de SON commerçant » |
+| NFR-007 (vendeurs) | `vendors.spec.ts` : « hors périmètre ou autre partenaire → 404 neutre, rien écrit », « rôle non admis → 403 » ; `vendor-sessions.spec.ts` : « liste = vendeurs actifs non bloqués de SON commerçant » |
 | C-003 | `device-auth-matrix.spec.ts` vert avec `vendors.cases.ts` (3 routes, dont « routes du contrat non servies : 404 ») |
 | Relecture WP02 (23505) | `vendor-sessions.service.spec.ts` : « 23505 sur une session ouverte du terminal : 429 RATE_LIMITED, jamais 500 » |

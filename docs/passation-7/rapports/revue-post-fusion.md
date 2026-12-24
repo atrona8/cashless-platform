@@ -71,9 +71,9 @@ Migrations hors plan : 0050 (ADR-146), 0051 (ADR-148, OP-N96), 0052-0057 (ADR-15
 |---|---|---|---|---|---|
 | OP-N89 / ADR-138 | Faux KMS (`SignPort`, `DataKeyPort`) pour les snapshots | Oui (démarrage refusé en production) | `production-guard.spec`, `production-start.spec`, `offline-production.spec`, `crypto-production.spec` | oui (PRD sans le numéro) | oui |
 | OP-N90 / ADR-139 | Trace `RETRY` : numéro sans résultat final admis à la clôture | Non | `tests_offline_batches.sql` | oui | oui |
-| OP-N91 / ADR-140 | `EXECUTE` en plus pour snapshsign/snapcontent ; lecture inter-prestataires `device_journal_imports_processing` | Non | `tests_execute_grants.sql`, `tests_offline_batches.sql` (colonnes figées) | oui | oui |
+| OP-N91 / ADR-140 | `EXECUTE` en plus pour snapshsign/snapcontent ; lecture inter-partenaires `device_journal_imports_processing` | Non | `tests_execute_grants.sql`, `tests_offline_batches.sql` (colonnes figées) | oui | oui |
 | OP-N92 / ADR-142-143 | Lectures de `snapshot_signing_key` par `cashless_keyadmin` ; rotation sans approbation à deux, acteur non vérifié | Non | `tests_offline_rights.sql`, `rotation.spec` | oui | oui |
-| OP-N93 / ADR-144 | Limites du contenu/signature (clés par prestataire, entrée sans mot de passe, clé d'emballage sans référence…) | Non | `offline-bounds.spec`, `orphan-config.spec`, `crypto-encryptor.spec` | oui | oui |
+| OP-N93 / ADR-144 | Limites du contenu/signature (clés par partenaire, entrée sans mot de passe, clé d'emballage sans référence…) | Non | `offline-bounds.spec`, `orphan-config.spec`, `crypto-encryptor.spec` | oui | oui |
 | OP-N94 / ADR-145-146 | Choix de lots/import, `0050`, `lock_device`, acteurs non contrôlés par la base | Non | `offline-bounds.spec` (1-3) | oui | oui |
 | OP-N95 / ADR-147 | `500` au lieu de `413`, corps d'import jusqu'à ~21 Mo, `DATABASE_URL_MAINT` (point 3 levé) | Non | `offline-bounds.spec`, `process-guard.spec` | oui | oui |
 | OP-N96 / ADR-148 | Enveloppe DEFINER `event_device_sync_status_api` ouverte à `cashless_app` | Non | `tests_offline_rights.sql`, `tests_execute_grants.sql` | oui | oui |

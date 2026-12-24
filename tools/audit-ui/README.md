@@ -34,7 +34,7 @@ Tout passe par l'API avec le jeton de la personne qui a le droit (code d'autoris
 jeton porte `auth_time`). Seul accès direct à la base : l'amorçage de la première personne de la plateforme et de la
 partie « plateforme » (racine de confiance, comme `tools/demo-data/seed-staff.ts`). Deux comptes par rôle
 (`PLATFORM_ADMIN`, `OPERATOR_ADMIN`, `ORGANIZER_ADMIN`, `SUPERVISOR`, `MERCHANT_ADMIN`, `CASHIER`), un second
-prestataire et un second organisateur (refus croisés), un commerçant interne et un externe, un événement déjà En cours.
+partenaire et un second organisateur (refus croisés), un commerçant interne et un externe, un événement déjà En cours.
 Les données sont préfixées par l'identifiant du passage (`AUDIT_PASS`) : deux passages ne se recouvrent pas. Pour le
 semis seulement, l'activation d'un compte invité remplace le lien du courrier par la pose du mot de passe du banc
 (`kcActivate`) ; CU-03 et CU-04 jouent, eux, le vrai lien reçu.

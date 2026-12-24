@@ -13,11 +13,11 @@ d'un paiement fermé (cashless) rapide, qui fonctionne même quand le réseau to
 exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 
 **Utilisateurs cibles.**
-- Prestataires cashless (opérateurs, unité d'isolation des données) qui fournissent bracelets et terminaux.
+- Partenaires cashless (opérateurs, unité d'isolation des données) qui fournissent bracelets et terminaux.
 - Organisateurs d'événements, émetteurs des crédits par défaut.
 - Commerçants (internes et externes) et leurs vendeurs.
 - Festivaliers, anonymes ou avec un compte.
-- La plateforme, éditeur du logiciel, qui perçoit une redevance sur chaque prestataire. (§3.1)
+- La plateforme, éditeur du logiciel, qui perçoit une redevance sur chaque partenaire. (§3.1)
 
 **Proposition de valeur.**
 - Le festivalier charge un portefeuille (mobile money, carte, espèces), paie avec un bracelet NFC ou un QR code,
@@ -44,7 +44,7 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 - Scénario de référence de 48 transactions à rejouer par l'API, jusqu'à `CLOSED` et `LOCKED`. (§5.8)
 
 ### 2.2 Configuration, contrats, détenteur des fonds (§4)
-- Cascade plateforme → prestataire → organisateur → événement → participation, versionnée ; bornée par le
+- Cascade plateforme → partenaire → organisateur → événement → participation, versionnée ; bornée par le
   profil de législation (refus à l'enregistrement d'une configuration qui viole la loi). (§4.1)
 - Paramètres : `wallet_scope`, `funds_holder` (choix obligatoire), `issuer`, `identity_mode`, `activation_modes`,
   `spend_order`, `refund_deadline`, `sync_deadline_hours`, plafonds carte, `breakage_destination`, etc. (§4.2)
@@ -88,7 +88,7 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   les routes de terminal (contradiction avec §10.3 signalée) ; attestation vérifiée à l'enrôlement sur Android et iOS ;
   routes back-office des terminaux (liste, suspension, réactivation, révocation) ajoutées au contrat ; OP-N50 levée en 5a.
   Au plan (19/10/2026) : mTLS vérifié dans les processus ; terminaux Android 12 au moins ; `serial` unique par
-  prestataire (ADR-109) ; grâce de 60 s au rafraîchissement d'un jeton (OP-N65) ; limite iOS consignée (OP-N64).
+  partenaire (ADR-109) ; grâce de 60 s au rafraîchissement d'un jeton (OP-N65) ; limite iOS consignée (OP-N64).
   À l'analyse (19/10/2026) : tout terminal est enrôlé pour un événement (code d'enrôlement lié à un événement).
 - Cadrage de la mission 5b (porteur, 22/10/2026) : périmètre complet (vendeurs, catalogue, paiement par bracelet en un
   aller-retour ou en deux temps, annulation, QR commerçant et client, identification au guichet, OP-N74). Le PIN d'un
@@ -140,16 +140,16 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 - Rôles humains de `PLATFORM_ADMIN` à `CUSTOMER`. Actions à deux personnes : jeton sur place au guichet,
   demande puis approbation au back-office (`approval_request`, 24 h).
 - Personnes du personnel authentifiées par le serveur d'identité OIDC (jeton court ; connexion et rafraîchissement
-  chez le serveur d'identité) ; prestataire et rôles déduits des données de la plateforme, jamais du jeton.
-- Gestion des personnes et des rôles par portée (plateforme, prestataire, organisateur, événement, commerçant) via
+  chez le serveur d'identité) ; partenaire et rôles déduits des données de la plateforme, jamais du jeton.
+- Gestion des personnes et des rôles par portée (plateforme, partenaire, organisateur, événement, commerçant) via
   des routes du back-office ajoutées au contrat, chaque action journalisée ; amorçage du premier
   `PLATFORM_ADMIN` par une commande d'exploitation. (décidé le 08/10/2026, mission 2)
-- Journal d'audit chaîné par empreintes (une chaîne par prestataire) et scellé périodiquement, sur le modèle du
+- Journal d'audit chaîné par empreintes (une chaîne par partenaire) et scellé périodiquement, sur le modèle du
   scellement du grand livre ; copie des scellements d'audit hors de la base avec celle du grand livre (mission 9).
   (décidé par le porteur du projet le 08/10/2026)
 
 ### 2.11 Sécurité et données personnelles (§13)
-- RLS par prestataire, `assert_tenant`, clés dans KMS, journal d'audit, scellement du journal toutes les 5 min.
+- RLS par partenaire, `assert_tenant`, clés dans KMS, journal d'audit, scellement du journal toutes les 5 min.
 
 ## 3. Hors périmètre (V1)
 
@@ -211,7 +211,7 @@ interface commune ; types TypeScript et Dart générés depuis `openapi.yaml`.
 
 ## 7. Glossaire métier
 
-Repris de SPECIFICATION, annexe A : pool, prestataire, détenteur des fonds, émetteur, casse, compte chaud,
+Repris de SPECIFICATION, annexe A : pool, partenaire, détenteur des fonds, émetteur, casse, compte chaud,
 compte de contrepartie, snapshot, marge de recharge, droit net, position soldée, passage (`tap_id`),
 espèces dues, passerelle, époque d'autorité, `seq`, PSP, HT/TTC. Les définitions font foi dans l'annexe A.
 
@@ -240,7 +240,7 @@ dans `docs/POINTS_OUVERTS.md` et `docs/DECISIONS_ADR.md` (ADR-83 à ADR-101 ; mi
 OP-N46, OP-N50 et OP-N54 proposées par l'agent et confirmées par le porteur le 15/10/2026) :
 - mission 5a : identité réelle du terminal, requêtes signées (OP-N42) ; fonctions SECURITY DEFINER de la base
   protégées contre les tables temporaires de l'appelant (`pg_temp` ou `TEMPORARY` retiré), pour fermer un
-  contournement probable du cloisonnement entre prestataires (OP-N59, ADR-96, bloque la production) ; droits
+  contournement probable du cloisonnement entre partenaires (OP-N59, ADR-96, bloque la production) ; droits
   d'exécution des fonctions du schéma accordés rôle par rôle, sans héritage de `PUBLIC` (OP-N44) ; lecture qui a
   confirmé un rattachement refusée par `consume_tap` (OP-N50) ; empreinte de requête à clé au registre d'idempotence,
   pour qu'un code imprimé ne se retrouve pas par essais (OP-N54, ADR-99) ;

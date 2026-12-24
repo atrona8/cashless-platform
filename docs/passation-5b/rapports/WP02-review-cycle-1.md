@@ -47,7 +47,7 @@ check → `CL033` (prouve directement « 4 faux puis le bon PIN → bloqué »).
 
 ## Vérifications faites (conformes)
 - A6 : transaction A sans dépendance à argon2 ; compteur sous `FOR UPDATE` du vendeur, jamais > 5 (contrainte +
-  vendeur bloqué non compté) ; zéro ligne et rien d'écrit pour inconnu / autre commerçant / autre prestataire /
+  vendeur bloqué non compté) ; zéro ligne et rien d'écrit pour inconnu / autre commerçant / autre partenaire /
   DISABLED / bloqué / TOPUP_DESK / sans point de vente (testé, compteur et nombre de checks inchangés).
 - A7 : ordre terminal → vendeur → check → session dans chaque fonction ; échelons sautés seulement vers le bas
   (`set_vendor_*` : vendeur → sessions ; `set_device_status` : terminal → sessions ; `assert_vendor_session` :
@@ -57,7 +57,7 @@ check → `CL033` (prouve directement « 4 faux puis le bon PIN → bloqué »).
   `SECURITY DEFINER`, `search_path` et `REVOKE … FROM PUBLIC` reposés. Purge : corps de 0022 gardé + suppression
   des checks > 24 h, signature égale.
 - `vendor_public` : `security_barrier`, pas `security_invoker`, filtre `nullif(app.operator_id)` ; colonnes sans
-  `pin_hash`/`failed_attempts`/`locked_at` ; isolation A/B et « sans prestataire → 0 ligne » testés.
+  `pin_hash`/`failed_attempts`/`locked_at` ; isolation A/B et « sans partenaire → 0 ligne » testés.
 - 10 fonctions `SECURITY DEFINER SET search_path = public, pg_temp`, `REVOKE ALL … FROM PUBLIC` chacune ; aucun
   `GRANT` dans la migration ; messages sans écho de l'empreinte (testés au texte près).
 - Lignes ≤ 100 caractères (comptées en caractères) sauf 0031 l. 464 et 479, exception déclarée (copie de 0022).

@@ -131,7 +131,7 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
   - B1 (WP09) : `apps/back-office/test/ui/shell/nav-ecritures.test.tsx` est absent de `interfaces.md` §5 et du
     `write_scope` de la lane i ; le modifier est une retouche hors carte admise, justifiée en une ligne dans la note.
   - B2 (WP06) : avec la répartition par rôle (§3 bis), l'onglet « synchronisation et terminaux » est entièrement en
-    lecture seule pour l'organisateur (clés du prestataire). L'onglet app festivalier (ORG-20, FR-005) regroupe les
+    lecture seule pour l'organisateur (clés du partenaire). L'onglet app festivalier (ORG-20, FR-005) regroupe les
     clés de l'organisateur qui concernent l'app (`identity_mode`, `activation_modes`, et toute autre clé de
     l'organisateur qui la vise d'après le contrat), modifiables ; le reste de la configuration résolue de l'app en
     lecture seule. Aucune clé hors contrat.
@@ -146,7 +146,7 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
   `OrganizerOnly` (`interfaces.md` §2). À consigner par WP09 :
   - (a) les clés de cache des noms (`['name', type, id]`, `['name','user','*list*']`) ne contiennent pas l'`operatorId` ;
     sans risque aujourd'hui (profil fixe par session, cache détruit à la déconnexion), à renforcer si un sélecteur de
-    prestataire apparaît (renforcement de sécurité, OP à ouvrir).
+    partenaire apparaît (renforcement de sécurité, OP à ouvrir).
   - (b) le cast `as BffOperationId` de `readName` masquerait une opération sortie du relais ; test à prévoir.
   À faire relire par une personne : `src/lib/names/use-object-name.ts`.
 - **WP07 approuvé (07/12/2026)**. À consigner par WP09 :

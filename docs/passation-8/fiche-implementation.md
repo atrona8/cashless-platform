@@ -74,7 +74,7 @@ l'essentiel est ici. **Toute commande `spec-kitty` se lance avec `LC_ALL=C LANG=
 ## Relecture (agent distinct de l'implémenteur)
 - Pars de la section « Ce que le relecteur doit casser » du prompt. Tente aussi : droits de la base (EXECUTE,
   écritures directes, RLS), contournement de garde, double écriture, fuite de secret (journaux, réponses, base),
-  isolation entre prestataires, tests qui ne prouvent pas ce qu'ils disent, écarts au prompt ou à `interfaces.md`
+  isolation entre partenaires, tests qui ne prouvent pas ce qu'ils disent, écarts au prompt ou à `interfaces.md`
   non signalés. Relance toi-même les tests du lot sur `cashless_wpXX`.
 - Verdict : approuver par `LC_ALL=C LANG=C spec-kitty agent tasks move-task WPxx --to approved --mission … --note "…"` ;
   rejeter par `--to planned --review-feedback-file <fichier>` (fichier dans le scratchpad, constats numérotés,

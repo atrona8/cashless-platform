@@ -1,6 +1,6 @@
 # D09 — Constats
 
-Domaine : sécurité. Niveau : appliquer. Code non lu, hors fichiers cités par les alertes GitHub. Date : 18/12/2026. Sources comparées : SPEC §13, 328 points ouverts, ADR, réglages de sécurité du dépôt, `npm audit`. Points sains : isolement par prestataire, séparation des clés, journal d'audit et refus des faux en production sont écrits et testables.
+Domaine : sécurité. Niveau : appliquer. Code non lu, hors fichiers cités par les alertes GitHub. Date : 18/12/2026. Sources comparées : SPEC §13, 328 points ouverts, ADR, réglages de sécurité du dépôt, `npm audit`. Points sains : isolement par partenaire, séparation des clés, journal d'audit et refus des faux en production sont écrits et testables.
 
 ### C-D09-001
 - type: ANGLE_MORT
@@ -20,7 +20,7 @@ Domaine : sécurité. Niveau : appliquer. Code non lu, hors fichiers cités par 
 - confiance: FAIT
 - localisation: docs/SPECIFICATION.md §3.3, §13 ; tools/keycloak/realm-cashless.json ; PRD.md (Mon compte)
 - critère_violé: Complète
-- description: Aucun texte n'exige une double authentification des administrateurs, et le royaume de démonstration n'en configure pas. Un mot de passe suffit pour un `PLATFORM_ADMIN`, qui voit tous les prestataires. La réauthentification récente redemande le même mot de passe.
+- description: Aucun texte n'exige une double authentification des administrateurs, et le royaume de démonstration n'en configure pas. Un mot de passe suffit pour un `PLATFORM_ADMIN`, qui voit tous les partenaires. La réauthentification récente redemande le même mot de passe.
 - impact: Un mot de passe volé ouvre la plateforme. Les actions à deux personnes réduisent l'effet, sans protéger les lectures ni les réglages à une personne.
 - recommandation: Second facteur obligatoire pour les rôles d'administration.
 - question_liée: Q-D09-02
@@ -56,7 +56,7 @@ Domaine : sécurité. Niveau : appliquer. Code non lu, hors fichiers cités par 
 - confiance: FAIT
 - localisation: docs/SPECIFICATION.md §13
 - critère_violé: Complète
-- description: Aucune procédure d'incident : qui coupe un prestataire, un terminal ou une clé, qui prévient, dans quel délai, quoi garder comme preuve. Le délai légal de déclaration d'une fuite de données n'est pas mentionné.
+- description: Aucune procédure d'incident : qui coupe un partenaire, un terminal ou une clé, qui prévient, dans quel délai, quoi garder comme preuve. Le délai légal de déclaration d'une fuite de données n'est pas mentionné.
 - impact: Réaction improvisée pendant un événement.
 - recommandation: Une fiche d'une page par type d'incident, avec D12 ; délai légal à demander au juriste (D10).
 - question_liée: aucune

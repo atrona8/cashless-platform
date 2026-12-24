@@ -49,8 +49,8 @@ Notes à transmettre aux lots suivants (à reprendre dans les prompts d'arbitrag
   sont COMPLETED : le travailleur doit le vérifier avant d'appeler `finish`.
 
 ## Pour WP20 et WP08 (issu de la relecture de WP05, 30/10 après-midi)
-- WP20 : `p_actor`/`p_approver` ne sont PAS contrôlés en base comme membres du prestataire (approbateur d'un autre
-  prestataire accepté, reproduit) : l'API DOIT le vérifier (même prestataire, rôle d'approbation) avant
+- WP20 : `p_actor`/`p_approver` ne sont PAS contrôlés en base comme membres du partenaire (approbateur d'un autre
+  partenaire accepté, reproduit) : l'API DOIT le vérifier (même partenaire, rôle d'approbation) avant
   `create_`/`begin_`, et un test d'intégration le prouver.
 - WP20 : normaliser chaque `batch_id` en minuscules avant `create_device_journal_import` : un uuid en majuscules
   passe la création mais `open_imported_batch` ne le retrouve jamais (CL001, import bloqué).
@@ -69,16 +69,16 @@ Notes à transmettre aux lots suivants (à reprendre dans les prompts d'arbitrag
 - WP11/WP13 : `offline_snapshot_for_device` rend `{"entries":[…],"removed_token_hashes":[…]}`, `pwd_pack_enc` en
   base64 dans chaque entrée : confirmer que c'est la forme couverte par `content_sha256`.
 - WP15 : `agreement_key_sha256` (hex) ajouté à l'enveloppe rendue, pour l'ETag ; `not_after` null = clé ACTIVE.
-- `snapshot_public_keys` : clés du prestataire s'il a sa propre CENTRAL ACTIVE, sinon celles de la plateforme ; les
+- `snapshot_public_keys` : clés du partenaire s'il a sa propre CENTRAL ACTIVE, sinon celles de la plateforme ; les
   snapshots déjà signés par la plateforme ne sont plus vérifiables ensuite (à juger en relecture).
 - Relecture (approuvé) : limite `snapshot_public_keys` confirmée, à consigner (OP/ADR par WP21) pour la mission des
-  clés par prestataire (parade : servir la clé plateforme tant qu'un snapshot qu'elle a signé est servable).
+  clés par partenaire (parade : servir la clé plateforme tant qu'un snapshot qu'elle a signé est servable).
 - WP09 : `rotate_snapshot_signing_key` ne contrôle que la longueur (91 octets), pas l'en-tête SPKI P-256 (26 octets
   fixes) : l'API doit valider la clé publique ; la rotation n'est pas auditée en base (`p_actor` ni stocké ni vérifié) :
   l'audit est à faire côté API (WP09).
 - Mutants survivants (mineurs, WP08 ou WP21 peuvent ajouter le test) : grand livre LOCKED non testé
   (`wrap_` et `offline_snapshot_for_device`), filtre `draft.status = 'PUBLISHED'` non testé.
-- `offline_snapshot_keys_to_wrap` (DEFINER, rend `content_key_wrapped` de tous les prestataires) : à
+- `offline_snapshot_keys_to_wrap` (DEFINER, rend `content_key_wrapped` de tous les partenaires) : à
   `cashless_snapcontent` SEULEMENT.
 - Contradiction de documentation : `data-model.md` place ces objets en 0044, `interfaces.md` en 0045 (suivi : 0045).
 
@@ -166,7 +166,7 @@ Notes à transmettre aux lots suivants (à reprendre dans les prompts d'arbitrag
 
 ## Pour WP14 (API politique)
 - `set_offline_policy` : remplacement complet (clé absente = hérite). Acteur invalide : P0002 (404). Portée d'un autre
-  prestataire : CL045 ; `offline_max_exposure` sur un événement étranger : P0002.
+  partenaire : CL045 ; `offline_max_exposure` sur un événement étranger : P0002.
 - Exclusivité de deux `PUT` concurrents : prouvée à deux connexions psql par le relecteur de WP02 (CL046 au second).
 - Mineurs de WP02 couverts par l'API : valeurs entières validées avant l'appel (un décimal `5.0` donne 22P02 en
   base, pas CL001) ; la ligne d'historique `deleted` porte le dernier modificateur : l'audit
@@ -214,7 +214,7 @@ Notes à transmettre aux lots suivants (à reprendre dans les prompts d'arbitrag
 - `gen_vectors.py` trie les clés par point de code, JCS par unités UTF-16 : WP18/WP19 n'ajoutent aucun vecteur à
   nom de propriété hors BMP (emoji) sans corriger le générateur.
 - `AnomalyInput.detail` est `unknown` : WP19 ne passe aucun texte libre venu du terminal dans `detail`.
-- Pas de test d'intégration réel de `lookup` (dont isolation entre prestataires) ni d'`openAnomaly` : WP18/WP19 les
+- Pas de test d'intégration réel de `lookup` (dont isolation entre partenaires) ni d'`openAnomaly` : WP18/WP19 les
   couvrent par le bout en bout.
 
 ## WP11 rejeté (cycle 1, 02/11) et WP03 rouvert (décision du porteur)
@@ -270,7 +270,7 @@ Notes à transmettre aux lots suivants (à reprendre dans les prompts d'arbitrag
 
 ## Règle de tests (02/11, issue de WP13)
 - Un processus de fond (signataire, contenu, travailleurs de WP18-WP20) traite toute la base : ses tests créent leur
-  propre prestataire/grand livre et n'affirment rien de global (`runOnce`, compteurs, alarmes) ; preuve exigée en
+  propre partenaire/grand livre et n'affirment rien de global (`runOnce`, compteurs, alarmes) ; preuve exigée en
   `--maxWorkers=3`.
 
 ## Divers
@@ -287,9 +287,9 @@ Notes à transmettre aux lots suivants (à reprendre dans les prompts d'arbitrag
 
 ## Relecture de WP15 cycle 2 (approuvé, 03/11) — pour WP19, WP21
 - `snapshot_keys` vient de `snapshot_public_keys($operatorId)` : toute suite qui crée des clés les met en
-  `operator_id` de son prestataire ; `offline_enabled` est faux sans clé ACTIVE.
+  `operator_id` de son partenaire ; `offline_enabled` est faux sans clé ACTIVE.
 - Mineurs : tests « sans clé ACTIVE » font `return` si une clé de plateforme existe (vacueux dans ce cas) ; une ligne
-  SQL de `snapshots-seed.ts` > 100 car. (Prettier à la fusion) ; pas de test croisé entre prestataires dans
+  SQL de `snapshots-seed.ts` > 100 car. (Prettier à la fusion) ; pas de test croisé entre partenaires dans
   `snapshots.spec` (isolation par la fonction SQL et la RLS) : à couvrir par WP21.
 - Relecture humaine : `offline-snapshots.service.ts` (lecture de l'enveloppe, découpe de `pwd_pack_enc`),
   `snapshot-etag.ts`.
@@ -443,7 +443,7 @@ Notes à transmettre aux lots suivants (à reprendre dans les prompts d'arbitrag
 
 ## Relecture de WP20 cycle 2 (approuvé, 03/11) — pour WP21
 - `preAuthenticate` ne remplace jamais la garde complète (nonce, signature, rejeu toujours exécutés ensuite) ; corps
-  jamais lu en cas d'échec, erreur du filtre fermée ; 0050 bornée (prestataire, demande approuvée refusée).
+  jamais lu en cas d'échec, erreur du filtre fermée ; 0050 bornée (partenaire, demande approuvée refusée).
 - **À corriger avant la fusion** : `test/integration/end-to-end/device-auth-matrix.spec.ts` échoue (2 tests) :
   `POST /offline-batches` et `GET /offline-batches/{id}` (WP18) absents de la matrice des routes de terminal (OP-N70).
 - Mineurs : `gatedBody` lit sans filtre si l'identité n'a pas de `preAuthenticate` (pas fermé par principe ; test de
@@ -466,9 +466,9 @@ Notes à transmettre aux lots suivants (à reprendre dans les prompts d'arbitrag
     superutilisateur, avec test (renforcement, WP21).
   - `GET /device/seq-status` et `GET /events/{event_id}/device-sync-status` (contrat, non servies) : **servies dans
     la mission 7** (WP21, hors carte), avec cas d'isolation.
-  - 403 au lieu du 404 neutre pour une personne d'un autre prestataire : vérifier l'absence de fuite d'existence,
+  - 403 au lieu du 404 neutre pour une personne d'un autre partenaire : vérifier l'absence de fuite d'existence,
     puis décider.
-  - OP-N93(a) (clés publiques par prestataire) : **confirmé en 12b**.
+  - OP-N93(a) (clés publiques par partenaire) : **confirmé en 12b**.
 - Reste à WP21 : FR-042 (`vendor_session_id` au contrat), test FR-018 (`VOID_CONFLICT`), tests de borne d'OP-N95(1)(4),
   N93(a)(c), N94(1)(3) ; `GET /devices/{id}/journal-imports/{import_id}` en 404 pour son superviseur (à examiner) ;
   `interfaces.md` et `quickstart.md` (orchestrateur, sur feat).
@@ -477,16 +477,16 @@ Notes à transmettre aux lots suivants (à reprendre dans les prompts d'arbitrag
 - D : `969dd3b5` (`vendor_session_id` au contrat, FR-042), `8f394474` (`GET /device/seq-status` servie, sans droit
   ajouté). Import PENDING en 404 : voulu (PENDING jamais exposé), pas un défaut de WP20.
 - Décisions du porteur (04/11) : `GET /events/{event_id}/device-sync-status` servie par une **enveloppe DEFINER
-  étroite** (migration 0051, lecture seule, bornée au prestataire, EXECUTE à `cashless_app` sur elle seule ;
+  étroite** (migration 0051, lecture seule, bornée au partenaire, EXECUTE à `cashless_app` sur elle seule ;
   `event_sync_deadline` reste retirée) : droit élargi accepté, ADR + OP + test de droits + relecture humaine ;
-  rôles = ceux de `getEventOfflineRisk`, 404 neutre pour un autre prestataire, contrat complété ;
+  rôles = ceux de `getEventOfflineRisk`, 404 neutre pour un autre partenaire, contrat complété ;
   `seq-status` servie au terminal SUSPENDU (comme les lots) : gardé, à consigner et préciser au contrat.
 
 ## WP21 part E (04/11) et décision du porteur
 - E : `cfef4f50` : garde de démarrage de `DATABASE_URL_MAINT` en production (OP-N95(3) levé ; `maintenance-role-guard.ts`,
   `maintenance-db.module.ts` hors carte, relecture humaine) ; `offline-bounds.spec.ts` (N95(1)(4), N93(a)(c), N94(1)(3),
   FR-018 `VOID_CONFLICT`) ; N93(a) confirmé en 12b. 18/18.
-- Vérification 403/404 : aucune fuite entre prestataires ; **fuite d'existence dans un prestataire** (SUPERVISOR d'un
+- Vérification 403/404 : aucune fuite entre partenaires ; **fuite d'existence dans un partenaire** (SUPERVISOR d'un
   autre organisateur : 403 si le terminal existe, 404 sinon, sur la levée de trou et l'import). Décision du porteur
   (04/11) : **corriger dans WP21** (404 neutre ; renforcement, à consigner).
 - `architecture.spec` : « SELECT * sur media » sur `offline-snapshots.service.ts` (WP15), à examiner (commentaire ?).
@@ -564,9 +564,9 @@ horloge Docker en avance de 2,6 s sur Node (poste) ; `test/support/db.ts` retomb
   **un premier essai à 32 s, 2 passes sur 14**. Cause : `offline_snapshot_source_rows` coupée par le statement_timeout
   (30 s) juste après le chargement massif, avant l'autoanalyze : la détection des retraits (`NOT EXISTS`, héritée de
   0053) partait en anti-jointure en boucle imbriquée (50 000 × 50 000). Reproduit en supprimant les statistiques
-  (> 60 s ; 0053 aussi). Risque réel en production : premier événement d'un prestataire sur une base presque vide.
+  (> 60 s ; 0053 aussi). Risque réel en production : premier événement d'un partenaire sur une base presque vide.
 - `6483e3a4` : **migration 0055**, retraits en `EXCEPT` (DELTA et FULL) : 0,28 s sans statistiques. `enable_nestloop =
-  off` sur la fonction écarté (robuste mais parcours complets de tables partagées entre prestataires). Test
+  off` sur la fonction écarté (robuste mais parcours complets de tables partagées entre partenaires). Test
   `tests_offline_snapshot_source_no_stats.sql` (20 000 bracelets, délai 5 s) : passe sur 0055, échoue sur 0054 ;
   appels directs, pas `lives_ok` (sa sous-transaction sur lignes non validées ralentit tout ×100, sans rapport avec
   la production). pgTAP 4895/4895 (55 fichiers), Jest 203/203.

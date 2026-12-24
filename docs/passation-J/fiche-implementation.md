@@ -32,8 +32,8 @@ Décision du porteur (02/12 et 03/12/2026, ADR-313) : pour tout grand livre d'é
 converti en UV (1 UV = 1 FCFA), dans la même transaction. Le **détenteur du guichet** est titulaire de `A-CAISSE-*` et
 `A-TRANSIT` : leur solde est sa **dette** envers la plateforme ; le dépôt (`CASH_DEPOSIT`) la solde ; le passage en
 `SETTLING` est refusé tant qu'elle reste (`DESK_DEBT_OPEN`) ; après 15 jours, deux `PLATFORM_ADMIN` la passent en
-créance sur le prestataire (`DESK_DEBT_TO_OPERATOR`). Les droits des commerçants, de l'organisateur et du prestataire
-forment **un seul versement au prestataire** ; la redevance de la plateforme reste à part. Les grands livres anciens
+créance sur le partenaire (`DESK_DEBT_TO_OPERATOR`). Les droits des commerçants, de l'organisateur et du partenaire
+forment **un seul versement au partenaire** ; la redevance de la plateforme reste à part. Les grands livres anciens
 (`LEGACY`) ne changent pas.
 
 - **Base** : WP01 (`0106`, modèle) → WP02 (`0107`, garde, type, action, condition) → WP03 (`0108`, vues, versement
@@ -117,9 +117,9 @@ forment **un seul versement au prestataire** ; la redevance de la plateforme res
 Une UV émise sans argent dans la même transaction ; un `C-CONVERSION` non soldé accepté ; un grand livre `LEGACY` dont
 le comportement change ; une transaction qui touche deux grands livres ; un passage en `SETTLING` accepté avec une
 dette ; un dépôt qui émet des UV ; un passage en créance avant le délai, par une seule personne ou par une personne
-hors `PLATFORM_ADMIN` ; un versement en `PLATFORM` à un commerçant ou à l'organisateur ; un versement au prestataire
+hors `PLATFORM_ADMIN` ; un versement en `PLATFORM` à un commerçant ou à l'organisateur ; un versement au partenaire
 dont les lignes ne soldent pas exactement les droits ; une configuration PSP au titulaire plateforme créée par un
-non-`PLATFORM_ADMIN` ; une vue lisible par un prestataire pour un autre ; un corps de fonction repris avec une
+non-`PLATFORM_ADMIN` ; une vue lisible par un partenaire pour un autre ; un corps de fonction repris avec une
 différence non annoncée ; un `.sql` généré modifié ; une migration qui nomme un rôle.
 
 ## Consignes issues de l'analyse et des relectures
@@ -181,15 +181,15 @@ différence non annoncée ; un `.sql` généré modifié ; une migration qui nom
   - Purpose `CONVERSION` sans correspondance comptable (« non mappé ») : WP10 consigne.
   - Retouche hors carte : `closing/calculators/calculator.ts` (`fundsModel: 'LEGACY'`).
 - **WP03 (03/12/2026, en relecture) — décisions de l'orchestrateur, qui priment sur `interfaces.md` §1.6** :
-  - **Retenue (P3)** : en `PLATFORM`, le montant du versement au prestataire est la **somme signée** des droits nets des
-    parties autres que la plateforme (commerçants, organisateur, prestataire), créance restante comprise ; refusé
+  - **Retenue (P3)** : en `PLATFORM`, le montant du versement au partenaire est la **somme signée** des droits nets des
+    parties autres que la plateforme (commerçants, organisateur, partenaire), créance restante comprise ; refusé
     (`CL055`) si cette somme est ≤ 0. Les lignes soldent **tous** ces droits, positifs (débit) et négatifs (crédit).
-    Une créance sur le prestataire est ainsi retenue sur le versement ; la plateforme ne verse jamais les droits des
+    Une créance sur le partenaire est ainsi retenue sur le versement ; la plateforme ne verse jamais les droits des
     commerçants en laissant la créance de côté.
   - **Casse légale** : le bénéficiaire `LEGAL` (`L-LEGAL-CASSE`) reste admis en `PLATFORM` (en plus d'`OPERATOR` et
     `PLATFORM`) ; WP10 corrige `interfaces.md` §1.6.
   - **WP08** : les lectures de plateforme (`/platform/cash-position`, `/platform/issuance-coverage`) parcourent les
-    prestataires actifs et lisent les vues **dans la transaction cloisonnée de chaque prestataire** (droits existants de
+    partenaires actifs et lisent les vues **dans la transaction cloisonnée de chaque partenaire** (droits existants de
     `cashless_app`), puis agrègent côté serveur. Aucun droit nouveau à `cashless_platform`, aucune RLS contournée.
 - **Relecture WP07 (04/12/2026, approuvé)** :
   - WP10 : `getOperatorPayoutJustification` annonce `PLATFORM_ADMIN` au contrat, mais une personne de plateforme
@@ -204,10 +204,10 @@ différence non annoncée ; un `.sql` généré modifié ; une migration qui nom
     fermée à `cashless_app` (42501 en production). Décision : **DEFINER étroit**, migration `0109` (lit seulement le
     réglage du délai et la fin du grand livre, `assert_tenant`), `GRANT EXECUTE` à `cashless_app` dans `post-roles.sql`.
     Correctif `fix(WP06)` dans la lane-f, vérifié par l'orchestrateur. WP10 : ADR (droit d'exécution ajouté, raison).
-  - **Accès HTTP d'un `PLATFORM_ADMIN`** (aucun prestataire de transaction sur `/ledgers/{id}/…`, décisions de
+  - **Accès HTTP d'un `PLATFORM_ADMIN`** (aucun partenaire de transaction sur `/ledgers/{id}/…`, décisions de
     `/approval-requests` en transaction plateforme) : **reporté, consigné**. Le passage en créance n'est prouvé que par
     les services ; le 403 est figé par un test. WP10 : point ouvert + ADR (risque : dette non passée en créance par
-    HTTP ; condition de levée : mission d'accès de la plateforme aux prestataires) ; report dans `PROMPTS-A-ENVOYER.md`
+    HTTP ; condition de levée : mission d'accès de la plateforme aux partenaires) ; report dans `PROMPTS-A-ENVOYER.md`
     et `PRD.md`. Même cause que le 403 de `getOperatorPayoutJustification` (WP07) et, pour WP08, l'impossibilité de
     créer une configuration PSP au titulaire plateforme par l'API.
   - `x-roles-matrix.spec.ts` : 3 cas manquants (`requestDeskDebtWriteoff`, `getDeskDebt`,

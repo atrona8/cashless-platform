@@ -21,7 +21,7 @@
    et le verrou du `serial` (étape 4), deux blocs sont ajoutés :
    - 3a : événement du code lu `FOR SHARE`, après le `FOR UPDATE` du code. Un événement
      introuvable, `CLOSED`, ou en clôture pour une caisse donne `CL031`.
-   - 3b : point de vente du code relu. Il doit exister et appartenir au prestataire du code et à
+   - 3b : point de vente du code relu. Il doit exister et appartenir au partenaire du code et à
      l'événement du code (`merchant_participation.event_id`), sinon `CL031`.
 3. Trace du refus (arbitrage ADR-117) : la contrainte `device_enrollment_attempt_result` est
    élargie à la seule valeur `EVENT_CLOSED`. `record_enrollment_attempt` (0027 §2) est remplacée
@@ -37,12 +37,12 @@ l'en-tête diffèrent) : `/private/tmp/claude-501/-Users-xaamga-Documents-omar-s
 - **Renforcement** : `record_enrollment_attempt` est remplacée en plus des deux fonctions prévues.
   C'est la seule façon de rendre l'arbitrage ADR-117 effectif, et la seule modification est
   l'ajout de la valeur `EVENT_CLOSED`.
-- **Renforcement** : à l'enrôlement, un événement introuvable dans le prestataire du code donne
+- **Renforcement** : à l'enrôlement, un événement introuvable dans le partenaire du code donne
   `CL031` : le refus est fermé au lieu de laisser passer. Le cas est impossible avec la clé
   étrangère, mais le refus est codé quand même.
 - **Renforcement** : à l'émission, la relecture `FOR SHARE` reprend `operator_id = v_operator`
   (`P0002` si absent). Le cas est déjà couvert plus haut, mais la ligne verrouillée est ainsi
-  toujours celle du prestataire.
+  toujours celle du partenaire.
 - Code du refus « point de vente hors de l'événement du code » : `CL031`, comme proposé et
   retenu par l'arbitrage.
 - Preuve du verrou : le prompt demande `pg_locks`, mais un verrou de ligne n'apparaît pas dans
@@ -106,7 +106,7 @@ Suite : `packages/ledger-sql/tests/tests_enrollment_event_state.sql` (110 cas).
 | Verrou FOR SHARE (émission et enrôlement) | §1 cas `prosrc` (ordre : auteur puis état ; code, puis mode, puis état, puis serial) ; §2 et §5 cas `pgrowlocks` |
 | Structure : signatures, DEFINER, search_path, PUBLIC, droits de cashless_app gardés | §1 (7 cas) |
 | Non-régression de 0022 (CL025, CL026, CL027, CL028, CL001, P0002) | §3 cas d'ordre sur un code CLOSED ; §6 « LIVE : … » (10 cas) |
-| ADR-117 : trace du refus EVENT_CLOSED | §7 essai admis, rattaché au prestataire, audit `DEVICE_ENROLLMENT_REFUSED` écrit, contrainte élargie d'une seule valeur (9 valeurs exactement) |
+| ADR-117 : trace du refus EVENT_CLOSED | §7 essai admis, rattaché au partenaire, audit `DEVICE_ENROLLMENT_REFUSED` écrit, contrainte élargie d'une seule valeur (9 valeurs exactement) |
 | Suites de la 5a sans modification | `tests_device_enrollment`, `tests_enrollment_refusal`, `tests_enrollment_limits`, `tests_execute_grants`, `tests_definer_search_path` : vertes dans la batterie |
 
 Commandes, sur la base privée `cashless_wp06` du serveur Docker 127.0.0.1:5433 (PostgreSQL 17.11),

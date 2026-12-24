@@ -26,7 +26,7 @@ lance avec `LC_ALL=C LANG=C`**.
 
 La SPEC 2.0 (ADR-304, P10 ; ADR-307) reporte la passerelle locale en V2. On **garde tout le code** de la passerelle
 (C-001) et on la désactive par des gardes :
-- **Base** (WP01) : migration `0103`, interrupteur `gateway_v2_switch` **par prestataire**, fermé par défaut ;
+- **Base** (WP01) : migration `0103`, interrupteur `gateway_v2_switch` **par partenaire**, fermé par défaut ;
   `register_edge_gateway`, `edge_grant_authority`, `edge_ack_handover` refusent par `CL070` quand il est fermé.
 - **Contrat** (WP02) : opérations de la passerelle marquées `x-release: V2`, `422 GATEWAY_V2_ONLY` sur
   `requestDebitAuthorityChange`, `cash_topup_offline` marqué `deprecated` (gardé).
@@ -99,7 +99,7 @@ La recharge en espèces hors ligne est **déjà refusée** depuis la mission 7 (
 
 - **Tente de casser** : un rôle `cashless_*` qui écrit `gateway_v2_switch` ou exécute une fonction d'écriture
   nouvelle ; une passerelle inscrite ou une autorité `EDGE` obtenue interrupteur fermé, par n'importe quelle enveloppe
-  exécutable par un rôle applicatif ; l'interrupteur d'un prestataire qui ouvre la garde pour un autre ; une écriture
+  exécutable par un rôle applicatif ; l'interrupteur d'un partenaire qui ouvre la garde pour un autre ; une écriture
   (ligne, audit, demande d'approbation, époque) laissée par un refus ; un corps de fonction repris avec une différence
   autre que la garde (`diff` avec la dernière définition) ; un processus `edge` ou une passerelle qui démarre en
   production ; un `.sql` généré modifié ; une migration qui nomme un rôle ; un objet de la passerelle supprimé ; un
@@ -122,7 +122,7 @@ La recharge en espèces hors ligne est **déjà refusée** depuis la mission 7 (
     avec le job (image non livrée en V1). WP06 le consigne dans ADR-308, avec la mission V2 de la passerelle qui doit
     le rétablir (condition de levée : scan de l'image de nouveau en CI avant toute livraison de la passerelle).
   - **I3 (WP04)** : `interfaces.md` §2.3 fait foi (garde dans `serve`), pas le plan IC-03 (`main.edge.ts`).
-  - **U1 (relecteur de WP04)** : vérifier la retouche hors carte de `edge-fixtures.ts` (prestataire dédié isolé).
+  - **U1 (relecteur de WP04)** : vérifier la retouche hors carte de `edge-fixtures.ts` (partenaire dédié isolé).
 - **WP05 approuvé (02/12/2026, lane-e `af1cc9b4`)**. Pour **WP06** : le retrait du scan Trivy est un écart accepté
   (règle 3) : ADR-308 **et** un point ouvert propre (**OP-N220**, à vérifier libre), risque « image de la passerelle
   non scannée tant qu'elle n'est pas livrée », levée « scan rétabli en CI avant toute livraison (mission V2) », test de
@@ -139,16 +139,16 @@ La recharge en espèces hors ligne est **déjà refusée** depuis la mission 7 (
   `ledger` (et autres tables du kit, `roles.sql`) : retrait à étudier hors mission, la garde ne couvrant que
   l'autorité. Fichier de retour : `<scratchpad>/wp01-relecture/review-feedback-1.md`.
 - **WP03 approuvé (02/12/2026, lane-c `345d563c`)**. Pour **WP04** : `edge-fixtures.ts` a maintenant
-  `openGatewayV2(owner, operatorId)` ; `seedEdgeWorld` ouvre l'interrupteur de chacun de ses prestataires (`a`/`b` et
-  `x`). Le prestataire dédié au démarrage (§2.3) se crée **sans** `seedEdgeWorld`. Si `startEdge` est appelé avant tout
-  `seedEdgeWorld` dans une suite, `gateway_v2_any_enabled()` doit déjà être vrai : c'est le rôle du prestataire dédié.
+  `openGatewayV2(owner, operatorId)` ; `seedEdgeWorld` ouvre l'interrupteur de chacun de ses partenaires (`a`/`b` et
+  `x`). Le partenaire dédié au démarrage (§2.3) se crée **sans** `seedEdgeWorld`. Si `startEdge` est appelé avant tout
+  `seedEdgeWorld` dans une suite, `gateway_v2_any_enabled()` doit déjà être vrai : c'est le rôle du partenaire dédié.
   Pour **WP06** : ADR-308 dit que le refus 422 est fait en amont dans le service (et en dernier rang par CL070), et que
   `src/http/messages.{en,fr}.json` ont reçu `GATEWAY_V2_ONLY`. Limite à noter : un refus déplacé après les effets
   serait masqué par l'annulation de la transaction ; seul le test du détail protège l'ordre.
 - **WP04 renvoyé (cycle 1, 02/12/2026)** : câblage de `assertRuntimeSafe` de la passerelle plus prouvé (contrôles
   devenus des appels de fonctions de règle) ; mock de la garde V2 sans preuve de non-neutralisation. Pour **WP06** :
   ADR-308 consigne que la passerelle est entièrement V2 (`request`, `enroll`, `migrate` refusés en production), le
-  prestataire dédié de `startEdge`, et la limite des `jest.mock` de la garde V2 dans les tests de démarrage.
+  partenaire dédié de `startEdge`, et la limite des `jest.mock` de la garde V2 dans les tests de démarrage.
 - **Constat hors lot, orchestrateur (relecture WP04)** : `test/integration/edge/sync/sync-pack-verified-bound.spec.ts`
   (OP-N122, 2000 ventes, ~22 min) a échoué sur `cashless_rv04` ; fichier non touché par la mission. À rejouer seul
   sur `main` avant la PR pour trancher (instabilité de durée ou régression).

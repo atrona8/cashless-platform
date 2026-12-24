@@ -44,7 +44,7 @@ poste). À relire par une personne (colonne « Écarts visibles », OP-N247).
 | BO-12 | Finances d'un événement | [BO-12-orga.demo.png](BO-12-orga.demo.png) | aucun (hors maquette) | |
 | BO-13 | Session de caisse | [BO-13-orga.demo.png](BO-13-orga.demo.png) | aucun (hors maquette) | |
 
-## Prestataire (`presta.demo`)
+## Partenaire (`presta.demo`)
 
 | Identifiant | Titre | Capture | PNG de référence | Écarts visibles |
 |---|---|---|---|---|

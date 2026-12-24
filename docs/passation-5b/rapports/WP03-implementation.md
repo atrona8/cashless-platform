@@ -85,8 +85,8 @@ check_sale_lines(p_device uuid, p_lines jsonb, p_amount bigint) RETURNS int   --
 record_sale_lines(p_tx uuid, p_device uuid, p_lines jsonb) RETURNS int        -- nombre de lignes
 ```
 
-Paramètre `NULL` dans les `update_*` : valeur inchangée. Erreurs : `P0002` (objet introuvable, autre prestataire,
-auteur hors périmètre, session sans prestataire ; dans `record_sale_lines`, session sans prestataire seulement) ;
+Paramètre `NULL` dans les `update_*` : valeur inchangée. Erreurs : `P0002` (objet introuvable, autre partenaire,
+auteur hors périmètre, session sans partenaire ; dans `record_sale_lines`, session sans partenaire seulement) ;
 `CL001` (bornes) ; `CL029` (événement CLOSED) ; `CL034` (tout refus de lignes) ; `42501` (terminal révoqué dans
 `record_device_catalog_served`).
 
@@ -124,7 +124,7 @@ Lint, typecheck et Jest n'ont pas été lancés : le lot ne contient aucun TypeS
 partagée de l'orchestrateur.
 
 Cas de `tests/tests_catalog.sql` par exigence :
-- **FR-007** (catalogue géré par organisateur ou prestataire, bornes, désactivation) : « ORGANIZER_ADMIN : catégorie
+- **FR-007** (catalogue géré par organisateur ou partenaire, bornes, désactivation) : « ORGANIZER_ADMIN : catégorie
   créée, version 1 », « OPERATOR_ADMIN : article créé, version 2 », « prix 0 refusé », « taux 10 001 refusé »,
   « libellé FR vide (espaces) refusé », « libellé EN de 121 caractères refusé », « article désactivé absent de la
   version suivante », « catalog_item : DELETE refusé », « événement CLOSED : écriture du catalogue refusée (CL029) ».
@@ -147,10 +147,10 @@ Cas de `tests/tests_catalog.sql` par exigence :
   sans délégation : refusé », « MERCHANT_ADMIN du commerçant avec délégation : accepté (12) », « MERCHANT_ADMIN refusé
   de nouveau après retrait de la délégation », « MERCHANT_ADMIN dont l'attribution est retirée : refusé », « set_catalog_policy
   refusée au commerçant ».
-- **NFR-006 / NFR-007, C-001, C-002** (isolation entre prestataires, DEFINER, droits) : « douze fonctions SECURITY
+- **NFR-006 / NFR-007, C-001, C-002** (isolation entre partenaires, DEFINER, droits) : « douze fonctions SECURITY
   DEFINER, search_path public, pg_temp », « aucune des douze fonctions n'est exécutable par PUBLIC », « RLS activée et
   forcée sur les sept tables », « politique tenant_isolation (USING et WITH CHECK) sur les sept tables », « session B,
-  point de vente de A : P0002 », « terminal d'un autre prestataire : P0002 », « vente d'un autre prestataire :
+  point de vente de A : P0002 », « terminal d'un autre partenaire : P0002 », « vente d'un autre partenaire :
   refus ».
 
 ## Cycle 2 (après le rejet de la relecture du cycle 1)

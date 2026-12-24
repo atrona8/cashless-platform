@@ -59,14 +59,14 @@ Bilan : 4 bloquants, 17 majeurs, 12 mineurs.
 - Correction : (1) la garde compare `journal_transaction.device_id` (quand présent) à `cash_session.device_id` ; (2) pour les fonctions sans `device_id` (`take_deposit`, `refund_*`), ajouter un paramètre ou une variante `…_for_session(p_media, p_session)` qui dérive le compte de la session, et retirer le compte du paramètre de l'API ; (3) test pgTAP « écriture sur la caisse d'un autre terminal ouverte → refus ».
 
 ### A9 — Résolution du tenant des webhooks et du poller : aucune fonction prévue — majeur
-- Réf. : `K/contracts/database-rights.md` (liste des fonctions : aucune ne permet de lire une configuration par id sans tenant ni de lister les `PENDING` de tous les prestataires), `K/research.md` R-10/R-12, `db/tenant-tx.ts` (le tenant est le GUC `app.operator_id` posé par l'appelant ; RLS forcée l.902-904).
-- Constat : la route publique reçoit `psp_config_id` sans identité ; `psp_configuration` est sous RLS par `operator_id` ; sans fonction SECURITY DEFINER, l'API ne peut ni retrouver l'`operator_id` de la configuration ni son statut/fournisseur (étape 1 du contrat) ; idem pour `PspTopupPoller`. Le modèle de `daily-check` (liste des prestataires) existe mais n'est pas cité.
+- Réf. : `K/contracts/database-rights.md` (liste des fonctions : aucune ne permet de lire une configuration par id sans tenant ni de lister les `PENDING` de tous les partenaires), `K/research.md` R-10/R-12, `db/tenant-tx.ts` (le tenant est le GUC `app.operator_id` posé par l'appelant ; RLS forcée l.902-904).
+- Constat : la route publique reçoit `psp_config_id` sans identité ; `psp_configuration` est sous RLS par `operator_id` ; sans fonction SECURITY DEFINER, l'API ne peut ni retrouver l'`operator_id` de la configuration ni son statut/fournisseur (étape 1 du contrat) ; idem pour `PspTopupPoller`. Le modèle de `daily-check` (liste des partenaires) existe mais n'est pas cité.
 - Correction : ajouter `psp_webhook_context(p_config uuid) → (operator_id, provider, status, secret_ref_holder)` (lecture seule, retour neutre), `psp_poll_candidates(limit)`, avec droits nommés, `search_path` fixé, test « n'expose rien d'autre que ces colonnes ». Les ajouter à la liste figée de `tests_execute_grants.sql`.
 
 ### A10 — `secret_ref` non lié au titulaire : lecture/usage des secrets d'un autre détenteur — majeur
 - Réf. : `K/contracts/psp.md` §1 (« `secret_ref` de forme `psp/<holder>/<nom>` … contrôle de forme »), `K/data-model.md` psp_configuration, FR-022 / ADR-70 (« jamais partagés entre détenteurs »).
 - Scénario : un `OPERATOR_ADMIN` (ou un script) crée pour l'organisateur B une configuration avec `holder_party_id = B` mais `secret_ref = psp/<A>/wave` ; la notification est authentifiée avec les secrets de A, et l'adaptateur initie les paiements sur le compte marchand de A (les fonds d'un événement de B arrivent chez A). Le contrôle de forme ne l'empêche pas. Rien dans le plan ne lie non plus `holder_party_id` à l'organisateur/prestataire.
-- Correction : `CHECK (secret_ref LIKE 'psp/' || holder_party_id || '/%')` en base, vérifier que `holder_party_id` est une partie du prestataire et un détenteur de fonds possible de l'organisateur, et que `PspSecretStore.get(secret_ref, holder)` refuse tout `secret_ref` dont le segment ne correspond pas. Test d'isolation croisée dans le faux coffre.
+- Correction : `CHECK (secret_ref LIKE 'psp/' || holder_party_id || '/%')` en base, vérifier que `holder_party_id` est une partie du partenaire et un détenteur de fonds possible de l'organisateur, et que `PspSecretStore.get(secret_ref, holder)` refuse tout `secret_ref` dont le segment ne correspond pas. Test d'isolation croisée dans le faux coffre.
 
 ### A11 — Carte : empreinte absente et chemin « interrogation » sans 3-D Secure ni empreinte — majeur [SÉCU-ÉLARGIT]
 - Réf. : `K/research.md` R-09 (`getStatus(référence)` : type de retour non défini), R-11.3 et R-12 (« un succès découvert suit le même chemin »), FR-024/FR-025.
@@ -152,7 +152,7 @@ Bilan : 4 bloquants, 17 majeurs, 12 mineurs.
 - Réf. : `K/plan.md` IC-11, CLAUDE.md règle 3. OP-N81/OP-N82, ADR-131 à ADR-133 et reports PROMPTS/PRD sont planifiés en dernier lot ; une mission interrompue laisse des écarts sans OP/ADR. Les reports PROMPTS/PRD de la mission « Adaptateurs PSP réels » sont annoncés comme faits par le commit `c1bf43ac`, à vérifier. Correction : rédiger OP/ADR au premier lot qui introduit l'écart (IC-06/IC-01), IC-11 ne fait que les vérifier. Ajouter aussi FR-031 aux IC-01/02/08/10 (seul IC-05 le porte) et NFR-010 à un concern.
 
 ### A30 — Preuves manquantes pour certains FR/NFR — mineur
-- FR-009 « versionnée » : aucune fonction de modification ni mécanisme de version dans `database-rights.md` (create/activate seulement) ; FR-012 « frais estimés » : source non définie ; FR-019 « tout échec alerte » : pas de test de code de sortie ; NFR-005 : pgTAP couvre l'isolation par prestataire (RLS) mais l'isolation par organisateur/événement (IDOR `getCashSession`, `getPspConfiguration`, `getPspTopup`) n'est qu'applicative, à tester route par route ; `quickstart.md` omet contestation et carte alors que SC-001 les exige.
+- FR-009 « versionnée » : aucune fonction de modification ni mécanisme de version dans `database-rights.md` (create/activate seulement) ; FR-012 « frais estimés » : source non définie ; FR-019 « tout échec alerte » : pas de test de code de sortie ; NFR-005 : pgTAP couvre l'isolation par partenaire (RLS) mais l'isolation par organisateur/événement (IDOR `getCashSession`, `getPspConfiguration`, `getPspTopup`) n'est qu'applicative, à tester route par route ; `quickstart.md` omet contestation et carte alors que SC-001 les exige.
 
 ### A31 — Clés d'idempotence : `wave:`/`om:` sans identifiant de configuration — mineur
 - Réf. : `K/data-model.md` Correspondances, C-009. Clé unique par `(ledger_id, key)`. Deux configurations Wave successives d'un même événement (changement en `LIVE`) partageant un identifiant de paiement homonyme se heurtent (`CL002` ou crédit fusionné). Le contrat le dicte, mais préférer `wave:<config>:<paiement>` en contradiction signalée, ou prouver l'unicité globale des identifiants Wave/Orange.
@@ -164,13 +164,13 @@ Bilan : 4 bloquants, 17 majeurs, 12 mineurs.
 - Réf. : `K/research.md` R-06. `takeDueDeposit` est appelée après validation, dans la requête ; si l'API tombe entre commit et appel, le rejeu de la notification répond `duplicate` sans reprendre la caution, qui reste `DUE` jusqu'au prochain crédit. Correction : appeler aussi sur le chemin `duplicate`/poller (idempotent car `DUE` seulement).
 
 ### A34 — Activation d'un PSP sans attestation d'agrément — mineur
-- Réf. : SPEC §11.1 (« avant d'activer un PSP, le prestataire DOIT vérifier agrément BCEAO / compte XOF »), `K/contracts/psp.md` §2. Rien dans l'approbation `PSP_CONFIGURATION` ne porte cette vérification. Correction : champ obligatoire `compliance_ref` dans la demande, vérifié non vide.
+- Réf. : SPEC §11.1 (« avant d'activer un PSP, le partenaire DOIT vérifier agrément BCEAO / compte XOF »), `K/contracts/psp.md` §2. Rien dans l'approbation `PSP_CONFIGURATION` ne porte cette vérification. Correction : champ obligatoire `compliance_ref` dans la demande, vérifié non vide.
 
 ---
 
 ## Points vérifiés, sans constat
 - Les soldes sont verrouillés (`post_transaction` l.600) avant l'insertion des `posting` : la sérialisation topup/close tient (à condition de A21).
 - `request_hash` n'inclut pas `occurred_at` : un TOPUP rejoué à une heure de réception différente n'échoue pas en `CL002` (il peut échouer si les lignes de frais changent, A4).
-- `UNIQUE (ledger_id, idempotency_key)` : les clés `psp:<config>:<paiement>` ne collisionnent pas entre prestataires.
+- `UNIQUE (ledger_id, idempotency_key)` : les clés `psp:<config>:<paiement>` ne collisionnent pas entre partenaires.
 - Les anomalies `PSP_MISMATCH`, `PSP_TOPUP_OVER_LIMIT`, `CARD_VELOCITY`, `LATE_CHARGEBACK`, `CASH_DIFF` sont déjà dans le `CHECK` (schéma l.846-854) ; `PSP_TOPUP_NOT_CREDITED` exige bien une migration (modifie une contrainte du schéma de référence : à écrire comme extension de source de rang 2, comme `fee_rule` et `approval_request.action`).
 - Renforcements du plan (comptage aveugle, fermeture par une autre personne, sessions par terminal+personne, taille et temps constant des notifications) vont dans le bon sens.

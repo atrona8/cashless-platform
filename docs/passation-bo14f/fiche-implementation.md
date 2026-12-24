@@ -1,4 +1,4 @@
-# Fiche commune : implémentation et relecture des lots (back-office, mise en place, argent et écrans du prestataire, mission 14f)
+# Fiche commune : implémentation et relecture des lots (back-office, mise en place, argent et écrans du partenaire, mission 14f)
 
 - **Dépôt** : `/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform`, noté `<R>`.
 - **Mission** : `back-office-mise-en-place-argent-01M984P6`, notée `<M>` pour `<R>/kitty-specs/back-office-mise-en-place-argent-01M984P6`.
@@ -6,12 +6,12 @@
 - **Branche** : planification et fusion sur `feat/back-office-mise-en-place` (partie de `main` après la fusion des
   14b à 14e, PR #41 à #44). `<P>` désigne `apps/api`.
 - **Nature** : partie 1, écrans de mise en place et d'argent sur les opérations **existantes** (relais étendu de 26
-  opérations) ; partie 2, cinq opérations **nouvelles** de l'API réservées au prestataire (WP01 contrat, WP03 à WP05
+  opérations) ; partie 2, cinq opérations **nouvelles** de l'API réservées au partenaire (WP01 contrat, WP03 à WP05
   API) et le réglage `customer_app_mode` (WP02), avec leurs écrans (WP12). Logique d'écriture : `useWrite` (14b),
   visuels de la 14c, libellés de la 14e.
 - **Décisions du porteur à respecter** (DM dans `<M>/decisions/`) : mot de passe SMTP scellé par l'anneau
   `SMTP_KEYRING`, **aucun droit KMS** au processus public (écart accepté) ; grand livre de l'app réduit à l'existant ;
-  `customer_app_mode` au niveau du prestataire, `NONE` seul en production ; indicateurs approchés du tableau de bord.
+  `customer_app_mode` au niveau du partenaire, `NONE` seul en production ; indicateurs approchés du tableau de bord.
 
 Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essentiel est ici. **Toute commande
 `spec-kitty` se lance avec `LC_ALL=C LANG=C`.**
@@ -47,8 +47,8 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
 | WP08 | Enrôlement des terminaux, personnel | WP06 |
 | WP09 | Lots de bracelets, vendeurs | WP06 |
 | WP10 | Argent : anomalie, versements, relevés, caisse | WP06 |
-| WP11 | Demandes, réglages du prestataire, mode de l'app | WP06 |
-| WP12 | Écrans du prestataire : tableau de bord, e-mails, grand livre | WP06 |
+| WP11 | Demandes, réglages du partenaire, mode de l'app | WP06 |
+| WP12 | Écrans du partenaire : tableau de bord, e-mails, grand livre | WP06 |
 | WP13 | Navigation, captures, consignation | WP05, WP07 à WP12 |
 
 ## Règles du projet (résumé obligatoire)
@@ -144,7 +144,7 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
 (Complété par l'orchestrateur au fil de la mission.)
 
 - **Rouge attendu** : entre WP01 et WP05, la matrice `x-roles` signale « route non servie » pour les opérations du
-  prestataire non encore servies (`interfaces.md` §1). Rien d'autre ne doit être rouge.
+  partenaire non encore servies (`interfaces.md` §1). Rien d'autre ne doit être rouge.
 - **Secrets** : code d'enrôlement, PIN, mot de passe SMTP : jamais dans une URL, le stockage du navigateur, la
   console, un journal, le cache de requêtes (`interfaces.md` §0.5).
 - **Analyse (07/12/2026, verdict « prête », `779c3a745`)** : consignes à appliquer sans modifier les lots.
@@ -185,7 +185,7 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
   versement gardées en mémoire du dialogue tant qu'une erreur est affichée ; recherche d'une anomalie bornée à 500.
 - **Régression de WP01 à corriger par WP05** (retouche hors carte admise) : `media-isolation`, `payment-isolation` et
   `configuration-isolation` (`apps/api/test/integration/end-to-end/`) comptent toutes les opérations du contrat et
-  deviennent rouges avec les 5 opérations du prestataire ; les en exclure par `OPERATOR_CONSOLE_OPERATIONS` (liste du
+  deviennent rouges avec les 5 opérations du partenaire ; les en exclure par `OPERATOR_CONSOLE_OPERATIONS` (liste du
   registre de `operator-console-isolation-cases/`), comme `MISSION_11B_OPERATIONS`, sans affaiblir le reste.
 - **WP03 approuvé (07/12/2026, `b2ce6ae2c`)**, verdict enregistré par l'orchestrateur après réalignement de la lane
   (`align-lane.sh c` : des prompts de `kitty-specs/` venus d'une fusion bloquaient `move-task` ; aucun `--force`).
@@ -203,7 +203,7 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
   `features/app-mode/app-mode-screen.tsx` (renvoi du contenu complet du niveau) et `features/event-settings/diff.ts`
   (répartition des clés par rôle) ; COM-05 sans blocs « conditions au moment de la demande » ni « ce qui se passera » ;
   COM-04 sans colonne Montant, filtres demandeur et événement locaux aux pages chargées (absents du contrat) ; un
-  compte organisateur et prestataire est traité en organisateur (restriction, pas d'élargissement) ; OPE-06 ne lit que
+  compte organisateur et partenaire est traité en organisateur (restriction, pas d'élargissement) ; OPE-06 ne lit que
   la première page des versions du niveau ; pas de test de reprise après réauthentification ; PNG COM-04, COM-05,
   OPE-06, OPE-07 non comparés.
 - **WP04 approuvé avec réserve (07/12/2026, `f0b77d143`)**. **Réserve soumise au porteur** : la réauthentification

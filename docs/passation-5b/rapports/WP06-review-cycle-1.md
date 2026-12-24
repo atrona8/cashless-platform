@@ -35,7 +35,7 @@ touche pas `packages/ledger-sql` après ce commit.
    comptent explicitement 16 refus et 12 réussites, à l'émission comme à l'enrôlement.
 3. **Auteur hors périmètre → P0002 avant CL031** : l'état est lu après `device_admin_allowed`.
    Cas couverts : CLOSED/TOPUP_DESK, CLOSING/CATALOG_POS, LIVE. Les CL001 et P0002 placés avant
-   l'auteur (point de vente d'un autre événement, événement d'un autre prestataire) datent de 0022 ;
+   l'auteur (point de vente d'un autre événement, événement d'un autre partenaire) datent de 0022 ;
    ils n'apprennent rien de l'état.
 4. **Verrous** :
    - Émission : l'événement est relu `FOR SHARE`.

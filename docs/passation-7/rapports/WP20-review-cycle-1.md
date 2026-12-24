@@ -7,7 +7,7 @@ Quatre mutants survivent : les gardes existent dans le code mais aucun test ne l
    Correction : test d'un import dont un lot a déjà été reçu par la voie ordinaire dans un état non COMPLETED
    (PROCESSING abandonné ou REJECTED) : l'import finit FAILED `BATCH_NOT_COMPLETED`, jamais APPLIED.
 2. [majeur, test] `journal-import.service.ts` : contrôle du rôle SUPERVISOR sur l'ÉVÉNEMENT du terminal (`exercisedRole`)
-   remplacé par `if (false)` -> 10/10 verts. Correction : SUPERVISOR du même prestataire mais d'un AUTRE événement
+   remplacé par `if (false)` -> 10/10 verts. Correction : SUPERVISOR du même partenaire mais d'un AUTRE événement
    (ou d'un autre organisateur) demande l'import : 403, rien créé (priorité du prompt : rôle avant `create_`).
 3. [mineur, test] `journal-verify.ts` : raccord `prevChainHash` entre deux lots contigus remplacé par `false` -> verts.
    Correction : export de 2 lots contigus dont le second a un `prev_chain_hash` altéré (re-signé) : 409 CHAIN_BROKEN.
@@ -22,7 +22,7 @@ Hors WP20 : trou (e) — voir compte rendu (décision du porteur).
 2. Import bloqué en PENDING : CORRIGER DANS WP20. Nouvelle migration `0050_device_journal_import_cancel.sql` :
    `cancel_device_journal_import(p_import uuid, p_actor uuid, p_reason text)` (forme à préciser, SQLSTATE du
    catalogue) qui passe un import PENDING en FAILED (motif rejet/expiration), libère l'index d'unicité, idempotente,
-   contrôle de portée (prestataire) ; `REVOKE ALL … FROM PUBLIC` ; EXECUTE à `cashless_app` seulement dans
+   contrôle de portée (partenaire) ; `REVOKE ALL … FROM PUBLIC` ; EXECUTE à `cashless_app` seulement dans
    `post-roles.sql` (retouche hors carte de WP08) ; `tests_execute_grants.sql` et `tests_offline_rights.sql` mis à jour ;
    suite pgTAP de la fonction. Appel par l'API au rejet ET à l'expiration de la demande d'approbation ; test de bout
    en bout : rejet → nouvelle demande acceptée. Ne jamais modifier les `.sql` générés.

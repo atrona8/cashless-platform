@@ -16,7 +16,7 @@ ici. **Toute commande `spec-kitty` se lance avec `LC_ALL=C LANG=C`**.
 
 ## Ce que fait la mission
 Au guichet (`TOPUP_DESK`, `CASHIER` ou `SUPERVISOR`, session de caisse ouverte), rendre en espèces un montant choisi
-du solde payé du portefeuille du bracelet lu, **sans libérer le bracelet**. Permis seulement si le prestataire
+du solde payé du portefeuille du bracelet lu, **sans libérer le bracelet**. Permis seulement si le partenaire
 l'autorise (`cash_partial_refund_allowed`) ET si l'organisateur l'active pour l'événement
 (`event.cash_partial_refund_enabled`). Montant débité brut, espèces remises = montant − frais de `refund_policy`.
 Seconde personne quand le cumul du jour UTC des rendus partiels **du portefeuille** (tous bracelets), montant compris,
@@ -28,7 +28,7 @@ Modèle à suivre : `apps/api/src/media/lifecycle/release.service.ts` et `releas
   plus exposé) est soumis au porteur **avant d'être codé** : décris-le dans ton compte rendu (risque, options), ne le
   code pas, continue le reste. Un renforcement se fait puis se signale. Ne rouvre jamais un droit pour faire passer un test.
 - **Décisions du porteur (23/11/2026)** : cumul par portefeuille et par jour ; anonymes acceptés, frais à chaque rendu ;
-  le prestataire autorise, l'organisateur active ; montant saisi = débité ; ajouts au contrat de
+  le partenaire autorise, l'organisateur active ; montant saisi = débité ; ajouts au contrat de
   `<M>/contracts/partial-cash-refund.md` acceptés, **et seulement eux**.
 - **Sources** : tests exécutables > schéma SQL, `openapi.yaml` > SPECIFICATION > PRD. Dans la mission, `interfaces.md` fait foi.
 - **Contrat** : seuls ajouts permis (WP02) : l'opération `refundPartialCash`, ses deux schémas, la propriété facultative
@@ -42,7 +42,7 @@ Modèle à suivre : `apps/api/src/media/lifecycle/release.service.ts` et `releas
   de lane.
 - **Chaque contrôle ajouté a une mutation vérifiée** : retire le contrôle, constate que ton test échoue, remets-le ; note la
   mutation et son résultat dans la note de lane.
-- **Comptages en test** : toujours limités au prestataire, au portefeuille ou à l'objet du test, jamais toute la base.
+- **Comptages en test** : toujours limités au partenaire, au portefeuille ou à l'objet du test, jamais toute la base.
 
 ## Base de données (Docker, partagée)
 - Serveur : `PGHOST=127.0.0.1 PGPORT=5433 PGUSER=postgres`. **`cashless_test` est réservée à l'orchestrateur.** Chaque
@@ -75,7 +75,7 @@ Modèle à suivre : `apps/api/src/media/lifecycle/release.service.ts` et `releas
 
 ## Relecture (agent distinct de l'implémenteur)
 - Pars de « Ce que le relecteur doit casser ». Tente aussi : droits de la base, contournement de garde (réglages,
-  seconde personne, session de caisse), isolation entre prestataires, tests qui ne prouvent pas ce qu'ils disent,
+  seconde personne, session de caisse), isolation entre partenaires, tests qui ne prouvent pas ce qu'ils disent,
   comptages sur toute la base, écarts à `interfaces.md` non signalés. Relance toi-même les tests sur `cashless_wpXX`.
 - **Lance aussi les gardes transverses** (leçon de la 10a) : `test/unit/architecture.spec.ts`,
   `test/unit/production-guard.spec.ts`, `test/unit/contracts`, `test/integration/invariants-cloture/consignation.spec.ts`.

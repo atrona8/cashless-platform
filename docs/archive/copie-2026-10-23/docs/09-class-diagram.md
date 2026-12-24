@@ -7,7 +7,7 @@
 > terminaux » (mergée, dans `main` par la PR #4 le 22/10/2026), section 4 bis. Seuls les attributs utiles à la compréhension sont montrés ; les
 > colonnes techniques (horodatages de création, empreintes de chaîne, compteurs internes) sont omises.
 >
-> Conventions : chaque table porte `operator_id` (cloisonnement par prestataire, RLS) — non répété sur chaque classe.
+> Conventions : chaque table porte `operator_id` (cloisonnement par partenaire, RLS) — non répété sur chaque classe.
 > Montants en unités entières (`bigint`, XOF sans décimales). Les secrets n'apparaissent jamais en clair : seules des
 > empreintes (`*_hash`) ou des chiffrés (`*_enc`) sont stockés.
 >
@@ -16,8 +16,8 @@
 
 ## 1. Organisation, événements et identité
 
-`Party` est une table unique pour tous les acteurs ; son `kind` distingue plateforme, prestataire, organisateur,
-commerçant et festivalier. Un prestataire (`OPERATOR`) possède tout ce qui suit.
+`Party` est une table unique pour tous les acteurs ; son `kind` distingue plateforme, partenaire, organisateur,
+commerçant et festivalier. Un partenaire (`OPERATOR`) possède tout ce qui suit.
 
 ```mermaid
 classDiagram
@@ -97,7 +97,7 @@ classDiagram
     date id_expires_on
   }
 
-  Party "1" --> "*" Party : prestataire de
+  Party "1" --> "*" Party : partenaire de
   Party "1" --> "*" Contract : contrepartie
   Party "1" --> "*" Event : organise
   Event "*" --> "1" JurisdictionProfile : législation
@@ -324,7 +324,7 @@ Un code d'enrôlement (empreinte HMAC seulement) est consommé par un seul termi
 jetons de rafraîchissement (empreinte SHA-256, rotation, grâce), un historique de statuts en ajout seul et des nonces
 de requête. Les essais d'enrôlement servent aux limites et ne sont pas liés au terminal. Depuis la migration 0022,
 `device` porte aussi la version de l'app, le type et le niveau d'attestation, la fin du certificat, le code consommé
-et le motif du dernier statut ; `serial` est unique par prestataire parmi les terminaux non révoqués.
+et le motif du dernier statut ; `serial` est unique par partenaire parmi les terminaux non révoqués.
 
 ```mermaid
 classDiagram
@@ -390,14 +390,14 @@ migration qui l'a créée. Les descriptions reprennent les commentaires du sché
 
 | Table | Rôle | Origine |
 |---|---|---|
-| `party` | Tout acteur : plateforme, prestataire, organisateur, commerçant, festivalier (`kind`). Le prestataire est le locataire (`operator_id`) de tout le reste. | réf. |
-| `contract` | Contrats plateforme–prestataire et prestataire–organisateur : valeurs contractuelles versionnées (mode de redevance, porteur des pertes hors ligne, des écarts de caisse, des contestations, part de casse). | réf. |
+| `party` | Tout acteur : plateforme, partenaire, organisateur, commerçant, festivalier (`kind`). Le partenaire est le locataire (`operator_id`) de tout le reste. | réf. |
+| `contract` | Contrats plateforme–partenaire et partenaire–organisateur : valeurs contractuelles versionnées (mode de redevance, porteur des pertes hors ligne, des écarts de caisse, des contestations, part de casse). | réf. |
 | `jurisdiction_profile` | Règles d'un pays, versionnées : plafonds de solde et de recharge mensuelle, seuil d'identification, délai minimal de remboursement, destination de la casse. Sans RLS (référence commune). | réf. |
 | `currency_exponent` | Devises connues et leur exposant ISO 4217 (unités mineures). Référence commune, sans RLS. | 0007 |
 | `event` | Événement d'un organisateur : devise, fuseau, statut, législation, réglages (modes d'activation, identification exigée, politique des bracelets perdus, seuils de remboursement en espèces, délais des terminaux). | réf. |
 | `event_status_transition` | Passages de statut permis pour un événement (`set_event_status` est le seul moyen de changer le statut). | réf. |
 | `event_status_history` | Historique des statuts d'un événement : qui, quand, pourquoi. | réf. |
-| `config_version` | Configuration en cascade et versionnée (plateforme > prestataire > organisateur > événement > participation). | réf. |
+| `config_version` | Configuration en cascade et versionnée (plateforme > partenaire > organisateur > événement > participation). | réf. |
 | `merchant_participation` | Participation d'un commerçant à un événement : type de lien, bénéficiaire des versements, droit de place. | réf. |
 | `point_of_sale` | Point de vente d'un commerçant dans un événement. | réf. |
 | `fee_rule` | Règles de frais et de taxes : portée, payeur, bénéficiaire, assiette, taux, montant fixe, déclencheur, validité. | réf. |
@@ -406,8 +406,8 @@ migration qui l'a créée. Les descriptions reprennent les commentaires du sché
 
 | Table | Rôle | Origine |
 |---|---|---|
-| `app_user` | Personne du personnel connue par son fournisseur d'identité (émetteur, sujet), rattachée à un prestataire ou à la plateforme. | 0003 |
-| `role_assignment` | Rôle tenu par une personne sur une portée (plateforme, prestataire, organisateur, événement, commerçant), avec qui l'a accordé ou retiré ; rôle `PERSONALIZER` ajouté par 0011. | 0003 (+0011) |
+| `app_user` | Personne du personnel connue par son fournisseur d'identité (émetteur, sujet), rattachée à un partenaire ou à la plateforme. | 0003 |
+| `role_assignment` | Rôle tenu par une personne sur une portée (plateforme, partenaire, organisateur, événement, commerçant), avec qui l'a accordé ou retiré ; rôle `PERSONALIZER` ajouté par 0011. | 0003 (+0011) |
 | `kyc_verification` | Identification d'un festivalier (pièce vérifiée au guichet) : fait passer son niveau à « vérifié » tant qu'elle n'est ni expirée ni révoquée. | réf. |
 
 ### Grand livre
@@ -431,13 +431,13 @@ migration qui l'a créée. Les descriptions reprennent les commentaires du sché
 |---|---|---|
 | `device` | Terminal (Android ou iOS) : mode d'application, numéro de série, clés publiques, statut, événement et point de vente, numérotation et chaînage de ses opérations. | réf. |
 | `device_seq_registry` | Registre des numéros de séquence de chaque terminal : idempotence des lots et détection des trous ; écrit avec l'écriture comptable. | réf. |
-| `device_config_served` | Configuration figée servie à un terminal (politique effective, époque, plancher de séquence), citée par chaque opération hors ligne ; écrite par `record_config_served`, qui refuse un terminal révoqué et une version d'un autre prestataire (0029). | réf. (+0029) |
+| `device_config_served` | Configuration figée servie à un terminal (politique effective, époque, plancher de séquence), citée par chaque opération hors ligne ; écrite par `record_config_served`, qui refuse un terminal révoqué et une version d'un autre partenaire (0029). | réf. (+0029) |
 | `device_enrollment_code` | Code d'enrôlement à usage unique : empreinte HMAC seulement, événement obligatoire, point de vente et mode facultatifs, téléphone personnel (KEYPAD_TPE seulement), durée de 5 min à 7 jours, terminal qui l'a consommé. | 0022 |
 | `device_refresh_token` | Jeton de rafraîchissement d'un terminal (empreinte SHA-256) : famille, consommation, successeur, grâce de 60 s, révocation et motif (réutilisation, terminal révoqué, ré-enrôlement). | 0022 (+0023) |
 | `device_status_history` | Historique des statuts d'un terminal, en ajout seul : de, vers, motif, auteur (aucun à l'enrôlement) ; `REVOKED` définitif. | 0022 |
 | `device_enrollment_attempt` | Essai d'enrôlement (empreinte de tout code bien formé, adresse, clé d'adresse /64, résultat) ; sert aux limites, purgé à 24 h. | 0022 (+0027, 0030) |
 | `device_request_nonce` | Nonce d'une requête signée d'un terminal, gardé jusqu'à la fin de la fenêtre de rejeu (heure de la base) ; ajout seul sauf la purge. | 0023 |
-| `offline_policy` | Politique hors ligne par portée (organisateur, événement, terminal, plafonds du prestataire) : activation et plafonds par vente, par bracelet, par terminal. | réf. |
+| `offline_policy` | Politique hors ligne par portée (organisateur, événement, terminal, plafonds du partenaire) : activation et plafonds par vente, par bracelet, par terminal. | réf. |
 | `offline_policy_history` | Historique des politiques hors ligne : une opération est jugée sur les plafonds en vigueur quand elle a été faite. | réf. |
 | `offline_snapshot` | Instantané signé envoyé aux terminaux pour autoriser hors ligne (soldes, bracelets bloqués, mots de passe chiffrés). | réf. |
 | `snapshot_signing_key` | Clés de signature des instantanés : clé du KMS (central) ou clé propre d'une passerelle. | réf. |
@@ -460,7 +460,7 @@ migration qui l'a créée. Les descriptions reprennent les commentaires du sché
 | `media_assignment` | Rattachement d'un bracelet à un portefeuille, par devise ; historisé (un bracelet réattribuable en a plusieurs). | réf. |
 | `media_identity_history` | Anciennes identités d'un bracelet réattribuable : toute lecture qui en présente une est une copie. | réf. |
 | `media_tap` | Lecture d'un bracelet par un terminal : compteur de la puce (deux lectures au même compteur = deux puces), consommée par une seule écriture. | réf. |
-| `tag_key` | Clé maître de dérivation des mots de passe (HMAC dans le KMS, jamais extraite), une par prestataire et par index. | réf. |
+| `tag_key` | Clé maître de dérivation des mots de passe (HMAC dans le KMS, jamais extraite), une par partenaire et par index. | réf. |
 | `tag_data_key` | Clé de données qui chiffre les mots de passe stockés ; stockée chiffrée par une autre clé du KMS ; versionnée (active, déchiffrement seul, retirée). | réf. |
 | `tag_key_job` | Travail de clé inscrit par une approbation (création, rotation, retrait) et exécuté par le processus qui a le droit : commande d'administration (création, désactivation dans le KMS), personnalisation (nouvelle clé de données, retrait), clés de bracelet (rechiffrement). Aucun secret (contrainte). Ne naît que d'une demande approuvée à deux (travail racine) ou d'un travail parent en cours (rechiffrement, désactivation), un seul par demande ou par parent. | 0012 (+0014, +0020) |
 | `tag_key_check_run` | Compte rendu du contrôle quotidien des mots de passe stockés. | 0012 |

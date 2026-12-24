@@ -32,7 +32,7 @@ Domaine : rôles et droits. Niveau : allégé. Code non lu. Date : 18/12/2026. S
 - confiance: FAIT
 - localisation: docs/SPECIFICATION.md §3.2 (`OPERATOR_ADMIN`, `ORGANIZER_ADMIN`) ; ADR-285 ; packages/contracts/openapi.yaml `createDeviceEnrollmentCode`
 - critère_violé: Cohérente
-- description: La SPEC réserve la création des codes d'enrôlement à l'`ORGANIZER_ADMIN` (`403` pour le prestataire). Le contrat l'ouvre aussi à l'`OPERATOR_ADMIN` et décrit un code de 12 caractères, contre 8 dans l'ADR-285. Aucun point ouvert trouvé.
+- description: La SPEC réserve la création des codes d'enrôlement à l'`ORGANIZER_ADMIN` (`403` pour le partenaire). Le contrat l'ouvre aussi à l'`OPERATOR_ADMIN` et décrit un code de 12 caractères, contre 8 dans l'ADR-285. Aucun point ouvert trouvé.
 - impact: Écart de sécurité : droit plus large que la décision, sur l'opération qui fait entrer un terminal dans un événement.
 - recommandation: Trancher le rôle ; garder 12 caractères tant que les limites d'essais d'ADR-285 ne sont pas livrées (mission G).
 - question_liée: Q-D01-02
@@ -56,7 +56,7 @@ Domaine : rôles et droits. Niveau : allégé. Code non lu. Date : 18/12/2026. S
 - confiance: FAIT
 - localisation: docs/SPECIFICATION.md §3.2 (`ORGANIZER_ADMIN`) ; ADR-384 « Reste à décider » ; OP-N361
 - critère_violé: Non ambiguë
-- description: La SPEC donne à l'`ORGANIZER_ADMIN` le droit d'accepter le contrat ; l'ADR-384 le range encore dans « reste à décider ». Aucun texte ne dit si une ou deux personnes l'acceptent, alors que le prestataire publie une nouvelle version à deux (`CONTRACT_VERSION`).
+- description: La SPEC donne à l'`ORGANIZER_ADMIN` le droit d'accepter le contrat ; l'ADR-384 le range encore dans « reste à décider ». Aucun texte ne dit si une ou deux personnes l'acceptent, alors que le partenaire publie une nouvelle version à deux (`CONTRACT_VERSION`).
 - impact: Une seule personne pourrait engager l'organisateur sur le détenteur des fonds, les pertes et les frais.
 - recommandation: Fixer le nombre de personnes et la réauthentification, puis clore la réserve de l'ADR-384.
 - question_liée: Q-D01-03
@@ -80,7 +80,7 @@ Domaine : rôles et droits. Niveau : allégé. Code non lu. Date : 18/12/2026. S
 - confiance: FAIT
 - localisation: docs/SPECIFICATION.md §3.2 ; ADR-388, ADR-393 ; packages/contracts/openapi.yaml `createEvent`, `updateEvent`, `setOrganizerOfflinePolicy`, `setOfflineCeiling`
 - critère_violé: Cohérente
-- description: La revue v3 retire au prestataire la création d'événements et retire la politique hors ligne générale de l'organisateur. Le contrat garde les deux. Le report du contrat est volontaire (PR #73), mais aucun document ne liste ces droits en attente.
+- description: La revue v3 retire au partenaire la création d'événements et retire la politique hors ligne générale de l'organisateur. Le contrat garde les deux. Le report du contrat est volontaire (PR #73), mais aucun document ne liste ces droits en attente.
 - impact: Jusqu'à la mission v3, le contrat l'emporte sur la SPEC (§0.3 ; ADR-394 ne prime que sur le schéma) : le droit retiré reste ouvert.
 - recommandation: Lister ces réductions de droits dans la mission de la revue v3 (D-006), avec un test de refus par droit retiré.
 - question_liée: aucune
@@ -92,7 +92,7 @@ Domaine : rôles et droits. Niveau : allégé. Code non lu. Date : 18/12/2026. S
 - confiance: FAIT
 - localisation: docs/SPECIFICATION.md §3.1, §3.2, §3.4, §4.2, §7.9, §17 ; PRD.md §4
 - critère_violé: Cohérente
-- description: Passages en retard, groupés : (1) `cash_refund_single_max` encore écrit, renommé `deposit_cash_return_single_max` (ADR-376) ; les deux noms coexistent dans §3.4. (2) « Qui attribue quoi » omet `MERCHANT_ADMIN` vers `MERCHANT_ADMIN` (contrat, ADR-380). (3) §3.1 rattache le commerçant au prestataire, alors qu'il dépend de l'organisateur (ADR-284, ADR-372). (4) §3.4 dit « à créer » pour des tables d'utilisateurs et de rôles déjà livrées. (5) Le PRD §4 omet `PERSONALIZER`.
+- description: Passages en retard, groupés : (1) `cash_refund_single_max` encore écrit, renommé `deposit_cash_return_single_max` (ADR-376) ; les deux noms coexistent dans §3.4. (2) « Qui attribue quoi » omet `MERCHANT_ADMIN` vers `MERCHANT_ADMIN` (contrat, ADR-380). (3) §3.1 rattache le commerçant au partenaire, alors qu'il dépend de l'organisateur (ADR-284, ADR-372). (4) §3.4 dit « à créer » pour des tables d'utilisateurs et de rôles déjà livrées. (5) Le PRD §4 omet `PERSONALIZER`.
 - impact: Noms et rattachements faux repris par une IA.
 - recommandation: Corriger à la phase 3.
 - question_liée: aucune

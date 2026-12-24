@@ -54,7 +54,7 @@ sur `feat/recharges-caisses-psp`. Ne relis pas CLAUDE.md, README ni la SPECIFICA
 
 ## Relecture (agent distinct de l'implémenteur)
 - Tente de casser : droits de la base (EXECUTE, écritures directes, RLS), contournement de garde, double crédit,
-  fuite de secret (journaux, réponses, base), isolation entre prestataires, tests qui ne prouvent pas ce qu'ils
+  fuite de secret (journaux, réponses, base), isolation entre partenaires, tests qui ne prouvent pas ce qu'ils
   disent, écarts au prompt non signalés. Relance toi-même les tests du lot sur `cashless_wpXX`.
 - Verdict : approuver par `spec-kitty agent tasks move-task WPxx --to approved --mission …
   --note "…"` ; rejeter par `--to planned --review-feedback-file <fichier>` (fichier dans le scratchpad, constats

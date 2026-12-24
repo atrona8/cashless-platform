@@ -169,7 +169,7 @@ Fichiers touchés, tests lancés avec leur résultat (commande exacte et code de
 | WP06 | API compte SMS, coffre, port | WP01, WP02 |
 | WP07 | Processus `notifier`, `sendMessage`, gardes de production | WP05, WP06 |
 | WP08 | API lectures : versements et administrateurs du commerçant, compte d'attente, vue plateforme | WP01 |
-| WP09 | API audit d'un prestataire, code du caissier | WP01, WP02 |
+| WP09 | API audit d'un partenaire, code du caissier | WP01, WP02 |
 | WP10 | Écrans SUP-08, OPE-14 | WP01 |
 | WP11 | Cloche, notifications, compte SMS | WP01 |
 | WP12 | Écrans du commerçant | WP01 |

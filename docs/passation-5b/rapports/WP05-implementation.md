@@ -31,7 +31,7 @@ Erreurs : `CL037` (message unique « Demande de paiement indisponible ») pour t
 fonctions de verrouillage, confirmation, annulation, consultation et pour un portefeuille refusé à la
 création d'un QR client ; `CL001` paramètres ; création commerçant : `P0002` terminal inconnu,
 `42501` révoqué, `CL030` suspendu, `CL001` mode/événement/devise, `CL032` session, `CL034` lignes ;
-`23505` empreinte ou clé de vente déjà prise (laissé tel quel) ; `P0002` sans prestataire de session.
+`23505` empreinte ou clé de vente déjà prise (laissé tel quel) ; `P0002` sans partenaire de session.
 
 WP07 doit : accorder `EXECUTE` sur les sept fonctions à `cashless_app` ; retirer `INSERT`, `UPDATE` sur
 `payment_request` et `payment_request_detail` (roles.sql les donne sur toute table) et la lecture de
@@ -117,7 +117,7 @@ Correspondance (fichier `tests/tests_payment_requests.sql`, nom du cas) :
   événement non LIVE, session (CL032), montant nul, devise, 14 s/301 s, 31 octets, lignes en KEYPAD_TPE ;
   section 4 « témoin : vente exacte confirmée », « attribution MERCHANT_QR par la session de la demande ».
 - **FR-019** : section 2 « QR client : événement du grand livre (A25)… », refus autre festivalier, bloqué,
-  autre prestataire, ORGANIZER ; section 5 « témoin : QR client confirmé… », « montant et terminal de la
+  autre partenaire, ORGANIZER ; section 5 « témoin : QR client confirmé… », « montant et terminal de la
   vente écrits ».
 - **FR-020 (base)** : « aucune colonne ne contient le jeton », « seconde confirmation de la même demande
   refusée », « jeton à usage unique : verrouillage après paiement refusé », « QR client à usage unique »,

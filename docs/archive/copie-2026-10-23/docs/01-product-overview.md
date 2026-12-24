@@ -19,8 +19,8 @@ en partie double, de l'argent encaissé et dû à chaque intervenant (§1.1).
 | Caissier de guichet (`CASHIER`) | Recharger, poser une caution, rembourser, remplacer un bracelet | Erreurs de caisse, contrôle à deux personnes lourd |
 | Commerçant (`MERCHANT_ADMIN`) | Être payé de toutes ses ventes, hors ligne comprises | Ventes hors ligne contestées, relevés incomplets |
 | Organisateur (`ORGANIZER_ADMIN`, `SUPERVISOR`) | Configurer l'événement, maîtriser le risque hors ligne, clôturer et verser | Clôture longue, écarts entre caisses, PSP et ventes |
-| Prestataire cashless (`OPERATOR_ADMIN`) | Fournir bracelets et terminaux à plusieurs organisateurs, isolés entre eux | Données mélangées, clés de bracelets exposées |
-| Plateforme (`PLATFORM_ADMIN`) | Superviser les prestataires, percevoir la redevance | Visibilité sur l'ensemble |
+| Partenaire cashless (`OPERATOR_ADMIN`) | Fournir bracelets et terminaux à plusieurs organisateurs, isolés entre eux | Données mélangées, clés de bracelets exposées |
+| Plateforme (`PLATFORM_ADMIN`) | Superviser les partenaires, percevoir la redevance | Visibilité sur l'ensemble |
 
 *(Frustrations déduites du contexte : la spécification décrit les exigences, pas les irritants actuels.)*
 
@@ -40,9 +40,9 @@ second cycle de relecture. Les missions 6 à 13 sont planifiées (`PROMPTS-A-ENV
 - Mission(s) associée(s) : `fondations-grand-livre-01M4AY8M` (Fondations du grand livre et de l'API)
 
 ### Configuration, contrats et détenteur des fonds
-- Description : cascade versionnée plateforme → prestataire → organisateur → événement → commerçant, bornée par
+- Description : cascade versionnée plateforme → partenaire → organisateur → événement → commerçant, bornée par
   le profil de législation ; contrats ; détenteur des fonds par événement (§4). La mission couvre aussi
-  l'organisation des parties (prestataires, organisateurs, commerçants, participations, points de vente), les
+  l'organisation des parties (partenaires, organisateurs, commerçants, participations, points de vente), les
   profils de législation (gérés par la plateforme), les règles de frais des quatre flux, la création du grand livre
   d'un événement et le passage de ses statuts, par l'API du back-office (sans écran).
 - Statut : ✅ mergée le 13/10/2026 (13/13 WP, acceptée, squash `d9e3779` ; dans `main` par la PR #2, CI verte) — migrations `0007`-`0009`, rôle de base `cashless_platform`, 48 opérations back-office servies,
@@ -112,14 +112,14 @@ second cycle de relecture. Les missions 6 à 13 sont planifiées (`PROMPTS-A-ENV
 - Mission(s) associée(s) : à définir
 
 ### Back-office web
-- Description : interfaces plateforme, prestataire, organisateur, commerçant ; double validation par demande puis
+- Description : interfaces plateforme, partenaire, organisateur, commerçant ; double validation par demande puis
   approbation (§1.2, §3.2, §10.4).
 - Statut : 📋 planifié
 - Mission(s) associée(s) : à définir
 
 ### Identité, rôles et double validation
 - Description : personnes du personnel authentifiées par le serveur d'identité OIDC, rôles par portée
-  (plateforme, prestataire, organisateur, événement, commerçant), journal d'audit en ajout seul chaîné et scellé,
+  (plateforme, partenaire, organisateur, événement, commerçant), journal d'audit en ajout seul chaîné et scellé,
   double validation (jeton sur place au guichet, demande puis approbation au back-office) (§3.2, §10.3, §13.3).
 - Statut : ✅ mergée le 09/10/2026 (10/10 WP, acceptée)
 - Mission(s) associée(s) : `identite-roles-double-validation-01M4DNDN` (Identité, rôles et double validation)
@@ -138,7 +138,7 @@ second cycle de relecture. Les missions 6 à 13 sont planifiées (`PROMPTS-A-ENV
 | Terme | Définition |
 |---|---|
 | Pool | Réserve d'argent réel dans une devise, avec la liste des droits sur cet argent ; un grand livre |
-| Prestataire | Opérateur cashless ; unité d'isolation des données (tenant) |
+| Partenaire | Opérateur cashless ; unité d'isolation des données (tenant) |
 | Détenteur des fonds | Titulaire des comptes d'argent d'un événement |
 | Émetteur | Partie qui doit les crédits aux festivaliers |
 | Casse | Soldes non réclamés à l'échéance du délai de remboursement |

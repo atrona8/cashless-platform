@@ -64,6 +64,6 @@ Fichiers touchés, tests lancés avec leur résultat (commande exacte et code de
 | WP04 | API : redevance (lignes, transitions, délai) | WP01, WP02 |
 | WP05 | API : jours fermés | WP01, WP02 |
 | WP06 | Back-office : SUP-01 (appels en tête), SUP-02 | WP01 |
-| WP07 | Back-office : PLT-07 et vue du prestataire | WP01 |
+| WP07 | Back-office : PLT-07 et vue du partenaire | WP01 |
 | WP08 | Back-office : PLT-08 | WP01 |
 | WP09 | Démonstration, carte des écrans, matrice `x-roles` et balayages, vérification d'ensemble | WP02 à WP08 |

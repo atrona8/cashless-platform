@@ -12,7 +12,7 @@ Le back-office n'est **pas complet**. Les parcours de gouvernance (demandes à d
 |---|---|---|---|---|
 | 1 | P1 | Rapprochement des relevés (étape RECONCILING) : importer un relevé, rapprocher une ligne, soldes restants des portefeuilles | `importAccountStatement`, `listStatementLines`, `matchStatementLine`, `getLedgerReconciliation`, `getEventRemainingBalances` | SPEC §12, comportement : étape 4 |
 | 2 | P1 | Dépôt en banque des espèces, à deux personnes (`CASH_DEPOSIT`) | `requestCashDeposit` | contrat, SPEC §11.2 |
-| 3 | P1 | Dette du guichet : lecture et passage en créance sur le prestataire (`DESK_DEBT_WRITEOFF`) | `getDeskDebt`, `requestDeskDebtWriteoff` | contrat |
+| 3 | P1 | Dette du guichet : lecture et passage en créance sur le partenaire (`DESK_DEBT_WRITEOFF`) | `getDeskDebt`, `requestDeskDebtWriteoff` | contrat |
 | 4 | P2 | Règles de frais d'un événement en cours (`FEE_RULE_CHANGE`) | `listFeeRules`, `createFeeRule`, `replaceFeeRule` | SPEC §3.4 |
 | 5 | P2 | Lots de bracelets : fichier de commande pour l'imprimeur, import de la correspondance code et puce, clore un lot, rattraper le préchargement, modifier un lot commandé | `issueClaimCodeOrder`, `importClaimCodeAssociations`, `closeMediaBatch`, `catchUpBatchPreload`, `updateMediaBatch`, `setMediaBatchStatus` | comportement : lots |
 | 6 | P2 | Support client : recherche par téléphone, fiche portefeuille et bracelet, mise en liste noire, déclarer perdu ou retrouvé | `searchCustomerByPhone`, `getWalletOverview`, `getMediaAdmin`, `blacklistMedia`, `reportMediaLost`, `recoverMedia` | comportement : liste noire (SUP-06 ne fait que la recherche par code et la sortie) |
@@ -43,7 +43,7 @@ Couvertes par un écran : 20. Sans écran : `CASH_DEPOSIT`, `DESK_DEBT_WRITEOFF`
 - Les états d'erreur propres à chaque écran sont décrits dans `screens.json` mais non dessinés écran par écran.
 
 ## 5. Rôles
-Les sept rôles du back-office (plateforme, prestataire, organisateur, superviseur, commerçant, et leurs invitations) ont leurs écrans. Caissier, vendeur, festivalier et poste de personnalisation n'ont pas d'écran de back-office, ce qui est conforme à la SPEC §3.2.
+Les sept rôles du back-office (plateforme, partenaire, organisateur, superviseur, commerçant, et leurs invitations) ont leurs écrans. Caissier, vendeur, festivalier et poste de personnalisation n'ont pas d'écran de back-office, ce qui est conforme à la SPEC §3.2.
 
 ## 6. À valider ou décider
 - Faut-il concevoir les écrans 1 à 3 avant la mise en service ? Sans eux, le rapprochement, le dépôt d'espèces et la dette du guichet se font hors du back-office.

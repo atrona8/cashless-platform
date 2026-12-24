@@ -74,7 +74,7 @@ Ces scénarios sont des hypothèses de travail destinées à chiffrer l'effort. 
 
 ### A. Adossement à un établissement agréé (émetteur de monnaie électronique ou banque)
 
-L'établissement émet la valeur et détient les fonds. La plateforme devient prestataire technique ou distributeur.
+L'établissement émet la valeur et détient les fonds. La plateforme devient partenaire technique ou distributeur.
 
 - **C'est la sortie prévue par la spec** : `funds_holder = THIRD_PARTY`, `ledger.issuer_id` pointant vers
   l'établissement. Le grand livre et la plupart des API restent.
@@ -162,7 +162,7 @@ aux questions du §6. Les jugements du §3 sont repris ci-dessous ; ils servent 
 6. **KYC et plafonds** : paramétrables par profil de législation (SPEC 2.0 §6.3 et §6.5 règle 6), sans valeur codée
    en dur ; le comptage des plafonds par portefeuille est à faire confirmer par le juriste.
 7. **Portefeuille durable** : `wallet_scope` réduit à `EVENT` ; la durée longue passe au **portefeuille de l'app**
-   (grand livre `APP` par prestataire), **exception** aux règles 1 et 5, fermée en production sans avis écrit du juriste
+   (grand livre `APP` par partenaire), **exception** aux règles 1 et 5, fermée en production sans avis écrit du juriste
    (mode `APP_WALLET`).
 8. **Code existant** : la refonte part de `main`, migrations au premier numéro libre, **sans reprise de données**
    (SPEC 2.0 §14 ; le dépôt n'est pas en production).
@@ -176,7 +176,7 @@ aux questions du §6. Les jugements du §3 sont repris ci-dessous ; ils servent 
 | Bracelets : format, clés, lots | Indépendant | Indépendant pour le format et les clés ; **À adapter** pour le cycle de vie (un bracelet = un événement, activation, retrait au règlement) | D |
 | Terminaux : enrôlement, PKI, KMS | Indépendant | Indépendant (enrôlement par l'`ORGANIZER_ADMIN`, code de 8 caractères : à vérifier contre le code) | E |
 | Commerçants, catalogue | Indépendant | **À adapter** : commerçant rattaché à l'organisateur (`party.parent_id`) | E |
-| Adaptateurs PSP, webhooks | Indépendant | Gardés ; branchés sur le compte PSP **du prestataire** et l'app seulement ; retirés du guichet | C, H |
+| Adaptateurs PSP, webhooks | Indépendant | Gardés ; branchés sur le compte PSP **du partenaire** et l'app seulement ; retirés du guichet | C, H |
 | Configuration, profils de législation | À adapter | À adapter : `customer_app_mode` par pays, réglages retirés et ajoutés (§2 de la synthèse) | B à H |
 | KYC | À adapter | À adapter peu : anonymat toujours permis (ADR-304) | D, I |
 | Caisses d'espèces | À adapter | À adapter : fermeture par moyen, `A-DETENTEUR`, plus de `CASH_DEPOSIT` | C |

@@ -54,7 +54,7 @@ Remarque : `operations_count` du `release` n'est vérifié nulle part dans `comp
 `ledger_id, epoch, from_posting_id, to_posting_id, wallets[{wallet_id,status,paid,promo}], media[SnapshotEntry], has_more` (OA:14690-14728). Aucun champ n'est `additionalProperties:false` (à confirmer à l'édition). Les statuts de lots sont dans `SnapshotEntry.batch_status` (OA:13990).
 ### 2.2 Ce que la passerelle doit vérifier pour servir les 16 opérations (cité du contrat)
 - Terminal : mTLS avec empreinte du certificat (OA:10964), jeton `device+jwt` ES256 dont `kid` du signataire central, `fid` non révoquée à chaque requête, terminal/statut/affectation "relus en base" (OA:10953-10962), signature RFC 9421 avec la clé du terminal, `@authority` = adresse de la passerelle (OA:10970-10990), nonce anti-rejeu par terminal.
-- Personne au guichet : `X-Staff-Authorization` JWT OIDC, "prestataire, statut et rôles relus en base" (OA:10946-10952) ; `createCashTopup` exige `CASHIER` ou `SUPERVISOR` de l'événement (OA:2576-2578).
+- Personne au guichet : `X-Staff-Authorization` JWT OIDC, "partenaire, statut et rôles relus en base" (OA:10946-10952) ; `createCashTopup` exige `CASHIER` ou `SUPERVISOR` de l'événement (OA:2576-2578).
 - Vente et annulation : `vendor_session_id` ouverte sur ce terminal, non expirée, vendeur `ACTIVE` et non bloqué, sinon `409 VENDOR_SESSION_INVALID` (OA:1945-1948, 2104).
 - Recharge, caution, rendu : session de caisse `OPEN` du terminal (`cash_session_id`, OA:2577-2578, 1479).
 - Catalogue : prix et lignes pour `CATALOG_POS` (OA:1950) ; `getDeviceConfig` (OA:496) sert config, catalogue, politique, clés de snapshot, `terminal_settings`.
@@ -127,7 +127,7 @@ Format : chaque tableau avec sa propre pagination par `has_more` partagé ; ajou
 | NFR-008 | blocage au central, mesure jusqu'à l'application sur la passerelle (lecture de son état), p95 sur N essais | 5 s |
 | NFR-009 | un test par port à faux : démarrage refusé avec `NODE_ENV=production` | 100 % |
 | NFR-010 | canari (clé maître et PWD factices) : recherche dans le flux (`pwd_pack_enc` seulement chiffré, OA:13990-14010), la base de la passerelle (dump) et les journaux ; la garde de l'API publique OP-N97 (`docs/POINTS_OUVERTS.md:78`) montre la méthode déjà employée | 0 |
-| NFR-011 | pour chaque route `/edge/*` (6 routes + `getDebitAuthority`) : certificat d'une autre passerelle, d'un autre événement, d'un autre prestataire, révoqué ; attendre 401/403/404 sans fuite | 0 |
+| NFR-011 | pour chaque route `/edge/*` (6 routes + `getDebitAuthority`) : certificat d'une autre passerelle, d'un autre événement, d'un autre partenaire, révoqué ; attendre 401/403/404 sans fuite | 0 |
 | NFR-012 | comparaison de l'`openapi.yaml` avec celui du 05/11/2026 : seuls des ajouts de propriétés non `required` sous `/edge/*` ; témoin positif sur contrat modifié (SC-006) | 0 |
 ### 4.2 §13-4, §13-5 et autres tests minimaux
 - §13-1 (100 rejeux), §13-2 (coupure serveur au milieu d'un lot de 500) : à refaire sur `POST /edge/sync-batches` (lot de 500 ; `Idempotency-Key = batch_id`, OA:7030).
@@ -144,7 +144,7 @@ Format : chaque tableau avec sa propre pagination par `has_more` partagé ; ajou
 Touchent la passerelle :
 - **OP-N89** (faux KMS, `SignPort`, `DataKeyPort`, mission 12b) : la passerelle produit ses propres snapshots, signés par une clé hors KMS dans son stockage matériel (SP:692-694, M8 FR-027, FR-032). Les mêmes gardes de production (`production-guard.spec.ts`) servent de modèle ; le port de stockage matériel est un nouveau faux, même dette (C-007).
 - **OP-N92** (rotation, lecture des clés publiques, `docs/POINTS_OUVERTS.md:73`) : `snapshot_signing_key` a un `owner = EDGE` et un `edge_gateway_id` (SCH:2295-2308) ; la rotation des clés de la passerelle (déclarée dans `config.snapshot_keys`, deux au plus par signataire, OA:12640) n'est pas traitée par OP-N92 (le central uniquement).
-- **OP-N93** (limites des processus de contenu, clés par prestataire en 12b) : la passerelle réutilise la construction de contenu de snapshot ; ses limites héritées (clé d'emballage sans référence, etc.) s'appliquent.
+- **OP-N93** (limites des processus de contenu, clés par partenaire en 12b) : la passerelle réutilise la construction de contenu de snapshot ; ses limites héritées (clé d'emballage sans référence, etc.) s'appliquent.
 - **OP-N94** (lots et import : vente hors catalogue sans lignes, `config_id` inconnu) : touche le traitement des lots `DEVICE_OFFLINE` relayés par la passerelle (même code, SP:721-723).
 - **OP-N96** (`event_device_sync_status_api`) : `SETTLING` attend que chaque terminal soit à jour (SP:555-556) ; vérifier que les terminaux servis par la passerelle sont comptés après le rendu.
 - **OP-N99** (câblage de `LEDGER_LOCKED` / `SYNC_DEADLINE_PASSED` non prouvé en intégration) : les mêmes refus doivent être prouvés pour `EDGE_SYNC` (cas 17, SP:851).

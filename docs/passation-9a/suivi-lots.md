@@ -5,7 +5,7 @@ Notes entre lots : retouches hors carte, écarts au plan (renforce / affaiblit),
 | Lot | État | Notes |
 |---|---|---|
 | WP01 | approved (f660b909, lane-a, review-cycle-1) | Index `refund_request_one_open` (WP04 lit 23505 → 409). Renforcements : garde d'insertion `refund_request_scope_guard`, CHECK jumelés (`otp_challenge_purpose_subject`, `AWAITING_HOLDER`/`hold_until`, `BLOCKED`/`BLOCK`, E.164, demandeur ≠ valideur). Hors carte : `tests_definer_trigger_writers.sql` (liste figée). `estimated_amount`/`fee` NOT NULL. Preuves : `tests_refund_requests.sql` 88/88, batterie pgTAP 71 fichiers / 6141. Relecture humaine : `0081`, `post-roles.sql` § 11. Note de lane : le lot a créé sa propre copie de ce fichier (conflit à la fusion, garder les deux sections). |
-| WP02 | approved (80b826b2, lane-b, review-cycle-1) | Élargissement dans le moteur (`reversesType`, `readReversedType` sous RLS) ; `post_transaction` intacte ; `0082` = `replace_media` seul (`search_path` public, pg_temp ; UPDATE des anomalies `CASH_TOPUP_OVER_LIMIT` OPEN du même prestataire). Preuves : Jest unit/ledger, integration/ledger, reversals, engine 9 suites / 326 ; pgTAP `tests_replace_cash_due` 39 et voisins 374 ; suites générées 464 ; eslint, prettier, tsc. Remarque hors périmètre : `refund_cash_due` somme par `media_id` sans filtre `operator_id` (sans effet). Relecture humaine : `0082`, `status-matrix.ts`, `checkStatus`/`readReversedType`. |
+| WP02 | approved (80b826b2, lane-b, review-cycle-1) | Élargissement dans le moteur (`reversesType`, `readReversedType` sous RLS) ; `post_transaction` intacte ; `0082` = `replace_media` seul (`search_path` public, pg_temp ; UPDATE des anomalies `CASH_TOPUP_OVER_LIMIT` OPEN du même partenaire). Preuves : Jest unit/ledger, integration/ledger, reversals, engine 9 suites / 326 ; pgTAP `tests_replace_cash_due` 39 et voisins 374 ; suites générées 464 ; eslint, prettier, tsc. Remarque hors périmètre : `refund_cash_due` somme par `media_id` sans filtre `operator_id` (sans effet). Relecture humaine : `0082`, `status-matrix.ts`, `checkStatus`/`readReversedType`. |
 | WP06 | approved, cycle 3 (719ed560, lane-f) : borne SC-007 (`media-port-swap.spec.ts`) étendue à la 9a pour `release.controller.ts` (`MISSION_9A_RELEASE`, 55/10 lignes), assertion sur les décorateurs `@…Auth…` ; mutation `@CounterAuth` détectée par SC-007, mutation `@RequiresOnsiteApproval` détectée par `release-chaining` (3 échecs, vérifié par l'orchestrateur). Motif 9a jugé large par la relecture (mineur). Cycle 2 approved (90492e77) | Cycle 2 : seuil sur le cumul (caution SEPARATE + brut du solde, caution FROM_BALANCE comprise + espèces dues), `>`, avant la première écriture, repli sur les soldes lus ; 6 suites / 55 tests. Constats mineurs de la relecture, à consigner par WP07 : (a) caution seule au-dessus du seuil avec jeton : `DEPOSIT_REFUNDED` sans `approved_by` (approbateur seulement dans l'audit du jeton), cas non testé en succès ; (b) cumul lu sous le verrou du bracelet, pas du portefeuille : des espèces dues apparues entre la lecture et l'étape 5 ne sont contrôlées que par le seuil propre de `refund_cash_due`. Cycle 1 : fond approuvé par la relecture (38/38), renvoyé pour la décision 11 du porteur (seuil sur le cumul) + champ mort `ReleaseChain.idempotencyKey`, test autre devise, preuve `debit-authority/debit-paths-refused`. Garde ajoutée (renforce) : bracelet non `ACTIVE` refusé en chaînage (`409 MEDIA_STATE_INVALID`, au contrat). Relecture humaine : `release.service.ts` (caisse, `attach_cash_tx`, jeton). |
 | WP03 | approved, cycle 2 (8f71cf8b, lane-c) : `OtpSender.send(…, link?)` pour l'usage titulaire, faux en mémoire (`lastSent()`), `holder-link.spec.ts`, 11 suites / 104 tests ; relecture humaine en plus : `otp-sender.ts`, `issueChallenge`. Cycle 1 approved (331ca8cb) | 10 suites / 101 tests. Renforcements : liaison usage/sujet/numéro vérifiée avant le code sans compter d'essai, `exchangeIn` impose `LOGIN`, `verifyChallenge(operatorId?)`. Hors carte : `purge.spec.ts` (liste figée 3→4), `holder-fixtures.ts` (signalés, acceptés par la relecture). Limites consignées : décision 12 de `contexte-9a.md`. Note de lane : le lot a écrit ses signatures pour WP04 dans sa copie de ce fichier. Relecture humaine : `customer-auth.service.ts` (`checkCode`, `createChallenge`, `verifyChallenge`, `issueChallenge`, `exchangeIn`), `holder-decision.controller.ts`, `holder-challenge.service.ts`. |
 | WP04 | approved (facb2bef, lane-d, review-cycle-1) | 7 suites / 48 tests rejoués par la relecture. Renforcements : code du nouveau numéro consommé même si la création échoue ensuite (seul le code de l'appelant, après éligibilité) ; BLACKLISTED cherché sur tout bracelet ayant été rattaché ; compte sans `customer_identity` → 422. Décision 6 vérifiée (`SUSPENDED` = perdu ; fraude → BLACKLISTED ; contestation → portefeuille BLOCKED, refusé). Hors carte : `create-fixtures.ts`, 2 `AuditAction`. **Contradiction à signaler (C-001)** : FR-012 / scénario 5 (« sans titulaire vérifié → REQUESTED ») inatteignable par `/me` (identité toujours créée avec le numéro) ; à consigner par WP07 (OP + ADR). Mineurs pour WP07 : `interfaces.md` l. 111 dit « même transaction » pour la consommation du code, faux en pratique (transaction de WP03) ; pas de pré-contrôle « demande déjà ouverte » avant la vérification du code (use un code et un quota d'OTP) ; tri `date_trunc` sans index (NFR-004) ; `/me/wallets` N+1 et `ProblemException` → `eligible: false`. Relecture humaine : `refund-eligibility.ts`, `refund-requests.service.ts`. |
@@ -26,7 +26,7 @@ Notes entre lots : retouches hors carte, écarts au plan (renforce / affaiblit),
   DEFINER : ajout de `refund_request:refund_request_scope_guard`, qui ne fait que lire ; sans cela la suite échoue). Absente de
   la liste « Retouches hors carte permises » d'`interfaces.md` : à y ajouter.
 - Renforcements (consignés) : garde d'insertion `refund_request_scope_guard` (CL001 pour portefeuille, grand livre,
-  événement, festivalier d'un autre prestataire) ; CHECK jumelé `otp_challenge_purpose_subject` ; CHECK resserrés
+  événement, festivalier d'un autre partenaire) ; CHECK jumelé `otp_challenge_purpose_subject` ; CHECK resserrés
   (`AWAITING_HOLDER` ⇒ `hold_until`, `BLOCKED` ⇒ `holder_decision = 'BLOCK'`, décision et date nulles ensemble, montants
   >= 0, contrôle renforcé ⇒ autre numéro, msisdn E.164 pour WAVE/ORANGE_MONEY, demandeur <> valideur).
   Choix : `estimated_amount` et `fee` NOT NULL (data-model silencieux, « calculés à la création ») ; `msisdn` nul permis
@@ -34,7 +34,7 @@ Notes entre lots : retouches hors carte, écarts au plan (renforce / affaiblit),
   (`IS NOT DISTINCT FROM`).
 - Aucun écart qui affaiblit la sécurité.
 - Hypothèse existante non élargie : `refund_request_operator`, `promote_due_refund_requests` et la garde lisent des tables à RLS forcée
-  sans prestataire de session ; elles supposent un propriétaire qui ignore la RLS (0022, OP-N87), comme
+  sans partenaire de session ; elles supposent un propriétaire qui ignore la RLS (0022, OP-N87), comme
   `otp_challenge_operator` (0080). Signalée, non « corrigée ».
 - Limite constatée : aucune transition d'état n'est gardée par la base (colonnes de transition modifiables par
   `cashless_app`) ; seule l'API ordonne les états.
@@ -59,7 +59,7 @@ Notes entre lots : retouches hors carte, écarts au plan (renforce / affaiblit),
   - `verifyChallenge({ otpRequestId, code, expectedPhone, purpose, subjectId?, operatorId? }): Promise<void>` : transaction
     PROPRE (essai faux compté et blocage survivent à l'erreur), consomme, aucun jeton ni compte ; `422 OTP_INVALID` /
     `429 OTP_RATE_LIMITED`. `operatorId?` est un renforcement ajouté à `interfaces.md` (sans lui, un défi d'un autre
-    prestataire pour le même numéro passerait) ; `resolveDestination` le passe.
+    partenaire pour le même numéro passerait) ; `resolveDestination` le passe.
   - `issueChallenge({ operatorId, phone, purpose: 'REFUND_HOLDER', subjectId }): Promise<{ otpRequestId, expiresIn, code }>`.
   - `resolveDestination(client, { operatorId, walletId, customerId, destination }, verify)` (`refunds/destination.ts`) :
     consomme le code du nouveau numéro dans la transaction PROPRE de `verify` ; l'appeler APRÈS les refus peu coûteux
@@ -82,9 +82,9 @@ Notes entre lots : retouches hors carte, écarts au plan (renforce / affaiblit),
   - FR-011 (destination), FR-012 (code du titulaire, décision) : `test/integration/refunds/holder-challenge.spec.ts`,
     `holder-decision.spec.ts` → verts (matrice de destination, réponses 422 identiques, 409 seulement après code valide,
     429 au 5e essai, concurrence : une seule décision).
-  - FR-013 : `holder-promotion.spec.ts` → vert (deux prestataires, second passage 0, cadence 60 s, `holder_decision` nul).
+  - FR-013 : `holder-promotion.spec.ts` → vert (deux partenaires, second passage 0, cadence 60 s, `holder_decision` nul).
   - NFR-005 / codes isolés : `test/integration/customer-auth/verify-challenge.spec.ts` → vert (9 tests : usage, sujet,
-    numéro, prestataire, un code vivant, quota commun, aucun jeton ni compte).
+    numéro, partenaire, un code vivant, quota commun, aucun jeton ni compte).
   - Connexion inchangée : `test/integration/customer-auth` (`otp`, `attempts`, `tokens` non modifiés), `maintenance`,
     `test/unit/architecture.spec.ts` → 10 suites, 101 tests verts ; `tsc --noEmit` et Prettier propres.
 
@@ -431,11 +431,11 @@ Note du cycle 1, périmée au cycle 2 : FR-012 passe `pass` (spec amendée, déc
     },
     {
       "invariant_id": "NI-003",
-      "description": "Aucune fuite entre prestataires (listes, refus, décision du titulaire, RLS de refund_request)",
+      "description": "Aucune fuite entre partenaires (listes, refus, décision du titulaire, RLS de refund_request)",
       "verification_method": "custom_command",
       "verification_command": "cd apps/api && npx jest test/integration/refunds --runInBand --forceExit ; pg_prove tests_refund_requests.sql",
       "result": "confirmed_absent",
-      "evidence": "list-refund-requests.spec.ts « FR-007 : isolation », reject-refund-request.spec.ts « isolation », approve-refund.spec.ts (404 autre prestataire), holder-decision.spec.ts « défi d’un autre prestataire », tests_refund_requests.sql (RLS)"
+      "evidence": "list-refund-requests.spec.ts « FR-007 : isolation », reject-refund-request.spec.ts « isolation », approve-refund.spec.ts (404 autre partenaire), holder-decision.spec.ts « défi d’un autre partenaire », tests_refund_requests.sql (RLS)"
     },
     {
       "invariant_id": "NI-004",

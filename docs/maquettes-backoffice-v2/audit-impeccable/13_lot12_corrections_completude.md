@@ -6,7 +6,7 @@ Index : [00_INDEX.md](00_INDEX.md). Suite de [12_audit_completude.md](12_audit_c
 | Écran | Cas d'usage couvert (ligne du rapport 12) |
 |---|---|
 | ORG-22 Rapprochement des relevés | 1 : import CSV, rapprochement, soldes restants |
-| OPE-16 Rapprochement du grand livre de l'app | 1 : même fonction côté prestataire |
+| OPE-16 Rapprochement du grand livre de l'app | 1 : même fonction côté partenaire |
 | ORG-23 Dépôts d'espèces en banque | 2 : `CASH_DEPOSIT` |
 | PLT-11 Dette du guichet | 3 : `DESK_DEBT_WRITEOFF` |
 | OPE-17 Règles de frais | 4 : `FEE_RULE_CHANGE` |

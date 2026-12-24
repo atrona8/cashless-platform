@@ -46,7 +46,7 @@ Les codes OPE-10, ORG-14 et SUP-05 n'existent plus : ne pas les créer.
 La pile technique est libre ; ce qui suit vaut pour toute pile d'interface web à composants.
 
 - **Une route par écran**, depuis le champ `url`. Les fenêtres (ORG-12, MCH-06) ont leur URL mais s'ouvrent au-dessus de l'écran d'origine.
-- **Une garde d'accès par route**, depuis `role` et `acces`. Le rôle, la portée et le prestataire viennent de l'API (relus en base à chaque requête), jamais du jeton côté navigateur. Un objet hors de la portée répond 404 : afficher « introuvable », sans détail.
+- **Une garde d'accès par route**, depuis `role` et `acces`. Le rôle, la portée et le partenaire viennent de l'API (relus en base à chaque requête), jamais du jeton côté navigateur. Un objet hors de la portée répond 404 : afficher « introuvable », sans détail.
 - **Une coque par profil** : barre latérale, barre du haut, zone de contenu (§4). Les écrans COM-01 à COM-03 n'ont pas de coque.
 - **Une couche d'accès à l'API** qui gère : clé d'idempotence sur chaque écriture, réponse 202 des actions à deux, traduction des erreurs (§5.5).
 - **Données factices** pour commencer : reprendre les données visibles dans les PNG (mêmes noms, montants, dates). Ne pas inventer de points d'accès d'API : le contrat OpenAPI n'est pas encore aligné sur la SPEC 2.0. Écrire une API simulée derrière une interface, à remplacer plus tard.
@@ -56,8 +56,8 @@ La pile technique est libre ; ce qui suit vaut pour toute pile d'interface web �
 
 | Profil | Rôle | Entrées, dans l'ordre |
 |---|---|---|
-| PLT Plateforme | PLATFORM_ADMIN | PLT-01 Vue d'ensemble, PLT-02 Prestataires, PLT-05 Législation, PLT-07 Redevance, PLT-08 Jours ouvrés, PLT-09 Identité et SMS, PLT-10 Administrateurs ; groupe Contrôle : COM-04 Approbations, COM-06 Journal d'audit |
-| OPE Prestataire | OPERATOR_ADMIN | OPE-01 Tableau de bord, OPE-02 Organisateurs, OPE-07 Réglages des événements, OPE-06 App festivalier, OPE-12 Grand livre de l'app, OPE-08 Clés des bracelets, OPE-09 Versements, OPE-13 Administrateurs, OPE-15 Identifications, OPE-14 Portefeuilles bloqués (entrée cachée tant que le mode « portefeuille de l'app » n'est pas permis par le pays et choisi dans OPE-06) ; groupe Contrôle : COM-04, COM-06, OPE-11 Préférences |
+| PLT Plateforme | PLATFORM_ADMIN | PLT-01 Vue d'ensemble, PLT-02 Partenaires, PLT-05 Législation, PLT-07 Redevance, PLT-08 Jours ouvrés, PLT-09 Identité et SMS, PLT-10 Administrateurs ; groupe Contrôle : COM-04 Approbations, COM-06 Journal d'audit |
+| OPE Partenaire | OPERATOR_ADMIN | OPE-01 Tableau de bord, OPE-02 Organisateurs, OPE-07 Réglages des événements, OPE-06 App festivalier, OPE-12 Grand livre de l'app, OPE-08 Clés des bracelets, OPE-09 Versements, OPE-13 Administrateurs, OPE-15 Identifications, OPE-14 Portefeuilles bloqués (entrée cachée tant que le mode « portefeuille de l'app » n'est pas permis par le pays et choisi dans OPE-06) ; groupe Contrôle : COM-04, COM-06, OPE-11 Préférences |
 | ORG Organisateur | ORGANIZER_ADMIN | ORG-01 Mes événements ; groupe au nom de l'événement choisi : ORG-03 Vue d'ensemble, ORG-06 Commerçants, ORG-09 Terminaux, ORG-11 Personnel, ORG-13 Bracelets, ORG-15 Anomalies, ORG-17 Clôture, ORG-18 Versements, ORG-19 Relevés et exports, ORG-21 Identifications, ORG-04 Réglages ; groupe Contrôle : COM-04 |
 | SUP Superviseur | SUPERVISOR | SUP-01 Supervision, SUP-02 Appels des stands, SUP-03 Terminaux, SUP-06 Bracelets, SUP-07 Personnel bloqué, SUP-08 Ventes, SUP-09 Caisses ; groupe Contrôle : COM-04 |
 | MCH Commerçant | MERCHANT_ADMIN | MCH-01 Tableau de bord, MCH-02 Ventes, MCH-04 Vendeurs, MCH-06 Catalogue, MCH-07 Relevés et versements, MCH-08 Administrateurs |
@@ -128,7 +128,7 @@ Six étapes, sans retour en arrière : Brouillon (DRAFT), En cours (LIVE), Fin d
 
 - Les passages en cours, au règlement et à la clôture se font à deux ; la fin des ventes et le rapprochement se font seuls.
 - En Brouillon, tout réglage se fait seul ; à partir d'En cours, les réglages passent par une demande à deux ; à partir de Fin des ventes, tout est en lecture seule.
-- Rappels : 1 h après la fin prévue, puis toutes les 6 h, puis chaque jour ; après 3 rappels, le prestataire est alerté (OPE-01) mais ne peut pas avancer à la place de l'organisateur.
+- Rappels : 1 h après la fin prévue, puis toutes les 6 h, puis chaque jour ; après 3 rappels, le partenaire est alerté (OPE-01) mais ne peut pas avancer à la place de l'organisateur.
 - La piste des étapes (`.track`) et le sélecteur d'événement de la barre du haut affichent l'étape courante.
 - Tableau complet (ventes, guichet, app, rappels par étape) : partie 3 de la carte de navigation.
 
@@ -147,7 +147,7 @@ Les textes des lignes 403, 404 et 429 sont des propositions ; les autres viennen
 |---|---|
 | 401 | Session expirée : écran « Session expirée » (composant commun), puis retour à COM-01 avec `?retour=`. |
 | 403 FORBIDDEN | Entrée absente du menu ; URL directe refusée avec « Vous n'avez pas accès à cette page. », sans détail. |
-| 404 NOT_FOUND | « Introuvable. » ; même réponse pour un objet d'un autre prestataire. |
+| 404 NOT_FOUND | « Introuvable. » ; même réponse pour un objet d'un autre partenaire. |
 | 409 (CONFLICT_STATE, EVENT_TRANSITION_INVALID…) | Recharger les données et afficher le message de l'écran. |
 | 422 VALIDATION_FAILED | Message sous le champ concerné ; garder la saisie. |
 | 429 | « Trop de demandes. Réessayez dans une minute. » (texte de la carte de navigation, partie 7) |
@@ -282,7 +282,7 @@ Les codes de `ProblemCode` que le back-office peut rencontrer, avec le message a
 4. **Organisateur** (le plus gros profil, 19 écrans) : ORG-01 à ORG-05 et ORG-20 (événement et réglages), ORG-06 à ORG-08 (commerçants), ORG-09 à ORG-12 (terminaux et personnel), ORG-13, ORG-15, ORG-16 (bracelets et anomalies), ORG-17 (clôture), ORG-18, ORG-19 (versements, relevés).
 5. **Superviseur** : SUP-01 à SUP-09.
 6. **Commerçant** : MCH-01 à MCH-08.
-7. **Prestataire** : OPE-01 à OPE-09, OPE-11, OPE-12.
+7. **Partenaire** : OPE-01 à OPE-09, OPE-11, OPE-12.
 8. **Plateforme** : PLT-01 à PLT-09, puis COM-06 Journal d'audit.
 
 Pour chaque lot : coder les écrans dans l'ordre de `screens.json`, puis passer la liste de contrôle (§7).

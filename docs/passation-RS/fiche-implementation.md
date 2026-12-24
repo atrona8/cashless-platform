@@ -41,7 +41,7 @@ rapprochement. Les grands livres `LEGACY` ne changent pas ; ni `A-DETENTEUR`, ni
 Mission RS (ADR-411, ADR-412, ADR-413) : la partie C ci-dessus est reprise de la mission C ; s'y ajoutent D (casse
 confirmée par le serveur, caution de mode C jamais rendue, caution figée après la publication), F (versement unique
 préparé par le système, validé par UNE personne de la plateforme, écart accepté OP-N378 ; résultat à deux ; calendrier
-du pays et du prestataire ; redevance liée), G (rappels depuis l'entrée dans l'état, escalade après 3, alertes au tableau
+du pays et du partenaire ; redevance liée), G (rappels depuis l'entrée dans l'état, escalade après 3, alertes au tableau
 de bord, enrôlement réglable de 3 à 10) et A (inventaire de l'alignement sur la SPEC, soumis au porteur).
 
 - **SPEC d'abord** : WP02 (règles de C, D, F, G écrites dans `docs/SPECIFICATION.md`). **Inventaire** : WP01.
@@ -130,10 +130,10 @@ de bord, enrôlement réglable de 3 à 10) et A (inventaire de l'alignement sur 
 Un achat « Autre » écrit sur un grand livre `LEGACY`, hors ligne, par la passerelle ou sans session ouverte de
 l'auteur ; une UV « Autre » sans débit d'`A-AUTRE-*` ; un achat au-dessus d'un seuil accepté sans preuve ou sans
 superviseur, ou validé par le caissier lui-même, ou avec un jeton rejoué, ou un jeton d'une autre requête ; un seuil
-relevé au-dessus du plafond du prestataire ; une session fermée sans déclaration d'un moyen utilisé ; un comptage qui
+relevé au-dessus du plafond du partenaire ; une session fermée sans déclaration d'un moyen utilisé ; un comptage qui
 révèle le théorique au caissier ; un `CASH_CLOSE` dont la dette ne vaut pas compté + déclarés ; une dette « Autre »
 qui laisse passer `SETTLING` ; un dépôt au-delà de la dette ; une perte écrite par une seule personne, deux fois, sur
-un achat rapproché, ou au-delà de la dette ; une photo lisible par un caissier, un superviseur, un autre prestataire,
+un achat rapproché, ou au-delà de la dette ; une photo lisible par un caissier, un superviseur, un autre partenaire,
 ou après l'effacement ; une photo dans un journal ; un démarrage en production sans `RECEIPT_KEYRING` ; un fichier
 non JPEG/PNG ou de plus de 2 Mio accepté ; `createCashTopup` encore servie ; un corps de fonction repris avec une
 différence non annoncée ; un `.sql` généré modifié ; une migration qui nomme un rôle.
@@ -144,9 +144,9 @@ Une restitution qui passe avec une casse confirmée différente du solde payé, 
 une écriture faite avant le refus ; une caution de mode C rendue ; une caution changée après la publication ; un
 versement préparé par une personne, pour un événement pas encore en `SETTLING`, avant sa date, en double, nul ou négatif ;
 une validation par un autre rôle que `PLATFORM_ADMIN`, au-delà du justificatif ; un résultat validé par la personne qui
-l'a saisi ; un prestataire qui valide, bloque ou règle son propre versement ; un jour fermé passé ou déjà utilisé qui se
-retire ; un jour fermé d'un autre prestataire lu ou écrit ; une redevance payée sans versement lié, deux fois, ou avec un
-montant différent ; un justificatif d'un prestataire lu par un autre ; `cashless_maint` qui lit un montant ou écrit au
+l'a saisi ; un partenaire qui valide, bloque ou règle son propre versement ; un jour fermé passé ou déjà utilisé qui se
+retire ; un jour fermé d'un autre partenaire lu ou écrit ; une redevance payée sans versement lié, deux fois, ou avec un
+montant différent ; un justificatif d'un partenaire lu par un autre ; `cashless_maint` qui lit un montant ou écrit au
 grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son échéance, en double ; une escalade avant le
 3e rappel ; un réglage d'enrôlement au-delà de 10 ; un texte manquant en es, it ou pt.
 
@@ -218,7 +218,7 @@ grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son �
   est effacé après 24 heures.
 - **Constats de WP14 (22/12/2026), pour WP15** : traduire `CL098` (aujourd'hui un `500`, 3 tests d'`operator-payout` rouges) ; appeler
   `enter_payout_result` et `validate_payout_result` ; `royalty_line_transition` a 7 arguments ; passer `operator_id` aux jours fermés du
-  prestataire ; planifier `ops_prepare_due_payouts` ; `Payout` du contrat exige `approval_request_id` et `approved_by`, absents d'un
+  partenaire ; planifier `ops_prepare_due_payouts` ; `Payout` du contrat exige `approval_request_id` et `approved_by`, absents d'un
   versement `PREPARED` : le signaler à l'orchestrateur avant de toucher au contrat ; un versement préparé n'a ni IBAN ni destinataire.
 - **Verrou du serveur de test (22/12/2026)** : `reset-db.sh`, tout rejeu de `roles.sql` ou `post-roles.sql` et toute mutation de droits
   passent par `bash <R>/docs/passation-RS/scripts/base-seule.sh <commande>` ; `pgtap-par.sh` prend ce verrou lui-même. Il attend son
@@ -299,7 +299,7 @@ grand livre hors de sa fonction ; un rappel envoyé après `CLOSED`, avant son �
   - dates en portugais illisibles (« 2 03, 05:00 », `formatDateTime` de `apps/back-office/src/lib/format`), antérieur à RS ;
   - avec WP15 fusionné : le motif d'un versement bloqué s'affiche au tableau de bord (`listPayouts?status=BLOCKED`).
   - vente faite après le dernier comptage : décidé, fermeture refusée (**ADR-421**), à coder par WP19.
-- **WP15 approuvé (22/12/2026)**. **WP16** : `approvals/payload-summary.tsx:211` montrerait le compte légal comme le prestataire (la demande
+- **WP15 approuvé (22/12/2026)**. **WP16** : `approvals/payload-summary.tsx:211` montrerait le compte légal comme le partenaire (la demande
   porte son identifiant avec `beneficiary_kind: LEGAL`) : lire `beneficiary_kind` d'abord, texte « Compte légal » ; `payouts-tab.tsx` ne
   compile plus (`approval_request_id`, `approved_by`, `beneficiary_party_id` nullables) ; l'organisateur reçoit `403` sur les versements,
   les droits et l'export en `PLATFORM` : ne pas lui montrer ces écrans dans ce modèle. **WP19** : `x-roles-matrix` est verte sur la lane m ;

@@ -59,9 +59,9 @@ changement de comportement.
 | `WALLET_REFUND`, `LATE_CLAIM`, `LATE_CHARGEBACK` | `ApprovalAction` | aucun |
 | `LATE_CHARGEBACK`, `CASH_TOPUP_OVER_LIMIT` | `Anomaly.kind` | aucun |
 | `REFUND_NOT_ALLOWED`, `REFUND_WINDOW_CLOSED`, `REFUND_ALREADY_OPEN`, `LATE_CLAIM_INVALID` | `ProblemCode` | aucun (`OTP_INVALID`, `OTP_RATE_LIMITED` gardés) |
-| réglages `refund_policy`, `cash_partial_refund_allowed` (prestataire), `refund_deadline`, `refund_new_number_*`, `cash_partial_refund_enabled` | configuration | refusés comme clés inconnues, à tout niveau |
+| réglages `refund_policy`, `cash_partial_refund_allowed` (partenaire), `refund_deadline`, `refund_new_number_*`, `cash_partial_refund_enabled` | configuration | refusés comme clés inconnues, à tout niveau |
 
-`cash_refund_single_max` et son maximum du prestataire restent : seuil de la caution rendue en
+`cash_refund_single_max` et son maximum du partenaire restent : seuil de la caution rendue en
 espèces.
 
 **Restes non retirés, à ignorer** : l'étiquette « App client » et le texte de `personal_phone`
