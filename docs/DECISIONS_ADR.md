@@ -4658,7 +4658,7 @@ parce que compromise, sans borne codée).
 
 > Anciennement ADR-100 de `SPEC_TERMINAUX_BORNES.md` (synthèse du 20/10/2026). **Reconstituée le 23/11/2026 depuis `SPEC_TERMINAUX_BORNES.md`** : la fiche d'origine n'a pas été retrouvée. Numéro attribué le 23/11/2026.
 
-- **Statut** : Acceptée (date d'origine non conservée, au plus tard le 20 octobre 2026). Modifiée par ADR-276 et **remplacée par ADR-416 (21/12/2026)**.
+- **Statut** : Acceptée (date d'origine non conservée, au plus tard le 20 octobre 2026). Modifiée par ADR-276 et **remplacée par ADR-431 (21/12/2026)**.
 - **Contexte.** Le contrat ne porte qu'un libellé (`CatalogItem.name`), alors que SPEC §8.1 et la table S18 en demandent deux (français et anglais) ; avec plusieurs langues, il fallait une règle (point T-13).
 - **Décision.** Libellé en français obligatoire, traductions facultatives dans les autres langues de l'app terminal, affichées dans la langue choisie ou en français à défaut.
 - **Conséquences.** `CatalogItem` reçoit des traductions facultatives.
@@ -7623,7 +7623,7 @@ Décision du porteur : 10/12/2026 ADR-341.
 
 ## ADR-404 — Fermeture du compte et copie des données par le support
 
-- **Statut** : **Remplacée par ADR-415 (21/12/2026).** Acceptée, décision du porteur du 18/12/2026 (audit, Q-D10-02, décision D-039).
+- **Statut** : **Remplacée par ADR-430 (21/12/2026).** Acceptée, décision du porteur du 18/12/2026 (audit, Q-D10-02, décision D-039).
 - **Décision.** Le festivalier demande au support la fermeture de son compte ou la copie de ses données ; l'app n'a pas d'écran pour cela.
 - **Risque accepté (OP-N375).** Traitement manuel, demandes oubliées. Les magasins d'applications demandent en général une suppression de compte dans l'app : la publication peut être refusée.
 - **Raison.** Choix du porteur ; la recommandation était un écran dans l'app.
@@ -7639,7 +7639,7 @@ Décision du porteur : 10/12/2026 ADR-341.
 
 ## ADR-406 — Deux environnements : démo et production
 
-- **Statut** : **Remplacée par ADR-413 (21/12/2026).** Acceptée, décision du porteur du 18/12/2026 (audit, Q-D12-02, décision D-042).
+- **Statut** : **Remplacée par ADR-428 (21/12/2026).** Acceptée, décision du porteur du 18/12/2026 (audit, Q-D12-02, décision D-042).
 - **Décision.** Pas d'environnement de recette. La recette, le test de charge, le test d'intrusion et l'essai de restauration se font sur la production avant son ouverture, puis ses données sont effacées.
 - **Risque accepté (OP-N376).** Le premier essai en configuration réelle se fait en production. Après l'ouverture, une correction n'est plus essayée nulle part en configuration de production.
 - **Raison.** Choix du porteur ; la recommandation était trois environnements.
@@ -7701,7 +7701,7 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Risque accepté.** C change le contrat avant RV, qui devait le négocier en une fois : RV repart du contrat après RS.
 - **Référence.** `PROMPTS-A-ENVOYER.md`, mission RS ; `PRD.md` §8.
 
-## ADR-413 — Trois environnements : démo, recette et production
+## ADR-428 — Trois environnements : démo, recette et production
 
 - **Statut** : Acceptée, décision du porteur du 21/12/2026. Remplace ADR-406 (décision du 18/12/2026, D-042). Lève OP-N376.
 - **Décision.** Trois environnements : la démo (mode développement, données fictives), une **recette** identique à la production (mêmes services, clés et comptes de test, données fictives) et la production. La recette de la V1, le test de charge, le test d'intrusion, l'essai de restauration et chaque migration se font en recette.
@@ -7709,14 +7709,14 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Conséquences.** Un second environnement à héberger et à tenir (coût, comptes distincts) ; la mission d'hébergement (HE) le crée. SPEC §15 (environnements), §16 critère 5. Aucune clé, compte ni donnée de la démo ou de la recette ne sert en production.
 - **Références.** SPEC §15 ; ADR-406 ; OP-N376 ; décision D-047.
 
-## ADR-414 — Accessibilité : WCAG 2.2 AA au back-office, règles propres aux terminaux
+## ADR-429 — Accessibilité : WCAG 2.2 AA au back-office, règles propres aux terminaux
 
 - **Statut** : Acceptée, décision du porteur du 21/12/2026. Modifie D-032 (18/12/2026) pour le back-office et pour l'app des terminaux.
 - **Décision.** Back-office : WCAG 2.2 niveau AA. App festivalier : WCAG 2.1 niveau AA, inchangé. App des terminaux : WCAG 2.1 niveau AA, plus des règles de terrain : retour visuel et sonore, ou vibration, à chaque succès et chaque échec ; texte lisible en taille ; contraste lisible en plein soleil ; aucune information portée par la couleur seule.
 - **Conséquences.** WCAG 2.2 ajoute des critères sur la taille des cibles et sur le focus : travail de plus au back-office, en plus des défauts OP-N251 et OP-N259. SPEC §15 (accessibilité), §16 critère 12.
 - **Références.** SPEC §15 ; D-032 ; OP-N251 ; OP-N259 ; décision D-048.
 
-## ADR-415 — Droits des personnes : copie des données et fermeture du compte par l'API
+## ADR-430 — Droits des personnes : copie des données et fermeture du compte par l'API
 
 - **Statut** : Acceptée, décision du porteur du 21/12/2026. Remplace ADR-404 (D-039). Modifie OP-N375.
 - **Décision.** Le contrat ajoute deux opérations pour le festivalier connecté : la copie de ses données, et la demande de fermeture du compte. Chacune exige un code à usage unique envoyé au numéro vérifié ; réponse dans les 30 jours. La fermeture s'appuie sur l'outil d'anonymisation (D-028). L'application a un écran pour chacune. Le support garde une procédure écrite pour les cas où l'application n'est pas utilisable.
@@ -7724,14 +7724,14 @@ Décision du porteur : 10/12/2026 ADR-341.
 - **Conséquences.** Deux opérations de plus au contrat, dans la mission v3 (D-030) ; mission AF (anonymisation) ; écrans dans l'application festivalier. Tant que le contrat n'est pas servi, la procédure du support s'applique.
 - **Références.** SPEC §13.5 ; ADR-404 ; OP-N375 ; D-028 ; décision D-049.
 
-## ADR-416 — Libellés du catalogue dans les cinq langues
+## ADR-431 — Libellés du catalogue dans les cinq langues
 
 - **Statut** : Acceptée, décision du porteur du 21/12/2026. Remplace ADR-274 (français obligatoire, traductions facultatives).
 - **Décision.** Chaque libellé du catalogue est fourni dans les cinq langues (français, anglais, espagnol, italien, portugais). Tant qu'une traduction manque sur des données existantes, l'affichage se replie sur le français.
 - **Conséquences.** `CatalogItem` du contrat reçoit les cinq libellés (mission v3, D-030) ; les écrans du catalogue du back-office demandent les cinq langues ; les anciennes données sont complétées.
 - **Références.** SPEC §15 (langues) ; ADR-274 ; ADR-276 ; décision D-050.
 
-## ADR-417 — Règles reprises de l'audit du 21/12/2026
+## ADR-432 — Règles reprises de l'audit du 21/12/2026
 
 - **Statut** : Acceptée, décision du porteur du 21/12/2026 (reprise des règles proposées pendant la comparaison de l'audit). Les règles décidées et pas encore codées portent « à coder » dans la SPEC.
 - **Décision.** Entrent dans la SPEC 1.5 : (1) le journal d'audit est scellé comme le grand livre ; (2) liste fermée de données interdites dans les journaux techniques, avec test ; (3) registre de menaces par composant avant la revue de conception externe ; (4) registre des sous-traitants et des flux, validé par le juriste ; (5) durées de conservation provisoires, à valider par le juriste ; (6) aucune donnée identifiante dans les lignes scellées ni dans le journal d'audit ; (7) acceptation des conditions enregistrée, consentement WhatsApp aligné avec le contrat ; (8) date de naissance et sexe facultatifs, jamais bloquants, aucune collecte pour un mineur déclaré ; (9) exigences de sécurité iOS : Keychain ou Secure Enclave, App Attest, base chiffrée ; (10) durées de session de référence relevées dans le serveur d'identité ; (11) inventaire des secrets, tous dans Secrets Manager ; (12) règle de migration en deux temps, essai sur copie, retour arrière écrit ; (13) politique de versions de terminal : minimum du protocole, deux versions acceptées, gel pendant `LIVE` ; (14) « un jour » = jour calendaire du fuseau de l'événement ; (15) disponibilité mesurable (99,9 % par événement, indisponibilité définie, aucun déploiement pendant `LIVE`) ; (16) profils de charge au-delà des ventes ; (17) topologie de production écrite avant la mission 13 ; (18) panne d'un prestataire de paiement : espèces seulement au guichet ; (19) code stable par refus hors ligne et messages en cinq langues, langue des messages sortants selon le destinataire ; (20) vecteurs communs pour les règles partagées SQL, TypeScript et Dart ; (21) suites de test normatives listées ; (22) critères d'acceptation 20 à 22 et lien de chaque critère 1 à 8 avec une étape de CI ; (23) versions minimales d'Android et d'iOS à fixer par la campagne de mesure ; (24) registre des risques `docs/RISQUES.md`.

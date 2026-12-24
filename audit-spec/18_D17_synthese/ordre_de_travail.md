@@ -11,6 +11,6 @@ Validé par le porteur le 18/12/2026 (D-046). Les étapes d'une même ligne peuv
 | 3 | **Mission d'hébergement** (D-035), double authentification (D-036), alertes (D-041) | Étape 1 ; région confirmée |
 | 4 | **Applications mobiles**, contre le contrat v3 | Contrat v3 figé, même avant la fin du code serveur |
 | 4 | **Petites missions** : contestation tardive, anonymisation (D-028), caution, versements, guichet « Autre », annulation d'un événement | Étape 3 |
-| 5 | **Recette V1**, en environnement de recette (ADR-413), puis test d'intrusion | Étapes 2 à 4, avis du juriste |
+| 5 | **Recette V1**, en environnement de recette (ADR-428), puis test d'intrusion | Étapes 2 à 4, avis du juriste |
 
 Le retrait de `LEGACY` passe avant la mission v3 : sinon chaque règle d'argent nouvelle s'écrit deux fois.

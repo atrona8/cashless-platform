@@ -1,6 +1,6 @@
 # Registre des risques
 
-> Créé le 21/12/2026 (ADR-417, D-055). Tenu à jour à chaque phase. Les actions viennent de `POINTS_OUVERTS.md` §7 ; les lignes ci-dessous sont les risques ouverts qu'elles couvrent.
+> Créé le 21/12/2026 (ADR-432, D-055). Tenu à jour à chaque phase. Les actions viennent de `POINTS_OUVERTS.md` §7 ; les lignes ci-dessous sont les risques ouverts qu'elles couvrent.
 
 | # | Risque | Effet | Mesure | Responsable | Suivi |
 |---|---|---|---|---|---|
@@ -12,4 +12,4 @@
 | R6 | Faille non vue à la conception | Fuite ou fraude | Revue de conception externe (action 6), registre de menaces, test d'intrusion (action 7) | Porteur du projet, auditeur | §13.6 |
 | R7 | Durées de conservation ou rôle juridique contestés | Blocage de la production | Liste de questions au juriste (D-038), durées provisoires à valider (D-053) | Porteur du projet | `audit-spec/11_D10_vie-privee-legal/questions_juriste.md` |
 | R8 | Panne d'un prestataire de paiement | Recharges impossibles | Espèces seulement au guichet, consigne écrite par fournisseur | Exploitation | §15 |
-| R9 | Fermeture du compte refusée par un magasin d'applications | App non publiée | Opérations de l'API et écrans (ADR-415) | Mission v3 | OP-N375 |
+| R9 | Fermeture du compte refusée par un magasin d'applications | App non publiée | Opérations de l'API et écrans (ADR-430) | Mission v3 | OP-N375 |

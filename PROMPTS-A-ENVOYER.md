@@ -2329,7 +2329,7 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 ## Mission 13 — Recette V1
 
 > **Audit (21/12/2026)** : critères et preuves dans SPECIFICATION §16 ; mesures à faire au §15 ; recette en environnement de recette
-> (ADR-413) ; liste de ce qui bloque : `audit-spec/18_D17_synthese/avant_premier_evenement_reel.md`. Les dettes « mission
+> (ADR-428) ; liste de ce qui bloque : `audit-spec/18_D17_synthese/avant_premier_evenement_reel.md`. Les dettes « mission
 > d'hébergement » citées ci-dessous sont portées par la mission **HE**.
 
 > **Hérité de la mission C (11/12/2026, ADR-351, ADR-352 ; OP-N324, OP-N325)** : **mission d'hébergement** : clé des photos
@@ -2657,7 +2657,7 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 > `ops_*`), N155 (IBAN), N271 (clé SMTP), N278 (anti-SSRF), N321 (clés réelles de la démo à retirer), N322 (compte de service
 > Keycloak limité), N323 (droits du coffre), N324 et N326 (clés des photos). Aussi : N132 (alertes) et N376 (recette en production).
 
-- [ ] /spec-kitty.specify Mise en production (SPECIFICATION §2.3, §3.3, §12.2, §13, §15 ; ADR-402, ADR-403, ADR-405, ADR-413) : clés au KMS, coffre et droits IAM séparés ; aiguillage vers les 12 processus ; double authentification des administrateurs ; sauvegarde continue, base de secours et seconde région ; alertes critiques à deux personnes d'astreinte ; guide d'exploitation et fiches d'incident ; configuration PSP au nom de la plateforme (OP-N237).
+- [ ] /spec-kitty.specify Mise en production (SPECIFICATION §2.3, §3.3, §12.2, §13, §15 ; ADR-402, ADR-403, ADR-405, ADR-428) : clés au KMS, coffre et droits IAM séparés ; aiguillage vers les 12 processus ; double authentification des administrateurs ; sauvegarde continue, base de secours et seconde région ; alertes critiques à deux personnes d'astreinte ; guide d'exploitation et fiches d'incident ; configuration PSP au nom de la plateforme (OP-N237).
 - [ ] /spec-kitty.plan Commencer par la liste des dettes et leur test de levée ; `PRODUCTION_ENABLED_SERVICES` service par service, après l'essai réel de chacun ; essai de restauration chronométré ; délai de connexion HTTP accordé avec le répartiteur (ADR-396) ; coût à soumettre au porteur avant toute ressource payante ; visibilité du dépôt à revoir.
 - [ ] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission [slug réel : hebergement-…]
