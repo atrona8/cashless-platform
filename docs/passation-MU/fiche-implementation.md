@@ -92,3 +92,10 @@ Gardes à relancer selon le diff : `tests_execute_grants.sql`, `tests_definer_se
 - 24/12/2026 (WP02) : aucune route ne crée une configuration PSP au nom de la plateforme (OP-N237, mission HE). Les tests, la
   démonstration (WP12) et le parcours de WP14 l'insèrent en préparation, comme `platform-fixtures.ts`. `preuves.md` le dit :
   SC-003 est prouvé **à partir d'une configuration PSP déjà en place**.
+- 24/12/2026 (WP06) : le scénario passe de 46 à 41 transactions et ses numéros changent. `statements-world` (WP16) cite encore les
+  anciens numéros 30 à 46 ; `closing-order` et `accounting-export` sont à revoir (WP05, WP16). Avant WP05 et WP16, fusionner aussi
+  la lane f : `merge-deps.sh e f`, une fois WP06 approuvé.
+- 24/12/2026 (WP06) : `tests_event_ledger.sql`, « 24 comptes communs » passe à 25 (`C-CONVERSION`) dès que les lanes c et f se
+  rejoignent. WP07 fait cette retouche hors carte ; WP03 n'y touche pas, son scénario est encore l'ancien.
+- 24/12/2026 (WP06) : `calculator.ts` force encore `LEGACY` (WP09) ; README et SPEC citent `--from-xlsx`, retiré, et l'ancien état
+  final du scénario (WP15).
