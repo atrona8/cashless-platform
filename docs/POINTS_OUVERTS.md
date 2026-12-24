@@ -5237,9 +5237,8 @@ au §5.7, vocabulaire du remboursement retiré de `sync_protocol.md`. Restent à
   le versement échoué. Constaté dans le scénario (99 608, 17 lignes puis une seule), confirmé par le relecteur de WP06.
   Antérieur à MU (`0089_payout_failed_second_person.sql`, `0108_platform_views_payout.sql`, `0140_payout_schedule.sql`).
   Aucun montant faux, aucun droit élargi.
-- **OP-N390, recul de l'horloge de la base et versions de configuration.** Ouvert, sans urgence. `config_version_assign` et
-  `contract_version_assign` (`0007_configuration.sql`) refusent en `CL001` une version datée avant la précédente. Si
-  l'horloge du serveur recule entre deux écritures rapprochées, la seconde est refusée alors qu'elle est légitime ; un
-  nouvel essai passe. Vu sur le poste de test (reculs de 0,1 à 0,2 s) : `idempotency.spec` échoue alors par moments.
-  Établi par le relecteur de WP04, antérieur à MU. Aucun montant ni droit touché. À faire hors de MU : dater la route de
-  test au plus tôt à la version précédente, et surveiller la synchronisation d'horloge en production.
+- **OP-N390, `idempotency.spec` instable quand l'horloge de la base recule.** Ouvert, sans urgence, test seul. La route de
+  test (`test-route.module.ts`) date sa version de configuration à `now()` ; si l'horloge du poste recule entre deux
+  écritures (0,1 à 0,2 s mesurées), `config_version_assign` refuse la seconde en `CL001` (422). Établi par le relecteur de
+  WP04, antérieur à MU. La production n'est pas touchée : `cascade.service.ts` prend au plus tôt la date de la version
+  précédente, et la date d'un contrat est saisie. À faire hors de MU : dater la route de test de la même façon.
