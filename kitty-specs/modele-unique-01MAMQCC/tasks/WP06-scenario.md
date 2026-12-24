@@ -1,6 +1,6 @@
 ---
 work_package_id: WP06
-title: "Scénario de référence dans le modèle unique"
+title: Scénario de référence dans le modèle unique
 dependencies:
 - WP02
 requirement_refs:
@@ -11,6 +11,9 @@ requirement_refs:
 planning_base_branch: feat/modele-unique
 merge_target_branch: feat/modele-unique
 branch_strategy: Planning artifacts for this mission were generated on feat/modele-unique. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/modele-unique unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-modele-unique-01MAMQCC
+base_commit: e75f0972069eeda995fc55e4856c5f43dd890c40
+created_at: '2026-12-24T20:47:12.229704+00:00'
 subtasks:
 - T026
 - T027
@@ -35,7 +38,7 @@ owned_files:
 - packages/ledger-sql/gen_golden.py
 - packages/ledger-sql/scenario_reference_test.sql
 - packages/ledger-sql/moteur_ecritures_reference.py
-- "apps/api/test/scenario/**"
+- apps/api/test/scenario/**
 - docs/passation-MU/protection/WP06.md
 role: implementer
 ---
