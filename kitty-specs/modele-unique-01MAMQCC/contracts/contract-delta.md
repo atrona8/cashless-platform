@@ -28,7 +28,8 @@ mentions de `LEGACY` et de « modèle `PLATFORM` » partent. Le code `OTHER_PAYM
 | A4 | Schémas `PspSettlement`, `PspSettlementPage` | Demande, PSP, montant, référence, auteur, valideur, écriture produite |
 
 Refus d'A1 avec des codes existants, aucun `ProblemCode` nouveau : autre rôle `403 FORBIDDEN` ; grand livre inconnu `404` ; PSP sans compte
-dans ce grand livre, montant nul ou référence vide `422 VALIDATION_FAILED` ; référence déjà enregistrée pour ce PSP `409 CONFLICT_STATE`.
+dans ce grand livre, montant nul ou référence vide `422 VALIDATION_FAILED` ; référence déjà enregistrée pour ce PSP `409 CONFLICT_STATE` ;
+connexion trop ancienne `401 REAUTH_REQUIRED`. À l'approbation, l'auteur de la demande reçoit `403 FORBIDDEN` et la demande reste `PENDING`.
 Un montant supérieur au solde du PSP au moment de l'exécution fait passer la demande à `FAILED`, sans écriture.
 
 Le solde de chaque PSP par événement se lit déjà par `getPlatformCashPosition`.

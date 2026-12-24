@@ -30,6 +30,8 @@ execution_mode: code_change
 model: sonnet
 owned_files:
 - apps/api/test/support/conforming-ledger.ts
+- apps/api/test/support/fake-customer.ts
+- "apps/api/test/integration/end-to-end/device-auth-cases/**"
 - apps/api/test/support/cash-fixtures.ts
 - apps/api/test/support/media-fixtures.ts
 - apps/api/test/support/edge-fixtures.ts

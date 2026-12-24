@@ -85,6 +85,7 @@ owned_files:
 - packages/ledger-sql/tests/tests_receipts_gaps_loss.sql
 - packages/ledger-sql/tests/tests_user_profile_functions.sql
 - packages/ledger-sql/tests/tests_vendor_session_key.sql
+- packages/ledger-sql/tests/tests_offline_rights.sql
 role: implementer
 ---
 # WP03 : Suites de la base dans le modèle unique

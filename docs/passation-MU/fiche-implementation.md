@@ -13,7 +13,7 @@ caisses et le transit (ADR-407, ADR-313). L'ancien modèle `LEGACY` disparaît d
 back-office, du scénario et de la démonstration. Une seule règle d'argent est ajoutée : le virement d'un PSP vers la banque, à
 deux administrateurs de la plateforme (ADR-429). Le schéma complet est produit depuis les migrations (ADR-400).
 
-Ordre : WP01 (contrat) et WP02 (garde en base) d'abord ; WP03 à WP06 remettent les tests au vert ; WP07 et WP09 retirent les
+Ordre : WP01 (contrat) et WP02 (garde en base) d'abord ; WP03 à WP06 et WP16 remettent les tests au vert ; WP07 et WP09 retirent les
 doubles cas ; WP08, WP10, WP11 livrent le virement PSP ; WP12 la démonstration ; WP13 supprime la colonne ; WP14 et WP15 ferment.
 
 ## Démarrer
@@ -58,7 +58,7 @@ doubles cas ; WP08, WP10, WP11 livrent le virement PSP ; WP12 la démonstration 
   Aucun test en tâche de fond, aucun `pkill`.
 - **Échecs connus, sans lien avec MU** : `tests_9b_rights`, `tests_14k_rights`, `tests_refund_drops` (un rôle de trop sur ce serveur) ;
   `claim-code-order.spec.ts` (délai de 5 s sous charge) ; `auth-keys`, `migrate-lock`, `vendor-pin-bounds` sous charge.
-- **Rouge attendu entre lots** : après WP02, une suite reste rouge jusqu'au lot qui la possède (WP03 à WP06). Nomme-la dans ta note.
+- **Rouge attendu entre lots** : après WP02, une suite reste rouge jusqu'au lot qui la possède (WP03 à WP06, WP16). Nomme-la dans ta note.
 
 ## Fin d'implémentation
 

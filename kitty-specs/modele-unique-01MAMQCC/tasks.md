@@ -9,8 +9,8 @@ Sources : `spec.md`, `plan.md`, `interfaces.md` (noms, codes, fichiers partagés
 ```mermaid
 flowchart LR
     WP02 --> WP03 & WP04 & WP06
-    WP04 --> WP05
-    WP03 & WP05 & WP06 --> WP07
+    WP04 --> WP05 --> WP16
+    WP03 & WP16 & WP06 --> WP07
     WP01 & WP07 --> WP09
     WP07 --> WP08
     WP08 & WP09 --> WP10
@@ -20,7 +20,7 @@ flowchart LR
 
 En parallèle : WP01 et WP02 ; puis WP03, WP04 et WP06 ; puis WP08 et WP09 ; puis WP11 et WP12. Chaque lot a sa base.
 
-**Rouge attendu** : WP02 fait échouer des suites que WP03 à WP06 remettent au vert ; WP01 déclare deux opérations que WP10 sert. Rien ne va vers `main` avant la fin.
+**Rouge attendu** : WP02 fait échouer des suites que WP03 à WP06 et WP16 remettent au vert ; WP01 déclare deux opérations que WP10 sert. Rien ne va vers `main` avant la fin.
 
 **Relecture par une personne avant la fusion** : WP02, WP06, WP07, WP08, WP09, WP10 et le relais de WP11 (argent, droits de la base, accès de la plateforme).
 
@@ -109,6 +109,9 @@ Suivi : `spec-kitty agent tasks mark-status Txxx --status done --mission modele-
 | T077 | Référence et diagrammes | WP15 |  |
 | T078 | PRD et prompts | WP15 |  |
 | T079 | Relecture d'ensemble | WP15 |  |
+| T080 | Mesure | WP16 |  |
+| T081 | Remise au vert | WP16 |  |
+| T082 | Table et preuve | WP16 |  |
 
 ## Work Packages
 
@@ -233,7 +236,7 @@ Depends on WP02
 
 - **Prompt** : `tasks/WP07-base-fonctions.md`
 - **Phase** : Phase 3 - Retrait
-- **Dépendances** : WP03, WP05, WP06
+- **Dépendances** : WP03, WP05, WP06, WP16
 - **But** : Plus aucune fonction ni vue ne lit `funds_model`. Pour un événement du modèle unique, chaque résultat est identique, à l'octet près.
 - **Exigences** : FR-003, FR-004, C-001, C-002
 - **Fini quand** : Aucun objet ne lit plus `funds_model`, hors les deux exceptions ; Droits identiques : `tests_execute_grants.sql` verte sans changement ; Suites de la base et suites d'argent de l'API vertes.
@@ -248,7 +251,7 @@ T035 Couverture, position, dette (WP07)
 T036 Versements (WP07)
 T037 Comparaison et mesure (WP07)
 
-Depends on WP03, WP05, WP06
+Depends on WP03, WP05, WP06, WP16
 
 ### WP08 : Base : virement PSP vers la banque
 
@@ -411,3 +414,21 @@ T078 PRD et prompts (WP15)
 T079 Relecture d'ensemble (WP15)
 
 Depends on WP14
+
+### WP16 : Tests de l'API : reste des suites et batterie complète
+
+- **Prompt** : `tasks/WP16-tests-api-3.md`
+- **Phase** : Phase 2 - Tests au vert
+- **Dépendances** : WP05
+- **But** : Toutes les suites de l'API sont vertes dans le modèle unique, avant le retrait des doubles cas.
+- **Exigences** : FR-007, NFR-005
+- **Fini quand** : Batterie complète de l'API verte, hors échecs connus ; nombre de tests expliqué.
+- **Risque principal** : Les suites d'isolement et de rôles sont ici : aucune attente de refus ne faiblit.
+
+**Sous-tâches** :
+
+T080 Mesure (WP16)
+T081 Remise au vert (WP16)
+T082 Table et preuve (WP16)
+
+Depends on WP05

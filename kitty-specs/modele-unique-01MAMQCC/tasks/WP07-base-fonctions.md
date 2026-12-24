@@ -4,6 +4,7 @@ title: "Base : fonctions et vues sans double cas"
 dependencies:
 - WP03
 - WP05
+- WP16
 - WP06
 requirement_refs:
 - FR-003
@@ -60,7 +61,7 @@ Plus aucune fonction ni vue ne lit `funds_model`. Pour un événement du modèle
 ## Branch Strategy
 
 Planification et fusion finale : `feat/modele-unique`. Le worktree de la lane est attribué d'après `lanes.json`.
-Dépend de WP03, WP05, WP06 : `bash <R>/docs/passation-MU/scripts/merge-deps.sh <lettre>` d'abord.
+Dépend de WP03, WP05, WP06, WP16 : `bash <R>/docs/passation-MU/scripts/merge-deps.sh <lettre>` d'abord.
 
 ```bash
 LC_ALL=C LANG=C spec-kitty agent action implement WP07 --agent claude --mission modele-unique-01MAMQCC

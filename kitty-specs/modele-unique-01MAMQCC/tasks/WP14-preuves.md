@@ -83,7 +83,7 @@ LC_ALL=C LANG=C spec-kitty agent action implement WP14 --agent claude --mission 
 
 ## Sous-tâche T074 : Rapport
 
-- `preuves.md` : un tableau critère, preuve, commande, résultat. Ce qui n'a pas pu être vérifié est écrit comme tel.
+- `preuves.md` : un tableau critère, preuve, commande, résultat, dont la comparaison des écrans faite par WP11 (FR-014). Ce qui n'a pas pu être vérifié est écrit comme tel.
 
 ## Definition of Done
 
