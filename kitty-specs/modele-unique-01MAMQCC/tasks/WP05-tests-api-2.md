@@ -10,6 +10,9 @@ requirement_refs:
 planning_base_branch: feat/modele-unique
 merge_target_branch: feat/modele-unique
 branch_strategy: Planning artifacts for this mission were generated on feat/modele-unique. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/modele-unique unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-modele-unique-01MAMQCC
+base_commit: c2b38e7463eda083a7c26263977ef2a1cb6ac210
+created_at: '2026-12-24T22:47:41.890110+00:00'
 subtasks:
 - T021
 - T022
@@ -29,20 +32,20 @@ create_intent:
 execution_mode: code_change
 model: sonnet
 owned_files:
-- "apps/api/test/integration/payouts/**"
-- "apps/api/test/integration/topups/**"
-- "apps/api/test/integration/reversals/**"
-- "apps/api/test/integration/platform-conversion/**"
-- "apps/api/test/integration/royalty/**"
-- "apps/api/test/integration/cash-sessions/**"
-- "apps/api/test/integration/closing/**"
-- "apps/api/test/integration/other-payments/**"
-- "apps/api/test/integration/receipts/**"
-- "apps/api/test/integration/reconciliation/**"
-- "apps/api/test/integration/psp-configurations/**"
-- "apps/api/test/integration/configuration/**"
-- "apps/api/test/integration/events/**"
-- "apps/api/test/integration/notifications/**"
+- apps/api/test/integration/payouts/**
+- apps/api/test/integration/topups/**
+- apps/api/test/integration/reversals/**
+- apps/api/test/integration/platform-conversion/**
+- apps/api/test/integration/royalty/**
+- apps/api/test/integration/cash-sessions/**
+- apps/api/test/integration/closing/**
+- apps/api/test/integration/other-payments/**
+- apps/api/test/integration/receipts/**
+- apps/api/test/integration/reconciliation/**
+- apps/api/test/integration/psp-configurations/**
+- apps/api/test/integration/configuration/**
+- apps/api/test/integration/events/**
+- apps/api/test/integration/notifications/**
 - docs/passation-MU/protection/WP05.md
 role: implementer
 ---
