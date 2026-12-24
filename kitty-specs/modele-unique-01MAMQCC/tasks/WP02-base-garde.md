@@ -11,6 +11,9 @@ requirement_refs:
 planning_base_branch: feat/modele-unique
 merge_target_branch: feat/modele-unique
 branch_strategy: Planning artifacts for this mission were generated on feat/modele-unique. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/modele-unique unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-modele-unique-01MAMQCC
+base_commit: 4f2f4f7a1b9f99bb485164bb8eee7f120f327f2d
+created_at: '2026-12-24T20:13:23.717769+00:00'
 subtasks:
 - T006
 - T007
