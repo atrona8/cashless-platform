@@ -110,3 +110,11 @@ Gardes à relancer selon le diff : `tests_execute_grants.sql`, `tests_definer_se
 - 24/12/2026 (relecture WP03), retouches sans urgence, confiées à WP07 : `tests_payouts.sql:352`, préférer `"LEGAL"` + `85a002` pour le
   « bénéficiaire d'un autre prestataire » (presque un doublon aujourd'hui) ; ajouter à `protection/WP03.md` le test retiré « le grand
   livre recopie le modèle » (`tests_platform_ledger.sql`).
+- 24/12/2026 (relecture WP04) : tout montage passe par `conforming-ledger.ts`. `fundWallet` exige `C-CONVERSION`, donc un grand livre
+  ouvert par `open_event_ledger`, et date par défaut à l'horloge de l'hôte (0,19 s d'écart mesuré avec la base) : WP05 le fait dater
+  par la base (`coalesce($n, now())`, retouche hors carte) ; pour une fenêtre de temps, passer `occurredAt` lu en base.
+- 24/12/2026 (relecture WP04) : WP05 retire `fundsModel` et `usePlatformEvent` de `cash-fixtures.ts`, s'ils n'ont plus d'usage.
+- 24/12/2026 (relecture WP04) : un `CL001` (422) isolé sur `config_version`, dont `idempotency.spec`, vient d'un recul d'horloge de la
+  base (OP-N390), pas de MU : rejouer la suite seule et le noter. Les suites `migrate-*` touchent aux rôles : seules, en série, sous
+  `base-seule.sh`. Suites de latence : `snapshot-latency` est restée bloquée et `device-latency` était rouge, sans comparaison avec le
+  départ ; WP16 les joue seules et compare.
