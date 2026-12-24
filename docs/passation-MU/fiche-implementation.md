@@ -118,3 +118,16 @@ Gardes à relancer selon le diff : `tests_execute_grants.sql`, `tests_definer_se
   base (OP-N390), pas de MU : rejouer la suite seule et le noter. Les suites `migrate-*` touchent aux rôles : seules, en série, sous
   `base-seule.sh`. Suites de latence : `snapshot-latency` est restée bloquée et `device-latency` était rouge, sans comparaison avec le
   départ ; WP16 les joue seules et compare.
+- 25/12/2026 (relecture WP05), pour **WP16** : `invariants-cloture/concurrency.spec.ts` garde 4 tests rouges, à réécrire sur des lignes
+  `PLATFORM` et `LEGAL` : 50 validations d'un lot ; 50 saisies puis 50 validations d'un résultat (résultat contraire tardif refusé) ;
+  50 rejeux d'une demande (filtrer par grand livre et montant) ; SC-002 : au-delà du droit, cumul de deux lots en parallèle, puis après
+  `FAILED` recrédité (+1 refusé, lot exact accepté, 1 de plus refusé), auteur différent du valideur ; invariant 2.
+- 25/12/2026 (relecture WP05), retouches confiées à **WP16** : `suspendPlatformConfig` sans couper les déclencheurs (un `UPDATE` simple
+  passe) ; `payout-export.spec.ts`, ajouter « `OPERATOR_ADMIN` seul : 403 » sur le lot forgé ; `operator-payout.spec.ts` test 5, vérifier
+  le motif et pas seulement `FAILED` ; `protection/WP05.md`, corriger « montage seul » (export) et « 403 partout » (OP-N391).
+- 25/12/2026 (relecture WP05), pour **WP07** : garder `CL055`, `CL098`, `CL099`, `CL101` et leurs tests.
+- 25/12/2026 (relecture WP05), pour **WP09** : corriger OP-N391 (retirer `ORGANIZER_ADMIN` de `PAYOUT_ROLES` et des bénéficiaires disparus ;
+  test d'abord : 403 ou 404 à la lecture seule et absence de la liste ; `payout-mixed-visibility` fige aujourd'hui le 200, à inverser).
+  Garder `OPERATOR_ADMIN` seul en lecture. Contrôle de rôle de l'export (`payouts.service.ts`, vers 267) : le garder. Attentes
+  `funds_model` à reprendre : `events.spec.ts` 179 et 281-299, `platform-reads.spec.ts` 61-85, `cascade.spec.ts` 180-183.
+- 25/12/2026 : OP-N392 (suspension d'une configuration PSP de la plateforme) attend le porteur : ne rien coder.

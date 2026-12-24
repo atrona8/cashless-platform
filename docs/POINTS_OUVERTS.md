@@ -5242,3 +5242,14 @@ au §5.7, vocabulaire du remboursement retiré de `sync_protocol.md`. Restent à
   écritures (0,1 à 0,2 s mesurées), `config_version_assign` refuse la seconde en `CL001` (422). Établi par le relecteur de
   WP04, antérieur à MU. La production n'est pas touchée : `cascade.service.ts` prend au plus tôt la date de la version
   précédente, et la date d'un contrat est saisie. À faire hors de MU : dater la route de test de la même façon.
+- **OP-N391, l'organisateur lit la demande d'approbation d'un versement.** À corriger dans MU (WP09). Un `ORGANIZER_ADMIN`
+  reçoit 200 sur `GET /approval-requests/{id}` et dans la liste pour un lot vers la redevance ou le compte légal : montants,
+  moyens, bénéficiaires, IBAN et numéro masqués. Il ne peut pas décider. SPEC §11.4 l'écarte des versements. Cause :
+  `PAYOUT_ROLES` (`payout-action.ts`) admet encore son rôle, et `canSee` (`approval.service.ts`) ne regarde que ce rôle.
+  Antérieur à MU (OP-N160 b, limité alors aux lots mixtes). Correction : retirer le rôle, donc réduction de droits.
+- **OP-N392, personne ne peut suspendre une configuration PSP de la plateforme.** Ouvert, à trancher par le porteur.
+  `requestPspConfigurationChange` répond 403 à un `OPERATOR_ADMIN` (« exige un `PLATFORM_ADMIN` ») et 403 à un
+  `PLATFORM_ADMIN` (action réservée au rôle de prestataire) ; la base refuse qu'une personne cumule les deux
+  (`role_assignment_guard`, `0128`). Seul un accès direct à la base le permet. Risque : un compte PSP compromis ne se coupe
+  pas depuis l'application, alors que tous les événements du modèle unique utilisent ces comptes. Antérieur à MU ; la
+  création et l'activation ont la même limite (OP-N237, mission HE).
