@@ -87,3 +87,8 @@ Gardes à relancer selon le diff : `tests_execute_grants.sql`, `tests_definer_se
   viennent d'autres missions : ne pas y toucher.
 - 24/12/2026 : découper les longues suites en parts indépendantes, lancées ensemble, chacune sur sa base ; deux agents au moins
   se partagent la machine (8 cœurs, 16 Go) : au plus 3 processus de test par agent. Ne retirer aucun test pour aller plus vite.
+- 24/12/2026 (WP02) : `tests_refund_drops.sql` (tests 25 et 26) revient aussi à WP03, en retouche hors carte ; son test 44 reste un
+  échec connu. `offline_snapshot_source_no_stats` et `edge_media_to_pack` (38) cèdent sous charge : les rejouer seules.
+- 24/12/2026 (WP02) : aucune route ne crée une configuration PSP au nom de la plateforme (OP-N237, mission HE). Les tests, la
+  démonstration (WP12) et le parcours de WP14 l'insèrent en préparation, comme `platform-fixtures.ts`. `preuves.md` le dit :
+  SC-003 est prouvé **à partir d'une configuration PSP déjà en place**.
