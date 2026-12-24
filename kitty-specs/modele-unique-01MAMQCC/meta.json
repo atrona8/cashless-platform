@@ -13,5 +13,7 @@
   "purpose_tldr": "Retirer l'ancien modele d'argent LEGACY : une seule facon de detenir et de compter les fonds.",
   "slug": "modele-unique-01MAMQCC",
   "target_branch": "feat/modele-unique",
-  "topology": "coord"
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-24T20:12:29.917215+00:00"
 }

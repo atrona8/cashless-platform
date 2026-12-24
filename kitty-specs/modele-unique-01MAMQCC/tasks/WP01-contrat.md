@@ -1,6 +1,6 @@
 ---
 work_package_id: WP01
-title: "Contrat d'API sans l'ancien modèle, virement PSP ajouté"
+title: Contrat d'API sans l'ancien modèle, virement PSP ajouté
 dependencies: []
 requirement_refs:
 - FR-004
@@ -11,6 +11,9 @@ requirement_refs:
 planning_base_branch: feat/modele-unique
 merge_target_branch: feat/modele-unique
 branch_strategy: Planning artifacts for this mission were generated on feat/modele-unique. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/modele-unique unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-modele-unique-01MAMQCC
+base_commit: cb600111a367dca0d0dc40aa90f920ef1e7c99ee
+created_at: '2026-12-24T20:12:41.221504+00:00'
 subtasks:
 - T001
 - T002
@@ -32,9 +35,9 @@ create_intent:
 execution_mode: code_change
 model: sonnet
 owned_files:
-- "packages/contracts/**"
-- "tools/contract-stability/**"
-- "apps/api/test/unit/contracts/**"
+- packages/contracts/**
+- tools/contract-stability/**
+- apps/api/test/unit/contracts/**
 - docs/notes/equipe-terminal-mission-MU.md
 - docs/notes/equipe-festivalier-mission-MU.md
 role: implementer
