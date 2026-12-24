@@ -2681,7 +2681,7 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 >
 > **Décisions du porteur du 24/12/2026** : (1) `funds_model` quitte le contrat d'API dans MU, sans attendre RV (ADR-428) ; (2) MU
 > livre l'enregistrement du **virement PSP → banque** (`PSP_SETTLEMENT`), qu'aucune route n'écrit : demande et approbation par deux
-> `PLATFORM_ADMIN` distincts (ADR-429, OP-N387) ; (3) ordre : MU, AL, PE, puis les changements du collaborateur. La liste exacte
+> `PLATFORM_ADMIN` distincts (ADR-429, ADR-430, OP-N387) ; (3) ordre : MU, AL, PE, puis les changements du collaborateur. La liste exacte
 > des retraits et ajouts du contrat est soumise au porteur au plan, avant le code ; la note aux équipes n'est envoyée que par lui.
 >
 > **Fichiers d'argent à faire relire par une personne** : `post_transaction`, vues de position et de versement, générateurs.

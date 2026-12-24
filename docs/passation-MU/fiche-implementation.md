@@ -82,4 +82,4 @@ Gardes à relancer selon le diff : `tests_execute_grants.sql`, `tests_definer_se
 
 ## Consignes ajoutées en cours de mission
 
-(Complété par l'orchestrateur.)
+- 24/12/2026 : le porteur accepte l'accès P10 (ADR-430, OP-N388), pour `PSP_SETTLEMENT` seule, `PLATFORM_ADMIN`, connexion récente.

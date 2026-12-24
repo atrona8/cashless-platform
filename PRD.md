@@ -817,7 +817,7 @@ OP-N46, OP-N50 et OP-N54 proposées par l'agent et confirmées par le porteur le
 - MU. Modèle d'argent unique : retrait de `LEGACY`, scénario de référence réécrit, schéma consolidé (ADR-407, ADR-400). Décisions
   du 24/12/2026 : `funds_model` retiré du contrat d'API dans la mission (ADR-428) ; **virement d'un PSP vers la banque de la
   plateforme** enregistré par deux administrateurs de la plateforme, avec montant net et référence bancaire, jamais au-delà du
-  solde du PSP (ADR-429, OP-N387) : sans lui, l'argent d'une carte ne peut pas être versé au prestataire.
+  solde du PSP (ADR-429, ADR-430, OP-N387) : sans lui, l'argent d'une carte ne peut pas être versé au prestataire.
 - RV. Revue v3 : publication et contrat négocié, hors ligne par événement, et tous les changements du contrat d'API de l'audit.
 - HE. Hébergement et production : dettes de sécurité levées, second facteur, reprise en 1 heure, alertes, guide d'exploitation.
   Obligatoire avant tout argent réel.

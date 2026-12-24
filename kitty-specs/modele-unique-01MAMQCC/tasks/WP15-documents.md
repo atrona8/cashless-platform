@@ -74,7 +74,7 @@ LC_ALL=C LANG=C spec-kitty agent action implement WP15 --agent claude --mission 
 ## Sous-tâche T076 : Décisions et points ouverts
 
 - ADR-407, ADR-400, ADR-428, ADR-429 : « codée par MU ». ADR-397 : l'écart de l'ancien modèle est levé. OP-N387 levé, avec sa preuve. OP-N237 : le virement PSP est servi ; le passage en créance et la configuration PSP restent ouverts.
-- Un ADR nouveau pour l'accès de la plateforme à la seule demande `PSP_SETTLEMENT` (plan, P10) : risque, raison, borne, test. Les ADR passés ne se réécrivent pas.
+- ADR-430 (accès de la plateforme à la seule demande `PSP_SETTLEMENT`) : « codée par MU », test cité. OP-N388 ne se lève qu'après la relecture par une personne. Les ADR passés ne se réécrivent pas.
 
 ## Sous-tâche T077 : Référence et diagrammes
 

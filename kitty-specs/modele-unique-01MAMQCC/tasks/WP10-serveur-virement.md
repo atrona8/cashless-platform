@@ -120,7 +120,7 @@ LC_ALL=C LANG=C spec-kitty agent action implement WP10 --agent claude --mission 
 ## Risques et sécurité
 
 - **À faire relire par une personne** : `approval-target.ts`, `approval.controller.ts`, `psp-settlement-action.ts`.
-- **Accord du porteur requis avant de coder l'accès P10** : sans trace de cet accord dans la fiche commune, arrête-toi sur ce point et continue le reste.
+- **Accès P10 accepté par le porteur le 24/12/2026 (ADR-430, OP-N388)**, dans ces bornes exactes ; tout élargissement lui est soumis avant d'être codé.
 - L'accès P10 est le point sensible : il ne doit ouvrir aucune autre demande d'un prestataire. S'il faut un droit de base nouveau, arrête et signale.
 - Tout écart qui affaiblit la sécurité est soumis au porteur avant d'être codé.
 

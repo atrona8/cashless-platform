@@ -7913,3 +7913,12 @@ admise par la base (ADR-419, OP-N379) ; argent reçu après une perte (OP-N384) 
 - **Rôles.** Choix de l'agent, le plus strict : l'argent est à la plateforme (ADR-313), donc ni le prestataire ni l'organisateur n'y ont accès.
 - **Risque.** Nouvelle opération d'argent : à faire relire par une personne. Limite connue : un virement qui regroupe plusieurs événements se saisit événement par événement.
 - **Portée par** : mission MU.
+
+## ADR-430 — La plateforme atteint une demande de virement PSP rattachée à un prestataire, pour cette seule action
+
+- **Statut** : Acceptée, décision du porteur du 24/12/2026 (mission MU, plan P10). **À coder.** Complète ADR-429 ; même procédé qu'ADR-413.
+- **Contexte.** `/approval-requests` ne sert à une personne de la plateforme que les demandes de la plateforme (OP-N237). Une demande `PSP_SETTLEMENT` est rattachée au prestataire du grand livre : sans accès, le second `PLATFORM_ADMIN` ne pourrait pas l'approuver.
+- **Décision.** Pour lire, approuver ou refuser une demande par son identifiant, le serveur retrouve le prestataire en base, seulement si l'action est `PSP_SETTLEMENT`. `PLATFORM_ADMIN` seul, connexion récente exigée. La liste `/approval-requests` et toutes les autres actions ne changent pas.
+- **Option écartée.** Ne pas ouvrir l'accès : le virement resterait impossible par l'API.
+- **Risque.** Droit plus large (OP-N388) : un défaut du filtre montrerait à la plateforme d'autres demandes d'un prestataire. Bornes : un test de refus par autre action, qui échoue si l'accès s'élargit ; relecture par une personne avant la fusion.
+- **Portée par** : mission MU, lot WP10.
