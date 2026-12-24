@@ -64,13 +64,13 @@ rôle `app_probe`, donc ne prouve rien sur `cashless_app`. Aussi `tests_event_le
   (c) retrait des INSERT/UPDATE directs sur `edge_gateway` ; (d) `tenant_of_gateway` reste refusée (bien).
 - Lacunes fonctionnelles (nouvelles fonctions, migration 0058 ou suivantes, `SECURITY DEFINER`, `search_path = public, pg_temp`, EXECUTE
   retiré à PUBLIC, liste nommée dans `PR`) :
-  1. identification d'une passerelle par `cert_sha256` avant toute session de prestataire (équivalent de ce que fait l'identité des
+  1. identification d'une passerelle par `cert_sha256` avant toute session de partenaire (équivalent de ce que fait l'identité des
      terminaux) : `app.operator_id` doit venir de la passerelle ; aucune fonction n'existe ;
   2. `begin_edge_release(handover, epoch)` : pose `RELEASING` dans sa propre transaction, idempotente, avant `complete_edge_release` ;
   3. `fail_edge_release` (TO_CENTRAL -> FAILED) si le protocole l'exige (SP:~671) ;
   4. lien et battement : `touch_edge_gateway`, passage `ACTIVE/ISOLATED/CATCHING_UP` ;
   5. liaison passerelle/handover : `ack_edge_handover` et `complete_edge_release` ne reçoivent pas l'identité de la passerelle ; toute
-     passerelle du même prestataire peut accuser ou rendre le handover d'une autre si seul le certificat TLS la distingue. Ajouter
+     passerelle du même partenaire peut accuser ou rendre le handover d'une autre si seul le certificat TLS la distingue. Ajouter
      `p_gateway` (nouvelles signatures) ou des enveloppes qui comparent `h.edge_gateway_id` ;
   6. `edge_sync_batch` (table + fonctions) pour l'idempotence par `batch_id` et le stockage des résultats par `edge_seq` : les tables
      existantes sont liées à un terminal (`offline_batch.device_id` S:2121, `offline_op_result(batch_id)` `0046:193-200`) ;
@@ -125,7 +125,7 @@ inchangé (`ledger-queries.ts:63,199`). Contre (bloquants) :
    invariants reconstituables ; amorcer `account_balance` est interdit hors fonctions. Les `posting.id` (filigrane W) divergeraient.
 2. `debit_authority` aurait deux sens : localement `EDGE` pour débiter, mais `post_transaction` (S:573) n'admet alors que `EDGE_SYNC`.
 3. Surface (identité, audit, KMS, PSP, FK vers `party`, `event`, `device`, `vendor`) non alimentée (spec.md:305) ; chaîne de migrations à égaler
-   sans internet ; RLS multi-tenant inutile pour un prestataire et un événement.
+   sans internet ; RLS multi-tenant inutile pour un partenaire et un événement.
 
 **Schéma local réduit (recommandé).** Une base PostgreSQL 17 locale (conforme SPEC:80 et pile `docs/08-pile-logicielle.md:14-20`) mais avec
 une série de migrations propre `edge-NNNN`, sans `post_transaction`. Tables minimales :

@@ -1,4 +1,4 @@
-# Captures des écrans du prestataire et de la plateforme (mission 14d)
+# Captures des écrans du partenaire et de la plateforme (mission 14d)
 
 **État : captures produites le 06/12/2026** par l'orchestrateur, sur le code de la lane finale (`165e4daf`,
 identique au squash `9b1b66e3` de `feat/back-office-prestataire`), back-office en `next start` sur l'API partagée
@@ -22,7 +22,7 @@ identique au squash `9b1b66e3` de `feat/back-office-prestataire`), back-office e
 - Parcours en lecture seule : il navigue et photographie, il ne clique sur aucune action ni confirmation.
 - Les données de démonstration diffèrent de celles des maquettes : comparer la structure et les composants, pas le pixel.
 - **Écrans vides faute de données de démonstration** : à signaler ici après le parcours. Ceux qui en dépendent sont les
-  fiches ouvertes depuis une liste (fiche d'un prestataire, d'un organisateur, d'un profil de législation, d'une clé de
+  fiches ouvertes depuis une liste (fiche d'un partenaire, d'un organisateur, d'un profil de législation, d'une clé de
   bracelet) : sans élément dans la liste, le parcours ne les capture pas (sortie « Captures non résolues »), et une
   liste sans donnée (demandes de clé, tâches de clé, contrats) se capture à vide.
 - Les fenêtres (PLT-04, PLT-06, OPE-03, OPE-05) s'ouvrent depuis la fiche ou la liste parente et ne sont pas capturées
@@ -33,11 +33,11 @@ identique au squash `9b1b66e3` de `feat/back-office-prestataire`), back-office e
 | Identifiant | Titre | Capture | PNG de référence | Écarts visibles |
 |---|---|---|---|---|
 | PLT-01 | Vue d’ensemble de la plateforme | PLT-01-plateforme.demo.png | [PLT-01.png](../png/PLT-01.png) | |
-| PLT-02 | Prestataires | PLT-02-plateforme.demo.png | [PLT-02.png](../png/PLT-02.png) | |
-| PLT-03 | Fiche d’un prestataire | PLT-03-plateforme.demo.png | [PLT-03.png](../png/PLT-03.png) | |
+| PLT-02 | Partenaires | PLT-02-plateforme.demo.png | [PLT-02.png](../png/PLT-02.png) | |
+| PLT-03 | Fiche d’un partenaire | PLT-03-plateforme.demo.png | [PLT-03.png](../png/PLT-03.png) | |
 | PLT-05 | Profils de législation | PLT-05-plateforme.demo.png | [PLT-05.png](../png/PLT-05.png) | |
 
-## Prestataire (`presta.demo`)
+## Partenaire (`presta.demo`)
 
 | Identifiant | Titre | Capture | PNG de référence | Écarts visibles |
 |---|---|---|---|---|

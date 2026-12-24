@@ -1,11 +1,11 @@
-# Fiche commune : implémentation et relecture des lots (back-office, écrans du prestataire et de la plateforme, mission 14d)
+# Fiche commune : implémentation et relecture des lots (back-office, écrans du partenaire et de la plateforme, mission 14d)
 
 - **Dépôt** : `/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform`, noté `<R>`.
 - **Mission** : `back-office-prestataire-plateforme-01M96BW6`, notée `<M>` pour `<R>/kitty-specs/back-office-prestataire-plateforme-01M96BW6`.
   `<A>` désigne `apps/back-office`, `<D>` désigne `docs/maquettes-backoffice-v2`.
 - **Branche** : planification et fusion sur `feat/back-office-prestataire`, au-dessus de la 14b. La PR vers `main`
   vient après la #41.
-- **Nature** : écrans nouveaux du prestataire et de la plateforme sur les opérations **existantes** du contrat, dans
+- **Nature** : écrans nouveaux du partenaire et de la plateforme sur les opérations **existantes** du contrat, dans
   l'apparence de la 14c ; le relais est étendu de 22 opérations (WP01, liste fermée). Logique d'écriture : celle de la
   14b (`useWrite`, réauthentification récente). Le contrat reste inchangé.
 
@@ -35,7 +35,7 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
 |---|---|---|
 | WP01 | Relais : 22 opérations, entier strict | — |
 | WP02 | Contrats partagés (`ContractsPanel`) | WP01 |
-| WP03 | Plateforme : trésorerie, prestataires | WP01, WP02 |
+| WP03 | Plateforme : trésorerie, partenaires | WP01, WP02 |
 | WP04 | Profils de législation | WP01 |
 | WP05 | Organisateurs | WP01, WP02 |
 | WP06 | Clés des bracelets | WP01 |
@@ -139,10 +139,10 @@ Ne relis pas `CLAUDE.md`, le `README` ni la `SPECIFICATION` en entier : l'essent
   À faire relire par une personne : `features/tag-keys/**`, en particulier `tag-key-requests.tsx`.
 - **WP05 approuvé (06/12/2026)**, sans constat bloquant. À consigner par WP07 :
   - (c) Le dialogue de création d'un organisateur (écrit à la main, `interfaces.md` §0.3) n'a pas de piège de focus :
-    défaut d'accessibilité, sans lien avec la sécurité. Même vérification à faire sur la création d'un prestataire.
+    défaut d'accessibilité, sans lien avec la sécurité. Même vérification à faire sur la création d'un partenaire.
   - (d) La clé `create.legalName.required` de `features/organizers/messages.*.json` n'est pas utilisée : à retirer.
 
   À faire relire par une personne : `features/organizers/create-organizer-dialog.tsx`.
-- **WP03 approuvé (06/12/2026)**, sans constat bloquant. Liste des organisateurs de la fiche prestataire bornée par
+- **WP03 approuvé (06/12/2026)**, sans constat bloquant. Liste des organisateurs de la fiche partenaire bornée par
   `GET /operators/{operator_id}/organizers`. Rien de nouveau à consigner. À faire relire par une personne :
   `features/operators/create-operator-dialog.tsx`.

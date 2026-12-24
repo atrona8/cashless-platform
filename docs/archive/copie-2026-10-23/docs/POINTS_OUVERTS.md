@@ -77,7 +77,7 @@ Aucun depuis le 2 octobre 2026 (OP-B1 : ADR-70 ; OP-B2 : ADR-66).
 ### OP-N9 — Contestations de paiement par carte
 
 - **Question.** Qui supporte une recharge par carte contestée quand le portefeuille est déjà dépensé ?
-- **Options.** A : l'organisateur. B : le prestataire. C : selon le contrat. D : selon le contrat, avec une part au commerçant.
+- **Options.** A : l'organisateur. B : le partenaire. C : selon le contrat. D : selon le contrat, avec une part au commerçant.
 - **Recommandation.** C, l'organisateur par défaut, avec 3-D Secure obligatoire, un plafond de recharge par carte et par jour, et une alerte quand plusieurs cartes rechargent le même portefeuille. Le contrat doit porter la partie qui supporte les contestations.
 - **Statut.** **Tranché le 2 octobre 2026** (ADR-77) : option C (selon le contrat, organisateur par défaut, avec 3-D Secure, plafond par carte et par jour, alerte multi-cartes) ; contestation tardive écrite dans le grand livre verrouillé.
 - **Codé.** Le portefeuille est débité jusqu'à son solde et bloqué ; le reste va au compte de pertes de la partie désignée par `contract.chargeback_bearer`.
@@ -87,7 +87,7 @@ Aucun depuis le 2 octobre 2026 (OP-B1 : ADR-70 ; OP-B2 : ADR-66).
 - **Préalables.** Mesurer la latence depuis Dakar vers Paris, l'Irlande, Milan et Le Cap, sur les réseaux Orange, Free et Expresso (protocole du banc). Obtenir l'avis d'un juriste sur la localisation des données (CDP, BCEAO).
 - **Critère ajouté le 1er octobre 2026.** La région retenue DOIT proposer PostgreSQL 17 sur AWS RDS (ADR-55).
 - **Statut.** Provisoire le 1er octobre 2026 : Paris (`eu-west-3`), ADR-65, à confirmer après ces deux préalables. La seconde région des sauvegardes reste à choisir.
-- **Défaut codé.** Région paramétrable par prestataire, sauvegardes dans une seconde région. **Bloque la production.**
+- **Défaut codé.** Région paramétrable par partenaire, sauvegardes dans une seconde région. **Bloque la production.**
 
 ### OP-N12 — Durées de conservation des données
 
@@ -123,9 +123,9 @@ exploitation », qui ne sont pas des missions du découpage. Raisons :
 | Point | Dette | Risque si elle atteint la production | Garde en place | Levée par | Condition de levée |
 |---|---|---|---|---|---|
 | OP-N41 | Le service de clés est un faux (`apps/api/src/kms/fake-kms.ts`) : ses clés se dérivent d'une graine écrite dans le code | Tous les mots de passe de bracelets calculables par quiconque lit le code | Le faux refuse de se construire en production et la garde de démarrage refuse un processus qui le porte (`production-guard.spec.ts`) | **Mission 7** (hors ligne) : adaptateur AWS KMS, une fois la région et les comptes arrêtés (OP-N11) (confirmé par le porteur le 15/10/2026 ; ADR-101) | Les ports `MacPort`, `DataKeyPort`, `DecryptPort`, `KeyAdminPort` ont une implémentation AWS, avec un rôle IAM par processus (§3.2) |
-| OP-N42 | L'identité du terminal est un faux qui croit des en-têtes ; aucune requête de terminal n'est signée | Quiconque se dit terminal obtient le mot de passe d'un bracelet et enregistre des lectures ; rejeu et falsification d'une lecture | Même garde de production ; le terminal annoncé est toujours relu en base (statut, prestataire) | Mission 5 (terminaux) | `DeviceIdentityPort` vérifie le jeton d'appareil, le mTLS et la signature de chaque requête ; le faux n'est plus câblé hors des tests |
+| OP-N42 | L'identité du terminal est un faux qui croit des en-têtes ; aucune requête de terminal n'est signée | Quiconque se dit terminal obtient le mot de passe d'un bracelet et enregistre des lectures ; rejeu et falsification d'une lecture | Même garde de production ; le terminal annoncé est toujours relu en base (statut, partenaire) | Mission 5 (terminaux) | `DeviceIdentityPort` vérifie le jeton d'appareil, le mTLS et la signature de chaque requête ; le faux n'est plus câblé hors des tests |
 | OP-N43 | L'identité du festivalier est un faux qui croit des en-têtes (routes concernées complétées par le plan de la mission 5b, 22/10/2026 : `payPaymentRequest`, `createCustomerQrToken`) | Rattachement d'un bracelet à solde nul par un tiers qui connaît son code ; paiement QR depuis l'app impossible en production tant que le faux reste seul | Même garde de production ; le compte annoncé est relu en base ; un bracelet approvisionné exige toujours la confirmation au guichet | Mission 10 (app festivalier) | `CustomerIdentityPort` vérifie un jeton de compte festivalier ; le faux n'est plus câblé hors des tests |
-| OP-N44 | Les rôles `cashless_tagkeys`, `cashless_perso`, `cashless_tagcheck`, `cashless_keyadmin` héritent de `PUBLIC` le droit d'exécuter les fonctions d'API du schéma de référence (même limite que `cashless_platform`, ADR-80) | Un processus des clés compromis peut appeler ces fonctions pour un prestataire dont il pose l'identifiant — ni plus ni moins que le rôle de l'API publique | Aucun droit direct sur les tables du grand livre (`tests_media_roles.sql`) ; chaque fonction commence par `assert_tenant` | **Mission 5**, avec OP-N59 : modification du générateur de la suite de référence du kit (`gen_tests.py`) (confirmé par le porteur le 15/10/2026 ; ADR-101) | La suite de référence n'exige plus `EXECUTE` pour `PUBLIC` ; les droits d'exécution sont accordés rôle par rôle |
+| OP-N44 | Les rôles `cashless_tagkeys`, `cashless_perso`, `cashless_tagcheck`, `cashless_keyadmin` héritent de `PUBLIC` le droit d'exécuter les fonctions d'API du schéma de référence (même limite que `cashless_platform`, ADR-80) | Un processus des clés compromis peut appeler ces fonctions pour un partenaire dont il pose l'identifiant — ni plus ni moins que le rôle de l'API publique | Aucun droit direct sur les tables du grand livre (`tests_media_roles.sql`) ; chaque fonction commence par `assert_tenant` | **Mission 5**, avec OP-N59 : modification du générateur de la suite de référence du kit (`gen_tests.py`) (confirmé par le porteur le 15/10/2026 ; ADR-101) | La suite de référence n'exige plus `EXECUTE` pour `PUBLIC` ; les droits d'exécution sont accordés rôle par rôle |
 | OP-N45 | Les routes de la mission sont servies par trois processus (`x-process` du contrat) ; rien, dans le dépôt, n'aiguille une requête vers le bon | Une route de clés exposée par erreur sur l'API publique répondrait 404 (elle n'y est pas chargée) ; le risque est une indisponibilité, pas une fuite | Test d'isolation : chaque opération n'est servie que par son processus | **Mission 13** (recette V1) : aiguillage décrit et vérifié sur l'environnement de recette (confirmé par le porteur le 15/10/2026 ; ADR-101) | L'aiguillage par chemin est décrit et déployé ; `POST /media/auth-keys` et `/media-personalizations` n'atteignent que leur processus |
 | OP-N46 | À la personnalisation, la signature d'originalité NXP est vérifiée par le poste, pas par le serveur, qui n'en garde que l'empreinte (comparée à chaque lecture) | Un poste compromis enregistre une puce contrefaite comme authentique | Rôle `PERSONALIZER` dédié ; toute personnalisation est tracée avec son auteur | **Mission 12** (app terminal), avec l'auditeur sécurité (ADR-44) (confirmé par le porteur le 15/10/2026 ; ADR-101) | Le kit fournit la clé publique NXP et des vecteurs de signature, et le serveur vérifie lui aussi |
 | OP-N47 | Changer `CLAIM_CODE_HMAC_KEY` invalide toutes les empreintes de codes existantes ; aucune procédure de rotation | Une fuite de ce secret ne se répare qu'en réimprimant les codes | Le secret est hors de la base, obligatoire en production, 32 octets au moins | **Mission 10** (app festivalier) : proposée par l'agent le 16/10/2026, **à confirmer par le porteur** (ADR-104) ; elle reprend les flux qui lisent ces empreintes (rattachement, code de confirmation, consultation anonyme) | Une procédure de rotation (double empreinte pendant une période) est écrite et testée : un code émis sous l'ancien secret se rattache pendant la période, plus après |
@@ -254,12 +254,12 @@ Limite résiduelle d'ADR-94 (levée d'OP-N52), consignée à la relecture du lot
 - **Risque.** `decide_approval_request(id, decided_by, approve, ...)` croit l'identifiant de valideur qu'on lui passe :
   la base ne sait pas authentifier une personne. Une session de l'API compromise (défaut d'une autre route, injection)
   peut donc créer une demande `REINSTATE_MEDIA` au nom d'un superviseur réel, la faire décider au nom d'un second
-  superviseur réel du même prestataire, puis appeler `reinstate_media` : un bracelet sort de liste noire sans que
+  superviseur réel du même partenaire, puis appeler `reinstate_media` : un bracelet sort de liste noire sans que
   deux personnes l'aient voulu. Même limite pour toute autre action à deux décidée par `approval_request`.
 - **En place.** L'API ne décide une demande que pour la personne authentifiée par le serveur d'identité (jeton court,
   rôle relu en base, valideur ≠ auteur). La base exige, depuis la migration 0017 : une demande `REINSTATE_MEDIA`
-  APPROVED du même prestataire, pour ce bracelet et l'épisode de liste noire en cours ; auteur et valideur distincts,
-  personnes ACTIVE du prestataire ; valideur `SUPERVISOR` non révoqué ; demande née `PENDING`. Un valideur inventé ou
+  APPROVED du même partenaire, pour ce bracelet et l'épisode de liste noire en cours ; auteur et valideur distincts,
+  personnes ACTIVE du partenaire ; valideur `SUPERVISOR` non révoqué ; demande née `PENDING`. Un valideur inventé ou
   non habilité est refusé. Depuis le lot 20, cycle 4 : les règles de passage (`media_transition`) ne sont plus modifiables
   par `cashless_app` (aucun contournement par un autre état). Depuis le cycle 5 (migration 0018) : l'historique des
   statuts (`media_status_history`, `media_batch_status_history`) n'est écrit que par ses déclencheurs, SECURITY
@@ -309,7 +309,7 @@ cycle 6 sans changement de comportement (décision de l'orchestrateur : les tabl
   borne de `bigint`) bloque toute version suivante de ce grand livre. Les terminaux ne reçoivent plus de snapshot à
   jour : déni de service du paiement hors ligne pour l'événement, et snapshots périmés gardés plus longtemps.
 - **En place.** Lignes immuables (`offline_snapshot_immutable` : ni `UPDATE` ni `DELETE`), `DELETE`/`TRUNCATE` retirés à
-  tous les rôles de l'application ; le déclencheur exige aussi le prestataire du grand livre, une clé de signature
+  tous les rôles de l'application ; le déclencheur exige aussi le partenaire du grand livre, une clé de signature
   `ACTIVE` du central, l'époque d'autorité courante et un en-tête signé égal aux colonnes ; RLS `tenant_isolation`. Seul
   `cashless_app` y écrit (`INSERT`, et `UPDATE` refusé par le déclencheur). Aucun code de l'API n'écrit encore cette
   table (mission 7).
@@ -329,7 +329,7 @@ cycle 6 sans changement de comportement).
 
 - **Risque.** `log_offline_policy` écrit l'historique des politiques hors ligne avec les droits de l'appelant : le rôle
   qui modifie `offline_policy` doit donc avoir `INSERT` sur `offline_policy_history`, et peut y écrire n'importe quelle
-  ligne de son prestataire. Une session de l'API compromise peut y planter une fausse version d'une politique (plafonds,
+  ligne de son partenaire. Une session de l'API compromise peut y planter une fausse version d'une politique (plafonds,
   auteur, date de début) : la trace des plafonds hors ligne devient falsifiable, et une version plantée en avance
   (`UNIQUE (policy_id, version)`) fait échouer la modification légitime suivante de cette politique.
 - **En place.** Lignes immuables (`offline_policy_history_immutable`) ; `DELETE`/`TRUNCATE` retirés à tous les rôles de
@@ -362,12 +362,12 @@ toutes les fonctions SECURITY DEFINER du schéma de référence et des migration
   `UPDATE media SET status = 'BLACKLISTED'` ; la ligne d'historique part dans la table temporaire, l'historique réel
   n'a pas la mise en liste noire (avant la migration 0019). Même chose pour un contrôle qui lit une table (lot, clé,
   grand livre) : la fonction voit les lignes choisies par l'appelant.
-- **Conséquence probable : contournement du cloisonnement entre prestataires** (relecture du cycle 7, constat 2).
+- **Conséquence probable : contournement du cloisonnement entre partenaires** (relecture du cycle 7, constat 2).
   `tenant_of_ledger`, `tenant_of_media`, `tenant_of_wallet`, `tenant_of_batch`, `tenant_of_event`, `tenant_of_device`
-  et `tenant_of_gateway` sont SECURITY DEFINER, sans `pg_temp`, et lisent une table pour trouver le prestataire d'un
+  et `tenant_of_gateway` sont SECURITY DEFINER, sans `pg_temp`, et lisent une table pour trouver le partenaire d'un
   objet. Elles alimentent `assert_tenant` (SECURITY INVOKER) dans les fonctions qui déplacent de l'argent ou changent
   un bracelet, par exemple `post_transaction` (`assert_tenant(tenant_of_ledger(p_ledger))`). Une table temporaire
-  `ledger` de l'appelant ferait rendre le prestataire de la session pour un grand livre d'un autre prestataire, et le
+  `ledger` de l'appelant ferait rendre le partenaire de la session pour un grand livre d'un autre partenaire, et le
   contrôle passerait. **Non démontré de bout en bout** : risque probable, écrit comme tel.
 - **En place.** Migration 0019 : `register_personalized_media`, `associate_claim_code`, `log_media_status` et
   `log_batch_status` ont `search_path = public, pg_temp` (test : `tests/tests_personalization_definer.sql`, tables
@@ -413,7 +413,7 @@ correction change des routes de l'API hors du lot 20.
   500` et `SET status = 'CLOSED'` passent depuis `cashless_app`, alors que `set_media_batch_status(…, 'CLOSED', …)` est
   refusé ; `UPDATE media SET status = 'BLACKLISTED'` passe et l'historique garde un motif nul. Une quantité relevée
   par l'API laisse aussi la personnalisation enregistrer au-delà de la commande (la fonction lit la quantité du lot).
-  La RLS borne tout cela au prestataire de la session ; les passages de statut restent ceux des tables de passage.
+  La RLS borne tout cela au partenaire de la session ; les passages de statut restent ceux des tables de passage.
 - **En place.** RLS `tenant_isolation` ; déclencheurs de passage (`check_media_transition`, `check_batch_transition`,
   `check_media_batch_key`) ; historiques écrits par leurs seuls déclencheurs (0018). L'API crée un lot par `INSERT`
   direct (`apps/api/src/media/batches/batches.service.ts:68`) et change son statut par `set_media_batch_status` et
@@ -606,8 +606,8 @@ WP07 ; consigné, levé par la mission 7 ; décision du porteur du 20/10/2026 ; 
   (`event_id`, `pos_id`), abaisser ou relever le plancher de ses numéros de séquence (`next_seq_floor` : rejeu ou refus
   de lots hors ligne), ou falsifier sa dernière présence. Elle peut aussi réécrire `personal_phone` et `app_mode`, et
   contourner ainsi la règle du téléphone personnel (mode `KEYPAD_TPE` seulement ; revue post-fusion de la mission 5a,
-  SEC-3). Le statut, les clés, l'empreinte du certificat et le prestataire restent protégés ; chaque requête relit le
-  statut et le prestataire en base.
+  SEC-3). Le statut, les clés, l'empreinte du certificat et le partenaire restent protégés ; chaque requête relit le
+  statut et le partenaire en base.
 - **Condition de levée.** Ces écritures passent par des fonctions de la base qui contrôlent la transition (affectation
   dans le périmètre de l'organisateur, plancher qui ne descend jamais, présence posée par l'heure de la base), et les
   `UPDATE` directs correspondants sont retirés à `cashless_app`.
@@ -641,12 +641,12 @@ Signalé par la relecture de WP16 (mission 5a), défaut antérieur (mission 1, `
 **Correction transverse décidée par le porteur le 21/10/2026 ; confiée à WP18 de la mission 5a ; ADR-116.**
 
 - **Constat.** `requestHash` (`apps/api/src/idempotency/request-hash.ts`) prend le modèle de route, pas le chemin
-  concret, et `api_idempotency` rangeait la clé sous (prestataire, portée, clé). `POST /v1/devices/A/revoke` puis
+  concret, et `api_idempotency` rangeait la clé sous (partenaire, portée, clé). `POST /v1/devices/A/revoke` puis
   `POST /v1/devices/B/revoke` avec la même `Idempotency-Key` et le même motif : le second rejoue le 200 du premier, B
-  reste actif. Toutes les routes `/:id` idempotentes sont concernées (prestataire, personnes, événements, approbations,
+  reste actif. Toutes les routes `/:id` idempotentes sont concernées (partenaire, personnes, événements, approbations,
   médias, terminaux).
 - **Risque.** Action de sécurité (révocation, suspension) crue faite et non faite ; réponse d'une ressource rendue à
-  une personne du même prestataire qui n'y a pas droit, si elle connaît la clé.
+  une personne du même partenaire qui n'y a pas droit, si elle connaît la clé.
 - **Condition de levée (WP18).** Empreinte sur le chemin concret et clé liée à l'appelant (ADR-116), règle 3 du contrat
   mise à jour ; tests : même clé sur deux `:id` → `409 IDEMPOTENCY_KEY_REUSED` (statut de `openapi.yaml` et du code ;
   « 422 » corrigé, décision du porteur du 21/10/2026), même clé par deux personnes → aucune réponse de l'autre, rejeu
@@ -654,7 +654,7 @@ Signalé par la relecture de WP16 (mission 5a), défaut antérieur (mission 1, `
 - **Levé le 21/10/2026 par WP18 (ADR-116).** Empreinte sur le chemin concret (sans la chaîne de requête) et liée à
   l'appelant (personne, terminal ou festivalier, posés par les gardes) ; règle 3 de `kitty-specs/fondations-grand-livre-01M4AY8M/contracts/
   idempotency.md` mise à jour. Tests : `apps/api/test/integration/devices/admin.spec.ts` (« ADR-116 : même clé sur deux
-  `:id` → 409… ; B traité par sa clé », « ADR-116 : même clé par une autre personne du prestataire → aucune réponse de
+  `:id` → 409… ; B traité par sa clé », « ADR-116 : même clé par une autre personne du partenaire → aucune réponse de
   l'autre »), `integration/transverse/idempotency.spec.ts` (chaîne de requête hors de l'empreinte : rejeu),
   `unit/idempotency/request-hash.spec.ts`, `integration/media/personalization.spec.ts` (autre personne : 409).
   Consigne de déploiement : celle d'OP-N54 ci-dessus. Effet : sur une route de guichet, une autre personne qui reprend
@@ -758,7 +758,7 @@ la migration `0031_vendors.sql` de la mission 5b.
   `open_vendor_session` ouvre la session sur la foi de la transaction de l'API (la base ne refait pas la vérification).
 - **Risque.** Une connexion `cashless_app` compromise lit les empreintes (inutiles sans `VENDOR_PIN_SECRET`, gardé hors
   base) et ouvre une session pour n'importe quel vendeur sans PIN (en consommant un essai, audité). Même classe
-  qu'OP-N56 : une telle connexion peut déjà écrire des ventes au nom d'un terminal du prestataire.
+  qu'OP-N56 : une telle connexion peut déjà écrire des ventes au nom d'un terminal du partenaire.
 - **Condition de levée.** Vérification du PIN par un processus séparé, seul détenteur de `VENDOR_PIN_SECRET` et d'un
   rôle de base propre, qui seul exécute ces deux fonctions (sur le modèle des processus de clés de la mission 4) ; ou
   preuve que l'API ne peut fabriquer, comme prévu pour OP-N56.
@@ -778,7 +778,7 @@ la mission 5a.**
   Reproduit sur `feat/identite-enrolement-terminaux` sans le code de la mission 5a ; vert seul après `reset-db`. Il est
   apparu quand l'ajout de suites a changé l'ordre d'exécution de Jest.
 - **Risque.** Probable recherche sans index adapté dans le chemin d'import (ou dans `associate_claim_code`), dont le
-  coût croît avec la table `media` : un import réel sur un prestataire à fort volume serait lent ; et la CI peut
+  coût croît avec la table `media` : un import réel sur un partenaire à fort volume serait lent ; et la CI peut
   devenir instable selon l'ordre des suites.
 - **Pistes.** `EXPLAIN ANALYZE` des requêtes de l'import sur une base peuplée ; index manquant ; ou isoler la suite de
   latence (lot dédié nettoyé, ou exécution en fin de batterie).
@@ -798,7 +798,7 @@ la mission 5a.**
 
 1. L'instruction BCEAO n° 001-01-2024 (ou un autre texte en vigueur) exclut-elle de son champ les instruments utilisables seulement dans un réseau limité (un organisateur, ses événements et ses commerçants) ? Si oui, à quelles conditions exactes (nombre ou type de commerçants, montants, durée, fournisseur unique) ?
 2. Le modèle décrit en §6.5 (pas de transfert, pas de retrait sauf remboursement du solde, pas de rémunération, validité limitée) remplit-il ces conditions ? Y a-t-il une déclaration ou une notification à faire à la BCEAO ?
-3. Qui porte le risque réglementaire : l'organisateur émetteur, le prestataire, ou la plateforme ? Le choix du détenteur des fonds (ADR-11) change-t-il la réponse ?
+3. Qui porte le risque réglementaire : l'organisateur émetteur, le partenaire, ou la plateforme ? Le choix du détenteur des fonds (ADR-11) change-t-il la réponse ?
 4. Des plafonds s'appliquent-ils dans ce régime (solde, recharges mensuelles, avec ou sans identification) ? Lesquels ? Les montants de l'instruction 008-05-2015 sont-ils encore applicables ?
 5. Un portefeuille durable, utilisable sur plusieurs événements du même organisateur (`wallet_scope = ORGANIZER`), reste-t-il dans l'exclusion ?
 6. Le paiement par carte et par mobile money pour recharger, et le remboursement vers mobile money, posent-ils une contrainte particulière ?
@@ -810,11 +810,11 @@ la mission 5a.**
 
 À poser par écrit, avec SPECIFICATION §5.2, §5.3, §5.5, §12.3, ADR-09, ADR-12, le classeur et le scénario de référence :
 
-1. Casse : les soldes non réclamés peuvent-ils être acquis, après quel délai, et au profit de qui (organisateur, prestataire, compte légal) ? Quel traitement comptable pour chacun ?
+1. Casse : les soldes non réclamés peuvent-ils être acquis, après quel délai, et au profit de qui (organisateur, partenaire, compte légal) ? Quel traitement comptable pour chacun ?
 2. Taxes sur les frais et commissions : quel taux, et quel fait générateur (vente, encaissement, clôture de l'événement) ?
 3. Écart de taxe par période (ADR-09) : la taxe est extraite par transaction et par bénéficiaire ; son total peut différer de quelques unités d'une taxe calculée sur le total de la période. Cet écart est-il acceptable, et faut-il une écriture de régularisation ?
 4. Caution acquise (bracelet non rendu) : est-elle taxable, à quel taux et à quelle date ?
-5. Correspondance SYSCOHADA indicative (SPECIFICATION §12.3, table `account_mapping`) : est-elle juste pour un organisateur émetteur et détenteur des fonds ? Quels comptes changent si le prestataire est émetteur ou détenteur ?
+5. Correspondance SYSCOHADA indicative (SPECIFICATION §12.3, table `account_mapping`) : est-elle juste pour un organisateur émetteur et détenteur des fonds ? Quels comptes changent si le partenaire est émetteur ou détenteur ?
 
 ## 4. Ordre de décision conseillé
 
@@ -845,7 +845,7 @@ la mission 5a.**
 | OP-B1 Paiements | Comptes marchands au détenteur des fonds (A) ; Wave et Orange Money en direct (M3) ; carte configurée par organisateur : agrégateur local (PayDunya) ou PSP international (Stripe) | 2 octobre 2026 | ADR-70 |
 | OP-B2 Codes à usage unique | WhatsApp d'abord, SMS en repli avec deux fournisseurs SMS (options C et D combinées) ; fournisseurs à choisir sur devis | 2 octobre 2026 | ADR-66 |
 | OP-N3 (casse) | Casse réversible : enregistrée à la date limite, remboursement possible pendant 5 ans par annulation de casse en back-office (C) | 2 octobre 2026 | ADR-67 |
-| OP-N6 Assiette des frais du prestataire | Au choix dans chaque contrat, brut par défaut (C) | 2 octobre 2026 | ADR-68 |
+| OP-N6 Assiette des frais du partenaire | Au choix dans chaque contrat, brut par défaut (C) | 2 octobre 2026 | ADR-68 |
 | OP-N7 Gestion des terminaux | Pas de MDM ; un téléphone personnel n'a jamais le hors ligne | 2 octobre 2026 | ADR-69 |
 | OP-N2 Statut réglementaire | Option B : instrument à usage limité (réseau limité), règles de périmètre dans SPEC §6.5 ; plafonds paramétrables, valeurs de 2015 provisoires. **Sous condition** d'un avis écrit du juriste avant le premier événement réel ; sinon adossement à un établissement agréé | 30 septembre 2026 | ADR-48 |
 | OP-N4 Code imprimé | Option B : QR code imprimé + code de 10 caractères en clair dessous | 30 septembre 2026 | ADR-36 |
@@ -867,10 +867,10 @@ la mission 5a.**
 | OP-N26 Statut événement et grand livre | Fonction SQL unique `set_event_status` : passage contrôlé, conditions de clôture calculables vérifiées par la base, statut des grands livres, scellement final, historique (A) | 1er octobre 2026 | ADR-51 |
 | OP-N27 Passerelle pendant une coupure | Passerelle intermédiaire : ventes, annulations, recharges espèces, activation sans frais sur solde, caution en espèces ; refus des autres prélèvements sur solde, des remboursements et des restitutions (B) | 1er octobre 2026 | ADR-52 |
 | OP-N28 Code imprimé | Tous les lots `PUBLIC`, pas les lots `STAFF` ni `VIP` (A) ; code généré à la commande, associé à la puce à la personnalisation par scan du QR ou fichier du fournisseur (A) | 1er octobre 2026 | ADR-56 |
-| OP-N29 Perte d'un terminal non conforme | Selon qui a fourni le terminal : plateforme ou prestataire → prestataire ; organisateur → organisateur ; commerçant → commerçant, sauf défaut du logiciel établi (B) | 1er octobre 2026 | ADR-58 |
+| OP-N29 Perte d'un terminal non conforme | Selon qui a fourni le terminal : plateforme ou partenaire → partenaire ; organisateur → organisateur ; commerçant → commerçant, sauf défaut du logiciel établi (B) | 1er octobre 2026 | ADR-58 |
 | OP-N30 Chemin NFC de paiement | `READ_SIG` à chaque paiement, vérifiée par le terminal et comparée par le serveur à la signature de la personnalisation ; pas de `GET_VERSION` (B) | 1er octobre 2026 | ADR-59 |
 | OP-N31 Latence | Bout en bout p95 ≤ 1,2 s, p99 ≤ 2 s ; NFC p95 ≤ 300 ms ; réseau + serveur p95 ≤ 800 ms, p99 ≤ 1,5 s ; serveur seul p95 ≤ 200 ms, p99 ≤ 500 ms (A) | 1er octobre 2026 | ADR-60 |
-| OP-N32 Réglages des terminaux | Réglables par événement dans des bornes fixées par la base, par le prestataire (fenêtre d'annulation : organisateur), envoyés dans `DeviceConfig` (A) | 1er octobre 2026 | ADR-61 |
+| OP-N32 Réglages des terminaux | Réglables par événement dans des bornes fixées par la base, par le partenaire (fenêtre d'annulation : organisateur), envoyés dans `DeviceConfig` (A) | 1er octobre 2026 | ADR-61 |
 | OP-N33 Compte commerçant chaud | Tout compte commerçant est chaud par défaut (A) | 1er octobre 2026 | ADR-62 |
 | OP-N34 Espèces encaissées au-delà d'un plafond | Recharge écrite en deux parts : marge au portefeuille, reste en `L-ESP-A-RENDRE`, rendu au guichet sur présentation du bracelet (B) | 1er octobre 2026 | ADR-63 |
 | OP-N35 Paiement par QR | Deux sens toujours autorisés, sans réglage (C) ; pas de jeton préchargé, réseau obligatoire sur le téléphone ; sinon paiement par bracelet (A) | 1er octobre 2026 | ADR-64 |

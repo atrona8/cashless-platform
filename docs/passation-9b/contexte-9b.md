@@ -46,7 +46,7 @@ Mission : versements, rapprochements et clôture (`PROMPTS-A-ENVOYER.md`, sectio
 10. **17/11/2026 (WP07)** — Régularisation `NET_OF_REFUNDS` : le constructeur `OPERATOR_FEE` accepte, pour
     la seule variante `REGULARIZATION`, un écart explicite (frais bruts − frais nets, même règle min/max/fixe),
     en une transaction inversée ; la matrice des statuts n'est pas élargie (retouche hors carte de `fees.ts`).
-11. **17/11/2026 (WP07)** — `breakage_destination = OPERATOR` : 100 % de la casse au prestataire,
+11. **17/11/2026 (WP07)** — `breakage_destination = OPERATOR` : 100 % de la casse au partenaire,
     `breakage_organizer_bps` ignoré.
 
 12. **17/11/2026 (WP10)** — Réclamation tardive sur grand livre `LOCKED` remboursée sans frais (deux lignes

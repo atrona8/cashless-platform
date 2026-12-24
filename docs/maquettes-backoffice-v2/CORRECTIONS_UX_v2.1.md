@@ -12,7 +12,7 @@ Origine : audit de couverture du back-office (`AUDIT_ECRANS_BACK-OFFICE.md`, pro
 | PLT-10 | Administrateurs de la plateforme | `/plateforme/administrateurs` | PLATFORM_ADMIN | Inviter et retirer un PLATFORM_ADMIN (SPEC §3.2). |
 | OPE-13 | Administrateurs et postes de personnalisation | `/prestataire/administrateurs` | OPERATOR_ADMIN | Inviter un OPERATOR_ADMIN, attribuer PERSONALIZER (SPEC §3.2). |
 | OPE-14 | Portefeuilles de l'app bloqués | `/prestataire/portefeuilles-bloques` | OPERATOR_ADMIN | WALLET_UNBLOCK. Caché tant que le mode APP_WALLET n'est pas permis et choisi. |
-| OPE-15 | Identifications des clients | `/prestataire/identifications` | OPERATOR_ADMIN | KYC_REVOCATION, tous les événements du prestataire. |
+| OPE-15 | Identifications des clients | `/prestataire/identifications` | OPERATOR_ADMIN | KYC_REVOCATION, tous les événements du partenaire. |
 | ORG-21 | Identifications des clients de l'événement | `/organisateur/evenements/{evt}/identifications` | ORGANIZER_ADMIN | KYC_REVOCATION, un événement. |
 
 Les codes et les URL sont des propositions, comme tous les autres.
@@ -38,7 +38,7 @@ Les codes et les URL sont des propositions, comme tous les autres.
 
 **Partie 2, « Qui fait quoi » : lignes à ajouter**
 
-| Action | Plateforme | Prestataire | Organisateur | Superviseur | Commerçant |
+| Action | Plateforme | Partenaire | Organisateur | Superviseur | Commerçant |
 |---|---|---|---|---|---|
 | Inviter, retirer un administrateur de la plateforme | Fait (PLT-10) | — | — | — | — |
 | Inviter, retirer un OPERATOR_ADMIN ; attribuer PERSONALIZER | — | Fait (OPE-13) | — | — | — |
@@ -59,7 +59,7 @@ La partie 4 compte 17 lignes et 23 codes d'action.
 
 | Code | Écrans | Cas | Message |
 |---|---|---|---|
-| 409 CONFLICT_STATE | PLT-10, OPE-13, OPE-04 | Adresse déjà administratrice | « Cette adresse est déjà administratrice chez ce prestataire. » |
+| 409 CONFLICT_STATE | PLT-10, OPE-13, OPE-04 | Adresse déjà administratrice | « Cette adresse est déjà administratrice chez ce partenaire. » |
 | 409 APPROVAL_INVALID (CL023) | OPE-14, OPE-15, ORG-21 | Décidée par son auteur, expirée ou déjà décidée | « Cette demande n'est plus à décider. » |
 | 422 VALIDATION_FAILED | OPE-15, ORG-21 | Motif de moins de 10 caractères | Message sous le champ |
 | à décider | PLT-10 | Retrait du dernier PLATFORM_ADMIN | à décider |

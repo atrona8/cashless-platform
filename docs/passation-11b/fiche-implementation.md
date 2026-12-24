@@ -43,7 +43,7 @@ téléphone et niveau NFC des terminaux. **Aucune écriture au grand livre.** No
   mutation et son résultat dans la note de lane.
 - **Isolement** : chaque route nouvelle a son cas dans `backoffice-isolation-cases/<lot>.cases.ts` DANS le lot qui la
   crée (leçon de la 9c) ; une donnée personnelle (numéro, nom, adresse) n'apparaît jamais dans une réponse ni un journal.
-- **Comptages en test** : toujours limités au prestataire, au portefeuille ou à l'objet du test, jamais toute la base.
+- **Comptages en test** : toujours limités au partenaire, au portefeuille ou à l'objet du test, jamais toute la base.
 
 ## Base de données (Docker, partagée)
 - Serveur : `PGHOST=127.0.0.1 PGPORT=5433 PGUSER=postgres`. **`cashless_test` est réservée à l'orchestrateur.** Chaque
@@ -76,7 +76,7 @@ téléphone et niveau NFC des terminaux. **Aucune écriture au grand livre.** No
 
 ## Relecture (agent distinct de l'implémenteur)
 - Pars de « Ce que le relecteur doit casser ». Tente aussi : droits de la base, contournement de garde (réglages,
-  seconde personne, session de caisse), isolation entre prestataires, tests qui ne prouvent pas ce qu'ils disent,
+  seconde personne, session de caisse), isolation entre partenaires, tests qui ne prouvent pas ce qu'ils disent,
   comptages sur toute la base, écarts à `interfaces.md` non signalés. Relance toi-même les tests sur `cashless_wpXX`.
 - **Lance aussi les gardes transverses** (leçon de la 10a) : `test/unit/architecture.spec.ts`,
   `test/unit/production-guard.spec.ts`, `test/unit/contracts`, `test/integration/invariants-cloture/consignation.spec.ts`,
@@ -87,7 +87,7 @@ téléphone et niveau NFC des terminaux. **Aucune écriture au grand livre.** No
 
 ## Consignes issues de l'analyse (24/11/2026, `analysis-report.md`, verdict `ready`)
 - **WP07 (F3)** : une anomalie sans grand livre (`ledger_id IS NULL`, signal de sécurité d'un bracelet sans portefeuille)
-  n'a pas d'événement : seule une personne `OPERATOR_ADMIN` du prestataire la lit et la classe ; `ORGANIZER_ADMIN` ne la
+  n'a pas d'événement : seule une personne `OPERATOR_ADMIN` du partenaire la lit et la classe ; `ORGANIZER_ADMIN` ne la
   voit pas (liste) et reçoit `404` (classement). Le tester et l'écrire dans la note de lane.
 - **WP11 (F1, F4, F5, F7)** : ADR-235 cite nommément les droits nouveaux de `cashless_app` (`SELECT` sur `sale_overview`,
   `anomaly_overview`, `phone_model` ; `EXECUTE` des fonctions de 0101), couverts par D5 et D9 ; le retrait de
@@ -101,7 +101,7 @@ téléphone et niveau NFC des terminaux. **Aucune écriture au grand livre.** No
   un validateur strict rejette `lines`. Corriger dans la retouche hors carte d'`openapi.yaml` (`SaleDetail` autonome, ou
   `additionalProperties` retiré de la base), avec les empreintes de `contract-baseline.json` et les types générés
   recalculés ; remonter aussi « T11 bis » de `check.test.mjs`. Le dire dans la note de lane.
-- **WP07 (relecture de WP01)** : `classify_anomaly` ne vérifie pas que `p_actor` appartient au prestataire : l'API passe
+- **WP07 (relecture de WP01)** : `classify_anomaly` ne vérifie pas que `p_actor` appartient au partenaire : l'API passe
   toujours `principal.userId` de la session, jamais une valeur de la requête ; un test le montre.
 - **Tous les lots** : WP01 a retenu `set_device_model(...)` et posé les droits dans `post-roles.sql` § 15 (voir
   `interfaces.md` §2). Toute fonction nouvelle appelable par `cashless_app` s'ajoute à `tests_execute_grants.sql`.
@@ -134,7 +134,7 @@ téléphone et niveau NFC des terminaux. **Aucune écriture au grand livre.** No
   modèle déclaré par le terminal informatif et non vérifié ; points ouverts des décisions du 25/11.
 - **WP11 (relecture de WP08, approuvé le 25/11)** : à consigner — `searchMedia` rend 400 (contrat) et non 422 (prompt
   T029) : écart prompt/contrat ; code imprimé mal formé → liste vide ; test 403 de PLATFORM_ADMIN ne prouve pas seul le
-  retrait (ce rôle n'a pas de prestataire) : ajouter un cas avec prestataire attribué si possible ; NFR-001 de la
+  retrait (ce rôle n'a pas de partenaire) : ajouter un cas avec partenaire attribué si possible ; NFR-001 de la
   recherche (200 000 bracelets) à mesurer hors `SKIP_LATENCY` avant la clôture ; relecture humaine : `search-scope.ts`,
   `search-rate-limit.ts`.
 - **WP11 (relecture de WP06, cycle 2)** : `SET LOCAL enable_sort = off` dans la liste des ventes est un contournement du
@@ -150,7 +150,7 @@ téléphone et niveau NFC des terminaux. **Aucune écriture au grand livre.** No
   poser ces variables vers la base du lot (`cashless_wpNN`) avant Jest, sinon les tests visent `cashless_test` (déjà
   polluée deux fois : remise à zéro avant la batterie de l'orchestrateur).
 - **WP11 (relecture de WP06, cycle 4, approuvé le 25/11)** : à consigner ou ajouter — test à deux événements du même
-  prestataire qui échoue si `t.event_id = $1` disparaît de la CTE de `reversedQuery` (mutation non vue : risque
+  partenaire qui échoue si `t.event_id = $1` disparaît de la CTE de `reversedQuery` (mutation non vue : risque
   fonctionnel de pages courtes / `has_more` faux, pas de fuite grâce à la vue externe et à la RLS) ; assertion « aucun
   identifiant de A dans le corps » dans le test d'isolement de la liste sans filtre ; le registre d'isolement balaie
   `?status=REVERSED` (cas unique par opération), la liste sans filtre n'est couverte que par `sales.spec.ts`.
@@ -165,8 +165,8 @@ téléphone et niveau NFC des terminaux. **Aucune écriture au grand livre.** No
   échantillon élargi à tout le personnel (1281 appels, au lieu des ~470 de D3).
 - **Décisions du porteur sur WP11 (25/11 soir)** : mission 11c (résolutions d'anomalie qui écrivent de l'argent)
   validée ; OP-N185 BLOQUE la production (confirmé). OP-N194 levé AVANT la fusion par un correctif d'intégration
-  (tests seulement, relecteur distinct) : test à deux événements du même prestataire pour la CTE de `reversedQuery`,
-  assertion « aucun identifiant de A » dans le 404 de la liste sans filtre, cas PLATFORM_ADMIN avec prestataire attribué
+  (tests seulement, relecteur distinct) : test à deux événements du même partenaire pour la CTE de `reversedQuery`,
+  assertion « aucun identifiant de A » dans le 404 de la liste sans filtre, cas PLATFORM_ADMIN avec partenaire attribué
   pour la recherche, extension de `consignation.spec.ts` aux OP-N185–198. Droits nouveaux de `cashless_app` (SELECT sur
   `sale_overview`, `anomaly_overview`, `phone_model` ; EXECUTE sur 4 fonctions) confirmés tels que nommés dans ADR-235
   (D5/D9) : la mention « aucun droit nouveau » de la fiche de lot est caduque.

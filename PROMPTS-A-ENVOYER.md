@@ -81,8 +81,8 @@ Deux principes, décidés le 29/10/2026 au lancement de la mission 7 :
 
 ## Mission 2 — Identité, rôles et double validation
 
-- [x] /spec-kitty.specify Identité des personnes, rôles et double validation (SPECIFICATION §3.2, §10.3, §13.3, §14.2 S1 et S3, ADR-74). Tables `app_user` et `role_assignment` (rôles `PLATFORM_ADMIN`, `OPERATOR_ADMIN`, `ORGANIZER_ADMIN`, `SUPERVISOR`, `CASHIER`, `MERCHANT_ADMIN`, `VENDOR`, `CUSTOMER`, avec portée plateforme, prestataire, organisateur, événement, commerçant) ; journal d'audit en ajout seul (`audit_log` : acteur, rôle, action, objet, avant, après, valideur, date, origine) pour toute action d'administration et toute action à deux. Authentification par JWT court et jeton de rafraîchissement ; le prestataire est toujours déduit de l'identité. Jeton d'approbation sur place au guichet (`X-Approval-Token` : 5 min, usage unique par `jti`, `act` = operationId, `act_hash` = SHA-256 de la requête canonique JCS, `sub` ≠ appelant, rôle vérifié ; `403 APPROVAL_REQUIRED` / `APPROVAL_INVALID`). Demande puis approbation au back-office (`approval_request` déjà au schéma, `decide_approval_request`, `202 Accepted`, `/approval-requests` liste, consultation, approbation avec exécution unique, refus avec note ; `409 APPROVAL_INVALID` sur `CL023`) ; un `approved_by` reçu dans un corps est ignoré. Le mécanisme d'exécution des actions est générique : chaque mission suivante y branche ses actions (`PAYOUT`, `WAIVE_SEQ_GAP`, etc.).
-- [x] /spec-kitty.plan Serveur d'identité OIDC derrière une interface (authentification renforcée pour le jeton d'approbation), faux fournisseur pour les tests. Migrations avec RLS forcée, `operator_id` et tests pgTAP par contrainte (§14.2). Rôles et valideur ≠ auteur déjà imposés par la base pour plusieurs actions : ne pas affaiblir ces contraintes. Test de cloisonnement entre prestataires dès cette mission.
+- [x] /spec-kitty.specify Identité des personnes, rôles et double validation (SPECIFICATION §3.2, §10.3, §13.3, §14.2 S1 et S3, ADR-74). Tables `app_user` et `role_assignment` (rôles `PLATFORM_ADMIN`, `OPERATOR_ADMIN`, `ORGANIZER_ADMIN`, `SUPERVISOR`, `CASHIER`, `MERCHANT_ADMIN`, `VENDOR`, `CUSTOMER`, avec portée plateforme, partenaire, organisateur, événement, commerçant) ; journal d'audit en ajout seul (`audit_log` : acteur, rôle, action, objet, avant, après, valideur, date, origine) pour toute action d'administration et toute action à deux. Authentification par JWT court et jeton de rafraîchissement ; le partenaire est toujours déduit de l'identité. Jeton d'approbation sur place au guichet (`X-Approval-Token` : 5 min, usage unique par `jti`, `act` = operationId, `act_hash` = SHA-256 de la requête canonique JCS, `sub` ≠ appelant, rôle vérifié ; `403 APPROVAL_REQUIRED` / `APPROVAL_INVALID`). Demande puis approbation au back-office (`approval_request` déjà au schéma, `decide_approval_request`, `202 Accepted`, `/approval-requests` liste, consultation, approbation avec exécution unique, refus avec note ; `409 APPROVAL_INVALID` sur `CL023`) ; un `approved_by` reçu dans un corps est ignoré. Le mécanisme d'exécution des actions est générique : chaque mission suivante y branche ses actions (`PAYOUT`, `WAIVE_SEQ_GAP`, etc.).
+- [x] /spec-kitty.plan Serveur d'identité OIDC derrière une interface (authentification renforcée pour le jeton d'approbation), faux fournisseur pour les tests. Migrations avec RLS forcée, `operator_id` et tests pgTAP par contrainte (§14.2). Rôles et valideur ≠ auteur déjà imposés par la base pour plusieurs actions : ne pas affaiblir ces contraintes. Test de cloisonnement entre partenaires dès cette mission.
 - [x] /spec-kitty.tasks
 - [x] spec-kitty next --agent claude --mission identite-roles-double-validation-01M4DNDN
 - [x] /spec-kitty.review --mission identite-roles-double-validation-01M4DNDN
@@ -92,8 +92,8 @@ Deux principes, décidés le 29/10/2026 au lancement de la mission 7 :
 
 ## Mission 3 — Configuration, parties et événements
 
-- [x] /spec-kitty.specify Configuration et organisation des parties (SPECIFICATION §3.1, §4, §5.6, §12.1, §10.4). Gestion des prestataires (plateforme), organisateurs, commerçants et participations (`INTERNAL`/`EXTERNAL`, commission, droit de place et `pitch_fee_mode`), points de vente, événements (devise, `funds_holder` obligatoire, `issuer`, `identity_mode`, `activation_modes`, réglages des terminaux bornés §9.8, `cash_refund_single_max`, `refund_deadline`, `sync_deadline_hours`, plafonds carte, remboursement vers un autre numéro). Cascade de configuration versionnée plateforme → prestataire → organisateur → événement → participation, bornée par le profil de législation (refus à l'enregistrement avec un message qui cite la règle). Contrats versionnés `PLATFORM_OPERATOR` et `OPERATOR_ORGANIZER`. Règles de frais `fee_rule` pour les quatre flux. Création des grands livres et des comptes à la demande (§5.2). Passage des statuts d'événement par `set_event_status` uniquement, avec affichage des conditions et de leur état. Ajouter au contrat `openapi.yaml` les endpoints back-office correspondants (§10.4), puis régénérer les types.
-- [x] /spec-kitty.plan Les tâches de niveau plateforme (prestataires, profils de législation) utilisent un rôle de base distinct (§2.2). Valeurs par défaut provisoires (§17.2) codées et paramétrables, jamais présentées comme validées (plafonds Sénégal, TVA 18 %). Chaque transaction enregistre `config_version_id`, chaque ligne de frais `fee_rule_id`. Un contrat ne se modifie pas : nouvelle version.
+- [x] /spec-kitty.specify Configuration et organisation des parties (SPECIFICATION §3.1, §4, §5.6, §12.1, §10.4). Gestion des partenaires (plateforme), organisateurs, commerçants et participations (`INTERNAL`/`EXTERNAL`, commission, droit de place et `pitch_fee_mode`), points de vente, événements (devise, `funds_holder` obligatoire, `issuer`, `identity_mode`, `activation_modes`, réglages des terminaux bornés §9.8, `cash_refund_single_max`, `refund_deadline`, `sync_deadline_hours`, plafonds carte, remboursement vers un autre numéro). Cascade de configuration versionnée plateforme → partenaire → organisateur → événement → participation, bornée par le profil de législation (refus à l'enregistrement avec un message qui cite la règle). Contrats versionnés `PLATFORM_OPERATOR` et `OPERATOR_ORGANIZER`. Règles de frais `fee_rule` pour les quatre flux. Création des grands livres et des comptes à la demande (§5.2). Passage des statuts d'événement par `set_event_status` uniquement, avec affichage des conditions et de leur état. Ajouter au contrat `openapi.yaml` les endpoints back-office correspondants (§10.4), puis régénérer les types.
+- [x] /spec-kitty.plan Les tâches de niveau plateforme (partenaires, profils de législation) utilisent un rôle de base distinct (§2.2). Valeurs par défaut provisoires (§17.2) codées et paramétrables, jamais présentées comme validées (plafonds Sénégal, TVA 18 %). Chaque transaction enregistre `config_version_id`, chaque ligne de frais `fee_rule_id`. Un contrat ne se modifie pas : nouvelle version.
 - [x] /spec-kitty.tasks
 - [x] spec-kitty next --agent claude --mission configuration-parties-evenements-01M4GCJ9
 - [x] /spec-kitty.review --mission configuration-parties-evenements-01M4GCJ9
@@ -135,7 +135,7 @@ reviennent à la mission 5a. Slug réel : `identite-enrolement-terminaux-01M52R6
 > **Hérité aussi de la mission 4, OP-N59 (ADR-96, bloque la production)** : 77 fonctions SECURITY DEFINER fixent
 > `search_path = public` sans `pg_temp` ; une table temporaire d'une session compromise y masque une table de la base.
 > Les `tenant_of_*` qui alimentent `assert_tenant` (`post_transaction`, etc.) en font partie : contournement probable
-> du cloisonnement entre prestataires (non démontré de bout en bout). Retirer `TEMPORARY` aux rôles applicatifs
+> du cloisonnement entre partenaires (non démontré de bout en bout). Retirer `TEMPORARY` aux rôles applicatifs
 > (`post-roles.sql`), ou passer toutes ces fonctions à `search_path = public, pg_temp` par migration, ou les deux ;
 > test : table temporaire sans effet sur un `tenant_of_*`, ou création refusée à chaque rôle `cashless_*`. Mettre à
 > jour la section 4 de `tests/tests_definer_trigger_writers.sql` (aujourd'hui : au plus 77).
@@ -177,7 +177,7 @@ reviennent à la mission 5a. Slug réel : `identite-enrolement-terminaux-01M52R6
 >
 > **Décisions du porteur au plan (19/10/2026)** : mTLS vérifié dans les processus Node (pas d'en-tête de répartiteur) ;
 > limite iOS consignée (OP-N64, ADR-106) ; Android 12 minimum (clé d'accord matérielle et attestée) ; grâce de 60 s au
-> rafraîchissement (OP-N65, ADR-108, réexaminée en mission 13) ; `serial` unique par prestataire (ADR-109).
+> rafraîchissement (OP-N65, ADR-108, réexaminée en mission 13) ; `serial` unique par partenaire (ADR-109).
 > **Décision du porteur à l'analyse (19/10/2026)** : tout code d'enrôlement vise un événement (terminal toujours
 > affecté ; réaffectation par révocation puis ré-enrôlement).
 >
@@ -347,7 +347,7 @@ vendeurs et le catalogue : la mission les ajoute.
 > idempotence puis présente un paiement falsifié (consigné comme anomalie), avant d'alimenter le registre par les
 > lots hors ligne ; non écrite par la mission 5b (aucune dette de sécurité : le chemin en ligne refuse déjà `CL002`).
 
-- [x] /spec-kitty.specify Fonctionnement hors ligne côté serveur (SPECIFICATION §9.1 à §9.6, `docs/sync_protocol.md` normatif, §14.1 S4 à S11). Politique hors ligne (`offline_policy` par organisateur, événement, terminal ; plafonds du prestataire ; `effective_offline_policy` ; affichage du risque maximal). Snapshots signés (en-tête JCS, ECDSA P-256 par KMS, `FULL`/`DELTA`, version croissante, nouvelle version en 60 s si changement et en 5 s après un blocage, mots de passe chiffrés par une clé de contenu enveloppée ECDH-ES P-256 par terminal, aucun envoi à un terminal révoqué). Lots (`POST /offline-batches` : numéros continus, 500 opérations et 1 Mio maximum, un lot en vol, signé et chaîné, traitement opération par opération dans l'ordre des seq, statuts `ACCEPTED`, `DUPLICATE`, `ACCEPTED_WITH_SHORTFALL`, `REJECTED`), registre des numéros, trous `SEQ_GAP` et levée à deux (`waiveSeqGap`), borne `CL021`, lot abandonné après 15 min. Conflits (§9.6 : part non couverte en `S-ATTENTE`, anomalies `OFFLINE_SHORTFALL`, `NON_COMPLIANT_OPERATION` avec porteur de la perte selon `provided_by`, `CLOCK_SKEW`, `SIGNATURE_MISMATCH`), contrôles de conformité sur la configuration détenue (`policy_in_force`), synchronisations tardives (`SYNC_DEADLINE_PASSED`, `LATE_OFFLINE_SYNC`). Import du journal d'un terminal révoqué (à deux).
+- [x] /spec-kitty.specify Fonctionnement hors ligne côté serveur (SPECIFICATION §9.1 à §9.6, `docs/sync_protocol.md` normatif, §14.1 S4 à S11). Politique hors ligne (`offline_policy` par organisateur, événement, terminal ; plafonds du partenaire ; `effective_offline_policy` ; affichage du risque maximal). Snapshots signés (en-tête JCS, ECDSA P-256 par KMS, `FULL`/`DELTA`, version croissante, nouvelle version en 60 s si changement et en 5 s après un blocage, mots de passe chiffrés par une clé de contenu enveloppée ECDH-ES P-256 par terminal, aucun envoi à un terminal révoqué). Lots (`POST /offline-batches` : numéros continus, 500 opérations et 1 Mio maximum, un lot en vol, signé et chaîné, traitement opération par opération dans l'ordre des seq, statuts `ACCEPTED`, `DUPLICATE`, `ACCEPTED_WITH_SHORTFALL`, `REJECTED`), registre des numéros, trous `SEQ_GAP` et levée à deux (`waiveSeqGap`), borne `CL021`, lot abandonné après 15 min. Conflits (§9.6 : part non couverte en `S-ATTENTE`, anomalies `OFFLINE_SHORTFALL`, `NON_COMPLIANT_OPERATION` avec porteur de la perte selon `provided_by`, `CLOCK_SKEW`, `SIGNATURE_MISMATCH`), contrôles de conformité sur la configuration détenue (`policy_in_force`), synchronisations tardives (`SYNC_DEADLINE_PASSED`, `LATE_OFFLINE_SYNC`). Import du journal d'un terminal révoqué (à deux).
 - [x] /spec-kitty.plan Les fonctions S6 à S13 du schéma de référence existent avec leurs tests : les appeler, ne pas les réécrire, les compléter par migration sans affaiblir les contrôles. Algorithme de signature dans l'en-tête (OP-N13 : vérifier Ed25519 dans KMS, défaut ECDSA P-256). Tests minimaux de `sync_protocol.md` §13 côté serveur (rejeu de lots, panne au milieu d'un lot, horloges faussées, bracelet bloqué pendant un isolement).
 - [x] /spec-kitty.tasks (30/10/2026 : 21 lots, 21 lanes)
 - [x] spec-kitty next --agent claude --mission hors-ligne-snapshots-lots-01M645RN (21 lots)
@@ -445,7 +445,7 @@ vendeurs et le catalogue : la mission les ajoute.
 > autre numéro (OP-N139, ADR-207). **Limites consignées** : OP-N133 à OP-N138, OP-N140 à OP-N145, OP-N148 (reste d'OP-N126, ADR-212), OP-N149 (isolation entre organisateurs, mission 13). **Renforcements** : OP-N146 (dont enums Dart renommés, ADR-213).
 > **Levé en fin de mission** : OP-N147 (masque de `result` dans `approvalRequestDto`, ADR-211).
 
-- [ ] /spec-kitty.specify Versements, rapprochements et clôture d'un événement, plus la demande de remboursement créée par le back-office (virement `BANK_TRANSFER` avec IBAN, opération à ajouter au contrat, reportée de la 9a le 13/11/2026) (SPECIFICATION §11.3, §11.4, §12, §13.7, §14.2 S22, ADR-75, ADR-76 ; les remboursements des festivaliers sont livrés par la mission 9a). Versements manuels (droit net `party_position`, lot préparé et validé à deux, `PAYOUT_INITIATED`, export CSV, `PAYOUT_CONFIRMED`/`FAILED`, alerte à 48 h). Rapprochement des relevés (`external_statement_line`). Clôture : droits de place selon `pitch_fee_mode`, transfert de dette, frais du prestataire et redevance (régularisation `NET_OF_REFUNDS`), casse partagée, cautions acquises, expiration des crédits offerts, `set_event_status` jusqu'à `CLOSED`, clôture avec soldes restants, `lock_settled_ledger`. Réclamations tardives (`BREAKAGE_REVERSAL`, `ADJUSTMENT`, `WALLET_REFUND`, `LATE_CHARGEBACK`) à deux, bornées par `check_late_claim`. Scellement toutes les 5 min avec copie S3 Object Lock (faux jusqu'à la 12b) et vérification quotidienne, surveillance des transactions de plus de 60 s, contrôles permanents §12.2 avec alertes. Relevés (commerçant, festivalier, organisateur, prestataire, plateforme) et export comptable par `account_mapping` configurable.
+- [ ] /spec-kitty.specify Versements, rapprochements et clôture d'un événement, plus la demande de remboursement créée par le back-office (virement `BANK_TRANSFER` avec IBAN, opération à ajouter au contrat, reportée de la 9a le 13/11/2026) (SPECIFICATION §11.3, §11.4, §12, §13.7, §14.2 S22, ADR-75, ADR-76 ; les remboursements des festivaliers sont livrés par la mission 9a). Versements manuels (droit net `party_position`, lot préparé et validé à deux, `PAYOUT_INITIATED`, export CSV, `PAYOUT_CONFIRMED`/`FAILED`, alerte à 48 h). Rapprochement des relevés (`external_statement_line`). Clôture : droits de place selon `pitch_fee_mode`, transfert de dette, frais du partenaire et redevance (régularisation `NET_OF_REFUNDS`), casse partagée, cautions acquises, expiration des crédits offerts, `set_event_status` jusqu'à `CLOSED`, clôture avec soldes restants, `lock_settled_ledger`. Réclamations tardives (`BREAKAGE_REVERSAL`, `ADJUSTMENT`, `WALLET_REFUND`, `LATE_CHARGEBACK`) à deux, bornées par `check_late_claim`. Scellement toutes les 5 min avec copie S3 Object Lock (faux jusqu'à la 12b) et vérification quotidienne, surveillance des transactions de plus de 60 s, contrôles permanents §12.2 avec alertes. Relevés (commerçant, festivalier, organisateur, partenaire, plateforme) et export comptable par `account_mapping` configurable.
 - [ ] /spec-kitty.plan Ordre de clôture de référence du scénario (§12.1). Les tâches d'exploitation (scellement, exports) utilisent un rôle distinct qui n'écrit pas au grand livre. Correspondance SYSCOHADA indicative, à faire valider (OP-N3) : configurable, jamais codée en dur. Copie des scellements sous un compte AWS distinct. Scellement : la tâche planifiée et la copie hors de la base (S3 Object Lock, compte distinct) couvrent aussi les scellements du journal d'audit (`audit_seal`, fonctions de scellement et de vérification livrées par la mission 2), avec vérification quotidienne de leur chaîne.
 - [ ] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission versements-rapprochements-cloture
@@ -457,7 +457,7 @@ vendeurs et le catalogue : la mission les ajoute.
 
 > **Retrait décidé par le porteur le 01/12/2026 (ADR-307)** : la 9c part avec les remboursements de solde dans la mission B (SPEC 2.0).
 
-> **État (24/11/2026) : mission `remboursement-partiel-especes-01M84932` livrée : lots WP01 à WP06 approuvés, acceptée, consolidée (`4365e93b`), revue post-fusion PASS WITH NOTES, dans `main` par la PR #26 le 26/11/2026 (`29ee220f`).** Décisions du porteur du 23/11/2026 : cumul par portefeuille (renforcement), bracelets anonymes avec frais à chaque rendu, le prestataire autorise et l'organisateur active, montant saisi débité et espèces nettes des frais, ajouts au contrat acceptés : ADR-233. Limites OP-N173 à OP-N184 : ADR-234, `docs/POINTS_OUVERTS.md` §13. Preuves : `docs/passation-9c/preuves.md`. `SPECIFICATION.md` §8.5 et §17 amendés sans changer le numéro de version.
+> **État (24/11/2026) : mission `remboursement-partiel-especes-01M84932` livrée : lots WP01 à WP06 approuvés, acceptée, consolidée (`4365e93b`), revue post-fusion PASS WITH NOTES, dans `main` par la PR #26 le 26/11/2026 (`29ee220f`).** Décisions du porteur du 23/11/2026 : cumul par portefeuille (renforcement), bracelets anonymes avec frais à chaque rendu, le partenaire autorise et l'organisateur active, montant saisi débité et espèces nettes des frais, ajouts au contrat acceptés : ADR-233. Limites OP-N173 à OP-N184 : ADR-234, `docs/POINTS_OUVERTS.md` §13. Preuves : `docs/passation-9c/preuves.md`. `SPECIFICATION.md` §8.5 et §17 amendés sans changer le numéro de version.
 
 > **Décidée par le porteur le 23/11/2026** : aujourd'hui, au guichet, le solde payé ne se rend en espèces qu'en rendant le
 > bracelet (`releaseMedia`, guichet de retour). Le porteur veut permettre au festivalier de récupérer **tout ou partie** de
@@ -573,7 +573,7 @@ vendeurs et le catalogue : la mission les ajoute.
 > **demander un remboursement** ; (3) le risque d'une application compromise n'est **pas tranché** : « à voir avec le
 > juriste », point ouvert qui **bloque la production** de la fonction jusqu'à son avis.
 
-- [ ] /spec-kitty.specify Gestion des clients par une application cliente. Une application inscrite auprès d'un prestataire s'authentifie de serveur à serveur. Elle crée ou retrouve un client par son identifiant externe (idempotent : le même identifiant donne toujours le même compte), lit la liste et le détail de ses clients, les recherche par identifiant externe, les désactive et les réactive. Pour agir au nom d'un client, elle obtient un jeton de compte court, identique à celui de `exchangeCustomerOtp`, utilisable sur les routes `/me` existantes. Correspondance (application, identifiant externe) vers compte, sans fusion entre applications ni entre prestataires ; une application ne voit jamais les clients d'une autre. Révocation immédiate d'une application, rotation de ses secrets, audit de chaque action et de chaque jeton délivré, limites de débit.
+- [ ] /spec-kitty.specify Gestion des clients par une application cliente. Une application inscrite auprès d'un partenaire s'authentifie de serveur à serveur. Elle crée ou retrouve un client par son identifiant externe (idempotent : le même identifiant donne toujours le même compte), lit la liste et le détail de ses clients, les recherche par identifiant externe, les désactive et les réactive. Pour agir au nom d'un client, elle obtient un jeton de compte court, identique à celui de `exchangeCustomerOtp`, utilisable sur les routes `/me` existantes. Correspondance (application, identifiant externe) vers compte, sans fusion entre applications ni entre partenaires ; une application ne voit jamais les clients d'une autre. Révocation immédiate d'une application, rotation de ses secrets, audit de chaque action et de chaque jeton délivré, limites de débit.
 - [ ] /spec-kitty.plan Routes nouvelles seulement, rétrocompatibles, soumises au porteur avant d'être codées ; aucune route existante modifiée ; contrôle de stabilité du contrat (`passerelle-locale`, NFR-012) étendu. Secrets de l'application jamais en clair en base. Faux refusés en production. Reprendre si possible le schéma `posClient` (OAuth 2.0 client credentials) déclaré au contrat.
 - [ ] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission [slug réel]
@@ -686,7 +686,7 @@ vendeurs et le catalogue : la mission les ajoute.
 > attendent C, F et G. Seulement les routes servies du contrat : **aucun ajout au contrat** sans accord du porteur.
 >
 > **Besoin du directeur, transmis par le porteur le 02/12/2026 : comptabilité et finances de l'événement.** Pour les
-> prestataires et les organisateurs, tout ce qui touche à leur comptabilité liée à l'événement et à leurs finances.
+> partenaires et les organisateurs, tout ce qui touche à leur comptabilité liée à l'événement et à leurs finances.
 > Routes déjà servies (lecture) : relevé par partie (`getPartyStatement`), export comptable (`exportAccounting`, avec
 > `listAccountMappings`), rapprochement (`getLedgerReconciliation`, `listStatementLines`), droits à versement et
 > versements (`listPayoutEntitlements`, `listPayouts`, `exportPayoutBatch`), soldes restants
@@ -729,8 +729,8 @@ vendeurs et le catalogue : la mission les ajoute.
 
 > **Hérité de la 9c (23/11/2026, ADR-233, ADR-234, OP-N173, OP-N175)** : réglages du rendu partiel en espèces :
 > l'organisateur (`ORGANIZER_ADMIN`) active `cash_partial_refund_enabled` pour chaque événement (`updateEvent`, demande à
-> deux personnes en `LIVE`), le prestataire (`OPERATOR_ADMIN`) autorise par la clé `cash_partial_refund_allowed` de la
-> configuration du prestataire. L'activation sans autorisation est refusée (`422`, règle
+> deux personnes en `LIVE`), le partenaire (`OPERATOR_ADMIN`) autorise par la clé `cash_partial_refund_allowed` de la
+> configuration du partenaire. L'activation sans autorisation est refusée (`422`, règle
 > `operator.cash_partial_refund_allowed`) : **l'écran affiche un message propre**, le serveur n'en a qu'un de repli
 > (OP-N175). Un `REVERSAL` d'un rendu partiel ne diminue pas le cumul du jour (OP-N173).
 
@@ -754,8 +754,8 @@ vendeurs et le catalogue : la mission les ajoute.
 > serveur : `payouts/payout-mixed-visibility.spec.ts`. L'export illisible rend `500` sans CSV
 > partiel (échec fermé voulu, `payout-export.spec.ts`) : l'écran affiche une erreur.
 
-- [ ] /spec-kitty.specify Back-office Next.js (SPECIFICATION §1.2, §3.2, §7.7, §9.3, §11, §12, §15 « Lecture NFC »). Interfaces plateforme (prestataires, contrats, redevance, supervision), prestataire (organisateurs, contrats, index de clés, plafonds maximaux, profils de législation, configurations PSP), organisateur (événements, commerçants, catalogues, terminaux et codes d'enrôlement, politique hors ligne avec affichage du risque maximal, clôture avec liste des conditions et leur état, versements, relevés, exports, relevé des soldes restants), commerçant (ventes par article et par taux, relevés, vendeurs, catalogue si autorisé). Demandes d'approbation : liste, consultation, approbation, refus. Inventaire des lots, anomalies, remboursements. Liste des modèles de téléphone avec leur niveau NFC et signalement des terminaux « tolérés » ou non testés. Interfaces en français et en anglais.
-- [ ] /spec-kitty.plan React / Next.js, types TypeScript générés depuis `openapi.yaml`. Les contrôles de clôture non calculables par la base (caisses comptées, PSP rapprochés, terminaux remontés) sont faits avant l'appel. Cloisonnement : un utilisateur d'un prestataire ne voit rien d'un autre.
+- [ ] /spec-kitty.specify Back-office Next.js (SPECIFICATION §1.2, §3.2, §7.7, §9.3, §11, §12, §15 « Lecture NFC »). Interfaces plateforme (partenaires, contrats, redevance, supervision), partenaire (organisateurs, contrats, index de clés, plafonds maximaux, profils de législation, configurations PSP), organisateur (événements, commerçants, catalogues, terminaux et codes d'enrôlement, politique hors ligne avec affichage du risque maximal, clôture avec liste des conditions et leur état, versements, relevés, exports, relevé des soldes restants), commerçant (ventes par article et par taux, relevés, vendeurs, catalogue si autorisé). Demandes d'approbation : liste, consultation, approbation, refus. Inventaire des lots, anomalies, remboursements. Liste des modèles de téléphone avec leur niveau NFC et signalement des terminaux « tolérés » ou non testés. Interfaces en français et en anglais.
+- [ ] /spec-kitty.plan React / Next.js, types TypeScript générés depuis `openapi.yaml`. Les contrôles de clôture non calculables par la base (caisses comptées, PSP rapprochés, terminaux remontés) sont faits avant l'appel. Cloisonnement : un utilisateur d'un partenaire ne voit rien d'un autre.
 - [ ] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission back-office
 - [ ] /spec-kitty.review --mission back-office
@@ -770,7 +770,7 @@ vendeurs et le catalogue : la mission les ajoute.
 > soumis au porteur au plan avant d'être codés. Le dossier de design lui-même est à reverser au dépôt (perdu du
 > checkout le 23/11/2026, copie en ligne) ; ses points ouverts prendront OP-N170 et OP-N171.
 
-- [x] /spec-kitty.specify Routes serveur dont le back-office web a besoin et que le contrat ne sert pas : (1) profil de la personne connectée du personnel, avec ses rôles et leurs portées (plateforme, prestataire, organisateur, événement, commerçant), pour construire menus et droits d'écran ; (2) rôles autorisés de chaque opération lisibles par machine (extension `x-roles` dans `openapi.yaml`) ; (3) liste filtrée et paginée des ventes et des paiements (par événement, point de vente, commerçant, vendeur, période), avec le détail d'une vente et ses lignes ; (4) liste filtrée des anomalies et leur résolution (liste fermée des types, SPECIFICATION §12.2), à deux personnes si la résolution touche l'argent ; (5) recherche : bracelet par UID ou par code imprimé, portefeuille, festivalier (par numéro vérifié), utile aussi au guichet pour l'identification (KYC) ; (6) modèles de téléphone et niveau de lecture NFC (référentiel des terminaux, SPECIFICATION §15 « Lecture NFC »). Cloisonnement par prestataire et par portée, aucune donnée personnelle au-delà du besoin, audit des recherches.
+- [x] /spec-kitty.specify Routes serveur dont le back-office web a besoin et que le contrat ne sert pas : (1) profil de la personne connectée du personnel, avec ses rôles et leurs portées (plateforme, partenaire, organisateur, événement, commerçant), pour construire menus et droits d'écran ; (2) rôles autorisés de chaque opération lisibles par machine (extension `x-roles` dans `openapi.yaml`) ; (3) liste filtrée et paginée des ventes et des paiements (par événement, point de vente, commerçant, vendeur, période), avec le détail d'une vente et ses lignes ; (4) liste filtrée des anomalies et leur résolution (liste fermée des types, SPECIFICATION §12.2), à deux personnes si la résolution touche l'argent ; (5) recherche : bracelet par UID ou par code imprimé, portefeuille, festivalier (par numéro vérifié), utile aussi au guichet pour l'identification (KYC) ; (6) modèles de téléphone et niveau de lecture NFC (référentiel des terminaux, SPECIFICATION §15 « Lecture NFC »). Cloisonnement par partenaire et par portée, aucune donnée personnelle au-delà du besoin, audit des recherches.
 - [x] /spec-kitty.plan Opérations et extension `x-roles` nouvelles seulement, présentées au porteur avant d'être codées ; inscrites dans `contract-baseline.json` ; aucune route existante modifiée. Lectures par vues ou fonctions de la base sous RLS ; latence et pagination bornées ; recherche limitée en débit.
 - [x] /spec-kitty.tasks (24/11/2026 : 11 lots, T001-T044)
 - [x] spec-kitty next --agent claude --mission routes-backoffice-01M86KT6 (WP01 à WP11 approuvés les 24 et 25/11/2026 par des relecteurs distincts)
@@ -795,7 +795,7 @@ vendeurs et le catalogue : la mission les ajoute.
 > livre. SPECIFICATION §12.2 (colonne « Classable »), ADR-235, ADR-236 ; approbation à deux personnes : `ANOMALY_RESOLUTION`
 > (§10.3).
 
-- [ ] /spec-kitty.specify Résolution des anomalies dont le traitement écrit de l'argent (SPECIFICATION §12.2, colonne « Classable » = Non ; §9.5, §9.6, §11.1, §11.2 ; ADR-63, ADR-133, ADR-235). Types concernés, un par un : `OFFLINE_SHORTFALL`, `VOID_CONFLICT`, `ONLINE_CONFIRMED_MISSING`, `NON_COMPLIANT_OPERATION`, `LATE_OFFLINE_SYNC`, `PSP_MISMATCH`, `PSP_TOPUP_OVER_LIMIT`, `PSP_TOPUP_NOT_CREDITED`, `EDGE_REPLAY_FAILED`, `LATE_CHARGEBACK`, `PERIOD_CLOSED_OPERATION`, `CASH_TOPUP_OVER_LIMIT` ; `SEQ_GAP` garde `waiveSeqGap`. Pour chaque type : la voie existante de la base (fonction, écriture, approbation à deux), la route à ajouter au contrat, ou la décision de ne rien faire. Corriger OP-N196 : `classify_anomaly` vérifie que l'auteur appartient au prestataire. Aucun type d'anomalie ajouté ni retiré.
+- [ ] /spec-kitty.specify Résolution des anomalies dont le traitement écrit de l'argent (SPECIFICATION §12.2, colonne « Classable » = Non ; §9.5, §9.6, §11.1, §11.2 ; ADR-63, ADR-133, ADR-235). Types concernés, un par un : `OFFLINE_SHORTFALL`, `VOID_CONFLICT`, `ONLINE_CONFIRMED_MISSING`, `NON_COMPLIANT_OPERATION`, `LATE_OFFLINE_SYNC`, `PSP_MISMATCH`, `PSP_TOPUP_OVER_LIMIT`, `PSP_TOPUP_NOT_CREDITED`, `EDGE_REPLAY_FAILED`, `LATE_CHARGEBACK`, `PERIOD_CLOSED_OPERATION`, `CASH_TOPUP_OVER_LIMIT` ; `SEQ_GAP` garde `waiveSeqGap`. Pour chaque type : la voie existante de la base (fonction, écriture, approbation à deux), la route à ajouter au contrat, ou la décision de ne rien faire. Corriger OP-N196 : `classify_anomaly` vérifie que l'auteur appartient au partenaire. Aucun type d'anomalie ajouté ni retiré.
 - [ ] /spec-kitty.plan Résolutions par fonctions de la base `SECURITY DEFINER`, jamais par `UPDATE anomaly` direct (droit retiré à `cashless_app` par la 11b, `post-roles.sql` § 15a) ; écriture au grand livre par les constructeurs existants, seconde personne par `ANOMALY_RESOLUTION` quand la politique l'exige ; ajouts au contrat rétrocompatibles présentés au porteur avant d'être codés, inscrits dans `contract-baseline.json`, avec `x-roles` ; aucun code d'erreur nouveau sans décision ; matrice `x-roles` et balayage d'isolement étendus ; tout droit nouveau de `cashless_app` nommé dans un ADR.
 - [ ] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission [slug réel]
@@ -941,7 +941,7 @@ vendeurs et le catalogue : la mission les ajoute.
 > **Hérité de la mission 9b (17/11/2026, écarts de sécurité acceptés ; bloquent la production)** : OP-N131 (copie réelle des
 > scellements vers un stockage à verrou d'objet, sous un compte distinct ; le faux reste refusé en production, ADR-197) ; OP-N132
 > (notificateur réel branché sur `ops_alert`, avec accusé de réception, ADR-198) ; OP-N133 (`GRANT pg_read_all_stats` au
-> propriétaire des migrations dans la procédure de déploiement, et lecture des `ops_*` prestataire par prestataire sans
+> propriétaire des migrations dans la procédure de déploiement, et lecture des `ops_*` partenaire par partenaire sans
 > propriétaire privilégié, ADR-199) ; OP-N139 (code à usage unique envoyé au numéro de destination d'un remboursement tardif en
 > mobile money, ADR-207).
 
@@ -1144,17 +1144,17 @@ vendeurs et le catalogue : la mission les ajoute.
 > **pas encore** consulté (production bloquée par OP-B3).
 >
 > **État (02/12/2026)** : mission Spec Kitty `conversion-uv-01M8VE70`, spec commitée sur `feat/conversion-uv`. Décisions :
-> compte unique de la plateforme pour tous les prestataires ; guichet encaisseur pour la plateforme (dette du
-> détenteur du guichet) ; un versement de la plateforme au prestataire par événement, redistribution hors système.
+> compte unique de la plateforme pour tous les partenaires ; guichet encaisseur pour la plateforme (dette du
+> détenteur du guichet) ; un versement de la plateforme au partenaire par événement, redistribution hors système.
 >
 > **Plan fait le 03/12/2026** (ADR-313, remplace ADR-294) : comptes `A-*` de chaque grand livre d'événement au nom de
 > la plateforme (`ledger.funds_model = PLATFORM` pour les grands livres ouverts après la migration 0106, anciens
 > inchangés) ; conversion par le compte de passage `C-CONVERSION` dans la même transaction ; dette du guichet =
 > `A-CAISSE-*` puis `A-TRANSIT`, soldée par `CASH_DEPOSIT`, règlement refusé (`DESK_DEBT_OPEN`, `CL019`) ; dette non
-> versée après 15 jours passée en créance sur le prestataire, à deux personnes de la plateforme ; versement unique au
-> prestataire, justifié par bénéficiaire. Écart de sécurité accepté : concentration des fonds (**OP-N236**). Aucun
+> versée après 15 jours passée en créance sur le partenaire, à deux personnes de la plateforme ; versement unique au
+> partenaire, justifié par bénéficiaire. Écart de sécurité accepté : concentration des fonds (**OP-N236**). Aucun
 > SQLSTATE nouveau. **Hérité par C** (`TOPUP_OTHER` : comptes « Autre » au nom du détenteur du guichet, même dette),
-> **F** (versement unique au prestataire, plus de compensation entre détenteurs), **H** (même émetteur).
+> **F** (versement unique au partenaire, plus de compensation entre détenteurs), **H** (même émetteur).
 >
 > **Livré par J (04/12/2026, lots WP01 à WP09 approuvés ; ADR-313 complété, ADR-314, ADR-315)** :
 > modèle `PLATFORM` (`0106`), garde de conversion à quatre contrôles (`0107`, dont « argent entrant
@@ -1170,7 +1170,7 @@ vendeurs et le catalogue : la mission les ajoute.
 > mission crée un SQLSTATE, il prend un numéro libre de `sqlstate-map.ts`.
 
 - [x] /spec-kitty.specify Conversion de la monnaie en UV sur un compte de la plateforme (besoin du porteur du 02/12/2026 ; SPEC 2.0 §5, §6.5, §8.5, §11 ; ADR-48, ADR-275, ADR-294, ADR-302) : tout achat d'UV (guichet `CASH` et `OTHER`, app, PSP) crédite un compte de la plateforme qui reçoit l'argent du festivalier ; une écriture de conversion explicite, dans la même transaction, échange cet argent contre des UV au taux fixe 1 UV = 1 FCFA (la base reste en XOF, ADR-275) ; la plateforme est l'émetteur des UV ; les organisateurs et commerçants sont payés par versements depuis ce compte ; relevés et grand livre montrent la conversion ; aucune règle du réseau limité (§6.5) affaiblie (pas de retrait, de remboursement, de transfert entre festivaliers).
-- [x] /spec-kitty.plan (03/12/2026, ADR-313, OP-N236) B. Écrire l'ADR qui modifie ADR-294 (détenteurs : la plateforme à la place du prestataire et du détenteur du guichet, ou en plus) et dire ce qu'il change à C (guichet), F (versements et compensation) et H (grand livre de l'app). Points de sécurité §7.4 à soumettre au porteur : la plateforme détient l'argent de tous les événements (concentration, séparation par événement dans le grand livre) ; règle 7 de réversibilité du §6.5 (détenteur remplaçable par un établissement agréé sans changer le grand livre ni les API). **Avis écrit du juriste exigé avant la production** (OP-B3) : la conversion seule ne fait pas sortir du régime de la monnaie électronique, et un compte de la plateforme qui reçoit l'argent destiné aux commerçants peut relever des services de paiement. Méthode commune (ADR-307, `docs/archive/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : chaque règle entre par un test qui échoue ; migrations au premier numéro libre ; `.sql` générés jamais modifiés.
+- [x] /spec-kitty.plan (03/12/2026, ADR-313, OP-N236) B. Écrire l'ADR qui modifie ADR-294 (détenteurs : la plateforme à la place du partenaire et du détenteur du guichet, ou en plus) et dire ce qu'il change à C (guichet), F (versements et compensation) et H (grand livre de l'app). Points de sécurité §7.4 à soumettre au porteur : la plateforme détient l'argent de tous les événements (concentration, séparation par événement dans le grand livre) ; règle 7 de réversibilité du §6.5 (détenteur remplaçable par un établissement agréé sans changer le grand livre ni les API). **Avis écrit du juriste exigé avant la production** (OP-B3) : la conversion seule ne fait pas sortir du régime de la monnaie électronique, et un compte de la plateforme qui reçoit l'argent destiné aux commerçants peut relever des services de paiement. Méthode commune (ADR-307, `docs/archive/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : chaque règle entre par un test qui échoue ; migrations au premier numéro libre ; `.sql` générés jamais modifiés.
 - [x] /spec-kitty.tasks (03/12/2026, dix lots WP01 à WP10, huit lanes)
 - [ ] spec-kitty next --agent claude --mission [slug réel : conversion-uv-…] (état du 04/12/2026 :
   WP01 à WP09 approuvés, WP10 documents en relecture ; reste la fusion des lanes, la batterie
@@ -1215,7 +1215,7 @@ vendeurs et le catalogue : la mission les ajoute.
 - [x] /spec-kitty.specify Guichet sans PSP et deux détenteurs (SPEC 2.0 §5, §8.5, §11 ; ADR-292 à ADR-294, ADR-298) : `createDeskTopup` (moyens `CASH` et `OTHER`) remplace `createCashTopup` ; comptes « Autre » par moyen et par événement (preuve au-delà de 10 000, superviseur au-delà de 50 000, photo effacée à 90 jours) ; compte `A-DETENTEUR-<titulaire>` à la place de `CASH_DEPOSIT`, `A-TRANSIT` et `A-BANQUE-*` ; fermeture de caisse par moyen ; positions des détenteurs et invariant G9.
 > **Plan fait le 11/12/2026** (`7e907f8ad`, artefacts `a63d995da`) : photo chiffrée en base (`RECEIPT_KEYRING`, écart
 > accepté, ADR-352, OP-N324), lecture par `ORGANIZER_ADMIN` et `OPERATOR_ADMIN`, seuils de l'organisateur sous plafond du
-> prestataire, déclaration par moyen au comptage, dépôt inchangé en droits (ADR-351), OP-N325 (photo d'un écart jamais
+> partenaire, déclaration par moyen au comptage, dépôt inchangé en droits (ADR-351), OP-N325 (photo d'un écart jamais
 > rapproché). Migration `0123`, codes CL078 à CL081.
 
 - [x] /spec-kitty.plan B. Point de sécurité §7.4 à soumettre : retrait de `CASH_DEPOSIT` à deux (dépôt en banque plus suivi, ADR-302). Adaptateurs PSP gardés pour H : entre C et H, aucun achat PSP servi. Méthode commune (ADR-307, `docs/archive/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : partir des seules sections 2.0 de la mission dans `docs/archive/SPECIFICATION-2.0-CIBLE.md` ; chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés (générateurs, `scenario_reference.json`) ; contrat aligné (`contract-baseline.json` en citant ADR-307 pour les retraits ; équipes clientes prévenues avant la fusion) ; sections reportées dans `SPECIFICATION.md` dans la même PR ; points de sécurité du §7.4 soumis au porteur au plan, avant d'être codés (règle du 13/10/2026).
@@ -1299,7 +1299,7 @@ vendeurs et le catalogue : la mission les ajoute.
 - [x] spec-kitty consolidate (15/12/2026, squash `67e7c81b1`) ; dans `main` par la PR #70 (`8a858bedd`)
 - [x] revue post-fusion (15/12/2026, `kitty-specs/personnel-droits-01M9R1ES/mission-review-report.md`, PASS WITH NOTES, aucun CRITICAL ni HIGH)
 - [ ] relecture humaine des fichiers sensibles (liste dans le rapport de revue et la PR #70)
-- [ ] **Suites de la revue post-fusion** (à faire avant ou avec la mission AU) : DRIFT-1 resserrer `user_reactivate` pour un acteur de la plateforme sans session de prestataire + test pgTAP (renforcement, OP-N344) ; DRIFT-2 **décision du porteur** : ouvrir `listVendors`/`getVendor` à `ORGANIZER_ADMIN` (droit élargi, règle 1) ou consigner ; RISK-1 miroir orphelin (`staff-mirror.ts`, ligne écrite avant l'appel Keycloak, erreur SQL non avalée) ; RISK-2 rattrapage de la réactivation dans le royaume `cashless` ; RISK-3 test du délai réseau du royaume des terminaux ; RISK-4 coupure à 2 s après validation dans `vendor-pin`
+- [ ] **Suites de la revue post-fusion** (à faire avant ou avec la mission AU) : DRIFT-1 resserrer `user_reactivate` pour un acteur de la plateforme sans session de partenaire + test pgTAP (renforcement, OP-N344) ; DRIFT-2 **décision du porteur** : ouvrir `listVendors`/`getVendor` à `ORGANIZER_ADMIN` (droit élargi, règle 1) ou consigner ; RISK-1 miroir orphelin (`staff-mirror.ts`, ligne écrite avant l'appel Keycloak, erreur SQL non avalée) ; RISK-2 rattrapage de la réactivation dans le royaume `cashless` ; RISK-3 test du délai réseau du royaume des terminaux ; RISK-4 coupure à 2 s après validation dans `vendor-pin`
 
 ---
 
@@ -1315,13 +1315,13 @@ vendeurs et le catalogue : la mission les ajoute.
 
 > **Hérité de la mission J (ADR-313, livré le 04/12/2026)** : en `PLATFORM`, **plus de
 > compensation** entre détenteurs (`HOLDER_COMPENSATION*`, `A-COMP-TRANSIT`, `holder_position` ne
-> valent que pour `LEGACY`) ; **un seul versement** de la plateforme au prestataire par événement
+> valent que pour `LEGACY`) ; **un seul versement** de la plateforme au partenaire par événement
 > (somme signée des droits nets, créance retenue, `CL055` si ≤ 0), justifié par
 > `operator_payout_justification` ; la redevance de la plateforme reste à part. F reprend le
 > calendrier, la validation et le blocage de ce versement. **Limites de J à lever ici ou à la
 > mission P** : `getOperatorPayoutJustification` répond 403 à un `PLATFORM_ADMIN` (OP-N237) ; le
 > bénéficiaire `LEGAL` n'est pas exprimable côté serveur (`PAYEE_KINDS`) alors que la base l'admet ;
-> le message de refus de `create_payout_batch` ne cite que le prestataire et la plateforme.
+> le message de refus de `create_payout_batch` ne cite que le partenaire et la plateforme.
 
 > **Dette héritée de la mission A (OP-N219, ADR-308)** : collision des SQLSTATE entre `main` et la SPEC 2.0 cible (`CL065` à `CL069` pris sur `main`, `CL070` pris par la mission A) : si la mission crée un SQLSTATE, il prend un numéro libre de `sqlstate-map.ts` (jamais `CL065` à `CL070`) et met à jour la cible.
 
@@ -1332,7 +1332,7 @@ vendeurs et le catalogue : la mission les ajoute.
 > appliquer : date = `ends_at` + délai (3 jours ouvrés par défaut, profil de législation), jamais avant `SETTLING` ;
 > calendrier du pays de l'événement ; en jours calendaires, versement préparé le jour fermé, virement réel au jour
 > ouvré suivant. La 14i a livré le calendrier par pays (`closed_day`, PLATFORM_ADMIN seul) **sans effet sur les
-> versements**. Deux points à traiter par F : (1) **jours fermés propres à un prestataire** (prévus par l'ADR-295 §5,
+> versements**. Deux points à traiter par F : (1) **jours fermés propres à un partenaire** (prévus par l'ADR-295 §5,
 > absents du code : `closed_day` ne connaît que le pays) ; (2) **règles de retrait d'un jour fermé** une fois le
 > calendrier branché : aujourd'hui le retrait est une suppression définitive sans condition (réauthentification et
 > audit `CLOSED_DAY_REMOVED` seulement) ; F doit au moins refuser le retrait d'un jour passé ou ayant servi à dater
@@ -1355,9 +1355,9 @@ vendeurs et le catalogue : la mission les ajoute.
 
 > **Regroupée dans la mission RS le 21/12/2026 (décision du porteur, ADR-412)** : ne pas la lancer seule. Ce qui suit reste la source de son périmètre et de ses dettes héritées, reprises par RS.
 
-> **Tri du 18/12/2026 (D-045)** : règlement et clôture à deux déjà livrés (ADR-373). Restent les rappels et l'escalade au prestataire, à regrouper avec les alertes d'astreinte (HE, ADR-405). `liaison_drift` sans objet.
+> **Tri du 18/12/2026 (D-045)** : règlement et clôture à deux déjà livrés (ADR-373). Restent les rappels et l'escalade au partenaire, à regrouper avec les alertes d'astreinte (HE, ADR-405). `liaison_drift` sans objet.
 
-> **Audit UI/UX (15/12/2026)** : les écrans des plafonds hors ligne du prestataire et de la politique de l'organisateur (UX-015) et le bloc « Terminaux à remonter » de la clôture ORG-17 (UX-019) sont **passés à la mission AU**, avec la règle à deux livrée par la reprise de la PR #68 (AU-1) ; G garde les rappels, l'escalade, `liaison_drift`, les alertes d'OPE-01 et recadre `EVENT_SETTLE`/`EVENT_CLOSE` sur ce que la PR #68 a livré.
+> **Audit UI/UX (15/12/2026)** : les écrans des plafonds hors ligne du partenaire et de la politique de l'organisateur (UX-015) et le bloc « Terminaux à remonter » de la clôture ORG-17 (UX-019) sont **passés à la mission AU**, avec la règle à deux livrée par la reprise de la PR #68 (AU-1) ; G garde les rappels, l'escalade, `liaison_drift`, les alertes d'OPE-01 et recadre `EVENT_SETTLE`/`EVENT_CLOSE` sur ce que la PR #68 a livré.
 >
 > Dépend de : F.
 
@@ -1367,9 +1367,9 @@ vendeurs et le catalogue : la mission les ajoute.
 
 > **Dette héritée de la mission A (OP-N219, ADR-308)** : collision des SQLSTATE entre `main` et la SPEC 2.0 cible (`CL065` à `CL069` pris sur `main`, `CL070` pris par la mission A) : si la mission crée un SQLSTATE, il prend un numéro libre de `sqlstate-map.ts` (jamais `CL065` à `CL070`) et met à jour la cible.
 
-> **Reste hérité de la 14f (07/12/2026, OP-N276)** : les alertes de retard de règlement manquent au tableau de bord du prestataire (OPE-01) ; G les ajoute à `getOperatorDashboard` (ajout rétrocompatible au contrat).
+> **Reste hérité de la 14f (07/12/2026, OP-N276)** : les alertes de retard de règlement manquent au tableau de bord du partenaire (OPE-01) ; G les ajoute à `getOperatorDashboard` (ajout rétrocompatible au contrat).
 
-- [ ] /spec-kitty.specify Clôture par l'organisateur (SPEC 2.0 §12 ; ADR-305 R13, ADR-306) : `SETTLING` et `CLOSED` à deux (`EVENT_SETTLE`, `EVENT_CLOSE`) ; rappels 1 h, 6 h puis quotidiens, escalade au prestataire après 3, par e-mail et notification du back-office ; contrôle `liaison_drift` avant clôture ; clôture avec solde restant pour le seul compte légal.
+- [ ] /spec-kitty.specify Clôture par l'organisateur (SPEC 2.0 §12 ; ADR-305 R13, ADR-306) : `SETTLING` et `CLOSED` à deux (`EVENT_SETTLE`, `EVENT_CLOSE`) ; rappels 1 h, 6 h puis quotidiens, escalade au partenaire après 3, par e-mail et notification du back-office ; contrôle `liaison_drift` avant clôture ; clôture avec solde restant pour le seul compte légal.
 - [ ] /spec-kitty.plan F. Méthode commune (ADR-307, `docs/archive/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : partir des seules sections 2.0 de la mission dans `docs/archive/SPECIFICATION-2.0-CIBLE.md` ; chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés (générateurs, `scenario_reference.json`) ; contrat aligné (`contract-baseline.json` en citant ADR-307 pour les retraits ; équipes clientes prévenues avant la fusion) ; sections reportées dans `SPECIFICATION.md` dans la même PR ; points de sécurité du §7.4 soumis au porteur au plan, avant d'être codés (règle du 13/10/2026).
 - [ ] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission [slug réel : cloture-deux-rappels-…]
@@ -1412,7 +1412,7 @@ vendeurs et le catalogue : la mission les ajoute.
 
 > **Restes hérités de la 14f (07/12/2026, OP-N272, OP-N273, ADR-324, ADR-325)** : OPE-12 partiel (liaisons et remboursements, aucune action) ; `customer_app_mode` réglable sans aucun contrôle d'usage (`NONE` seul en production ; une valeur inconnue en production est refusée par `catalog.enum` et non par `APP_MODE_NOT_ALLOWED_IN_PRODUCTION`) ; indicateurs approchés du grand livre de l'app (`failure_reason` en texte libre du PSP, `by_event` limité à 500).
 
-- [ ] /spec-kitty.specify Grand livre de l'app et modes par pays (SPEC 2.0 §5, §6 ; ADR-302, ADR-303, ADR-305, ADR-306) : `ledger.kind = APP` par prestataire et devise ; `APP_SPEND`, `APP_PURCHASE`, `APP_LOAD`, `LIAISON_SETTLEMENT` (paires, `post_linked_pair`, `link_id`) ; liaison et invariant G10 ; `customer_app_mode` par pays (`NONE`, `MEDIA_TOPUP`, `MEDIA_TOPUP_QR`, `APP_WALLET`) ; configurations PSP et moyens de l'app du prestataire (`setAppPspSelection`, `customer_fee_mode`) ; arrêté mensuel avec redevance ; achat direct sur un bracelet.
+- [ ] /spec-kitty.specify Grand livre de l'app et modes par pays (SPEC 2.0 §5, §6 ; ADR-302, ADR-303, ADR-305, ADR-306) : `ledger.kind = APP` par partenaire et devise ; `APP_SPEND`, `APP_PURCHASE`, `APP_LOAD`, `LIAISON_SETTLEMENT` (paires, `post_linked_pair`, `link_id`) ; liaison et invariant G10 ; `customer_app_mode` par pays (`NONE`, `MEDIA_TOPUP`, `MEDIA_TOPUP_QR`, `APP_WALLET`) ; configurations PSP et moyens de l'app du partenaire (`setAppPspSelection`, `customer_fee_mode`) ; arrêté mensuel avec redevance ; achat direct sur un bracelet.
 - [ ] /spec-kitty.plan C, D, F, G. **Aucun mode autre que `NONE` en production sans l'avis écrit du juriste** (OP-B3). Points de sécurité §7.4 à soumettre : arrêté mensuel confirmé par le système ; achat direct payé trop tard remboursé à la main hors système ; achat dans l'app au-delà du plafond crédité ; compte de l'app avec un solde jamais anonymisé (ADR-305, ADR-306). Méthode commune (ADR-307, `docs/archive/CHANGEMENTS-PRODUIT-SPEC-2.0.md` §8.2) : partir des seules sections 2.0 de la mission dans `docs/archive/SPECIFICATION-2.0-CIBLE.md` ; chaque règle entre par un test qui échoue ; migrations au premier numéro libre, sans reprise de données ; `.sql` générés jamais modifiés (générateurs, `scenario_reference.json`) ; contrat aligné (`contract-baseline.json` en citant ADR-307 pour les retraits ; équipes clientes prévenues avant la fusion) ; sections reportées dans `SPECIFICATION.md` dans la même PR ; points de sécurité du §7.4 soumis au porteur au plan, avant d'être codés (règle du 13/10/2026).
 - [ ] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission [slug réel : grand-livre-app-…]
@@ -1468,8 +1468,8 @@ vendeurs et le catalogue : la mission les ajoute.
 > **Spécifiée le 12/12/2026** (`profil-utilisateur-01M9MNK0`, branche `feat/profil-utilisateur`, spec `e8defe3c4`), 9 décisions :
 > festivaliers et personnel ; date de naissance, sexe (Femme, Homme, Ne souhaite pas répondre) et téléphone vérifié
 > obligatoires, ville et quartier facultatifs, photo facultative ; téléphone du personnel vérifié par code ; profil
-> demandé à chaque connexion, non bloquant ; lecture nominative par l'utilisateur, OPERATOR_ADMIN (son prestataire) et
-> PLATFORM_ADMIN (prestataire désigné), journalisée ; statistiques anonymisées par événement au back-office, cases de
+> demandé à chaque connexion, non bloquant ; lecture nominative par l'utilisateur, OPERATOR_ADMIN (son partenaire) et
+> PLATFORM_ADMIN (partenaire désigné), journalisée ; statistiques anonymisées par événement au back-office, cases de
 > moins de 5 masquées ; aucune condition d'âge à la création (juriste avant la production) ; **contrôle d'âge à la
 > vente sorti de K** (mission KA ci-dessous).
 
@@ -1483,37 +1483,37 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ---
 
-## Mission P — Accès de la plateforme aux prestataires (décision du porteur du 04/12/2026)
+## Mission P — Accès de la plateforme aux partenaires (décision du porteur du 04/12/2026)
 
 > Dépend de : J. Hérite de l'écart **OP-N237** (ADR-315), reporté par J : un `PLATFORM_ADMIN` n'a
-> pas de prestataire de transaction sur `/ledgers/{id}/…` ni sur les décisions de
+> pas de partenaire de transaction sur `/ledgers/{id}/…` ni sur les décisions de
 > `/approval-requests` (403). **Bloque la production** du modèle `PLATFORM` avec OP-B3 (à confirmer
 > par le porteur). Besoin consigné ici avant tout `/spec-kitty.specify` (`CLAUDE.md`) ; nom et rang
 > de la mission à fixer par le porteur.  **Ce que la mission doit lever** : (1)
 > `requestDeskDebtWriteoff` et la décision de `DESK_DEBT_WRITEOFF` par HTTP, par deux
-> `PLATFORM_ADMIN`, avec un prestataire de transaction explicite et journalisé ; (2) `getDeskDebt`
+> `PLATFORM_ADMIN`, avec un partenaire de transaction explicite et journalisé ; (2) `getDeskDebt`
 > et `getOperatorPayoutJustification` pour un `PLATFORM_ADMIN` (le contrat les annonce déjà) ; (3)
 > la création d'une configuration PSP au titulaire plateforme par un `PLATFORM_ADMIN` ; (4)
 > `plateforme.demo` (`PLATFORM_ADMIN`, déjà dans le royaume Keycloak) semée sur l'API partagée
 > (OP-N244) ; (5) la décision sur
 > `/platform/cash-position` à plusieurs devises (OP-N238). Tests de borne à transformer en tests
-> d'accès : `desk-debt.spec.ts` (« limite connue : un PLATFORM_ADMIN sans prestataire reçoit 403 par
+> d'accès : `desk-debt.spec.ts` (« limite connue : un PLATFORM_ADMIN sans partenaire reçoit 403 par
 > HTTP (droit non élargi) »), `operator-payout.spec.ts` (cas `PLATFORM_ADMIN` (403)),
 > `platform-reads.spec.ts`, et les trois cas
 > à ajouter à `x-roles-matrix.spec.ts`. Point de sécurité §7.4 à soumettre : toute extension de
 > droits de la plateforme.
 >
-> **Hérite aussi de la 14h (08/12/2026)** : **OP-N286** (ADR-327) — `listAuditEvents` ne rend à un `PLATFORM_ADMIN` que les lignes de la plateforme (`operator_id IS NULL`) ; la lecture croisée des journaux des prestataires se décide ici, avec le même contexte de prestataire explicite et journalisé (aucune politique de base élargie sans décision du porteur ; test de borne de la 14h à transformer).
+> **Hérite aussi de la 14h (08/12/2026)** : **OP-N286** (ADR-327) — `listAuditEvents` ne rend à un `PLATFORM_ADMIN` que les lignes de la plateforme (`operator_id IS NULL`) ; la lecture croisée des journaux des partenaires se décide ici, avec le même contexte de partenaire explicite et journalisé (aucune politique de base élargie sans décision du porteur ; test de borne de la 14h à transformer).
 
-- [ ] /spec-kitty.specify Accès de la plateforme aux prestataires (ADR-313, ADR-315, OP-N237,
+- [ ] /spec-kitty.specify Accès de la plateforme aux partenaires (ADR-313, ADR-315, OP-N237,
   OP-N244) : un `PLATFORM_ADMIN` agit sur les routes `/ledgers/{id}/…` et les décisions
-  d'approbation d'un prestataire avec un prestataire de transaction explicite, journalisé et
+  d'approbation d'un partenaire avec un partenaire de transaction explicite, journalisé et
   cloisonné ; passage en créance de la dette du guichet par HTTP (deux `PLATFORM_ADMIN`) ; création
   d'une configuration PSP au titulaire plateforme ; `plateforme.demo` semée sur l'API partagée
   (OP-N244) ; position de plateforme à plusieurs devises (OP-N238).
-- [ ] /spec-kitty.plan J. Choix du mécanisme de contexte de prestataire (`IdentityTenantContext`) à
+- [ ] /spec-kitty.plan J. Choix du mécanisme de contexte de partenaire (`IdentityTenantContext`) à
   soumettre au porteur avant d'être codé (règle 1 de `CLAUDE.md`) : aucun droit plus large que ceux
-  de la liste ci-dessus ; fichiers à faire relire par une personne : contexte de prestataire, droits
+  de la liste ci-dessus ; fichiers à faire relire par une personne : contexte de partenaire, droits
   de la base.
 - [ ] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission [slug réel : acces-plateforme-…]
@@ -1533,14 +1533,14 @@ vendeurs et le catalogue : la mission les ajoute.
 > la personne qui décide n'est jamais celle qui a demandé) ; (2) **identification** E17 : `createKycVerification`,
 > `revokeKycVerification` ; (3) **révocation** : terminaux O11 (`suspendDevice`, `reactivateDevice`,
 > `revokeDevice`) et bracelets E8 (`blacklistMedia`, `reportMediaLost`, `recoverMedia`,
-> `requestMediaReinstatement`) ; (4) **configuration** : versions de configuration plateforme, prestataire et
+> `requestMediaReinstatement`) ; (4) **configuration** : versions de configuration plateforme, partenaire et
 > organisateur (P4, O5, O2 : `create*ConfigVersion`), configurations PSP O9 (`createPspConfiguration`,
 > `requestPspConfigurationChange`) ; (5) **import de relevé et rapprochement** E20 : `importAccountStatement`,
 > `listStatementLines`, `matchStatementLine`. Sécurité héritée du premier lot (ADR-310 à ADR-312, OP-N230 à
 > OP-N232, revue post-fusion de la mission 14) : durée absolue de session, plafond des connexions, `id_token_hint`,
 > défense en profondeur contre le XSS (CSP) — le second lot les lève ou les ressert, chaque limite épinglée par un
 > test. **Hors périmètre** : personnel (mission E), guichet (C), versements (F), clôture (G), remboursements (retirés
-> par B), écrans de la plateforme de J et accès de la plateforme aux prestataires (mission P). Points à soumettre au
+> par B), écrans de la plateforme de J et accès de la plateforme aux partenaires (mission P). Points à soumettre au
 > porteur au specify : ordre et découpage du lot (démontrable d'abord), écrans de saisie de configuration (formulaires
 > ou JSON), qui voit quelles actions (carte `x-roles`). Règle 1 de `CLAUDE.md` : toute action plus large que le
 > contrat ou les rôles déclarés est soumise avant d'être codée.
@@ -1595,20 +1595,20 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ---
 
-## Mission 14d — Back-office, écrans du prestataire et de la plateforme (décision du porteur du 06/12/2026)
+## Mission 14d — Back-office, écrans du partenaire et de la plateforme (décision du porteur du 06/12/2026)
 
 > Dépend de : mission 14c (`back-office-maquettes-v2-01M95XY3`, PR #42 empilée sur la #41). Source : carte des écrans
 > `docs/maquettes-backoffice-v2/carte-ecrans.md` (écrans « manquants alors que les opérations existent ») et maquettes
 > PC v2 (référence non normative). Besoin consigné ici avant tout `/spec-kitty.specify` (`CLAUDE.md`).
 > **Périmètre**, uniquement des opérations déjà au contrat :
-> - plateforme : PLT-02 Prestataires (`listOperators`, `createOperator`), PLT-03 fiche d'un prestataire (`getOperator`,
->   `listPlatformContracts`), PLT-04 nouvelle version du contrat plateforme–prestataire
+> - plateforme : PLT-02 Partenaires (`listOperators`, `createOperator`), PLT-03 fiche d'un partenaire (`getOperator`,
+>   `listPlatformContracts`), PLT-04 nouvelle version du contrat plateforme–partenaire
 >   (`createPlatformContractVersion`, demande à deux, `202`), PLT-05 profils de législation (`listJurisdictionProfiles`,
 >   `getJurisdictionProfile`), PLT-06 nouvelle version d'un profil (`createJurisdictionProfileVersion`, `202`) ;
 >   PLT-01 réduit à la position de trésorerie (`getPlatformCashPosition`) si le porteur le retient ;
-> - prestataire : OPE-02 Organisateurs (`listOrganizers`, `createOrganizer`), OPE-03 nouvel organisateur, OPE-04
+> - partenaire : OPE-02 Organisateurs (`listOrganizers`, `createOrganizer`), OPE-03 nouvel organisateur, OPE-04
 >   fiche d'un organisateur (`getOrganizer`, `listOrganizerContracts`), OPE-05 nouvelle version du contrat
->   prestataire–organisateur (`createOrganizerContractVersion`, `202`), OPE-08 clés des bracelets (`listTagKeys`,
+>   partenaire–organisateur (`createOrganizerContractVersion`, `202`), OPE-08 clés des bracelets (`listTagKeys`,
 >   `getTagKey`, `requestTagKey`, `requestDekRotation`, `requestTagKeyRetirement`, `listTagKeyJobs`, demandes à deux) ;
 > - dans l'apparence de la 14c (coque, composants), entrées de la barre dégrisées par la carte des écrans.
 > **Hors périmètre** : toute opération absente du contrat (PLT-07 redevance, PLT-08 jours ouvrés, PLT-09 identité et
@@ -1619,7 +1619,7 @@ vendeurs et le catalogue : la mission les ajoute.
 > réauthentification récente de la 14b ; aucune clé ni secret n'est affiché (clés des bracelets : métadonnées et
 > état seulement). Fichiers à faire relire par une personne : liste du relais, écrans des clés des bracelets.
 
-- [x] /spec-kitty.specify (06/12/2026, `back-office-prestataire-plateforme-01M96BW6`, `d1d759b9` ; DM : PLT-01 réduit à la trésorerie, `rules` des profils repris en lecture) Back-office, écrans du prestataire et de la plateforme (PLT-02 à PLT-06, OPE-02 à OPE-05,
+- [x] /spec-kitty.specify (06/12/2026, `back-office-prestataire-plateforme-01M96BW6`, `d1d759b9` ; DM : PLT-01 réduit à la trésorerie, `rules` des profils repris en lecture) Back-office, écrans du partenaire et de la plateforme (PLT-02 à PLT-06, OPE-02 à OPE-05,
   OPE-08) sur les opérations existantes du contrat, demandes à deux personnes pour les versions de contrat, les
   profils de législation et les clés des bracelets ; relais étendu à ces seules opérations.
 - [x] /spec-kitty.plan (06/12/2026, `68daecdc` ; DM : premiers contrats et nouveau pays inclus ; relais +22, paramètre entier strict pour `key_index`) Même pile que la 14b et la 14c (`docs/08-pile-logicielle.md`) ; liste fermée du relais étendue
@@ -1686,18 +1686,18 @@ vendeurs et le catalogue : la mission les ajoute.
 > signatures. **Hors périmètre et sécurité** : comme la 14e ; codes d'activation et PIN jamais journalisés ni gardés
 > dans le navigateur au-delà de leur affichage unique.
 >
-> **Élargie le 07/12/2026 (décision du porteur) aux écrans restants du prestataire** : OPE-07 réglages des événements
-> (clés du prestataire d'`updateEvent`, un envoi par rôle comme la 14e §3 bis), OPE-06 mode de l'app festivalier, et,
+> **Élargie le 07/12/2026 (décision du porteur) aux écrans restants du partenaire** : OPE-07 réglages des événements
+> (clés du partenaire d'`updateEvent`, un envoi par rôle comme la 14e §3 bis), OPE-06 mode de l'app festivalier, et,
 > **avec ajouts rétrocompatibles au contrat** (`openapi.yaml`, API, `x-roles`, `contract-baseline.json` avec la décision
-> du porteur, garde `tools/contract-stability`) : OPE-01 tableau de bord du prestataire (indicateurs à définir au
+> du porteur, garde `tools/contract-stability`) : OPE-01 tableau de bord du partenaire (indicateurs à définir au
 > specify), OPE-11 préférences (compte d'envoi des e-mails), OPE-12 grand livre de l'app (lecture). Droits nouveaux :
 > `OPERATOR_ADMIN` seulement sauf décision contraire ; migrations éventuelles par la série numérotée. Avant la PR :
 > `check.mjs`, `check-baseline-decision.mjs`, tests `x-roles`, `gen:roles` et Jest du back-office.
 
 - [x] /spec-kitty.specify (07/12/2026, `back-office-mise-en-place-argent-01M984P6`, branche `feat/back-office-mise-en-place`) Back-office, mise en place et argent (ORG-06 à ORG-13, ORG-16, ORG-18, ORG-19, OPE-09,
-  SUP-09, MCH-04, MCH-05, COM-04, COM-05) sur les opérations existantes du contrat, et écrans restants du prestataire
+  SUP-09, MCH-04, MCH-05, COM-04, COM-05) sur les opérations existantes du contrat, et écrans restants du partenaire
   (OPE-06, OPE-07 ; OPE-01, OPE-11, OPE-12 avec ajouts rétrocompatibles au contrat et à l'API).
-- [x] /spec-kitty.plan (07/12/2026, plan `92cf67184`, artefacts `0681d28a2` ; 6 DM au plan dont 4 après lecture du code : mot de passe SMTP par anneau de clés `SMTP_KEYRING` au lieu du KMS (écart accepté, DM `01M985VDHS3K4H731M0WV60XRA`), grand livre de l'app réduit à l'existant, `customer_app_mode` ajouté au niveau du prestataire (NONE seul en production), indicateurs approchés du tableau de bord ; relais 88 → 119)
+- [x] /spec-kitty.plan (07/12/2026, plan `92cf67184`, artefacts `0681d28a2` ; 6 DM au plan dont 4 après lecture du code : mot de passe SMTP par anneau de clés `SMTP_KEYRING` au lieu du KMS (écart accepté, DM `01M985VDHS3K4H731M0WV60XRA`), grand livre de l'app réduit à l'existant, `customer_app_mode` ajouté au niveau du partenaire (NONE seul en production), indicateurs approchés du tableau de bord ; relais 88 → 119)
 - [x] /spec-kitty.tasks (07/12/2026, `49d33653e`, 13 lots : contrat, mode de l'app, chaîne API WP03→WP05, relais, 6 lots d'écrans, consignation ; interfaces et fiche commune `docs/passation-bo14f/`)
 - [x] spec-kitty next --agent claude --mission <slug 14f> (07/12/2026, 13 lots implémentés ; garde de réauthentification côté API ajoutée en WP05 sur décision du porteur)
 - [x] /spec-kitty.review --mission <slug 14f> (07/12/2026, 13 lots approuvés par des relecteurs distincts ; addendum doc `13444b106`)
@@ -1714,7 +1714,7 @@ vendeurs et le catalogue : la mission les ajoute.
 > sur la complétude du back-office : ce lot ne prend que ce qui ne demande **aucune décision** de sa part.
 > **Périmètre**, uniquement des opérations déjà au contrat et des droits déjà accordés :
 > - MCH-02 ventes : filtres de l'API (`from`, `to`, `pos_id`, `vendor_id`, `status` de `listEventSales`) et export CSV
->   des ventes chargées, pour les rôles qui atteignent déjà la liste (organisateur, prestataire, superviseur) ;
+>   des ventes chargées, pour les rôles qui atteignent déjà la liste (organisateur, partenaire, superviseur) ;
 > - MCH-03 détail d'une vente : lignes et vendeur tels que `getSale` les rend ;
 > - ORG-03 vue d'ensemble : graphique des ventes et carte « À traiter » à partir des lectures déjà appelées ;
 > - ORG-15 anomalies : chiffres clés de l'en-tête (ouvertes, résolues) par les filtres de `listAnomalies` ;
@@ -1748,12 +1748,12 @@ vendeurs et le catalogue : la mission les ajoute.
 >   tableau de bord tiré de ses ventes, ventes et relevés par événement.
 > - **Superviseur** (SUP-01 sans les appels, SUP-03, SUP-04, SUP-07) : `listDevices` et `getDevice` en lecture,
 >   bornées à l'événement de son rôle (`x-roles` + test de borne) ; vendeurs bloqués de son événement en **lecture
->   seule** (le déblocage reste au commerçant ou au prestataire, DM du 08/12/2026).
-> - **Journal d'audit** (COM-06) : lecture paginée et filtrée, export CSV ; plateforme partout, prestataire sur son
+>   seule** (le déblocage reste au commerçant ou au partenaire, DM du 08/12/2026).
+> - **Journal d'audit** (COM-06) : lecture paginée et filtrée, export CSV ; plateforme partout, partenaire sur son
 >   périmètre ; valeurs avant et après affichées.
 > - **Mon compte** (COM-07) : profil et rôles ; mot de passe, double authentification et sessions par la console de
 >   compte Keycloak (aucun ajout au contrat).
-> - **Plateforme** (PLT-09) : réglages d'identité en lecture, sans secret ; le compte SMS par prestataire n'existe pas
+> - **Plateforme** (PLT-09) : réglages d'identité en lecture, sans secret ; le compte SMS par partenaire n'existe pas
 >   en base (manque nommé).
 > **Hors périmètre** : mission 14i ; MCH-06, MCH-08, SUP-08 (à reposer au porteur). **Sécurité** : chaque lecture
 > nouvelle a sa politique de tenant et son test de borne ; aucun secret ; relecture humaine des droits de la base.
@@ -1777,7 +1777,7 @@ vendeurs et le catalogue : la mission les ajoute.
 > - **Appels des stands** (SUP-01, SUP-02) : une opération du **terminal** enregistre l'appel (motif court, stand,
 >   terminal) ; le superviseur de l'événement le voit, le prend en charge et le clôt au back-office. Le bouton de
 >   l'app terminal relève de la mission 12.
-> - **Redevance** (PLT-07) : **suivi sans effet comptable** — une ligne par prestataire, devise et période calculée
+> - **Redevance** (PLT-07) : **suivi sans effet comptable** — une ligne par partenaire, devise et période calculée
 >   depuis les écritures de redevance ; la plateforme la valide ou la bloque (motif obligatoire, réauthentification,
 >   audit, une seule personne) ; aucune écriture d'argent, le paiement reste hors système.
 > - **Jours fermés** (PLT-08) : table par pays et trois opérations `PLATFORM_ADMIN` (lister, ajouter, retirer ; fixe
@@ -1821,7 +1821,7 @@ vendeurs et le catalogue : la mission les ajoute.
 > **Contrat élargi au plan (décision du porteur du 09/12/2026, DM `01M9DD8DCXEVPTDNM68BQWG8GN`)** : quatre opérations
 > ajoutées pour les écrans sans lecture : `listPlatformAdmins` et `revokePlatformAdmin` (`PLATFORM_ADMIN` ; retrait
 > avec réauthentification, refus sur soi et sur le dernier administrateur), `listKycVerifications` (`OPERATOR_ADMIN` de
-> son prestataire, `ORGANIZER_ADMIN` d'un événement de son organisateur ; champs du schéma existant, 4 derniers
+> son partenaire, `ORGANIZER_ADMIN` d'un événement de son organisateur ; champs du schéma existant, 4 derniers
 > caractères de la pièce seulement), `listCashDeposits` (`OPERATOR_ADMIN`, `ORGANIZER_ADMIN`, grand livre de leur
 > portée). Élargissement de lecture accepté (règle 1) : OP + ADR + tests de borne par le lot du contrat. Décisions du
 > specify : listes d'audit générées du code, copie du catalogue des réglages tenue par un test, traductions relues par
@@ -1838,7 +1838,7 @@ vendeurs et le catalogue : la mission les ajoute.
 > écran, si bien que seule la configuration par défaut de l'organisateur sert aujourd'hui. Par moyen (Wave, Orange
 > Money, carte) : configuration choisie ou « par défaut », liste limitée aux configurations `ACTIVE` du même
 > organisateur dont le titulaire est le détenteur des fonds de l'événement ; explication du parcours (création et
-> activation à deux par le prestataire, une seule par défaut, jamais de modification en place).
+> activation à deux par le partenaire, une seule par défaut, jamais de modification en place).
 > **Distinguer les configurations PSP** (demande du porteur du 09/12/2026) : la liste montre aujourd'hui deux « Wave »
 > actives identiques (moyen, fournisseur, statut, version, date). Afficher, sans ajout au contrat, ce qui les distingue
 > déjà : titulaire des fonds par son nom (`holder_party_id`), nom de la référence du secret (dernier segment de
@@ -1876,7 +1876,7 @@ vendeurs et le catalogue : la mission les ajoute.
 >   l'API et la base, tenue par un test, ou une lecture ajoutée au contrat, soumise au porteur avant tout code),
 >   objet (recherche par nom selon le type choisi), dates par sélecteur de date.
 >
-> **E. Formulaire des configurations (versions plateforme, prestataire, organisateur), demande du porteur du
+> **E. Formulaire des configurations (versions plateforme, partenaire, organisateur), demande du porteur du
 > 09/12/2026** : aujourd'hui clé, type et valeur saisis à la main (`features/config/settings-table.tsx`) alors que l'API
 > n'accepte que les clés de son catalogue (`apps/api/src/configuration/settings-catalog.ts` : `spend_order`,
 > `psp_fee_bearer`, `cash_refund_single_max_cap`, `customer_app_mode`, `wallet_scope`) et refuse toute autre
@@ -1917,7 +1917,7 @@ vendeurs et le catalogue : la mission les ajoute.
 > borne : isolement et `x-roles`, base de stabilité du contrat) ; OP-N298 (relecture native es, it, pt : mission 13) ;
 > OP-N299 (relecture humaine) ; ADR-331 et OP-N300 (plafond du relais à 256 Kio pour `importDeviceJournal`, test
 > `apps/back-office/test/server/bff/route-write.test.ts` : mission 13) ; OP-N301 (devise du plafond de remboursement en
-> espèces au niveau prestataire : aucune source au contrat). Limite fonctionnelle de WP09 : numéro manquant saisi à la
+> espèces au niveau partenaire : aucune source au contrat). Limite fonctionnelle de WP09 : numéro manquant saisi à la
 > main par le superviseur (gardée par le porteur). `limit` hors plage : `400` gardé, description du contrat alignée
 > (09/12/2026). **WP20** (cohérence écrans et règles de l'API, hors runtime, décision du porteur du 09/12/2026) : audit
 > fait, corrections après consolidation, relecture distincte ; voir `docs/passation-bo14k/wp20-coherence-droits.md`.
@@ -1955,8 +1955,8 @@ vendeurs et le catalogue : la mission les ajoute.
 >
 > **1. COM-08 Notifications** : rappels de clôture et escalades seulement (maquette v2.1). Canal : back-office (cloche,
 > liste, lu ou non lu par personne), plus e-mail et SMS. Opérations à ajouter au contrat (lecture des notifications de
-> la personne, marquage lu). E-mail par les réglages d'e-mail du prestataire existants ; SMS selon le compte SMS par
-> prestataire (PLT-09, OP-N287). Au specify : quelles escalades, destinataires, préférences par personne, données
+> la personne, marquage lu). E-mail par les réglages d'e-mail du partenaire existants ; SMS selon le compte SMS par
+> partenaire (PLT-09, OP-N287). Au specify : quelles escalades, destinataires, préférences par personne, données
 > personnelles envoyées (minimum).
 > **2. OPE-14 Portefeuilles de l'app bloqués** : déblocage par `OPERATOR_ADMIN`, à deux personnes (demande puis
 > approbation distincte) ; `ORGANIZER_ADMIN` perd ce droit. Contradiction contrat (`ORGANIZER_ADMIN`, qui prime selon
@@ -1971,7 +1971,7 @@ vendeurs et le catalogue : la mission les ajoute.
 > lecture limitée à son commerce possible (écart de lecture à consigner).
 > **6. MCH-07 Versements du commerçant** : `MERCHANT_ADMIN` lit les versements dont il est bénéficiaire (montant,
 > statut, date), jamais ceux des autres.
-> **7. Partiels** : PLT-09 compte SMS par prestataire (OP-N287, requis aussi par COM-08) ; PLT-01 agrégats de la vue
+> **7. Partiels** : PLT-09 compte SMS par partenaire (OP-N287, requis aussi par COM-08) ; PLT-01 agrégats de la vue
 > plateforme (contrôles en cours, redevance : lecture agrégée à ajouter) ; ORG-15 tuile du solde du compte d'attente
 > des anomalies (lecture à ajouter).
 > **8. Back-office complet (décision du porteur du 10/12/2026)** : aussi COM-06 (lecture croisée de l'audit, part écran
@@ -2001,7 +2001,7 @@ vendeurs et le catalogue : la mission les ajoute.
 - [x] /spec-kitty.specify (10/12/2026, `back-office-ecrans-restants-01M9EW0F`, branche `feat/back-office-ecrans-restants`, points 8 et 9 ajoutés) Back-office, écrans manquants et partiels restants : (1) COM-08 Notifications, rappels de
   clôture et escalades seulement, cloche du back-office (liste, lu ou non lu par personne) plus e-mail et SMS, deux
   opérations au contrat (lecture des notifications de la personne, marquage lu), e-mail par les réglages d'e-mail du
-  prestataire, SMS par le compte SMS par prestataire (PLT-09, OP-N287) ; à préciser : quelles escalades, destinataires,
+  partenaire, SMS par le compte SMS par partenaire (PLT-09, OP-N287) ; à préciser : quelles escalades, destinataires,
   préférences par personne, données personnelles envoyées (minimum) ; (2) OPE-14 portefeuilles de l'app bloqués :
   déblocage par `OPERATOR_ADMIN` à deux personnes (demande puis approbation distincte), `ORGANIZER_ADMIN` perd ce droit,
   contradiction contrat / SPEC 2.0 §3.4 tranchée par le porteur, écart de sécurité accepté : ADR, point ouvert si une
@@ -2013,7 +2013,7 @@ vendeurs et le catalogue : la mission les ajoute.
   commerçant : liste seule, aucun droit d'écriture nouveau, lecture limitée à son commerce éventuelle (écart de lecture
   à consigner) ; (6) MCH-07 versements du commerçant : `MERCHANT_ADMIN` lit les versements dont il est bénéficiaire
   (montant, statut, date), jamais ceux des autres, ADR et test d'isolement ; (7) partiels : PLT-09 compte SMS par
-  prestataire, PLT-01 agrégats de la vue plateforme (contrôles en cours, redevance), ORG-15 tuile du solde du compte
+  partenaire, PLT-01 agrégats de la vue plateforme (contrôles en cours, redevance), ORG-15 tuile du solde du compte
   d'attente des anomalies. Contraintes : contrat élargi par ajouts rétrocompatibles (`contract-baseline.json` avec
   décision du porteur, `x-roles`), cinq langues sans dette, listes de choix, inventaire des champs, accessibilité axe,
   tout autre écart de sécurité soumis au porteur avant code.
@@ -2071,13 +2071,13 @@ vendeurs et le catalogue : la mission les ajoute.
 
 ## Hors mission — Dette du guichet lue par la plateforme (décision du porteur du 11/12/2026)
 
-> `getOperatorDeskDebt` (ADR-350) : la plateforme lit la dette par le chemin du prestataire ; l'écran PLT-11 l'affiche.
-> **Reste à faire (OP-N237)** : passage en créance par HTTP pour la plateforme (approbations de niveau prestataire
+> `getOperatorDeskDebt` (ADR-350) : la plateforme lit la dette par le chemin du partenaire ; l'écran PLT-11 l'affiche.
+> **Reste à faire (OP-N237)** : passage en créance par HTTP pour la plateforme (approbations de niveau partenaire
 > décidées par des personnes de la plateforme). Branche `fix/dette-guichet-plateforme`.
 
-## Hors mission — Configuration de l'organisateur réglée par le prestataire (décision du porteur du 11/12/2026)
+## Hors mission — Configuration de l'organisateur réglée par le partenaire (décision du porteur du 11/12/2026)
 
-> Toutes les clés du niveau organisateur passent au prestataire (ADR-349, prolonge ADR-347) ; `createOrganizerConfigVersion`
+> Toutes les clés du niveau organisateur passent au partenaire (ADR-349, prolonge ADR-347) ; `createOrganizerConfigVersion`
 > réservé à `OPERATOR_ADMIN` (contrat). Niveau événement inchangé, au choix du porteur. Branche
 > `fix/config-organisateur-prestataire`.
 
@@ -2089,9 +2089,9 @@ vendeurs et le catalogue : la mission les ajoute.
 > `CreateSecret` restreint et audité, nettoyage des orphelins) **et la mission « connexion du personnel »**
 > (réauthentification récente). Branche `feat/saisie-secret-psp`.
 
-## Hors mission — Qui paie les frais PSP : le prestataire, pour chaque organisateur (décision du porteur du 11/12/2026)
+## Hors mission — Qui paie les frais PSP : le partenaire, pour chaque organisateur (décision du porteur du 11/12/2026)
 
-> Relevé en recette (prestataire au niveau organisateur : « aucun réglage à ajouter »). `psp_fee_bearer` passe à
+> Relevé en recette (partenaire au niveau organisateur : « aucun réglage à ajouter »). `psp_fee_bearer` passe à
 > `OPERATOR_ADMIN` (ADR-347) ; message du back-office qui nomme le rôle qui choisit les réglages restants. Branche
 > `fix/frais-psp-prestataire`, sans changement du contrat.
 
@@ -2108,8 +2108,8 @@ vendeurs et le catalogue : la mission les ajoute.
 ## Hors mission — Création des comptes du personnel pour tous les rôles d'administration (demande du porteur du 11/12/2026)
 
 > « Vérifie cela pour tous les rôles du back-office et complète. » Écarts constatés entre `role-rules.ts` (API) et
-> l'écran Personnel : (1) un `PLATFORM_ADMIN` n'a pas de prestataire, l'écran est bloqué (« Cet écran concerne le
-> personnel d'un prestataire ») : il doit choisir un prestataire puis créer son administrateur (`createStaffAccount`
+> l'écran Personnel : (1) un `PLATFORM_ADMIN` n'a pas de partenaire, l'écran est bloqué (« Cet écran concerne le
+> personnel d'un partenaire ») : il doit choisir un partenaire puis créer son administrateur (`createStaffAccount`
 > + `grantRole OPERATOR_ADMIN`, seul rôle qu'il attribue) ; (2) `OPERATOR_ADMIN` ne peut pas attribuer `PERSONALIZER`
 > dans l'écran alors que l'API l'admet. `ORGANIZER_ADMIN` : conforme. Aucun changement du contrat ni de l'API (l'API
 > reste l'arbitre). Mission accélérée, branche `feat/personnel-tous-roles`.
@@ -2241,12 +2241,12 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 >
 > **Repris des missions restantes** (ces défauts y étaient rattachés ; ils passent à AU, les missions gardent le reste
 > de leur périmètre) :
-> - **de G** : écrans des plafonds hors ligne du prestataire et de la politique de l'organisateur (UX-015, OPE-18 :
+> - **de G** : écrans des plafonds hors ligne du partenaire et de la politique de l'organisateur (UX-015, OPE-18 :
 >   `getOfflineCeiling`, `setOfflineCeiling`, `getOrganizerOfflinePolicy`, `setOrganizerOfflinePolicy`, dans OPE-07 et
 >   ORG-05, avec la règle à deux livrée au lot 1) ; bloc « Terminaux à remonter » dans la clôture ORG-17 avant la
 >   demande de règlement (UX-019, `getEventDeviceSyncStatus`, CU-13). G garde les rappels, l'escalade, `liaison_drift`
 >   et les alertes d'OPE-01 ;
-> - **de F** : lien « Justificatif » du versement unique au prestataire dans OPE-09 et PLT-07 (UX-023,
+> - **de F** : lien « Justificatif » du versement unique au partenaire dans OPE-09 et PLT-07 (UX-023,
 >   `getOperatorPayoutJustification`, CU-16) ; le `403` opposé au `PLATFORM_ADMIN` (OP-N237) reste à F ou à P ;
 > - **de H** : message de `APP_USE_NOT_ALLOWED` (UX-040) ; actions à deux du grand livre de l'app dans OPE-12 (UX-024,
 >   CU-21) : **l'écran est à AU, les opérations du serveur restent à H** ; si AU passe avant H, ce lot attend H.
@@ -2285,7 +2285,7 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 >   `createVendor`, `setVendorPin`, `setVendorStatus`), entrée de menu et écran des vendeurs pour le profil ORG ;
 >   changement de `x-roles` (ajout rétrocompatible au contrat, accordé par cette décision) ; test d'isolement : un
 >   autre organisateur ou un commerçant externe répond 404 ;
-> - **DRIFT-1** : `user_reactivate` resserré pour un acteur de la plateforme sans session de prestataire (la borne
+> - **DRIFT-1** : `user_reactivate` resserré pour un acteur de la plateforme sans session de partenaire (la borne
 >   d'ADR-371 tenue en base seule), test pgTAP sans `app.operator_id` (renforcement, OP-N344) ;
 > - **RISK-1** : miroir orphelin (`staff-mirror.ts`) : ligne écrite avant l'appel Keycloak ou compte retrouvé sur 409,
 >   erreur SQL jamais avalée ;
@@ -2307,7 +2307,7 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 - [x] /spec-kitty.specify (15/12/2026, `corrections-audit-01M9XGQ7`, spec `b327b17b4` ; 6 DM du porteur : Q-C fusion gardée, Q-E hors V1, Q-F fermer la branche, Q-G terminal seulement, redevance comme le contrat, montants en FCFA ; 28 FR, 7 NFR, 7 C, 6 SC) Corrections issues de l'audit UI/UX du back-office (`docs/audit-ui-ux/`) : lot 1 reprise de la PR #68 ; suites de la revue de la mission E (DRIFT-1, DRIFT-2 lecture des vendeurs par l'organisateur, RISK-1 à RISK-4) ; défauts repris de G (UX-015, UX-019), de F (UX-023), de H (UX-024 écran, UX-040) ; reste de l'audit (UX-014, UX-016 à UX-018, UX-020 à UX-022, UX-026, UX-028, UX-042, UX-043, UX-046 à UX-048) ; revérification CU-01 à CU-31 ; questions Q-C, Q-E, Q-F, Q-G, redevance, format des montants posées au porteur
 - [x] /spec-kitty.plan (15/12/2026, plan `d7b653bf3`, artefacts `138826b4c` ; 3 DM : reprise préalable de la PR #68, Playwright en local, recherche par identifiant à la place de `bruteForceStatus` ; ADR-377, ADR-378, OP-N348, OP-N349) Back-office Next.js existant (`apps/back-office`, `screen-map.json`, `nav-model.ts`, BFF `operations.ts`) ; lot 1 sur la branche du collaborateur `fix/audit-au7-coque` rebasée ; opérations déjà au contrat, x-roles inchangés sauf décision ; fiche `screens.json` et maquette avant le code de chaque écran nouveau ; Playwright des scénarios de `SCENARIOS_TEST.md` ; axe-core sur tous les écrans ; un lot par thème (reprise, réglages hors ligne et clôture, fiches, réglages de la plateforme, terrain, détails, nettoyage, revérification)
 - [x] Reprise de la PR #68 (IC-00, 15/12/2026, `85ea7eacc` sur feat) : renumérotation (ADR-373 à 376, OP-N345 à 347, migrations 0132 et 0133), fusion avec E (désactivation et réactivation de E seules), renvoi d'invitation resserré à `can_disable`, consignation complétée (test `consignation-au.spec.ts`) ; relecture indépendante faite ; vert : typecheck, lint, contrat, types TS et Dart, back-office (189 suites), API unitaires (152), intégration ciblée (94 suites), pgTAP (sauf rôle local `cashless_bo_app`, préexistant) ; batterie complète à la CI de la PR
-- [x] /spec-kitty.tasks (15/12/2026, `846869247` ; 15 lots, 70 sous-tâches, 14 lanes + planification ; `interfaces.md` et fiche `docs/passation-AU/` en `7ae9874b1`) : WP01 fiches et maquettes ; WP02 base `0134` ; WP03 comptes Keycloak ; WP04 PIN idempotent ; WP05 vendeurs pour l'organisateur (seul changement de contrat) ; WP06 relais du BFF (25 opérations) ; WP07 navigation ; WP08 accueils et réglages ; WP09 hors ligne et clôture ; WP10 fiches ; WP11 plateforme ; WP12 prestataire ; WP13 terrain ; WP14 et WP15 revérification Playwright locale, rapport, consignation
+- [x] /spec-kitty.tasks (15/12/2026, `846869247` ; 15 lots, 70 sous-tâches, 14 lanes + planification ; `interfaces.md` et fiche `docs/passation-AU/` en `7ae9874b1`) : WP01 fiches et maquettes ; WP02 base `0134` ; WP03 comptes Keycloak ; WP04 PIN idempotent ; WP05 vendeurs pour l'organisateur (seul changement de contrat) ; WP06 relais du BFF (25 opérations) ; WP07 navigation ; WP08 accueils et réglages ; WP09 hors ligne et clôture ; WP10 fiches ; WP11 plateforme ; WP12 partenaire ; WP13 terrain ; WP14 et WP15 revérification Playwright locale, rapport, consignation
 - [x] Décision du porteur (16/12/2026, WP03) : `staff_mirror_register_missing` à `cashless_maint` et audit `USER_KC_SYNC_RECOVERED` écrit par `app_user_clear_kc_sync` (retouche de `0134`, lane a, `2b36b2262`) ; marque posée dans la transaction de la réactivation gardée (ADR-379, OP-N350)
 - [x] Décision du porteur (16/12/2026, WP10/T047) : MCH-08 par **opérations dédiées** `/merchants/{merchantId}/admins` (inviter, relancer, retirer ; `listMerchantAdmins` avec identifiants ; dernier administrateur protégé ; `404` sans oracle) dans un **lot WP16** de la mission AU (contrat + serveur + écran), dont dépendent WP07 et WP14 (ADR-380, OP-N351). WP04 : empreinte du cache `vendor-pin` réduite aux identifiants, rien qui dérive du PIN (interfaces §2.2)
 - [x] Décision du porteur (16/12/2026, question A8) : la marque « à synchroniser » est **affichée** dans la fiche de la personne ; champ en lecture seule `StaffUser.kc_sync_pending` au contrat (ajout rétrocompatible, exception A16), lot **WP18** (ADR-381)
@@ -2357,7 +2357,7 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 
 > **Audit du back-office, AU-4 (15/12/2026)** : UX-054, 055, 056, 060, 066, 067 faits et UX-027 en partie, sans
 > changement de contrat ; restent UX-040 (mission H) et UX-046 (contrat à soumettre). UX-044 fait ensuite (ADR-376,
-> migration `0133`) ; UX-013 (AU-5) fait. Le plafond du prestataire est renommé aussi (`deposit_cash_return_single_max_cap`).
+> migration `0133`) ; UX-013 (AU-5) fait. Le plafond du partenaire est renommé aussi (`deposit_cash_return_single_max_cap`).
 
 > **Audit du back-office, AU-2 (15/12/2026)** : UX-051 et UX-068 faits, sans changement de contrat ; UX-053 retiré ;
 > UX-052 à décider (contrat et API, sans effet tant que la mission H ne lit pas le mode de l'app).
@@ -2370,12 +2370,12 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 > es, it, pt avant la production : à jouer en recette) ; OP-N300 / ADR-331 (plafond du relais à 256 Kio pour la seule
 > `importDeviceJournal`, déni de service possible sur le relais : lever par un import par flux ou un dépôt direct, ou
 > accepter à la recette ; test de borne `apps/back-office/test/server/bff/route-write.test.ts`) ; OP-N301 (devise du
-> plafond de remboursement en espèces au niveau prestataire). Essais humains SC-003 (une personne qui n'a jamais vu
+> plafond de remboursement en espèces au niveau partenaire). Essais humains SC-003 (une personne qui n'a jamais vu
 > l'écran publie une configuration d'organisateur valide du premier coup) et SC-004 (retrouver en moins de 30 s ce qui a
 > changé dans une ligne d'audit), reportés à la recette par le porteur le 10/12/2026 : à mener sur la démonstration
 > et consigner dans `docs/essais/`.
 
-> **Hérité de la 14f (plan du 07/12/2026, DM `01M985VDHS3K4H731M0WV60XRA`, écart de sécurité accepté par le porteur ; OP et ADR écrits par la 14f)** : le mot de passe SMTP des prestataires est scellé par un anneau de clés de la configuration du processus public (`SMTP_KEYRING`, comme les IBAN), pas par le KMS : à passer sous KMS (processus d'envoi dédié ou clé tenue par le KMS) avec la mission d'hébergement, à vérifier avant la recette ; essai réel du service `mail.smtp` à consigner (`docs/essais/`) avant son ajout à `PRODUCTION_ENABLED_SERVICES`.
+> **Hérité de la 14f (plan du 07/12/2026, DM `01M985VDHS3K4H731M0WV60XRA`, écart de sécurité accepté par le porteur ; OP et ADR écrits par la 14f)** : le mot de passe SMTP des partenaires est scellé par un anneau de clés de la configuration du processus public (`SMTP_KEYRING`, comme les IBAN), pas par le KMS : à passer sous KMS (processus d'envoi dédié ou clé tenue par le KMS) avec la mission d'hébergement, à vérifier avant la recette ; essai réel du service `mail.smtp` à consigner (`docs/essais/`) avant son ajout à `PRODUCTION_ENABLED_SERVICES`.
 
 > **Hérité de la 14m (10/12/2026, ADR-335, ADR-336, ADR-340 ; OP-N305, OP-N306, OP-N312 à OP-N315)** : **mission d'hébergement** :
 > (1) l'anneau de clés `SMTP_KEYRING` est copié dans le processus `notifier` et scelle aussi le secret SMS (OP-N305,
@@ -2450,8 +2450,8 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 > schéma de référence) ; test : `tests_11a_rights.sql` (« exécutable par aucun rôle ») reste vert.
 > OP-N155 : voir la mission 12b (condition bloquante de production).
 
-> **Hérité de la mission 9b (17/11/2026, OP-N149)** : balayage d'isolation entre organisateurs d'un même prestataire pour les 20
-> opérations ajoutées au contrat (`isolation-9b.spec.ts` ne prouve que l'isolation entre prestataires) ; mutation : retirer un
+> **Hérité de la mission 9b (17/11/2026, OP-N149)** : balayage d'isolation entre organisateurs d'un même partenaire pour les 20
+> opérations ajoutées au contrat (`isolation-9b.spec.ts` ne prouve que l'isolation entre partenaires) ; mutation : retirer un
 > contrôle applicatif doit faire échouer le balayage.
 
 > **Hérité de la mission 9b (17/11/2026, à proposer au porteur : mission à fixer)** : OP-N134 (`closing_balance` déclaré recoupé
@@ -2477,7 +2477,7 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 > `500` au-delà de 100 ko ; le refus au démarrage d'un `DATABASE_URL_MAINT` propriétaire ou
 > superutilisateur est déjà livré par WP21, 04/11/2026) ; OP-N96 (relire l'enveloppe
 > `event_device_sync_status_api` de la migration `0051` et son `EXECUTE` à `cashless_app`, ADR-148) ; OP-N97 (relire l'exemption de garde `pwd_pack_enc` dans
-> `offline-snapshots.service.ts`, ADR-150). Les clés de signature par prestataire
+> `offline-snapshots.service.ts`, ADR-150). Les clés de signature par partenaire
 > (OP-N93 a) partent en 12b (confirmé par le porteur le 04/11/2026).
 > OP-N98 (NFR-005 : changement ordinaire visible en 60 s plus la boucle de production, `DELTA_AFTER_MS` gardé à 60 s ;
 > à lever en ramenant le délai à 55 s au plus ou en reformulant NFR-005, ADR-151).
@@ -2560,7 +2560,7 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 
 > **Dettes de sécurité héritées de la 14f (07/12/2026), à lever ou à accepter avant la production** : **OP-N271** (mot de passe SMTP scellé par `SMTP_KEYRING` sans KMS : rescellement sous KMS par la mission d'hébergement, **bloque la production**, ADR-322), **OP-N278** (garde anti-SSRF sans SIIT, `64:ff9b:1::/48`, `fec0::/10`, ADR-323), **OP-N279** (`mail.smtp` jamais essayé contre un vrai serveur, hors `PRODUCTION_ENABLED_SERVICES`, **bloque la production**), **OP-N275** (limite d'essais en mémoire du processus), **OP-N285** (levé le 07/12/2026 : essai de bout en bout `apps/back-office/e2e/demo/op-n285.spec.ts`, à rejouer en recette), **OP-N280** (relecture humaine des fichiers listés), **OP-N281** (captures de la 14f à produire et à relire), **OP-N284** (rouge pré-existant de la matrice `x-roles` : `registerPersonalizedMedia`, `associateClaimCode`). La recette contrôle que ces limites tiennent.
 
-- [ ] /spec-kitty.specify Recette de la V1 selon les critères d'acceptation (SPECIFICATION §15, §16). Test de charge à deux fois la cible (400 terminaux, 100 ventes par seconde sur le site, 40 sur un stand, 30 minutes) sans interblocage, sans écart dans `balance_drift`, latence serveur seul p95 ≤ 200 ms et p99 ≤ 500 ms. Test de coupure : 10 terminaux hors ligne pendant 30 minutes puis synchronisation, zéro doublon, anomalies ouvertes, `S-ATTENTE` = somme des dépassements. Tests minimaux de `sync_protocol.md` §13 de bout en bout. Test automatisé de cloisonnement entre prestataires sur toutes les routes de l'API. Vérification que les deux suites pgTAP, les 19 cas du moteur, le scénario de référence et les vecteurs du format B passent partout. Rapport de recette.
+- [ ] /spec-kitty.specify Recette de la V1 selon les critères d'acceptation (SPECIFICATION §15, §16). Test de charge à deux fois la cible (400 terminaux, 100 ventes par seconde sur le site, 40 sur un stand, 30 minutes) sans interblocage, sans écart dans `balance_drift`, latence serveur seul p95 ≤ 200 ms et p99 ≤ 500 ms. Test de coupure : 10 terminaux hors ligne pendant 30 minutes puis synchronisation, zéro doublon, anomalies ouvertes, `S-ATTENTE` = somme des dépassements. Tests minimaux de `sync_protocol.md` §13 de bout en bout. Test automatisé de cloisonnement entre partenaires sur toutes les routes de l'API. Vérification que les deux suites pgTAP, les 19 cas du moteur, le scénario de référence et les vecteurs du format B passent partout. Rapport de recette.
 - [ ] /spec-kitty.plan Environnement de charge proche de la production (PostgreSQL 17 RDS, région provisoire `eu-west-3`). Outils de charge au choix de la mission, justifiés. Le test d'intrusion externe (ADR-44) reste à mener par l'auditeur avant le pilote : hors de cette mission.
 - [ ] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission recette-v1
@@ -2609,7 +2609,7 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 > **Fichiers à faire relire par une personne** : migrations et fonctions du grand livre (`post_transaction`, comptes « Autre »,
 > versements), chiffrement de la photo (`RECEIPT_KEYRING`), droits de la base.
 
-- [ ] /spec-kitty.specify Rattrapage de la SPEC 2.0 (SPECIFICATION 1.4 ; ADR-408, ADR-411, ADR-412). Cinq parties : **(C)** guichet « Autre » : `createDeskTopup` (`CASH`, `OTHER`) à la place de `createCashTopup`, comptes « Autre » par moyen au nom du détenteur du guichet, preuve au-delà de 10 000, superviseur au-delà de 50 000, photo chiffrée effacée à 90 jours, comptage et fermeture de caisse par moyen, `TOPUP_OTHER` admis par la garde de conversion (ADR-292, ADR-293, ADR-298, ADR-351, ADR-352 ; spec de C reprise) ; **(D)** bracelet et caution : caution rendue en espèces seulement, mode C jamais rendu, `deposit_policy` figée après la publication, confirmation de casse vérifiée par le serveur au guichet de retour (OP-N225) (ADR-299, SPEC §7.9) ; **(F)** versements : versement unique préparé par le système à `ends_at` + délai du contrat, jamais avant `SETTLING`, jours ouvrés du pays et du prestataire, cycle préparé → bloqué → validé → confirmé → échec, deux personnes pour payé et échec, contestation vers le haut, rapprochement de la redevance, `getOperatorPayoutJustification` ouvert au `PLATFORM_ADMIN` (OP-N237), retrait d'un jour fermé borné (ADR-295 à ADR-297, ADR-385, ADR-389, ADR-397) ; **(G)** clôture : rappels 1 h, 6 h puis quotidiens, escalade au prestataire après trois, alertes de retard dans `getOperatorDashboard` (OP-N276), action à deux `OFFLINE_LIMITS_CHANGE`, réglages `enrollment_*_failures_per_hour` ; **(A)** alignement d'ADR-411 : inventaire des contradictions entre la SPEC et les tests, le schéma et le contrat, hors règles « à coder » d'une autre mission, chacune signalée puis alignée. Abandonnés : deux détenteurs, compensation, versements par bénéficiaire, « un bracelet = un événement » strict, borne.
+- [ ] /spec-kitty.specify Rattrapage de la SPEC 2.0 (SPECIFICATION 1.4 ; ADR-408, ADR-411, ADR-412). Cinq parties : **(C)** guichet « Autre » : `createDeskTopup` (`CASH`, `OTHER`) à la place de `createCashTopup`, comptes « Autre » par moyen au nom du détenteur du guichet, preuve au-delà de 10 000, superviseur au-delà de 50 000, photo chiffrée effacée à 90 jours, comptage et fermeture de caisse par moyen, `TOPUP_OTHER` admis par la garde de conversion (ADR-292, ADR-293, ADR-298, ADR-351, ADR-352 ; spec de C reprise) ; **(D)** bracelet et caution : caution rendue en espèces seulement, mode C jamais rendu, `deposit_policy` figée après la publication, confirmation de casse vérifiée par le serveur au guichet de retour (OP-N225) (ADR-299, SPEC §7.9) ; **(F)** versements : versement unique préparé par le système à `ends_at` + délai du contrat, jamais avant `SETTLING`, jours ouvrés du pays et du partenaire, cycle préparé → bloqué → validé → confirmé → échec, deux personnes pour payé et échec, contestation vers le haut, rapprochement de la redevance, `getOperatorPayoutJustification` ouvert au `PLATFORM_ADMIN` (OP-N237), retrait d'un jour fermé borné (ADR-295 à ADR-297, ADR-385, ADR-389, ADR-397) ; **(G)** clôture : rappels 1 h, 6 h puis quotidiens, escalade au partenaire après trois, alertes de retard dans `getOperatorDashboard` (OP-N276), action à deux `OFFLINE_LIMITS_CHANGE`, réglages `enrollment_*_failures_per_hour` ; **(A)** alignement d'ADR-411 : inventaire des contradictions entre la SPEC et les tests, le schéma et le contrat, hors règles « à coder » d'une autre mission, chacune signalée puis alignée. Abandonnés : deux détenteurs, compensation, versements par bénéficiaire, « un bracelet = un événement » strict, borne.
 - [ ] /spec-kitty.plan Partir de la SPEC 1.4 et, pour le détail des règles gardées, de `docs/archive/SPECIFICATION-2.0-CIBLE.md` (§5, §7.9, §8.5, §11, §12) ; reprendre le plan de C ; chaque règle entre par un test qui échoue ; migrations au premier numéro libre (après `0135`), sans reprise de données ; SQLSTATE au premier numéro libre de `sqlstate-map.ts` ; `.sql` générés jamais modifiés (`gen_tests.py`, `gen_golden.py`, `scenario_reference.json`) ; contrat : ajouts et retraits listés et soumis au porteur avant le code, `contract-baseline.json` avec « Décision du porteur » ; back-office en cinq langues ; points qui affaiblissent la sécurité soumis au porteur avant le code (retrait de `createCashTopup`, versement confirmé sans humain, jour fermé retiré) ; inventaire (A) livré en premier lot, ses alignements répartis ensuite ; SPEC mise à jour dans la même PR.
 - [ ] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission [slug réel : rattrapage-spec20-…]
@@ -2637,7 +2637,7 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 > Dépend de : MU. **Une seule version du contrat d'API**, annoncée aux équipes clientes ; liste :
 > `audit-spec/07_D06_interfaces/changements_contrat.md` ; texte de départ au commit `c45dce665`. Grosse mission : la découper au plan.
 >
-> **Droits retirés, un test de refus pour chacun** (C-D01-007) : création d'événement par le prestataire ; politique hors ligne
+> **Droits retirés, un test de refus pour chacun** (C-D01-007) : création d'événement par le partenaire ; politique hors ligne
 > générale de l'organisateur ; code d'enrôlement par l'`OPERATOR_ADMIN` (D-010) ; frais `OPERATOR_CONTRACT` dès `LIVE`.
 
 - [ ] /spec-kitty.specify Règles marquées « à coder par la mission v3 » dans SPECIFICATION et `sync_protocol.md` : publication, acceptation et refus de l'événement, contrat négocié et modèles (ADR-383 à 391) ; grand livre créé à l'acceptation (§4.4) ; grand livre commun (§4.2, §12.1) ; remise à zéro annuelle `uv_deadline` ; hors ligne par événement avec reprise des plafonds (ADR-393) ; résultat d'un versement à deux personnes (ADR-397) ; acceptation par un seul administrateur réauthentifié et avertissement si un seul administrateur (ADR-398) ; statuts d'annulation d'une vente (§3.4) ; annulations hors ligne contrôlées et lignes de vente invalides (`sync_protocol.md` §7.2, §7.3) ; jeton d'approbation pour fermer une caisse au guichet (§3.4) ; version minimale de l'app des terminaux (§8.2) ; `REVERSAL_NOT_ALLOWED` en 422 (ADR-123) ; profils hors XOF et XAF refusés (§4.1).

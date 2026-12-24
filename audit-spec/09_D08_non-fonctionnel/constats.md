@@ -20,7 +20,7 @@ Domaine : exigences non fonctionnelles. Niveau : appliquer. Code non lu, aucune 
 - confiance: FAIT
 - localisation: docs/SPECIFICATION.md §15 (Charge) ; ADR-45
 - critère_violé: Vérifiable
-- description: La charge est fixée pour un seul événement : 200 terminaux, 50 ventes par seconde. La plateforme est unique pour tous les prestataires, mais le nombre d'événements simultanés n'est écrit nulle part. L'ADR-45 demande une nouvelle mesure dans ce cas.
+- description: La charge est fixée pour un seul événement : 200 terminaux, 50 ventes par seconde. La plateforme est unique pour tous les partenaires, mais le nombre d'événements simultanés n'est écrit nulle part. L'ADR-45 demande une nouvelle mesure dans ce cas.
 - impact: Deux festivals le même week-end dépassent la charge prouvée.
 - recommandation: Fixer le nombre d'événements simultanés de la V1 et l'inclure dans le test de charge.
 - question_liée: Q-D08-02

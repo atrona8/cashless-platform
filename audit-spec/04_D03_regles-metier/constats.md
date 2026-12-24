@@ -80,8 +80,8 @@ Domaine : règles métier. Niveau : appliquer. Code non lu. Date : 18/12/2026. S
 - confiance: FAIT
 - localisation: docs/SPECIFICATION.md §4.3 (frais figés à `LIVE`, contrat non modifiable) ; packages/contracts/openapi.yaml `createFeeRule`, `replaceFeeRule`, `ApprovalAction` (`FEE_RULE_CHANGE`)
 - critère_violé: Cohérente
-- description: La revue v3 fige à `LIVE` les frais du prestataire (`OPERATOR_CONTRACT`). Le contrat d'API permet encore de les créer ou de les remplacer pendant `LIVE`, à deux personnes du seul prestataire.
-- impact: Le prestataire peut changer ses frais en plein événement sans l'accord de l'organisateur.
+- description: La revue v3 fige à `LIVE` les frais du partenaire (`OPERATOR_CONTRACT`). Le contrat d'API permet encore de les créer ou de les remplacer pendant `LIVE`, à deux personnes du seul partenaire.
+- impact: Le partenaire peut changer ses frais en plein événement sans l'accord de l'organisateur.
 - recommandation: Refuser `OPERATOR_CONTRACT` dès `LIVE` ; garder `FEE_RULE_CHANGE` pour les frais de l'organisateur. À ajouter à la mission v3 (D-006).
 - question_liée: aucune
 - statut: OUVERT

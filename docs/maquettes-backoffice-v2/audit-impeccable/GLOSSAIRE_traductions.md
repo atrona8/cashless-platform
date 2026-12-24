@@ -7,7 +7,7 @@ Retour à l'[index](00_INDEX.md). Termes du [glossaire](GLOSSAIRE.md) dans les c
 | UV (unité de valeur) | UV (value unit) | UV (unidad de valor) | UV (unità di valore) | UV (unidade de valor) |
 | Bracelet | Wristband | Pulsera | Braccialetto | Pulseira |
 | Portefeuille de l'app | App wallet | Monedero de la app | Portafoglio dell'app | Carteira da app |
-| Prestataire | Operator | Prestador | Fornitore | Prestador |
+| Partenaire | Operator | Prestador | Fornitore | Prestador |
 | Organisateur | Organizer | Organizador | Organizzatore | Organizador |
 | Commerçant | Merchant | Comercio | Esercente | Comerciante |
 | Demande à deux | Two-person request | Solicitud a dos | Richiesta a due | Pedido a dois |

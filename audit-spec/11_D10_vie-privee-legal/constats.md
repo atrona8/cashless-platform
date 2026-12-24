@@ -8,7 +8,7 @@ Domaine : vie privée et légal. Niveau : appliquer. Code non lu. Date : 18/12/2
 - confiance: FAIT
 - localisation: docs/POINTS_OUVERTS.md OP-B3, §3 (questions au juriste), §7 (action 8) ; ADR-48 ; OP-N236
 - critère_violé: Vérifiable
-- description: Tout le modèle repose sur une exemption « réseau limité » dont l'existence dans l'instruction BCEAO n° 001-01-2024 n'est pas établie (ADR-48). L'avis écrit est attendu depuis le 30/09/2026 ; aucun document ne dit qu'un juriste est choisi ou saisi. Depuis, la plateforme est devenue seule détentrice des fonds de tous les prestataires.
+- description: Tout le modèle repose sur une exemption « réseau limité » dont l'existence dans l'instruction BCEAO n° 001-01-2024 n'est pas établie (ADR-48). L'avis écrit est attendu depuis le 30/09/2026 ; aucun document ne dit qu'un juriste est choisi ou saisi. Depuis, la plateforme est devenue seule détentrice des fonds de tous les partenaires.
 - impact: Production impossible ; risque de refaire le modèle d'argent après le code.
 - recommandation: Saisir le juriste maintenant, avec la liste à jour (`questions_juriste.md`).
 - question_liée: Q-D10-01
@@ -44,7 +44,7 @@ Domaine : vie privée et légal. Niveau : appliquer. Code non lu. Date : 18/12/2
 - confiance: FAIT
 - localisation: docs/SPECIFICATION.md §13.5 ; OP-N12 ; OP-N327
 - critère_violé: Complète
-- description: Aucun texte ne dit qui est responsable des données (plateforme, prestataire ou organisateur), ni quelles déclarations faire à la CDP. Le registre des traitements n'existe pas. Le compte n'a pas de condition d'âge alors que la date de naissance, le sexe et la photo sont recueillis.
+- description: Aucun texte ne dit qui est responsable des données (plateforme, partenaire ou organisateur), ni quelles déclarations faire à la CDP. Le registre des traitements n'existe pas. Le compte n'a pas de condition d'âge alors que la date de naissance, le sexe et la photo sont recueillis.
 - impact: Déclaration oubliée avant l'ouverture ; données de mineurs sans cadre.
 - recommandation: Questions 11 à 15 de la liste ; registre des traitements tiré du tableau de conservation (C-D05-004).
 - question_liée: aucune
@@ -56,7 +56,7 @@ Domaine : vie privée et légal. Niveau : appliquer. Code non lu. Date : 18/12/2
 - confiance: FAIT
 - localisation: docs/SPECIFICATION.md §6.5, §12.1 ; D-016 ; D-031
 - critère_violé: Cohérente
-- description: Les UV non dépensées sont perdues, au 31 janvier au plus tard, au profit de l'organisateur ou du prestataire. Le festivalier n'est prévenu que par des conditions générales, qu'un acheteur anonyme au guichet n'accepte jamais.
+- description: Les UV non dépensées sont perdues, au 31 janvier au plus tard, au profit de l'organisateur ou du partenaire. Le festivalier n'est prévenu que par des conditions générales, qu'un acheteur anonyme au guichet n'accepte jamais.
 - impact: Clause contestable en droit de la consommation.
 - recommandation: Questions 5 à 7 de la liste ; ne pas rendre l'affichage impossible à ajouter.
 - question_liée: aucune

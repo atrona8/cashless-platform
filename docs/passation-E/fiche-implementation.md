@@ -34,7 +34,7 @@ Décisions du porteur du 13/12/2026 (4 au specify, 11 au plan : `<M>/decisions/`
    Plus bas sans flèche directe = **lecture seule** ; hors descendance = invisible, `403`/`404` **sans oracle**. Personne
    ne se gère soi-même. L'`OPERATOR_ADMIN` **perd** l'attribution de `SUPERVISOR`, `CASHIER`, `MERCHANT_ADMIN` et la
    création de commerçants et de vendeurs (renforcement). Désactiver un compte : seulement qui gère **tous** ses rôles,
-   ou l'`OPERATOR_ADMIN` de son prestataire (`403 USER_HAS_OTHER_MANAGERS` sinon) ; réactivation possible. La
+   ou l'`OPERATOR_ADMIN` de son partenaire (`403 USER_HAS_OTHER_MANAGERS` sinon) ; réactivation possible. La
    migration `0128` retire les rôles hors règle (auteur = la personne, audit `actor_id` NULL, `MIGRATION_0128`).
 2. **Connexion du personnel** (SPEC 2.0 §3.3, §3.4). Caissier : code d'activation (déjà émis par la 14m) + PIN en un
    appel (`activateCashier`), session de 12 h au plus liée au terminal **en base** (`createStaffSession`,
@@ -169,7 +169,7 @@ migration qui nomme un rôle ; un `.sql` généré modifié.
   que `CASHIER_CODE_HMAC_KEY` et `VENDOR_CODE_HMAC_KEY` sont distinctes (`OTHER_KEYS` de `cashier-code.ts`).
   `tools/keycloak/docker-compose.yml` exige les trois secrets `CASHLESS_TERMINAL_*` : à prévenir avant un `up`.
 - **WP02, refus 1** : une variable de session (`set_config`) n'est jamais une preuve d'autorisation ; toute fonction
-  DEFINER qui reçoit une identité en paramètre vérifie qu'elle appartient au prestataire de la session.
+  DEFINER qui reçoit une identité en paramètre vérifie qu'elle appartient au partenaire de la session.
 - **WP06 approuvé** : les jetons du royaume `cashless-terminal` portent l'audience `cashless-api`, comme ceux du royaume
   `cashless`. **WP08, WP10, WP11** : vérifier l'émetteur **et** le JWKS du royaume des terminaux (jamais l'audience
   seule) ; test de borne : un jeton du royaume `cashless` à même audience est refusé partout où un jeton du royaume des
@@ -177,11 +177,11 @@ migration qui nomme un rôle ; un `.sql` généré modifié.
 - **WP03, refus 1** (14/12/2026) : `staff_unlock` et `vendor_unlock` acceptent le `SUPERVISOR` (interfaces.md §1.1).
   Caissier : `SUPERVISOR` actif de l'événement d'un rôle `CASHIER` actif de la cible. Vendeur (décision du porteur,
   ADR-363, OP-N337) : `SUPERVISOR` actif d'un événement non clos de l'organisateur parent du commerçant du vendeur.
-  Toujours même prestataire, jamais la personne bloquée. `staff_mirror_mark_synced` gardée (ADR-364, OP-N338).
+  Toujours même partenaire, jamais la personne bloquée. `staff_mirror_mark_synced` gardée (ADR-364, OP-N338).
   **WP07/WP08** : prouver en Jest la concurrence de 20 essais de PIN (la base ne la prouve qu'en série).
   **WP08/WP10** : `approval_token_grant_check` ne reçoit pas le terminal : comparer le `device_id` du jeton.
 - **Après WP07, blocage 1** (14/12/2026) : `staff_mirror_subject(p_user) → text` ajoutée à `0129` dans la lane c
-  (commit f2f482b05, ADR-365) : seule voie de lecture du sujet Keycloak du miroir (`NULL` hors prestataire ou sans
+  (commit f2f482b05, ADR-365) : seule voie de lecture du sujet Keycloak du miroir (`NULL` hors partenaire ou sans
   miroir : traiter `NULL` comme « pas de compte », jamais comme une erreur distincte). `staff_mirror_reconcile` rend
   aussi `kc_subject`. Relance `merge-deps.sh <lettre>` pour la recevoir. **Code du caissier** : `IN_PERSON` seul ;
   `SMS`/`EMAIL` → `409 CONFLICT_STATE` avant toute émission ou retrait de PIN (ADR-366), contrat inchangé.
@@ -209,7 +209,7 @@ migration qui nomme un rôle ; un `.sql` généré modifié.
   `unlockCashier` (lane c, ed400286f) ; `approval_token_grant_check` refuse aussi un usage dont `caller_device_id`
   n'est pas le terminal de la liaison. `staff_login_state` acceptée (ADR-369, OP-N343) : reportée dans la lane c,
   **WP08 retire sa copie** de `0129`, `post-roles.sql` et `tests_execute_grants.sql`. **401 accepté** (décision du
-  porteur) pour une personne d'un autre prestataire sur un terminal : la relecture vérifie qu'un 2xx fait toujours
+  porteur) pour une personne d'un autre partenaire sur un terminal : la relecture vérifie qu'un 2xx fait toujours
   échouer la matrice et que le 401 ne dépend pas de l'existence de la personne.
 - **Lane c, b5ce7d497** (14/12/2026) : l'empreinte factice de `begin_vendor_pin_check` a un sel de 16 octets (le sel de
   7 octets faisait lever argon2 : `500` au lieu de `401` pour un vendeur à activer). WP09 garde un contournement dans

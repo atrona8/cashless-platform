@@ -12,7 +12,7 @@
 | --- | ---: | ---: | ---: | ---: |
 | COM Communs | 5 | 3 | 0 | 8 |
 | PLT Plateforme | 11 | 0 | 1 | 12 |
-| OPE Prestataire | 15 | 1 | 1 | 17 |
+| OPE Partenaire | 15 | 1 | 1 | 17 |
 | ORG Organisateur | 21 | 1 | 2 | 24 |
 | SUP Superviseur | 8 | 1 | 0 | 9 |
 | MCH Commerçant | 8 | 0 | 0 | 8 |
@@ -38,9 +38,9 @@ Entrées hors maquette (pages servies sans écran équivalent) : 17, toutes déc
 | Id | Titre | Classement | Thème du menu | Route actuelle | Opérations | Manques |
 | --- | --- | --- | --- | --- | --- | --- |
 | PLT-01 | Vue d’ensemble de la plateforme | servi | Accueil | `/[locale]/platform` | `getPlatformCashPosition`, `listIssuanceCoverage` | — |
-| PLT-02 | Prestataires | servi | Personnes | `/[locale]/operators` | `listOperators`, `createOperator` | — |
-| PLT-03 | Fiche d’un prestataire | servi | — | `/[locale]/operators/[operatorId]` | `getOperator`, `listOrganizers`, `listPlatformContracts`, `listUsers`, `createStaffAccount`, `createStaffInvitation`, `sendUserInvitation`, `grantRole`, `revokeRole`, `disableUser`, `enableUser` | — |
-| PLT-04 | Nouvelle version du contrat plateforme–prestataire | servi | — | — | `createPlatformContractVersion` | — |
+| PLT-02 | Partenaires | servi | Personnes | `/[locale]/operators` | `listOperators`, `createOperator` | — |
+| PLT-03 | Fiche d’un partenaire | servi | — | `/[locale]/operators/[operatorId]` | `getOperator`, `listOrganizers`, `listPlatformContracts`, `listUsers`, `createStaffAccount`, `createStaffInvitation`, `sendUserInvitation`, `grantRole`, `revokeRole`, `disableUser`, `enableUser` | — |
+| PLT-04 | Nouvelle version du contrat plateforme–partenaire | servi | — | — | `createPlatformContractVersion` | — |
 | PLT-05 | Profils de législation | servi | Réglages | `/[locale]/jurisdictions` | `listJurisdictionProfiles`, `getJurisdictionProfile`, `createJurisdictionProfile` | — |
 | PLT-06 | Nouvelle version d’un profil de législation | servi | — | — | `createJurisdictionProfileVersion` | — |
 | PLT-07 | Redevance : versements à valider | servi | Argent | `/[locale]/platform/royalty` | `listRoyaltyLines`, `validateRoyaltyLine`, `blockRoyaltyLine`, `unblockRoyaltyLine`, `getRoyaltyContestDelay`, `setRoyaltyContestDelay` | — |
@@ -48,23 +48,23 @@ Entrées hors maquette (pages servies sans écran équivalent) : 17, toutes déc
 | PLT-09 | Identité et SMS | servi | Réglages | `/[locale]/platform/identity` | `getPlatformIdentitySettings`, `getOperatorSmsAccount` | — |
 | PLT-10 | Administrateurs de la plateforme | servi | Personnes | `/[locale]/platform/admins` | `listPlatformAdmins`, `createPlatformAdmin`, `revokePlatformAdmin` | — |
 | PLT-11 | Dette du guichet | servi | Argent | `/[locale]/platform/desk-debt` | `getDeskDebt`, `getOperatorDeskDebt`, `requestDeskDebtWriteoff` | — |
-| PLT-12 | Règles de redevance d’un prestataire | à construire (WP11) | Argent | `/[locale]/platform/fee-rules` | `listPlatformFeeRules`, `createPlatformFeeRule`, `getRoyaltyLine` | écran nouveau de la mission AU ; maquette `PLT-12` |
+| PLT-12 | Règles de redevance d’un partenaire | à construire (WP11) | Argent | `/[locale]/platform/fee-rules` | `listPlatformFeeRules`, `createPlatformFeeRule`, `getRoyaltyLine` | écran nouveau de la mission AU ; maquette `PLT-12` |
 
-## OPE Prestataire
+## OPE Partenaire
 
 | Id | Titre | Classement | Thème du menu | Route actuelle | Opérations | Manques |
 | --- | --- | --- | --- | --- | --- | --- |
-| OPE-01 | Tableau de bord du prestataire | servi | Accueil | `/[locale]/dashboard` | `getOperatorDashboard` | — |
+| OPE-01 | Tableau de bord du partenaire | servi | Accueil | `/[locale]/dashboard` | `getOperatorDashboard` | — |
 | OPE-02 | Organisateurs | servi | Personnes | `/[locale]/organizers` | `listOrganizers`, `createOrganizer` | — |
 | OPE-03 | Nouvel organisateur | servi | — | — | `createOrganizer` | — |
 | OPE-04 | Fiche d’un organisateur | servi | — | `/[locale]/organizers/[organizerId]` | `getOrganizer`, `listOrganizerContracts`, `listUsers`, `createStaffAccount`, `createStaffInvitation`, `sendUserInvitation`, `grantRole`, `revokeRole`, `disableUser`, `enableUser` | — |
-| OPE-05 | Nouvelle version du contrat prestataire–organisateur | servi | — | — | `createOrganizerContractVersion` | — |
+| OPE-05 | Nouvelle version du contrat partenaire–organisateur | servi | — | — | `createOrganizerContractVersion` | — |
 | OPE-06 | App festivalier : mode et moyens de paiement | servi | Réglages | `/[locale]/app-mode` | `listOperatorConfigVersions`, `createOperatorConfigVersion` | — |
-| OPE-07 | Réglages du prestataire (et des événements) | modifié (WP08, WP09) | Réglages | `/[locale]/operator-settings` | `getResolvedEventConfig`, `updateEvent`, `listOperatorConfigVersions`, `createOperatorConfigVersion`, `setOfflineCeiling` | page nouvelle : niveau OPERATOR de la configuration et plafond hors ligne (202 possible) ; absorbe BO-06 à BO-08 |
+| OPE-07 | Réglages du partenaire (et des événements) | modifié (WP08, WP09) | Réglages | `/[locale]/operator-settings` | `getResolvedEventConfig`, `updateEvent`, `listOperatorConfigVersions`, `createOperatorConfigVersion`, `setOfflineCeiling` | page nouvelle : niveau OPERATOR de la configuration et plafond hors ligne (202 possible) ; absorbe BO-06 à BO-08 |
 | OPE-08 | Clés des bracelets | servi | Réglages | `/[locale]/tag-keys` | `listTagKeys`, `getTagKey`, `requestTagKey`, `requestDekRotation`, `requestTagKeyRetirement`, `listTagKeyJobs` | — |
-| OPE-09 | Versements du prestataire | servi | Argent | `/[locale]/payouts` | `listPayouts`, `listPayoutEntitlements`, `confirmPayout`, `requestPayoutBatch`, `exportPayoutBatch` | — |
+| OPE-09 | Versements du partenaire | servi | Argent | `/[locale]/payouts` | `listPayouts`, `listPayoutEntitlements`, `confirmPayout`, `requestPayoutBatch`, `exportPayoutBatch` | — |
 | OPE-12 | Grand livre de l’app | partiel | Argent | `/[locale]/app-ledger` | `getOperatorAppLedger` | attend la mission H : liaisons et remboursements de l’app ; aucune action sur cet écran |
-| OPE-11 | Préférences du prestataire | servi | Réglages | `/[locale]/preferences` | `getOperatorEmailSettings`, `setOperatorEmailSettings`, `sendOperatorTestEmail` | — |
+| OPE-11 | Préférences du partenaire | servi | Réglages | `/[locale]/preferences` | `getOperatorEmailSettings`, `setOperatorEmailSettings`, `sendOperatorTestEmail` | — |
 | OPE-13 | Administrateurs et postes de personnalisation | servi | Personnes | `/[locale]/operator/admins` | `listUsers`, `grantRole`, `revokeRole` | — |
 | OPE-14 | Portefeuilles de l'app bloqués | servi | Terrain | `/[locale]/operator/blocked-wallets` | `listBlockedAppWallets`, `requestWalletUnblock` | — |
 | OPE-15 | Identifications des clients | servi | Contrôle | `/[locale]/kyc` | `listKycVerifications`, `revokeKycVerification` | — |
@@ -146,7 +146,7 @@ Entrées hors maquette (pages servies sans écran équivalent) : 17, toutes déc
 | BO-12 | Finances d'un événement | — | `/[locale]/finance/[eventId]` | `getPartyStatement`, `getEventRemainingBalances`, `listCashSessions`, `listPayoutEntitlements`, `listPayouts`, `getLedgerReconciliation`, `exportAccounting`, `listStatementLines`, `importAccountStatement`, `matchStatementLine` | — |
 | BO-13 | Session de caisse | — | `/[locale]/finance/[eventId]/cash/[cashSessionId]` | `getCashSession` | — |
 | BO-14 | Mes événements | Accueil | `/[locale]/merchant` | `listMerchantEvents` | main 0 (MCH) |
-| BO-15 | Redevance de la plateforme (vue du prestataire) | Argent | `/[locale]/royalty` | `listRoyaltyLines`, `getRoyaltyContestDelay`, `confirmRoyaltyPayment`, `contestRoyaltyLine` | money 1 (OPE) |
+| BO-15 | Redevance de la plateforme (vue du partenaire) | Argent | `/[locale]/royalty` | `listRoyaltyLines`, `getRoyaltyContestDelay`, `confirmRoyaltyPayment`, `contestRoyaltyLine` | money 1 (OPE) |
 | BO-16 | Choix des moyens de paiement de l’événement : fondu dans ORG-20 | Réglages | `/[locale]/events/[eventId]/psp` | `getEventPspSelections`, `setEventPspSelection` | settings 2 (ORG) |
 | BO-17 | Relevé du commerçant pour un événement | Argent | `/[locale]/merchant/events/[eventId]/statement` | `getPartyStatement` | money 1 (MCH) |
 

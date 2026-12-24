@@ -9,7 +9,7 @@ Domaine : cas limites. Niveau : appliquer. Code non lu. Date : 18/12/2026. Sourc
 - localisation: docs/SPECIFICATION.md §12.1 (statuts), §6.5 règle 3, §8.5 ; docs/sync_protocol.md §11 ; ADR-302
 - critère_violé: Complète
 - description: Aucun document ne décrit un événement annulé. Il n'y a pas de statut pour cela, et un événement `LIVE` ne peut qu'aller vers la clôture : les UV achetées passent alors en casse, car aucun solde ne se rembourse.
-- impact: Des festivaliers perdent leur argent pour un événement qui n'a pas eu lieu, au profit de l'organisateur ou du prestataire. Risque juridique et de réputation.
+- impact: Des festivaliers perdent leur argent pour un événement qui n'a pas eu lieu, au profit de l'organisateur ou du partenaire. Risque juridique et de réputation.
 - recommandation: Décider du sort de l'argent avant le premier événement réel, et le faire relire par le juriste (D10).
 - question_liée: Q-D04-01
 - statut: EN_ATTENTE_APPLICATION
@@ -44,8 +44,8 @@ Domaine : cas limites. Niveau : appliquer. Code non lu. Date : 18/12/2026. Sourc
 - confiance: FAIT
 - localisation: docs/SPECIFICATION.md §9.3 ; ADR-393 ; OP-N362
 - critère_violé: Complète
-- description: Les plafonds hors ligne actuels sont posés par prestataire et par organisateur. ADR-393 les pose par événement et interdit le hors ligne tant que rien n'est réglé. Le passage des politiques existantes n'est pas décidé.
-- impact: Selon le choix, un événement en cours perd son hors ligne, ou garde une autorisation que le prestataire n'a pas redonnée.
+- description: Les plafonds hors ligne actuels sont posés par partenaire et par organisateur. ADR-393 les pose par événement et interdit le hors ligne tant que rien n'est réglé. Le passage des politiques existantes n'est pas décidé.
+- impact: Selon le choix, un événement en cours perd son hors ligne, ou garde une autorisation que le partenaire n'a pas redonnée.
 - recommandation: Recopier les valeurs en vigueur dans chaque événement non clos.
 - question_liée: Q-D04-04
 - statut: EN_ATTENTE_APPLICATION

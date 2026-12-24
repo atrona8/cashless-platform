@@ -6,8 +6,8 @@ Retour à l'[index](00_INDEX.md). Textes proposés, à valider par le métier. S
 |---|---|
 | UV | Unité de valeur : le crédit du festivalier dans l'app ou sur son bracelet. 1 UV = 1 F CFA (ADR-265). C'est un affichage ; le grand livre reste en F CFA. |
 | Bracelet | Support NFC du festivalier ; ses UV sont liées à un événement. |
-| Portefeuille de l'app | Crédit du festivalier dans l'app, utilisable chez tous les organisateurs du prestataire là où le pays le permet. |
-| Prestataire | L'entreprise agréée qui exploite la plateforme pour des organisateurs. |
+| Portefeuille de l'app | Crédit du festivalier dans l'app, utilisable chez tous les organisateurs du partenaire là où le pays le permet. |
+| Partenaire | L'entreprise agréée qui exploite la plateforme pour des organisateurs. |
 | Organisateur | Celui qui monte l'événement et encaisse. |
 | Demande à deux | Action sensible : une personne la demande, une autre la valide dans les 24 h. |
 | Talon à deux signatures | Écran de décision d'une demande à deux. |
@@ -18,5 +18,5 @@ Retour à l'[index](00_INDEX.md). Textes proposés, à valider par le métier. S
 | Fréquence de contact du terminal | Délai entre deux appels du terminal au serveur. |
 | Ancienneté maximale des données du terminal | Âge maximal des données locales (liste noire, soldes) avant refus de vendre hors ligne. |
 | Versement | Virement préparé par le système, validé par celui qui paie. |
-| Redevance | Part de la plateforme sur les frais des prestataires. |
+| Redevance | Part de la plateforme sur les frais des partenaires. |
 | Grand livre | Journal comptable en partie double de tous les mouvements. |

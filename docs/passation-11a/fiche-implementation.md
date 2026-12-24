@@ -43,7 +43,7 @@ LANG=C`**.
   qu'**une ligne d'import**, hors carte, signalée dans leur note.
 - **Base** : seul **WP03 écrit `post-roles.sql` et `roles.sql`**. WP01 et WP02 n'accordent ni ne
   retirent aucun droit et testent leurs objets en propriétaire. Toute fonction nouvelle :
-  `REVOKE ALL … FROM PUBLIC` ; SECURITY DEFINER : `SET search_path = public, pg_temp` et prestataire
+  `REVOKE ALL … FROM PUBLIC` ; SECURITY DEFINER : `SET search_path = public, pg_temp` et partenaire
   de session vérifié. Aucun `DELETE`.
 - Tant que WP03 n'est pas fusionné, les suites de droits figées (`tests_execute_grants`, etc.)
   échouent sur les nouveaux objets : normal, ne les touche pas.
@@ -95,7 +95,7 @@ LANG=C`**.
 
 ## Relecture (agent distinct de l'implémenteur)
 - Pars de « Ce que le relecteur doit casser ». Tente aussi : droits de la base, contournement de
-  garde, double écriture, fuite de secret, isolation entre prestataires, tests qui ne prouvent pas
+  garde, double écriture, fuite de secret, isolation entre partenaires, tests qui ne prouvent pas
   ce qu'ils disent, écarts au prompt ou à `interfaces.md` non signalés. Relance toi-même les tests
   sur `cashless_wpXX`.
 - Verdict : `… move-task WPxx --to approved --mission … --note "…"` ou `--to planned

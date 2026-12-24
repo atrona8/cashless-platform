@@ -1,4 +1,4 @@
-# Captures des écrans de mise en place, d'argent et du prestataire (mission 14f)
+# Captures des écrans de mise en place, d'argent et du partenaire (mission 14f)
 
 **État : captures écrites, pas encore produites.** Le parcours `apps/back-office/e2e/demo/captures.spec.ts` est
 étendu, mais il ne se lance que **sur accord du porteur** : il se branche sur l'API partagée (ngrok) et sur le
@@ -10,7 +10,7 @@ personne** à côté des PNG de référence, une fois produites.
   Il n'existe aucun compte commerçant (`MERCHANT_ADMIN`) dans les données de démonstration : MCH-04 n'est pas capturé.
 - Écrans visés par route : ORG-06, ORG-08, ORG-09, ORG-10, ORG-11, ORG-13, ORG-16, COM-04, COM-05, OPE-01, OPE-06,
   OPE-09, OPE-11, OPE-12. Écrans visés par onglet ou page partagée : ORG-18 (onglet Versements), ORG-19 (onglet
-  Relevé), SUP-09 (onglet Caisse), OPE-07 (réglages de l'événement vus du prestataire), tous sur l'événement de
+  Relevé), SUP-09 (onglet Caisse), OPE-07 (réglages de l'événement vus du partenaire), tous sur l'événement de
   démonstration `eventA`.
 - Commande, depuis `apps/back-office` :
   `BO_E2E_PASSWORD_ORGA_DEMO=… BO_E2E_PASSWORD_PRESTA_DEMO=… BO_E2E_PASSWORD_SUPERVISEUR_DEMO=… npx playwright test e2e/demo/captures.spec.ts` ;

@@ -29,7 +29,7 @@ Suites : `test/unit/vendors` et `test/integration/vendors` (68 tests). Journaux 
 | M2c | Pas d'empreinte factice : `401` immédiat quand A ne rend rien (fuite par le temps de réponse) | **Oui**, test unitaire « empreinte factice » |
 | M3a | Verrou : `pg_advisory_unlock` juste après `pg_try_advisory_lock`, donc verrou inopérant | **NON**, 68/68 verts |
 | M3b | Verrou jamais relâché (connexion rendue au pool avec le verrou tenu) | **NON**, 68/68 verts |
-| M4a | Back-office : un `MERCHANT_ADMIN` reçoit la portée de tout le prestataire | **Oui**, « NFR-007 : hors périmètre… 404 » |
+| M4a | Back-office : un `MERCHANT_ADMIN` reçoit la portée de tout le partenaire | **Oui**, « NFR-007 : hors périmètre… 404 » |
 
 ## Constats
 
@@ -158,7 +158,7 @@ Suites : `test/unit/vendors` et `test/integration/vendors` (68 tests). Journaux 
     WP11 à WP13 : à vérifier à leur relecture.
 - **Back-office** :
   - portée OPERATOR et MERCHANT correcte ;
-  - `404` neutre (corps comparé) pour un autre commerçant et pour un autre prestataire, base revérifiée
+  - `404` neutre (corps comparé) pour un autre commerçant et pour un autre partenaire, base revérifiée
     par `vendor_admin_allowed` ;
   - `403` pour un rôle non admis ;
   - empreinte calculée hors transaction et après le contrôle de portée (création) ;

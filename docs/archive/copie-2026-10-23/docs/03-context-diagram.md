@@ -14,7 +14,7 @@ C4Context
 
     Person(fest, "Festivalier", "Paie, recharge, se fait rembourser")
     Person(staff, "Staff terrain", "Vendeurs, caissiers, superviseurs")
-    Person(admins, "Administrateurs", "Plateforme, prestataire, organisateur, commerçant")
+    Person(admins, "Administrateurs", "Plateforme, partenaire, organisateur, commerçant")
 
     System(cashless, "Cashless Platform", "Paiement fermé, grand livre, hors ligne")
 

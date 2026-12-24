@@ -20,11 +20,11 @@ d'un paiement fermé (cashless) rapide, qui fonctionne même quand le réseau to
 exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 
 **Utilisateurs cibles.**
-- Prestataires cashless (opérateurs, unité d'isolation des données) qui fournissent bracelets et terminaux.
+- Partenaires cashless (opérateurs, unité d'isolation des données) qui fournissent bracelets et terminaux.
 - Organisateurs d'événements.
 - Commerçants (internes et externes) et leurs vendeurs.
 - Festivaliers, anonymes ou avec un compte.
-- La plateforme, éditeur du logiciel, émetteur des UV, qui perçoit une redevance sur chaque prestataire. (§3.1)
+- La plateforme, éditeur du logiciel, émetteur des UV, qui perçoit une redevance sur chaque partenaire. (§3.1)
 
 **Proposition de valeur.**
 - Le festivalier charge un portefeuille (mobile money, carte, espèces), paie avec un bracelet NFC ou un QR code,
@@ -51,16 +51,16 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 - Scénario de référence à rejouer par l'API, jusqu'à `CLOSED` et `LOCKED`. (§5.8)
 
 ### 2.2 Configuration, contrats, détenteur des fonds (§4)
-- Cascade plateforme → prestataire → organisateur → événement → participation, versionnée ; bornée par le
+- Cascade plateforme → partenaire → organisateur → événement → participation, versionnée ; bornée par le
   profil de législation (refus à l'enregistrement d'une configuration qui viole la loi). (§4.1)
   Le profil de législation dépend du pays ; à tout moment, l'événement est soumis au profil actif de son pays
   (personne ne le choisit) ; l'événement porte son pays (`country_code`) et sa devise est celle du profil. (§4.1)
-- Contrat prestataire–organisateur négocié : le prestataire définit et propose le contrat, l'organisateur le lit et
-  l'accepte ou le refuse sans en modifier les termes ; après un refus, le prestataire repropose. Le détenteur des fonds
+- Contrat partenaire–organisateur négocié : le partenaire définit et propose le contrat, l'organisateur le lit et
+  l'accepte ou le refuse sans en modifier les termes ; après un refus, le partenaire repropose. Le détenteur des fonds
   en fait partie. L'événement ne passe `LIVE` que si le contrat est accepté ; une fois `LIVE`, le contrat est figé.
-  Chaque événement a son propre contrat. Le prestataire définit des modèles de contrat nommés par pays, créés par
+  Chaque événement a son propre contrat. Le partenaire définit des modèles de contrat nommés par pays, créés par
   duplication puis édition, et les applique à un événement accepté de ce pays.
-- Cycle de l'événement : seul l'organisateur crée l'événement (`DRAFT`) et le publie vers le prestataire, qui l'accepte
+- Cycle de l'événement : seul l'organisateur crée l'événement (`DRAFT`) et le publie vers le partenaire, qui l'accepte
   ou le refuse (motif obligatoire) ; après publication, l'organisateur ne modifie plus son identité (nom,
   dates, pays, fuseau) mais garde ses réglages d'exploitation ; il peut retirer la publication. Le retrait et le refus suppriment le contrat. Pays et fuseau sont modifiables tant que
   l'événement est `DRAFT`, non publié et sans contrat accepté ; la devise se déduit du pays, le fuseau prend par
@@ -69,7 +69,7 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   contrat porte l'accord (détenteur des fonds, responsabilités, délai de versement, frais et commissions). Les UV non dépensées sont
   perdues au règlement de l'événement ; une remise à zéro annuelle, à une date réglée par la plateforme (31 janvier par
   défaut), vide les portefeuilles communs. (§4.1, §4.3, §6.3)
-- Paramètres : `wallet_scope`, `funds_holder` (élément du contrat prestataire–organisateur, choix obligatoire ; détenteur du guichet), `identity_mode`, `activation_modes`,
+- Paramètres : `wallet_scope`, `funds_holder` (élément du contrat partenaire–organisateur, choix obligatoire ; détenteur du guichet), `identity_mode`, `activation_modes`,
   `spend_order`, `refund_deadline`, `sync_deadline_hours`, plafonds carte, `breakage_destination`, etc. (§4.2)
 - Contrats versionnés `PLATFORM_OPERATOR` et `OPERATOR_ORGANIZER` (porteurs des pertes, part de casse, assiette, contestations). (§4.3)
 - Détenteur du guichet (`funds_holder`) : `ORGANIZER`, `OPERATOR` ou `THIRD_PARTY` ; l'argent en ligne et les UV restent à la plateforme. Le grand livre est créé à l'acceptation du contrat. (§4.4)
@@ -126,7 +126,7 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   les routes de terminal (contradiction avec §10.3 signalée) ; attestation vérifiée à l'enrôlement sur Android et iOS ;
   routes back-office des terminaux (liste, suspension, réactivation, révocation) ajoutées au contrat ; OP-N50 levée en 5a.
   Au plan (19/10/2026) : mTLS vérifié dans les processus ; terminaux Android 12 au moins ; `serial` unique par
-  prestataire (ADR-109) ; grâce de 60 s au rafraîchissement d'un jeton (OP-N65) ; limite iOS consignée (OP-N64).
+  partenaire (ADR-109) ; grâce de 60 s au rafraîchissement d'un jeton (OP-N65) ; limite iOS consignée (OP-N64).
   À l'analyse (19/10/2026) : tout terminal est enrôlé pour un événement (code d'enrôlement lié à un événement).
 - Cadrage de la mission 5b (porteur, 22/10/2026) : périmètre complet (vendeurs, catalogue, paiement par bracelet en un
   aller-retour ou en deux temps, annulation, QR commerçant et client, identification au guichet, OP-N74). Le PIN d'un
@@ -169,7 +169,7 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   Réalise ADR-53 (point 3) ; seuil de la seconde personne appliqué au cumul des rendus partiels (ADR-190).
   **Livrée (mission 9c `remboursement-partiel-especes-01M84932`, 23/11/2026)** : lots WP01 à WP05 approuvés,
   consignation WP06. Décisions du porteur du 23/11/2026 (ADR-233) : cumul du jour **par portefeuille** (tous bracelets ;
-  renforcement du choix initial par bracelet) ; bracelets anonymes acceptés, frais à chaque rendu ; le prestataire
+  renforcement du choix initial par bracelet) ; bracelets anonymes acceptés, frais à chaque rendu ; le partenaire
   autorise (`cash_partial_refund_allowed`), l'organisateur active (`event.cash_partial_refund_enabled`) ; le montant saisi
   est débité, les espèces remises sont nettes des frais ; ajouts au contrat acceptés (`refundPartialCash`). Limites
   OP-N173 à OP-N184 (ADR-234). `SPECIFICATION.md` §8.5 et §17 amendés sans changer le numéro de version.
@@ -177,7 +177,7 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 - Gestion des clients par une application cliente (décision du porteur du 05/11/2026, mission 10c) : l'application
   s'authentifie de serveur à serveur, crée ou retrouve un client par son identifiant externe, liste, recherche,
   désactive, et obtient un jeton court pour agir en son nom sur les routes `/me` ; ses utilisateurs ne voient pas le
-  cashless. Cloisonnement entre applications et entre prestataires. Risque à trancher au cadrage : l'application devient
+  cashless. Cloisonnement entre applications et entre partenaires. Risque à trancher au cadrage : l'application devient
   garante de l'identité de comptes qui portent de l'argent ; identification du client à soumettre au juriste.
   Cadrage du porteur du 23/11/2026 (avant le specify) : numéro de téléphone du client **obligatoire et vérifié** par code ;
   au nom du client, l'application consulte solde et bracelets, rattache un bracelet, déclare une perte, recharge et demande
@@ -204,7 +204,7 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   Recharge PSP testable de bout en bout en développement (10/11/2026) : configurations de démo, secrets de démo du faux coffre, route de simulation du paiement hors contrat, absente en production ; levée par la 12b (OP-N121, ADR-181).
 
 ### 2.6 En ligne, hors ligne, passerelle locale (§9, `sync_protocol.md`)
-- Snapshot signé, plafonds hors ligne par politique (`offline_policy`), refus par défaut. Le prestataire autorise le hors ligne et fixe les plafonds pour chaque événement ; l'organisateur l'accepte ou non, peut rabaisser les plafonds sans les augmenter, et peut fixer des plafonds propres à certains terminaux. (§9.1 à §9.4, ADR-393)
+- Snapshot signé, plafonds hors ligne par politique (`offline_policy`), refus par défaut. Le partenaire autorise le hors ligne et fixe les plafonds pour chaque événement ; l'organisateur l'accepte ou non, peut rabaisser les plafonds sans les augmenter, et peut fixer des plafonds propres à certains terminaux. (§9.1 à §9.4, ADR-393)
 - Numérotation `seq` par terminal, lots de 500 opérations, registre des numéros, trous de séquence. (§9.5)
 - Conflits à la synchronisation : commerçant garanti, part non couverte en compte d'attente. (§9.6)
 - **Aucune recharge espèces hors ligne** (décision du porteur du 30/10/2026, mission 7) : `cash_topup_offline` est
@@ -224,7 +224,7 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   l'API répond `422 GATEWAY_V2_ONLY` à la demande de bascule ; le processus `edge` de l'API et la passerelle refusent de
   démarrer en production ; les cinq opérations `/edge/*` sont marquées `x-release: V2` au contrat ; `cash_topup_offline`
   reste au contrat, obsolète et toujours faux ; le job de CI `gateway-e2e` est retiré, ses tests restent lançables à la main.
-  Tout le code de la passerelle est gardé. Écarts consignés : un interrupteur de test par prestataire, ouvrable par le
+  Tout le code de la passerelle est gardé. Écarts consignés : un interrupteur de test par partenaire, ouvrable par le
   seul propriétaire de la base (OP-N218, risque accepté par le porteur le 01/12/2026) ; collision des SQLSTATE avec la
   SPEC 2.0 cible (OP-N219, missions B à H) ; scan Trivy de l'image de la passerelle retiré de la CI (OP-N220, décision du
   porteur du 02/12/2026) ; droit `INSERT` de `cashless_app` sur `ledger` (OP-N221, non bloquant, étude hors mission : décision du porteur du 02/12/2026). OP-N100 à
@@ -282,16 +282,16 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 - **Conversion en UV sur un compte de la plateforme** (besoin du porteur du 02/12/2026, mission J) : tout achat d'UV
   (guichet, app, PSP) crédite un compte de la plateforme, puis une écriture de conversion explicite échange l'argent
   reçu contre des UV (taux fixe 1 UV = 1 FCFA, ADR-275 ; la base reste en XOF). La plateforme est l'émetteur des UV et
-  le détenteur de l'argent reçu ; la plateforme paie le prestataire, qui paie ses commerçants et organisateurs. Change
-  les détenteurs d'ADR-294 (prestataire et détenteur du guichet) : **ADR-313** (plan du 03/12/2026) : la plateforme
+  le détenteur de l'argent reçu ; la plateforme paie le partenaire, qui paie ses commerçants et organisateurs. Change
+  les détenteurs d'ADR-294 (partenaire et détenteur du guichet) : **ADR-313** (plan du 03/12/2026) : la plateforme
   est émettrice et titulaire des comptes d'argent de chaque grand livre d'événement ouvert après la migration ; le
   détenteur du guichet doit à la plateforme les espèces encaissées (règlement refusé tant que la dette est ouverte ;
-  après 15 jours, créance sur le prestataire, à deux) ; un seul versement de la plateforme au prestataire par
+  après 15 jours, créance sur le partenaire, à deux) ; un seul versement de la plateforme au partenaire par
   événement, qui paie ses organisateurs et commerçants hors du système. Concentration des fonds : OP-N236. Hérité par
   C (moyen « Autre »), F (versements), H (portefeuille de l'app). **Livré par J (04/12/2026, ADR-313
   complété, ADR-314, ADR-315)** : garde de conversion à quatre contrôles (argent entrant exigé,
   `C-CONVERSION` soldé), dette du guichet et passage en créance à deux `PLATFORM_ADMIN` (délai de 15
-  jours, provisoire), versement unique au prestataire avec retenue de la créance, vues de la
+  jours, provisoire), versement unique au partenaire avec retenue de la créance, vues de la
   plateforme (`/platform/cash-position`, `/platform/issuance-coverage`), `issuer` retiré du
   contrat. **Limites consignées** : OP-N237 (accès HTTP d'un `PLATFORM_ADMIN` reporté, décision du
   porteur du 04/12/2026 : passage en créance prouvé par les services seulement, justificatif de
@@ -355,14 +355,14 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 - Rôles humains de `PLATFORM_ADMIN` à `CUSTOMER`. Actions à deux personnes : jeton sur place au guichet,
   demande puis approbation au back-office (`approval_request`, 24 h).
 - Personnes du personnel authentifiées par le serveur d'identité OIDC (jeton court ; connexion et rafraîchissement
-  chez le serveur d'identité) ; prestataire et rôles déduits des données de la plateforme, jamais du jeton.
-- Gestion des personnes et des rôles par portée (plateforme, prestataire, organisateur, événement, commerçant) via
+  chez le serveur d'identité) ; partenaire et rôles déduits des données de la plateforme, jamais du jeton.
+- Gestion des personnes et des rôles par portée (plateforme, partenaire, organisateur, événement, commerçant) via
   des routes du back-office ajoutées au contrat, chaque action journalisée ; amorçage du premier
   `PLATFORM_ADMIN` par une commande d'exploitation. (décidé le 08/10/2026, mission 2)
 - **Gestion des utilisateurs selon « qui gère qui »** (mission E élargie, décision du porteur du 13/12/2026). Chaque
   administrateur gère, depuis le back-office, les personnes qu'il a le droit de gérer, et elles seules :
   `PLATFORM_ADMIN` → `OPERATOR_ADMIN` ; `OPERATOR_ADMIN` → `OPERATOR_ADMIN`, `ORGANIZER_ADMIN`, `PERSONALIZER` de son
-  prestataire ; `ORGANIZER_ADMIN` → `SUPERVISOR` et `CASHIER` de ses événements (portée `EVENT` seule), `MERCHANT_ADMIN`
+  partenaire ; `ORGANIZER_ADMIN` → `SUPERVISOR` et `CASHIER` de ses événements (portée `EVENT` seule), `MERCHANT_ADMIN`
   de ses commerçants, vendeurs de ses commerçants internes ; `MERCHANT_ADMIN` → autres `MERCHANT_ADMIN` et vendeurs de son
   commerçant (SPEC 2.0 §3.2 « Qui attribue quoi », ADR-291). Gérer = lister, créer ou inviter, attribuer et retirer un
   rôle, désactiver et réactiver, renvoyer l'accès (code d'activation, invitation), débloquer ; jamais soi-même, jamais
@@ -382,7 +382,7 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   15/12/2026) : matrice SC-001 (`staff-rights-matrix.spec.ts`), parcours (`staff-login-journey.spec.ts`), zéro secret
   (`staff-secrets.spec.ts`), réauthentification (`staff-reauth.spec.ts`), consignation (`consignation-e.spec.ts`).
   `OFFLINE_LIMITS_CHANGE` et les réglages `enrollment_*` : mission G.
-- Journal d'audit chaîné par empreintes (une chaîne par prestataire) et scellé périodiquement, sur le modèle du
+- Journal d'audit chaîné par empreintes (une chaîne par partenaire) et scellé périodiquement, sur le modèle du
   scellement du grand livre ; copie des scellements d'audit hors de la base avec celle du grand livre (mission 9).
   (décidé par le porteur du projet le 08/10/2026)
 - Audit UI/UX du back-office (PR #69, 15/12/2026) et ses corrections (PR #68 du collaborateur, à reprendre après la
@@ -397,7 +397,7 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   étaient rattachés aux missions restantes (G : écrans des plafonds hors ligne et de la politique de l'organisateur,
   terminaux à remonter avant le règlement ; F : justificatif du versement unique ; H : message `APP_USE_NOT_ALLOWED` et
   écran des actions du grand livre de l'app, dont le serveur reste à H) et ceux jamais rattachés : fiches modifiables
-  (prestataire, organisateur, commerçant, participation, point de vente), règles de redevance de la plateforme,
+  (partenaire, organisateur, commerçant, participation, point de vente), règles de redevance de la plateforme,
   correspondances comptables, lots de bracelets (codes de rattachement, rattrapage du préchargement), modèles de
   téléphone modifiables, travaux de clé, résultat de l'import de journal, lectures de détail, fusion des écrans en
   double (accueils, réglages à trois niveaux), sortie de liste noire, carte PDF, puis revérification de tous les
@@ -422,7 +422,7 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   téléphone vérifié par code à usage unique (personnel compris) **obligatoires** ; ville et quartier, photo
   **facultatifs**. Finalités : information de l'utilisateur, statistiques anonymisées des organisateurs, contrôle d'âge
   (mission KA). Profil demandé à chaque connexion, **non bloquant**. Lecture nominative : l'utilisateur, OPERATOR_ADMIN
-  de son prestataire, PLATFORM_ADMIN avec un prestataire désigné ; chaque lecture par un tiers journalisée ; aucun
+  de son partenaire, PLATFORM_ADMIN avec un partenaire désigné ; chaque lecture par un tiers journalisée ; aucun
   autre rôle. Organisateurs : agrégats par tranche d'âge et sexe pour leur événement, cases de moins de 5 personnes
   masquées. Photo chiffrée, supprimable à tout moment ; anonymisation à `rules.retention_days` (OP-N12). Aucune
   condition d'âge à la création du compte dans cette version. **Amende la SPEC 2.0 §13.5** (minimisation) : ADR avant
@@ -435,10 +435,10 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   **ADR-357** et **OP-N330** (revue post-fusion du 13/12/2026 : fonctions DEFINER du personnel et du numéro, la base
   croit l'API sur l'identité de l'appelant, comme les `ops_*`) ; clé des photos lue par le seul processus public.
 - **Audit du back-office, AU-1** (14/12/2026, **ADR-373**) : règlement, clôture et plafonds hors ligne à deux personnes ;
-  le prestataire ne change plus le statut d'un événement ; **OP-N345** (règle tenue par l'API, pas par la base). Il faut
-  deux administrateurs par organisateur et par prestataire avant le premier événement.
+  le partenaire ne change plus le statut d'un événement ; **OP-N345** (règle tenue par l'API, pas par la base). Il faut
+  deux administrateurs par organisateur et par partenaire avant le premier événement.
 - **Audit du back-office, AU-3** (15/12/2026, **ADR-374**, remplacée par la mission E à la reprise ; **OP-N346** sans objet) : onglets
-  Administrateurs (prestataire, organisateur, commerçant), désactivation et réactivation d'un compte (celles de la mission E), personnel filtré par événement. Invitation par lien envoyée par e-mail (**ADR-375**,
+  Administrateurs (partenaire, organisateur, commerçant), désactivation et réactivation d'un compte (celles de la mission E), personnel filtré par événement. Invitation par lien envoyée par e-mail (**ADR-375**,
   **OP-N347**) ; serveur d'envoi à configurer dans Keycloak avant le premier événement.
 - **Audit du back-office, AU-2** (15/12/2026) : demande d'annulation d'une vente depuis sa fiche (UX-051) et lien depuis
   les annulations des stands (UX-068) ; UX-053 retiré (la fermeture de caisse existait, après comptage au terminal) ;
@@ -451,7 +451,7 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 - **Contrôle d'âge à la vente** (mission KA, sortie de K par le porteur le 12/12/2026) : âge minimal par produit au
   catalogue ; refus au terminal, en ligne et hors ligne ; règle du bracelet anonyme et donnée d'âge transmise au
   terminal à trancher au specify ; le profil incomplet devient bloquant pour un achat soumis à un âge.
-- RLS par prestataire, `assert_tenant`, clés dans KMS, journal d'audit, scellement du journal toutes les 5 min.
+- RLS par partenaire, `assert_tenant`, clés dans KMS, journal d'audit, scellement du journal toutes les 5 min.
 - Durcissement serveur de la mission 11a : droits de `cashless_app` réduits (aucun droit de table ou
   de colonne ajouté, un seul `EXECUTE` nouveau hors lots : `advance_app_attest_counter`, OP-N152),
   rôle `cashless_pin`, inscription d'une passerelle qui rend son grand livre (OP-N116 levé, ADR-221)
@@ -620,7 +620,7 @@ Découpage validé le 07/10/2026 (détail et commandes dans `PROMPTS-A-ENVOYER.m
        et vérification quotidienne, contrôles permanents et alertes. Levés : OP-N123, OP-N124, OP-N126, OP-N128, OP-N130 et la
        partie rapprochement d'OP-N82 (ADR-210). Écarts acceptés : copie externe des scellements simulée (OP-N131, ADR-197),
        alertes sans envoi (OP-N132, ADR-198), remboursement tardif en mobile money vers un autre numéro (OP-N139, ADR-207).
-       Limites consignées : OP-N133 à OP-N138, OP-N140 à OP-N145, OP-N148 (reste d'OP-N126 : alerte dédiée en 12b, ADR-212), OP-N149 (balayage d'isolation entre organisateurs d'un même prestataire, 13) ; renforcements : OP-N146 (dont le renommage des enums Dart, ADR-213) ; OP-N147 levé (ADR-211). Note aux équipes clientes :
+       Limites consignées : OP-N133 à OP-N138, OP-N140 à OP-N145, OP-N148 (reste d'OP-N126 : alerte dédiée en 12b, ADR-212), OP-N149 (balayage d'isolation entre organisateurs d'un même partenaire, 13) ; renforcements : OP-N146 (dont le renommage des enums Dart, ADR-213) ; OP-N147 levé (ADR-211). Note aux équipes clientes :
        `docs/REPONSE-ENDPOINTS-BACKOFFICE-9B.md`.
    9c. Remboursement partiel en espèces au guichet sans restitution du bracelet, permis par l'organisateur (ajoutée le
        23/11/2026, décision du porteur ; après 9a, indépendante de 10c). **Livrée** (lots WP01 à WP06, ADR-233 et ADR-234, report aux
@@ -657,7 +657,7 @@ dans `docs/POINTS_OUVERTS.md` et `docs/DECISIONS_ADR.md` (ADR-83 à ADR-101 ; mi
 OP-N46, OP-N50 et OP-N54 proposées par l'agent et confirmées par le porteur le 15/10/2026) :
 - mission 5a : identité réelle du terminal, requêtes signées (OP-N42) ; fonctions SECURITY DEFINER de la base
   protégées contre les tables temporaires de l'appelant (`pg_temp` ou `TEMPORARY` retiré), pour fermer un
-  contournement probable du cloisonnement entre prestataires (OP-N59, ADR-96, bloque la production) ; droits
+  contournement probable du cloisonnement entre partenaires (OP-N59, ADR-96, bloque la production) ; droits
   d'exécution des fonctions du schéma accordés rôle par rôle, sans héritage de `PUBLIC` (OP-N44) ; lecture qui a
   confirmé un rattachement refusée par `consume_tap` (OP-N50) ; empreinte de requête à clé au registre d'idempotence,
   pour qu'un code imprimé ne se retrouve pas par essais (OP-N54, ADR-99) ;
@@ -687,7 +687,7 @@ OP-N46, OP-N50 et OP-N54 proposées par l'agent et confirmées par le porteur le
   avec acteur vérifié, lectures de clés accordées à `cashless_keyadmin` et `cashless_snapsign` revues (OP-N92) ;
   alarme sur les entrées de snapshot sans mot de passe, référence de la clé d'emballage, reprise du brouillon scellé
   (OP-N93) ; annulation du back-office qui réduit l'anomalie de perte, contrôle d'appartenance en base de l'acteur
-  d'un import, migration `0050` (OP-N94) ; `413` au-delà de 100 ko (OP-N95) ; mission 13 ; clés de signature par prestataire (OP-N93 a) en 12b
+  d'un import, migration `0050` (OP-N94) ; `413` au-delà de 100 ko (OP-N95) ; mission 13 ; clés de signature par partenaire (OP-N93 a) en 12b
   (confirmé par le porteur le 04/11/2026) ; le refus d'un `DATABASE_URL_MAINT` propriétaire ou superutilisateur en
   production est livré par WP21 (OP-N95 point 3, 04/11/2026) ;
   relecture en mission 13 de l'enveloppe de lecture `event_device_sync_status_api` (migration `0051`, `EXECUTE` à
@@ -717,8 +717,8 @@ OP-N46, OP-N50 et OP-N54 proposées par l'agent et confirmées par le porteur le
   en 12b (confirmé par le porteur le 16/11/2026) ; OP-N127 clos (décision 15 du 16/11/2026, FR-012 amendée) et OP-N129 levé (décision 14) ; OP-N130 (ordre des états
   d'une demande gardé par l'API seule, ADR-196 : déclencheur de transition en base) en 9b, décidé par le porteur le 16/11/2026 ;
 - mission 9b, suite (17/11/2026) : OP-N123, OP-N124, OP-N126, OP-N128 et OP-N130 levés ; pour la 12b : OP-N131 (copie réelle des
-  scellements), OP-N132 (envoi des alertes), OP-N133 (`pg_read_all_stats`, lecture prestataire par prestataire) et OP-N139 (code au
-  numéro de destination d'un remboursement tardif) ; pour la 11a : OP-N137, OP-N140, OP-N141, OP-N145 (tous levés par la 11a, voir ci-dessous) ; pour la 12b aussi : OP-N148 (alerte dédiée « paiement vu à la banque après recrédit », ADR-212) ; pour la 13 : OP-N149 (balayage d'isolation entre organisateurs d'un même prestataire) ; à fixer avec le porteur : OP-N134, OP-N135, OP-N136, OP-N142, OP-N143, OP-N144 ;
+  scellements), OP-N132 (envoi des alertes), OP-N133 (`pg_read_all_stats`, lecture partenaire par partenaire) et OP-N139 (code au
+  numéro de destination d'un remboursement tardif) ; pour la 11a : OP-N137, OP-N140, OP-N141, OP-N145 (tous levés par la 11a, voir ci-dessous) ; pour la 12b aussi : OP-N148 (alerte dédiée « paiement vu à la banque après recrédit », ADR-212) ; pour la 13 : OP-N149 (balayage d'isolation entre organisateurs d'un même partenaire) ; à fixer avec le porteur : OP-N134, OP-N135, OP-N136, OP-N142, OP-N143, OP-N144 ;
 - mission 11a, implémentée le 19/11/2026 (`durcissements-serveur-01M7QAJD`, lots WP01 à WP13
   approuvés) : OP-N79 et OP-N141 **levés le 18/11/2026** ; OP-N60, OP-N76, OP-N116, OP-N137, OP-N140
   et OP-N145 **levés le 19/11/2026** (ADR-216 à ADR-221) ; **OP-N64 « côté serveur prêt », non
@@ -800,10 +800,10 @@ OP-N46, OP-N50 et OP-N54 proposées par l'agent et confirmées par le porteur le
   - D, bracelet et caution : caution rendue en espèces seulement, mode C jamais rendu, caution figée après la publication,
     confirmation de casse vérifiée par le serveur au guichet de retour (OP-N225, bloque la production) (ADR-299, §7.9) ;
   - F, versements : versement unique préparé par le système à la fin + délai du contrat, jours ouvrés du pays (et du
-    prestataire), cycle préparé → bloqué → validé → confirmé → échec, deux personnes pour payé et échec, contestation vers le
+    partenaire), cycle préparé → bloqué → validé → confirmé → échec, deux personnes pour payé et échec, contestation vers le
     haut, rapprochement de la redevance (ADR-295 à ADR-297, ADR-385, ADR-389, ADR-397) ;
-  - G, clôture : rappels (1 h, 6 h, puis quotidiens) et escalade au prestataire après trois, alertes de retard au tableau de
-    bord du prestataire, action à deux `OFFLINE_LIMITS_CHANGE`, réglages `enrollment_*_failures_per_hour` ;
+  - G, clôture : rappels (1 h, 6 h, puis quotidiens) et escalade au partenaire après trois, alertes de retard au tableau de
+    bord du partenaire, action à deux `OFFLINE_LIMITS_CHANGE`, réglages `enrollment_*_failures_per_hour` ;
   - alignement d'ADR-411 : inventaire des contradictions entre la SPEC et les tests, le schéma et le contrat (hors règles « à
     coder » d'une autre mission), puis tests et code alignés sur la SPEC.
   Abandonnés et non repris : deux détenteurs et compensation, versements par bénéficiaire, « un bracelet = un événement » au
@@ -844,9 +844,9 @@ ADR des patchs renumérotés 243 à 306. Puis :
   (taux fixe 1 UV = 1 FCFA, base toujours en XOF) émet les UV ; la plateforme devient l'émetteur des UV. Modifie les
   détenteurs d'ADR-294 et la compensation : passe avant C, qui en hérite (puis F et H). Juriste non consulté : la
   production reste bloquée par OP-B3. Décisions du porteur du 02/12/2026 (mission `conversion-uv-01M8VE70`) : un
-  compte de la plateforme pour tous les prestataires ; le guichet encaisse pour la plateforme (dette du détenteur du
-  guichet, versée par lui) ; la plateforme verse au prestataire un versement par événement, et le prestataire paie ses
-  organisateurs et commerçants hors système (question au juriste : le prestataire redevient intermédiaire) ;
+  compte de la plateforme pour tous les partenaires ; le guichet encaisse pour la plateforme (dette du détenteur du
+  guichet, versée par lui) ; la plateforme verse au partenaire un versement par événement, et le partenaire paie ses
+  organisateurs et commerçants hors système (question au juriste : le partenaire redevient intermédiaire) ;
 - C. Guichet sans PSP (`createDeskTopup`, moyen « Autre ») ; **cadrage du porteur du 11/12/2026** (mission
   `guichet-deux-detenteurs-01M9K9KD`) : deux détenteurs, `A-DETENTEUR`, G9 et compensation retirés (remplacés par ADR-313,
   modèle `PLATFORM` seul, `LEGACY` inchangé) ; moyen « Autre » en ligne seulement, preuve au-delà de 10 000 (photo du reçu
@@ -855,7 +855,7 @@ ADR des patchs renumérotés 243 à 306. Puis :
   moyen ; rapprochement des relevés « Autre » achat par achat, perte confirmée à deux ; `createCashTopup` retirée du
   contrat (ADR-307), app terminal prévenue avant la fusion ; plan du 11/12/2026 (ADR-351, ADR-352) : photo chiffrée en
   base, clé dans la configuration du processus (écart accepté, OP-N324, levé par la mission d'hébergement), lecture par
-  `ORGANIZER_ADMIN` et `OPERATOR_ADMIN`, seuils de l'organisateur sous plafond du prestataire ; OP-N325 (durée de garde
+  `ORGANIZER_ADMIN` et `OPERATOR_ADMIN`, seuils de l'organisateur sous plafond du partenaire ; OP-N325 (durée de garde
   d'une photo jamais rapprochée, à la recette avec le juriste) ;
 - D. Un bracelet = un événement, activation au premier crédit, `deposit_policy` ; passage `RETIRED` placé après la casse
   écrite en tête du règlement par B ;
@@ -866,7 +866,7 @@ ADR des patchs renumérotés 243 à 306. Puis :
   plateforme** (lignes `royalty_line` de la 14i, payées hors système, avec le versement `payout` au bénéficiaire
   `PLATFORM` : risque de double paiement, OP-N292, ADR-328) ; **calendrier des versements** (ADR-295 §5 : fin + délai
   en jours ouvrés, calendrier du pays, virement au jour ouvré suivant) branché sur les jours fermés de la 14i, avec
-  jours fermés propres au prestataire et règles de retrait d'un jour fermé (jour passé ou déjà utilisé, bénéficiaires
+  jours fermés propres au partenaire et règles de retrait d'un jour fermé (jour passé ou déjà utilisé, bénéficiaires
   prévenus) ;
 - G. Clôture par l'organisateur, `SETTLING` et `CLOSED` à deux, rappels et escalade ;
 - H. Grand livre de l'app, liaison (G10), `customer_app_mode` par pays, arrêté mensuel ; lève OP-N222 (contestations
@@ -885,7 +885,7 @@ ADR des patchs renumérotés 243 à 306. Puis :
   depuis le back-office, sur les routes déjà servies — décision des demandes d'approbation (refus avec note, jamais par
   la personne qui a demandé), identification d'un festivalier (KYC) et sa révocation, suspension, réactivation et
   révocation des terminaux, liste noire, perte et récupération des bracelets, versions de configuration (plateforme,
-  prestataire, organisateur) et configurations PSP, import de relevé bancaire et rapprochement ; il lève ou ressert les
+  partenaire, organisateur) et configurations PSP, import de relevé bancaire et rapprochement ; il lève ou ressert les
   écarts de sécurité du premier lot (ADR-310 à ADR-312) et ajoute une défense en profondeur contre le XSS. Hors
   périmètre : personnel (E), guichet (C), versements (F), clôture (G), écrans de la plateforme de J (avec P).
   **Risques restants (ADR-317, OP-N246, décision du porteur du 04/12/2026 : bloquent la production)** : clé de
@@ -899,9 +899,9 @@ ADR des patchs renumérotés 243 à 306. Puis :
   (`kitty-specs/back-office-maquettes-v2-01M95XY3/spec.md`) : barre latérale par profil, entrées des écrans non servis
   grisées ; icônes Lucide recopiées en SVG (aucune dépendance) ; thème Keycloak des pages de connexion et d'activation
   (COM-01, COM-02) dans la mission, apparence seule, flux et réglages du royaume inchangés, gabarits à faire relire.
-- **Back-office, écrans du prestataire et de la plateforme (mission 14d, décision du porteur du 06/12/2026)** : sur
-  les seules opérations déjà au contrat, la plateforme gère les prestataires, les contrats plateforme–prestataire et
-  les profils de législation ; le prestataire gère ses organisateurs, les contrats prestataire–organisateur et les clés
+- **Back-office, écrans du partenaire et de la plateforme (mission 14d, décision du porteur du 06/12/2026)** : sur
+  les seules opérations déjà au contrat, la plateforme gère les partenaires, les contrats plateforme–partenaire et
+  les profils de législation ; le partenaire gère ses organisateurs, les contrats partenaire–organisateur et les clés
   des bracelets (métadonnées, demandes de clé, rotation et retrait, toutes à deux personnes). Le relais du back-office
   est étendu à ces opérations seulement. Hors périmètre : redevance, jours ouvrés, identité et SMS, indicateurs,
   préférences, grand livre de l'app, journal d'audit (opérations absentes du contrat, décision du porteur requise).
@@ -915,13 +915,13 @@ ADR des patchs renumérotés 243 à 306. Puis :
 - **Back-office, mise en place et argent (mission 14f, décision du porteur du 06/12/2026, après la 14e)** : sur les
   opérations déjà au contrat : commerçants et participations, points de vente et catalogue, codes d'enrôlement des
   terminaux, personnel et code d'activation d'un caissier, lots et inventaire des bracelets, actions sur les versements
-  (organisateur et prestataire), liste des relevés, fermeture d'une session de caisse, détail d'une anomalie et
+  (organisateur et partenaire), liste des relevés, fermeture d'une session de caisse, détail d'une anomalie et
   résolution à deux, vendeurs du commerçant, onglets et talon à deux signatures des demandes. Mêmes limites que la 14e.
-  **Élargie le 07/12/2026 (décision du porteur) aux écrans restants du prestataire** : réglages des événements par le
-  prestataire (OPE-07, ses clés d'`updateEvent` : synchronisation, terminaux, cartes de l'app, l'onglet étant en lecture
+  **Élargie le 07/12/2026 (décision du porteur) aux écrans restants du partenaire** : réglages des événements par le
+  partenaire (OPE-07, ses clés d'`updateEvent` : synchronisation, terminaux, cartes de l'app, l'onglet étant en lecture
   seule dans la 14e), mode de l'app festivalier (OPE-06), et, **avec ajouts rétrocompatibles au contrat et à l'API**
   (accord du porteur du 07/12/2026, à inscrire dans `contract-baseline.json` avec sa décision) : tableau de bord du
-  prestataire (OPE-01, indicateurs à définir), préférences du prestataire (OPE-11, compte d'envoi des e-mails) et grand
+  partenaire (OPE-01, indicateurs à définir), préférences du partenaire (OPE-11, compte d'envoi des e-mails) et grand
   livre de l'app (OPE-12, lecture). Droits nouveaux limités à `OPERATOR_ADMIN` (et `PLATFORM_ADMIN` en lecture si la
   spécification le justifie) ; tout écart qui élargit un droit est soumis au porteur avant le code.
   **Dette consignée à la clôture de la 14f (07/12/2026, OP-N271 à OP-N285, ADR-321 à ADR-325)** : mot de passe SMTP scellé
@@ -935,7 +935,7 @@ ADR des patchs renumérotés 243 à 306. Puis :
   **Plan du 07/12/2026** : mot de passe SMTP scellé par un anneau de clés (`SMTP_KEYRING`) et non par le KMS, aucun droit
   KMS au processus public (écart accepté par le porteur, levé avec l'hébergement, mission 13) ; essai SMTP gardé contre
   la SSRF, TLS exigé, envoyé à la seule personne connectée ; grand livre de l'app réduit aux achats de l'app et aux
-  anomalies existants (liaisons et comptes de l'app : mission H) ; `customer_app_mode` ajouté au niveau du prestataire,
+  anomalies existants (liaisons et comptes de l'app : mission H) ; `customer_app_mode` ajouté au niveau du partenaire,
   sans contrôle d'usage (mission H), `NONE` seul en production ; code d'activation d'un caissier : mission E.
 - **Back-office, restes servables sur l'existant (mission 14g, autonomie accordée par le porteur le 07/12/2026)** :
   compléter, sans ajout au contrat ni élargissement de droit, les écrans partiels de la carte : filtres et export CSV des
@@ -945,7 +945,7 @@ ADR des patchs renumérotés 243 à 306. Puis :
   affiche, sans donnée personnelle de festivalier. Les écrans qui exigent une décision (commerçant sans accès à ses
   événements, superviseur, audit, Mon compte, plateforme) restent hors de ce lot et sont soumis au porteur.
 - **Back-office, graphes détaillés d'un événement (mission 14o, demande du porteur du 21/12/2026)** : sur la fiche d'un
-  événement, l'administrateur du prestataire et celui de l'organisateur voient les ventes et les recharges dans le temps, le
+  événement, l'administrateur du partenaire et celui de l'organisateur voient les ventes et les recharges dans le temps, le
   classement des commerçants, points de vente et articles, les recharges par moyen et leurs échecs, et l'état du terrain (UV
   vendues, dépensées, restantes ; bracelets ; terminaux ; ventes hors ligne ; anomalies). Totaux calculés par l'API sur tout
   l'événement, dans son fuseau horaire ; lecture seule, aucune donnée personnelle ; export CSV et Excel. L'administrateur d'un
@@ -958,7 +958,7 @@ ADR des patchs renumérotés 243 à 306. Puis :
   vendeurs bloqués sans pouvoir les débloquer ; journal d'audit consultable et exportable par les administrateurs, dans
   leur périmètre ; page Mon compte (profil et rôles ; mot de passe, double authentification et sessions par Keycloak) ;
   réglages d'identité de la plateforme en lecture, sans secret. Restent à trancher : catalogue autorisé par le
-  commerçant (MCH-06), administrateurs du commerçant (MCH-08), demande d'annulation de vente par le superviseur (SUP-08). Limites consignées (08/12/2026) : la plateforme ne lit que ses propres lignes d'audit, la lecture croisée des prestataires revient à la mission P (OP-N286, ADR-327) ; le compte SMS par prestataire n'existe pas (OP-N287) ; MCH-06, MCH-08 et SUP-08 sont à reposer au porteur (OP-N288).
+  commerçant (MCH-06), administrateurs du commerçant (MCH-08), demande d'annulation de vente par le superviseur (SUP-08). Limites consignées (08/12/2026) : la plateforme ne lit que ses propres lignes d'audit, la lecture croisée des partenaires revient à la mission P (OP-N286, ADR-327) ; le compte SMS par partenaire n'existe pas (OP-N287) ; MCH-06, MCH-08 et SUP-08 sont à reposer au porteur (OP-N288).
 - **Back-office, thème clair ou sombre (mission 14j, demande du porteur du 08/12/2026)** : chaque personne choisit
   l'apparence du back-office (système, clair ou sombre) ; par défaut, celle de l'ordinateur. Le réglage est dans Mon
   compte (section « Apparence », que la maquette COM-07 ne prévoyait pas) et s'applique tout de suite, sans rechargement
@@ -981,7 +981,7 @@ ADR des patchs renumérotés 243 à 306. Puis :
   (C) journal d'audit : le détail d'une ligne s'ouvre dans un panneau lisible (avant et après comparés champ par champ,
   champs modifiés mis en évidence) au lieu d'être déplié dans la cellule du tableau ; ses filtres (acteur, action, type
   et objet, dates) se choisissent dans des listes ;
-  (E) le formulaire des configurations (plateforme, prestataire, organisateur) est guidé : on choisit un réglage dans
+  (E) le formulaire des configurations (plateforme, partenaire, organisateur) est guidé : on choisit un réglage dans
   la liste de ceux qui existent à ce niveau, avec son explication ; sa valeur se saisit selon sa nature (liste, montant
   dans la devise, nombre borné, oui/non), avec le défaut, la valeur héritée et le plafond affichés, au lieu de taper une
   clé, un type et une valeur que l'API refuse si la clé n'est pas au catalogue ;
@@ -991,7 +991,7 @@ ADR des patchs renumérotés 243 à 306. Puis :
   écran par écran, chaque champ resté libre justifié.
   Contrat élargi de quatre lectures décidées par le porteur le 09/12/2026, pour les écrans qui n'en avaient pas :
   liste et retrait des administrateurs de la plateforme (retrait après réauthentification, jamais soi-même ni le
-  dernier), liste des identifications des clients (prestataire, ou événement de l'organisateur ; 4 derniers caractères
+  dernier), liste des identifications des clients (partenaire, ou événement de l'organisateur ; 4 derniers caractères
   de la pièce seulement), liste des dépôts d'espèces d'un grand livre ; aucun autre droit élargi ; une liste ne montre
   que ce que la lecture rend au rôle.
   **Reports de la 14k (règle 3, consolidation du 09/12/2026)** :
@@ -999,7 +999,7 @@ ADR des patchs renumérotés 243 à 306. Puis :
     `importDeviceJournal` (SUP-04 ; ADR-331, OP-N300 ; test de borne `apps/back-office/test/server/bff/route-write.test.ts` ;
     levé par un import par flux ou un dépôt direct, mission de recette ou du relais à proposer).
   - Points ouverts : OP-N298 (relecture native des traductions es, it, pt avant la production, mission de recette) ;
-    OP-N299 (relecture humaine) ; OP-N301 (devise du plafond de remboursement en espèces au niveau prestataire : aucune
+    OP-N299 (relecture humaine) ; OP-N301 (devise du plafond de remboursement en espèces au niveau partenaire : aucune
     source au contrat, montant en unités mineures de la devise de chaque événement ; à lever par un champ de devise au
     contrat ou une règle explicite).
   - Limite fonctionnelle (WP09, gardée par le porteur le 09/12/2026) : le numéro manquant d'un terminal (`waiveSeqGap`)
@@ -1023,12 +1023,12 @@ ADR des patchs renumérotés 243 à 306. Puis :
     `payouts/payout-roles.ts`, `staff/role-scope.ts`, `media/action-statuses.ts`, `config/settings-catalog.ts`.
 - **Back-office, appels des stands, redevance et jours fermés (mission 14i, décision du porteur du 08/12/2026)** :
   le terminal d'un stand lance un appel que le superviseur prend en charge et clôt ; la plateforme suit la redevance
-  par prestataire, devise et période, et la valide ou la bloque sans effet comptable (paiement hors système) ; elle tient
+  par partenaire, devise et période, et la valide ou la bloque sans effet comptable (paiement hors système) ; elle tient
   les jours fermés par pays, sans effet sur les dates de versement avant la mission F.
 - **Back-office, écrans manquants et partiels restants, back-office complet (mission 14m `back-office-ecrans-restants-01M9EW0F`, décisions du porteur du 09/12 et du 10/12/2026)** :
   (1) **Notifications (COM-08)** : rappels de clôture et escalades seulement (maquette v2.1) ; cloche, liste, lu ou non lu
-  par personne, **plus e-mail et SMS** ; e-mail par les réglages d'e-mail existants du prestataire, SMS selon le compte SMS
-  par prestataire (point 7) ; deux opérations à ajouter au contrat (lecture des notifications de la personne, marquage
+  par personne, **plus e-mail et SMS** ; e-mail par les réglages d'e-mail existants du partenaire, SMS selon le compte SMS
+  par partenaire (point 7) ; deux opérations à ajouter au contrat (lecture des notifications de la personne, marquage
   lu) ; au specify : quelles escalades, destinataires, préférences par personne, données personnelles envoyées (minimum) ;
   (2) **Portefeuilles de l'app bloqués (OPE-14)** : déblocage par `OPERATOR_ADMIN`, **à deux personnes** (demande puis
   approbation par une personne distincte) ; `ORGANIZER_ADMIN` **perd** ce droit. La contradiction entre le contrat
@@ -1046,7 +1046,7 @@ ADR des patchs renumérotés 243 à 306. Puis :
   lecture limitée à son commerce peut être ajoutée (si oui : écart de lecture consigné) ;
   (6) **Versements du commerçant (MCH-07)** : `MERCHANT_ADMIN` lit les versements dont il est bénéficiaire (montant,
   statut, date), jamais ceux des autres ; **élargissement de lecture accepté au cadrage** : ADR et test d'isolement ;
-  (7) **Partiels** : compte SMS par prestataire (PLT-09, OP-N287, requis par le point 1) ; agrégats de la vue plateforme
+  (7) **Partiels** : compte SMS par partenaire (PLT-09, OP-N287, requis par le point 1) ; agrégats de la vue plateforme
   (PLT-01 : contrôles en cours, redevance, lecture agrégée à ajouter) ; tuile du solde du compte d'attente des anomalies
   (ORG-15, lecture à ajouter) ;
   (8) **Back-office complet (décision du porteur du 10/12/2026)** : la 14m sert aussi COM-06 (lecture croisée de
@@ -1054,7 +1054,7 @@ ADR des patchs renumérotés 243 à 306. Puis :
   mission H) et ORG-12 (code d'activation du caissier, part écran de la mission E), **avec la seule partie serveur
   strictement nécessaire à ces écrans** ; le reste de E, H et P reste dans ces missions (à recadrer au specify si une
   part serveur s'avère indissociable). Ces ajouts portent des écarts de sécurité possibles (accès de la plateforme aux
-  données d'un prestataire, connexion du personnel) : soumis au porteur au specify, avant code ;
+  données d'un partenaire, connexion du personnel) : soumis au porteur au specify, avant code ;
   (9) **Restes de la revue post-fusion de la 14k** : test de dérive des règles de l'API recopiées par l'écran et
   pagination complète des droits à versement (OP-N302) ; lecture de toutes les pages des configurations de paiement
   actives au choix de l'événement ; inventaire des champs étendu à tout le back-office (`src/components`, `src/app`,
@@ -1066,7 +1066,7 @@ ADR des patchs renumérotés 243 à 306. Puis :
   **OP-N313 à OP-N315** (ADR-340), chacun avec son test de borne (`consignation-14m.spec.ts`). Décisions : annulation hors
   délai décidée par une seule personne du personnel réauthentifiée (OP-N303, 09/12) ; déblocage à deux `OPERATOR_ADMIN`
   (OP-N304) ; processus `notifier` avec copie de l'anneau de clés (OP-N305, OP-N308) ; secret SMS scellé par l'anneau SMTP,
-  sans KMS (OP-N306, OP-N307) ; lecture de l'audit d'un prestataire par la plateforme (OP-N309) ; lectures élargies
+  sans KMS (OP-N306, OP-N307) ; lecture de l'audit d'un partenaire par la plateforme (OP-N309) ; lectures élargies
   (OP-N310) ; code d'activation du caissier (OP-N311) ; livraison « au moins une fois » (OP-N312). **Point ouvert bloquant
   pour la production (OP-N313)** : aucun adaptateur SMS réel, donc tout processus qui charge `SmsModule`, API publique
   comprise, refuse de démarrer en production tant qu'un adaptateur réel n'a pas d'essai consigné (fournisseur à choisir par le
@@ -1082,7 +1082,7 @@ ADR des patchs renumérotés 243 à 306. Puis :
   rôle (organisateur, événement, commerçant) se choisit par son nom dans une liste tirée des lectures existantes, au
   lieu d'un UUID saisi à la main ; aucun droit nouveau, la liste ne montre que ce que la lecture rend au rôle.
 - **Comptabilité et finances de l'événement au back-office** (besoin du directeur, transmis le 02/12/2026) : pour les
-  prestataires et les organisateurs, relevés par partie, export comptable, rapprochement, droits à versement et
+  partenaires et les organisateurs, relevés par partie, export comptable, rapprochement, droits à versement et
   versements, soldes restants, sessions de caisse, étapes de clôture, frais ; d'abord en lecture sur les routes servies,
   les écritures et les écrans touchés par C, F et G ensuite.
 - **14n. Finition de la démonstration (décisions du porteur du 10/12/2026, après la 14m, avant la démo sur AWS)** :
@@ -1102,19 +1102,19 @@ ADR des patchs renumérotés 243 à 306. Puis :
   l'hébergement AWS avec des clés de test.
 
 - **Dette du guichet lue par la plateforme (décision du porteur du 11/12/2026, ADR-350)** : l'écran PLT-11 lit la dette
-  d'un grand livre par le prestataire choisi ; le passage en créance depuis le back-office reste à ouvrir (OP-N237).
-- **Configuration de l'organisateur réglée par le prestataire (décision du porteur du 11/12/2026, ADR-349)** : toutes les
-  clés du niveau organisateur sont publiées par le prestataire ; l'organisateur les consulte. Le niveau événement ne change
+  d'un grand livre par le partenaire choisi ; le passage en créance depuis le back-office reste à ouvrir (OP-N237).
+- **Configuration de l'organisateur réglée par le partenaire (décision du porteur du 11/12/2026, ADR-349)** : toutes les
+  clés du niveau organisateur sont publiées par le partenaire ; l'organisateur les consulte. Le niveau événement ne change
   pas (l'organisateur y garde ses réglages de festival).
 - **Identifiants PSP saisis dans le back-office (décision du porteur du 11/12/2026, ADR-348)** : à la création d'une
-  configuration PSP, l'administrateur du prestataire saisit les identifiants du fournisseur (et le titulaire des fonds
+  configuration PSP, l'administrateur du partenaire saisit les identifiants du fournisseur (et le titulaire des fonds
   dans une liste) ; l'API les dépose dans le coffre et garde la référence. Écart de sécurité consigné (OP-N323 : transit
   du secret, droit de création dans le coffre) ; levée par l'hébergement et la connexion du personnel.
 - **Qui paie les frais PSP (décision du porteur du 11/12/2026, ADR-347)** : `psp_fee_bearer` est un élément du
-  contrat prestataire–organisateur (ADR-391) : le prestataire le propose, l'organisateur l'accepte ou le refuse sans le
-  modifier, donc il ne peut toujours pas imputer les frais au prestataire ni aux festivaliers de lui-même.
+  contrat partenaire–organisateur (ADR-391) : le partenaire le propose, l'organisateur l'accepte ou le refuse sans le
+  modifier, donc il ne peut toujours pas imputer les frais au partenaire ni aux festivaliers de lui-même.
 - **Création des comptes du personnel par le back-office (décision du porteur du 10/12/2026, hors mission, « pour aller
-  plus vite »)** : un administrateur (plateforme, prestataire, organisateur) crée le compte de connexion d'une personne
+  plus vite »)** : un administrateur (plateforme, partenaire, organisateur) crée le compte de connexion d'une personne
   depuis « Personnel » (nom, e-mail ou téléphone), sans passer par la console Keycloak ni saisir `iss`/`sub`. L'API crée le
   compte Keycloak par un compte de service limité à « gérer les utilisateurs » du royaume, puis enregistre la personne ;
   **mot de passe provisoire affiché une seule fois** (à changer à la première connexion), jamais conservé (écriture
@@ -1127,7 +1127,7 @@ ADR des patchs renumérotés 243 à 306. Puis :
   modèle d'authentification Meta (bouton « copier le code », code ≤ 15 caractères, validité 10 min par défaut) ; numéro
   sans WhatsApp (131026) = bascule immédiate au SMS principal ; (2) **WhatsApp ajouté comme canal des notifications
   COM-08** (rappels de clôture et escalades) par le processus `notifier`, avec un **compte WhatsApp unique de la
-  plateforme** (pas un par prestataire) et un modèle « utility » ; le SMS par prestataire (PLT-09) reste, toujours
+  plateforme** (pas un par partenaire) et un modèle « utility » ; le SMS par partenaire (PLT-09) reste, toujours
   factice ; (3) **webhook public signé** des statuts Meta (`sent`, `delivered`, `read`, `failed`) : ajout rétrocompatible
   au contrat (GET de vérification par `hub.verify_token`, POST signé `X-Hub-Signature-256` = HMAC-SHA256 du corps brut
   avec le secret de l'app, comparaison à temps constant, corps stocké brut, doublons ignorés : Meta réessaie 7 jours) ;
@@ -1144,7 +1144,7 @@ ADR des patchs renumérotés 243 à 306. Puis :
   (`whatsapp` hors `PRODUCTION_ENABLED_SERVICES`). Limites OP-N316 à OP-N320 (ADR-342) : accusés en mémoire du processus,
   jeton d'environnement, numéro de test, livraison « au moins une fois », **OP-N313 non levé** (SMS toujours factice).
 - Personnel (demande du porteur du 11/12/2026) : l'écran Personnel couvre tous les rôles d'administration ; un
-  `PLATFORM_ADMIN` choisit un prestataire et crée son administrateur ; `OPERATOR_ADMIN` attribue aussi `PERSONALIZER`.
+  `PLATFORM_ADMIN` choisit un partenaire et crée son administrateur ; `OPERATOR_ADMIN` attribue aussi `PERSONALIZER`.
 - AS. Activité simulée de démonstration (besoin du porteur du 11/12/2026) : base dédiée remplie par un générateur à
   **horloge simulée** (environ 6 mois, 8 événements à différents stades, 250 festivaliers, 1 500 ventes), **toutes les règles du système respectées** : opérations par les routes de l'API et les fonctions
   de la base, aucun INSERT direct dans le grand livre ni date corrigée après coup (grand livre immuable, tolérance

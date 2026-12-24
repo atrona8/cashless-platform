@@ -97,7 +97,7 @@ est solide, et les renforcements annoncés sont bien présents dans le code.
   - article désactivé ;
   - délégation (refus, acceptation, nouveau refus, `set_catalog_policy` refusée au commerçant) ;
   - événement `CLOSED` ;
-  - autre prestataire ;
+  - autre partenaire ;
   - verrou (`pg_locks` et `xmax`) ;
   - versions servies (0, une seule écriture, terminal révoqué) ;
   - les quatre cas de la borne A2 ;

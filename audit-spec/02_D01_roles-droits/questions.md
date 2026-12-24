@@ -9,20 +9,20 @@
 
 ### Q-D01-02
 - question: Qui peut créer un code d'enrôlement de terminal ? (C-D01-003)
-- options: A. L'organisateur seul, comme la SPEC et l'ADR-285 : droit retiré au prestataire | B. Aussi le prestataire : SPEC modifiée, écart consigné | C. Je ne sais pas
+- options: A. L'organisateur seul, comme la SPEC et l'ADR-285 : droit retiré au partenaire | B. Aussi le partenaire : SPEC modifiée, écart consigné | C. Je ne sais pas
 - recommandation: A
 - constat_lié: C-D01-003
 - statut: RÉPONDU
 
 ### Q-D01-03
 - question: Combien de personnes pour accepter le contrat côté organisateur ? (C-D01-005)
-- options: A. Deux `ORGANIZER_ADMIN`, comme côté prestataire | B. Un seul, réauthentifié | C. Je ne sais pas
+- options: A. Deux `ORGANIZER_ADMIN`, comme côté partenaire | B. Un seul, réauthentifié | C. Je ne sais pas
 - recommandation: A
 - constat_lié: C-D01-005
 - statut: RÉPONDU
 
 ### Q-D01-04
-- question: Que faire quand un organisateur ou un prestataire n'a qu'un seul administrateur ? (C-D01-006)
+- question: Que faire quand un organisateur ou un partenaire n'a qu'un seul administrateur ? (C-D01-006)
 - options: A. Exiger deux administrateurs actifs avant `LIVE` (condition de passage) | B. Avertissement seulement au back-office | C. Rien de plus qu'aujourd'hui | D. Je ne sais pas
 - recommandation: A
 - constat_lié: C-D01-006

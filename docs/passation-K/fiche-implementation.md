@@ -31,7 +31,7 @@ naissance, sexe `FEMALE`/`MALE`/`UNDISCLOSED`, ville, quartier, photo facultativ
 (`customer_identity`) et à la **personne du personnel** (`app_user`, personne de la plateforme comprise). Profil
 **complet** = date de naissance + sexe (+ numéro vérifié pour le personnel). Profil demandé à chaque connexion, **jamais
 bloquant**. Le festivalier change son numéro par code à usage unique ; le personnel fait vérifier le sien par code.
-**Lecture nominative** par l'utilisateur, `OPERATOR_ADMIN` de son prestataire, `PLATFORM_ADMIN` par
+**Lecture nominative** par l'utilisateur, `OPERATOR_ADMIN` de son partenaire, `PLATFORM_ADMIN` par
 `/operators/{operator_id}/…` ; chaque lecture par un tiers = une ligne d'audit (identifiants seuls). Le profil d'une
 personne de la plateforme n'est lu que par elle-même. **Statistiques** par événement (`ORGANIZER_ADMIN`,
 `OPERATOR_ADMIN`) : grille tranche d'âge × sexe, case < 5 masquée, **aucun total**. **Photo** chiffrée en base
@@ -119,8 +119,8 @@ le processus `maintenance`. Hors mission : contrôle d'âge à la vente (mission
 ## Relecture : à tenter de casser (mission K)
 
 Un profil lu ou écrit pour un autre compte que celui du jeton ; un jeton festivalier accepté sur `/staff/me/*` ou un
-jeton du personnel sur `/me/*` ; un profil d'un autre prestataire lu par `OPERATOR_ADMIN` (doit rendre 404) ; un
-`PLATFORM_ADMIN` qui lit sans prestataire dans le chemin, ou qui lit le profil d'une personne de la plateforme ; un
+jeton du personnel sur `/me/*` ; un profil d'un autre partenaire lu par `OPERATOR_ADMIN` (doit rendre 404) ; un
+`PLATFORM_ADMIN` qui lit sans partenaire dans le chemin, ou qui lit le profil d'une personne de la plateforme ; un
 `ORGANIZER_ADMIN`, `SUPERVISOR`, `CASHIER`, `MERCHANT_ADMIN` ou `PERSONALIZER` qui lit un profil nominatif ; une
 lecture par un tiers sans ligne d'audit, ou une ligne d'audit qui contient une valeur du profil ; une donnée du profil
 dans une URL, un journal ou une réponse d'erreur ; une date de naissance future acceptée ; un sexe hors liste ; un

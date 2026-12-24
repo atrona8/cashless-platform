@@ -10,13 +10,13 @@
 | Fonction | Signature | Erreurs |
 |---|---|---|
 | `record_sale_attribution` | `(p_tx uuid, p_vendor_session uuid, p_channel text, p_actor_user uuid DEFAULT NULL) RETURNS void` | P0002, CL032, CL001, 23505 |
-| `assert_tap_payable` | `(p_tap bigint, p_device uuid) RETURNS TABLE(media_id uuid, wallet_id uuid)` | CL022, CL038, P0002 (sans prestataire) |
+| `assert_tap_payable` | `(p_tap bigint, p_device uuid) RETURNS TABLE(media_id uuid, wallet_id uuid)` | CL022, CL038, P0002 (sans partenaire) |
 | `assert_wallet_payable` | `(p_wallet uuid) RETURNS void` | P0002, CL039 |
 | `consume_tap` | `(p_tap bigint, p_tx uuid) RETURNS void` (inchangée) | + CL022 si le terminal diffère |
 | `assert_reversible` | `(p_tx uuid, p_mode text, p_device uuid DEFAULT NULL, p_vendor_session uuid DEFAULT NULL, p_jti text DEFAULT NULL, p_approval_request uuid DEFAULT NULL) RETURNS TABLE(ledger_id uuid, event_id uuid, wallet_id uuid, media_id uuid)` | CL001, P0002, CL036, CL035, CL040 |
 
 Modes : `VENDOR`, `SUPERVISOR_DEVICE`, `BACKOFFICE`. Les paramètres manquants pour un mode, ou ceux d'un autre mode, donnent `CL001`.
-Ordre des contrôles : forme (CL001) → vente du prestataire (P0002) → `PURCHASE` (CL036) → non annulée
+Ordre des contrôles : forme (CL001) → vente du partenaire (P0002) → `PURCHASE` (CL036) → non annulée
 (CL035) → événement `LIVE`/`CLOSING` (CL001) → contrôles du mode (CL036) → fenêtre en dernier, mode
 `VENDOR` seulement (CL040, ADR-123).
 
@@ -25,15 +25,15 @@ Ordre des contrôles : forme (CL001) → vente du prestataire (P0002) → `PURCH
 1. **Renforcement** (arbitrage du 22/10) : les deux paramètres `p_jti` et `p_approval_request` sont ajoutés à `assert_reversible`, ce qui
    change la signature du prompt T018.
    - `SUPERVISOR_DEVICE` exige une ligne `approval_token_use` qui remplit toutes ces conditions :
-     - jeton `p_jti` du prestataire ;
+     - jeton `p_jti` du partenaire ;
      - `operation_id = 'reversePayment'` ;
      - `caller_id` nul, appelant = ce terminal et cette session ;
      - `target_id = p_tx` ;
      - consommée dans cette transaction (`used_at >= now()`) ;
-     - valideur : personne `ACTIVE` du prestataire, avec `SUPERVISOR` non retiré sur l'événement de la vente ou sur son
+     - valideur : personne `ACTIVE` du partenaire, avec `SUPERVISOR` non retiré sur l'événement de la vente ou sur son
        organisateur.
    - `BACKOFFICE` exige une demande `SALE_REVERSAL` qui remplit toutes ces conditions :
-     - `APPROVED`, du prestataire ;
+     - `APPROVED`, du partenaire ;
      - `target_id = p_tx` et `payload.transaction_id = p_tx` ;
      - auteur ≠ valideur ;
      - auteur et valideur : personnes `ACTIVE`, avec `SUPERVISOR` ou `ORGANIZER_ADMIN` non retiré sur
@@ -63,7 +63,7 @@ Ordre des contrôles : forme (CL001) → vente du prestataire (P0002) → `PURCH
 9. Arbitrages appliqués tels quels : `CL038` (bracelet bloqué), `CL039` (portefeuille bloqué), `CL040` (ADR-123),
    contrainte `UNIQUE (id, device_id, operator_id)` sur `vendor_session`, liste des actions de 0011 + `SALE_REVERSAL`.
 10. Sans effet de sécurité : `assert_tap_payable` rend `CL022` (et non `P0002`) pour une lecture inconnue ou d'un autre
-    prestataire, comme le prompt le demande.
+    partenaire, comme le prompt le demande.
 
 ## Décisions sur les deux points à trancher
 
@@ -119,9 +119,9 @@ Les cas de `tests_payments.sql` qui prouvent chaque critère :
 | Critère | Preuve |
 |---|---|
 | FR-006 | « FR-006 : vente attribuée au vendeur de la session (v001) et au terminal de la session » |
-| FR-006 | refus `CL032` : session close, expirée, d'un autre terminal, d'un autre prestataire |
+| FR-006 | refus `CL032` : session close, expirée, d'un autre terminal, d'un autre partenaire |
 | FR-010 (base) | section 2 : `assert_tap_payable` (autre terminal, consommée, demande, hors fenêtre, SUSPENDED/BLACKLISTED → CL038, témoin) |
-| FR-010 (base) | section 3 : `assert_wallet_payable` (BLOCKED, CLOSED → CL039 ; autre prestataire → P0002) |
+| FR-010 (base) | section 3 : `assert_wallet_payable` (BLOCKED, CLOSED → CL039 ; autre partenaire → P0002) |
 | FR-010 (base) | section 4 : `consume_tap` (A18 et non-régression) |
 | FR-016 | section 6, mode `VENDOR` : autre vendeur, autre terminal, session close ou d'un autre terminal → CL036 |
 | FR-016 | « ADR-123 : bon vendeur, bon terminal, hors fenêtre (recorded_at) : CL040 » |

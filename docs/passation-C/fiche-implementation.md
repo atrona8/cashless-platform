@@ -121,10 +121,10 @@ rapprochement. Les grands livres `LEGACY` ne changent pas ; ni `A-DETENTEUR`, ni
 Un achat « Autre » écrit sur un grand livre `LEGACY`, hors ligne, par la passerelle ou sans session ouverte de
 l'auteur ; une UV « Autre » sans débit d'`A-AUTRE-*` ; un achat au-dessus d'un seuil accepté sans preuve ou sans
 superviseur, ou validé par le caissier lui-même, ou avec un jeton rejoué, ou un jeton d'une autre requête ; un seuil
-relevé au-dessus du plafond du prestataire ; une session fermée sans déclaration d'un moyen utilisé ; un comptage qui
+relevé au-dessus du plafond du partenaire ; une session fermée sans déclaration d'un moyen utilisé ; un comptage qui
 révèle le théorique au caissier ; un `CASH_CLOSE` dont la dette ne vaut pas compté + déclarés ; une dette « Autre »
 qui laisse passer `SETTLING` ; un dépôt au-delà de la dette ; une perte écrite par une seule personne, deux fois, sur
-un achat rapproché, ou au-delà de la dette ; une photo lisible par un caissier, un superviseur, un autre prestataire,
+un achat rapproché, ou au-delà de la dette ; une photo lisible par un caissier, un superviseur, un autre partenaire,
 ou après l'effacement ; une photo dans un journal ; un démarrage en production sans `RECEIPT_KEYRING` ; un fichier
 non JPEG/PNG ou de plus de 2 Mio accepté ; `createCashTopup` encore servie ; un corps de fonction repris avec une
 différence non annoncée ; un `.sql` généré modifié ; une migration qui nomme un rôle.
@@ -135,7 +135,7 @@ différence non annoncée ; un `.sql` généré modifié ; une migration qui nom
 
 - **Analyse (11/12/2026, `analysis-report.md`, verdict « prêt »)** :
   - **R1** (WP06) : `read_receipt_photo` ne vérifie pas le rôle : test de borne côté API obligatoire (CASHIER,
-    SUPERVISOR, MERCHANT_ADMIN, autre prestataire : 403 ou 404, jamais d'octet de photo).
+    SUPERVISOR, MERCHANT_ADMIN, autre partenaire : 403 ou 404, jamais d'octet de photo).
   - **R2** (WP03) : prouver par pgTAP, sous `cashless_maint`, que `purge_receipt_photos` efface à travers la RLS
     forcée ; sinon s'arrêter et le signaler (aucun contournement).
   - **L2** (WP06) : intervalle du travail d'effacement par défaut 3 600 s (NFR-004 : au plus 24 h après l'échéance).

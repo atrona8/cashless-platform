@@ -11,7 +11,7 @@ URL non `cashless_edgeadmin`. 0067 (DEFINER, search_path, assert_tenant, EXECUTE
 1. **La source de derivation n'est pas figee au niveau du travailleur** (ADR-184 : "test qui echoue si la source de
    derivation change"). `pack-derivation.spec.ts` ne teste que `deriveContentKey(dek, ...)` avec une cle fournie. Mutation
    `ORDER BY created_at, key_index, version, id` -> `ORDER BY created_at DESC` dans `edge-packs.service.ts#contentKey` : les 14 tests
-   restent verts. Correction : un test d'integration avec DEUX cles de donnees pour le prestataire (l'ancienne et une
+   restent verts. Correction : un test d'integration avec DEUX cles de donnees pour le partenaire (l'ancienne et une
    plus recente), qui verifie que la cle de contenu ouverte par la passerelle est celle derivee de la PLUS ANCIENNE
    (HKDF recalcule dans le test), et qu'elle reste identique apres l'ajout d'une cle plus recente.
 2. **L'AAD du scellement de la cle n'est pas epinglee** (alignement avec `pack-crypto.ts` de la lane w). Mutation
@@ -21,7 +21,7 @@ URL non `cashless_edgeadmin`. 0067 (DEFINER, search_path, assert_tenant, EXECUTE
 3. **"Sans liste, rien" (decision 43, ADR-184 "travailleur sans liste : aucun depot") n'est pas prouve sur le travailleur.**
    Seul `parsePackOperators('')` est teste. Correction : test d'integration avec `EDGE_PACK_OPERATORS` absent/vide et une
    PRIMARY eligible avec colis a sceller : `runOnce()` (sans argument) rend 0 et rien n'est depose ; puis liste a un
-   prestataire A : rien deposé pour la passerelle d'un prestataire B non liste. Ajouter un test de demarrage (ou au moins
+   partenaire A : rien deposé pour la passerelle d'un partenaire B non liste. Ajouter un test de demarrage (ou au moins
    de construction du service) qui refuse un UUID mal forme dans `EDGE_PACK_OPERATORS`.
 
 ## Mineurs (a corriger dans le meme cycle si peu couteux, sinon a consigner)

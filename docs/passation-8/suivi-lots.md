@@ -15,8 +15,8 @@ Notes à transmettre aux lots suivants.
 - `npm ci --ignore-scripts` dans le checkout principal après la fusion.
 
 ## Relecture de WP03 (approuvé)
-- WP09 (`tests_edge_rights.sql`) : ajouter des cas inter-prestataires pour `rotate`, `swap`, `set_role`, `edge_register_snapshot_key` (retirer `assert_tenant` ne ferait aujourd'hui échouer aucun test) ; isolation réelle de `edge_reference_change` ; retrait des droits par défaut de `cashless_app` sur `edge_gateway` ET `edge_reference_change`.
-- Mineurs consignés : `touch_edge_gateway` (passerelle inconnue sans effet, autre prestataire `no_data_found` : oracle faible) ; `register`/`rotate` 23505 sur empreinte prise (outil d'administration seul).
+- WP09 (`tests_edge_rights.sql`) : ajouter des cas inter-partenaires pour `rotate`, `swap`, `set_role`, `edge_register_snapshot_key` (retirer `assert_tenant` ne ferait aujourd'hui échouer aucun test) ; isolation réelle de `edge_reference_change` ; retrait des droits par défaut de `cashless_app` sur `edge_gateway` ET `edge_reference_change`.
+- Mineurs consignés : `touch_edge_gateway` (passerelle inconnue sans effet, autre partenaire `no_data_found` : oracle faible) ; `register`/`rotate` 23505 sur empreinte prise (outil d'administration seul).
 - Matrice d'acceptation : à tenir au fil des lots (orchestrateur), critères de WP03 : FR-002, FR-031 (partie base), FR-037 (partie base), C-009.
 
 ## Relecture de WP01 (approuvé, 628487f7)
@@ -420,7 +420,7 @@ Notes à transmettre aux lots suivants.
 - WP15 **partiel** (lane-o, 4b531eeb) : T066, T067, T069 faits ; **T068 bloqué** : `cashless_tagkeys` ne peut lister les
   bracelets d'un événement (aucun droit sur `media_batch`, `media_assignment`, `wallet` ; aucune source de
   `media_version`). **Porteur** : (a) fonction de lecture étroite `edge_media_to_pack(gateway, limit)` en `0067`
-  (SECURITY DEFINER, `cashless_tagkeys` seul) ou (b) balayage de `media` du prestataire sans droit nouveau. Format de
+  (SECURITY DEFINER, `cashless_tagkeys` seul) ou (b) balayage de `media` du partenaire sans droit nouveau. Format de
   scellement du colis non figé pour WP18. Hors carte : `package.json`, `package-lock.json` (workspace
   `tools/edge-admin`, conflit probable avec `apps/gateway` à la fusion). `--ledger` passé à la main ; `--by`
   n'authentifie pas la personne (à consigner). Relecture humaine : `tools/edge-admin/src/commands.ts`, `db.ts`,
@@ -450,7 +450,7 @@ Notes à transmettre aux lots suivants.
   WP13) : à corriger à la fusion.
 - WP13 **approuvé** (cycle 2, 10/11) : 0066 relue (DEFINER, `edge_bind_gateway`, `cashless_edge` seul) ;
   `edge_tap_proof` jugée sûre par le relecteur, **décision du porteur en attente**. Mineur : isolation entre
-  passerelles d'un même prestataire non testée pour `edge_sync_results`, `edge_fee_config`, `edge_tap_proof`
+  passerelles d'un même partenaire non testée pour `edge_sync_results`, `edge_fee_config`, `edge_tap_proof`
   (mutation du filtre `gateway_id` survivante) : à reprendre en WP25.
 - WP21 **corrigé** (cycle 2, lane-u, de1bd176, tests seulement), en relecture : plafonds par vente et horaire,
   recul d'horloge (`elapsedMs < 0`), session vendeur expirée, annulation depuis un autre terminal : chacun prouvé

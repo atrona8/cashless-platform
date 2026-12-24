@@ -18,7 +18,7 @@ Lot : « Paiement, annulation, approbation sur place » (migration 0033). Lane
   - La preuve `SUPERVISOR_DEVICE` lie le jeton à l'opération `reversePayment`, au terminal, à la
     session, à la vente (`target_id`), à la transaction en cours (`used_at >= now()`) et à un
     valideur ACTIVE qui détient SUPERVISOR sur l'événement ou son organisateur. La preuve
-    `BACKOFFICE` demande une requête SALE_REVERSAL APPROVED du prestataire, visant la vente
+    `BACKOFFICE` demande une requête SALE_REVERSAL APPROVED du partenaire, visant la vente
     (`target_id` et `payload`), avec deux personnes distinctes ACTIVE qui ont le rôle. Les
     requêtes naissent PENDING (déclencheur `approval_request_born_pending`, antérieur) et ne
     passent APPROVED que par `decide_approval_request`.
@@ -34,8 +34,8 @@ Lot : « Paiement, annulation, approbation sur place » (migration 0033). Lane
     Une double annulation est arrêtée par l'index unique `journal_transaction_reverses_once`
     (testé : nom et 23505). Un double paiement sur une même lecture est arrêté par le verrou
     consultatif plus `transaction_id`.
-  - Isolation entre prestataires : chaque lecture est filtrée sur `app.operator_id` ; un objet
-    d'un autre prestataire renvoie P0002 (testé). Pas de calcul de montant dans ce lot.
+  - Isolation entre partenaires : chaque lecture est filtrée sur `app.operator_id` ; un objet
+    d'un autre partenaire renvoie P0002 (testé). Pas de calcul de montant dans ce lot.
 - **(c) Mutants** : 11 essais sur ma base `cashless_wp04r`, supprimée depuis. 9 sont tués, 2
   survivent (constats 2 et 3).
   - Tués : retrait de `used_at >= now()`, du contrôle A18 de `consume_tap`, de l'état de
@@ -60,7 +60,7 @@ Lot : « Paiement, annulation, approbation sur place » (migration 0033). Lane
    - Scénario : une API défaillante ou compromise attribue une vente à un autre vendeur, qui peut
      ensuite l'annuler en mode VENDOR, puisque `assert_reversible` relit
      `sale_attribution.vendor_id`.
-   - Bornes actuelles : RLS sur le prestataire, et une session qui appartient bien au terminal.
+   - Bornes actuelles : RLS sur le partenaire, et une session qui appartient bien au terminal.
    - Correction attendue (WP07) : `REVOKE INSERT, UPDATE ON sale_attribution FROM cashless_app`
      (écriture seulement par `record_sale_attribution`). Durcissement possible ici ou en WP07 :
      ajouter `vendor_id` à la clé composite, avec

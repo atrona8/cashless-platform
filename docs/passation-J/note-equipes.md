@@ -50,10 +50,10 @@ par un client sont **ignorés** (201, `funds_model` posé à `PLATFORM`, `issuer
 
 - **Serveur** : le moteur construit en deux temps les achats d'UV (`TOPUP`, `TOPUP_CASH`) en
   `PLATFORM` ; la base refuse une conversion incomplète (`CL001`) ou un `C-CONVERSION` non soldé
-  (`CL007`). Un versement au prestataire est un seul lot (somme signée des droits, créance retenue)
+  (`CL007`). Un versement au partenaire est un seul lot (somme signée des droits, créance retenue)
   ; `PAYOUT_INITIATED` peut porter des lignes de crédit (retenue), le constructeur de registre
   refuse les négatifs : seule la base (`create_payout_batch`) les produit. Les lectures de
-  plateforme passent par la transaction cloisonnée de chaque prestataire.
+  plateforme passent par la transaction cloisonnée de chaque partenaire.
 - **Application festivalier** : le **relevé CSV** montre toujours **une ligne par recharge**
   (OP-N240) ; les deux temps se lisent dans les lignes du grand livre. Aucun changement de parcours
   ni de montant.

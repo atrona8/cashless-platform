@@ -36,7 +36,7 @@ Fichiers à faire relire par une personne : `apps/api/src/approval/onsite/` (sur
   session ; suspension entre garde et verrou ; NFR-005 : 20 annulations simultanées donnent exactement 1.
 - reversal-supervisor.spec.ts (19 verts) : FR-017 succès hors fenêtre et autre vendeur (valideur, attribution, jeton
   consommé avec appelant terminal) ; terminal d'un autre événement refusé (422) ; portée = événement de la vente ; tableau
-  des refus rejoué (autre act, corps/session d'un autre corps, expiré, sans rôle, autre prestataire, désactivé, SUPERVISOR
+  des refus rejoué (autre act, corps/session d'un autre corps, expiré, sans rôle, autre partenaire, désactivé, SUPERVISOR
   d'un autre événement, autre clé de signature, jeton d'accès, sujet inconnu, jeton d'une autre vente) : 403
   APPROVAL_INVALID, aucune annulation ni consommation, numéro REJECTED ; vente inconnue 404 ; jeton rejoué avec autre clé ;
   3 requêtes simultanées avec le même jeton donnent une seule ; jeton non consommé si annulation refusée ; session fermée.

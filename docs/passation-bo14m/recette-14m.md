@@ -27,9 +27,9 @@ Les preuves sont des tests exécutables de la batterie ci-dessus, tous verts. Ac
 | **SC-001** 0 écran « manquant » ; seuls OPE-12 et ORG-12 restent « partiels » | `apps/back-office/src/lib/nav/screen-map.json` : 84 écrans « servi » et 7 « partiel », aucun « manquant ». Les 7 partiels sont COM-01, COM-02, COM-03 (écrans portés par Keycloak ou la coque) et les écrans déjà reportés (dont OPE-12, mission H, et ORG-12, mission E). Test `test/ui/nav/screen-map.test.ts` (vert). |
 | **SC-002** annulation hors délai décidée en moins d'une minute | Parcours API complet : `apps/api/test/integration/sale-reversal-requests/sale-reversal-requests.spec.ts` (demande du terminal, validation par le superviseur réauthentifié, solde restitué, seconde validation en 409, refus avec motif) et `device-auth-cases/sale-reversal-requests-14m`. Latence de l'écran : § 4 (p95 456 ms). |
 | **SC-003** premier rappel dans l'heure, escalade au troisième | `apps/api/test/integration/notifications/closing-reminders.spec.ts` et `test/unit/notifications/reminder-clock.spec.ts` (horloge avancée), migration 0121 couverte par pgTAP. Vert. |
-| **SC-004** aucune donnée d'un autre commerçant, prestataire ou événement | Balayages `end-to-end/backoffice-isolation.spec.ts` (cas des lots 14m, dont le compte SMS ajouté par WP17), `isolation-sweep.spec.ts` et matrice `x-roles` (cas `*-14m.cases.ts`) : verts. |
+| **SC-004** aucune donnée d'un autre commerçant, partenaire ou événement | Balayages `end-to-end/backoffice-isolation.spec.ts` (cas des lots 14m, dont le compte SMS ajouté par WP17), `isolation-sweep.spec.ts` et matrice `x-roles` (cas `*-14m.cases.ts`) : verts. |
 | **SC-005** code d'activation du caissier affiché une fois, jamais retrouvé | `apps/api/test/integration/identity/cashier-access.spec.ts` (code rendu une seule fois, empreinte HMAC liée à la personne, absent des journaux, de l'audit et des réponses rejouées), `consignation-14m.spec.ts`. Vert. |
-| **SC-006** lecture de l'audit d'un prestataire visible chez lui, avec le motif | `apps/api/test/integration/audit/operator-audit-read.spec.ts` (trace chez le prestataire, motif obligatoire). Vert. |
+| **SC-006** lecture de l'audit d'un partenaire visible chez lui, avec le motif | `apps/api/test/integration/audit/operator-audit-read.spec.ts` (trace chez le partenaire, motif obligatoire). Vert. |
 
 ## 3. Batterie : détail, échecs, instabilités
 
@@ -113,7 +113,7 @@ Tous consignés (`docs/passation-bo14m/suivi-consignation.md`, vérifiés par `c
 | OP-N304 | ADR-334 | OPE-14 : déblocage à deux `OPERATOR_ADMIN` (`ORGANIZER_ADMIN` perd le droit : renforce) |
 | OP-N305, OP-N308 | ADR-335 | `notifier` : anneau de clés copié ; SMS comme canal |
 | OP-N306, OP-N307 | ADR-336 | Compte SMS réglé par la plateforme, secret scellé par l'anneau SMTP |
-| OP-N309 | ADR-337 | Lecture de l'audit d'un prestataire par la plateforme (trace chez le prestataire) |
+| OP-N309 | ADR-337 | Lecture de l'audit d'un partenaire par la plateforme (trace chez le partenaire) |
 | OP-N310 | ADR-338 | Lectures élargies (commerçant, organisateur, file SUP-08) |
 | OP-N311 | ADR-339 | Code d'activation du caissier |
 | OP-N312 | ADR-335 | Livraison « au moins une fois » |

@@ -14,12 +14,12 @@
 
 1. **Plus aucun remboursement de solde**, ni par le bracelet, ni par l'app, ni par aucun canal. Le solde non dépensé
    part en casse à la fin de l'événement, définitivement (ADR-302).
-2. **Un portefeuille dans l'app festivalier**, chez le prestataire, valable pour tous ses organisateurs, avec son propre
+2. **Un portefeuille dans l'app festivalier**, chez le partenaire, valable pour tous ses organisateurs, avec son propre
    grand livre. Il ne peut être servi en production **qu'après l'avis écrit du juriste** (ADR-302).
 3. **Le mode de l'app est réglé par pays** [30/11] : `NONE`, `MEDIA_TOPUP` (achat direct sur un bracelet),
    `MEDIA_TOPUP_QR` (achat direct et QR payé par le bracelet) ou `APP_WALLET`. Sans avis du juriste, seul `NONE` est
    permis (ADR-306).
-4. **Deux détenteurs d'argent** : le prestataire encaisse l'app (PSP), le détenteur du guichet encaisse les espèces et
+4. **Deux détenteurs d'argent** : le partenaire encaisse l'app (PSP), le détenteur du guichet encaisse les espèces et
    le moyen « Autre ». Une **compensation** entre eux est faite au règlement (ADR-292, ADR-294, ADR-298).
 5. **Le guichet ne lance plus de paiement PSP** : « Espèces » ou « Autre » seulement, toujours en ligne (ADR-292,
    ADR-293). `createDeskTopup` remplace `createCashTopup` [30/11].
@@ -46,7 +46,7 @@
 | `activation_modes` (`DESK`, `SELF_APP`, `FIRST_TOPUP`) | Activation au premier crédit ou au guichet | 304, 305 [30/11] |
 | `identity_mode` (compte exigible) | Anonymat toujours permis, compte exigé pour l'app | 304 [30/11] |
 | `wallet_scope` (sauf `EVENT`), `operator_fee_basis` (sauf `GROSS`), `breakage_destination = NONE`, `PER_REFUND`, `NET_OF_REFUNDS` | Valeurs uniques | 302, 305 |
-| Choix des moyens PSP par événement (`event_psp_selection`, `setEventPspSelection`) | Moyens de l'app réglés une fois par le prestataire (`app_psp_selection`) | 303 |
+| Choix des moyens PSP par événement (`event_psp_selection`, `setEventPspSelection`) | Moyens de l'app réglés une fois par le partenaire (`app_psp_selection`) | 303 |
 | `psp_fee_bearer` | `customer_fee_mode` par moyen (`SURCHARGE` par défaut, `SERVICE_FEE`) | 305 [30/11] |
 | État de caution `DUE` | Le premier crédit couvre frais et caution, sinon `CL068 FIRST_CREDIT_TOO_LOW` | 305 [30/11] |
 | `app_wallet_enabled`, `APP_WALLET_DISABLED` | `customer_app_mode`, `APP_USE_NOT_ALLOWED` | 306 [30/11] |
@@ -58,14 +58,14 @@ Le dépôt n'étant pas en production, les retraits se font **sans reprise de do
 
 ### 3.1 Argent et portefeuilles
 
-- **Grand livre de l'app** (`ledger.kind = APP`, un par prestataire et par devise) : comptes `A-PSP-*`, `L-APP-<id>`,
+- **Grand livre de l'app** (`ledger.kind = APP`, un par partenaire et par devise) : comptes `A-PSP-*`, `L-APP-<id>`,
   `L-LIAISON-<événement>` ; côté événement, `A-LIAISON-APP`. Nouvel invariant **G10** (`liaison_drift`).
 - Nouveaux types : `APP_SPEND`, `APP_PURCHASE`, `APP_LOAD`, `LIAISON_SETTLEMENT` (écrits par paires,
   `post_linked_pair`), `TOPUP_OTHER`, `HOLDER_COMPENSATION`, `HOLDER_COMPENSATION_CONFIRMED`. `TOPUP`, `PSP_SETTLEMENT`
   et `CHARGEBACK` passent dans le grand livre de l'app.
 - Invariant **G9** : position de chaque détenteur nulle et transit de compensation à zéro avant `CLOSED`.
 - **Liaison réglée au seul début du règlement** [30/11], plus de règlement anticipé.
-- **Arrêté mensuel** du grand livre de l'app [30/11] : redevance sur les frais du prestataire.
+- **Arrêté mensuel** du grand livre de l'app [30/11] : redevance sur les frais du partenaire.
 - **Achat direct sur un bracelet** (modes `MEDIA_TOPUP*`) [30/11] : `TOPUP` crédite la liaison de l'événement, lié à
   `APP_LOAD`. Paiement confirmé trop tard : `L-APP-A-REMBOURSER`, anomalie `APP_DIRECT_LATE_PAYMENT`, remboursement à
   la main hors système. Tout ce que l'écriture contrôlera est contrôlé **avant** de lancer le paiement.
@@ -108,9 +108,9 @@ Le dépôt n'étant pas en production, les retraits se font **sans reprise de do
 
 ### 3.5 Paiement PSP
 
-- Encaissement sur le compte PSP **du prestataire** ; configurations PSP du prestataire ; secrets PSP rattachés au
-  prestataire.
-- Moyens de l'app réglés une fois par le prestataire, par devise ; aucun choix par événement (le sponsoring est hors
+- Encaissement sur le compte PSP **du partenaire** ; configurations PSP du partenaire ; secrets PSP rattachés au
+  partenaire.
+- Moyens de l'app réglés une fois par le partenaire, par devise ; aucun choix par événement (le sponsoring est hors
   système).
 
 ### 3.6 Versements et compensation
@@ -121,7 +121,7 @@ Le dépôt n'étant pas en production, les retraits se font **sans reprise de do
   `payout_confirmation_mode`, `upward_dispute_mode`, `internal_payout_destination`.
 - **Celui qui paie valide** [30/11]. Exceptions : redevance validée par la plateforme ; versement d'un commerçant
   toujours validé par l'organisateur ; versement à soi-même écrit par le système. Détenteur `THIRD_PARTY` : le
-  prestataire valide l'organisateur, l'organisateur valide les commerçants. Quand le prestataire détient l'argent du
+  partenaire valide l'organisateur, l'organisateur valide les commerçants. Quand le partenaire détient l'argent du
   guichet, il paie les commerçants et l'organisateur valide (V4 = C).
 - Compensation entre détenteurs : en deux temps par un compte de transit, un seul virement d'ordinaire.
 
@@ -129,7 +129,7 @@ Le dépôt n'étant pas en production, les retraits se font **sans reprise de do
 
 - Clôture par l'`ORGANIZER_ADMIN` ; passages en `SETTLING` et `CLOSED` **à deux** (`EVENT_SETTLE`, `EVENT_CLOSE`)
   [30/11].
-- Rappels 1 h puis 6 h, puis quotidiens, escalade au prestataire après 3, par e-mail et notification du back-office
+- Rappels 1 h puis 6 h, puis quotidiens, escalade au partenaire après 3, par e-mail et notification du back-office
   [30/11].
 - Contrôle `liaison_drift` avant clôture ; clôture avec solde restant pour le seul compte légal.
 
@@ -148,7 +148,7 @@ Le dépôt n'étant pas en production, les retraits se font **sans reprise de do
 
 ### 3.9 Terminaux et affichage
 
-- Enrôlement par l'`ORGANIZER_ADMIN`, code de 8 caractères ; `serial` unique par prestataire.
+- Enrôlement par l'`ORGANIZER_ADMIN`, code de 8 caractères ; `serial` unique par partenaire.
 - Affichage en UV pour le solde et les paiements, en FCFA pour l'argent réel ; la base reste en XOF.
 - Back-office en fr et en ; apps en cinq langues (`Accept-Language`).
 
@@ -225,7 +225,7 @@ Le dépôt n'étant pas en production, les retraits se font **sans reprise de do
 | 11c, résolutions des anomalies d'argent (en pause) | Une grande partie porte sur les remboursements et les espèces dues, retirés | Ne pas reprendre en l'état ; refondre dans B et C |
 | 12b-2, terminaux sur KMS (en cours) | Compatible. §2.3 de la SPEC 2.0 devra citer le droit de signer de l'API publique (écart C-006, OP-N213) | Continuer ; elle garde ADR-241 et ADR-242 |
 | 8, passerelle, et 7, hors ligne (dans `main`) | Passerelle désactivée en V1 ; hors ligne des stands gardé | Mission A |
-| 6, recharges et caisses ; 12b-1, adaptateurs PSP (dans `main`) | Guichet sans PSP ; configurations PSP du prestataire ; achats PSP dans l'app seulement | Adaptateurs gardés ; recharges et caisses à refaire en partie |
+| 6, recharges et caisses ; 12b-1, adaptateurs PSP (dans `main`) | Guichet sans PSP ; configurations PSP du partenaire ; achats PSP dans l'app seulement | Adaptateurs gardés ; recharges et caisses à refaire en partie |
 | 10a, 10b, 10c, app festivalier | PIN, modes par pays, envoi limité aux bracelets du compte | Recadrer avant toute suite |
 | 11, 11b, 12, back-office et app terminal | Opérations retirées ou ajoutées, nouveaux écrans | Prévenir les équipes clientes avant chaque retrait |
 | 13, recette | Preuve des tranches gardée ; scénarios 2.0 à ajouter | Mettre à jour après la dernière mission |
@@ -264,7 +264,7 @@ pas. Ceux des patchs, 233 à 296, deviennent **243 à 306** : ajouter 10.
 | 287 | 297 | Contestation vers le haut |
 | 288 | 298 | Comptes « Autre », `TOPUP_OTHER` |
 | 289 | 299 | Caution en espèces (mode D) |
-| 290 | 300 | Configurations PSP du prestataire |
+| 290 | 300 | Configurations PSP du partenaire |
 | 291 | 301 | Remboursement par virement (remplacée) |
 | 292 | 302 | Simplification : remboursements, borne, app |
 | 293 | 303 | Moyens de paiement de l'app |
@@ -337,7 +337,7 @@ analyse d'impact revalidée (`ANALYSE-IMPACT-REGLEMENTAIRE.md` §8) ; levée d'O
 | E | Personnel et droits | Droits de l'organisateur, connexion du personnel, `createApprovalToken`, réglages | Étape 0 ; peut aller en parallèle |
 | F | Versements et compensation | Versements préparés, calendriers, validation par celui qui paie, compensation | C |
 | G | Clôture à deux et rappels | `EVENT_SETTLE`, `EVENT_CLOSE`, rappels, escalade, contrôles | F |
-| H | Grand livre de l'app et modes par pays | Grand livre `APP`, liaison et G10, `customer_app_mode`, PSP du prestataire, arrêté mensuel, règlement de la liaison | C, D, F, G |
+| H | Grand livre de l'app et modes par pays | Grand livre `APP`, liaison et G10, `customer_app_mode`, PSP du partenaire, arrêté mensuel, règlement de la liaison | C, D, F, G |
 | I | App festivalier | PIN, QR, envoi et achat direct, langues, messages | H |
 
 H et I peuvent être construites avant l'avis du juriste ; **aucun mode autre que `NONE` n'est ouvert en production sans

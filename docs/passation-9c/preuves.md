@@ -38,7 +38,7 @@ lancé seul. Ces chiffres ne figurent pas dans les notes de lane de WP01 à WP05
 | FR-003 | WP05 | idem, US1 (crédits offerts et caution intacts) | 16/16 | crédits offerts débités (PROMO_EXPIRY ajouté) : échec US1 |
 | FR-004 | WP03 | `api/integration/configuration/partial-refund-settings.spec.ts` (« qui règle quoi », défauts) | 8/8 | M2 `cash_partial_refund_allowed` défaut `true` : 3 échecs ; M4 `setBy` `OPERATOR_ADMIN` retiré : 5 échecs |
 | FR-005 | WP03, WP01 | `partial-refund-settings.spec.ts` (règle croisée, `LIVE` à deux personnes, autorisation retirée), `sql/tests_cash_partial_refund.sql` (colonne, défaut `false`, `NOT NULL`) | 8/8 ; pgTAP de WP01 : suites vertes, nombre de tests non établi | M1 règle croisée retirée : 2 échecs ; M3 défaut `true` : échec du test des défauts du catalogue ; WP01 défaut `true` : tests 4 et 5, nullable : tests 3 et 6 |
-| FR-006 | WP05 | `partial-cash-refund.spec.ts` US2 (`422 REFUND_NOT_ALLOWED`, `reason` `PARTIAL_CASH_REFUND_DISABLED`) | 16/16 | autorisation du prestataire ignorée, activation ignorée, politique fermée ou sans CASH : détectées (note WP05) |
+| FR-006 | WP05 | `partial-cash-refund.spec.ts` US2 (`422 REFUND_NOT_ALLOWED`, `reason` `PARTIAL_CASH_REFUND_DISABLED`) | 16/16 | autorisation du partenaire ignorée, activation ignorée, politique fermée ou sans CASH : détectées (note WP05) |
 | FR-007 | WP04, WP05 | `api/integration/media/partial-refund-threshold.spec.ts` ; `partial-cash-refund.spec.ts` US3 (deux rendus, seuil exact, deux bracelets du même portefeuille) | 11/11 ; 16/16 | WP04 : `>=` au lieu de `>` 2 échecs ; marque ignorée 1 ; filtre portefeuille retiré 2 ; jour non borné 1 ; filtre grand livre retiré 1. WP05 : marque `partial_cash_refund` absente 4 échecs ; seuil `<=` devenu `<` détecté ; jeton non passé au seuil détecté |
 | FR-008 | WP05 | `partial-cash-refund.spec.ts` US1 (200 de frais, espèces nettes) ; montant inférieur ou égal aux frais : `422 AMOUNT_OUT_OF_RANGE` | 16/16 | frais `>=` montant (`>` au lieu de `>=`) : détectée |
 | FR-009 | WP05 | idem, US1 (bracelet anonyme) | 16/16 | non établie séparément |
@@ -53,7 +53,7 @@ lancé seul. Ces chiffres ne figurent pas dans les notes de lane de WP01 à WP05
 |---|---|---|---|---|
 | NFR-001 | WP05 | `partial-cash-refund-concurrency.spec.ts` (latence) | p95 de 126 à 128 ms sur 50 rendus (p50 103, max 149), seuil 300 ms ; mesuré sur `cashless_wp05`, **non établi** sur un autre environnement | sans objet |
 | NFR-002 | WP05 | `partial-cash-refund-concurrency.spec.ts` (deux tests de concurrence) | 3/3 : 20 envois de 1 000 sur un solde de 10 000 : exactement 10 rendus, somme rendue 10 000, cumul 10 000, 10 écritures ; 20 envois sur 2 bracelets du même portefeuille, maximum 5 000 : exactement 5 passent, 15 `403 APPROVAL_REQUIRED`, cumul 5 000 | verrou `lockWalletPaidBalance` retiré : détecté **4 fois sur 5** seulement (relecture), voir OP-N181 |
-| NFR-003 | WP03, WP05 | `partial-refund-settings.spec.ts` (« isolation : un autre prestataire ne voit ni ne modifie rien ») ; `partial-cash-refund.spec.ts` (personne d'un autre prestataire : 404) ; `partial-refund-threshold.spec.ts` (autre portefeuille, autre grand livre exclus) | verts | non établie séparément |
+| NFR-003 | WP03, WP05 | `partial-refund-settings.spec.ts` (« isolation : un autre partenaire ne voit ni ne modifie rien ») ; `partial-cash-refund.spec.ts` (personne d'un autre partenaire : 404) ; `partial-refund-threshold.spec.ts` (autre portefeuille, autre grand livre exclus) | verts | non établie séparément |
 | NFR-004 | WP01 | `sql/tests_cash_partial_refund.sql` (aucun droit de colonne ni de table ajouté), `sql/tests_execute_grants.sql` | suites de droits vertes (note WP01) ; 147 tests rapportés par l'orchestrateur pour la relecture de WP01, absents des notes de lane | `GRANT DELETE` sur `event` : échec du test 8 |
 
 ## Critères de réussite
@@ -61,7 +61,7 @@ lancé seul. Ces chiffres ne figurent pas dans les notes de lane de WP01 à WP05
 | ID | Preuve | Résultat |
 |---|---|---|
 | SC-001 | `partial-cash-refund.spec.ts` US1 | vert pour le rendu et le bracelet gardé actif ; « paiement suivant avec le même bracelet » : **non établi** (OP-N180). « En un seul passage » : non établi hors test |
-| SC-002 | `partial-cash-refund.spec.ts` US2 (« prestataire n'autorise pas ; événement non activé ; autorisation retirée après l'activation ») : aucune écriture | vert (16/16) |
+| SC-002 | `partial-cash-refund.spec.ts` US2 (« partenaire n'autorise pas ; événement non activé ; autorisation retirée après l'activation ») : aucune écriture | vert (16/16) |
 | SC-003 | `partial-cash-refund.spec.ts` US3 (fractionnement, deux bracelets) ; `partial-refund-threshold.spec.ts` ; concurrence sur deux bracelets | vert (16/16, 11/11, 3/3) |
 | SC-004 | `partial-cash-refund.spec.ts` SC-004 | vert (16/16) ; les « 0 écart sur un scénario de recette » relèvent de la mission 13 : non établi hors test |
 

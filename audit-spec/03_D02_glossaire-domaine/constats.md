@@ -32,7 +32,7 @@ Domaine : glossaire et modèle de domaine. Niveau : appliquer. Code non lu. Date
 - confiance: FAIT
 - localisation: docs/SPECIFICATION.md §3.4 (`PAYOUT`), §4.3 (`payout_delay`), §4.4 (« qui peut initier un versement ») contre §11.4 « Versement unique »
 - critère_violé: Cohérente
-- description: En modèle `PLATFORM`, la base refuse tout versement à un commerçant ou à l'organisateur : un seul versement va au prestataire, qui les paie hors du système. Le tableau des approbations, le délai de versement du contrat v3 et le tableau §4.4 décrivent encore des versements par bénéficiaire.
+- description: En modèle `PLATFORM`, la base refuse tout versement à un commerçant ou à l'organisateur : un seul versement va au partenaire, qui les paie hors du système. Le tableau des approbations, le délai de versement du contrat v3 et le tableau §4.4 décrivent encore des versements par bénéficiaire.
 - impact: Termes de contrat que le système ne peut ni exécuter ni contrôler ; rôles d'approbation sans objet.
 - recommandation: Dire pour chaque règle si elle vaut en `LEGACY`, en `PLATFORM`, ou hors système.
 - question_liée: Q-D02-01
@@ -80,7 +80,7 @@ Domaine : glossaire et modèle de domaine. Niveau : appliquer. Code non lu. Date
 - confiance: FAIT
 - localisation: docs/SPECIFICATION.md §7.7, §7.8, §12.1 (seuls diagrammes d'états) ; packages/contracts/openapi.yaml `RoyaltyLineStatus`, `StandCallStatus`, `SaleReversalRequestStatus`, `ClosingStepState`, `Handover.state`
 - critère_violé: Complète
-- description: Trois cycles de vie sont dessinés : lot, bracelet, événement. Les états de la ligne de redevance (`TO_VALIDATE`, `TO_PAY`, `PAID`, `CONTESTED`), de l'appel de stand, de la demande d'annulation et des étapes de clôture sont au contrat mais absents de la SPEC. Le contrat prestataire–organisateur a ses statuts en texte, sans diagramme.
+- description: Trois cycles de vie sont dessinés : lot, bracelet, événement. Les états de la ligne de redevance (`TO_VALIDATE`, `TO_PAY`, `PAID`, `CONTESTED`), de l'appel de stand, de la demande d'annulation et des étapes de clôture sont au contrat mais absents de la SPEC. Le contrat partenaire–organisateur a ses statuts en texte, sans diagramme.
 - impact: Transitions interdites non écrites, donc non testables depuis la SPEC ; la redevance touche l'argent.
 - recommandation: Un tableau états et transitions par objet, en commençant par le contrat et la redevance (D03).
 - question_liée: aucune

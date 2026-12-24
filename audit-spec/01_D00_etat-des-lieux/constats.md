@@ -56,7 +56,7 @@ Domaine : état des lieux documentaire et hiérarchie des sources. Niveau : all�
 - confiance: FAIT
 - localisation: docs/SPECIFICATION-2.0-CIBLE.md (en-tête) ; docs/CHANGEMENTS_2.0.md ; docs/CHANGEMENTS-PRODUIT-SPEC-2.0.md ; docs/SPECIFICATION-2.0-CIBLE.md, `createOrganizerContractVersion`, `setOrganizerOfflinePolicy`, `OPERATOR_CEILING`
 - critère_violé: Cohérente
-- description: La SPEC 2.0 (291 Ko) est une cible sans valeur normative (ADR-307). Elle diffère de la SPEC en vigueur et contredit la revue v3 : contrats par organisateur, politique hors ligne de l'organisateur, plafond par prestataire. Son état d'incorporation (missions A à I) n'est écrit nulle part dans les documents lus.
+- description: La SPEC 2.0 (291 Ko) est une cible sans valeur normative (ADR-307). Elle diffère de la SPEC en vigueur et contredit la revue v3 : contrats par organisateur, politique hors ligne de l'organisateur, plafond par partenaire. Son état d'incorporation (missions A à I) n'est écrit nulle part dans les documents lus.
 - impact: Deux « cibles » du produit coexistent ; une IA peut incorporer une section périmée.
 - recommandation: Dire si elle est incorporée, à archiver, ou à resynchroniser.
 - question_liée: Q-D00-03

@@ -5,7 +5,7 @@
 | Source | Opération ou schéma | Changement | Casse un client |
 |---|---|---|---|
 | D-009 | `confirmPayout` | Deux personnes : `202` et demande d'approbation | Oui |
-| D-010 | `createDeviceEnrollmentCode` | `ORGANIZER_ADMIN` seul | Oui (prestataire) |
+| D-010 | `createDeviceEnrollmentCode` | `ORGANIZER_ADMIN` seul | Oui (partenaire) |
 | C-D01-004 | `closeCashSession`, `createApprovalToken` | Jeton d'approbation sur le terminal | Oui |
 | D-014 | `createEvent`, `Event.ledger_id` | Pas de grand livre avant l'acceptation ; `ledger_id` facultatif | Oui |
 | D-017 | résultats de lots hors ligne | Deux raisons de rejet de plus | Non |
@@ -14,6 +14,6 @@
 | D-022 | événement | Annulation et liste des soldes à rembourser | Non |
 | D-025, ADR-393 | politique hors ligne | Réglage par événement ; routes de l'organisateur retirées | Oui |
 | D-029 | `DeviceConfig`, ouverture de session | Version minimale de l'application | Non |
-| C-D03-007 | `createFeeRule`, `replaceFeeRule` | `OPERATOR_CONTRACT` refusé dès `LIVE` | Oui (prestataire) |
+| C-D03-007 | `createFeeRule`, `replaceFeeRule` | `OPERATOR_CONTRACT` refusé dès `LIVE` | Oui (partenaire) |
 | C-D03-010 | deux demandes d'annulation | `REVERSAL_NOT_ALLOWED` en 422 (ADR-123) | Oui |
 | ADR-383 à 391 | événement, contrat, profil, modèles | Publication, négociation, modèles de contrat, profil par pays (texte au commit `c45dce665`) | Oui |

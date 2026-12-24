@@ -11,7 +11,7 @@ Mission `back-office-ecrans-restants-01M9EW0F`. Vérifié par `apps/api/test/int
 | OP-N304 | ADR-334 | OPE-14 : déblocage à deux `OPERATOR_ADMIN`, `ORGANIZER_ADMIN` perd le droit (renforce) | `apps/api/test/integration/chargebacks/wallet-unblock.spec.ts` |
 | OP-N305, OP-N308 | ADR-335 | `notifier` : anneau de clés copié, SMS comme canal | `apps/api/test/unit/notifier/notifier-architecture.spec.ts` |
 | OP-N306, OP-N307 | ADR-336 | Compte SMS réglé par la plateforme, secret scellé par l'anneau SMTP | `apps/api/test/unit/operator-settings/sms/sms-vault.spec.ts` |
-| OP-N309 | ADR-337 | Lecture de l'audit d'un prestataire par la plateforme | `apps/api/test/integration/audit/operator-audit-read.spec.ts` |
+| OP-N309 | ADR-337 | Lecture de l'audit d'un partenaire par la plateforme | `apps/api/test/integration/audit/operator-audit-read.spec.ts` |
 | OP-N310 | ADR-338 | Lectures élargies | `apps/api/test/integration/merchants-14m/merchant-reads.spec.ts` |
 | OP-N311 | ADR-339 | Code d'activation du caissier | `apps/api/test/integration/identity/cashier-access.spec.ts` |
 | OP-N312 | ADR-335 | Livraison « au moins une fois » | `apps/api/test/integration/notifier/dispatch.spec.ts` |

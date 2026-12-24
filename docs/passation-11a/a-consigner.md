@@ -16,7 +16,7 @@
    espaces insécables, deux IBAN collés. Les champs `iban` (JSON, `iban=`) restent masqués par nom. Correction légère
    possible (séparateur `[  -]?`). Le numéro de mobile money (`msisdn`) n'est pas masqué : question posée au
    porteur le 18/11/2026.
-7. **Audit de `cashless_pin` (WP03, relecture).** `INSERT` sur `audit_log` borné par le prestataire (RLS), non restreint
+7. **Audit de `cashless_pin` (WP03, relecture).** `INSERT` sur `audit_log` borné par le partenaire (RLS), non restreint
    aux actions `VENDOR_*` par une politique dédiée (comme `cashless_tagkeys`). Réduction de surface possible.
 8. **Mot de passe de `cashless_pin` (WP03).** Absent en production : rôle sans mot de passe, comme les autres rôles de
    processus (seuls les rôles de la passerelle refusent) ; comportement existant.
@@ -43,7 +43,7 @@
    compromise peut faire avancer le compteur d'un appareil (le bloquer) ; test de borne à écrire par WP14.
    Relecture du 19/11/2026 : code conforme à la procédure Apple (lu contre la spécification) ; le vérificateur n'a aucun
    appelant en production (voulu, gardé par un test d'architecture).
-15. **Versements (WP10).** Export illisible (enveloppe altérée, autre prestataire, clair ancien) : 500 sans CSV ni
+15. **Versements (WP10).** Export illisible (enveloppe altérée, autre partenaire, clair ancien) : 500 sans CSV ni
    valeur. `canSee` montre encore un lot mixte à un détenteur d'une seule classe (lecture seule). Contradiction
    prompt/`interfaces.md` sur `guardDecision` : `interfaces.md` suivi. Renforcement FR-014 : le refus exige aussi la
    classe de bénéficiaire.
@@ -55,15 +55,15 @@
    (`payments-*`, `payment-journey`, `payment-isolation`, `offline-secrets`) : 403 depuis WP03 (OP-N76, voulu), levée
    attendue par WP07 ; ces fichiers ne sont dans aucun `owned_files` : à relancer en série après WP07.
 17. **Lots de bracelets (WP05, relecture cycle 2 du 19/11/2026).** Le verrou consultatif (`hashtextextended('media-batch:'
-   || id)`) est pris avant le contrôle RLS : un prestataire qui connaît l'UUID d'un lot d'un autre peut retarder son PATCH
+   || id)`) est pris avant le contrôle RLS : un partenaire qui connaît l'UUID d'un lot d'un autre peut retarder son PATCH
    le temps de sa propre transaction (aucun accès aux données). Renforcement d'audit : l'historique `→ORDERED` porte le
    motif « Création du lot » (au lieu de NULL), non noté dans une note de lane.
 18. **`checkSealed` à l'exécution d'un versement non prouvé (WP10, relecture du 19/11/2026).** La mutation qui retire
    l'ouverture de l'enveloppe dans `execute` laisse les 39 tests verts : aucun test ne forge une enveloppe altérée ou
-   d'un autre prestataire avant l'approbation (le seul test de forge, en clair, est arrêté par `validatePayload`).
+   d'un autre partenaire avant l'approbation (le seul test de forge, en clair, est arrêté par `validatePayload`).
    Risque faible (l'export échoue fermé). Correction : un test dans `payout-batch.spec.ts`. **Décision du porteur
    (19/11/2026) : ajouter le test** (correctif court dans la lane j, sans nouveau cycle). **Levé** : commit `414e35f2` (enveloppe altérée et
-   d'un autre prestataire forgées en base → `FAILED`, rien au grand livre ; mutation `checkSealed` retiré → rouge).
+   d'un autre partenaire forgées en base → `FAILED`, rien au grand livre ; mutation `checkSealed` retiré → rouge).
 19. **Session de vendeur par le processus (WP07, 19/11/2026).** La session est ouverte par le processus vendor-pin hors
    de la transaction de l'API : si l'API tombe avant de répondre, le renvoi de la clé d'idempotence reçoit 409 et le
    nouvel essai est compté (à mettre dans l'ADR). `writes:false` incompatible avec `transient` : la route appelle le

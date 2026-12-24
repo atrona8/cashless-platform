@@ -43,7 +43,7 @@ message : les clés vont dans AWS KMS, les secrets applicatifs dans AWS Secrets 
 | 20 | GitHub | Dépôt et intégration continue | En place (`.github/workflows/ledger-tests.yml`) | — | — | — |
 | 21 | jsDelivr (CDN) | Page `/docs` (Swagger UI) | En place, hors production seulement | — | — | — |
 | 22 | ngrok | Partager l'API locale de test | En place (`demarrer-local.sh`) | Porteur (jeton ngrok) | — | Intégration par une équipe cliente |
-| 23 | Serveur SMTP du prestataire (`mail.smtp`) | E-mail d'essai du compte d'envoi des e-mails (OPE-11, mission 14f) | Faux par défaut ; réel avec `MAIL_SMTP_REAL=1` (hors production) ; **jamais essayé contre un vrai serveur**, hors `PRODUCTION_ENABLED_SERVICES` donc refusé en production (OP-N279) ; mot de passe scellé par `SMTP_KEYRING` sans KMS (OP-N271) ; garde anti-SSRF incomplète (OP-N278) | Porteur (essai réel, anneau de clés) + nous | Après l'essai et la relecture humaine | E-mails du prestataire en production |
+| 23 | Serveur SMTP du partenaire (`mail.smtp`) | E-mail d'essai du compte d'envoi des e-mails (OPE-11, mission 14f) | Faux par défaut ; réel avec `MAIL_SMTP_REAL=1` (hors production) ; **jamais essayé contre un vrai serveur**, hors `PRODUCTION_ENABLED_SERVICES` donc refusé en production (OP-N279) ; mot de passe scellé par `SMTP_KEYRING` sans KMS (OP-N271) ; garde anti-SSRF incomplète (OP-N278) | Porteur (essai réel, anneau de clés) + nous | Après l'essai et la relecture humaine | E-mails du partenaire en production |
 
 ## 2. Détail, service par service
 
@@ -149,7 +149,7 @@ message : les clés vont dans AWS KMS, les secrets applicatifs dans AWS Secrets 
 - **Mission 12b-1 (27/11/2026) : adaptateur écrit (`AwsSecretsManagerStore`, `apps/api/src/psp/aws/secrets-manager-store.ts`) pour les secrets des PSP, état « conforme à la documentation, à essayer ».** Un secret JSON par configuration PSP, **nom `psp/<holder_party_id>/<nom>`** (le segment après `psp/` est le détenteur des fonds ; un autre détenteur est refusé avant tout appel), valeur :
   `{ "provider": "WAVE" | "PAYDUNYA" | "STRIPE", "credentials": { … }, "notification": "<secret de notification>", "previous_valid_until": null | "<date ISO>" }`.
   `credentials` : Wave `{ "api_key", "request_signing_secret" (facultatif) }` ; PayDunya `{ "master_key", "private_key", "token" }` ; Stripe `{ "secret_key" }`. **PayDunya : `notification` doit être identique à `credentials.master_key`** (sinon `REF_INVALID`). Rotation : la version `AWSPREVIOUS` fournit le secret de notification précédent, valable jusqu'à `previous_valid_until` de la version courante (jamais pour PayDunya). Cache de 60 s en mémoire. **À poser** : ces secrets, un rôle IAM de lecture (`secretsmanager:GetSecretValue` sur `psp/*`), `PSP_SECRET_STORE=real` (absent en production = `real`). **Essai** : `npm run essai -w @cashless/api -- psp.secrets --secret-ref <référence> --provider <WAVE|PAYDUNYA|STRIPE>`. **Levée de la garde (D6)** : `'psp.secrets'` dans `PRODUCTION_ENABLED_SERVICES`.
-- **Dépôt depuis le back-office (`storePspSecret`, ADR-348, 11/12/2026)** : l'administrateur du prestataire saisit les
+- **Dépôt depuis le back-office (`storePspSecret`, ADR-348, 11/12/2026)** : l'administrateur du partenaire saisit les
   identifiants ; l'API les dépose dans le coffre sous un nom tiré au hasard (`psp/<titulaire>/<fournisseur>-<12 hex>`) et
   rend la référence. AWS : `CreateSecret` seul (jamais de nouvelle valeur sur un secret existant) ; **à poser** : droit IAM
   `secretsmanager:CreateSecret` sur `psp/*`. Coffre « fichier » (démo) : fichier 0600 créé en exclusif sous
@@ -221,7 +221,7 @@ Commande d'essai : `npm run essai -w @cashless/api -- <service>` (hors productio
 
 **WhatsApp est choisi** (compte développeur Meta du porteur), **un compte unique pour toute la plateforme**, pour deux usages :
 les codes du festivalier (place WhatsApp de la chaîne, modèle d'**authentification**) et les notifications COM-08 (canal
-`WHATSAPP` du `notifier`, modèle « utility »). Les SMS (principal, repli, SMS du prestataire PLT-09) restent **factices** :
+`WHATSAPP` du `notifier`, modèle « utility »). Les SMS (principal, repli, SMS du partenaire PLT-09) restent **factices** :
 **OP-N313 n'est pas levé** (OP-N320).
 
 | Variable | Rôle | Particularité |
@@ -319,7 +319,7 @@ les codes du festivalier (place WhatsApp de la chaîne, modèle d'**authentifica
 
 ### 2.19 Banque du détenteur des fonds
 
-- **Sert à** : recevoir les versements (organisateur, commerçants, prestataire, plateforme) et fournir les relevés
+- **Sert à** : recevoir les versements (organisateur, commerçants, partenaire, plateforme) et fournir les relevés
   rapprochés avec le grand livre (SPEC § 12.1, mission 9b).
 - **Aujourd'hui** : aucun lien direct avec la banque. Les relevés s'importent en CSV (`importAccountStatement`) puis se
   rapprochent (`matchStatementLine`) ; un lot de versements validé à deux est payé par virement hors du système, puis
@@ -335,14 +335,14 @@ les codes du festivalier (place WhatsApp de la chaîne, modèle d'**authentifica
   faux et des valeurs de test publiques : URL limitée à l'équipe qui intègre ; jamais pour des données réelles.
   Jeton personnel du porteur (`ngrok config add-authtoken …`), jamais dans le dépôt.
 
-### 2.23 Serveur SMTP du prestataire (`mail.smtp`, mission 14f)
+### 2.23 Serveur SMTP du partenaire (`mail.smtp`, mission 14f)
 
-Le prestataire règle son compte d'envoi (OPE-11) : adresse, nom affiché, serveur, port (25, 465, 587 ou 2525), identifiant et
+Le partenaire règle son compte d'envoi (OPE-11) : adresse, nom affiché, serveur, port (25, 465, 587 ou 2525), identifiant et
 mot de passe. L'API ne s'en sert que pour l'e-mail d'essai (`sendOperatorTestEmail`, vers l'adresse de la personne connectée).
 
 | Réglage | Rôle | Particularité |
 |---|---|---|
-| `SMTP_KEYRING` | anneau de clés (`kid:base64(32 octets)[,…]`) qui scelle le mot de passe SMTP en base (AES-256-GCM, AAD par prestataire) | **obligatoire en production**, démarrage refusé sans anneau valide ni avec une clé de test ; aucun droit KMS (écart accepté, OP-N271, ADR-322) ; à lever par la mission d'hébergement |
+| `SMTP_KEYRING` | anneau de clés (`kid:base64(32 octets)[,…]`) qui scelle le mot de passe SMTP en base (AES-256-GCM, AAD par partenaire) | **obligatoire en production**, démarrage refusé sans anneau valide ni avec une clé de test ; aucun droit KMS (écart accepté, OP-N271, ADR-322) ; à lever par la mission d'hébergement |
 | `SMTP_ACTIVE_KID` | `kid` de l'anneau qui scelle les nouveaux mots de passe | doit désigner un `kid` de l'anneau |
 | `MAIL_SMTP_REAL` | `1` : adaptateur réel (`nodemailer`) au lieu du faux | **hors production seulement** ; en production, `mail.smtp` n'est admis que s'il figure dans `PRODUCTION_ENABLED_SERVICES` (liste vide aujourd'hui) |
 
@@ -351,13 +351,13 @@ mot de passe. L'API ne s'en sert que pour l'e-mail d'essai (`sendOperatorTestEma
   personne qui ajoute `mail.smtp` à `PRODUCTION_ENABLED_SERVICES` (et met à jour `production-enabled.spec.ts`).
 - **Garde anti-SSRF** : l'hôte est résolu, la connexion se fait à l'adresse admise (nom gardé pour SNI) ; adresses privées,
   de bouclage, lien local, CGNAT, multidiffusion, ULA refusées. Reste ouvert : SIIT, `64:ff9b:1::/48`, `fec0::/10` (OP-N278).
-- **Limite d'essais** : 5 par 10 minutes et par prestataire, en mémoire du processus (OP-N275).
+- **Limite d'essais** : 5 par 10 minutes et par partenaire, en mémoire du processus (OP-N275).
 - **Réauthentification** : `setOperatorEmailSettings` et `sendOperatorTestEmail` exigent un jeton d'accès avec `auth_time`
   de moins de 300 s (`401 REAUTH_REQUIRED` sinon, ADR-321) ; vérification réelle avec le Keycloak de démo : OP-N285.
 
-### 2.24 Processus d'envoi `notifier` et SMS du prestataire (`sms.operator`, mission 14m)
+### 2.24 Processus d'envoi `notifier` et SMS du partenaire (`sms.operator`, mission 14m)
 
-Le processus `notifier` envoie les rappels de clôture et les escalades par e-mail (réglages SMTP du prestataire, § 2.23) et par
+Le processus `notifier` envoie les rappels de clôture et les escalades par e-mail (réglages SMTP du partenaire, § 2.23) et par
 SMS (compte SMS réglé par la plateforme, PLT-09). Contenu minimal, sans donnée de festivalier.
 
 | Réglage | Rôle | Particularité |

@@ -53,14 +53,14 @@ porte seulement sur `tests_payment_requests.sql` : cycle 2 court.
 
 Mutants survivants équivalents ou non testables en pgTAP (aucune action) : `t.ledger_id <> w.ledger_id`
 (impliqué par le débit d'un compte du portefeuille et les clés composites de `posting`) ; filtre
-prestataire sur la demande dans `lock_payment_request_for_pay` (déjà filtrée à l'étape 1) ; filtre
-prestataire sur le portefeuille (le grand livre d'un autre prestataire est relu avec le filtre, donc
+partenaire sur la demande dans `lock_payment_request_for_pay` (déjà filtrée à l'étape 1) ; filtre
+partenaire sur le portefeuille (le grand livre d'un autre partenaire est relu avec le filtre, donc
 refusé : défense en profondeur conservée) ; `NOWAIT` (il faut deux sessions : WP13 et WP14).
 
 ## Points examinés en priorité (demande de l'orchestrateur)
 
 - (a) `payment_request_for_token(p_id, p_nonce_hash)` est plus stricte que la forme à un paramètre, et
-  sans oracle. Une demande inconnue, une demande d'un autre prestataire ou une mauvaise empreinte
+  sans oracle. Une demande inconnue, une demande d'un autre partenaire ou une mauvaise empreinte
   donnent le même `CL037` et le même message. Aucun verrou n'est pris et le chemin d'exécution est le
   même (une lecture par la clé primaire). `nonce_hash` n'est jamais rendu. C'est compatible avec
   `GET /payment-requests/{id}` (l'identifiant est dans l'URL). **À faire par l'orchestrateur** :
@@ -93,7 +93,7 @@ refusé : défense en profondeur conservée) ; `NOWAIT` (il faut deux sessions :
   - usage unique : seconde confirmation et second verrouillage refusés ;
   - client 60 s fixes, commerçant 15 à 300 s (bornes tuées par mutants) ;
   - refus comparés au même message (`throws_ok` avec le message exact) ;
-  - isolation entre prestataires (section 8, plus le filtre `operator_id` partout) ;
+  - isolation entre partenaires (section 8, plus le filtre `operator_id` partout) ;
   - les 7 fonctions sont `SECURITY DEFINER`, `SET search_path = public, pg_temp`, avec
     `REVOKE ALL … FROM PUBLIC` ; aucun `GRANT` ;
   - aucun `ALTER TABLE payment_request` ;

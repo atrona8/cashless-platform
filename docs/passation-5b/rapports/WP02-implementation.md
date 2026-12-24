@@ -28,7 +28,7 @@ Corrections faites :
   (« compter d'abord : 5e essai rendu avec locked = true »).
 - **`vendor_admin_allowed`** : la base revérifie l'auteur que l'API a contrôlé. **Renforcement.**
 - **`set_vendor_status` vers le statut déjà en place** : sans effet, sans erreur (arbitrage). Neutre.
-- **`assert_vendor_session` sans prestataire de session** : `P0002` (comme toutes les fonctions de 0022),
+- **`assert_vendor_session` sans partenaire de session** : `P0002` (comme toutes les fonctions de 0022),
   `CL032` pour toute autre cause. Neutre (aucune session n'est acceptée).
 - **`close_vendor_session`** ne contrôle pas le statut du terminal (fermer ne donne aucun droit). Neutre.
 - **Purge** : `purge_device_enrollment_attempts()` remplacée à signature égale (arbitrage), elle rend
@@ -91,8 +91,8 @@ code ne vaut pas relecture indépendante.
 ## Critères d'acceptation couverts (fichier `packages/ledger-sql/tests/tests_vendors.sql`, nom du cas)
 
 - **FR-001** (vendeurs) : « create_vendor : MERCHANT_ADMIN du commerçant », « … OPERATOR_ADMIN du
-  prestataire », « … MERCHANT_ADMIN d'un autre commerçant -> P0002 », « … commerçant d'un autre
-  prestataire -> P0002 », « set_vendor_status : désactivation, sessions fermées (VENDOR_DISABLED) »,
+  partenaire », « … MERCHANT_ADMIN d'un autre commerçant -> P0002 », « … commerçant d'un autre
+  partenaire -> P0002 », « set_vendor_status : désactivation, sessions fermées (VENDOR_DISABLED) »,
   « set_vendor_status : réactivation », « … statut déjà en place, sans effet ».
 - **FR-002** (PIN, empreinte) : « create_vendor : empreinte non PHC argon2id -> CL001, message sans
   l'empreinte », « vendor : empreinte non PHC refusée », « set_vendor_pin : nouvelle empreinte, compteur
@@ -100,7 +100,7 @@ code ne vaut pas relecture indépendante.
 - **FR-003** (session) : « ouverture : vendeur, nom et fin à 12 h rendus », « ouverture : session
   précédente du terminal fermée (REPLACED) », « vendor_session : deuxième session ouverte sur un terminal
   refusée (index unique) », cas « ouverture : … -> CL033 » (check utilisé, expiré, autre terminal,
-  vendeur désactivé/bloqué entre A et B, terminal suspendu, autre commerçant, autre prestataire).
+  vendeur désactivé/bloqué entre A et B, terminal suspendu, autre commerçant, autre partenaire).
 - **FR-004 / NFR-003** (blocage) : « compter d'abord : compteur à 1 avant toute vérification »,
   « … 5e essai rendu avec locked = true », « … le blocage ferme la session du vendeur (VENDOR_LOCKED) »,
   « … 6e essai, zéro ligne », « … le compteur reste à 5 (jamais au-delà) », « vendor : compteur 6
@@ -118,10 +118,10 @@ code ne vaut pas relecture indépendante.
   locked_at », messages sans écho (« … CL001, message sans l'empreinte », « set_vendor_pin : empreinte
   invalide -> CL001 sans écho »).
 - **NFR-007** (isolation) : « RLS activée et forcée sur les trois tables », « vendor_public : vendeur
-  d'un autre prestataire invisible (propriétaire qui ignore la RLS) », « vendor_public : sans prestataire
+  d'un autre partenaire invisible (propriétaire qui ignore la RLS) », « vendor_public : sans partenaire
   de session, aucune ligne », « refus : vendeur d'un autre commerçant jamais compté », « refus : vendeur
-  d'un autre prestataire non compté », « begin_vendor_pin_check : terminal d'un autre prestataire ->
-  P0002 », « garde : session d'un autre prestataire -> CL032 ».
+  d'un autre partenaire non compté », « begin_vendor_pin_check : terminal d'un autre partenaire ->
+  P0002 », « garde : session d'un autre partenaire -> CL032 ».
 - **C-001 / structure** : « dix fonctions SECURITY DEFINER, search_path public, pg_temp », « aucune des
   dix fonctions n'est exécutable par PUBLIC », « verrous : terminal pris en partage », « verrous : ligne
   du terminal en FOR SHARE (pgrowlocks) ».

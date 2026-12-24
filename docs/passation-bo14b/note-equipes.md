@@ -44,7 +44,7 @@ db:create` puis `npm run db:migrate` (dans `apps/back-office`).
    `BO_SESSION_DATABASE_OWNER_URL` ; captures et mesures hors du dépôt : `BO_E2E_CAPTURES`.
 5. `npx playwright test e2e/demo/ecritures.spec.ts` (`BO_E2E_CHANNEL=chrome` si besoin), **une seule fois**.
 
-Comptes et identifiants de démonstration : `tools/export/files/DONNEES-DEMO.md` (prestataire A, événement A, portefeuille
+Comptes et identifiants de démonstration : `tools/export/files/DONNEES-DEMO.md` (partenaire A, événement A, portefeuille
 d'Awa Diop) et `tools/keycloak/README.md` (comptes `orga.demo`, `presta.demo`, `superviseur.demo`). Les données se
 régénèrent **par l'API** (scripts de `tools/demo-data/`), jamais par `INSERT`. Le CSV de démonstration
 (`e2e/demo/files/releve-demo.csv`) ne contient aucune donnée réelle.

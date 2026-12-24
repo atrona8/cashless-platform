@@ -32,7 +32,7 @@ Domaine : interfaces. Niveau : appliquer. Code non lu. Date : 18/12/2026. Contr�
 - confiance: FAIT
 - localisation: docs/SPECIFICATION.md §10.2 ; packages/contracts/openapi.yaml (16 opérations sans `Idempotency-Key` sur 178 écritures ou envois)
 - critère_violé: Cohérente
-- description: La SPEC rend la clé obligatoire sur toute opération qui écrit. 16 opérations du contrat n'en ont pas. La plupart sont justifiées (lectures par `POST`, webhooks, jetons, code à usage unique), mais la SPEC n'admet aucune exception. `createPlatformAdmin`, `upsertPhoneModel` et `deletePhoneModel` écrivent sans clé, faute de prestataire auquel la rattacher.
+- description: La SPEC rend la clé obligatoire sur toute opération qui écrit. 16 opérations du contrat n'en ont pas. La plupart sont justifiées (lectures par `POST`, webhooks, jetons, code à usage unique), mais la SPEC n'admet aucune exception. `createPlatformAdmin`, `upsertPhoneModel` et `deletePhoneModel` écrivent sans clé, faute de partenaire auquel la rattacher.
 - impact: Une IA ajoute une clé là où elle est impossible, ou en oublie une ailleurs en s'appuyant sur ces cas.
 - recommandation: Écrire la liste fermée des exceptions et leur raison, avec un test qui échoue si elle s'allonge.
 - question_liée: aucune

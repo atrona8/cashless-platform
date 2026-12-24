@@ -30,7 +30,7 @@
   donne 422.
 - Contrôle d'accès dans l'API (première barrière seulement ; la base revérifie sous verrou, A21).
   Seules comptent les attributions dont la portée couvre le point de vente :
-  - `OPERATOR_ADMIN` de portée OPERATOR sur ce prestataire ;
+  - `OPERATOR_ADMIN` de portée OPERATOR sur ce partenaire ;
   - `ORGANIZER_ADMIN` de l'organisateur de l'événement ;
   - `MERCHANT_ADMIN` du commerçant : il peut lire. Il gère seulement si `merchant_manages` est vrai,
     sinon 403. Il ne règle jamais la délégation (403).
@@ -130,7 +130,7 @@ revérifie.
 | FR-008 (catalogue servi, battement suivant) | `test/integration/catalog/catalog-config.spec.ts` : « CATALOG_POS : dernière version servie, ordonnée, en français par défaut ; inscrite une fois ; conforme au contrat », « FR-008 : nouvelle version → nouvel ETag (configuration et battement de cœur), config_id identique ; deux lignes servies », « Accept-Language: en → libellés anglais », « KEYPAD_TPE → catalog null », « CATALOG_POS sans point de vente, ou point de vente sans catalogue → version 0 », « terminal suspendu : configuration et catalogue servis » |
 | FR-012 (part « version servie », A2) | `catalog-config.spec.ts` : une ligne `device_catalog_served` par version servie (deux GET : une ligne ; v5 puis v6 : deux lignes) ; « Une version créée n'est pas inscrite tant qu'elle n'est pas servie », y compris après un battement de cœur |
 | FR-026 (part catalogue) | `catalog.spec.ts` : « FR-026 : une ligne d'audit par écriture, avec la version créée, l'auteur et son rôle » (avec la délégation avant et après) ; rejeu : une seule ligne d'audit ; T045 : `actor_role = MERCHANT_ADMIN` |
-| NFR-007 (part catalogue) | `catalog.spec.ts` : « NFR-007 : autre organisateur, autre commerçant, autre prestataire → 404 ; rôle absent → 403 » (sept routes × trois intrus, rien d'écrit, délégation inchangée) ; `catalog-config.spec.ts` : aucun article d'un autre point de vente dans `items` |
+| NFR-007 (part catalogue) | `catalog.spec.ts` : « NFR-007 : autre organisateur, autre commerçant, autre partenaire → 404 ; rôle absent → 403 » (sept routes × trois intrus, rien d'écrit, délégation inchangée) ; `catalog-config.spec.ts` : aucun article d'un autre point de vente dans `items` |
 | R-04 (`config_id` stable) | `catalog-config.spec.ts` : `config_id` identique après une nouvelle version et entre les langues |
 | Non-régression 5a | `config.spec.ts` et `heartbeat.spec.ts` verts ; `device-auth-matrix.spec.ts` vert |
 

@@ -221,20 +221,20 @@ Le protocole ne définit pas le format de l'export au-delà de « lots signés �
 
 ### 2.2 Routes absentes du contrat
 
-**Fait.** `grep` des `operationId` : aucune route de politique hors ligne, de plafonds du prestataire, ni de risque maximal.
+**Fait.** `grep` des `operationId` : aucune route de politique hors ligne, de plafonds du partenaire, ni de risque maximal.
 Les tags existants : `Hors ligne` (snapshots, lots, trous, import, `getEventDeviceSyncStatus`), `Configuration`,
 `Événements`. `OfflinePolicy` (openapi:11845) décrit seulement la politique EFFECTIVE (`required` : 7 champs dont `capped`).
 `DeviceConfig.offline_policy` la sert. Aucun schéma de niveau (champs hérités nullables).
 Table `offline_policy` (schéma:747-761) : `scope_type` ∈ `OPERATOR_CEILING|ORGANIZER|EVENT|DEVICE`, `scope_id`, champs
 nullables = hérite, `max_snapshot_age interval`, `version`, `UNIQUE (scope_type, scope_id)`. `OPERATOR_CEILING` : `scope_id =
-operator_id` (schéma:787). Le plafond du prestataire plafonne aussi les booléens (`offline_enabled`, `cash_topup_offline`) et
+operator_id` (schéma:787). Le plafond du partenaire plafonne aussi les booléens (`offline_enabled`, `cash_topup_offline`) et
 l'âge, mais `capped` ne signale que les trois montants (schéma:828-831).
 
 **Style existant à imiter.**
 
 - Les routes les plus récentes (mission 6) sont hors du préfixe `/operators/{operator_id}` : `/events/{event_id}/psp-selections`,
   `/organizers/{organizer_id}/psp-configurations`, `security: humanBearer`, `description` qui énonce les rôles, `404` neutre
-  pour un autre prestataire. Les routes de gestion de la hiérarchie utilisent `/operators/{operator_id}/…`.
+  pour un autre partenaire. Les routes de gestion de la hiérarchie utilisent `/operators/{operator_id}/…`.
 - `PUT` + objet singulier pour un réglage : `/points-of-sale/{pos_id}/catalog-policy`, `operationId: setCatalogPolicy`,
   `Idempotency-Key` requis, `200` avec l'objet, `Idempotency-Replayed`.
 - `operationId` en verbe+objet camelCase : `getEventPspSelections`, `setCatalogPolicy`, `getEventDeviceSyncStatus`.
@@ -243,7 +243,7 @@ l'âge, mais `capped` ne signale que les trois montants (schéma:828-831).
 
 | Méthode et chemin | `operationId` | Rôles | Rôle de la route |
 |---|---|---|---|
-| `GET /operators/{operator_id}/offline-ceiling` | `getOfflineCeiling` | `OPERATOR_ADMIN` ; lecture `ORGANIZER_ADMIN` du prestataire | Plafond (niveau `OPERATOR_CEILING`) ; `404`/valeurs nulles si aucun |
+| `GET /operators/{operator_id}/offline-ceiling` | `getOfflineCeiling` | `OPERATOR_ADMIN` ; lecture `ORGANIZER_ADMIN` du partenaire | Plafond (niveau `OPERATOR_CEILING`) ; `404`/valeurs nulles si aucun |
 | `PUT /operators/{operator_id}/offline-ceiling` | `setOfflineCeiling` | `OPERATOR_ADMIN` seul | Remplace les plafonds (champ nul = pas de plafond) ; renvoie le niveau + `risk` des événements touchés |
 | `GET /organizers/{organizer_id}/offline-policy` | `getOrganizerOfflinePolicy` | `ORGANIZER_ADMIN`, `OPERATOR_ADMIN` | Niveau `ORGANIZER` + valeurs effectives par héritage |
 | `PUT /organizers/{organizer_id}/offline-policy` | `setOrganizerOfflinePolicy` | `ORGANIZER_ADMIN` | Remplace le niveau |
@@ -499,7 +499,7 @@ comme limite connue si le porteur ne le retient pas.
   dette nommée à consigner (OP-N41, OP-N73 restent ouverts), faux refusé en production avec test.
 - Si le plan retient une reprise du lot qui contourne `complete_offline_batch` (P-5) : modification de fonction sensible.
 - Tout choix de P-9 (période avant conformité) et P-6 (sens de la tolérance) : ce sont des écarts de lecture du protocole, pas
-  des affaiblissements, mais ils changent qui porte la perte (commerçant ou prestataire) : à faire valider.
+  des affaiblissements, mais ils changent qui porte la perte (commerçant ou partenaire) : à faire valider.
 
 **Fichiers à faire relire par une personne** (cryptographie, droits) : production et enveloppe des snapshots
 (P-2), `SignPort` (C-O), migration de `complete_offline_batch` (P-5), toute migration de droits (FR-038/039/040),

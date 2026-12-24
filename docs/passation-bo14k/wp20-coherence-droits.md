@@ -9,7 +9,7 @@ agent distinct, puis contrôles de WP19.
 
 Écran des versements : un `OPERATOR_ADMIN` voit le bouton « enregistrer le résultat » (`confirmPayout`) d'un versement
 destiné à un commerçant ; l'API le refuse (403) car le rôle exigé dépend du bénéficiaire (ADR-204 : `ORGANIZER_ADMIN`
-pour commerçants et organisateur, `OPERATOR_ADMIN` pour prestataire et plateforme). La ligne affiche l'identifiant du
+pour commerçants et organisateur, `OPERATOR_ADMIN` pour partenaire et plateforme). La ligne affiche l'identifiant du
 bénéficiaire au lieu de son nom.
 
 ## Ce qu'on cherche dans TOUS les écrans du back-office
@@ -20,7 +20,7 @@ bénéficiaire au lieu de son nom.
    l'auteur (deux personnes), date (avant ouverture), attribution de niveau insuffisant (ex. `ORGANIZER_ADMIN` de niveau
    `EVENT`), réglage désactivé. Correctif : masquer, ou désactiver avec la raison affichée.
 2. **Identifiant brut affiché à la place d'un nom** alors qu'une lecture permise donne le nom (personne, commerçant,
-   événement, organisateur, prestataire, terminal…). Correctif : nom lisible, identifiant court en second.
+   événement, organisateur, partenaire, terminal…). Correctif : nom lisible, identifiant court en second.
 3. **Refus prévisible de l'API mal expliqué** : message générique au lieu de la raison (ex. 403 sur un versement de
    commerçant sans dire « réservé à l'organisateur »).
 

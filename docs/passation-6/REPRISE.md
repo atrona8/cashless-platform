@@ -77,7 +77,7 @@ worktrees gardés après la fusion.
    **approuvé** au cycle 2 (`7158248e`, 295 tests). WP05 lancé sur lane-e, préparée à la main : fusion
    de b, c, d ; conflit de code `tests_definer_trigger_writers.sql` résolu par union (`023d4e10`) ;
    suites 0036-0038 vertes sur cashless_test après reset. À signaler au porteur : `psp_poll_candidates`
-   et `psp_events_to_retry` voient tous les prestataires (voulu par `database-rights.md`, travail de fond).
+   et `psp_events_to_retry` voient tous les partenaires (voulu par `database-rights.md`, travail de fond).
    WP05 **approuvé** (`1ae2910e` ; 213 + 52 tests ; 57 fonctions classées ; post-roles rejouable à ACL
    identiques). Pour la revue post-fusion : INSERT direct de `cashless_app` sur `anomaly` (défaut antérieur,
    utilisé par payments.service.ts:187 et reversal.service.ts:212) ; `ALTER DEFAULT PRIVILEGES` non couvert
@@ -213,12 +213,12 @@ worktrees gardés après la fusion.
    `docs/Mission-06-Recharges-caisses-PSP.docx`, retrospective (`spec-kitty agent retrospect synthesize`).
    29/10 nuit : PR #8 ouverte. CI : suites de concurrence de la mission sorties de la passe parallèle (`026bcc09`,
    connexions épuisées), test de contestation concurrente corrigé (dépense refusée admise), footprint des webhooks
-   limité au prestataire (`cc49912f`). Revue post-fusion (relecteur distinct) : 1 bloquant de consignation, 1
+   limité au partenaire (`cc49912f`). Revue post-fusion (relecteur distinct) : 1 bloquant de consignation, 1
    majeur ; **décision du porteur : consigner** → OP-N86, OP-N87, ADR-136, 3 tests de borne (`2001f663`, relus,
    mutations tuées) ; verdict publiable avec réserves. Document Word de la mission : `docs/Mission-06-…docx`.
    Reste : CI verte de la PR #8, relecture humaine des fichiers listés, puis fusion dans main (porteur).
    **CI de la PR #8 verte** (`959b4cdd`, NFR-010 prouvé). Causes des échecs levées : suites des travailleurs
-   psp-poller (cross-prestataires, OP-N86) et de concurrence sorties de la passe parallèle (`c3484d7c`) ; **défaut
+   psp-poller (cross-partenaires, OP-N86) et de concurrence sorties de la passe parallèle (`c3484d7c`) ; **défaut
    réel corrigé** : la contestation répartissait d'après un solde payé lu sans verrou (refus « Solde interdit »,
    RETRY) → verrou pris avant la lecture via `wallet_topup_headroom` (`959b4cdd`, relecteur distinct, mutation
    reproduite). À trancher par le porteur (aucun affaiblissement : la base refuse le découvert) : fonction SQL dédiée

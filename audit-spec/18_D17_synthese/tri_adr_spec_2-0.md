@@ -19,8 +19,8 @@ Les reconnaître en vigueur ; plus de réserve ADR-307.
 - ADR-284 : Commerçants rattachés à l'organisateur
 - ADR-285 : Code d'enrôlement des terminaux : 8 caractères, créé par l'organisateur (12 caractères tant que les limites d'essais ne sont pas livrées, D-010)
 - ADR-286 : Caissiers : compte en ligne géré par l'organisateur
-- ADR-287 : E-mails envoyés par le compte de messagerie du prestataire
-- ADR-288 : SMS : compte de la plateforme ou du prestataire, facturation par lots
+- ADR-287 : E-mails envoyés par le compte de messagerie du partenaire
+- ADR-288 : SMS : compte de la plateforme ou du partenaire, facturation par lots
 - ADR-289 : Un seul serveur d'identité, configuré par la plateforme
 - ADR-290 : Réconciliation du 23/11/2026 : décisions K1 à K11 et M1
 - ADR-291 : SPEC 2.0, §0 à §4 : décisions du porteur des 24 et 25/11/2026 (Q1, Q2, Q4, Q5)
@@ -40,7 +40,7 @@ Garder ce que la SPEC a repris. Le reste suit le tri des missions ci-dessous.
 Choix d'applications non commencées : à reprendre au lancement de ces missions, contre le contrat v3.
 
 - ADR-243 : App festivalier : une seule app, habillée selon l'événement
-- ADR-244 : App festivalier : prestataire retrouvé depuis le code imprimé, ou choisi dans la liste des événements
+- ADR-244 : App festivalier : partenaire retrouvé depuis le code imprimé, ou choisi dans la liste des événements
 - ADR-245 : App festivalier : code PIN de paiement vérifié par le serveur, sans biométrie en V1
 - ADR-246 : App festivalier : messages par WhatsApp ou SMS, sans notifications de l'app en V1
 - ADR-247 : App festivalier : page du PSP dans un onglet de navigateur par-dessus l'app, retour par lien du domaine
@@ -67,13 +67,13 @@ Choix d'applications non commencées : à reprendre au lancement de ces missions
 
 Voir le tri des missions : C (292, 298 pour le moyen « Autre »), D (299), F (295 à 297), H (303).
 
-- ADR-292 : Achats d'UV : app et borne encaissées par le prestataire, guichet en « Espèces » ou « Autre »
+- ADR-292 : Achats d'UV : app et borne encaissées par le partenaire, guichet en « Espèces » ou « Autre »
 - ADR-295 : Versements programmés : délais en cascade, départ, calendrier des jours ouvrés
 - ADR-296 : Versements : validation, confirmation, échec et blocage
 - ADR-297 : Contestation d'un versement vers le haut, selon la confiance
 - ADR-298 : Grand livre : comptes du moyen « Autre », type `TOPUP_OTHER`, compensation entre détenteurs
 - ADR-299 : Caution payée à part (mode D) : espèces seulement, rendue en espèces
-- ADR-303 : Moyens de paiement de l'app réglés par le prestataire, sans choix par événement
+- ADR-303 : Moyens de paiement de l'app réglés par le partenaire, sans choix par événement
 
 ## Abandonné (12)
 
@@ -88,6 +88,6 @@ Borne retirée (ADR-302), ou déjà remplacé par un autre ADR.
 - ADR-260 : Générateur Dart maison du contrat
 - ADR-272 : App terminal sur Android seulement en V1
 - ADR-273 : Langues : six langues, arabe compris
-- ADR-294 : Deux détenteurs d'argent par événement, compensation entre prestataire et organisateur
-- ADR-300 : Configurations PSP du prestataire, moyens activés événement par événement
-- ADR-301 : Remboursement par virement bancaire payé par le prestataire
+- ADR-294 : Deux détenteurs d'argent par événement, compensation entre partenaire et organisateur
+- ADR-300 : Configurations PSP du partenaire, moyens activés événement par événement
+- ADR-301 : Remboursement par virement bancaire payé par le partenaire

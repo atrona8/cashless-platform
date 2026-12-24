@@ -283,7 +283,7 @@ Le terminal DOIT vérifier, **dans cet ordre**, et refuser au premier échec :
 | 11 | espace libre du journal ≥ 5 % | stockage plein |
 
 Une valeur de politique égale à 0 signifie **interdit**. Les valeurs utilisées DOIVENT être celles de la
-dernière configuration reçue (`offline_policy`, déjà bornée par le plafond prestataire).
+dernière configuration reçue (`offline_policy`, déjà bornée par le plafond partenaire).
 
 Si tout passe, le terminal DOIT écrire l'entrée (`OFFLINE_AUTHORIZED`, avec `snapshot_version` et
 `local_available_before`) et la rendre durable (**fsync**) **avant** d'afficher le succès ou de remettre la
@@ -879,22 +879,22 @@ Les réglages « événement » sont des colonnes de `event`, bornées par la ba
 
 | Paramètre | Défaut | Réglable par |
 |---|---|---|
-| Délai de connexion / total d'une vente en ligne | 2 s / 3 s (connexion 1 à 5 s ; total 2 à 6 s) | événement, prestataire (`online_connect_timeout_ms`, `online_total_timeout_ms`) |
-| Rejeux en ligne pendant l'interaction | 2 (0 à 3) | événement, prestataire (`online_retries`) |
+| Délai de connexion / total d'une vente en ligne | 2 s / 3 s (connexion 1 à 5 s ; total 2 à 6 s) | événement, partenaire (`online_connect_timeout_ms`, `online_total_timeout_ms`) |
+| Rejeux en ligne pendant l'interaction | 2 (0 à 3) | événement, partenaire (`online_retries`) |
 | Validité d'un `tap_id` pour une écriture en ligne (`consume_tap`) | `tap_replay_window_seconds`, 120 s | événement |
 | Délai de reconnaissance d'un renvoi de lecture | 120 s (0 à 600 s) | événement (`tap_replay_window_seconds`) |
 | Tolérance d'horloge `tol` | 120 s | plateforme |
-| `max_snapshot_age` si non défini (API : `max_snapshot_age_seconds`) | 15 min (900 s) | cascade DEVICE > EVENT > ORGANIZER, plafond prestataire |
+| `max_snapshot_age` si non défini (API : `max_snapshot_age_seconds`) | 15 min (900 s) | cascade DEVICE > EVENT > ORGANIZER, plafond partenaire |
 | Plafonds hors ligne si non définis | 0 (interdit) ; `offline_enabled = false` | idem |
 | Génération de snapshot | 60 s si changement ; ≤ 5 s après un blocage | plateforme |
 | Taille de lot (terminal ; passerelle → central) | 500 opérations / 1 Mio | plateforme |
 | Saut maximal de numéro (`max_seq_jump`) | 10 000 | plateforme (schéma) |
 | Abandon d'un lot en traitement | 15 min | plateforme (schéma) |
-| Période de synchronisation (entrées en attente) | 30 s (10 à 300 s) | événement, prestataire (`pending_sync_seconds`) |
-| Synchronisation de réconciliation, même en ligne (§6.1-1) | 5 min (1 à 30 min) | événement, prestataire (`reconcile_sync_seconds`) |
-| Heartbeat | 60 s (30 à 300 s) | événement, prestataire (`heartbeat_seconds`) |
+| Période de synchronisation (entrées en attente) | 30 s (10 à 300 s) | événement, partenaire (`pending_sync_seconds`) |
+| Synchronisation de réconciliation, même en ligne (§6.1-1) | 5 min (1 à 30 min) | événement, partenaire (`reconcile_sync_seconds`) |
+| Heartbeat | 60 s (30 à 300 s) | événement, partenaire (`heartbeat_seconds`) |
 | Fenêtre d'annulation par le terminal | 15 min (0 à 60 min) | événement, organisateur (`reversal_window_minutes`) |
-| Rétention locale après `ACKED` | 7 jours (7 à 30) | événement, prestataire (`local_retention_days`) |
+| Rétention locale après `ACKED` | 7 jours (7 à 30) | événement, partenaire (`local_retention_days`) |
 | Durée de vie d'un QR | 60 s | plateforme |
 
 ## 13. Conformité — tests minimaux

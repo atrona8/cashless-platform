@@ -26,10 +26,10 @@ reste sur le guichet de retour, `refundCashDue`).
 
 | Réglage | Qui | Où |
 |---|---|---|
-| `cash_partial_refund_allowed` | prestataire (`OPERATOR_ADMIN`) | configuration du prestataire (`createOperatorConfigVersion`) ; lisible dans la configuration résolue |
+| `cash_partial_refund_allowed` | partenaire (`OPERATOR_ADMIN`) | configuration du partenaire (`createOperatorConfigVersion`) ; lisible dans la configuration résolue |
 | `cash_partial_refund_enabled` | organisateur (`ORGANIZER_ADMIN`) | propriété facultative d'`Event` (lecture) et d'`EventUpdate` (`updateEvent`) ; en `LIVE`, demande à deux personnes |
 
-Les deux doivent être vrais, lus à chaque rendu. Activer sans autorisation du prestataire : `422 VALIDATION_FAILED`, règle
+Les deux doivent être vrais, lus à chaque rendu. Activer sans autorisation du partenaire : `422 VALIDATION_FAILED`, règle
 `operator.cash_partial_refund_allowed` (l'écran du back-office doit afficher un message propre : le serveur n'a qu'un message de
 repli, OP-N175). Désactiver est toujours permis. La création d'un événement ne peut pas activer le réglage.
 

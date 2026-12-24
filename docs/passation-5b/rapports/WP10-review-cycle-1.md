@@ -27,7 +27,7 @@ Aucun constat bloquant. Aucun écart non consigné qui affaiblisse la sécurité
 
 `catalogAccess` ne retient que les attributions qui couvrent le point de vente :
 
-- `OPERATOR_ADMIN` de portée OPERATOR sur le prestataire de la transaction ;
+- `OPERATOR_ADMIN` de portée OPERATOR sur le partenaire de la transaction ;
 - `ORGANIZER_ADMIN` de l'organisateur de l'événement du point de vente ;
 - `MERCHANT_ADMIN` du commerçant du point de vente.
 
@@ -38,8 +38,8 @@ Pour le `MERCHANT_ADMIN` :
 - la délégation (`setCatalogPolicy`) lui est toujours refusée en 403.
 
 Dans tous les autres cas, la réponse est un 404 neutre. `posScope` filtre chaque jointure sur le
-prestataire de la transaction, en plus de la RLS. Une catégorie ou un article est d'abord résolu
-dans le prestataire, puis l'accès est contrôlé sur **son** point de vente. Le déplacement d'un
+partenaire de la transaction, en plus de la RLS. Une catégorie ou un article est d'abord résolu
+dans le partenaire, puis l'accès est contrôlé sur **son** point de vente. Le déplacement d'un
 article vers une catégorie d'un autre point de vente est refusé en 404. La lecture d'une version
 contrôle l'accès avant toute requête.
 
@@ -51,7 +51,7 @@ contrôle l'accès avant toute requête.
 | M2 | `catalogAccess` : tout `ORGANIZER_ADMIN` admis, quelle que soit sa portée | oui | unitaire « hors portée : 404 neutre » ; intégration NFR-007 |
 | M3 | `getVersion` sans `catalogAccess` | oui | intégration NFR-007 (route `versions/1`, trois intrus) |
 | M4 | `ServedCatalog.serve` inscrit toujours la version (donc aussi au battement de cœur) | oui | « FR-008 : nouvelle version → nouvel ETag … » |
-| M5 | `getCatalog` : articles de tous les points de vente du prestataire | oui | « getCatalog : catégories ordonnées par rang … » |
+| M5 | `getCatalog` : articles de tous les points de vente du partenaire | oui | « getCatalog : catégories ordonnées par rang … » |
 | M6 | `GET /device/config` n'inscrit plus la version servie (`deliver = false`) | oui | 3 cas de `catalog-config.spec.ts` |
 | M7 | `updateItem` sans contrôle de l'API (`authorize` retiré) | oui (en partie) | T045 attend un 403 et reçoit le 404 de la base |
 

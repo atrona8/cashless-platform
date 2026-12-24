@@ -12,7 +12,7 @@ hors carte, chacune listée dans la note de lane.
 (WP12) appellent `resetDatabase()`. En passe parallèle, elles détruisent la base des autres travailleurs.
 D'où des centaines d'erreurs `relation "party" does not exist` et `database "cashless_test" does not exist`.
 La CI casserait aussi. Correction : ces suites ne doivent plus recréer la base partagée. Option préférée :
-retirer `resetDatabase()` et rendre la suite autonome (données propres à un prestataire du test, nettoyage
+retirer `resetDatabase()` et rendre la suite autonome (données propres à un partenaire du test, nettoyage
 ciblé). Option de repli, déjà pratiquée par le projet : écarter ces suites par `SKIP_LATENCY` et les lancer
 seules en série dans le workflow de CI (`.github/workflows`). Dans ce cas, le dire dans la note.
 

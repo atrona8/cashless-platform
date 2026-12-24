@@ -22,7 +22,7 @@ Fichier de l'orchestrateur (sur `feat/back-office-finition` seulement, jamais da
   signalée et non bloquante, seul WP01 écrit la dette, suppression à la consolidation).
 - `PRD.md` et `PROMPTS-A-ENVOYER.md` : report d'ADR-330 et OP-N297 à N299 (règle 3) ; OP-N298 (relecture native) vers
   la mission de recette.
-- `docs/POINTS_OUVERTS.md` : point ouvert « devise du plafond de remboursement en espèces au niveau prestataire : aucune
+- `docs/POINTS_OUVERTS.md` : point ouvert « devise du plafond de remboursement en espèces au niveau partenaire : aucune
   source au contrat ; montant saisi en unités mineures de la devise de chaque événement ; lever par un champ de devise
   au contrat ou une règle explicite » (WP12).
 - Commentaire de `operations.ts` : « treize » → « douze » opérations existantes relayées (relecture de WP02).
@@ -103,7 +103,7 @@ Fichier de l'orchestrateur (sur `feat/back-office-finition` seulement, jamais da
 
 - axe : 15 écrans, 0 violation critical/serious ; NFR-002 : p95 308 ms (personnes), 389 ms (événements).
 - Écarts hors lot : `audit/audit-detail.tsx:58` `bg-line` → `bg-sunk` (contraste) ; 10 entrées ajoutées à `wp14.json` et
-  `wp15.json`. Mineurs : audit avec panneau vérifié seulement en compte prestataire (démo) ; `coverage.test.ts` compte
+  `wp15.json`. Mineurs : audit avec panneau vérifié seulement en compte partenaire (démo) ; `coverage.test.ts` compte
   par fichier (une entrée périmée peut en masquer une manquante) ; justification générique de `merchants.fields`/`name`.
 - `staff/messages.{es,it,pt}.json` déjà complets dans la lane s : le point « dette staff » ci-dessus est levé.
 

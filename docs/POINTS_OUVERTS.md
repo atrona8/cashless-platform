@@ -69,14 +69,14 @@ Quand un point est tranché : on ajoute une fiche dans `DECISIONS_ADR.md`, on me
 | OP-N83 | Cause d'un blocage de portefeuille : corrigée par la migration `0042` (WP14 cycle 2, décision du porteur du 29/10/2026) ; reste : un chemin qui écrit lui-même `ACTIVE` lève aussi la cause de contestation | Non | Non | Levé pour l'ordre des événements ; ADR-134 |
 | OP-N84 | LEVÉ le 29/10/2026 (WP14 cycle 2) : `take_deposit`, `refund_deposit`, `refund_cash_due` ne sont plus accordées à `cashless_app` | Non | Non | Levé ; ADR-135 |
 | OP-N85 | Caution due non prise si le processus s'arrête entre le COMMIT du crédit et l'appel qui la prend (fenêtre étroite, reprise au rejeu d'une autre notification seulement) | Non | Non | Mission 13 (recette V1) ou lot de reprise ; ADR-135 |
-| OP-N86 | Droits de `cashless_app` plus larges que nécessaire : `psp_poll_candidates(int)` et `psp_events_to_retry(int)` (0038) voient les recharges et notifications de tous les prestataires ; le `psp-poller` tourne sous `cashless_app` sans rôle dédié ; INSERT direct sur `anomaly` gardé (5 sites de la mission 6) | Non | Non (limite connue, bornée par tests) | Mission 13 (recette V1) : rôle dédié au `psp-poller`, retrait des deux fonctions et de l'INSERT sur `anomaly` au profit d'une fonction de la base ; décision du porteur du 29/10/2026 (ADR-136) |
+| OP-N86 | Droits de `cashless_app` plus larges que nécessaire : `psp_poll_candidates(int)` et `psp_events_to_retry(int)` (0038) voient les recharges et notifications de tous les partenaires ; le `psp-poller` tourne sous `cashless_app` sans rôle dédié ; INSERT direct sur `anomaly` gardé (5 sites de la mission 6) | Non | Non (limite connue, bornée par tests) | Mission 13 (recette V1) : rôle dédié au `psp-poller`, retrait des deux fonctions et de l'INSERT sur `anomaly` au profit d'une fonction de la base ; décision du porteur du 29/10/2026 (ADR-136) |
 | OP-N87 | `posting_cash_desk_guard` (0036) lit `cash_desk` sous RLS forcée : la garde « aucune espèce sans session » ne vaut que si le propriétaire de la fonction contourne la RLS ; sinon elle laisse passer sans bruit | Non | Non (dépend du déploiement, borné par un test) | Mission 13 (déploiement) : rôle propriétaire contrôlé, ou garde qui refuse si la recherche est impossible ; décision du porteur du 29/10/2026 (ADR-136) |
 | OP-N88 | Soldes lus sans verrou avant l'écriture : `CHARGEBACK` verrouille le solde payé en détournant `wallet_topup_headroom` (correctif de la PR #8) ; `PURCHASE` (mission 5b) lit encore les soldes promo et payé sans verrou | Non | Non (aucun argent créé : la base refuse le découvert ; refus à tort sous concurrence) | Mission 13 : fonction SQL dédiée qui verrouille les comptes de l'écriture dans l'ordre des identifiants avant la lecture, utilisée par `CHARGEBACK` et `PURCHASE` ; décision du porteur du 29/10/2026 |
 | OP-N89 | Signature des snapshots hors ligne et clés de contenu par un faux KMS (`SignPort`, `DataKeyPort` simulés) : aucun snapshot servi en production avant la mission 12b (plan de la mission 7, ADR-138) | Non | **Oui** (démarrage refusé en production) | Mission 12b. **Mission 12b-1 (27/11/2026, ADR-237) : levé côté code (`SignPort`, `DataKeyPort`, `DecryptPort` sur `AwsKms`), en attente de l'essai réel** |
 | OP-N90 | Rejet réessayable d'un lot (4e `CL007`) : un numéro sans résultat final admis à la clôture du lot sur une trace `offline_batch_retry` écrite par la base (écart à l'invariant I2, décision du porteur du 30/10/2026, ADR-139) | Non | Non (alerte à 24 h) | — (écart permanent, revu en mission 13) |
-| OP-N91 | Droits ajoutés au contrat de la mission 7 : `cashless_snapsign` exécute `discard_offline_snapshot_draft` et `mark_offline_retry_alerted` ; `cashless_snapcontent` jette ses brouillons ; `cashless_app` lit les identifiants des imports de journal en cours de tous les prestataires (`device_journal_imports_processing`) (décisions du porteur du 30/10/2026, ADR-140) | Non | Non | — (écart permanent, revu en mission 13) |
+| OP-N91 | Droits ajoutés au contrat de la mission 7 : `cashless_snapsign` exécute `discard_offline_snapshot_draft` et `mark_offline_retry_alerted` ; `cashless_snapcontent` jette ses brouillons ; `cashless_app` lit les identifiants des imports de journal en cours de tous les partenaires (`device_journal_imports_processing`) (décisions du porteur du 30/10/2026, ADR-140) | Non | Non | — (écart permanent, revu en mission 13) |
 | OP-N92 | Clés de signature des snapshots : `cashless_keyadmin` lit cinq colonnes de `snapshot_signing_key`, `cashless_snapsign` exécute `snapshot_public_keys`, rotation sans approbation à deux et acteur non vérifié (décisions du porteur des 30/10 et 02/11/2026, ADR-142 et ADR-143) | Non | Non (limite acceptée) | Mission 13 (recette V1), avec OP-N56 |
-| OP-N93 | Snapshots hors ligne : limites des processus de contenu et de signature (clés publiques par prestataire, entrée sans mot de passe, clé d'emballage sans référence, verrou et délai d'orphelin, référence de clé erronée ; ADR-144) | Non | Non | Mission 13 (recette V1) ; clés par prestataire : mission 12b (confirmé par le porteur le 04/11/2026) |
+| OP-N93 | Snapshots hors ligne : limites des processus de contenu et de signature (clés publiques par partenaire, entrée sans mot de passe, clé d'emballage sans référence, verrou et délai d'orphelin, référence de clé erronée ; ADR-144) | Non | Non | Mission 13 (recette V1) ; clés par partenaire : mission 12b (confirmé par le porteur le 04/11/2026) |
 | OP-N94 | Lots et import de journal : choix consignés (vente hors catalogue sans lignes, `config_id` inconnu, annulation du back-office sans réduction de l'anomalie, migration `0050`, acteurs non contrôlés par la base ; ADR-145 et ADR-146) | Non | Non | Mission 13 (recette V1) |
 | OP-N95 | Limites de corps et de démarrage : `500` au lieu de `413` au-delà de 100 ko, corps d'import jusqu'à 21 037 056 octets, `DATABASE_URL_MAINT` vers le propriétaire ou un superutilisateur : refusé au démarrage en production, point (3) levé le 04/11/2026 (ADR-147) | Non | Non | Mission 13 (recette V1) pour (1), (2), (4) |
 | OP-N96 | Remontée des terminaux d'un événement : migration `0051` hors plan, enveloppe `event_device_sync_status_api` (DEFINER, lecture seule) ouverte à `cashless_app` ; les fonctions sous-jacentes restent fermées (ADR-148) | Non | Non | Mission 13 (recette V1) |
@@ -140,7 +140,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N147 | **LEVÉ le 17/11/2026 par la mission 9b (WP14)** : `approvalRequestDto` masque aussi `result` (`maskPaymentData`) ; plus aucun numéro en clair dans `GET /approval-requests` ni dans l'audit `APPROVAL_EXECUTED` (`invariants-cloture/payment-data-exposure.spec.ts`, ADR-211) | Non | Non | Levé |
 | OP-N146 | Renforcements de la mission 9b, faits puis consignés (liste dans la fiche, ADR-200 à ADR-203, ADR-205, ADR-206, ADR-209) | Non | Non | — (clos) |
 | OP-N148 | Ligne de relevé importée après le recrédit d'un `FAILED` : reste « non rapprochée », seule l'alerte générique `statement-unmatched` ; recrédit possible tant que la ligne n'est pas importée (mission 9b, reste d'OP-N126, ADR-212) | Non | Non | Sans objet (mission B : reste d'OP-N126, la demande de remboursement et son recrédit n'existent plus, ADR-309) |
-| OP-N149 | Aucun balayage d'isolation entre organisateurs d'un même prestataire pour les 20 opérations de la 9b : `isolation-9b.spec.ts` ne prouve que l'isolation entre prestataires (trou dans la preuve, pas un défaut constaté ; mission 9b, relecture) | Non | Non | Mission 13 |
+| OP-N149 | Aucun balayage d'isolation entre organisateurs d'un même partenaire pour les 20 opérations de la 9b : `isolation-9b.spec.ts` ne prouve que l'isolation entre partenaires (trou dans la preuve, pas un défaut constaté ; mission 9b, relecture) | Non | Non | Mission 13 |
 | OP-N150 | Clé de l'IBAN (`IBAN_KEYRING`) dans le processus public : une API compromise lit la clé (écart accepté par le porteur le 18/11/2026 ; mission 11a, ADR-218) | Non | Non (limite acceptée) | Mission 12b (vrai KMS, OP-N41) |
 | OP-N151 | PIN en transit : l'API voit le PIN avant de l'envoyer au processus `vendor-pin` (limite acceptée, désormais nommée ; mission 11a, ADR-217) | Non | Non (limite acceptée) | Mission 12 et 12b (preuve du PIN, avec OP-N56) |
 | OP-N152 | Compteur App Attest : `cashless_app` peut le faire avancer (déni de service, sans gain d'accès) ; seul `EXECUTE` nouveau accepté (décision du 18/11/2026 ; mission 11a, ADR-222) | Non | Non (limite acceptée) | Mission 12 (aucune levée demandée) |
@@ -152,7 +152,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N158 | Session de vendeur ouverte hors de la transaction de l'API : renvoi après une API tombée compté ; `x-pin-ts` en millisecondes ; cache anti-rejeu borné à 20 000 (mission 11a, ADR-217) | Non | Non | Mission 13 |
 | OP-N159 | Tests faibles et mineurs de `vendor-pin` : `23505` vers `409` non testé, route non marquée `401` ou `404`, module argon2 chargé dans l'API (mission 11a, relectures de WP06 et WP07) | Non | Non | Mission 13 |
 | OP-N160 | Versements : export illisible `500` sans valeur, `canSee` montre un lot mixte en lecture, contradiction de signature de `guardDecision` tranchée par `interfaces.md` (mission 11a, ADR-220) | Non | Non | Mission 11 (écrans, pour `canSee` ; report dans `PROMPTS-A-ENVOYER.md` et `PRD.md`) |
-| OP-N161 | Lots de bracelets : verrou consultatif pris avant la RLS, un prestataire peut retarder le `PATCH` d'un lot d'un autre sans accès aux données (mission 11a, ADR-216) | Non | Non | Mission 13 |
+| OP-N161 | Lots de bracelets : verrou consultatif pris avant la RLS, un partenaire peut retarder le `PATCH` d'un lot d'un autre sans accès aux données (mission 11a, ADR-216) | Non | Non | Mission 13 |
 | OP-N162 | `edge-admin register` refuse `--ledger` : un script de site qui la passe casse volontairement ; 5 lignes de `commands-other.spec.ts` au lieu de 3 (mission 11a, ADR-221) | Non | Non | Sans objet (voulu) |
 | OP-N163 | Identification au guichet : la règle de l'agent titulaire ne détecte ni un agent sans téléphone ni un agent au téléphone différent du numéro du compte (mission 10a, décision du porteur du 20/11/2026, ADR-227) | Non | Non | Porteur du projet (lien agent ↔ compte festivalier, écarté au specify) |
 | OP-N164 | Contradiction SPECIFICATION §6.3 point 5 (« un administrateur PEUT révoquer ») contre `openapi.yaml` (révocation par deux personnes) : le contrat prime (§0.3), **LEVÉ le 23/11/2026** : `SPECIFICATION.md` §6.3 point 5 amendé sur décision du porteur pour s'aligner sur le contrat (mission 10a, ADR-227) | Non | Non | Levé (décision du porteur du 23/11/2026) |
@@ -185,9 +185,9 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N191 | Une personne de la plateforme reçoit le nom affiché fixe « Administration de la plateforme » (sa ligne `app_user` est invisible sous la RLS) (mission 11b, ADR-236 ; écart fonctionnel) | Non | Non | Mission 11 ou 12b |
 | OP-N192 | Ventes sans `sale_attribution` (canal inconnu, ventes de back-office) : absentes de la liste et `GET /sales/{id}` en `404` ; elles restent invisibles du back-office (mission 11b, décision du porteur du 25/11/2026, ADR-236) | Non | Non | Mission 13 (recette) |
 | OP-N193 | Liste des ventes : `SET LOCAL enable_sort = off` et chemin rapide « annulées » en deux temps dépendent du planificateur et des statistiques ; `REVERSED` combiné à `merchant_id`, `pos_id`, `vendor_id` ou `MERCHANT_ADMIN` reste sur la requête générale (non mesuré) ; le test de plan garde son propre SQL (mission 11b, ADR-236) | Non | Non | Mission 13 (volume de recette) |
-| OP-N194 | **Levé le 25/11/2026** (correctif d'intégration avant la fusion, décision du porteur) : test à deux événements de `reversedQuery`, assertion « aucun identifiant de A » du `404` de la liste sans filtre, cas `PLATFORM_ADMIN` rattaché à un prestataire pour la recherche par numéro, garde de consignation étendu à OP-N185–OP-N198 (mission 11b, ADR-236) | Non | Non | — (levé) |
+| OP-N194 | **Levé le 25/11/2026** (correctif d'intégration avant la fusion, décision du porteur) : test à deux événements de `reversedQuery`, assertion « aucun identifiant de A » du `404` de la liste sans filtre, cas `PLATFORM_ADMIN` rattaché à un partenaire pour la recherche par numéro, garde de consignation étendu à OP-N185–OP-N198 (mission 11b, ADR-236) | Non | Non | — (levé) |
 | OP-N195 | NFR-001 non mesuré pour `listAnomalies`, `getWalletOverview` et `searchCustomerByPhone` ; les chiffres de `searchMedia` et des ventes viennent de notes de lane, hors passe `SKIP_LATENCY` ; p95 `REVERSED` variable selon la charge de la machine (mission 11b, ADR-236) | Non | Non | Mission 13 |
-| OP-N196 | `classify_anomaly` ne vérifie pas que `p_actor` appartient au prestataire : l'API passe toujours l'identité de la session, mais une application compromise pourrait écrire un autre auteur (mission 11b, ADR-236) | Non | Non | Mission 11c |
+| OP-N196 | `classify_anomaly` ne vérifie pas que `p_actor` appartient au partenaire : l'API passe toujours l'identité de la session, mais une application compromise pourrait écrire un autre auteur (mission 11b, ADR-236) | Non | Non | Mission 11c |
 | OP-N197 | Écarts de forme et de documentation de la 11b (liste au §15) (mission 11b, ADR-236) | Non | Non | Mission 11 |
 | OP-N198 | Lignes de plus de 100 caractères dans plusieurs fichiers de la 11b (WP07, WP08 ; reformatage à la fusion) (mission 11b, ADR-236) — **levé le 30/11/2026** : `npm run format:check` passe sur `main` ; restent des commentaires et chaînes que Prettier ne coupe pas, laissés selon la recommandation du 16/10/2026 | Non | Non | Fusion de la mission (Prettier, décision du 14/10/2026) |
 | OP-N199 | PayDunya : la preuve d'origine d'une notification est une valeur fixe (`data[hash]` = SHA-512 de la clé maître), sans signature du contenu ni horodatage : qui connaît la valeur forge un signal ; effet borné à une relecture authentifiée (`checkout-invoice/confirm/{token}`), au plus une par recharge et par minute et par processus ; aucun crédit sur le signal (mission 12b-1, D2, ADR-238 ; **écart de sécurité décidé par le porteur le 26/11/2026**) | Non | Non (écart accepté ; PayDunya reste refusé en production jusqu'à l'essai : OP-N209) | Aucune mission tant que PayDunya ne signe pas son contenu ; réexamen à l'essai réel (porteur) |
@@ -209,7 +209,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N215 | Démarrage dégradé, recouvrement et clés de la mission 12b-2 : `TAG_JOB_POLL_SECONDS=0` rend le `503` définitif, `AccessDenied` et limitation de débit dégradent au lieu de refuser, clé refusée en fond (500), région par défaut, déni de service par KMS bloqué (A6), clé retirée sans borne codée (A3, sortie en OP-N217), refus des clés privées limité aux formes connues, course de `create-token-key` (liste au §17) (mission 12b-2, ADR-242) | Non | Non (**décision du porteur du 01/12/2026**, hors point (6) : OP-N217) | Mission 13 (**décision du porteur du 01/12/2026** ; point (2) accepté, test à écrire en mission 13) |
 | OP-N216 | Mineurs des relectures de la 12b-2, sans effet de sécurité connu (mutations survivantes, dossier d'essai, écart de forme du mode des deux fabriques, texte « MÊME clé » du contrat ; liste au §17) (mission 12b-2, ADR-242) | Non | Non (**décision du porteur du 01/12/2026**) | Mission 13 (**décision du porteur du 01/12/2026**) |
 | OP-N217 | Clé retirée parce que compromise : le code n'impose aucune durée à une clé retirée, qui reste acceptée (certificats et jetons qu'elle a signés) tant qu'elle figure dans le faisceau ou le JWKS ; sortie d'OP-N215 (6) (mission 12b-2, ADR-242 ; **décision du porteur du 01/12/2026**) | Non | **Oui** (**décision du porteur du 01/12/2026**) | Mission 13 ; condition de levée : borne codée, **ou** procédure de retrait (`quickstart.md`, « Clé compromise ») jouée et testée en recette |
-| OP-N218 | Interrupteur de test de la passerelle (`gateway_v2_switch`, par prestataire) ouvrable par le propriétaire de la base, donc par qui détient le compte propriétaire de la production : la base accepte alors l'inscription d'une passerelle, l'accord `EDGE` et un grand livre `EDGE` pour ce prestataire (mission A, ADR-308 ; **risque accepté par le porteur le 01/12/2026**, amendement « par prestataire » du 02/12/2026) | Non | Non (le processus `edge` de l'API et la passerelle refusent de démarrer en production) | Mission V2 de la passerelle |
+| OP-N218 | Interrupteur de test de la passerelle (`gateway_v2_switch`, par partenaire) ouvrable par le propriétaire de la base, donc par qui détient le compte propriétaire de la production : la base accepte alors l'inscription d'une passerelle, l'accord `EDGE` et un grand livre `EDGE` pour ce partenaire (mission A, ADR-308 ; **risque accepté par le porteur le 01/12/2026**, amendement « par partenaire » du 02/12/2026) | Non | Non (le processus `edge` de l'API et la passerelle refusent de démarrer en production) | Mission V2 de la passerelle |
 | OP-N219 | Collision des SQLSTATE : `CL065` à `CL069` sont pris sur `main` (0097, 0101), `CL070` l'est par la mission A ; la SPEC 2.0 cible réserve `CL066`, `CL067` et `CL068` à d'autres refus (ADR-298, ADR-302, ADR-305) (mission A, ADR-308) | Non | Non | Missions B à H, avant leurs migrations |
 | OP-N220 | Scan Trivy de l'image de la passerelle retiré de la CI avec le job `gateway-e2e` : l'image n'est pas livrée en V1 (mission A, ADR-308 ; **décision du porteur du 02/12/2026**) | Non | Non | Mission V2 de la passerelle |
 | OP-N221 | Droit `INSERT` de `cashless_app` sur `ledger` (et sur d'autres tables du kit, `roles.sql`) : la garde de 0103 ne couvre que l'autorité de débit ; retrait à étudier hors mission (relecture de WP01, mission A, ADR-308) | Non | Non bloquant (décision du porteur du 02/12/2026) | Étude hors mission, puis mission dédiée |
@@ -221,8 +221,8 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N227 | Commentaire de `closing/calculators/breakage.ts` contredisait le constructeur (`OPERATOR` : toute la casse à `OPE_CASSE`) ; antérieur à la mission, commentaire corrigé (mission B) | Non | Non | — (corrigé) |
 | OP-N228 | `ledger/builders/closing/fees.ts` : variante `regularization` sans appelant (code mort gardé, mission B) | Non | Non | Mission qui retire `NET_OF_REFUNDS` du contrat (OP-N229) |
 | OP-N229 | Restes du contrat non listés dans `api-changes.md` : étiquette « App client », texte de `personal_phone`, règle `PER_REFUND`, valeur `NET_OF_REFUNDS`, commentaires `REFUND_WINDOW` de `shared-rules` (mission B) | Non | Non | Porteur ; mission D pour `personal_phone` et « App client » |
-| OP-N236 | Mission J : la plateforme détient l'argent de tous les événements, de tous les prestataires (concentration) ; séparation par grand livre d'événement et contrôle de couverture seulement, pas de compte cantonné (ADR-313) | Non | **Oui** (avec OP-B3 : avis écrit du juriste, compte cantonné à étudier) | Porteur, avec le juriste et la banque |
-| OP-N237 | Mission J : aucun accès HTTP d'un `PLATFORM_ADMIN` aux prestataires (passage en créance, justificatif de versement, configuration PSP plateforme) : droit prévu, non servi (ADR-315). **Lecture de la dette du guichet ouverte le 11/12/2026 (ADR-350, `getOperatorDeskDebt`)** ; le reste demeure | Non | **Oui** (avec OP-B3, pour exploiter le modèle `PLATFORM`) ; décision du porteur du 04/12/2026 | Porteur ; mission d'accès de la plateforme aux prestataires |
+| OP-N236 | Mission J : la plateforme détient l'argent de tous les événements, de tous les partenaires (concentration) ; séparation par grand livre d'événement et contrôle de couverture seulement, pas de compte cantonné (ADR-313) | Non | **Oui** (avec OP-B3 : avis écrit du juriste, compte cantonné à étudier) | Porteur, avec le juriste et la banque |
+| OP-N237 | Mission J : aucun accès HTTP d'un `PLATFORM_ADMIN` aux partenaires (passage en créance, justificatif de versement, configuration PSP plateforme) : droit prévu, non servi (ADR-315). **Lecture de la dette du guichet ouverte le 11/12/2026 (ADR-350, `getOperatorDeskDebt`)** ; le reste demeure | Non | **Oui** (avec OP-B3, pour exploiter le modèle `PLATFORM`) ; décision du porteur du 04/12/2026 | Porteur ; mission d'accès de la plateforme aux partenaires |
 | OP-N238 | Mission J : `/platform/cash-position` renvoie 409 s'il y a plusieurs devises, contre « une position par devise, aucun refus » (spec J) | Non | Non | Porteur (décision à demander) |
 | OP-N239 | Mission J : l'export comptable ne traite pas la plateforme comme entité exportable (404) | Non | Non | Porteur ; mission des exports |
 | OP-N240 | Mission J : le relevé CSV du festivalier ne montre qu'une ligne par recharge (les deux temps de la conversion sont dans les lignes du grand livre) | Non | Non | Porteur (décision à demander) |
@@ -241,44 +241,44 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N253 | Back-office 14c : l'entrée « Ventes » du commerçant (MCH-02) mène à une impasse (`/sales` sans `eventId`, `listEvents` non permis au commerçant) | Non | Non | Décision du porteur (choix de l'événement du commerçant : route ou opération du contrat) |
 | OP-N254 | Back-office 14c : entrées grisées dont l'écran attend une opération absente du contrat (opérations ou données absentes, liste dédoublonnée dans `docs/maquettes-backoffice-v2/carte-ecrans.md`) : PLT-01, OPE-01, MCH-01, SUP-01, PLT-06, COM-07, SUP-08 (aucune demande d'annulation de vente), ORG-13, OPE-06, OPE-07, OPE-09, ORG-04, ORG-18, ORG-19, SUP-06, SUP-09, MCH-07 | Non | Non | Décision du porteur (ajout au contrat, aujourd'hui figé : ajouts rétrocompatibles signalés avant) |
 | OP-N255 | Back-office 14c : contradictions maquettes/contrat relevées par WP03, non tranchées : SUP-03 et SUP-04 (`listDevices` et `getDevice` non permis au superviseur) ; MCH-08 (`grantRole` et `revokeRole` non permises à `MERCHANT_ADMIN`) ; MCH-06 (`setCatalogPolicy` non permise à `MERCHANT_ADMIN`) ; SUP-08 (annulation de vente sans opération) ; PLT-07, PLT-08 et PLT-09 ; COM-06 ; OPE-11 et OPE-12 (sans opération) | Non | Non | Décision du porteur (le contrat gagne, §0.3 ; ajuster le contrat ou les maquettes) |
-| OP-N256 | Back-office 14d : captures de relecture des écrans du prestataire et de la plateforme (`captures-14d/index.md`) produites le 06/12/2026 ; **à relire par une personne** ; PLT-01 à refaire après redéploiement de l'API partagée avec la mission J | Non | Non | Orchestrateur (parcours `captures.spec.ts`, API partagée et Keycloak), puis relecture : décision du porteur |
+| OP-N256 | Back-office 14d : captures de relecture des écrans du partenaire et de la plateforme (`captures-14d/index.md`) produites le 06/12/2026 ; **à relire par une personne** ; PLT-01 à refaire après redéploiement de l'API partagée avec la mission J | Non | Non | Orchestrateur (parcours `captures.spec.ts`, API partagée et Keycloak), puis relecture : décision du porteur |
 | OP-N257 | Back-office 14d : `TagKeyJob.last_error` (clés des bracelets) est affiché tel quel ; le contrat ne garantit pas qu'il ne contienne rien de sensible (le back-office n'expose rien de plus que l'API) | Non | Non | Décision du porteur (l'API précise la description du champ, ou le back-office tronque ou masque le champ) |
 | OP-N258 | Back-office 14d : le bouton de retrait d'une clé est proposé sur une clé `SHARED` active, que l'API refuse (`409`) ; défaut de confort, l'API reste seule juge | Non | Non | Décision du porteur (masquer le bouton, ou le garder avec le message du refus) |
-| OP-N259 | Back-office 14d : les dialogues de création d'un organisateur (`create-organizer-dialog.tsx`) et d'un prestataire (`create-operator-dialog.tsx`), écrits à la main (`interfaces.md` §0.3), ont le focus initial et la sortie par Échap mais **pas de piège de focus** (Tab sort du dialogue) ; défaut d'accessibilité, sans lien avec la sécurité | Non | Non | Décision du porteur (reprendre sur un composant de dialogue commun, hors du périmètre de la 14d) |
+| OP-N259 | Back-office 14d : les dialogues de création d'un organisateur (`create-organizer-dialog.tsx`) et d'un partenaire (`create-operator-dialog.tsx`), écrits à la main (`interfaces.md` §0.3), ont le focus initial et la sortie par Échap mais **pas de piège de focus** (Tab sort du dialogue) ; défaut d'accessibilité, sans lien avec la sécurité | Non | Non | Décision du porteur (reprendre sur un composant de dialogue commun, hors du périmètre de la 14d) |
 | OP-N260 | Back-office 14d : fichiers à faire relire par une personne (règle 4 ; l'agent qui les a écrits ne vaut pas relecture indépendante) : `apps/back-office/src/server/bff/operations.ts` et `validate.ts` (relais à 73 opérations, entier strict `key_index`), `apps/back-office/src/features/tag-keys/**` (en particulier `tag-key-requests.tsx`), `features/organizers/create-organizer-dialog.tsx`, `features/operators/create-operator-dialog.tsx` | Non | Non | Décision du porteur (relecture avant la fusion de la PR) |
 | OP-N261 | Back-office 14d : écrans de la carte restés sans page faute d'opération au contrat (OP-N254, OP-N255 inchangés) ; PLT-01 passe en `partiel` (position de trésorerie seule, agrégats de contrôles et de redevance absents) ; PLT-02 à PLT-06 et OPE-02 à OPE-05 et OPE-08 sont servis | Non | Non | Décision du porteur (ajout au contrat, aujourd'hui figé) |
 | OP-N262 | Back-office 14d : refus `403` de l'API pour un rôle sans droit non montré en direct sur une écriture de la 14d (NFR-004 prouvée par le masquage et le relais seulement ; revue post-fusion, C2) | Non | Non | Orchestrateur ou porteur : vérification en direct sur l'API partagée |
 | OP-N263 | Back-office 14e : captures de relecture des écrans de l'organisateur (`captures-14e/index.md`, ORG-01, ORG-03, ORG-04, ORG-20, ORG-05, ORG-17, compte `orga.demo`, lecture seule) **non encore produites** ; écrans vides probables faute de données de démonstration ; à relire par une personne | Non | Non | **Captures produites le 7 décembre 2026** (`05345252c`, écarts visibles notés dans `captures-14e/index.md`) ; reste la relecture par une personne |
 | OP-N264 | Back-office 14e : fichiers à faire relire par une personne (règle 4 ; l'agent qui les a écrits ne vaut pas relecture indépendante) : `apps/back-office/src/server/api-client.ts` (méthodes amont `PATCH`/`PUT`), `src/server/bff/operations.ts` et `validate.ts` (relais à 87 opérations, `step` énuméré), `src/lib/names/use-object-name.ts`, `src/features/offline-policy/level-panel.tsx`, `src/features/closing/step-panel.tsx`, `status-transition.tsx` et `write-feedback.tsx` (`isDefinitiveRefusal`) | Non | Non | Décision du porteur (relecture avant la fusion de la PR) |
-| OP-N265 | Back-office 14e : noms d'objets. (a) les clés de cache (`['name', type, id]`, `['name','user','*list*']`) ne contiennent pas l'`operatorId` : sans risque aujourd'hui (profil fixe par session, cache détruit à la déconnexion), **renforcement de sécurité** à faire si un sélecteur de prestataire apparaît ; (b) le cast `as BffOperationId` de `readName` masquerait une opération sortie du relais (test à prévoir) ; (c) une personne absente des 5 premières pages de `listUsers` s'affiche sans nom ; (d) un terminal n'a pas de nom au contrat ; (e) un profil de législation s'affiche par son code pays | Non | Non | Mission qui introduit un sélecteur de prestataire (a), ajout au contrat (c, d, e) : décision du porteur ; (b) lot de test ultérieur |
+| OP-N265 | Back-office 14e : noms d'objets. (a) les clés de cache (`['name', type, id]`, `['name','user','*list*']`) ne contiennent pas l'`operatorId` : sans risque aujourd'hui (profil fixe par session, cache détruit à la déconnexion), **renforcement de sécurité** à faire si un sélecteur de partenaire apparaît ; (b) le cast `as BffOperationId` de `readName` masquerait une opération sortie du relais (test à prévoir) ; (c) une personne absente des 5 premières pages de `listUsers` s'affiche sans nom ; (d) un terminal n'a pas de nom au contrat ; (e) un profil de législation s'affiche par son code pays | Non | Non | Mission qui introduit un sélecteur de partenaire (a), ajout au contrat (c, d, e) : décision du porteur ; (b) lot de test ultérieur |
 | OP-N266 | Back-office 14e : restes de FR-013 (WP03) : identifiants d'utilisateur encore abrégés dans des textes interpolés (`who()` du talon d'approbation, `classified_by`, `actor_id`, `approved_by` de l'historique média) et `provided_by` des terminaux (type de partie non établi) ; les convertir demande des clés de texte nouvelles | Non | Non | Mission ultérieure sur les textes communs (décision du porteur) |
 | OP-N267 | Back-office 14b et missions précédentes : après un refus 4xx définitif, la même clé d'idempotence est rejouée avec la saisie corrigée (`useWrite` la garde), et l'API répond `409` (`idempotency.interceptor.ts`, `onError`) ; **corrigé dans les écrans de la 14e** (nouvelle clé par remontage de `key={attempt}`), le défaut reste dans les formulaires de la 14b et des missions précédentes ; `useWrite` ne se modifie pas dans la 14e | Non | Non | **Levé le 7 décembre 2026** (décision du porteur) : `useWrite` renouvelle la clé après un refus définitif (`lib/api/refusal.ts`, même règle que les écrans de la 14e, même clé sur `IDEMPOTENCY_KEY_IN_PROGRESS`, 401, 408, 425, 429, 5xx et erreur réseau) ; tests `test/ui/socle/use-write.test.tsx`, `test/ui/api/refusal.test.ts` ; `use-write.ts` et `refusal.ts` à faire relire par une personne (OP-N264) |
 | OP-N268 | Back-office 14e, politique hors ligne (WP07) : (a) l'état « hérite / surcharge » est déduit de la réponse (`version > 0` et une valeur non nulle), `OfflinePolicyLevelView` n'ayant pas d'indicateur ; (b) la garde `event_id === eventId` du sélecteur de terminal n'est qu'un affichage (`get/setDeviceOfflinePolicy` ne prennent que `device_id`, l'API juge) ; (c) un formulaire entièrement vidé n'envoie que `version` et efface le niveau (conforme au contrat) ; (d) tests à renforcer : absence de clés hors contrat dans le corps du `PUT`, corps du `PUT` d'un terminal | Non | Non | Décision du porteur (indicateur au contrat, confirmation avant effacement) ; tests : lot ultérieur |
 | OP-N269 | Back-office 14e, création et vue d'ensemble (WP05) : (a) `useIsOrganizer()` (`features/events/event-overview.tsx`) double le critère d'`OrganizerOnly`, qui n'a pas de variante de masquage ; (b) `ConditionsCard` affiche « aucune condition » sur une réponse mal formée au lieu d'une erreur (affichage seulement, l'API juge la clôture) ; (c) ORG-02 en 2 étapes et ORG-03 sans graphique ni « À traiter » : plus simples que les PNG de référence | Non | Non | Décision du porteur (mutualiser le critère ; compléter les écrans) |
 | OP-N270 | Back-office 14e, restes d'affichage : (a) réglages (WP06) : dates affichées par `slice(0,16)` et envoyées en `:00Z` (`field-view.tsx`), décalage possible si l'API renvoie un autre fuseau que `Z` ; (b) clôture (WP08) : l'attente d'approbation d'une étape (`202`) n'est gardée qu'en mémoire de l'écran, un rechargement puis un nouvel aperçu et « Exécuter » créent une seconde demande d'approbation (pas une seconde exécution) ; (c) liste des PSP (WP04) : l'identifiant de l'organisateur est placé dans un `<p>` (`psp-list.tsx`) au lieu d'un champ clé-valeur ; défaut de structure, sans lien avec la sécurité | Non | Non | Décision du porteur (fuseau du contrat, lecture des demandes en attente au chargement) |
-| OP-N271 | Back-office 14f : mot de passe SMTP du prestataire scellé par l'anneau `SMTP_KEYRING` (AES-256-GCM, AAD par prestataire), **sans KMS** : les clés vivent dans l'environnement du processus public (écart accepté qui affaiblit la sécurité, DM `01M985VDHS3K4H731M0WV60XRA`, ADR-322) | Non | **Oui** | Mission d'hébergement (KMS réel, après OP-N11) : mot de passe rescellé sous une clé de données KMS, anneau retiré |
+| OP-N271 | Back-office 14f : mot de passe SMTP du partenaire scellé par l'anneau `SMTP_KEYRING` (AES-256-GCM, AAD par partenaire), **sans KMS** : les clés vivent dans l'environnement du processus public (écart accepté qui affaiblit la sécurité, DM `01M985VDHS3K4H731M0WV60XRA`, ADR-322) | Non | **Oui** | Mission d'hébergement (KMS réel, après OP-N11) : mot de passe rescellé sous une clé de données KMS, anneau retiré |
 | OP-N272 | Back-office 14f : `customer_app_mode` réglable (OPE-06) mais **sans contrôle d'usage** : aucune lecture du mode ailleurs ; une valeur inconnue en production est refusée par `catalog.enum` et non par `APP_MODE_NOT_ALLOWED_IN_PRODUCTION` (ADR-324) | Non | Non tant que `NONE` seul en production | Mission H (contrôles d'usage du mode) |
 | OP-N273 | Back-office 14f : OPE-12 partiel (grand livre de l'app sans liaisons ni remboursements, aucune action ; bandeau « mission H ») et OPE-11 limité à l'onglet E-mails (ADR-325) | Non | Non | Mission H (grand livre de l'app) |
 | OP-N274 | Back-office 14f : ORG-12 (nouveau membre du personnel) sans code d'activation, absent du contrat ; texte d'aide « le code d'activation viendra avec la connexion du personnel » | Non | Non | Mission E (connexion du personnel) |
-| OP-N275 | Back-office 14f : limite de 5 essais / 10 min / prestataire de l'e-mail d'essai comptée **en mémoire du processus** (plusieurs instances : limite multipliée ; redémarrage : remise à zéro) (écart accepté, ADR-323) | Non | Non | Mission d'hébergement (compteur partagé en base, test sur deux instances) |
-| OP-N276 | Back-office 14f : alertes de retard de règlement absentes du tableau de bord du prestataire (alertes limitées à l'app à rembourser et aux événements terminés encore `LIVE`) | Non | Non | Mission G (clôture à deux et rappels) |
+| OP-N275 | Back-office 14f : limite de 5 essais / 10 min / partenaire de l'e-mail d'essai comptée **en mémoire du processus** (plusieurs instances : limite multipliée ; redémarrage : remise à zéro) (écart accepté, ADR-323) | Non | Non | Mission d'hébergement (compteur partagé en base, test sur deux instances) |
+| OP-N276 | Back-office 14f : alertes de retard de règlement absentes du tableau de bord du partenaire (alertes limitées à l'app à rembourser et aux événements terminés encore `LIVE`) | Non | Non | Mission G (clôture à deux et rappels) |
 | OP-N277 | Back-office 14f : réauthentification récente exigée par l'API sur `setOperatorEmailSettings` et `sendOperatorTestEmail` (renforcement, ADR-321), puis par la 14i sur les écritures de la redevance (`validateRoyaltyLine`, `blockRoyaltyLine`, `unblockRoyaltyLine`, `confirmRoyaltyPayment`, `contestRoyaltyLine`, `setRoyaltyContestDelay`) et des jours fermés (renforcement, NFR-003 de la 14i ; liste tenue par `consignation.spec.ts`) ; les **autres écritures du personnel** (`createUser`, `grantRole`, `revokeRole`, `setVendorPin`, `createDeviceEnrollmentCode`…) restent gardées par le relais seul : un jeton volé utilisé sur l'API les exécute sans réauthentification (écart accepté) | Non | Non | Mission E ou mission de durcissement décidée par le porteur : `@RequireRecentAuth()` sur chaque écriture du personnel, un test par opération |
 | OP-N278 | Back-office 14f : garde anti-SSRF de l'e-mail d'essai **incomplète** : ni `::ffff:0:a.b.c.d` (SIIT), ni `64:ff9b:1::/48`, ni `fec0::/10` ; hôte IP littéral ou `localhost` accepté à l'enregistrement des réglages (refusé à l'essai) (écart accepté, ADR-323) | Non | **Oui** (avant d'activer `mail.smtp`) | Mission d'hébergement : plages ajoutées, un cas de test par plage |
 | OP-N279 | Back-office 14f : service externe `mail.smtp` jamais essayé contre un vrai serveur ; hors `PRODUCTION_ENABLED_SERVICES` (liste vide, refus en production) ; `SMTP_KEYRING`, `SMTP_ACTIVE_KID`, `MAIL_SMTP_REAL` à poser (`docs/SERVICES-EXTERNES.md`) | Non | **Oui** | Porteur (essai réel, compte rendu sous `docs/essais/`), puis PR relue par une personne |
 | OP-N280 | Back-office 14f : fichiers à faire relire par une personne (règle 4) : API `configuration/customer-app-mode.ts`, `organization/tenant/config-versions.service.ts`, `operator-console/operator-console.sql.ts` et `phone-mask.ts`, `operator-settings/smtp-vault.ts`, `packages/ledger-sql/migrations/0111_operator_email_settings.sql`, `packages/ledger-sql/post-roles.sql` (§19), parseur `SMTP_KEYRING` de `config/config.ts`, `operator-settings/mail/smtp-host-guard.ts` et `smtp-mail-sender.ts`, `identity/recent-auth.guard.ts` et `oidc-verifier.ts` ; contrat `tools/contract-stability/contract-baseline.json` ; back-office `src/server/bff/operations.ts` et `log.ts`, `test/server/bff/no-secret-body-log.test.ts`, `src/app/api/bff/[operation]/route.ts`, `features/enrollment/enrollment-dialog.tsx`, `features/staff/role-scope.ts`, `features/vendors/pin-dialog.tsx`, `features/payouts/batch-request-dialog.tsx`, `features/operator-preferences/email-settings-form.tsx`, `features/app-mode/app-mode-screen.tsx`, `features/event-settings/diff.ts` | Non | Non | Décision du porteur (relecture avant la fusion de la PR) |
 | OP-N281 | Back-office 14f : captures de relecture (`captures-14f/index.md`, comptes `orga.demo`, `presta.demo`, `superviseur.demo`, lecture seule) **écrites, non produites** (API partagée : lancement sur accord du porteur) ; aucun compte commerçant de démonstration (MCH-04 non capturé) ; conformité aux PNG non vérifiée par les relectures pour ORG-09 à ORG-13, MCH-04, MCH-05, COM-04, COM-05, OPE-01, OPE-06, OPE-07, OPE-11, OPE-12 | Non | Non | Porteur (accord, relecture à côté des PNG) |
-| OP-N282 | Back-office 14f, restes d'écrans : ORG-06 sans décompte des points de vente (lien) ; ORG-07 sans commission ni e-mail d'administrateur (absents du contrat) ; ORG-18 sans Valider ni Bloquer ni onglets À valider / À payer / Payés (opérations absentes) ; COM-04 sans colonne Montant, filtres demandeur et événement locaux aux pages chargées ; COM-05 sans blocs « conditions au moment de la demande » et « ce qui se passera » ; « Mes demandes » : filtre du contrat par demandeur s'il existe ; OPE-06 ne lit que la première page des versions du niveau ; un compte organisateur et prestataire est traité en organisateur ; destinations de versement gardées en mémoire du dialogue tant qu'une erreur est affichée ; recherche d'une anomalie bornée à 500 ; clôture d'un lot (`closeMediaBatch`) hors périmètre ; pas de test de la reprise après réauthentification (enrôlement, PIN, réglages, mode de l'app : repose sur `useWrite`) ; aucune clé commune demandée par les lots | Non | Non | Missions suivantes de back-office (contrat étendu : E, F, H) |
+| OP-N282 | Back-office 14f, restes d'écrans : ORG-06 sans décompte des points de vente (lien) ; ORG-07 sans commission ni e-mail d'administrateur (absents du contrat) ; ORG-18 sans Valider ni Bloquer ni onglets À valider / À payer / Payés (opérations absentes) ; COM-04 sans colonne Montant, filtres demandeur et événement locaux aux pages chargées ; COM-05 sans blocs « conditions au moment de la demande » et « ce qui se passera » ; « Mes demandes » : filtre du contrat par demandeur s'il existe ; OPE-06 ne lit que la première page des versions du niveau ; un compte organisateur et partenaire est traité en organisateur ; destinations de versement gardées en mémoire du dialogue tant qu'une erreur est affichée ; recherche d'une anomalie bornée à 500 ; clôture d'un lot (`closeMediaBatch`) hors périmètre ; pas de test de la reprise après réauthentification (enrôlement, PIN, réglages, mode de l'app : repose sur `useWrite`) ; aucune clé commune demandée par les lots | Non | Non | Missions suivantes de back-office (contrat étendu : E, F, H) |
 | OP-N283 | Back-office 14f, restes de l'API : `topups_today` sans déduction des annulations (`REVERSAL`) ni des remboursements du PSP ; `to_validate` sur tous les événements ; `by_event` limité à 500 sans signal ; `ends_at` nul rendu à `now` ; `failure_reason` du grand livre = texte libre du PSP rendu tel quel ; mot de passe commençant par `enc:v1:` → 500 au lieu de 422 ; kid hors AAD ; `from_address` et `smtp_username` en clair dans l'audit ; pgTAP non lancé (`pg_prove` absent) ; mot de passe en chaîne JS pour nodemailer (non effaçable) (ADR-322, ADR-325) | Non | Non | Missions F et H ; mission d'hébergement (KMS) |
-| OP-N284 | Back-office 14f, restes du contrat et des tests : rouge **pré-existant** de la matrice `x-roles` (`registerPersonalizedMedia`, `associateClaimCode` en 500), hors 14f ; noms Dart génériques des schémas en ligne (cosmétique) ; `media-isolation`, `payment-isolation` et `configuration-isolation` excluent les cinq opérations du prestataire (`OPERATOR_CONSOLE_OPERATIONS`) | Non | Non | Mission de correction des routes de personnalisation |
+| OP-N284 | Back-office 14f, restes du contrat et des tests : rouge **pré-existant** de la matrice `x-roles` (`registerPersonalizedMedia`, `associateClaimCode` en 500), hors 14f ; noms Dart génériques des schémas en ligne (cosmétique) ; `media-isolation`, `payment-isolation` et `configuration-isolation` excluent les cinq opérations du partenaire (`OPERATOR_CONSOLE_OPERATIONS`) | Non | Non | Mission de correction des routes de personnalisation |
 | OP-N285 | Back-office 14f : **levé le 07/12/2026 : `auth_time` vérifié en vrai, et enregistrement de bout en bout par le back-office fait**. Le relais juge la fraîcheur sur le jeton d'identité, l'API sur le jeton d'accès ; un jeton du flux direct (mot de passe) n'a `auth_time` ni dans l'un ni dans l'autre. Fait : `bash tools/keycloak/verifier-auth-time.sh presta.demo` (flux code + PKCE du client `cashless-back-office`, sans navigateur ni port 3100) : `auth_time` présent et identique dans les jetons d'identité et d'accès, rafraîchi par `prompt=login` (`1aa135cbf`). Puis essai de bout en bout fait le 07/12/2026 (accord du porteur, port 3100) : `apps/back-office/e2e/demo/op-n285.spec.ts`, Keycloak de démo réel, API et back-office de la branche sur une base de démo dédiée, aucune écriture en base ni recul d'horloge ; statuts du relais `[200, 401 REAUTH_REQUIRED, 200]` : enregistrement direct à la connexion, puis, après 5 min 10 s réelles, un seul refus, réauthentification `prompt=login&max_age=300`, mot de passe ressaisi (jamais conservé), un seul succès, sans boucle ; l'API a accepté le nouveau jeton d'accès (PUT 200). Limite connue : à l'essai, le relais refuse avant l'API (fraîcheur de session) ; la garde de l'API sur un jeton d'accès périmé reste prouvée par `recent-auth.spec.ts` | Non | Non (levé le 07/12/2026) | Fait |
-| OP-N286 | Back-office 14h : le journal d'audit de la plateforme (`listAuditEvents`, `PLATFORM_ADMIN`) ne lit que les lignes sans prestataire (`operator_id IS NULL`) ; **pas de lecture croisée** des lignes des prestataires (ADR-327) | Non | Non | Mission P (lecture croisée de l'audit par la plateforme) |
-| OP-N287 | Back-office 14h : le **compte SMS par prestataire n'existe pas** ; `getPlatformIdentitySettings` rend `per_operator_sms_account = false` et la chaîne de fournisseurs de SMS de la plateforme | Non | Non | Mission qui ajoutera un compte SMS par prestataire (décision du porteur) |
+| OP-N286 | Back-office 14h : le journal d'audit de la plateforme (`listAuditEvents`, `PLATFORM_ADMIN`) ne lit que les lignes sans partenaire (`operator_id IS NULL`) ; **pas de lecture croisée** des lignes des partenaires (ADR-327) | Non | Non | Mission P (lecture croisée de l'audit par la plateforme) |
+| OP-N287 | Back-office 14h : le **compte SMS par partenaire n'existe pas** ; `getPlatformIdentitySettings` rend `per_operator_sms_account = false` et la chaîne de fournisseurs de SMS de la plateforme | Non | Non | Mission qui ajoutera un compte SMS par partenaire (décision du porteur) |
 | OP-N288 | Back-office 14h : écrans MCH-06, MCH-08 et SUP-08 **non faits**, à reposer au porteur (besoin ou contrat absent) | Non | Non | Décision du porteur |
 | OP-N289 | Back-office 14h : fichiers à faire relire par une personne (règle 4) : `tools/contract-stability/contract-baseline.json` ; API `devices/admin/device-admin.service.ts` (`deviceScope`, portée `EVENT` du superviseur), `vendors/blocked-vendors.service.ts` (vendeurs bloqués, vue `vendor_public`), `audit/audit-read.service.ts` (choix du rôle de base de l'audit) ; la liste sera complétée par les lots 2 à 4 | Non | Non | Décision du porteur (relecture avant la fusion de la PR) |
 | OP-N290 | Back-office 14i : **première écriture du `SUPERVISOR`** (`takeStandCall`, `closeStandCall`) sur les appels des stands de l'événement de son rattachement, refusée si l'événement est `CLOSED` ; le terminal lit le **nom** du superviseur qui a pris l'appel (ADR-328) | Non | Non | Aucune : écart accepté (test de borne : `stand-calls.cases.ts`, matrice `x-roles`) |
 | OP-N291 | Back-office 14i : **droit de la plateforme sur `royalty_contest_delay`** (`setRoyaltyContestDelay`, `PLATFORM_ADMIN`, 1 à 90 jours, réauthentification, audit) (ADR-328) | Non | Non | Aucune : écart accepté (test de borne : matrice `x-roles`, pgTAP du lot 2) |
 | OP-N292 | Back-office 14i : la **redevance n'écrit rien** au grand livre ; la créance `L-PLT-REDEV` / `PLT_TAX` reste ouverte et `royalty_line` suit un paiement hors système ; **risque de double paiement** ou d'états divergents avec le versement `payout` au bénéficiaire `PLATFORM` (ADR-328) | Non | Non | Mission F (rapprochement de la redevance avec le versement) |
-| OP-N293 | Back-office 14i : `contract.platform_fee_mode` n'est lu par **aucune étape de clôture** (`PLATFORM_FEE` écrit quel que soit le mode) ; une ligne de redevance naît aussi pour un prestataire `INVOICED` (ADR-328) | Non | Non | Mission qui tient la clôture (G) ou F |
+| OP-N293 | Back-office 14i : `contract.platform_fee_mode` n'est lu par **aucune étape de clôture** (`PLATFORM_FEE` écrit quel que soit le mode) ; une ligne de redevance naît aussi pour un partenaire `INVOICED` (ADR-328) | Non | Non | Mission qui tient la clôture (G) ou F |
 | OP-N294 | Back-office 14i : le **délai de contestation de 15 jours est provisoire** (valeur par défaut non confirmée, `confirm_by` : porteur du projet, comme la levée automatique d'ADR-297) ; la contestation suspend la validation (écart avec ADR-297) | Non | Non | Confirmation du porteur |
 | OP-N295 | Back-office 14i : fichiers à faire relire par une personne (règle 4) : `tools/contract-stability/contract-baseline.json` et `x-roles/roles.json` ; migrations 0112 à 0114 et `packages/ledger-sql/post-roles.sql` (§ 20) ; API `stand-calls/` (périmètre du superviseur), `royalty/` (transitions, délai, rôle de base), `platform/closed-days/` ; la liste sera complétée par les lots 2 à 5 | Non | Non | Décision du porteur (relecture avant la fusion de la PR) |
 | OP-N296 | CI : job court (`leger`) au lieu de la CI complète quand tous les fichiers modifiés sont sous `apps/back-office/`, `docs/`, `kitty-specs/`, `tools/demo-back-office/` ou des `.md` de la racine (ADR-329) ; une dépendance indirecte d'une suite de l'API ou de la base vers ces fichiers ne serait vue qu'au push sur `main` | Non | Non | Aucune mission : revu au premier échec de `main` imputé à une PR passée en job court (`tools/ci/classer.test.mjs` fige la liste) |
@@ -286,16 +286,16 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N298 | Back-office 14k : les traductions **es, it, pt** sont produites sans relecture native ; une relecture par une personne de langue maternelle est exigée **avant la production** (C-007) | Non | Non | Décision du porteur (relecture native avant la production) |
 | OP-N299 | Back-office 14k : fichiers à faire relire par une personne (règle 4) : migration `0115_*` et `packages/ledger-sql/post-roles.sql` (§ 14k) ; API `identity/users/platform-admins.*`, services de liste des identifications et des dépôts ; `tools/contract-stability/contract-baseline.json` et `x-roles/roles.json` ; `apps/back-office/src/server/bff/operations.ts` | Non | Non | Décision du porteur (relecture avant la fusion de la PR) |
 | OP-N300 | Back-office 14k : **plafond du relais relevé à 256 Kio pour la seule opération `importDeviceJournal`** (SUP-04, 16 Kio ailleurs) ; risque de déni de service sur le relais du back-office (ADR-331) | Non | Non | Mission de recette (13) ou mission du relais (à proposer) : import par flux ou dépôt direct |
-| OP-N301 | Back-office 14k : **devise du plafond de remboursement en espèces au niveau prestataire** (WP12) : aucune source de devise au contrat à ce niveau ; le montant est saisi en unités mineures de la devise de chaque événement | Non | Non | Un champ de devise au contrat ou une règle explicite (décision du porteur) |
+| OP-N301 | Back-office 14k : **devise du plafond de remboursement en espèces au niveau partenaire** (WP12) : aucune source de devise au contrat à ce niveau ; le montant est saisi en unités mineures de la devise de chaque événement | Non | Non | Un champ de devise au contrat ou une règle explicite (décision du porteur) |
 | OP-N302 | Back-office 14k (WP20) : **règles de l'API recopiées dans l'écran sans garde de dérive** (15 lignes « API » de `approvals/action-roles.ts`), droits à versement lus sur une page, `lotGate` sous filtre de statut, historique des attributions retirées non affiché ; l'API reste juge, aucun droit élargi | Non | Non | Test de dérive contre `apps/api` (source unique des règles, avec la source unique de la 14f) ; pagination complète |
 | OP-N303 | Back-office 14m : **annulation hors délai décidée par un seul `SUPERVISOR` réauthentifié**, sans plafond ni seconde validation (SUP-08, ADR-333) | Non | Non | Aucune : écart accepté (tests de borne : intégration `sale-reversal-requests`, pgTAP) |
 | OP-N304 | Back-office 14m : **déblocage d'un portefeuille réservé à deux `OPERATOR_ADMIN`**, `ORGANIZER_ADMIN` perd le droit (renforce) ; tests et écrans figés à adapter (OPE-14, ADR-334) | Non | Non | Sans objet (renforcement ; tests de borne : API, base, dérive WP14) |
 | OP-N305 | Back-office 14m : **anneau de clés SMTP/SMS copié dans le processus `notifier`** : secret plus exposé (COM-08, ADR-335) | Non | Non | Mission à proposer : secrets d'envoi sous KMS (comme ADR-322) |
 | OP-N306 | Back-office 14m : **secret SMS scellé par l'anneau SMTP**, sans KMS ; même dette qu'ADR-322 (PLT-09, ADR-336) | Non | Non | Mission à proposer : KMS pour les secrets d'envoi |
-| OP-N307 | Back-office 14m : **compte SMS réglé par la plateforme** et non par le prestataire (écart à la SPEC 2.0, modifie ADR-288) (PLT-09, ADR-336) | Non | Non | Décision du porteur (retour au prestataire) ; test de borne : seul `PLATFORM_ADMIN` écrit |
+| OP-N307 | Back-office 14m : **compte SMS réglé par la plateforme** et non par le partenaire (écart à la SPEC 2.0, modifie ADR-288) (PLT-09, ADR-336) | Non | Non | Décision du porteur (retour au partenaire) ; test de borne : seul `PLATFORM_ADMIN` écrit |
 | OP-N308 | Back-office 14m : **SMS comme canal des rappels** (absent de la SPEC 2.0, modifie ADR-306) ; contenu minimal sans donnée de festivalier ; fournisseur réel à choisir (COM-08, ADR-335) | Non | Non | Choix du fournisseur par le porteur ; adaptateur réel (faux refusé en production) |
-| OP-N309 | Back-office 14m : **lecture de l'audit d'un prestataire par la plateforme** (COM-06, ADR-337) ; la trace est imposée par le code, pas par la base | Non | Non | Aucune : écart accepté (tests : sans motif 422, sans réauthentification 401, jamais sans trace) |
-| OP-N310 | Back-office 14m : **lectures élargies** : versements et administrateurs du commerçant, solde du compte d'attente, file SUP-08 lue par l'organisateur et le prestataire, agrégats de la plateforme (ADR-338) | Non | Non | Aucune : écart accepté (tests de borne : isolement par opération) |
+| OP-N309 | Back-office 14m : **lecture de l'audit d'un partenaire par la plateforme** (COM-06, ADR-337) ; la trace est imposée par le code, pas par la base | Non | Non | Aucune : écart accepté (tests : sans motif 422, sans réauthentification 401, jamais sans trace) |
+| OP-N310 | Back-office 14m : **lectures élargies** : versements et administrateurs du commerçant, solde du compte d'attente, file SUP-08 lue par l'organisateur et le partenaire, agrégats de la plateforme (ADR-338) | Non | Non | Aucune : écart accepté (tests de borne : isolement par opération) |
 | OP-N311 | Back-office 14m : **code d'activation du caissier** (secret d'authentification nouveau, empreinte HMAC à clé dédiée) ; activation, PIN et session à la mission E (ORG-12, ADR-339) | Non | Non | Mission E (activation) ; test : code absent des journaux, de l'audit et des réponses rejouées |
 | OP-N312 | Back-office 14m : **livraison « au moins une fois »** des e-mails et SMS (doublon possible après un plantage entre envoi et marquage) ; limite sans affaiblissement de sécurité (COM-08, ADR-335) | Non | Non | Mission à proposer : envoi idempotent côté fournisseur |
 | OP-N313 | Back-office 14m : **aucun adaptateur SMS réel** : en production, tout processus qui charge `SmsModule` (le `notifier` **et l'API publique**) refuse de démarrer tant qu'aucun adaptateur réel n'a d'essai consigné ; `sms.operator` hors `PRODUCTION_ENABLED_SERVICES` (règle 2 ; COM-08, PLT-09, ADR-340) | Non | **Oui** | Choix du fournisseur par le porteur, adaptateur réel essayé (compte rendu sous `docs/essais/`), puis ajout de `sms.operator` à `PRODUCTION_ENABLED_SERVICES` par une PR relue par une personne ; test : `apps/api/test/unit/notifier/notifier-production.spec.ts` |
@@ -305,9 +305,9 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N317 | Mission W : **jeton d'accès WhatsApp de longue durée en variable d'environnement** (`WHATSAPP_ACCESS_TOKEN`, jeton d'utilisateur système), sans coffre ni rotation automatique ; secret plus exposé que dans un coffre (comme `SMTP_KEYRING`, ADR-322) ; jamais journalisé ni rendu (ADR-342) | Non | Non | Mission d'hébergement (coffre de secrets) ; tests : `whatsapp-production.spec.ts`, `whatsapp-adapter.spec.ts` |
 | OP-N318 | Mission W : **numéro de test du compte développeur Meta** : destinataires à déclarer chez Meta, modèles à faire approuver, débit limité ; aucun message de production tant que `whatsapp` n'est pas dans `PRODUCTION_ENABLED_SERVICES` (aucun essai réel consigné) (ADR-342) | Non | **Oui** (WhatsApp réel) | Essai réel `npm run essai -w @cashless/api -- whatsapp` consigné sous `docs/essais/whatsapp.json`, puis ajout de `whatsapp` à la liste par une PR relue par une personne ; test : `production-enabled.spec.ts`, `whatsapp-production.spec.ts` |
 | OP-N319 | Mission W : **livraison « au moins une fois » des notifications WhatsApp** et **corps bruts des statuts conservés 30 jours** (`whatsapp_webhook_receipt`, numéros de destinataires dans le corps, purge bornée à chaque réception) (ADR-343) | Non | Non | Mission à proposer : envoi idempotent ; purge planifiée ; test de borne : `webhook.spec.ts` (rétention), `consignation-w.spec.ts` |
-| OP-N320 | Mission W : **OP-N313 N'EST PAS levé** : le SMS (principal, repli, SMS du prestataire) reste factice ; WhatsApp ne remplace le SMS qu'en tête de chaîne ; en production le SMS reste refusé (règle 2) (ADR-342) | Non | **Oui** | Fournisseur SMS choisi et essayé (OP-N313) ; test : `notifier-production.spec.ts`, `production-guard.spec.ts` |
+| OP-N320 | Mission W : **OP-N313 N'EST PAS levé** : le SMS (principal, repli, SMS du partenaire) reste factice ; WhatsApp ne remplace le SMS qu'en tête de chaîne ; en production le SMS reste refusé (règle 2) (ADR-342) | Non | **Oui** | Fournisseur SMS choisi et essayé (OP-N313) ; test : `notifier-production.spec.ts`, `production-guard.spec.ts` |
 | OP-N321 | Démo locale : **Stripe et Wave réels avec les clés de production de Xaamga Ticket** (coffre fichier `~/.cashless-secrets/coffre-psp`, hors dépôt) sur l'API de démo exposée par ngrok : un compte de démo peut aller jusqu'au paiement réel (ADR-345) | Non | **Oui** (écart de sécurité accepté le 10/12/2026) | Démo sur AWS avec des clés de test, ou fin de la démo locale ; tests : `provider-modes.spec.ts`, `psp-dev-simulation-real-adapter.spec.ts` |
-| OP-N322 | Comptes du personnel créés par le back-office (ADR-346) : **compte de service Keycloak `manage-users` sur tout le royaume**, secret en variable d'environnement ; mot de passe provisoire montré une fois et remis à la main ; création sans plafond par les administrateurs d'organisateur ou de prestataire ; aucun essai réel consigné (`identity.keycloak-admin` refusé en production) | Non | **Oui** (écart de sécurité accepté le 10/12/2026) | Coffre et permissions fines limitées au groupe du personnel, invitation (mission E, hébergement) ; test : `staff-accounts.spec.ts` (unitaire et intégration) |
+| OP-N322 | Comptes du personnel créés par le back-office (ADR-346) : **compte de service Keycloak `manage-users` sur tout le royaume**, secret en variable d'environnement ; mot de passe provisoire montré une fois et remis à la main ; création sans plafond par les administrateurs d'organisateur ou de partenaire ; aucun essai réel consigné (`identity.keycloak-admin` refusé en production) | Non | **Oui** (écart de sécurité accepté le 10/12/2026) | Coffre et permissions fines limitées au groupe du personnel, invitation (mission E, hébergement) ; test : `staff-accounts.spec.ts` (unitaire et intégration) |
 | OP-N323 | Identifiants PSP saisis dans le back-office et déposés par l'API dans le coffre (ADR-348) : **le secret transite par le navigateur et l'API**, l'API **gagne le droit de créer des secrets** (`CreateSecret` sur `psp/*`), secrets orphelins sans nettoyage, pas de réauthentification récente exigée | Non | **Oui** (écart de sécurité accepté le 11/12/2026) | Droit IAM restreint et audité, nettoyage des orphelins, réauthentification (hébergement, connexion du personnel) ; test : `psp-secret-store-write.spec.ts`, `psp-secrets.spec.ts` |
 | OP-N324 | Mission C : **clé de chiffrement des photos de reçus « Autre » dans la configuration du processus public** (`RECEIPT_KEYRING`, ADR-352), comme les IBAN ; quiconque lit cette configuration et la base lit les photos | Non | **Oui** (écart de sécurité accepté le 11/12/2026) | Mission d'hébergement : clé tenue par le KMS ; tests de borne : lecture réservée à `ORGANIZER_ADMIN` et `OPERATOR_ADMIN`, démarrage refusé en production sans anneau |
 | OP-N325 | Mission C : **photo d'un achat « Autre » jamais rapproché ni passé en perte gardée sans limite** (la preuve d'un écart ouvert n'est pas effacée, ADR-352) | Non | **Oui** (donnée personnelle sans durée maximale) | Porteur, avec le juriste : durée maximale de garde ; puis borne codée |
@@ -317,19 +317,19 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N329 | Mission K : **cinq routes du personnel hors de la garde d'idempotence RISK-2** (enregistrement d'idempotence hors de la transaction métier), écart accepté par le porteur le 13/12/2026 (ADR-356) | Non | Non | Mission à fixer par le porteur ; test : `RISK2_EXCEPTIONS` (liste fermée de 5) dans `idempotency-guard.spec.ts`, vide à la levée |
 | OP-N330 | Mission K : **fonctions DEFINER du personnel (`staff_*`) et `customer_phone_apply` : la base croit l'API sur l'identité de l'appelant** (limite héritée des `ops_*`), consignée à la revue post-fusion le 13/12/2026 (ADR-357) | Non | Non | Mission à fixer par le porteur, avec les `ops_*` ; tests : `tests_execute_grants.sql`, `tests_user_profile_functions.sql` (EXECUTE à `cashless_app` seul) |
 | OP-N331 | Mission E : **portée `EVENT` de `SUPERVISOR` et `CASHIER` imposée par l'API, contrainte en base inchangée**, écart accepté par le porteur le 13/12/2026 (ADR-358) | Non | Non | Mission à fixer par le porteur ; condition : `role_assignment_role_scope` n'accepte plus `ORGANIZER` pour ces rôles. ; tests : pgTAP `tests_role_scope_bound.sql` (aucune ligne active `ORGANIZER` pour ces rôles ; liste des portées figée) ; Jest : `grantRole` portée `ORGANIZER` → `422`. |
-| OP-N332 | Mission E : **compte de service Keycloak élargi à la désactivation, la réactivation et au PIN du personnel**, écart accepté par le porteur le 13/12/2026 (ADR-359) | Non | Non | Mission à fixer par le porteur ; condition : un compte de service par prestataire, ou opérations portées par Keycloak lui-même. ; tests : `staff-accounts.spec.ts` : liste fermée des chemins et méthodes ; essai du royaume : refus sur un compte hors du groupe du personnel. |
+| OP-N332 | Mission E : **compte de service Keycloak élargi à la désactivation, la réactivation et au PIN du personnel**, écart accepté par le porteur le 13/12/2026 (ADR-359) | Non | Non | Mission à fixer par le porteur ; condition : un compte de service par partenaire, ou opérations portées par Keycloak lui-même. ; tests : `staff-accounts.spec.ts` : liste fermée des chemins et méthodes ; essai du royaume : refus sur un compte hors du groupe du personnel. |
 | OP-N333 | Mission E : **PIN des caissiers et superviseurs vérifié dans un royaume Keycloak dédié, par échange direct**, écart accepté par le porteur le 13/12/2026 (ADR-360) | Non | Non | Mission à fixer par le porteur ; condition : le terminal s'authentifie lui-même chez Keycloak ; tests : `terminal-realm.spec.ts` : `cashless-terminal-session` et `cashless-terminal-approval` seuls clients à *direct grant*, aucun autre flux ; Jest : essai compté avant l'appel, 0 dépassement sur 20 essais parallèles. |
 | OP-N334 | Mission E : **jeton du caissier lié au terminal en base, et non par certificat (RFC 8705)**, écart accepté par le porteur le 13/12/2026 (ADR-361) | Non | Non | Mission à fixer par le porteur ; condition : jetons de personne émis avec `cnf.x5t#S256` et vérifiés. ; tests : Jest : jeton présenté par un autre terminal → `401` ; passerelle : idem sur `edge_staff_session`. |
 | OP-N335 | Mission E : **jeton d'approbation signé par Keycloak, liaison à l'action tenue en base**, écart accepté par le porteur le 13/12/2026 (ADR-362) | Non | Non | Mission à fixer par le porteur ; condition : claims `act`/`act_hash` signés par le serveur d'identité. ; tests : Jest : jeton sans liaison, d'une autre action, d'un autre corps ou de la même personne → `403 APPROVAL_INVALID` ; pgTAP : écriture de `approval_token_grant` par fonction DEFINER seule. |
 | OP-N336 | Mission E : **valideur sur terminal : `SUPERVISOR` seul** ; la SPEC 2.0 §3.4 admet aussi l'`ORGANIZER_ADMIN`, qui n'a pas de PIN ; écart de forme, sans affaiblissement, décidé par le porteur le 13/12/2026 (`DM-01M9R3YFDDBRMMWMZQAGHPH3SD`) | Non | Non | Mission à fixer par le porteur ; condition : PIN de l'`ORGANIZER_ADMIN` choisi au back-office ; test : `createApprovalToken` pour un `ORGANIZER_ADMIN` → `403` |
-| OP-N337 | Mission E : **déblocage d'un vendeur par tout `SUPERVISOR` d'un événement de l'organisateur** (pas de lien vendeur → événement en base), décidé par le porteur le 14/12/2026 (ADR-363) | Non | Non | Mission à fixer par le porteur ; condition : lien commerçant → événement en base ; tests pgTAP : superviseur d'un autre organisateur, prestataire, événement clos, ou personne bloquée elle-même → refus |
+| OP-N337 | Mission E : **déblocage d'un vendeur par tout `SUPERVISOR` d'un événement de l'organisateur** (pas de lien vendeur → événement en base), décidé par le porteur le 14/12/2026 (ADR-363) | Non | Non | Mission à fixer par le porteur ; condition : lien commerçant → événement en base ; tests pgTAP : superviseur d'un autre organisateur, partenaire, événement clos, ou personne bloquée elle-même → refus |
 | OP-N338 | Mission E : **`staff_mirror_mark_synced` hors de la liste fermée E12**, EXECUTE à `cashless_maint` seul, accepté par le porteur le 14/12/2026 (ADR-364) | Non | Non | Pas de levée prévue ; test : `tests_execute_grants.sql` échoue si un autre rôle reçoit EXECUTE |
-| OP-N339 | Mission E : **`staff_mirror_subject`** (sujet Keycloak du miroir lisible par l'API, prestataire de la session seul) hors de la liste fermée E12, accepté par le porteur le 14/12/2026 (ADR-365) | Non | Non | Pas de levée prévue ; tests : `tests_staff_login.sql` (autre prestataire → `NULL`), `tests_execute_grants.sql` |
+| OP-N339 | Mission E : **`staff_mirror_subject`** (sujet Keycloak du miroir lisible par l'API, partenaire de la session seul) hors de la liste fermée E12, accepté par le porteur le 14/12/2026 (ADR-365) | Non | Non | Pas de levée prévue ; tests : `tests_staff_login.sql` (autre partenaire → `NULL`), `tests_execute_grants.sql` |
 | OP-N340 | Mission E : **code d'accès du caissier en personne seulement** ; `SMS` et `EMAIL` → `409` (ADR-366), décidé par le porteur le 14/12/2026 | Non | Non | WP14 ou mission W ; condition : `code` facultatif au contrat, file de notification ; test Jest : `SMS`/`EMAIL` → `409`, aucun code émis |
 | OP-N341 | Mission E : **déblocage depuis un terminal sans session** (`unlockVendor`, `unlockCashier`) : reste le jeton du `SUPERVISOR` lié en base à l'action, au corps et au terminal, décidé par le porteur le 14/12/2026 (ADR-367) | Non | Non | Pas de levée prévue ; tests : `vendor-unlock.spec.ts`, `cashier-unlock.spec.ts` (jeton d'un autre terminal, d'une autre action → `403 APPROVAL_INVALID`) |
 | OP-N342 | Mission E : **mode du PIN d'un vendeur à plusieurs participations** : `SELF_CHOSEN` si toutes les participations non closes le demandent, sinon `GENERATED`, décidé par le porteur le 14/12/2026 (ADR-368) | Non | Non | Pas de levée prévue ; test : `vendors.spec.ts` |
-| OP-N343 | Mission E : **`staff_login_state`** (état de connexion du personnel, lecture seule, prestataire de la session) hors de la liste fermée E12, accepté par le porteur le 14/12/2026 (ADR-369) | Non | Non | Pas de levée prévue ; tests : `tests_staff_login.sql`, `tests_execute_grants.sql` |
-| OP-N344 | Mission E : **réactivation d'une personne par un `PLATFORM_ADMIN`, bornée aux personnes dont il gère tous les rôles** (aujourd'hui `OPERATOR_ADMIN` seul) : droit ajouté à `user_reactivate`, décidé par le porteur le 15/12/2026 (ADR-371) | Non | Non | Pas de levée prévue ; tests : pgTAP `tests_platform_reactivate.sql` (toute autre cible → `CL001`, sans oracle), `staff-rights-matrix.spec.ts` **Revue post-fusion du 15/12/2026 (DRIFT-1)** : en base, sans session de prestataire (`app.operator_id` vide), `user_scope_check` donne `MANAGES` à un `PLATFORM_ADMIN` pour toute cible ayant un rôle `OPERATOR_ADMIN`, même avec d'autres rôles : la borne ne tient que par l'API, qui pose toujours le prestataire ; **levé le 16/12/2026 par la mission AU (WP02, migration `0134`, renforcement)** : la borne tient en base sans session de prestataire ; test `tests_au_corrections.sql`. |
+| OP-N343 | Mission E : **`staff_login_state`** (état de connexion du personnel, lecture seule, partenaire de la session) hors de la liste fermée E12, accepté par le porteur le 14/12/2026 (ADR-369) | Non | Non | Pas de levée prévue ; tests : `tests_staff_login.sql`, `tests_execute_grants.sql` |
+| OP-N344 | Mission E : **réactivation d'une personne par un `PLATFORM_ADMIN`, bornée aux personnes dont il gère tous les rôles** (aujourd'hui `OPERATOR_ADMIN` seul) : droit ajouté à `user_reactivate`, décidé par le porteur le 15/12/2026 (ADR-371) | Non | Non | Pas de levée prévue ; tests : pgTAP `tests_platform_reactivate.sql` (toute autre cible → `CL001`, sans oracle), `staff-rights-matrix.spec.ts` **Revue post-fusion du 15/12/2026 (DRIFT-1)** : en base, sans session de partenaire (`app.operator_id` vide), `user_scope_check` donne `MANAGES` à un `PLATFORM_ADMIN` pour toute cible ayant un rôle `OPERATOR_ADMIN`, même avec d'autres rôles : la borne ne tient que par l'API, qui pose toujours le partenaire ; **levé le 16/12/2026 par la mission AU (WP02, migration `0134`, renforcement)** : la borne tient en base sans session de partenaire ; test `tests_au_corrections.sql`. |
 | OP-N345 | Audit AU-1 : **règlement, clôture et plafonds hors ligne à deux : la règle est tenue par l'API, pas par la base** (comme `EVENT_GO_LIVE`) (ADR-373) | Non | Non | À accepter ou à renforcer par le porteur ; tests : `events/status.spec.ts`, `offline/policy.spec.ts` |
 | OP-N346 | Audit AU-3 : **un administrateur d'organisateur peut désactiver définitivement son personnel**, sans seconde personne ni réactivation (ADR-374) | Non | Non | **Sans objet** : remplacé par `disableUser`/`enableUser` de la mission E (reprise de la PR #68, 15/12/2026) |
 | OP-N347 | Audit AU-3 : **renvoi d'invitation sans limite de fréquence**, et envoi par e-mail à configurer dans Keycloak (ADR-375) | Non | Non | SMTP avant le premier événement ; limite à revoir ; test : `identity/users.spec.ts` |
@@ -341,19 +341,19 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N353 | Mission AU : **les caisses du superviseur (SUP-09, CU-19) restent à 3 clics** au lieu de deux (NFR-001, SC-003) : la barre ne les propose que depuis une page d'événement ; dette de navigation acceptée par le porteur le 16/12/2026, sans effet sur la sécurité | Non | Non | Mission ultérieure : la coque ou l'accueil SUP-01 connaît l'événement du superviseur ; test : `test/ui/nav/two-clicks.test.ts` (fige 3, échoue si l'écart change) |
 | OP-N354 | **TRANCHÉ le 18/12/2026 (audit, D-014 : grand livre créé à l'acceptation du contrat, SPEC §4.4).** À coder par la mission v3. Revue de la spécification v3 : **grand livre créé avec l'événement**, alors que le détenteur des fonds n'est connu qu'à l'acceptation du contrat (`ledger.funds_holder_id` non nul, `Event.ledger_id` requis, `createEvent`) ; conseil : créer le grand livre à l'acceptation | Oui (schéma SQL, `createEvent`) | Oui | Porteur du projet |
 | OP-N355 | **TRANCHÉ le 18/12/2026 (audit, D-015 : gardé si même pays et même détenteur du guichet, SPEC §4.2 et §4.4).** À coder par la mission v3. Revue v3 : **`wallet_scope = ORGANIZER`** (un grand livre pour plusieurs événements) face à un contrat, un détenteur et une devise par événement ; conseil : même pays et même détenteur pour tous les événements d'un grand livre d'organisateur | Oui (schéma SQL) | Oui | Porteur du projet |
-| OP-N356 | Revue v3 : **pays de l'organisateur et pays de l'événement** (`party.country_code`, `event.country_code`) sans règle entre eux ; un prestataire peut-il opérer dans tous les pays ayant un profil ? | Non | Oui | Porteur du projet |
-| OP-N357 | **TRANCHÉ le 18/12/2026 (audit, D-020 : retrait ou refus permis avant `LIVE` si toutes les écritures sont annulées, SPEC §4.3).** À coder par la mission v3. Revue v3 : **retrait ou refus d'un événement déjà accepté qui a des écritures** (préchargements après l'acceptation du contrat) ; jusqu'à quand le prestataire peut refuser (ADR-390) | Oui (`withdrawEventPublication`, `refuseEvent`) | Oui | Porteur du projet |
+| OP-N356 | Revue v3 : **pays de l'organisateur et pays de l'événement** (`party.country_code`, `event.country_code`) sans règle entre eux ; un partenaire peut-il opérer dans tous les pays ayant un profil ? | Non | Oui | Porteur du projet |
+| OP-N357 | **TRANCHÉ le 18/12/2026 (audit, D-020 : retrait ou refus permis avant `LIVE` si toutes les écritures sont annulées, SPEC §4.3).** À coder par la mission v3. Revue v3 : **retrait ou refus d'un événement déjà accepté qui a des écritures** (préchargements après l'acceptation du contrat) ; jusqu'à quand le partenaire peut refuser (ADR-390) | Oui (`withdrawEventPublication`, `refuseEvent`) | Oui | Porteur du projet |
 | OP-N358 | **En partie tranché (phase 3, C-D04-008) : avant `LIVE`, la loi l'emporte et le contrat se renégocie (SPEC §4.3) ; reste le cas d'un événement déjà `LIVE`, au juriste.** Revue v3 : **contrat accepté contredit par une nouvelle version du profil de législation** (ADR-388) | Non | Oui | Porteur du projet, avec le juriste |
 | OP-N359 | **TRANCHÉ le 18/12/2026 (audit, D-016 : date annuelle, 31 janvier par défaut, SPEC §4.2 et §12.1).** À coder par la mission v3. Revue v3 : **nature de `uv_deadline`** : date fixe ou délai depuis l'émission (ADR-389) | Oui (réglage de la plateforme) | Oui | Porteur du projet |
 | OP-N360 | Revue v3 : **taux UV/devise hors XOF** : 1 UV = 1 FCFA n'est posé que pour la base XOF ; plafonds du profil en UV (ADR-389) | Non | Oui (hors XOF) | Porteur du projet |
 | OP-N361 | Revue v3 : **approbation à deux personnes (ADR-74) conservée sur les nouvelles versions de contrat** après un refus (`createEventContractVersion`, action `CONTRACT_VERSION`) ; la retirer affaiblirait un contrôle de sécurité : décision du porteur avant tout codage | Non | Non | Porteur du projet |
-| OP-N362 | **TRANCHÉ le 18/12/2026 (audit, D-025 : plafonds en vigueur recopiés dans chaque événement non clos, ADR-393).** À coder par la mission v3. Revue v3 (ADR-393) : **migration des politiques hors ligne existantes** vers le plafond du prestataire par événement (le plafond posé aujourd'hui par prestataire, et le niveau `ORGANIZER` retiré) ; conseil : recopier le plafond du prestataire sur chaque événement existant, et la politique `ORGANIZER` dans chaque événement qui n'a pas sa propre valeur | Oui (migration) | Oui | Porteur du projet |
+| OP-N362 | **TRANCHÉ le 18/12/2026 (audit, D-025 : plafonds en vigueur recopiés dans chaque événement non clos, ADR-393).** À coder par la mission v3. Revue v3 (ADR-393) : **migration des politiques hors ligne existantes** vers le plafond du partenaire par événement (le plafond posé aujourd'hui par partenaire, et le niveau `ORGANIZER` retiré) ; conseil : recopier le plafond du partenaire sur chaque événement existant, et la politique `ORGANIZER` dans chaque événement qui n'a pas sa propre valeur | Oui (migration) | Oui | Porteur du projet |
 | OP-N363 | **TRANCHÉ le 18/12/2026 (audit, D-017 : fenêtre, terminal et vendeur contrôlés à la synchronisation, sync_protocol §7.2).** À coder par la mission v3. Revue des ventes : **annulation hors ligne**, le serveur doit-il contrôler la fenêtre de 15 min et le vendeur à la synchronisation ? (`sync_protocol.md` §5.4 et §7.2 ne contrôlent que l'existence de la vente visée ; en ligne la fenêtre est comptée depuis l'enregistrement par la base) | Oui (traitement des lots) | Oui | Porteur du projet |
 | OP-N364 | **TRANCHÉ le 18/12/2026 (audit, D-018 : vente acceptée avec anomalie, SPEC §9.6).** À coder par la mission v3. Revue des ventes : **vente hors ligne dont les lignes de catalogue sont invalides** (prix ou taux périmé, somme différente du montant) : accepter avec anomalie, rejeter (`SALE_LINES_INVALID`, commerçant non garanti) ou accepter au montant seul | Oui (traitement des lots) | Oui | Porteur du projet |
 | OP-N365 | **TRANCHÉ le 18/12/2026 (audit, déjà tranché par l'ADR-123 : 422 partout ; deux opérations du contrat à corriger).** À coder par la mission v3. Revue des ventes : **code HTTP de `REVERSAL_NOT_ALLOWED` (`CL036`)** : 422 dans le catalogue d'erreurs et `reversePayment`, 409 dans `createSaleReversalRequest` et `validateSaleReversalRequest` | Non | Non | Porteur du projet |
 | OP-N366 | **TRANCHÉ le 18/12/2026 (audit, D-019 : en ligne, `LIVE` et `CLOSING` ; SPEC §3.4).** À coder par la mission v3. Revue des ventes : **statuts d'événement où une annulation de vente faite en ligne est refusée** (demande du terminal : `LIVE` seul ; validation : `LIVE` et `CLOSING` ; back-office à deux personnes : rien d'écrit ; §12.1 et `sync_protocol.md` §7.2 : refus dès `SETTLING`) | Oui (`reversePayment`, demandes d'annulation) | Non | Porteur du projet |
 | OP-N367 | Revue post-fusion de AU : **recherche d'un bracelet sans lien vers sa fiche** (SUP-06, alors que le poste de supervision renvoie à la fiche pour la réintégration) et **message « Le solde est insuffisant. »** à la confirmation d'un versement sans consigne (défauts trouvés par WP19) | Non | Non | À rattacher à une mission par le porteur ; test à écrire avec la correction (scénarios CU-19 et CU-16) |
-| OP-N368 | Revue post-fusion de AU : **le versement au prestataire solde exactement ses droits regroupés (un seul lot à la fois)** et **un lot en Wave est refusé à l'exécution si le grand livre n'a pas de compte Wave** (WP19) | Non | Non | À rattacher à la mission F (calendrier des versements) ou à une mission de finition ; test : scénario CU-16 |
+| OP-N368 | Revue post-fusion de AU : **le versement au partenaire solde exactement ses droits regroupés (un seul lot à la fois)** et **un lot en Wave est refusé à l'exécution si le grand livre n'a pas de compte Wave** (WP19) | Non | Non | À rattacher à la mission F (calendrier des versements) ou à une mission de finition ; test : scénario CU-16 |
 | OP-N369 | Revue post-fusion de AU : **textes et règles à aligner** : clés brutes de la fiche d'un profil de législation, 27 codes d'audit sans libellé, pas d'état « invité » (CU-02), nom attendu absent (CU-06, CU-15), textes de scénario périmés (CU-05, CU-11) ; ADR-377 dit « au moins une participation `INTERNAL` » alors que le code n'exige que l'absence d'`EXTERNAL` pour les vendeurs ; idempotence de `vendor-pin` en mémoire du processus, sans ADR propre | Non | Non | Mission de finition ; corriger l'ADR-377 ou aligner le code avec le test pgTAP lecture contre écriture (ADR-377) |
 | OP-N370 | Revue post-fusion de AU : **limites du banc d'audit** : CU-28 (`ISSUANCE_COVERAGE_GAP`, accepté 16/12/2026), CU-10, CU-13, CU-14, CU-29, CU-31 partiels ; écritures directes en base du banc (consignées) ; refus de production de `seed-activite.ts` sans test propre ; `a11y-PLT.json` non résumé | Non | Non | Pas de levée prévue pour CU-28 ; ajouter un test du refus de production du seed |
 | OP-N371 | Audit (D-011, ADR-398) : **un seul `ORGANIZER_ADMIN` engage l'organisateur** en acceptant le contrat ; risque accepté par le porteur le 18/12/2026, réduit par la réauthentification récente et le journal | Non | Non | Mission v3 (tests de borne) ; aucune levée prévue |
@@ -412,7 +412,7 @@ Aucun depuis le 2 octobre 2026 (OP-B1 : ADR-70 ; OP-B2 : ADR-66).
 ### OP-N9 — Contestations de paiement par carte
 
 - **Question.** Qui supporte une recharge par carte contestée quand le portefeuille est déjà dépensé ?
-- **Options.** A : l'organisateur. B : le prestataire. C : selon le contrat. D : selon le contrat, avec une part au commerçant.
+- **Options.** A : l'organisateur. B : le partenaire. C : selon le contrat. D : selon le contrat, avec une part au commerçant.
 - **Recommandation.** C, l'organisateur par défaut, avec 3-D Secure obligatoire, un plafond de recharge par carte et par jour, et une alerte quand plusieurs cartes rechargent le même portefeuille. Le contrat doit porter la partie qui supporte les contestations.
 - **Statut.** **Tranché le 2 octobre 2026** (ADR-77) : option C (selon le contrat, organisateur par défaut, avec 3-D Secure, plafond par carte et par jour, alerte multi-cartes) ; contestation tardive écrite dans le grand livre verrouillé.
 - **Codé.** Le portefeuille est débité jusqu'à son solde et bloqué ; le reste va au compte de pertes de la partie désignée par `contract.chargeback_bearer`.
@@ -422,7 +422,7 @@ Aucun depuis le 2 octobre 2026 (OP-B1 : ADR-70 ; OP-B2 : ADR-66).
 - **Préalables.** Mesurer la latence depuis Dakar vers Paris, l'Irlande, Milan et Le Cap, sur les réseaux Orange, Free et Expresso (protocole du banc). Obtenir l'avis d'un juriste sur la localisation des données (CDP, BCEAO).
 - **Critère ajouté le 1er octobre 2026.** La région retenue DOIT proposer PostgreSQL 17 sur AWS RDS (ADR-55).
 - **Statut.** Provisoire le 1er octobre 2026 : Paris (`eu-west-3`), ADR-65, à confirmer après ces deux préalables. La seconde région des sauvegardes reste à choisir.
-- **Défaut codé.** Région paramétrable par prestataire, sauvegardes dans une seconde région. **Bloque la production.**
+- **Défaut codé.** Région paramétrable par partenaire, sauvegardes dans une seconde région. **Bloque la production.**
 
 ### OP-N12 — Durées de conservation des données
 
@@ -458,9 +458,9 @@ exploitation », qui ne sont pas des missions du découpage. Raisons :
 | Point | Dette | Risque si elle atteint la production | Garde en place | Levée par | Condition de levée |
 |---|---|---|---|---|---|
 | OP-N41 | Le service de clés est un faux (`apps/api/src/kms/fake-kms.ts`) : ses clés se dérivent d'une graine écrite dans le code | Tous les mots de passe de bracelets calculables par quiconque lit le code | Le faux refuse de se construire en production et la garde de démarrage refuse un processus qui le porte (`production-guard.spec.ts`) | **Mission 12b** (déplacée de la mission 7 le 29/10/2026, ADR-138) : adaptateur AWS KMS, une fois la région et les comptes arrêtés (OP-N11) (confirmé par le porteur le 15/10/2026 ; ADR-101) | Les ports `MacPort`, `DataKeyPort`, `DecryptPort`, `KeyAdminPort` ont une implémentation AWS, avec un rôle IAM par processus (§3.2) |
-| OP-N42 | L'identité du terminal est un faux qui croit des en-têtes ; aucune requête de terminal n'est signée | Quiconque se dit terminal obtient le mot de passe d'un bracelet et enregistre des lectures ; rejeu et falsification d'une lecture | Même garde de production ; le terminal annoncé est toujours relu en base (statut, prestataire) | Mission 5 (terminaux) | `DeviceIdentityPort` vérifie le jeton d'appareil, le mTLS et la signature de chaque requête ; le faux n'est plus câblé hors des tests |
+| OP-N42 | L'identité du terminal est un faux qui croit des en-têtes ; aucune requête de terminal n'est signée | Quiconque se dit terminal obtient le mot de passe d'un bracelet et enregistre des lectures ; rejeu et falsification d'une lecture | Même garde de production ; le terminal annoncé est toujours relu en base (statut, partenaire) | Mission 5 (terminaux) | `DeviceIdentityPort` vérifie le jeton d'appareil, le mTLS et la signature de chaque requête ; le faux n'est plus câblé hors des tests |
 | OP-N43 | L'identité du festivalier est un faux qui croit des en-têtes (routes concernées complétées par le plan de la mission 5b, 22/10/2026 : `payPaymentRequest`, `createCustomerQrToken` ; 10/11/2026 : lectures `getMe`, `listMyWallets`, `listMyWalletTransactions`, `listMyMedia`, test `customer-app/me.spec.ts`) | Rattachement d'un bracelet à solde nul par un tiers qui connaît son code ; paiement QR depuis l'app impossible en production tant que le faux reste seul | Même garde de production ; le compte annoncé est relu en base ; un bracelet approvisionné exige toujours la confirmation au guichet | Mission 10 (app festivalier) | `CustomerIdentityPort` vérifie un jeton de compte festivalier ; le faux n'est plus câblé hors des tests | **Mise à jour du 10/11/2026 :** le jeton de compte est livré (`TokenCustomerIdentity`, ADR-180). En production l'identité par jeton ne croit plus les en-têtes (`production-guard.spec.ts`) ; hors production, les en-têtes ne sont admis que sans `Authorization` (un Bearer invalide donne 401, jamais de repli). Le démarrage en production reste refusé par le faux envoyeur de codes (OP-N120). **Mise à jour du 20/11/2026 (mission 10a) :** l'identification au guichet (ADR-227) et la rotation du secret des codes (OP-N47, ADR-228) sont livrées ; il reste l'envoi réel du code (OP-N120, mission 12b).
-| OP-N44 | Les rôles `cashless_tagkeys`, `cashless_perso`, `cashless_tagcheck`, `cashless_keyadmin` héritent de `PUBLIC` le droit d'exécuter les fonctions d'API du schéma de référence (même limite que `cashless_platform`, ADR-80) | Un processus des clés compromis peut appeler ces fonctions pour un prestataire dont il pose l'identifiant — ni plus ni moins que le rôle de l'API publique | Aucun droit direct sur les tables du grand livre (`tests_media_roles.sql`) ; chaque fonction commence par `assert_tenant` | **Mission 5**, avec OP-N59 : modification du générateur de la suite de référence du kit (`gen_tests.py`) (confirmé par le porteur le 15/10/2026 ; ADR-101) | La suite de référence n'exige plus `EXECUTE` pour `PUBLIC` ; les droits d'exécution sont accordés rôle par rôle |
+| OP-N44 | Les rôles `cashless_tagkeys`, `cashless_perso`, `cashless_tagcheck`, `cashless_keyadmin` héritent de `PUBLIC` le droit d'exécuter les fonctions d'API du schéma de référence (même limite que `cashless_platform`, ADR-80) | Un processus des clés compromis peut appeler ces fonctions pour un partenaire dont il pose l'identifiant — ni plus ni moins que le rôle de l'API publique | Aucun droit direct sur les tables du grand livre (`tests_media_roles.sql`) ; chaque fonction commence par `assert_tenant` | **Mission 5**, avec OP-N59 : modification du générateur de la suite de référence du kit (`gen_tests.py`) (confirmé par le porteur le 15/10/2026 ; ADR-101) | La suite de référence n'exige plus `EXECUTE` pour `PUBLIC` ; les droits d'exécution sont accordés rôle par rôle |
 | OP-N45 | Les routes de la mission sont servies par trois processus (`x-process` du contrat) ; rien, dans le dépôt, n'aiguille une requête vers le bon | Une route de clés exposée par erreur sur l'API publique répondrait 404 (elle n'y est pas chargée) ; le risque est une indisponibilité, pas une fuite | Test d'isolation : chaque opération n'est servie que par son processus | **Mission 13** (recette V1) : aiguillage décrit et vérifié sur l'environnement de recette (confirmé par le porteur le 15/10/2026 ; ADR-101) | L'aiguillage par chemin est décrit et déployé ; `POST /media/auth-keys` et `/media-personalizations` n'atteignent que leur processus |
 | OP-N46 | À la personnalisation, la signature d'originalité NXP est vérifiée par le poste, pas par le serveur, qui n'en garde que l'empreinte (comparée à chaque lecture) | Un poste compromis enregistre une puce contrefaite comme authentique | Rôle `PERSONALIZER` dédié ; toute personnalisation est tracée avec son auteur | **Mission 12** (app terminal), avec l'auditeur sécurité (ADR-44) (confirmé par le porteur le 15/10/2026 ; ADR-101) | Le kit fournit la clé publique NXP et des vecteurs de signature, et le serveur vérifie lui aussi |
 | OP-N47 | Changer `CLAIM_CODE_HMAC_KEY` invalide toutes les empreintes de codes existantes ; aucune procédure de rotation | Une fuite de ce secret ne se répare qu'en réimprimant les codes | Le secret est hors de la base, obligatoire en production, 32 octets au moins | **Mission 10** (app festivalier) : proposée par l'agent le 16/10/2026, **à confirmer par le porteur** (ADR-104) ; elle reprend les flux qui lisent ces empreintes (rattachement, code de confirmation, consultation anonyme) | **Ancienne condition, écartée par la décision du porteur du 20/11/2026 :** une procédure de rotation (double empreinte pendant une période) est écrite et testée : un code émis sous l'ancien secret se rattache pendant la période, plus après. **LEVÉ le 20/11/2026 par la mission 10a, par une rotation immédiate (aucune période de double empreinte).** Mécanisme réel : `CLAIM_CODE_HMAC_KEY_VERSION` ; colonnes `media.claim_key_version`, `claim_code.key_version`, `media_claim.key_version` et signatures versionnées (migration `0097`) ; une empreinte d'une autre version compte comme absente ; démarrage de l'API refusé si la version est inférieure à `claim_key_version_max()` ; `reissue_claim_codes` et `reissuable_media` ; rôle `cashless_claimadmin` (`post-roles.sql` §14) ; commande `apps/api/src/cli/reissue-claim-codes.ts` ; procédure `docs/procedure-rotation-codes-rattachement.md`. **Test de levée :** `apps/api/test/integration/media/claim-rotation.spec.ts` (ancien code refusé comme inconnu, NFR-002), `apps/api/test/integration/cli/reissue-claim-codes.spec.ts` (« SC-003 »), `packages/ledger-sql/tests/tests_claim_key_version.sql`. **Test de borne inversé :** un ancien code ne se rattache plus après la rotation (l'ancienne condition exigeait qu'il se rattache pendant la période) ; ces mêmes tests échouent si une période de double empreinte réapparaît. **Mutations :** voir ADR-228 et `docs/passation-10a/preuves.md` (FR-007, FR-008). Limites : OP-N167 |
@@ -468,12 +468,12 @@ exploitation », qui ne sont pas des missions du découpage. Raisons :
 | OP-N83 | CORRIGÉ en cycle 2 de WP14 (migration `0042`) : `wallet.other_block` tenu par le déclencheur `wallet_block_cause_guard` ; le déblocage « contestation » refuse (CL029) dès qu'une autre cause est active, quel que soit l'ordre | Un chemin de blocage qui écrirait `ACTIVE` lui-même lève aussi la contestation (comportement voulu : une personne habilitée de l'autre cause) | `unblock_wallet` refuse si `other_block` ; `block_wallet_after_chargeback` ne marque pas si `other_block` ; `tests_psp_topups.sql` (perte puis contestation, contestation puis perte, cause tierce puis deux contestations) ; `wallet-unblock.spec.ts` | Mission 13 (revue) | Un futur chemin de blocage (perte, fraude) à relire : il doit écrire `BLOCKED` sans annoncer l'origine « contestation » |
 | OP-N84 | LEVÉ le 29/10/2026 (WP14 cycle 2, décision du porteur) : `take_deposit(uuid,uuid)`, `refund_deposit(uuid,uuid)`, `refund_cash_due(...)` retirées de `post-roles.sql` (section 4) ; le moteur passe par `take_deposit_for_session`, `refund_deposit_for_session`, `refund_cash_due_for_session` et, sans compte désigné (mode `FROM_BALANCE`), par `take_deposit_from_balance` / `refund_deposit_from_balance` (0041) | Aucun : droit plus étroit que celui retiré | `tests_cash_psp_rights.sql` (`[A8-DETTE levée]` : EXECUTE refusé), `tests_execute_grants.sql`, `engine.spec.ts` (compte désigné refusé) | Levé | Aucune ; fonctions à faire relire par une personne |
 | OP-N85 | Reprise de la caution due : faite à l'écriture d'un crédit suivant, jamais seule | Un bracelet crédité sans sa caution due prise tant qu'aucun autre crédit n'arrive | Le travailleur de reprise (WP12) rejoue l'événement ; la caution est idempotente | Mission 13 (recette V1) | Reprise des cautions `DUE` par le travailleur, avec un test qui tue le processus entre COMMIT et `afterCommit` |
-| OP-N86 | `psp_poll_candidates` et `psp_events_to_retry` (toutes les recharges et notifications, tous prestataires) exécutables par `cashless_app` ; `psp-poller` sous `cashless_app` ; INSERT direct sur `anomaly` | Le processus public, si compromis, lit les recharges et notifications de tous les prestataires et écrit des anomalies arbitraires | `tests_cash_psp_rights.sql` (liste exacte des rôles qui exécutent les deux fonctions ; liste exacte des rôles ayant INSERT sur `anomaly`) | Mission 13 | Rôle dédié au `psp-poller` ; les deux fonctions et l'INSERT sur `anomaly` retirés à `cashless_app`, remplacés par une fonction de la base ; tests de borne inversés |
+| OP-N86 | `psp_poll_candidates` et `psp_events_to_retry` (toutes les recharges et notifications, tous partenaires) exécutables par `cashless_app` ; `psp-poller` sous `cashless_app` ; INSERT direct sur `anomaly` | Le processus public, si compromis, lit les recharges et notifications de tous les partenaires et écrit des anomalies arbitraires | `tests_cash_psp_rights.sql` (liste exacte des rôles qui exécutent les deux fonctions ; liste exacte des rôles ayant INSERT sur `anomaly`) | Mission 13 | Rôle dédié au `psp-poller` ; les deux fonctions et l'INSERT sur `anomaly` retirés à `cashless_app`, remplacés par une fonction de la base ; tests de borne inversés |
 | OP-N87 | Garde « aucune espèce sans session » (`posting_cash_desk_guard`, 0036) : `IF NOT FOUND THEN RETURN NEW` si la lecture de `cash_desk` ne voit rien | Propriétaire de la fonction soumis à la RLS : la garde laisse passer une écriture en espèces sans session | `tests_cash_psp_rights.sql` (le propriétaire de la fonction est superutilisateur ou BYPASSRLS) | Mission 13 | Rôle propriétaire vérifié au déploiement, ou garde qui refuse quand la recherche est impossible ; fichier à faire relire par une personne |
 | OP-N88 | Lecture des soldes avant `post_transaction` : `PURCHASE` sans verrou ; `CHARGEBACK` verrouillé par `wallet_topup_headroom` | Paiement par bracelet refusé à tort (« Solde interdit ») quand une dépense simultanée du même portefeuille passe entre la lecture et l'écriture ; interblocage possible, faible, pour la contestation (RETRY) | `chargeback-concurrency.spec.ts` (cas déterministe : contestation aboutie malgré une dépense validée entre lecture et écriture) ; aucun test pour `PURCHASE` | Mission 13 | Fonction SQL dédiée de verrouillage ordonné, test déterministe pour `PURCHASE` |
 | OP-N89 | `SignPort` et `DataKeyPort` du processus des snapshots en faux (mission 7) | Snapshots signés par une clé dérivée d'une graine du code : faux snapshots acceptés par les terminaux | Faux refusé au démarrage en production (`createKms`, `assertProcessIsSafe`) ; `403 OFFLINE_NOT_ALLOWED` sans clé `ACTIVE` | Mission 12b | Adaptateur AWS KMS (`kms:Sign`, `GenerateDataKey`, `Decrypt`), rôle IAM par processus, garde levée pour ces ports seulement |
 | OP-N90 | Numéro de lot laissé sans résultat final (`offline_batch_retry`) | Numéro jamais renvoyé : vente non écrite sans trou `SEQ_GAP` | Trace écrite par la base dans la transaction de l'opération ; clôture du lot refusée sans elle ; alerte à 24 h | Mission 13 (revue) | Aucune trace ouverte de plus de 24 h en recette ; test de borne inchangé |
-| OP-N91 | Lecture inter-prestataires des imports en cours par `cashless_app` ; deux `EXECUTE` de plus pour le signataire | Fuite de l'existence d'un import d'un autre prestataire si l'API était compromise ; signataire qui jette un brouillon valide | Fonction qui ne rend que `(import_id, operator_id)` ; traitement ensuite sous RLS ; jeter n'efface rien de publié et le brouillon est reconstruit | Mission 13 (revue) | Listes d'`EXECUTE` figées inchangées ; colonnes rendues inchangées |
+| OP-N91 | Lecture inter-partenaires des imports en cours par `cashless_app` ; deux `EXECUTE` de plus pour le signataire | Fuite de l'existence d'un import d'un autre partenaire si l'API était compromise ; signataire qui jette un brouillon valide | Fonction qui ne rend que `(import_id, operator_id)` ; traitement ensuite sous RLS ; jeter n'efface rien de publié et le brouillon est reconstruit | Mission 13 (revue) | Listes d'`EXECUTE` figées inchangées ; colonnes rendues inchangées |
 | OP-N100 | Clés de la passerelle (stockage matériel, autorité des passerelles) simulées par des faux jusqu'à la mission 12b ; la passerelle n'est pas utilisable en production avant | Faux de développement des ports `HARDWARE_KEYSTORE` et `EDGE_CA` : clé de signature et clé d'accord lisibles sur le disque ou en mémoire | Faux refusé au démarrage en production, un test par faux (`NestFactory` réel) | V2 de la passerelle (ADR-304) | Adaptateurs réels essayés ; faux retirés ; preuves NFR-009 refaites |
 | OP-N101 | Jetons d'appareil de la passerelle signés par une clé propre, valables sur elle seule | Secret de signature de jetons sur un mini-PC de site, hors du KMS central | Jeton refusé au central (`kid`, `aud`) ; clé qui ne signe que l'audience de la passerelle | V2 de la passerelle (ADR-304) | Clé dans un module matériel non exportable ; rotation de `kid` éprouvée |
 | OP-N102 | Renouvellement du jeton d'appareil sans rotation du jeton de rafraîchissement sur la passerelle | Pendant `EDGE`, un jeton de rafraîchissement volé n'est pas détecté ; empreintes de jetons de rafraîchissement stockées sur le site | Empreinte vérifiée avec le certificat et la preuve de possession ; aucun nouveau jeton de rafraîchissement ; rotation forcée au retour | V2 de la passerelle (ADR-304) | Renouvellement avec rotation et canal d'inscription du nouveau jeton au central |
@@ -496,13 +496,13 @@ exploitation », qui ne sont pas des missions du découpage. Raisons :
 | OP-N119 | LEVÉ le 11/11/2026 (WP25 partie A) : purge manuelle (WP24, décision 48) : `/edge/sync-batches` exige au moins une opération et la purge exige une file vide ; l'ordre de purge ne peut pas partir seul, la passerelle purge après 30 s sans accusé avec la trace `CENTRAL_UNCONFIRMED` | Ordre de purge jamais vu du central si l'audit local est perdu avec le disque ; versé sinon avec le premier lot suivant | Lot sans opération portant des `local_orders` accepté sous `/edge/*` (`0069`, `edge-0009`) ; avec lien, purge seulement après l'accusé ; tests `sync-empty-batch.spec.ts`, `orders-only.spec.ts`, `purge-with-link.spec.ts` | Levé | Aucune ; trace `CENTRAL_UNCONFIRMED` gardée pour la purge sans lien |
 | OP-N122 | Ventes relayées par la passerelle : le central croit `pack_verified` sans pouvoir le vérifier | Passerelle compromise qui affirme `pack_verified: true` sans avoir lu le bracelet ; perte bornée par les plafonds de rejeu | `pack_verified` repris seulement pour une opération de la voie `/edge/*` et seulement s'il vaut `true` ; plafonds d'ADR-159 ; test `sync-pack-verified-bound.spec.ts` | Mission 12b | Preuve signée du terminal relayée et vérifiée par le central (même levée qu'OP-N104) |
 | OP-N124 | Code du titulaire consommé avant l'écriture de sa décision | Décision perdue (panne, `409`) : pas de nouvel essai avec ce code ; un `BLOCK` perdu laisse la demande passer `REQUESTED` à l'échéance (jamais payée sans deux administrateurs) | Circuit à deux ; test `journey-limits.spec.ts` (OP-N124) | Mission 9b (confirmé par le porteur le 16/11/2026) | Consommation et décision dans une même transaction, essais faux comptés à part |
-| OP-N125 | Quota de codes (3 par 15 min) et blocage de 30 min communs à tous les usages ; alerte de `BLOCK` = une ligne d'audit | Un tiers épuise le quota d'un numéro : `429` à la création ou titulaire sans code (disponibilité) ; `BLOCK` sans alerte livrée | Limite par numéro ; test `journey-limits.spec.ts` (OP-N125) | Mission 12b (confirmé par le porteur le 16/11/2026) | Quotas séparés par usage ; alerte livrée à une personne du prestataire |
+| OP-N125 | Quota de codes (3 par 15 min) et blocage de 30 min communs à tous les usages ; alerte de `BLOCK` = une ligne d'audit | Un tiers épuise le quota d'un numéro : `429` à la création ou titulaire sans code (disponibilité) ; `BLOCK` sans alerte livrée | Limite par numéro ; test `journey-limits.spec.ts` (OP-N125) | Mission 12b (confirmé par le porteur le 16/11/2026) | Quotas séparés par usage ; alerte livrée à une personne du partenaire |
 | OP-N126 | Une seule personne habilitée, étrangère au remboursement, recrédite un `FAILED` | Recrédit sans échec réel du paiement (double versement), visible seulement au rapprochement | `FAILED` refusé au proposant et à l'exécutant ; audit ; test `journey-limits.spec.ts` (OP-N126) | Mission 9b (à confirmer par le porteur) | Rapprochement avec les relevés Wave/Orange Money, ou second valideur au contrat |
 | OP-N128 | Guichet enchaîné : `approved_by` nul sur `DEPOSIT_REFUNDED` seule ; cumul lu sous le verrou du bracelet | Trace de la seconde personne moins directe ; dépassement rare du seuil cumulé par un événement concurrent, borné par `refund_cash_due` | Jeton d'approbation dans l'audit ; test `journey.spec.ts` (OP-N128 (a)) | Mission 9b (confirmé par le porteur le 16/11/2026) | `approved_by` porté par l'écriture ; cumul relu sous verrou du portefeuille |
 | OP-N130 | Ordre des états d'une demande de remboursement gardé par l'API seule (`UPDATE` des colonnes de transition accordé à `cashless_app`) | Un défaut de l'API ou un accès au rôle ramène une demande `PAID`/`FAILED` à `REQUESTED` ou change son montant après approbation : seconde approbation possible, bornée par le solde payé restant du grand livre (pas de découvert) | Droits par colonne (identité de la demande non modifiable), CHECK jumelés, une demande ouverte par portefeuille, contrôle à deux de chaque `WALLET_REFUND` ; test `tests_refund_requests.sql` (liste exacte des colonnes modifiables : échoue si elle s'élargit) | Mission 9b | Déclencheur de base qui refuse toute transition hors du graphe de `data-model.md` (et `estimated_amount`/`fee` figés après `REQUESTED`) |
 | OP-N131 | Copie externe des scellements simulée (`FakeSealCopy`) | Une compromission de la base permet de réécrire un scellement et sa copie ensemble : la chaîne d'audit n'est pas défendue contre un administrateur de la base | Le faux refuse le démarrage en production ; la vérification quotidienne contrôle la chaîne locale | `unit/production-guard.spec.ts` (« faux de la copie externe des scellements »), `integration/maintenance/process-guard.spec.ts`, `invariants-cloture/consignation.spec.ts` | Mission 12b | Copie réelle vers un stockage à verrou d'objet sous un compte distinct |
 | OP-N132 | Alertes d'exploitation sans envoi à une personne | Une alerte (somme non nulle, scellement, versement vieilli, transaction longue) n'atteint personne sans lecteur du journal ou de `ops_alert` | Une alerte = une ligne d'audit `OPS_ALERT`, `pg_notify`, journal `ALERT` écrit avant la base ; dédoublonnage 1 h | `integration/controls/controls-alerts.spec.ts` ; `invariants-cloture/consignation.spec.ts` (aucun envoi dans le code des alertes : échoue aussi à la levée, à mettre à jour) | Mission 12b | Notificateur réel branché sur `ops_alert` |
-| OP-N133 | `ops_*` : le propriétaire des fonctions doit être superutilisateur ou `BYPASSRLS` ; sans `pg_read_all_stats`, `ops_long_transactions` rend la ligne `?config` | Propriétaire ordinaire : chaîne d'audit de la plateforme invisible, `ops_ledgers_to_seal` en échec ; sans le droit de lecture : alerte de configuration 11 | Test de droits par rôle ; alerte de configuration | `tests_9b_rights.sql` (liste des droits, ligne `?config`), `tests_ops_functions.sql` | Mission 12b (lecture prestataire par prestataire) | `GRANT pg_read_all_stats` au propriétaire dans la procédure de déploiement ; fonctions par prestataire |
+| OP-N133 | `ops_*` : le propriétaire des fonctions doit être superutilisateur ou `BYPASSRLS` ; sans `pg_read_all_stats`, `ops_long_transactions` rend la ligne `?config` | Propriétaire ordinaire : chaîne d'audit de la plateforme invisible, `ops_ledgers_to_seal` en échec ; sans le droit de lecture : alerte de configuration 11 | Test de droits par rôle ; alerte de configuration | `tests_9b_rights.sql` (liste des droits, ligne `?config`), `tests_ops_functions.sql` | Mission 12b (lecture partenaire par partenaire) | `GRANT pg_read_all_stats` au propriétaire dans la procédure de déploiement ; fonctions par partenaire |
 | OP-N134 | `closing_balance` déclaré jamais recoupé avec la somme des lignes importées | Un solde faux avec des lignes justes rend un compte « rapproché » si le solde du grand livre concorde | L'écran montre lignes et solde ; rapproché = lignes toutes rapprochées ET solde = grand livre | `tests_statements.sql` | À proposer au porteur | Contrôle somme des lignes = variation de solde entre deux relevés |
 | OP-N135 | Une transaction rapprochée par plusieurs lignes d'un même compte | Règlement PSP en plusieurs virements : la somme des lignes peut dépasser le montant de la transaction sans refus | Rapprochement automatique seulement si le net ou le brut égale la ligne ; manuel libre | `tests_statements.sql` §3b, §3c, `match-statement-line.spec.ts` | À proposer au porteur | Règle « somme des lignes rapprochées <= montant de la transaction sur ce compte » |
 | OP-N136 | `explained_by_anomalies` absent du contrat ; deux lignes sur la même anomalie | Un écart peut paraître expliqué deux fois | `explained_by_anomalies` additionne les deux ; rapproché seulement si le solde concorde | `reconciliation-state.spec.ts` (OP-N82) | À proposer au porteur | Une ligne par anomalie, ou champ exposé au contrat |
@@ -518,7 +518,7 @@ exploitation », qui ne sont pas des missions du découpage. Raisons :
 | OP-N146 | Renforcements de la mission 9b, faits puis consignés | Aucun : aucun n'affaiblit la sécurité | Liste dans la fiche (ADR-200 à ADR-203, ADR-205, ADR-206, ADR-209) | Voir la fiche | — (clos) | Sans objet |
 | OP-N147 | LEVÉ le 17/11/2026 : numéro de paiement en clair dans le résultat d'une approbation `WALLET_REFUND` | Numéro de mobile money lisible dans `GET /approval-requests` et l'audit (FR-024) | `approvalRequestDto` masque `result` (`maskPaymentData`) | `invariants-cloture/payment-data-exposure.spec.ts` (ADR-211) | Levé | Sans objet |
 | OP-N148 | Ligne de relevé importée après le recrédit d'un `FAILED` reste « non rapprochée » ; pas d'alerte dédiée | Un paiement réellement parti, vu à la banque après le recrédit, n'est signalé que par l'alerte générique `statement-unmatched` (double versement possible, non expliqué) | Le recrédit est refusé si la ligne est déjà rapprochée (verrou, ADR-203) ; alerte générique | `tests_statements.sql` (section 4b : ligne laissée non rapprochée) | Mission 12b (alertes) | Alerte dédiée « paiement vu à la banque après recrédit » |
-| OP-N149 | Aucun balayage d'isolation entre organisateurs d'un même prestataire pour les 20 opérations de la 9b | Trou dans la preuve (pas un défaut constaté) : une mutation qui retire un contrôle applicatif reste verte | Isolation entre prestataires prouvée (RLS) | `invariants-cloture/isolation-9b.spec.ts` (prestataires seulement) | Mission 13 | Balayage des 20 opérations avec deux organisateurs du même prestataire, et mutation qui le fait échouer |
+| OP-N149 | Aucun balayage d'isolation entre organisateurs d'un même partenaire pour les 20 opérations de la 9b | Trou dans la preuve (pas un défaut constaté) : une mutation qui retire un contrôle applicatif reste verte | Isolation entre partenaires prouvée (RLS) | `invariants-cloture/isolation-9b.spec.ts` (partenaires seulement) | Mission 13 | Balayage des 20 opérations avec deux organisateurs du même partenaire, et mutation qui le fait échouer |
 
 **Levés le 21/10/2026 par la mission 5a (identite-enrolement-terminaux).**
 - **OP-N42** : `DeviceIdentityPort` vérifie ensemble le jeton d'appareil lié, le certificat client (mTLS) et la
@@ -653,12 +653,12 @@ Limite résiduelle d'ADR-94 (levée d'OP-N52), consignée à la relecture du lot
 - **Risque.** `decide_approval_request(id, decided_by, approve, ...)` croit l'identifiant de valideur qu'on lui passe :
   la base ne sait pas authentifier une personne. Une session de l'API compromise (défaut d'une autre route, injection)
   peut donc créer une demande `REINSTATE_MEDIA` au nom d'un superviseur réel, la faire décider au nom d'un second
-  superviseur réel du même prestataire, puis appeler `reinstate_media` : un bracelet sort de liste noire sans que
+  superviseur réel du même partenaire, puis appeler `reinstate_media` : un bracelet sort de liste noire sans que
   deux personnes l'aient voulu. Même limite pour toute autre action à deux décidée par `approval_request`.
 - **En place.** L'API ne décide une demande que pour la personne authentifiée par le serveur d'identité (jeton court,
   rôle relu en base, valideur ≠ auteur). La base exige, depuis la migration 0017 : une demande `REINSTATE_MEDIA`
-  APPROVED du même prestataire, pour ce bracelet et l'épisode de liste noire en cours ; auteur et valideur distincts,
-  personnes ACTIVE du prestataire ; valideur `SUPERVISOR` non révoqué ; demande née `PENDING`. Un valideur inventé ou
+  APPROVED du même partenaire, pour ce bracelet et l'épisode de liste noire en cours ; auteur et valideur distincts,
+  personnes ACTIVE du partenaire ; valideur `SUPERVISOR` non révoqué ; demande née `PENDING`. Un valideur inventé ou
   non habilité est refusé. Depuis le lot 20, cycle 4 : les règles de passage (`media_transition`) ne sont plus modifiables
   par `cashless_app` (aucun contournement par un autre état). Depuis le cycle 5 (migration 0018) : l'historique des
   statuts (`media_status_history`, `media_batch_status_history`) n'est écrit que par ses déclencheurs, SECURITY
@@ -708,7 +708,7 @@ cycle 6 sans changement de comportement (décision de l'orchestrateur : les tabl
   borne de `bigint`) bloque toute version suivante de ce grand livre. Les terminaux ne reçoivent plus de snapshot à
   jour : déni de service du paiement hors ligne pour l'événement, et snapshots périmés gardés plus longtemps.
 - **En place.** Lignes immuables (`offline_snapshot_immutable` : ni `UPDATE` ni `DELETE`), `DELETE`/`TRUNCATE` retirés à
-  tous les rôles de l'application ; le déclencheur exige aussi le prestataire du grand livre, une clé de signature
+  tous les rôles de l'application ; le déclencheur exige aussi le partenaire du grand livre, une clé de signature
   `ACTIVE` du central, l'époque d'autorité courante et un en-tête signé égal aux colonnes ; RLS `tenant_isolation`. Seul
   `cashless_app` y écrit (`INSERT`, et `UPDATE` refusé par le déclencheur). Aucun code de l'API n'écrit encore cette
   table (mission 7).
@@ -740,7 +740,7 @@ cycle 6 sans changement de comportement).
 
 - **Risque.** `log_offline_policy` écrit l'historique des politiques hors ligne avec les droits de l'appelant : le rôle
   qui modifie `offline_policy` doit donc avoir `INSERT` sur `offline_policy_history`, et peut y écrire n'importe quelle
-  ligne de son prestataire. Une session de l'API compromise peut y planter une fausse version d'une politique (plafonds,
+  ligne de son partenaire. Une session de l'API compromise peut y planter une fausse version d'une politique (plafonds,
   auteur, date de début) : la trace des plafonds hors ligne devient falsifiable, et une version plantée en avance
   (`UNIQUE (policy_id, version)`) fait échouer la modification légitime suivante de cette politique.
 - **En place.** Lignes immuables (`offline_policy_history_immutable`) ; `DELETE`/`TRUNCATE` retirés à tous les rôles de
@@ -785,12 +785,12 @@ toutes les fonctions SECURITY DEFINER du schéma de référence et des migration
   `UPDATE media SET status = 'BLACKLISTED'` ; la ligne d'historique part dans la table temporaire, l'historique réel
   n'a pas la mise en liste noire (avant la migration 0019). Même chose pour un contrôle qui lit une table (lot, clé,
   grand livre) : la fonction voit les lignes choisies par l'appelant.
-- **Conséquence probable : contournement du cloisonnement entre prestataires** (relecture du cycle 7, constat 2).
+- **Conséquence probable : contournement du cloisonnement entre partenaires** (relecture du cycle 7, constat 2).
   `tenant_of_ledger`, `tenant_of_media`, `tenant_of_wallet`, `tenant_of_batch`, `tenant_of_event`, `tenant_of_device`
-  et `tenant_of_gateway` sont SECURITY DEFINER, sans `pg_temp`, et lisent une table pour trouver le prestataire d'un
+  et `tenant_of_gateway` sont SECURITY DEFINER, sans `pg_temp`, et lisent une table pour trouver le partenaire d'un
   objet. Elles alimentent `assert_tenant` (SECURITY INVOKER) dans les fonctions qui déplacent de l'argent ou changent
   un bracelet, par exemple `post_transaction` (`assert_tenant(tenant_of_ledger(p_ledger))`). Une table temporaire
-  `ledger` de l'appelant ferait rendre le prestataire de la session pour un grand livre d'un autre prestataire, et le
+  `ledger` de l'appelant ferait rendre le partenaire de la session pour un grand livre d'un autre partenaire, et le
   contrôle passerait. **Non démontré de bout en bout** : risque probable, écrit comme tel.
 - **En place.** Migration 0019 : `register_personalized_media`, `associate_claim_code`, `log_media_status` et
   `log_batch_status` ont `search_path = public, pg_temp` (test : `tests/tests_personalization_definer.sql`, tables
@@ -859,7 +859,7 @@ correction change des routes de l'API hors du lot 20.
   500` et `SET status = 'CLOSED'` passent depuis `cashless_app`, alors que `set_media_batch_status(…, 'CLOSED', …)` est
   refusé ; `UPDATE media SET status = 'BLACKLISTED'` passe et l'historique garde un motif nul. Une quantité relevée
   par l'API laisse aussi la personnalisation enregistrer au-delà de la commande (la fonction lit la quantité du lot).
-  La RLS borne tout cela au prestataire de la session ; les passages de statut restent ceux des tables de passage.
+  La RLS borne tout cela au partenaire de la session ; les passages de statut restent ceux des tables de passage.
 - **En place.** RLS `tenant_isolation` ; déclencheurs de passage (`check_media_transition`, `check_batch_transition`,
   `check_media_batch_key`) ; historiques écrits par leurs seuls déclencheurs (0018). L'API crée un lot par `INSERT`
   direct (`apps/api/src/media/batches/batches.service.ts:68`) et change son statut par `set_media_batch_status` et
@@ -1089,8 +1089,8 @@ WP07 ; consigné, levé par la mission 7 ; décision du porteur du 20/10/2026 ; 
   (`event_id`, `pos_id`), abaisser ou relever le plancher de ses numéros de séquence (`next_seq_floor` : rejeu ou refus
   de lots hors ligne), ou falsifier sa dernière présence. Elle peut aussi réécrire `personal_phone` et `app_mode`, et
   contourner ainsi la règle du téléphone personnel (mode `KEYPAD_TPE` seulement ; revue post-fusion de la mission 5a,
-  SEC-3). Le statut, les clés, l'empreinte du certificat et le prestataire restent protégés ; chaque requête relit le
-  statut et le prestataire en base.
+  SEC-3). Le statut, les clés, l'empreinte du certificat et le partenaire restent protégés ; chaque requête relit le
+  statut et le partenaire en base.
 - **Condition de levée.** Ces écritures passent par des fonctions de la base qui contrôlent la transition (affectation
   dans le périmètre de l'organisateur, plancher qui ne descend jamais, présence posée par l'heure de la base), et les
   `UPDATE` directs correspondants sont retirés à `cashless_app`.
@@ -1134,12 +1134,12 @@ Signalé par la relecture de WP16 (mission 5a), défaut antérieur (mission 1, `
 **Correction transverse décidée par le porteur le 21/10/2026 ; confiée à WP18 de la mission 5a ; ADR-116.**
 
 - **Constat.** `requestHash` (`apps/api/src/idempotency/request-hash.ts`) prend le modèle de route, pas le chemin
-  concret, et `api_idempotency` rangeait la clé sous (prestataire, portée, clé). `POST /v1/devices/A/revoke` puis
+  concret, et `api_idempotency` rangeait la clé sous (partenaire, portée, clé). `POST /v1/devices/A/revoke` puis
   `POST /v1/devices/B/revoke` avec la même `Idempotency-Key` et le même motif : le second rejoue le 200 du premier, B
-  reste actif. Toutes les routes `/:id` idempotentes sont concernées (prestataire, personnes, événements, approbations,
+  reste actif. Toutes les routes `/:id` idempotentes sont concernées (partenaire, personnes, événements, approbations,
   médias, terminaux).
 - **Risque.** Action de sécurité (révocation, suspension) crue faite et non faite ; réponse d'une ressource rendue à
-  une personne du même prestataire qui n'y a pas droit, si elle connaît la clé.
+  une personne du même partenaire qui n'y a pas droit, si elle connaît la clé.
 - **Condition de levée (WP18).** Empreinte sur le chemin concret et clé liée à l'appelant (ADR-116), règle 3 du contrat
   mise à jour ; tests : même clé sur deux `:id` → `409 IDEMPOTENCY_KEY_REUSED` (statut de `openapi.yaml` et du code ;
   « 422 » corrigé, décision du porteur du 21/10/2026), même clé par deux personnes → aucune réponse de l'autre, rejeu
@@ -1147,7 +1147,7 @@ Signalé par la relecture de WP16 (mission 5a), défaut antérieur (mission 1, `
 - **Levé le 21/10/2026 par WP18 (ADR-116).** Empreinte sur le chemin concret (sans la chaîne de requête) et liée à
   l'appelant (personne, terminal ou festivalier, posés par les gardes) ; règle 3 de `kitty-specs/fondations-grand-livre-01M4AY8M/contracts/
   idempotency.md` mise à jour. Tests : `apps/api/test/integration/devices/admin.spec.ts` (« ADR-116 : même clé sur deux
-  `:id` → 409… ; B traité par sa clé », « ADR-116 : même clé par une autre personne du prestataire → aucune réponse de
+  `:id` → 409… ; B traité par sa clé », « ADR-116 : même clé par une autre personne du partenaire → aucune réponse de
   l'autre »), `integration/transverse/idempotency.spec.ts` (chaîne de requête hors de l'empreinte : rejeu),
   `unit/idempotency/request-hash.spec.ts`, `integration/media/personalization.spec.ts` (autre personne : 409).
   Consigne de déploiement : celle d'OP-N54 ci-dessus. Effet : sur une route de guichet, une autre personne qui reprend
@@ -1211,7 +1211,7 @@ non ; décision du porteur du 21/10/2026 ; ADR-120. LEVÉ le 26/10/2026 par la m
 - **Levée.** Migration `0035_enrollment_event_state.sql` (décision du porteur `DM-01M5HKDXSTFR5JS88GZ4B2EA5J`) :
   `create_device_enrollment_code` relit l'événement sous `FOR SHARE` et refuse (`CL031`) `CLOSED` pour tout mode et,
   dès `CLOSING`, les modes `CATALOG_POS` et `KEYPAD_TPE` (`TOPUP_DESK` permis jusqu'avant `CLOSED`) ; `enroll_device`
-  refuse de même d'après l'événement du code et contrôle que le point de vente existe, appartient au prestataire et à
+  refuse de même d'après l'événement du code et contrôle que le point de vente existe, appartient au partenaire et à
   l'événement du code (« supprimé » = absent, aucune suppression n'existe en base). Aucun terminal, code, jeton ni
   historique écrit sur un refus ; l'essai `EVENT_CLOSED` et l'audit sont écrits hors de la transaction annulée (ADR-117).
   Preuves : `packages/ledger-sql/tests/tests_enrollment_event_state.sql` (matrice états × modes : « émission : aucun
@@ -1415,13 +1415,13 @@ Constat 1 de la revue post-fusion de la mission 6 ; consigné sur décision du p
 **Bloque la production : non.**
 
 - **Constat.** (1) `psp_poll_candidates(int)` et `psp_events_to_retry(int)` (0038, `post-roles.sql`) voient les
-  recharges et notifications de tous les prestataires ; `cashless_app`, donc le processus public, peut les appeler.
+  recharges et notifications de tous les partenaires ; `cashless_app`, donc le processus public, peut les appeler.
   (2) Le `psp-poller` tourne sous `cashless_app` (`apps/api/src/db/psp-poller-db.module.ts`), sans rôle dédié.
   (3) `cashless_app` garde un INSERT direct sur `anomaly` (droit antérieur à la mission), utilisé par 5 sites de la
   mission 6 (`psp-payment-processor.ts`, `event-dispatcher.ts`, `chargeback.service.ts`).
 - **Raison.** Le retrait exige un rôle de base dédié et une fonction d'ouverture d'anomalie : hors du périmètre de la
   mission 6, reporté à la recette.
-- **Risque.** Une connexion `cashless_app` compromise lit des données de tous les prestataires (identifiants de
+- **Risque.** Une connexion `cashless_app` compromise lit des données de tous les partenaires (identifiants de
   recharge, notifications) et écrit des anomalies arbitraires.
 - **Mission qui lève.** Mission 13.
 - **Condition de levée.** Rôle dédié au `psp-poller` ; les deux fonctions et l'INSERT sur `anomaly` retirés à
@@ -1515,7 +1515,7 @@ Tâches de la mission 7 (contradictions relevées par les rédacteurs des lots) 
   (nouvelle). `cashless_snapcontent` : `append_…_entries`, `seal_…`, `discard_…` de ses brouillons. `cashless_app` :
   `device_journal_imports_processing()` (DEFINER, identifiants seuls). L'audit `SNAPSHOT_PUBLISHED` est écrit par
   `publish_offline_snapshot`, sans droit d'audit pour le signataire.
-- **Risque.** API compromise : elle apprend qu'un autre prestataire a un import en cours (identifiants seuls).
+- **Risque.** API compromise : elle apprend qu'un autre partenaire a un import en cours (identifiants seuls).
   Signataire compromis : il jette des brouillons (déni de publication, rien de publié n'est touché).
 - **Test qui échoue si la limite s'élargit.** `tests_execute_grants.sql` (listes figées par rôle) ;
   `tests_offline_batches.sql` : colonnes rendues par `device_journal_imports_processing` figées.
@@ -1559,7 +1559,7 @@ ADR-143. **Bloque la production : non.**
 Relevées aux relectures de WP04, WP11, WP12 et WP13 ; consignées par WP21 ; ADR-144. **Bloque la
 production : non.**
 
-- **Constat.** (a) `snapshot_public_keys` rend les clés du prestataire s'il a sa propre clé
+- **Constat.** (a) `snapshot_public_keys` rend les clés du partenaire s'il a sa propre clé
   `CENTRAL` `ACTIVE`, sinon celles de la plateforme : les snapshots déjà signés par la plateforme ne
   sont plus vérifiables ensuite. (b) Une entrée est publiée SANS mot de passe quand son
   `pwd_pack_enc` ne s'ouvre pas (`PWD_DEK_RETIRED`, `PWD_DEK_MISSING`, `PWD_OPEN_FAILED`,
@@ -1580,7 +1580,7 @@ production : non.**
 - **Risque.** Disponibilité du hors ligne (bracelet refusé jusqu'à une heure, snapshots retardés) ou
   vérification impossible d'un ancien snapshot ; jamais un droit élargi ni un faux snapshot accepté.
 - **Mission qui le lève.** Mission 13 (recette V1) pour (b) à (e), avec alarme chiffrée sur les
-  entrées sautées ; (a) : mission des clés de signature par prestataire, 12b (confirmé par le
+  entrées sautées ; (a) : mission des clés de signature par partenaire, 12b (confirmé par le
   porteur le 04/11/2026).
 - **Condition de levée.** (a) Servir la clé plateforme tant qu'un snapshot qu'elle a signé est
   servable ; (b) alarme et seuil sur les entrées sautées ; (c) référence de la clé d'emballage dans
@@ -1591,8 +1591,8 @@ production : non.**
   entrée sans mot de passe, erreur nommée, aucun clair ») ;
   `integration/snapshots-signer/key-missing.spec.ts` et `draft-tamper.spec.ts` ;
   `integration/snapshots-content/cadence.spec.ts`. Ajoutés par WP21 (part E), dans
-  `apps/api/test/integration/end-to-end/offline-bounds.spec.ts` : (a) « OP-N93(a) : clés publiques servies, celles du prestataire OU celles de la
-  plateforme » (cas « prestataire avec clé CENTRAL ACTIVE propre : aucune clé de la plateforme n'est
+  `apps/api/test/integration/end-to-end/offline-bounds.spec.ts` : (a) « OP-N93(a) : clés publiques servies, celles du partenaire OU celles de la
+  plateforme » (cas « partenaire avec clé CENTRAL ACTIVE propre : aucune clé de la plateforme n'est
   rendue ») ; famine de (c) « OP-N93(c) : famine au-delà de 500 enveloppes » (cas « 500 terminaux à
   clé d'accord invalide en tête de file : le terminal valide suivant n'est pas servi »).
 
@@ -1611,13 +1611,13 @@ consignés par WP21 ; ADR-145 et ADR-146. **Bloque la production : non.**
   `cancel_device_journal_import` (DEFINER, `EXECUTE` à `cashless_app`) passe un import `PENDING` à
   `REJECTED` (et non `FAILED` : garde de `0046` et contrainte `device_journal_import_approved`),
   refuse tant que la demande est valable (`CL001`) ou si l'import n'est pas `PENDING` (`CL053`). (6)
-  La base ne vérifie pas que `p_actor` et `p_approver` sont membres du prestataire : l'API le fait
+  La base ne vérifie pas que `p_actor` et `p_approver` sont membres du partenaire : l'API le fait
   (même classe qu'OP-N56 et OP-N76). (7) `lock_device(uuid, text)` (DEFINER, `0049`) est appelée par
   cinq services et n'est pas dans `interfaces.md`.
 - **Risque.** (1) à (3) : comptabilité des ventes hors ligne et perte mal estimée, jamais
-  sous-estimée. (5) API compromise : annule un import `PENDING` de son prestataire (déni, bornée par
+  sous-estimée. (5) API compromise : annule un import `PENDING` de son partenaire (déni, bornée par
   `assert_tenant` et par la demande valable). (6) API compromise : désigne un approbateur d'un autre
-  prestataire.
+  partenaire.
 - **Mission qui le lève.** Mission 13 (recette V1) pour (3) et (6) ; (1), (2), (4), (5) et (7) sont
   des choix permanents revus en mission 13.
 - **Condition de levée.** (3) `reduce_offline_shortfall` appelée par l'annulation du back-office ;
@@ -1669,10 +1669,10 @@ Décision du porteur du 04/11/2026 (option (a)) ; consignée par WP21 (partie D)
 
 - **Constat.** `GET /events/{event_id}/device-sync-status` exigeait `event_device_sync_status` et `event_sync_deadline`,
   fermées à `cashless_app` (R-30.12). Migration `0051` hors du plan (`0043` à `0049`) :
-  `event_device_sync_status_api(uuid)` (DEFINER, STABLE, lecture seule, bornée au prestataire de session,
+  `event_device_sync_status_api(uuid)` (DEFINER, STABLE, lecture seule, bornée au partenaire de session,
   mêmes colonnes que la réponse du contrat), `EXECUTE` à `cashless_app` sur elle seule.
-- **Risque.** Lecture, par une API compromise, de l'état de remontée des terminaux de son propre prestataire (déjà
-  lisible par RLS) ; aucune écriture ; aucun autre prestataire. Une faute dans la fonction DEFINER élargirait la
+- **Risque.** Lecture, par une API compromise, de l'état de remontée des terminaux de son propre partenaire (déjà
+  lisible par RLS) ; aucune écriture ; aucun autre partenaire. Une faute dans la fonction DEFINER élargirait la
   lecture.
 - **Mission qui le relit.** Mission 13 (recette V1). Droit permanent, pas de levée prévue.
 - **Condition de levée.** Sans objet ; à revoir si une seconde route a besoin de la même lecture ou si le contrat
@@ -1986,7 +1986,7 @@ ADR-180. **Bloque la production : oui (le faux envoyeur refuse le démarrage en 
 - **Renforcement fait (10/11/2026, revue).** Essais faux cumulés par numéro sur 30 min glissantes, tous défis confondus :
   le 5ᵉ faux cumulé bloque le numéro 30 min (ADR-180). Limite restante, inhérente : un tiers peut bloquer un numéro
   qu'il connaît en échouant volontairement.
-- **Risque.** Quiconque connaît l'URL d'une API de développement ou d'intégration, et le `operator_code` du prestataire,
+- **Risque.** Quiconque connaît l'URL d'une API de développement ou d'intégration, et le `operator_code` du partenaire,
   se connecte sur n'importe quel numéro (la vérification du numéro est inopérante) : lecture des soldes et de
   l'historique, déclaration de perte de bracelet. Sans effet en production, où le démarrage est refusé.
 - **Garde en place.** `createOtpSender` lève `FakeInProductionError` en production et la garde de démarrage nomme
@@ -2083,7 +2083,7 @@ ADR-121. **Bloque la production : non ; levée avec OP-N56 (mission 11).** Code 
   `open_vendor_session` ouvre la session sur la foi de la transaction de l'API (la base ne refait pas la vérification).
 - **Risque.** Une connexion `cashless_app` compromise lit les empreintes (inutiles sans `VENDOR_PIN_SECRET`, gardé hors
   base) et ouvre une session pour n'importe quel vendeur sans PIN (en consommant un essai, audité). Même classe
-  qu'OP-N56 : une telle connexion peut déjà écrire des ventes au nom d'un terminal du prestataire.
+  qu'OP-N56 : une telle connexion peut déjà écrire des ventes au nom d'un terminal du partenaire.
 - **Condition de levée.** Vérification du PIN par un processus séparé, seul détenteur de `VENDOR_PIN_SECRET` et d'un
   rôle de base propre, qui seul exécute ces deux fonctions (sur le modèle des processus de clés de la mission 4) ; ou
   preuve que l'API ne peut fabriquer, comme prévu pour OP-N56.
@@ -2103,7 +2103,7 @@ la mission 5a.**
   Reproduit sur `feat/identite-enrolement-terminaux` sans le code de la mission 5a ; vert seul après `reset-db`. Il est
   apparu quand l'ajout de suites a changé l'ordre d'exécution de Jest.
 - **Risque.** Probable recherche sans index adapté dans le chemin d'import (ou dans `associate_claim_code`), dont le
-  coût croît avec la table `media` : un import réel sur un prestataire à fort volume serait lent ; et la CI peut
+  coût croît avec la table `media` : un import réel sur un partenaire à fort volume serait lent ; et la CI peut
   devenir instable selon l'ordre des suites.
 - **Pistes.** `EXPLAIN ANALYZE` des requêtes de l'import sur une base peuplée ; index manquant ; ou isoler la suite de
   latence (lot dédié nettoyé, ou exécution en fin de batterie).
@@ -2127,19 +2127,19 @@ avant l'avis, hors ce qui est déjà en service.
 ### Questions à l'expert-comptable (OP-N3)
 
 Réécrites le 21/12/2026 sur le modèle en service : la plateforme émet les UV et tient l'argent en ligne ; elle verse une somme par
-événement au prestataire, qui paie l'organisateur et les commerçants (SPECIFICATION §4.4, §5.2, §11.4, §12.3).
+événement au partenaire, qui paie l'organisateur et les commerçants (SPECIFICATION §4.4, §5.2, §11.4, §12.3).
 
 1. Casse : les UV non dépensées sont perdues au règlement de l'événement, ou à la remise à zéro annuelle. Chez qui sont-elles un
-   produit (organisateur, prestataire, compte légal), et à quelle date ?
-2. Comment la plateforme comptabilise-t-elle l'argent reçu des festivaliers et les UV dues ? Et le prestataire, l'argent qu'il reçoit
+   produit (organisateur, partenaire, compte légal), et à quelle date ?
+2. Comment la plateforme comptabilise-t-elle l'argent reçu des festivaliers et les UV dues ? Et le partenaire, l'argent qu'il reçoit
    pour l'organisateur et les commerçants ?
 3. Taxes sur les frais et commissions : quel taux, et quel fait générateur (vente, encaissement, clôture) ?
 4. Écart de taxe par période (ADR-09) : la taxe est extraite par transaction ; son total peut différer de quelques unités d'une taxe
    calculée sur la période. Est-ce acceptable, faut-il une régularisation ?
 5. Caution acquise (bracelet non rendu ou caution jamais rendue) : taxable, à quel taux et à quelle date ?
-6. Espèces du guichet, dues à la plateforme : comment les écrire chez le prestataire ou l'organisateur qui les tient ?
+6. Espèces du guichet, dues à la plateforme : comment les écrire chez le partenaire ou l'organisateur qui les tient ?
 7. La correspondance SYSCOHADA indicative (SPECIFICATION §12.3) suppose un organisateur émetteur et détenteur des fonds : quels
-   comptes pour la plateforme, le prestataire et l'organisateur dans le modèle actuel ?
+   comptes pour la plateforme, le partenaire et l'organisateur dans le modèle actuel ?
 
 ## 4. Ordre de décision conseillé
 
@@ -2171,7 +2171,7 @@ latence depuis Dakar.
 | OP-B1 Paiements | Comptes marchands au détenteur des fonds (A) ; Wave et Orange Money en direct (M3) ; carte configurée par organisateur : agrégateur local (PayDunya) ou PSP international (Stripe) | 2 octobre 2026 | ADR-70 |
 | OP-B2 Codes à usage unique | WhatsApp d'abord, SMS en repli avec deux fournisseurs SMS (options C et D combinées) ; fournisseurs à choisir sur devis | 2 octobre 2026 | ADR-66 |
 | OP-N3 (casse) | Casse réversible : enregistrée à la date limite, remboursement possible pendant 5 ans par annulation de casse en back-office (C) | 2 octobre 2026 | ADR-67 |
-| OP-N6 Assiette des frais du prestataire | Au choix dans chaque contrat, brut par défaut (C) | 2 octobre 2026 | ADR-68 |
+| OP-N6 Assiette des frais du partenaire | Au choix dans chaque contrat, brut par défaut (C) | 2 octobre 2026 | ADR-68 |
 | OP-N7 Gestion des terminaux | Pas de MDM ; un téléphone personnel n'a jamais le hors ligne | 2 octobre 2026 | ADR-69 |
 | OP-N2 Statut réglementaire | Option B : instrument à usage limité (réseau limité), règles de périmètre dans SPEC §6.5 ; plafonds paramétrables, valeurs de 2015 provisoires. **Sous condition** d'un avis écrit du juriste avant le premier événement réel ; sinon adossement à un établissement agréé | 30 septembre 2026 | ADR-48 |
 | OP-N4 Code imprimé | Option B : QR code imprimé + code de 10 caractères en clair dessous | 30 septembre 2026 | ADR-36 |
@@ -2193,10 +2193,10 @@ latence depuis Dakar.
 | OP-N26 Statut événement et grand livre | Fonction SQL unique `set_event_status` : passage contrôlé, conditions de clôture calculables vérifiées par la base, statut des grands livres, scellement final, historique (A) | 1er octobre 2026 | ADR-51 |
 | OP-N27 Passerelle pendant une coupure | Passerelle intermédiaire : ventes, annulations, recharges espèces, activation sans frais sur solde, caution en espèces ; refus des autres prélèvements sur solde, des remboursements et des restitutions (B) | 1er octobre 2026 | ADR-52 |
 | OP-N28 Code imprimé | Tous les lots `PUBLIC`, pas les lots `STAFF` ni `VIP` (A) ; code généré à la commande, associé à la puce à la personnalisation par scan du QR ou fichier du fournisseur (A) | 1er octobre 2026 | ADR-56 |
-| OP-N29 Perte d'un terminal non conforme | Selon qui a fourni le terminal : plateforme ou prestataire → prestataire ; organisateur → organisateur ; commerçant → commerçant, sauf défaut du logiciel établi (B) | 1er octobre 2026 | ADR-58 |
+| OP-N29 Perte d'un terminal non conforme | Selon qui a fourni le terminal : plateforme ou partenaire → partenaire ; organisateur → organisateur ; commerçant → commerçant, sauf défaut du logiciel établi (B) | 1er octobre 2026 | ADR-58 |
 | OP-N30 Chemin NFC de paiement | `READ_SIG` à chaque paiement, vérifiée par le terminal et comparée par le serveur à la signature de la personnalisation ; pas de `GET_VERSION` (B) | 1er octobre 2026 | ADR-59 |
 | OP-N31 Latence | Bout en bout p95 ≤ 1,2 s, p99 ≤ 2 s ; NFC p95 ≤ 300 ms ; réseau + serveur p95 ≤ 800 ms, p99 ≤ 1,5 s ; serveur seul p95 ≤ 200 ms, p99 ≤ 500 ms (A) | 1er octobre 2026 | ADR-60 |
-| OP-N32 Réglages des terminaux | Réglables par événement dans des bornes fixées par la base, par le prestataire (fenêtre d'annulation : organisateur), envoyés dans `DeviceConfig` (A) | 1er octobre 2026 | ADR-61 |
+| OP-N32 Réglages des terminaux | Réglables par événement dans des bornes fixées par la base, par le partenaire (fenêtre d'annulation : organisateur), envoyés dans `DeviceConfig` (A) | 1er octobre 2026 | ADR-61 |
 | OP-N33 Compte commerçant chaud | Tout compte commerçant est chaud par défaut (A) | 1er octobre 2026 | ADR-62 |
 | OP-N34 Espèces encaissées au-delà d'un plafond | Recharge écrite en deux parts : marge au portefeuille, reste en `L-ESP-A-RENDRE`, rendu au guichet sur présentation du bracelet (B) | 1er octobre 2026 | ADR-63 |
 | OP-N35 Paiement par QR | Deux sens toujours autorisés, sans réglage (C) ; pas de jeton préchargé, réseau obligatoire sur le téléphone ; sinon paiement par bracelet (A) | 1er octobre 2026 | ADR-64 |
@@ -2302,7 +2302,7 @@ Mission 9a, relecture de WP03 ; décision du porteur n° 12a du 16/11/2026 ; ADR
 
 Mission 9a, relecture de WP03 ; décision du porteur n° 12b du 16/11/2026 ; ADR-193. **Bloque la production : non.**
 
-- **Constat.** Le quota (3 envois par numéro sur 15 min) et le blocage de 30 min sont par numéro, tous usages confondus (R-05). L'alerte du `BLOCK` du titulaire est réduite à une ligne d'audit (`REFUND_HOLDER_DECIDED`, sans code ni numéro), sans envoi au prestataire.
+- **Constat.** Le quota (3 envois par numéro sur 15 min) et le blocage de 30 min sont par numéro, tous usages confondus (R-05). L'alerte du `BLOCK` du titulaire est réduite à une ligne d'audit (`REFUND_HOLDER_DECIDED`, sans code ni numéro), sans envoi au partenaire.
 - **Risque.** Un tiers qui connaît un numéro et un code public épuise le quota par des demandes de connexion : `429` à `createMyRefundRequest` (autre numéro) ou titulaire sans code pour `BLOCK`. Disponibilité et alerte, aucune perte de fonds.
 - **Mission qui le lève.** Mission 12b (vrai envoi, quotas par usage), confirmé par le porteur le 16/11/2026. **Condition de levée.** Quotas séparés ; alerte de `BLOCK` livrée.
 - **Test de borne.** `journey-limits.spec.ts` (OP-N125).
@@ -2386,7 +2386,7 @@ Source : notes de lane de WP05 (hypothèse de 0022) et WP06 (réglage de déploi
 - **Constat.** Les 14 fonctions `ops_*` (0087) lisent des tables à sécurité par ligne forcée : elles ne voient la chaîne d'audit de la plateforme que si leur propriétaire est superutilisateur ou `BYPASSRLS` (hypothèse héritée de 0022, `audit_log_chain`). `ops_long_transactions` rend la ligne `?config` (pid nul) si le propriétaire n'est pas membre de `pg_read_all_stats` ; ce `GRANT` n'est pas dans `post-roles.sql`.
 - **Risque.** Un propriétaire ordinaire rend la chaîne d'audit de la plateforme invisible et fait échouer `ops_ledgers_to_seal` ; sans `pg_read_all_stats`, la surveillance des transactions longues est aveugle (alerte de configuration 11).
 - **Test de la limite.** `packages/ledger-sql/tests/tests_9b_rights.sql` (droits exacts de `cashless_maint`, ligne `?config`, appels réels) et `tests_ops_functions.sql` (63 tests, propriétaire non superutilisateur).
-- **Mission qui le lève.** Mission 12b (lecture prestataire par prestataire, sans propriétaire privilégié). **Condition de levée.** Fonctions qui lisent par prestataire ; `pg_read_all_stats` inscrit à la procédure de déploiement et vérifié au démarrage.
+- **Mission qui le lève.** Mission 12b (lecture partenaire par partenaire, sans propriétaire privilégié). **Condition de levée.** Fonctions qui lisent par partenaire ; `pg_read_all_stats` inscrit à la procédure de déploiement et vérifié au démarrage.
 - **Fichier à faire relire par une personne.** `post-roles.sql` section 12.
 
 ### OP-N134 — `closing_balance` déclaré jamais recoupé avec la somme des lignes (17 novembre 2026)
@@ -2471,7 +2471,7 @@ Source : décision du porteur n° 13 du 17/11/2026 ; note de lane de WP10 ; ADR-
 
 - **LEVÉ le 19/11/2026 (mission 11a)**, ADR-218 (masque et chiffrement au repos). **Mécanisme.**
   `errors/redact.ts` masque l'IBAN par champ (`iban`, `iban=`) et par forme (texte libre) ;
-  `common/iban-vault.ts` (`IbanVault`, AES-256-GCM, IV aléatoire, AAD liée au prestataire, enveloppe
+  `common/iban-vault.ts` (`IbanVault`, AES-256-GCM, IV aléatoire, AAD liée au partenaire, enveloppe
   `enc:v1:<kid>:…`) ; anneau `IBAN_KEYRING` et `IBAN_ACTIVE_KID` lus en configuration de l'API,
   démarrage refusé en production sans eux ou avec une clé de test ; migration `0093_iban_sealed.sql`
   (`CHECK … NOT VALID` sur `refund_request.iban` et `payout.iban`) ; champ `iban_mask` (`maskIban`,
@@ -2483,7 +2483,7 @@ Source : décision du porteur n° 13 du 17/11/2026 ; note de lane de WP10 ; ADR-
   `tests_iban_sealed.sql` (clair refusé en `23514` sur les deux tables) ;
   refunds/create-backoffice.spec.ts (NFR-005, 7 cas) ; late-claims/late-claim.spec.ts ;
   `payouts/payout-export.spec.ts` (500 lignes en 90 ms, NFR-002) ; `payout-batch.spec.ts` (enveloppe
-  altérée ou d'un autre prestataire forgée en base : `FAILED`, rien au grand livre, commit
+  altérée ou d'un autre partenaire forgée en base : `FAILED`, rien au grand livre, commit
   `414e35f2`) ; `unit/config.spec.ts` (production sans anneau ou avec clé de test refusée).
 - **Test de borne inversé.** `invariants-cloture/limits-9b.spec.ts` figeait le comportement de
   `redact.ts` (IBAN non masqué) : il exige maintenant le masque (« OP-N140 levé »), et l'IBAN en
@@ -2536,7 +2536,7 @@ Source : relecture de WP13 (cycle 1) ; ADR-209. **Bloque la production : non.**
 
 Source : décision du porteur n° 16 du 17/11/2026 ; note de lane de WP13 ; ADR-209. **Bloque la production : non.**
 
-- **Constat.** Le champ facultatif `closing_balance` du `PartyStatement` n'est pas servi (somme O(n) sur comptes chauds : p95 de 2,2 s sans index couvrant). Le CSV porte le solde courant. NFR-004 : p95 270 ms organisateur, 148 ms prestataire, 94 ms plateforme, 104 ms commerçant (100 000 transactions, 20 simultanés).
+- **Constat.** Le champ facultatif `closing_balance` du `PartyStatement` n'est pas servi (somme O(n) sur comptes chauds : p95 de 2,2 s sans index couvrant). Le CSV porte le solde courant. NFR-004 : p95 270 ms organisateur, 148 ms partenaire, 94 ms plateforme, 104 ms commerçant (100 000 transactions, 20 simultanés).
 - **Mission qui le lève.** Mission ultérieure, à proposer au porteur : index `posting(account_id) INCLUDE (amount)`.
 - **Test.** `statements/party-statement.spec.ts`, `statement-latency.spec.ts`.
 
@@ -2618,12 +2618,12 @@ Source : relectures de WP11 et de la mission ; décision n° 14 ; ADR-212. **Blo
 - **Mission qui le lève.** Mission 12b (alertes). **Condition de levée.** Alerte dédiée, avec envoi à une personne (OP-N132), à l'import d'une ligne dont la référence est celle d'une demande recréditée.
 - **Report.** `PROMPTS-A-ENVOYER.md` (12b) et `PRD.md`.
 
-### OP-N149 — Pas de balayage d'isolation entre organisateurs d'un même prestataire (17 novembre 2026)
+### OP-N149 — Pas de balayage d'isolation entre organisateurs d'un même partenaire (17 novembre 2026)
 
 Source : relecture de WP14 ; **pas un écart accepté** (aucun ADR) : un trou dans la preuve, aucun défaut constaté. **Bloque la production : non.**
 
-- **Constat.** `invariants-cloture/isolation-9b.spec.ts` ne prouve que l'isolation entre prestataires, qui repose aussi sur la RLS : une mutation qui retire un contrôle applicatif reste verte. Aucun balayage entre organisateurs d'un même prestataire n'existe pour les 20 opérations ajoutées au contrat.
-- **Mission qui le lève.** Mission 13 (recette V1). **Condition de levée.** Balayage des 20 opérations avec deux organisateurs du même prestataire, et mutation d'un contrôle applicatif qui le fait échouer.
+- **Constat.** `invariants-cloture/isolation-9b.spec.ts` ne prouve que l'isolation entre partenaires, qui repose aussi sur la RLS : une mutation qui retire un contrôle applicatif reste verte. Aucun balayage entre organisateurs d'un même partenaire n'existe pour les 20 opérations ajoutées au contrat.
+- **Mission qui le lève.** Mission 13 (recette V1). **Condition de levée.** Balayage des 20 opérations avec deux organisateurs du même partenaire, et mutation d'un contrôle applicatif qui le fait échouer.
 - **Report.** `PROMPTS-A-ENVOYER.md` (13) et `PRD.md`.
 
 ### Levées de la mission 9b (17 novembre 2026)
@@ -2850,7 +2850,7 @@ production : non.**
 - **Risque.** Une API compromise peut faire avancer le compteur d'un appareil et bloquer ses
   assertions (déni de service), sans gagner d'accès.
 - **Test de la limite.** `tests_11a_bounds.sql` (`bde1d13b`, section OP-N152 : `EXECUTE` de la
-  fonction, compteur strictement croissant, terminal `REVOKED` refusé, autre prestataire refusé) ;
+  fonction, compteur strictement croissant, terminal `REVOKED` refusé, autre partenaire refusé) ;
   `tests_execute_grants.sql` et `tests_11a_rights.sql` : la liste figée des
   `EXECUTE` de `cashless_app` contient cette fonction et rien d'autre de nouveau ;
   `integration/attestation/app-attest-assertion.spec.ts` (compteur strictement croissant, avance
@@ -2947,14 +2947,14 @@ Source : relecture et note de WP08 ; décision du porteur du 19/11/2026 ; ADR-21
 
 Source : relecture de WP03 ; note de WP03 ; ADR-224. **Bloque la production : non.**
 
-- **Constat.** (a) `INSERT` sur `audit_log` borné au prestataire par la RLS, mais non restreint aux
+- **Constat.** (a) `INSERT` sur `audit_log` borné au partenaire par la RLS, mais non restreint aux
   actions `VENDOR_*` par une politique dédiée (comme `cashless_tagkeys`). (b) `cashless_pin` n'a pas
   de mot de passe en production : rôle sans mot de passe, comme les autres rôles de processus (seuls
   les rôles de la passerelle refusent) ; comportement existant.
 - **Risque.** (a) Un processus compromis pourrait écrire d'autres actions d'audit pour son
-  prestataire ; surface à réduire. (b) Dépend de `pg_hba` et du réseau.
+  partenaire ; surface à réduire. (b) Dépend de `pg_hba` et du réseau.
 - **Test de la limite.** `tests_11a_rights.sql` (`INSERT` de `VENDOR_PIN_FAILED` accepté, autre
-  prestataire refusé, `UPDATE` refusé) ; **test de borne** `tests_11a_bounds.sql` (`bde1d13b`,
+  partenaire refusé, `UPDATE` refusé) ; **test de borne** `tests_11a_bounds.sql` (`bde1d13b`,
   sections OP-N157 et OP-N8) : droits de table et de colonne, `EXECUTE`, RLS d'`audit_log` et
   politiques nommées une à une, `cashless_pin` sans pouvoir d'administration ; la limite « aucune
   politique `VENDOR_*` » y est figée et échouera le jour où la politique est ajoutée (voulu : mettre
@@ -3019,7 +3019,7 @@ Source : relectures de WP06 et WP07 ; ADR-217. **Bloque la production : non.**
 
 Source : notes et relecture de WP10 ; ADR-220. **Bloque la production : non.**
 
-- **Constat.** (a) Export illisible (enveloppe altérée, autre prestataire, clair ancien) : `500`
+- **Constat.** (a) Export illisible (enveloppe altérée, autre partenaire, clair ancien) : `500`
   sans CSV ni valeur (échec fermé). (b) `canSee` montre encore un lot mixte à un détenteur d'une
   seule classe (lecture seule). (c) Contradiction prompt et `interfaces.md` sur la signature de
   `guardDecision` : `interfaces.md` suivi (`ctx = {client, request, payload, actor}`). (d)
@@ -3043,10 +3043,10 @@ Source : notes et relecture de WP10 ; ADR-220. **Bloque la production : non.**
 Source : relecture de WP05 (cycle 2) ; ADR-216. **Bloque la production : non.**
 
 - **Constat.** Le verrou (`hashtextextended('media-batch:' || id)`) est pris avant le contrôle RLS :
-  un prestataire qui connaît l'UUID d'un lot d'un autre peut retarder son `PATCH` le temps de sa
+  un partenaire qui connaît l'UUID d'un lot d'un autre peut retarder son `PATCH` le temps de sa
   propre transaction. Aucun accès aux données. Renforcement d'audit non noté dans une note de lane :
   l'historique `→ORDERED` porte le motif « Création du lot » (au lieu de NULL).
-- **Risque, raison.** Retard d'un `PATCH` d'un lot par un autre prestataire (disponibilité), sans
+- **Risque, raison.** Retard d'un `PATCH` d'un lot par un autre partenaire (disponibilité), sans
   accès aux données ni écriture. Raison : le verrou doit précéder la lecture pour sérialiser.
 - **Test de la limite.** `media/batches.spec.ts` (le propriétaire tient le verrou, un `PATCH` s'y
   bloque). **Tests de borne (`3c112821`) :** `media/batches-op-n161.spec.ts` (`PATCH` de B sur le
@@ -3160,7 +3160,7 @@ ni `reissuable_media`, ni `claim_media_reissuable`) ; **`packages/ledger-sql/src
 démarrer en production sans mot de passe de `cashless_claimadmin`** (`CASHLESS_CLAIMADMIN_PASSWORD`, WP04) ;
 identification et révocation par fonctions `DEFINER` seules ; pièce déjà expirée refusée à la saisie
 (`CL062`) ; agent restreint à `operator_id` de la session ou NULL (plateforme), sinon `no_data_found` ; client
-d'un autre prestataire jamais atteint par la comparaison de numéro ; `id_last4` ajouté à `REDACTED_FIELDS`
+d'un autre partenaire jamais atteint par la comparaison de numéro ; `id_last4` ajouté à `REDACTED_FIELDS`
 (jamais dans les journaux applicatifs) ; `associate_claim_code` n'accepte qu'un code d'une version plus
 ancienne jamais utilisé, un code déjà utilisé reste refusé ; `failed_reason` borné par un `CHECK` plus
 strict que le prompt (commence par une lettre), clé composite `(challenge_id, operator_id)` vers
@@ -3203,7 +3203,7 @@ porteur ; l'identification reste tracée avec son auteur à l'audit, `KYC_VERIFI
   (ou un second contrôle) qui détecte aussi ces deux cas ; le test de borne est alors inversé.
 - **Test de borne.** `packages/ledger-sql/tests/tests_kyc_functions.sql` (section 9 « Limite consignée C-005 » :
   agent sans numéro accepté, agent à autre numéro accepté, agent au numéro du client refusé, agent au numéro d'un
-  client d'un autre prestataire accepté) et `integration/kyc/create.spec.ts` (« limite C-005 : agent sans numéro,
+  client d'un autre partenaire accepté) et `integration/kyc/create.spec.ts` (« limite C-005 : agent sans numéro,
   201 ») : échouent si la règle s'élargit ou se resserre en silence.
 - **Report.** `PROMPTS-A-ENVOYER.md` (missions 10a, 11) et `PRD.md`. Fichier à faire relire : `0096`.
 
@@ -3399,7 +3399,7 @@ nouveau pour `cashless_app`.
 ### Décisions du porteur du 23/11/2026 (ADR-233)
 
 Cumul par portefeuille (renforcement du choix initial par bracelet) ; bracelets anonymes acceptés, frais à chaque
-rendu ; le prestataire autorise, l'organisateur active ; montant saisi débité, espèces remises nettes des frais ;
+rendu ; le partenaire autorise, l'organisateur active ; montant saisi débité, espèces remises nettes des frais ;
 ajouts au contrat acceptés. `SPECIFICATION.md` §8.5 et §17 amendés sans changer le numéro de version.
 
 ### Limites et écarts (ADR-234)
@@ -3412,7 +3412,7 @@ Chaque entrée : **Bloque la production : non.** Mission qui la lève et conditi
 - **OP-N174.** Limite L2 : les espèces dues ne sont pas rendues par ce chemin. **Absence de test assumée** (absence de
   fonction) ; `refundCashDue` reste la seule voie (C-002).
 - **OP-N175.** WP03 (relecture) : pas de message localisé propre pour `operator.cash_partial_refund_allowed`.
-  Test de borne : partial-refund-settings.spec.ts (« sans autorisation du prestataire : 422 »).
+  Test de borne : partial-refund-settings.spec.ts (« sans autorisation du partenaire : 422 »).
 - **OP-N176.** WP05 : `422 WALLET_BLOCKED` absent de la description de `refundPartialCash` (`interfaces.md` le
   donne). Test : partial-cash-refund.spec.ts (« portefeuille bloqué : 422 WALLET_BLOCKED »). Le contrat est gelé :
   tout ajout est rétrocompatible et signalé au porteur avant.
@@ -3560,18 +3560,18 @@ y figurait déjà ; le schéma prime (§0.3), aucun type ajouté ni retiré de l
   `= ANY(ARRAY(...))` environ 37 ms. `REVERSED` combiné à `merchant_id`, `pos_id`, `vendor_id` ou `MERCHANT_ADMIN` : requête
   générale, non mesurée. Le test de plan de `sales-latency.spec.ts` garde son propre SQL pour les annulées.
 - **OP-N194 (levé le 25/11/2026).** Tests ajoutés avant la fusion, sans code de production, chacun avec sa mutation rejouée
-  puis annulée : (1) `sales-pagination.spec.ts`, « deux événements du même prestataire : aucune vente de l'autre, pages
+  puis annulée : (1) `sales-pagination.spec.ts`, « deux événements du même partenaire : aucune vente de l'autre, pages
   pleines, has_more exact » (retrait de `t.event_id = $1` de la CTE de `reversedQuery` : 8 tests rouges dans le fichier, dont
   celui-ci) ; (2) `sales.spec.ts`, « hors portée : 404 » : aucun identifiant de A dans le corps de l'erreur de la liste
   sans filtre et du détail (détail de l'erreur qui rend un identifiant de commerçant de A : rouge) ; (3)
-  `search-customer.spec.ts`, « PLATFORM_ADMIN rattaché à un prestataire : 403 quand même, sans audit » (`PLATFORM_ADMIN` ajouté
+  `search-customer.spec.ts`, « PLATFORM_ADMIN rattaché à un partenaire : 403 quand même, sans audit » (`PLATFORM_ADMIN` ajouté
   à `CUSTOMER_ROLES` : rouge ; la base refuse de rattacher ce rôle, le test le rattache en contournant le déclencheur avec
   `session_replication_role = replica`) ; (4) `consignation.spec.ts` couvre OP-N185 à OP-N198 et ADR-235, ADR-236.
 - **OP-N195.** NFR-001 : `searchMedia` mesuré à 30 ms de p95 sur 200 000 bracelets (note de lane de WP08 ; test de
   `search.spec.ts` écarté par `SKIP_LATENCY`, à rejouer hors `SKIP_LATENCY` avant la clôture) ; `getWalletOverview`,
   `searchCustomerByPhone`, `listAnomalies` : **non établi**.
 - **OP-N196.** `classify_anomaly` : l'auteur vient de la session (test, corps, en-tête et paramètre forgés ignorés) ; la base
-  ne vérifie pas son prestataire ; seule `cashless_app` peut exécuter la fonction. Test : `anomalies-classification.spec.ts`
+  ne vérifie pas son partenaire ; seule `cashless_app` peut exécuter la fonction. Test : `anomalies-classification.spec.ts`
   (« l'auteur est toujours la personne de la session »). Condition : contrôle de l'auteur dans la fonction.
 - **OP-N197.** Écarts de forme et de documentation, sans effet sur la sécurité : (a) les erreurs `CL066` à `CL069` sont
   traduites dans `anomalies.service.ts` et non dans `sqlstate-map.ts`, dont l'en-tête (et celui de `0101`) dit « lot
@@ -3582,7 +3582,7 @@ y figurait déjà ; le schéma prime (§0.3), aucun type ajouté ni retiré de l
   (e) `GET /staff/me` d'une personne sans rôle actif répond `200` avec `assignments` vide ; (f) `contracts/backoffice-routes.md`
   dit 230 entrées de référence au 24/11/2026, WP04 en compte 226 annotées et 8 douteuses : écart de décompte non expliqué ;
   (g) **anomalie sans grand livre (`ledger_id IS NULL`, signal de sécurité d'un bracelet sans portefeuille) : seul
-  `OPERATOR_ADMIN` du prestataire la lit et la classe** ; `ORGANIZER_ADMIN` ne la voit pas dans la liste et reçoit `404` au
+  `OPERATOR_ADMIN` du partenaire la lit et la classe** ; `ORGANIZER_ADMIN` ne la voit pas dans la liste et reçoit `404` au
   classement (analyse F3, `anomalies.spec.ts`, `anomalies-classification.spec.ts`) ; elle n'a ni événement, ni montant, ni devise.
 - **OP-N198.** Lignes de plus de 100 caractères : 21 lignes de commentaire de WP07 et 42 lignes de WP08 (relectures).
 
@@ -4053,7 +4053,7 @@ confirmer par l'essai réel, avec les points d'OP-N206.
 
 Écrit par WP06 à partir des commits approuvés des lots WP01 à WP05 de la mission Spec Kitty
 `passerelle-v2-01M8S54V` (lane-a `87516b6e`, lane-b `a643457b`, lane-c `345d563c`, lane-d `4ee86879`,
-lane-e `af1cc9b4`). Décisions : ADR-308 (D1 à D5, amendement « par prestataire » du 02/12/2026, S3, C1) ; limites :
+lane-e `af1cc9b4`). Décisions : ADR-308 (D1 à D5, amendement « par partenaire » du 02/12/2026, S3, C1) ; limites :
 OP-N218 à OP-N221. **OP-N100 à OP-N113** sont reclassés V2 (levée : « V2 de la passerelle (ADR-304) »), **non levés** :
 la passerelle n'est pas livrée en V1, ce qui ne règle aucun de ces points. **Note aux équipes clientes** :
 `docs/passation-A/note-equipes.md`. Fichiers à faire relire par une personne (règle 4 de `CLAUDE.md`) :
@@ -4065,19 +4065,19 @@ la passerelle n'est pas livrée en V1, ce qui ne règle aucun de ces points. **N
 Mission A (passerelle reportée en V2), décision D1 du porteur du 01/12/2026 et amendement du 02/12/2026 ; ADR-308.
 **Bloque la production : non.**
 
-- **Constat.** La table `gateway_v2_switch` (migration 0103) porte une ligne par prestataire (`party`) ; une absence de
+- **Constat.** La table `gateway_v2_switch` (migration 0103) porte une ligne par partenaire (`party`) ; une absence de
   ligne vaut fermé. Aucun rôle `cashless_*` n'a de droit sur elle (`post-roles.sql` § 17 : `REVOKE ALL` à `cashless_app`
-  et `cashless_platform`) : seul le compte propriétaire de la base peut l'ouvrir. Ouverte pour un prestataire, elle lève
+  et `cashless_platform`) : seul le compte propriétaire de la base peut l'ouvrir. Ouverte pour un partenaire, elle lève
   la garde `CL070` des trois enveloppes (`register_edge_gateway`, `edge_grant_authority`, `edge_ack_handover`), celle de
   la création d'un grand livre `EDGE` (déclencheur `ledger_insert_central_only`) et, hors production, la garde de
   démarrage du processus `edge` de l'API (`gateway_v2_any_enabled()`).
-- **Risque.** Qui détient le compte propriétaire de la base de production peut ouvrir l'interrupteur d'un prestataire :
-  la base accepte alors l'inscription d'une passerelle et l'accord de l'autorité `EDGE` pour ce prestataire (ses
-  débits passeraient alors par une passerelle). Le risque est borné : l'interrupteur d'un prestataire n'ouvre pas les
+- **Risque.** Qui détient le compte propriétaire de la base de production peut ouvrir l'interrupteur d'un partenaire :
+  la base accepte alors l'inscription d'une passerelle et l'accord de l'autorité `EDGE` pour ce partenaire (ses
+  débits passeraient alors par une passerelle). Le risque est borné : l'interrupteur d'un partenaire n'ouvre pas les
   autres ; le processus `edge` de l'API (`GatewayV2StartupRefusedError`) et la passerelle (règle `GATEWAY_V2`) refusent
   de démarrer en production quel que soit l'interrupteur, sans réglage qui le lève.
 - **Raison.** Garder tout le code de la passerelle (C-001) et pouvoir rejouer ses tests à la main (D1). Par
-  prestataire (amendement du 02/12/2026) : un test n'ouvre que le prestataire qu'il crée, jamais les autres.
+  partenaire (amendement du 02/12/2026) : un test n'ouvre que le partenaire qu'il crée, jamais les autres.
 - **Mission qui le lève.** Mission V2 de la passerelle.
 - **Condition de levée.** Suppression de l'interrupteur, ou garde de production en base (la base refuse l'ouverture
   quand elle sert la production).
@@ -4351,7 +4351,7 @@ Mission `back-office-web`, WP09. **Bloque la production : non.**
 
 - **Constat.** Sur l'API partagée, après `seed-demo`, `seed-staff` et `seed-backoffice-demo` : l'événement A n'a ni début
   ni fin (écran « Non fixée », dates de l'export comptable non préremplies) ; la demande `PENDING` du seed est déjà
-  `Executed` (filtre « En attente » vide) ; le relevé du prestataire est vide (état vide affiché) ; une seule anomalie
+  `Executed` (filtre « En attente » vide) ; le relevé du partenaire est vide (état vide affiché) ; une seule anomalie
   classable, classée au premier passage (le second passage constate qu'aucune n'est classable).
 - **Traitement.** Le parcours constate ces états sans les éviter ; à compléter par le script de données (lane-b).
 
@@ -4381,8 +4381,8 @@ Mission `conversion-uv-01M8VE70` (J), plan, décision du porteur `01M8Y6FK81X1X9
 sécurité accepté (règle 3). **Bloque la production : oui**, avec OP-B3.
 
 - **Constat.** Pour tout grand livre ouvert après la migration 0106, la plateforme est l'émetteur des UV et la
-  titulaire des comptes d'argent de tous les événements de tous les prestataires (ADR-313). Avant, l'argent était
-  réparti entre prestataires, organisateurs et tiers.
+  titulaire des comptes d'argent de tous les événements de tous les partenaires (ADR-313). Avant, l'argent était
+  réparti entre partenaires, organisateurs et tiers.
 - **Risque.** Une erreur, une fraude, une saisie ou une défaillance de la plateforme touche tous les événements à la
   fois ; sans compte cantonné, l'argent des festivaliers est exposé aux créanciers de la plateforme.
 - **Mesures dans le système.** Argent suivi par grand livre d'événement (une transaction ne touche qu'un grand livre) ;
@@ -4396,16 +4396,16 @@ sécurité accepté (règle 3). **Bloque la production : oui**, avec OP-B3.
 - **Mission qui le lève.** Aucune mission de code : avis écrit du juriste (OP-B3) et décision sur un compte bancaire
   cantonné au nom de la plateforme. **Condition de levée** : avis du juriste reçu et compte cantonné ouvert ou écarté
   par écrit.
-- **Questions ajoutées pour le juriste** : compte cantonné ; rôle du prestataire qui reçoit l'argent de ses
+- **Questions ajoutées pour le juriste** : compte cantonné ; rôle du partenaire qui reçoit l'argent de ses
   commerçants (décision `01M8VEJSA8NZ72TY0566EGPCWD`) ; dette du détenteur du guichet envers la plateforme.
 
-### OP-N237 — Accès HTTP d'un `PLATFORM_ADMIN` aux prestataires (4 décembre 2026)
+### OP-N237 — Accès HTTP d'un `PLATFORM_ADMIN` aux partenaires (4 décembre 2026)
 
 Mission `conversion-uv-01M8VE70` (J), lots WP06 à WP09, décision du porteur du 04/12/2026 (ADR-315).
 Écart de sécurité consigné (règle 3) : un droit prévu par le contrat n'est pas servi. **Bloque la
 production : oui**, avec OP-B3, pour exploiter le modèle `PLATFORM` (à confirmer par le porteur).
 
-- **Constat.** Un `PLATFORM_ADMIN` n'a pas de prestataire de transaction sur `/ledgers/{id}/…` ni
+- **Constat.** Un `PLATFORM_ADMIN` n'a pas de partenaire de transaction sur `/ledgers/{id}/…` ni
   sur les décisions de `/approval-requests` : il reçoit 403. Trois effets, une seule cause : (1)
   `requestDeskDebtWriteoff` (passage en créance) n'est pas atteignable par HTTP, il n'est prouvé que
   par les services ; (2) `getOperatorPayoutJustification` annonce `PLATFORM_ADMIN` au contrat mais
@@ -4418,15 +4418,15 @@ production : oui**, avec OP-B3, pour exploiter le modèle `PLATFORM` (à confirm
   contrat.
 - **Mesures dans le système.** 403 figé par des tests ; passage en créance prouvé par les services
   (deux `PLATFORM_ADMIN`, délai, montant `outstanding`) ; configuration plateforme refusée aux rôles
-  de prestataire.
+  de partenaire.
 - **Tests qui échouent si la limite s'élargit.** `desk-debt.spec.ts` (« limite connue : un
-  PLATFORM_ADMIN sans prestataire reçoit 403 par HTTP (droit non élargi) »),
+  PLATFORM_ADMIN sans partenaire reçoit 403 par HTTP (droit non élargi) »),
   `operator-payout.spec.ts` (cas `PLATFORM_ADMIN` (403)), `platform-reads.spec.ts` (création et
   activation
-  d'une configuration plateforme : 403 pour les rôles de prestataire).
-- **Mission qui le lève.** Mission d'accès de la plateforme aux prestataires (« Mission P », à
+  d'une configuration plateforme : 403 pour les rôles de partenaire).
+- **Mission qui le lève.** Mission d'accès de la plateforme aux partenaires (« Mission P », à
   lancer, entrée dans `PROMPTS-A-ENVOYER.md`). **Condition de levée** : un `PLATFORM_ADMIN` atteint
-  ces routes avec un prestataire de transaction explicite et journalisé ; il peut créer une
+  ces routes avec un partenaire de transaction explicite et journalisé ; il peut créer une
   configuration PSP au titulaire plateforme ; les tests de 403 deviennent des tests d'accès ;
   `x-roles-matrix.spec.ts` couvre `requestDeskDebtWriteoff`, `getDeskDebt` et
   `getOperatorPayoutJustification` pour ce rôle.
@@ -4441,8 +4441,8 @@ ajout). Bloque la production : non. Levé par : la décision, puis un lot du con
 démonstration reste en XOF.
 
 Performance des deux lectures `/platform/*` (mesure du 04/12/2026, batterie complète) : elles
-parcourent les prestataires actifs un par un, chacun dans sa transaction cloisonnée (aucun droit
-nouveau). Environ 6 ms par prestataire, linéaire : 120 ms pour 15, 3,2 à 3,5 s pour 588. Pistes :
+parcourent les partenaires actifs un par un, chacun dans sa transaction cloisonnée (aucun droit
+nouveau). Environ 6 ms par partenaire, linéaire : 120 ms pour 15, 3,2 à 3,5 s pour 588. Pistes :
 lecture en parallèle bornée, ou vue agrégée réservée à la plateforme (droit nouveau : décision du
 porteur). Le test `platform-reads.spec.ts` porte un délai de 120 s et admet le 409 quand un autre
 événement `PLATFORM` non XOF existe dans la base.
@@ -4503,11 +4503,11 @@ Mission J (WP09, décision du porteur du 04/12/2026). La personne `plateforme.de
 (`PLATFORM_ADMIN`, sub `5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0005`) est dans le royaume Keycloak et dans
 `tools/demo-data/seed-staff.ts` (commit `6f6ab92e`). Reste à la semer sur l'API partagée du porteur,
 qui doit d'abord porter la mission J ; sans cela, les écrans de plateforme ne se montrent pas en
-direct. **06/12/2026** : semée sur l'API partagée (`app_user` sans prestataire, rôle `PLATFORM_ADMIN` de portée
+direct. **06/12/2026** : semée sur l'API partagée (`app_user` sans partenaire, rôle `PLATFORM_ADMIN` de portée
 `PLATFORM`, accord du porteur), par une insertion limitée à cette personne (le script `seed-staff.ts`, qui
 réapplique les cinq personnes, n'a pas été lancé) ; la connexion au back-office marche. Reste : l'API partagée
 (`e47fd7d8`) ne porte pas la mission J, d'où le 404 de `/platform/cash-position` (les lectures `/platform/*` sont aussi appelées par le script de démonstration). Même famille
-qu'OP-N237 (accès HTTP limité, 403 sur les routes de prestataire). Bloque la production : non
+qu'OP-N237 (accès HTTP limité, 403 sur les routes de partenaire). Bloque la production : non
 (démonstration seulement). Levé par : le semis sur l'API partagée, par le porteur.
 
 ### OP-N245 — `desk_debt_writeoff_open_at` en `SECURITY DEFINER` (4 décembre 2026)
@@ -4597,7 +4597,7 @@ vide depuis le commit du plan).
 
 Report à faire par l'orchestrateur : `PROMPTS-A-ENVOYER.md` et `PRD.md` si une mission héritière est décidée.
 
-### OP-N256 à OP-N261 — Back-office 14d : restes des écrans du prestataire et de la plateforme (6 décembre 2026)
+### OP-N256 à OP-N261 — Back-office 14d : restes des écrans du partenaire et de la plateforme (6 décembre 2026)
 
 Mission 14d `back-office-prestataire-plateforme-01M96BW6` (WP07). Décrits par **ADR-319**. **Aucun ne bloque la
 production et aucun n'affaiblit la sécurité** : le contrat est inchangé, aucune garde n'est retirée, aucun secret n'est
@@ -4639,7 +4639,7 @@ relais ajoute 14 opérations sous la garde des autres). OP-N265 (a) est un **ren
    production puis leur relecture par une personne. Levé par : `captures-14e/index.md` mis à jour avec la date.
 2. **OP-N264, relecture humaine (règle 4)** : liste dans la ligne d'index. Levé par : relecture avant la fusion.
 3. **OP-N265, noms d'objets** : voir la ligne d'index. Risque faible (cache d'un profil fixe). Condition de levée : clés de
-   cache avec `operatorId` dès qu'un sélecteur de prestataire existe, test sur le cast `as BffOperationId`.
+   cache avec `operatorId` dès qu'un sélecteur de partenaire existe, test sur le cast `as BffOperationId`.
 4. **OP-N266, FR-013** : voir la ligne d'index. Condition de levée : clés de texte communes pour les personnes.
 5. **OP-N267, clé d'idempotence** : voir la ligne d'index. Risque : une saisie corrigée après un refus 4xx reçoit un
    `409` au lieu d'être traitée ; l'utilisateur doit recharger. Levée par : une mission qui corrige les formulaires de
@@ -4649,7 +4649,7 @@ relais ajoute 14 opérations sous la garde des autres). OP-N265 (a) est un **ren
 Report à faire par l'orchestrateur : `PROMPTS-A-ENVOYER.md` et `PRD.md` si une mission héritière est décidée.
 
 
-### OP-N271 à OP-N285 — Back-office 14f : mise en place, argent et écrans du prestataire (7 décembre 2026)
+### OP-N271 à OP-N285 — Back-office 14f : mise en place, argent et écrans du partenaire (7 décembre 2026)
 
 Mission 14f `back-office-mise-en-place-argent-01M984P6` (WP13). Décrits par **ADR-321 à ADR-325**. Écarts qui
 **affaiblissent** la sécurité, tous acceptés par le porteur et nommés : OP-N271 (anneau SMTP sans KMS, ADR-322), OP-N275
@@ -4685,9 +4685,9 @@ Mission 14h `back-office-ajouts-contrat-01M99TK8` (WP01). Décrits par **ADR-326
 **élargi**, décidé par le porteur avant le code : `SUPERVISOR` en lecture sur `listDevices` et `getDevice`, borné à
 l'événement de son rattachement (ADR-326, test de borne en WP03). Aucun écart qui affaiblit la sécurité autrement.
 
-- **OP-N286** : risque, aucun (moins de lecture) ; la plateforme ne voit pas l'audit des prestataires ; levé par la
+- **OP-N286** : risque, aucun (moins de lecture) ; la plateforme ne voit pas l'audit des partenaires ; levé par la
   mission P.
-- **OP-N287** : le compte SMS par prestataire n'existe pas ; l'écran PLT-09 le dit (`per_operator_sms_account = false`).
+- **OP-N287** : le compte SMS par partenaire n'existe pas ; l'écran PLT-09 le dit (`per_operator_sms_account = false`).
 - **OP-N288** : MCH-06, MCH-08 et SUP-08 à reposer au porteur.
 - **OP-N289** : relecture humaine, liste dans la ligne d'index ; l'agent qui a écrit le code ne vaut pas relecture
   indépendante. Levé par : relecture avant la fusion.
@@ -4704,7 +4704,7 @@ levée et un test de borne.
 
 - **OP-N290** : risque, un jeton `SUPERVISOR` volé ou une erreur de portée prend ou clôt l'appel d'un autre stand
   (aucune donnée financière) ; garde qui renforce : refus si l'événement est `CLOSED` ; aucune mission ne le lève.
-- **OP-N291** : risque, une erreur de la plateforme change la durée de contestation d'un prestataire (aucun montant) ;
+- **OP-N291** : risque, une erreur de la plateforme change la durée de contestation d'un partenaire (aucun montant) ;
   réauthentification et audit ; aucune mission ne le lève.
 - **OP-N292** : risque, **double paiement** de la redevance (ligne `PAID` et versement `payout` au bénéficiaire
   `PLATFORM`) ; bandeau de rappel sur PLT-07 ; levé par la mission F.
@@ -4719,11 +4719,11 @@ Report : `PROMPTS-A-ENVOYER.md` et `PRD.md` (mission F) par WP01.
 
 Mission 14k `back-office-finition-01M9DCFY` (WP02). Décrits par **ADR-330**. Un seul groupe d'écarts **accepté par le
 porteur avant le code**, qui élargit un droit : la lecture des identifications et des dépôts par l'administrateur du
-prestataire et de l'organisateur (OP-N297). Le retrait des administrateurs de la plateforme renforce. Aucun autre droit
+partenaire et de l'organisateur (OP-N297). Le retrait des administrateurs de la plateforme renforce. Aucun autre droit
 élargi.
 
 - **OP-N297** : risque, un jeton volé ou une erreur de portée expose des identifications (4 derniers caractères de la
-  pièce) ou des dépôts d'un autre prestataire ou organisateur ; aucune mission ne le lève. Motif de révocation (texte
+  pièce) ou des dépôts d'un autre partenaire ou organisateur ; aucune mission ne le lève. Motif de révocation (texte
   libre) réservé à `OPERATOR_ADMIN` depuis le 10/12/2026 (renforcement, ADR-330).
 - **OP-N298** : relecture native des traductions es, it, pt avant la production.
 - **OP-N299** : relecture humaine, liste dans la ligne d'index ; l'agent qui a écrit le code ne vaut pas relecture
@@ -4740,7 +4740,7 @@ par le porteur avant le code). OP-N301 est une limite sans ADR : aucun droit ni 
   `importDeviceJournal`, seule opération concernée) ; test de borne
   `apps/back-office/test/server/bff/route-write.test.ts` ; levé par un import par flux ou un dépôt direct (mission de
   recette ou mission du relais, à proposer). Fichiers à relire : voir OP-N299.
-- **OP-N301** : le plafond de remboursement en espèces (`cash_refund_single_max_cap`) au niveau prestataire n'a aucune
+- **OP-N301** : le plafond de remboursement en espèces (`cash_refund_single_max_cap`) au niveau partenaire n'a aucune
   source de devise au contrat ; le montant est saisi en unités mineures de la devise de chaque événement. Levé par un
   champ de devise au contrat (ajout rétrocompatible, soumis au porteur) ou par une règle explicite.
 
@@ -4950,7 +4950,7 @@ limite s'élargit : pgTAP `tests_role_scope_bound.sql` (aucune ligne active `ORG
 ### OP-N332 — Compte de service Keycloak élargi à la désactivation, la réactivation et au PIN du personnel (13 décembre 2026)
 
 Décrit par **ADR-359** (plan de la mission E). Risque : Le secret du compte de service permet de bloquer ou de réinitialiser le PIN de tout le personnel de la plateforme (pas des comptes d'administration de Keycloak). **Bloque la production : non.** Tests qui échouent si la
-limite s'élargit : `staff-accounts.spec.ts` : liste fermée des chemins et méthodes ; essai du royaume : refus sur un compte hors du groupe du personnel. Levée : Mission à fixer par le porteur ; condition : un compte de service par prestataire, ou opérations portées par Keycloak lui-même.
+limite s'élargit : `staff-accounts.spec.ts` : liste fermée des chemins et méthodes ; essai du royaume : refus sur un compte hors du groupe du personnel. Levée : Mission à fixer par le porteur ; condition : un compte de service par partenaire, ou opérations portées par Keycloak lui-même.
 
 Extension du 13/12/2026 (WP06, décision du porteur `DM-01M9RMJG31W4Y0GK06YK2D8HX7`) : `cashless-terminal-admin` lit aussi
 `GET users/<id>/credentials` (métadonnées, cible unique) pour retirer le PIN ; `manage-users` couvre tout le royaume
@@ -5069,7 +5069,7 @@ compromis pourrait rattacher un sujet Keycloak arbitraire à une personne éligi
 production : non.** `tests_execute_grants.sql` échoue si les fonctions de `cashless_maint` s'élargissent ;
 `tests_au_corrections.sql` échoue si une personne hors de `staff_mirror_missing` est acceptée. **Limite acceptée
 (relecture de WP02, 16/12/2026)** : la pose de la marque (`app_user_mark_kc_sync_pending`) ne reçoit pas l'acteur ; en
-session de prestataire elle accepte toute personne `ACTIVE` du prestataire (effet : seulement `setEnabled(true)` rejoué
+session de partenaire elle accepte toute personne `ACTIVE` du partenaire (effet : seulement `setEnabled(true)` rejoué
 dans Keycloak pour une personne déjà active). Levée : passer l'acteur à la fonction à la prochaine migration de
 `user_reactivate` (voir ADR-379).
 
@@ -5087,7 +5087,7 @@ production : non.** Les balayages d'isolement et le test d'intégration de WP16 
 
 Mission AU, relevé à l'implémentation de WP16. ADR-284 : un commerçant interne (`INTERNAL`) n'a pas d'administrateur
 propre ; c'est l'`ORGANIZER_ADMIN` qui gère son catalogue et ses vendeurs. Or ni la base (`user_scope_check`, migration
-0128 : seule l'appartenance au prestataire est vérifiée) ni `grantRole` ne contrôlent le type du commerçant : un
+0128 : seule l'appartenance au partenaire est vérifiée) ni `grantRole` ne contrôlent le type du commerçant : un
 `MERCHANT_ADMIN` peut y être attribué. **Décision du porteur du 16/12/2026** : renforcement dans WP16, les trois
 opérations MCH-08 et la liste rendent pour un commerçant interne le même `404` qu'un commerçant inconnu (test et
 mutation dans WP16). « Interne » y signifie : au moins une participation `INTERNAL` et aucune `EXTERNAL` ; un commerçant
@@ -5122,7 +5122,7 @@ Aucun nouvel écart : chaque constat est levé, avec le test qui échoue s'il re
 
 | Constat | Levée | Test |
 | --- | --- | --- |
-| DRIFT-1 : borne de la réactivation sans session de prestataire | `0134`, `user_reactivate` (ADR-371, OP-N344) | `packages/ledger-sql/tests/tests_au_corrections.sql` |
+| DRIFT-1 : borne de la réactivation sans session de partenaire | `0134`, `user_reactivate` (ADR-371, OP-N344) | `packages/ledger-sql/tests/tests_au_corrections.sql` |
 | DRIFT-2 : lecture des vendeurs par l'organisateur | `listVendors`, `getVendor` (ADR-377, OP-N348) | `apps/api/test/integration/end-to-end/x-roles-cases/vendors.cases.ts` |
 | RISK-1 : compte orphelin du royaume des terminaux | recherche exacte et rattrapage (ADR-378, ADR-379, OP-N349, OP-N350) | `apps/api/test/integration/identity/staff-mirror-reconcile.spec.ts` |
 | RISK-2 : réactivation non propagée à Keycloak | marque posée dans la transaction, rejouée par le travailleur (ADR-379) | `apps/api/test/integration/identity/user-lifecycle.spec.ts` |
@@ -5154,10 +5154,10 @@ l'ordre suit la revue de cohérence du 17/12/2026. Aucun n'est un écart de séc
   événements ; il a un détenteur et une devise, alors que le détenteur vient du contrat de chaque événement et la devise de
   son pays. Conseil : tous les événements d'un même grand livre d'organisateur ont le même pays et le même détenteur.
 - **OP-N356, pays.** Aucune règle ne relie le pays de l'organisateur (`party.country_code`) à celui de l'événement, ni ne dit
-  si un prestataire opère dans tous les pays qui ont un profil.
+  si un partenaire opère dans tous les pays qui ont un profil.
 - **OP-N357, événement accepté avec écritures.** Après l'acceptation du contrat, les préchargements (`PROMO_CREDIT`) sont
-  permis en `DRAFT`. Faut-il refuser le retrait de la publication, et le refus par le prestataire, dès qu'il existe des
-  écritures ? Jusqu'à quand le prestataire peut-il refuser un événement déjà accepté ? (ADR-390)
+  permis en `DRAFT`. Faut-il refuser le retrait de la publication, et le refus par le partenaire, dès qu'il existe des
+  écritures ? Jusqu'à quand le partenaire peut-il refuser un événement déjà accepté ? (ADR-390)
 - **OP-N358, profil nouveau et contrat accepté.** Une nouvelle version du profil peut contredire un contrat `ACCEPTED`
   (délai de versement, détenteur permis). Le contrat est validé contre le profil seulement à la proposition. (ADR-388)
 - **OP-N359, `uv_deadline`.** Date fixe posée par la plateforme, ou délai depuis l'émission de chaque UV. (ADR-389)
@@ -5169,7 +5169,7 @@ l'ordre suit la revue de cohérence du 17/12/2026. Aucun n'est un écart de séc
 
 - **Profil dans l'API.** `JurisdictionProfile` et `JurisdictionProfileCreate` n'ont ni `currency`, ni `default_timezone`,
   ni `funds_holders_allowed`, ni `payout_delay_max` ; la règle « `valid_from` jamais antérieur à la création » n'y figure pas.
-- **Parties du contrat.** Rien n'impose que `operator_id` et `counterparty_id` soient le prestataire et l'organisateur de
+- **Parties du contrat.** Rien n'impose que `operator_id` et `counterparty_id` soient le partenaire et l'organisateur de
   l'événement.
 - **Schéma SQL et migration** : `event.jurisdiction_id` retiré ; `event.country_code`, `published_at`, `accepted_at`,
   `refusal_reason` ; colonnes de `contract` (`event_id`, `status`, `funds_holder`, `funds_holder_party_id`, `psp_fee_bearer`,

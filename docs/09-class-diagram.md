@@ -7,7 +7,7 @@
 > terminaux » (mergée, dans `main` par la PR #4 le 22/10/2026), section 4 bis. Seuls les attributs utiles à la compréhension sont montrés ; les
 > colonnes techniques (horodatages de création, empreintes de chaîne, compteurs internes) sont omises.
 >
-> Conventions : chaque table porte `operator_id` (cloisonnement par prestataire, RLS) — non répété sur chaque classe.
+> Conventions : chaque table porte `operator_id` (cloisonnement par partenaire, RLS) — non répété sur chaque classe.
 > Montants en unités entières (`bigint`, XOF sans décimales). Les secrets n'apparaissent jamais en clair : seules des
 > empreintes (`*_hash`) ou des chiffrés (`*_enc`) sont stockés.
 >
@@ -21,7 +21,7 @@
 > Complément du 02/12/2026 (mission B `retrait-remboursements`, plan finalisé le 02/12/2026, **prévu, non implémenté**) : migration `0104` prévue ; la table `refund_request` (et `refund_request_iban_sealed`) sera **supprimée** avec ses fonctions ; garde sur l'historique (D2) : `journal_transaction.type` garde `WALLET_REFUND` et `BREAKAGE_REVERSAL` mais `post_transaction` les refuse (`CL001`), `REFUND_WINDOW` reste dans l'enum `event_status` sans transition, colonnes `late_claims_until`, `refund_deadline` et réglages de remboursement plus lues ni écrites, comptes `L-ESP-A-RENDRE` déjà créés conservés mais plus créés, contraintes `NOT VALID` sur `approval_request.action`, `anomaly.kind`, `otp_challenge.purpose`, `jurisdiction_profile.breakage_destination` ; un grand livre `LOCKED` refuse toute écriture (`CL003`). Diagramme de classes et sections 4 septies et 4 octies non modifiés tant que rien n'est codé : à recaler à la review.
 > Complément du 03/12/2026, recalé le 04/12/2026 (mission J `conversion-uv`, **implémentée, review terminée le 04/12/2026, acceptée (`0c8408c6`) et fusionnée sur `feat/conversion-uv` (`ad10ed58`) le 04/12/2026, dans `main` par la PR #40 (`c62a8b52`) le 04/12/2026**) : migrations `0106_platform_ledger.sql` à `0109_desk_debt_open_at_definer.sql`, puis `0110_issuance_coverage_spec.sql` (revue post-fusion, ADR-316 : garde 5 et écart selon la formule de la spec ; vue `issuance_coverage` + `spent`, `breakage`, `other_out`) (code dans les lanes) ; nouvelle colonne `ledger.funds_model` (`LEGACY` / `PLATFORM`, `LEGACY` pour les grands livres existants) ; nouveau compte de passage `C-CONVERSION` (famille `SUSPENSE`, `purpose` `CONVERSION`) ; nouveau type `journal_transaction.type` `DESK_DEBT_TO_OPERATOR` (débit `L-OPE-PERTES`, crédit `A-TRANSIT`) ; en `PLATFORM`, titulaire de `A-BANQUE` et `A-PSP-*` = plateforme, titulaire de `A-CAISSE-*` et `A-TRANSIT` = détenteur du guichet ; `event.issuer` plus lu ; nouvelles vues `platform_cash_position`, `desk_debt`, `issuance_coverage`, `operator_payout_justification` ; nouvelle action d'approbation `DESK_DEBT_WRITEOFF` et réglage `desk_debt_writeoff_delay_days` (15, provisoire). `funds_model` est aussi sur `event` (déclencheur `event_funds_model_frozen`) ; garde de conversion dans `post_transaction` (`CL001` : UV sans argent reçu ; `C-CONVERSION` non soldé : `CL007`) ; `desk_debt_writeoff_open_at` en `SECURITY DEFINER` (0109). Diagramme de classes et sections 4 septies et 4 octies non redessinés : à recaler à la fusion.
 > Complément du 04/12/2026 (mission 14b `back-office-ecritures-01M90MS5`, **implémenté, en cours de fusion** ; migration `apps/back-office/db/migrations/001_sessions.sql`) : aucune table du grand livre ; les tables `staff_session` et `pending_login` vivent dans une base séparée `cashless_bo`, hors de `packages/ledger-sql` et hors du périmètre de ce diagramme (décrites dans `kitty-specs/back-office-ecritures-01M90MS5/data-model.md`).
-> Complément du 08/12/2026 (mission 14i `back-office-appels-redevance-01M9ATR7`, revue terminée, non fusionnée) : 4 tables nouvelles, migrations `0112` à `0114` : `stand_call` (appel d'un stand : événement, terminal, point de vente, motif, statut `OPEN`/`TAKEN`/`CLOSED`, prise et clôture), `royalty_line` (une ligne par événement clôturé, montants figés, statut `TO_VALIDATE`/`TO_PAY`/`PAID`/`BLOCKED`/`CONTESTED`, aucun lien avec le grand livre), `royalty_contest_delay` (délai de contestation par prestataire, 1 à 90 jours) et `closed_day` (jours fermés par pays, sans `operator_id`) ; un déclencheur sur `event` crée la ligne au passage `CLOSED`. Les blocs Mermaid ne sont pas régénérés ici : régénération à faire à la consolidation de la mission.
+> Complément du 08/12/2026 (mission 14i `back-office-appels-redevance-01M9ATR7`, revue terminée, non fusionnée) : 4 tables nouvelles, migrations `0112` à `0114` : `stand_call` (appel d'un stand : événement, terminal, point de vente, motif, statut `OPEN`/`TAKEN`/`CLOSED`, prise et clôture), `royalty_line` (une ligne par événement clôturé, montants figés, statut `TO_VALIDATE`/`TO_PAY`/`PAID`/`BLOCKED`/`CONTESTED`, aucun lien avec le grand livre), `royalty_contest_delay` (délai de contestation par partenaire, 1 à 90 jours) et `closed_day` (jours fermés par pays, sans `operator_id`) ; un déclencheur sur `event` crée la ligne au passage `CLOSED`. Les blocs Mermaid ne sont pas régénérés ici : régénération à faire à la consolidation de la mission.
 > Complément du 09/12/2026 (mission 14k `back-office-finition-01M9DCFY`, revue terminée, 19 lots approuvés, non fusionnée) : migration `0115_backoffice_finition.sql`, **aucune table ni colonne nouvelle** ; une seule fonction `revoke_platform_admin(p_actor, p_assignment, p_origin, p_request_id)` (SECURITY DEFINER, verrou des attributions `PLATFORM_ADMIN` actives avant le compte, codes `CL001` et `CL071` à `CL074`, audit `PLATFORM_ADMIN_REVOKED` sur `role_assignment`) ; `EXECUTE` accordé par `post-roles.sql` § 21. Le modèle des entités de `role_assignment`, `app_user` et `audit_log` est inchangé.
 > Complément du 10/12/2026 (mission 14m `back-office-ecrans-restants-01M9EW0F`, **acceptée le 10/12/2026, consolidée, revue post-fusion faite (PASS WITH NOTES), non mergée dans `main` ; 17 lots approuvés**) : **six tables réalisées**, migrations `0116` à `0121` de la lane `lane-planning` (pas encore dans `main`; `0121` hors plan : corrections de fonctions, aucune table) : `sale_reversal_request` (demande d'annulation : vente, terminal, motif, état `PENDING`/`VALIDATED`/`REFUSED`), `event_reminder` (rappel par événement et étape attendue), `staff_notification` (notification par personne, lu ou non), `notification_delivery` (envoi par canal, accès par fonctions seulement pour `cashless_notifier`), `operator_sms_account` (compte SMS, secret scellé) et `cashier_activation_code` (empreinte du code, 72 h) ; toutes avec `operator_id` et RLS `ENABLE` + `FORCE`. Blocs Mermaid non redessinés ici (régénération à la consolidation) ; détail dans `kitty-specs/back-office-ecrans-restants-01M9EW0F/data-model.md`.
 > Complément du 11/12/2026 (mission C `guichet-deux-detenteurs-01M9K9KD`, 📐 **planifiée**, rien n'est codé) : la migration prévue `0123_desk_other_payment.sql` ajoutera trois tables (`other_payment`, `receipt_photo` avec photo chiffrée `bytea`, `cash_session_other_count`), le type d'écriture `TOPUP_OTHER`, le but de compte `OTHER_PAYMENT` (comptes `A-AUTRE-*`), deux colonnes de seuils sur `event` et étendra les vues `desk_debt` et `issuance_coverage` ; classes non redessinées avant l'implémentation (détail : `kitty-specs/guichet-deux-detenteurs-01M9K9KD/data-model.md`).
@@ -33,8 +33,8 @@
 
 ## 1. Organisation, événements et identité
 
-`Party` est une table unique pour tous les acteurs ; son `kind` distingue plateforme, prestataire, organisateur,
-commerçant et festivalier. Un prestataire (`OPERATOR`) possède tout ce qui suit.
+`Party` est une table unique pour tous les acteurs ; son `kind` distingue plateforme, partenaire, organisateur,
+commerçant et festivalier. Un partenaire (`OPERATOR`) possède tout ce qui suit.
 
 ```mermaid
 classDiagram
@@ -114,7 +114,7 @@ classDiagram
     date id_expires_on
   }
 
-  Party "1" --> "*" Party : prestataire de
+  Party "1" --> "*" Party : partenaire de
   Party "1" --> "*" Contract : contrepartie
   Party "1" --> "*" Event : organise
   Event "*" --> "1" JurisdictionProfile : législation
@@ -342,7 +342,7 @@ Un code d'enrôlement (empreinte HMAC seulement) est consommé par un seul termi
 jetons de rafraîchissement (empreinte SHA-256, rotation, grâce), un historique de statuts en ajout seul et des nonces
 de requête. Les essais d'enrôlement servent aux limites et ne sont pas liés au terminal. Depuis la migration 0022,
 `device` porte aussi la version de l'app, le type et le niveau d'attestation, la fin du certificat, le code consommé
-et le motif du dernier statut ; `serial` est unique par prestataire parmi les terminaux non révoqués.
+et le motif du dernier statut ; `serial` est unique par partenaire parmi les terminaux non révoqués.
 
 ```mermaid
 classDiagram
@@ -663,7 +663,7 @@ classDiagram
   RefundRequest "0..1" --> "*" OtpChallenge : défi du titulaire
 ```
 
-Invariants livrés : une demande ouverte au plus par portefeuille (index unique partiel), `PAID` exige une référence, `FAILED` un motif et une contre-passation, `REJECTED` un motif ; `AWAITING_HOLDER` exige `hold_until`, `BLOCKED` exige la décision `BLOCK`, numéro mobile en E.164, demandeur différent du valideur ; isolation par prestataire (RLS) ; aucun `DELETE`.
+Invariants livrés : une demande ouverte au plus par portefeuille (index unique partiel), `PAID` exige une référence, `FAILED` un motif et une contre-passation, `REJECTED` un motif ; `AWAITING_HOLDER` exige `hold_until`, `BLOCKED` exige la décision `BLOCK`, numéro mobile en E.164, demandeur différent du valideur ; isolation par partenaire (RLS) ; aucun `DELETE`.
 
 ## 4 octies. Versements, rapprochements et clôture (mission 9b, ✅ consolidée sur `feat/versements-rapprochements-cloture` le 17/11/2026, squash `b4b81d8c` ; dans `main` par la PR #18 le 18/11/2026)
 
@@ -687,7 +687,7 @@ classDiagram
   Party "1" --> "*" AccountMapping : entité comptable
 ```
 
-Invariants (testés en pgTAP) : une étape de clôture au plus une fois par événement (clé primaire, ajout seul) ; versements `INITIATED` non réglés ≤ droit net à l'initiation (`CL055`) ; une ligne `payout` change d'état une seule fois ; une ligne de relevé rapprochée au plus une fois, au même prestataire, grand livre et compte ; `refund_request` ne suit que son graphe, montant et frais figés après `PROCESSING` ; `cashless_app` sans `DELETE` ni `UPDATE` direct sur ces tables ; `cashless_maint` sans lecture de table. Isolation par prestataire (RLS `ENABLE` et `FORCE`).
+Invariants (testés en pgTAP) : une étape de clôture au plus une fois par événement (clé primaire, ajout seul) ; versements `INITIATED` non réglés ≤ droit net à l'initiation (`CL055`) ; une ligne `payout` change d'état une seule fois ; une ligne de relevé rapprochée au plus une fois, au même partenaire, grand livre et compte ; `refund_request` ne suit que son graphe, montant et frais figés après `PROCESSING` ; `cashless_app` sans `DELETE` ni `UPDATE` direct sur ces tables ; `cashless_maint` sans lecture de table. Isolation par partenaire (RLS `ENABLE` et `FORCE`).
 
 ## 4 nonies. Durcissements serveur (mission 11a, ✅ consolidée le 20/11/2026, squash `cdedcd48` ; dans `main` par la PR #20 le 20/11/2026 (`27d0ec50`))
 
@@ -697,7 +697,7 @@ Invariants (testés en pgTAP) : une étape de clôture au plus une fois par év�
 - `media_batch` et `media` : aucune colonne nouvelle ; écriture par les fonctions `SECURITY DEFINER` `create_media_batch` et `update_media_batch` ; `cashless_app` perd `INSERT` et `UPDATE` sur `media_batch` (`0091`, OP-N60).
 - `refund_request` : déclencheur `BEFORE INSERT` (état initial seulement pour `cashless_app`, `CL057`, `0092`) ; `refund_request.iban` et `payout.iban` ne portent plus qu'une valeur chiffrée : `CHECK … LIKE 'enc:v1:%'` **`NOT VALID`** (`0093`, OP-N140 ; OP-N155 : une ancienne ligne en clair ne change plus d'état, levée en 12b).
 - `register_edge_gateway` rend `(gateway_id, ledger_id)` (`0094`, OP-N116).
-- Table nouvelle `device_app_attest_key` (appareil, prestataire, identifiant de clé unique, clé publique SPKI, compteur, dates), RLS forcée, liée à `device` ; `enroll_device` accepte la clé ; `advance_app_attest_counter` fait avancer le compteur (`0095`, OP-N64, non levé).
+- Table nouvelle `device_app_attest_key` (appareil, partenaire, identifiant de clé unique, clé publique SPKI, compteur, dates), RLS forcée, liée à `device` ; `enroll_device` accepte la clé ; `advance_app_attest_counter` fait avancer le compteur (`0095`, OP-N64, non levé).
 
 ```mermaid
 classDiagram
@@ -715,7 +715,7 @@ classDiagram
 
 - `kyc_verification` : table existante (schéma de référence), aucune colonne nouvelle ; écrite par `create_kyc_verification` et `revoke_kyc_verification` (`0096`, `SECURITY DEFINER`).
 - `media.claim_key_version`, `claim_code.key_version`, `media_claim.key_version` : version du secret de l'empreinte, défaut 1 (`0097`) ; fonctions `reissuable_media` et `reissue_claim_codes` (rôle `cashless_claimadmin`, aucun droit de table), `claim_key_version_max` (refus de démarrage de l'API si la version configurée est inférieure).
-- `media.printed_number` : texte facultatif `[A-Z0-9-]{1,32}`, unique par prestataire quand non NULL (`0097`, erreurs `CL064` et `CL065`) ; fonction `wallet_pending_offline_notice` (`0098`).
+- `media.printed_number` : texte facultatif `[A-Z0-9-]{1,32}`, unique par partenaire quand non NULL (`0097`, erreurs `CL064` et `CL065`) ; fonction `wallet_pending_offline_notice` (`0098`).
 - Table nouvelle `otp_channel_attempt` (défi, canal `WHATSAPP`, `SMS_PRIMARY` ou `SMS_FALLBACK`, fournisseur, envoi, confirmation, motif d'échec en capitales ; jamais de code ; RLS forcée) (`0099`), avec `UNIQUE (id, operator_id)` ajouté à `otp_challenge` pour la clé composite.
 
 ```mermaid
@@ -730,11 +730,11 @@ classDiagram
   media_claim --> media : media_id
 ```
 
-## 4 undecies. Compte d'envoi des e-mails du prestataire (mission 14f, plan du 07/12/2026, prévu, non implémenté)
+## 4 undecies. Compte d'envoi des e-mails du partenaire (mission 14f, plan du 07/12/2026, prévu, non implémenté)
 
 > **Prévu, non implémenté.** Source : `kitty-specs/back-office-mise-en-place-argent-01M984P6/data-model.md` §1.
 
-- Table nouvelle `operator_email_settings` (migration `0111`) : `operator_id` (clé, RLS par prestataire), `from_address`, `display_name` (sans retour à la ligne), `smtp_host`, `smtp_port` (25, 465, 587 ou 2525), `smtp_username`, `password_sealed` (`enc:v1:…`, jamais rendu), `password_set_at`, `last_test_at`, `last_test_ok`, `last_test_failure_code`, `updated_at`, `updated_by`. Droits `SELECT`, `INSERT`, `UPDATE`, pas de `DELETE` (`post-roles.sql`).
+- Table nouvelle `operator_email_settings` (migration `0111`) : `operator_id` (clé, RLS par partenaire), `from_address`, `display_name` (sans retour à la ligne), `smtp_host`, `smtp_port` (25, 465, 587 ou 2525), `smtp_username`, `password_sealed` (`enc:v1:…`, jamais rendu), `password_set_at`, `last_test_at`, `last_test_ok`, `last_test_failure_code`, `updated_at`, `updated_by`. Droits `SELECT`, `INSERT`, `UPDATE`, pas de `DELETE` (`post-roles.sql`).
 
 ```mermaid
 classDiagram
@@ -753,14 +753,14 @@ migration qui l'a créée. Les descriptions reprennent les commentaires du sché
 
 | Table | Rôle | Origine |
 |---|---|---|
-| `party` | Tout acteur : plateforme, prestataire, organisateur, commerçant, festivalier (`kind`). Le prestataire est le locataire (`operator_id`) de tout le reste. | réf. |
-| `contract` | Contrats plateforme–prestataire et prestataire–organisateur : valeurs contractuelles versionnées (mode de redevance, porteur des pertes hors ligne, des écarts de caisse, des contestations, part de casse). | réf. |
+| `party` | Tout acteur : plateforme, partenaire, organisateur, commerçant, festivalier (`kind`). Le partenaire est le locataire (`operator_id`) de tout le reste. | réf. |
+| `contract` | Contrats plateforme–partenaire et partenaire–organisateur : valeurs contractuelles versionnées (mode de redevance, porteur des pertes hors ligne, des écarts de caisse, des contestations, part de casse). | réf. |
 | `jurisdiction_profile` | Règles d'un pays, versionnées : plafonds de solde et de recharge mensuelle, seuil d'identification, délai minimal de remboursement, destination de la casse. Sans RLS (référence commune). | réf. |
 | `currency_exponent` | Devises connues et leur exposant ISO 4217 (unités mineures). Référence commune, sans RLS. | 0007 |
 | `event` | Événement d'un organisateur : devise, fuseau, statut, législation, réglages (modes d'activation, identification exigée, politique des bracelets perdus, seuils de remboursement en espèces, délais des terminaux). | réf. |
 | `event_status_transition` | Passages de statut permis pour un événement (`set_event_status` est le seul moyen de changer le statut). | réf. |
 | `event_status_history` | Historique des statuts d'un événement : qui, quand, pourquoi. | réf. |
-| `config_version` | Configuration en cascade et versionnée (plateforme > prestataire > organisateur > événement > participation). | réf. |
+| `config_version` | Configuration en cascade et versionnée (plateforme > partenaire > organisateur > événement > participation). | réf. |
 | `merchant_participation` | Participation d'un commerçant à un événement : type de lien, bénéficiaire des versements, droit de place. | réf. |
 | `point_of_sale` | Point de vente d'un commerçant dans un événement. | réf. |
 | `fee_rule` | Règles de frais et de taxes : portée, payeur, bénéficiaire, assiette, taux, montant fixe, déclencheur, validité. | réf. |
@@ -769,14 +769,14 @@ migration qui l'a créée. Les descriptions reprennent les commentaires du sché
 
 | Table | Rôle | Origine |
 |---|---|---|
-| `app_user` | Personne du personnel connue par son fournisseur d'identité (émetteur, sujet), rattachée à un prestataire ou à la plateforme. | 0003 |
-| `role_assignment` | Rôle tenu par une personne sur une portée (plateforme, prestataire, organisateur, événement, commerçant), avec qui l'a accordé ou retiré ; rôle `PERSONALIZER` ajouté par 0011. | 0003 (+0011) |
-| `customer_identity` | Compte d'un festivalier par numéro de téléphone vérifié par code (un numéro = un compte par prestataire). | 0080 |
+| `app_user` | Personne du personnel connue par son fournisseur d'identité (émetteur, sujet), rattachée à un partenaire ou à la plateforme. | 0003 |
+| `role_assignment` | Rôle tenu par une personne sur une portée (plateforme, partenaire, organisateur, événement, commerçant), avec qui l'a accordé ou retiré ; rôle `PERSONALIZER` ajouté par 0011. | 0003 (+0011) |
+| `customer_identity` | Compte d'un festivalier par numéro de téléphone vérifié par code (un numéro = un compte par partenaire). | 0080 |
 | `otp_challenge` | Défi de code à usage unique : empreinte HMAC du code, canal, 5 essais au plus, expiration ; usage (`purpose`) et objet (`subject_id`) ajoutés par `0081` pour le titulaire d'un remboursement ; `UNIQUE (id, operator_id)` ajouté par `0099`. | 0080 (+0081, +0099) |
 | `otp_channel_attempt` | Essai d'envoi d'un code par un canal de la chaîne (WhatsApp, SMS principal, SMS de repli) : fournisseur, envoi, confirmation, motif d'échec fermé ; jamais le code, une empreinte ni un numéro. | 0099 |
 | `otp_phone_block` | Numéro bloqué un temps après trop d'essais faux. | 0080 |
 | `customer_refresh_token` | Jetons de renouvellement des festivaliers (empreinte, usage unique, rotation par famille, réemploi = famille révoquée). | 0080 |
-| `operator_public_code` | Code public d'un prestataire, utilisé par l'app festivalier multi-prestataires. | 0080 |
+| `operator_public_code` | Code public d'un partenaire, utilisé par l'app festivalier multi-partenaires. | 0080 |
 | `kyc_verification` | Identification d'un festivalier (pièce vérifiée au guichet) : fait passer son niveau à « vérifié » tant qu'elle n'est ni expirée ni révoquée. | réf. |
 
 ### Grand livre
@@ -801,19 +801,19 @@ migration qui l'a créée. Les descriptions reprennent les commentaires du sché
 | `device` | Terminal (Android ou iOS) : mode d'application, numéro de série, clés publiques, statut, événement et point de vente, numérotation et chaînage de ses opérations. | réf. |
 | `device_app_attest_key` | Clé App Attest d'un terminal iOS : identifiant de clé, clé publique, dernier compteur (mission 11a, vérificateur non branché). | 0095 |
 | `device_seq_registry` | Registre des numéros de séquence de chaque terminal : idempotence des lots et détection des trous ; écrit avec l'écriture comptable. | réf. |
-| `device_config_served` | Configuration figée servie à un terminal (politique effective, époque, plancher de séquence), citée par chaque opération hors ligne ; écrite par `record_config_served`, qui refuse un terminal révoqué et une version d'un autre prestataire (0029). | réf. (+0029) |
+| `device_config_served` | Configuration figée servie à un terminal (politique effective, époque, plancher de séquence), citée par chaque opération hors ligne ; écrite par `record_config_served`, qui refuse un terminal révoqué et une version d'un autre partenaire (0029). | réf. (+0029) |
 | `device_enrollment_code` | Code d'enrôlement à usage unique : empreinte HMAC seulement, événement obligatoire, point de vente et mode facultatifs, téléphone personnel (KEYPAD_TPE seulement), durée de 5 min à 7 jours, terminal qui l'a consommé. | 0022 |
 | `device_refresh_token` | Jeton de rafraîchissement d'un terminal (empreinte SHA-256) : famille, consommation, successeur, grâce de 60 s, révocation et motif (réutilisation, terminal révoqué, ré-enrôlement). | 0022 (+0023) |
 | `device_status_history` | Historique des statuts d'un terminal, en ajout seul : de, vers, motif, auteur (aucun à l'enrôlement) ; `REVOKED` définitif. | 0022 |
 | `device_enrollment_attempt` | Essai d'enrôlement (empreinte de tout code bien formé, adresse, clé d'adresse /64, résultat) ; sert aux limites, purgé à 24 h. | 0022 (+0027, 0030) |
 | `device_request_nonce` | Nonce d'une requête signée d'un terminal, gardé jusqu'à la fin de la fenêtre de rejeu (heure de la base) ; ajout seul sauf la purge. | 0023 |
-| `offline_policy` | Politique hors ligne par portée (organisateur, événement, terminal, plafonds du prestataire) : activation et plafonds par vente, par bracelet, par terminal. | réf. |
+| `offline_policy` | Politique hors ligne par portée (organisateur, événement, terminal, plafonds du partenaire) : activation et plafonds par vente, par bracelet, par terminal. | réf. |
 | `offline_policy_history` | Historique des politiques hors ligne : une opération est jugée sur les plafonds en vigueur quand elle a été faite. | réf. |
 | `offline_snapshot` | Instantané signé envoyé aux terminaux pour autoriser hors ligne (soldes, bracelets bloqués, mots de passe chiffrés). | réf. |
 | `snapshot_signing_key` | Clés de signature des instantanés : clé du KMS (central) ou clé propre d'une passerelle. | réf. |
 | `offline_batch` | Lot d'opérations hors ligne d'un terminal : numéros continus, signé et chaîné ; un seul lot en cours par terminal. | réf. |
 | `edge_gateway` | Passerelle locale de site (optionnelle). | réf. |
-| `gateway_v2_switch` | Interrupteur de test de la passerelle, un par prestataire ; fermé par défaut, écrit par le seul propriétaire de la base hors production (mission A, `0103`). | réf. |
+| `gateway_v2_switch` | Interrupteur de test de la passerelle, un par partenaire ; fermé par défaut, écrit par le seul propriétaire de la base hors production (mission A, `0103`). | réf. |
 | `debit_authority_handover` | Bascule de l'autorité de débit vers une passerelle et retour : accordée, active, rendue, forcée ou échouée. | réf. |
 | `handover_transition` | Passages permis d'une bascule d'autorité. | réf. |
 | `edge_sync_registry` | Registre des décisions prises par la passerelle, reçues dans l'ordre par le central qui recalcule et compare la chaîne ; résultat `VOID` admis (numéro consommé sans effet comptable). | réf. (+0060) |
@@ -841,7 +841,7 @@ migration qui l'a créée. Les descriptions reprennent les commentaires du sché
 | `device_catalog_served` | Version du catalogue servie à un terminal pour un point de vente (clé terminal, point de vente, version) : bornes du prix accepté. | 0032 |
 | `sale_line` | Ligne d'une vente : article, version du catalogue, libellés, quantité, prix, total ; liée à la version nommée. | 0032 |
 | `sale_attribution` | Vendeur, session, terminal et moyen (NFC, QR commerçant, QR client) d'une vente ou d'une annulation ; écrite par la base d'après la session, sans écriture directe de l'API. | 0033 |
-| `payment_request_detail` | Détail d'une demande de paiement QR : session de vendeur, lignes, version du catalogue, clé d'idempotence unique par prestataire. | 0034 |
+| `payment_request_detail` | Détail d'une demande de paiement QR : session de vendeur, lignes, version du catalogue, clé d'idempotence unique par partenaire. | 0034 |
 
 ### Caisses, recharges et PSP (mission 6, relue)
 
@@ -890,7 +890,7 @@ Extensions de tables existantes : `offline_policy` (`CHECK offline_policy_cash_t
 | `media_assignment` | Rattachement d'un bracelet à un portefeuille, par devise ; historisé (un bracelet réattribuable en a plusieurs). | réf. |
 | `media_identity_history` | Anciennes identités d'un bracelet réattribuable : toute lecture qui en présente une est une copie. | réf. |
 | `media_tap` | Lecture d'un bracelet par un terminal : compteur de la puce (deux lectures au même compteur = deux puces), consommée par une seule écriture. | réf. |
-| `tag_key` | Clé maître de dérivation des mots de passe (HMAC dans le KMS, jamais extraite), une par prestataire et par index. | réf. |
+| `tag_key` | Clé maître de dérivation des mots de passe (HMAC dans le KMS, jamais extraite), une par partenaire et par index. | réf. |
 | `tag_data_key` | Clé de données qui chiffre les mots de passe stockés ; stockée chiffrée par une autre clé du KMS ; versionnée (active, déchiffrement seul, retirée). | réf. |
 | `tag_key_job` | Travail de clé inscrit par une approbation (création, rotation, retrait) et exécuté par le processus qui a le droit : commande d'administration (création, désactivation dans le KMS), personnalisation (nouvelle clé de données, retrait), clés de bracelet (rechiffrement). Aucun secret (contrainte). Ne naît que d'une demande approuvée à deux (travail racine) ou d'un travail parent en cours (rechiffrement, désactivation), un seul par demande ou par parent. | 0012 (+0014, +0020) |
 | `tag_key_check_run` | Compte rendu du contrôle quotidien des mots de passe stockés. | 0012 |
@@ -904,7 +904,7 @@ Extensions de tables existantes : `offline_policy` (`CHECK offline_policy_cash_t
 |---|---|---|
 | `statement_import` | Relevé importé pour un compte de la famille `ASSET` : source, empreinte SHA-256 du fichier (un fichier une seule fois par compte), date, solde de clôture, devise, nombre de lignes créées, existantes et rapprochées, auteur. Ajout seul, RLS forcée, garde de périmètre (`CL047`). | 0083 |
 | `closing_step` | Étape de clôture d'un événement faite (`PITCH_FEES`, `OPERATOR_FEE`, `PLATFORM_FEE`, `OPERATOR_FEE_REGULARIZATION`, `BREAKAGE`, `DEPOSIT_FORFEIT`, `PROMO_EXPIRY`) : `DONE` ou `NOT_APPLICABLE`, auteur, date, écritures produites, résumé des montants. Clé primaire (événement, étape) : une fois par événement ; ajout seul ; RLS forcée. | 0084 |
-| `account_mapping` | Table de correspondance comptable versionnée par entité (usage, type de transaction ou tous, compte de débit, compte de crédit, validité), alimente l'export comptable. Index unique sur (prestataire, entité, version, usage, type) ; versions créées par `create_account_mapping_version`. | 0088 |
+| `account_mapping` | Table de correspondance comptable versionnée par entité (usage, type de transaction ou tous, compte de débit, compte de crédit, validité), alimente l'export comptable. Index unique sur (partenaire, entité, version, usage, type) ; versions créées par `create_account_mapping_version`. | 0088 |
 
 Les migrations `0084` à `0087` ajoutent aussi des fonctions sans table : conditions de passage de statut et `record_closing_step` (`0084`), `create_payout_batch` et `settle_payout` (`0085`), garde de transition et dépôt de `refund_request` à quatre arguments (`0086`), fonctions `ops_*` en lecture seule pour le processus `maintenance` (`0087`).
 

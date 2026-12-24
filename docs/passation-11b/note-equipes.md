@@ -44,7 +44,7 @@ Aucun code d'erreur nouveau. À distinguer :
 - `429 RATE_LIMITED` avec l'en-tête `Retry-After` (secondes) : plus de 20 recherches par numéro en une minute pour la même
   personne (réglable côté serveur).
 - `searchMedia` : `400` si aucun critère, les deux critères ou un critère répété ; un code imprimé mal formé ou inconnu rend
-  une liste vide, comme un bracelet inconnu ou d'un autre prestataire.
+  une liste vide, comme un bracelet inconnu ou d'un autre partenaire.
 
 ## 4. Anomalies : lire `classifiable`
 
