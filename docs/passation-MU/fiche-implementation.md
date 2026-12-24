@@ -1,0 +1,85 @@
+# Fiche commune : implémentation et relecture des lots (mission MU, modèle d'argent unique)
+
+- **Dépôt** (`<R>`) : `/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform`.
+- **Mission** (`<M>`) : `<R>/kitty-specs/modele-unique-01MAMQCC`. **Branche** : planification et fusion sur `feat/modele-unique`.
+
+Ne relis pas `CLAUDE.md`, le README ni la SPECIFICATION en entier : l'essentiel est ici. Toute commande `spec-kitty` se lance
+avec `LC_ALL=C LANG=C`.
+
+## Ce que fait la mission
+
+Un seul modèle d'argent : la plateforme émet les UV et tient la banque et les comptes PSP ; le détenteur du guichet tient les
+caisses et le transit (ADR-407, ADR-313). L'ancien modèle `LEGACY` disparaît de la base, du serveur, du contrat (ADR-428), du
+back-office, du scénario et de la démonstration. Une seule règle d'argent est ajoutée : le virement d'un PSP vers la banque, à
+deux administrateurs de la plateforme (ADR-429). Le schéma complet est produit depuis les migrations (ADR-400).
+
+Ordre : WP01 (contrat) et WP02 (garde en base) d'abord ; WP03 à WP06 remettent les tests au vert ; WP07 et WP09 retirent les
+doubles cas ; WP08, WP10, WP11 livrent le virement PSP ; WP12 la démonstration ; WP13 supprime la colonne ; WP14 et WP15 ferment.
+
+## Démarrer
+
+1. `cd <R>` puis `LC_ALL=C LANG=C spec-kitty agent action implement WPxx --agent claude --mission modele-unique-01MAMQCC`
+   (relecture : `… action review WPxx …`). Prends le lot avant ton premier commit. Lis ensuite `<M>/interfaces.md`, qui fait foi.
+2. Travaille **uniquement** dans le worktree de ta lane. `cd <lane> || exit 1` avant toute commande.
+3. Si ta lane dépend d'autres lanes : `bash <R>/docs/passation-MU/scripts/merge-deps.sh <lettre>` depuis la racine.
+4. S'il manque `node_modules/@cashless/{api,contracts,ledger-sql,shared-rules}` dans la lane : `mkdir -p node_modules/@cashless`,
+   puis les liens `ln -s ../../apps/api` et `../../packages/{shared-rules,contracts,ledger-sql}`.
+
+## Règles
+
+- **Sécurité** : tout écart qui affaiblit la sécurité (droit plus large, contrôle retiré ou reporté, secret plus exposé, faux gardé)
+  est décrit au porteur **avant d'être codé**, avec le risque et les options. Ne le code pas, continue le reste. Un renforcement
+  se fait, puis se signale.
+- **Aucune règle d'argent nouvelle** hors du virement PSP (C-001). Un montant ou un droit qui change pour un événement
+  `PLATFORM` est un défaut, pas un choix.
+- **Un test ne s'affaiblit pas pour passer.** Le montage du grand livre change ; l'attente ne change que si elle décrivait l'ancien
+  modèle. Chaque attente changée ou test retiré va dans `docs/passation-MU/protection/WPxx.md` (modèle : `README.md` du dossier).
+- **Test d'abord** : chaque règle nouvelle entre par un test qui échoue. Chaque contrôle ajouté a une mutation vérifiée au
+  premier plan : retire le contrôle, constate l'échec, rétablis, compare avec la sauvegarde.
+- Le schéma d'origine et les migrations déjà fusionnées (jusqu'à `0145`) ne se modifient pas. Les `.sql` générés
+  (`tests_grand_livre_cashless.sql`, `scenario_reference_test.sql`) sortent de leurs générateurs. Aucune migration ne nomme un rôle.
+- Reprendre une fonction SQL : partir de la définition réelle (`pg_get_functiondef` sur une base à jour), jamais d'une ancienne
+  migration. Le corps repris ne diffère que des lignes annoncées ; `SECURITY`, `search_path`, volatilité et droits inchangés.
+- Contrat : WP01 seul y touche. Aucun retrait hors de `<M>/contracts/contract-delta.md`.
+- Fichiers : les `owned_files` du lot, plus une retouche hors carte justifiée en une ligne. 100 caractères par ligne. Aucune
+  dépendance nouvelle. Fichiers temporaires dans `<scratchpad>/wpXX/`.
+
+## Base et tests
+
+- Serveur : `PGHOST=127.0.0.1 PGPORT=5433 PGUSER=postgres`, conteneur `cashless-platform-pg17`. **Jamais les ports 5434 et 5435**
+  (bases du porteur). `cashless_test` est réservée à l'orchestrateur. Chaque lot a sa base `cashless_wpXX` (relecture :
+  `cashless_rvXX`). Pose `PGDATABASE` pour toutes les commandes, tests unitaires compris.
+- Remise à zéro, depuis la lane : `bash <R>/docs/passation-MU/scripts/base-seule.sh bash packages/ledger-sql/scripts/reset-db.sh`.
+- pgTAP : `bash <R>/docs/passation-MU/scripts/pgtap.sh tests/<f>.sql`, ou toutes les suites en parallèle avec
+  `PARTS=4 bash <R>/docs/passation-MU/scripts/pgtap-par.sh` (environ 3 minutes, base remise à zéro d'abord).
+- Jest, depuis `apps/api`, dans le même appel : `export PGDATABASE=cashless_wpXX; source ../../tools/dev-db/env.sh; SKIP_LATENCY=1
+  npx jest <chemins> --maxWorkers=3 --forceExit`. Les suites de concurrence et de latence se jouent seules, avec `--runInBand`.
+- Seulement les suites de ton lot ; l'orchestrateur lance la batterie complète. Lis le code de sortie, jamais à travers `| tail`.
+  Aucun test en tâche de fond, aucun `pkill`.
+- **Échecs connus, sans lien avec MU** : `tests_9b_rights`, `tests_14k_rights`, `tests_refund_drops` (un rôle de trop sur ce serveur) ;
+  `claim-code-order.spec.ts` (délai de 5 s sous charge) ; `auth-keys`, `migrate-lock`, `vendor-pin-bounds` sous charge.
+- **Rouge attendu entre lots** : après WP02, une suite reste rouge jusqu'au lot qui la possède (WP03 à WP06). Nomme-la dans ta note.
+
+## Fin d'implémentation
+
+1. `npx eslint` et `npx prettier --check` sur tes fichiers, `npx tsc --noEmit -p apps/api/tsconfig.json` (ou celui du back-office).
+2. `git add <tes fichiers>` puis commit `feat(WPxx): …`, avec la ligne d'attribution donnée par ta session. Jamais de push.
+3. `LC_ALL=C LANG=C spec-kitty agent tasks mark-status <Txxx…> --status done --mission modele-unique-01MAMQCC`.
+4. `bash <R>/docs/passation-MU/scripts/align-lane.sh <lettre>`, puis `… move-task WPxx --to for_review --mission
+   modele-unique-01MAMQCC --note "…"`. Pas de `--force` : si une garde bloque, signale-le.
+5. Compte rendu de 25 lignes au plus : commits, retouches hors carte, écarts, points pour le porteur, fichiers à faire relire
+   par une personne, preuves.
+
+## Relecture (agent distinct de l'implémenteur)
+
+Lis la section « À tenter de casser » du lot, puis cherche aussi : un test dont l'attente a faibli sans ligne dans la table de protection ;
+un corps de fonction SQL repris avec une différence non annoncée ; un droit accordé en plus ; un `.sql` généré modifié à la main ;
+un reste de `LEGACY` ou de `funds_model` hors de l'historique ; un montant qui change pour un événement `PLATFORM`.
+Gardes à relancer selon le diff : `tests_execute_grants.sql`, `tests_definer_search_path.sql`, `tests_default_acl.sql`,
+`tests_platform_ledger.sql`, `tests_conversion_guard.sql`, `tests_platform_views_payout.sql`, `sqlstate-map.spec.ts`,
+`node tools/contract-stability/check.mjs`. Verdict : `… move-task WPxx --to approved --note "…"`, ou `--to planned
+--review-feedback-file <fichier>`. Compte rendu de 20 lignes au plus.
+
+## Consignes ajoutées en cours de mission
+
+(Complété par l'orchestrateur.)

@@ -33,6 +33,7 @@ Mesures du 24/12/2026 sur une base jetable (`cashless_wpmu`, PostgreSQL 17, migr
 - Decision: demande et approbation, comme `CASH_DEPOSIT`, réservées à `PLATFORM_ADMIN` ; table dédiée pour l'unicité de la référence.
 - Rationale: l'argent est à la plateforme (ADR-313) ; aucune protection nouvelle à inventer.
 - Alternatives considered: écriture automatique à l'import du relevé bancaire (règle d'argent nouvelle, hors C-001) ; référence gardée dans `metadata` seulement (unicité non garantie en base).
+- **Accès de la plateforme (constat du 24/12/2026).** `approval.controller.ts` traite une personne de la plateforme au seul niveau plateforme : elle ne voit ni n'approuve une demande rattachée à un prestataire (OP-N237, reste ouvert pour `DESK_DEBT_WRITEOFF`). Le virement reprend le procédé de `payouts/payout-target.ts`, borné à cette action (plan, P10).
 - **Conséquence à connaître.** `PSP_SETTLEMENT` n'est admis qu'en `LIVE` et `RECONCILING` : l'événement reste en rapprochement tant que le PSP n'a pas viré. C'est l'ordre d'ADR-309.
 
 ## R-06 — Schéma consolidé

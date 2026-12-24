@@ -8,7 +8,7 @@
 
 Sources : [`sequence-virement-psp.excalidraw`](diagrams/sequence-virement-psp.excalidraw), [`sequence-virement-psp.svg`](diagrams/sequence-virement-psp.svg).
 
-Un administrateur de la plateforme demande l'enregistrement du virement : la demande attend, rien n'est écrit au grand livre. S'il tente de l'approuver lui-même, il reçoit un `409`. Un second administrateur l'approuve : la base vérifie la référence, le solde du PSP et le statut de l'événement, puis passe l'argent du compte du PSP à la banque (`PSP_SETTLEMENT`). En cas de refus à cette étape, la demande est `FAILED` et aucun solde ne change.
+Un administrateur de la plateforme demande l'enregistrement du virement : la demande attend, rien n'est écrit au grand livre. S'il tente de l'approuver lui-même, il reçoit un `403` et la demande reste en attente. Un second administrateur l'approuve : la base vérifie la référence, le solde du PSP et le statut de l'événement, puis passe l'argent du compte du PSP à la banque (`PSP_SETTLEMENT`). En cas de refus à cette étape, la demande est `FAILED` et aucun solde ne change.
 
 L'événement reste en rapprochement tant que le PSP n'a pas viré : le virement n'est admis qu'en `LIVE` et `RECONCILING` (ADR-309).
 

@@ -19,6 +19,7 @@ Aucun conteneur, service externe ni dépendance nouveaux.
 | Supprimer `funds_model` en dernier | L'ancien modèle ne peut plus s'écrire et rien ne lit un cas mort | Figer la colonne |
 | Vérifier en base que la plateforme détient la banque et les comptes PSP | Le modèle se définit par le titulaire, pas par une étiquette | Contrôle dans l'API seulement |
 | Virement PSP par demande et approbation, table dédiée | Même mécanique que le dépôt d'espèces ; référence unique garantie en base | Écriture automatique à l'import du relevé |
+| Accès de la plateforme à la seule demande `PSP_SETTLEMENT` d'un prestataire, désigné par le serveur | `/approval-requests` ne lui sert que les demandes de la plateforme (OP-N237) ; procédé d'ADR-413 | Demande de niveau plateforme (elle ne peut écrire chez un prestataire) |
 | Schéma consolidé par `pg_dump` 17 normalisé | Outil déjà en CI | Script maison sur les catalogues |
 
 ## Sécurité

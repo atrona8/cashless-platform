@@ -42,11 +42,12 @@ Pas de charte dans le dépôt (`.kittify/charter/charter.yaml` absent) : section
 | P2 | Première migration : arrêt avec un message clair si une ligne `LEGACY` existe, puis défaut et contrainte sur `PLATFORM` | FR-005 : ni conversion ni perte en silence ; les lots suivants travaillent dans le modèle unique avant le retrait de la colonne |
 | P3 | La base vérifie que le titulaire de `A-BANQUE`, des `A-PSP-*` et de `ledger.funds_holder_id` est la partie plateforme (grands livres d'événement et d'organisateur) | Sans ce contrôle, retirer la colonne laisserait recréer l'ancien modèle à la main : FR-002 ne serait pas tenu. Renforcement |
 | P4 | Virement PSP : table `psp_settlement` écrite par une fonction `SECURITY DEFINER`, dans la transaction de l'écriture ; unicité (grand livre, PSP, référence normalisée) | Le refus de double saisie tient en base, même sous concurrence ; un virement groupé garde la même référence dans plusieurs grands livres |
-| P5 | Virement PSP : action d'approbation `PSP_SETTLEMENT`, sur le modèle de `cash-deposit-action.ts`, rôle `PLATFORM_ADMIN` comme `desk-debt-writeoff-action.ts` | Mécanique éprouvée : auteur ≠ valideur au service et en base, exécution une seule fois |
+| P5 | Virement PSP : action d'approbation `PSP_SETTLEMENT`, sur le modèle de `cash-deposit-action.ts`, rôle `PLATFORM_ADMIN` comme `desk-debt-writeoff-action.ts` | Mécanique éprouvée : auteur ≠ valideur au service (`guardDecision`, `403`, la demande reste en attente) et en base, exécution une seule fois |
 | P6 | Statuts admis pour le virement inchangés (`LIVE`, `RECONCILING`) | C-001. Conséquence : l'argent des PSP doit être viré avant `SETTLING`, comme le veut ADR-309 |
 | P7 | Un seul module d'aide aux tests ouvre un grand livre conforme (parties, titulaires, `C-CONVERSION`) ; les tests l'appellent au lieu d'insérer leurs comptes | La cause des échecs mesurés est la même partout : un grand livre monté à la main |
 | P8 | Schéma consolidé : `pg_dump --schema-only` du client 17, normalisé (lignes `\restrict` aléatoires, version, propriétaire retirés), dans `packages/ledger-sql/schema_consolide.sql`, produit et comparé par `check:schema` | Aucun outil nouveau ; `pg_dump` 17 est déjà en CI |
 | P9 | L'option `--from-xlsx` de `gen_golden.py` est retirée | Le classeur joue l'ancien modèle ; `scenario_reference.json` est la seule source |
+| P10 | Une personne de la plateforme atteint une demande `PSP_SETTLEMENT` rattachée à un prestataire : le serveur retrouve le prestataire en base, comme `PayoutTargets` (ADR-413), pour cette seule action ; connexion récente exigée | Constat du 24/12/2026 : `/approval-requests` ne sert à la plateforme que ses propres demandes (reste d'OP-N237). Sans ce chemin, ADR-429 serait inapplicable par l'API. Aucune autre action n'est ouverte. **Accord du porteur requis avant le code de WP10** |
 
 ## Déroulement du virement PSP
 
@@ -77,7 +78,7 @@ sequenceDiagram
 kitty-specs/modele-unique-01MAMQCC/
 ├── spec.md, plan.md, research.md, data-model.md, quickstart.md
 ├── contracts/contract-delta.md
-├── protection-table.md      # FR-007, tenue lot par lot pendant l'implémentation
+├── interfaces.md            # noms, codes et répartition des fichiers communs aux lots
 └── tasks.md                 # produit par /spec-kitty.tasks
 ```
 
@@ -100,6 +101,7 @@ apps/api/src/
 apps/api/test/support/            # aide unique d'ouverture d'un grand livre
 apps/back-office/src/features/    # finance, payouts, royalty, approvals ; psp-settlements (nouveau)
 tools/demo-data/, tools/activite-simulee/
+docs/passation-MU/                # fiche des agents ; protection/WPxx.md puis table-protection.md (FR-007)
 .github/workflows/ledger-tests.yml
 ```
 
@@ -124,7 +126,7 @@ Sans objet (aucune charte, aucune dérogation).
 
 - **Purpose**: Ouvrir partout un grand livre conforme et prouver qu'aucune règle ne perd son test (P7).
 - **Relevant requirements**: FR-007, NFR-005
-- **Affected surfaces**: `apps/api/test/support/`, `apps/api/test/integration/**`, `packages/ledger-sql/tests/`, `packages/ledger-sql/gen_tests.py`, `protection-table.md`
+- **Affected surfaces**: `apps/api/test/support/`, `apps/api/test/integration/**`, `packages/ledger-sql/tests/`, `packages/ledger-sql/gen_tests.py`, `docs/passation-MU/protection/`
 - **Sequencing/depends-on**: IC-01
 - **Risks**: Tentation d'affaiblir un test pour le faire passer ; chaque attente changée cite sa règle dans la table.
 
@@ -166,7 +168,7 @@ Sans objet (aucune charte, aucune dérogation).
 - **Relevant requirements**: FR-008, FR-009, FR-010, FR-011, NFR-004
 - **Affected surfaces**: `packages/ledger-sql/migrations/`, `post-roles.sql`, `apps/api/src/psp-settlements/`, `apps/api/src/audit/`, `apps/api/src/statements/`
 - **Sequencing/depends-on**: IC-04, IC-06
-- **Risks**: Un seul lot à la fois sur `post-roles.sql`. Accès d'une personne de la plateforme aux données d'un prestataire : reprendre le chemin déjà servi pour les versements. Relecture humaine.
+- **Risks**: Un seul lot à la fois sur `post-roles.sql`. Accès d'une personne de la plateforme à la demande d'un prestataire (P10) : borné à `PSP_SETTLEMENT`, un test par autre action refusée. Relecture humaine.
 
 ### IC-08 — Back-office
 

@@ -95,7 +95,7 @@ files.append(sequence('sequence-virement-psp','Virement d’un PSP vers la banqu
  [('p','a','Demander : PSP, montant net, référence'),
   ('a','p','202 : demande en attente, rien n’est écrit','ret'),
   ('p','a','Approuver sa propre demande'),
-  ('a','p','409 : même personne, refusé','bad'),
+  ('a','p','403 : même personne, refusé','bad'),
   ('q','a','Approuver la demande'),
   ('a','d','Référence unique, solde du PSP, statut'),
   ('d','d','PSP_SETTLEMENT : A-PSP vers A-BANQUE','self'),
