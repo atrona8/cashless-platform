@@ -99,3 +99,9 @@ Gardes à relancer selon le diff : `tests_execute_grants.sql`, `tests_definer_se
   rejoignent. WP07 fait cette retouche hors carte ; WP03 n'y touche pas, son scénario est encore l'ancien.
 - 24/12/2026 (WP06) : `calculator.ts` force encore `LEGACY` (WP09) ; README et SPEC citent `--from-xlsx`, retiré, et l'ancien état
   final du scénario (WP15).
+- 24/12/2026 (relecture WP06) : rouges hors de la première liste. `refund-reversal-matrix` et `mini-fixture` : WP04.
+  `event-selection`, `selection-action` et `psp-config-fixtures` (configuration PSP encore au nom de l'organisateur) : WP05.
+  `accounting-export` FR-023 (lignes PSP désormais tenues par la plateforme) : WP16.
+- 24/12/2026 (relecture WP06) : WP14 vérifie dans son parcours l'échec de versement refusé à la personne qui l'a validé (`CL041`),
+  sorti du parcours de clôture et gardé dans `tests_payout_schedule`. OP-N389 (justificatif après échec) : ne rien corriger sans
+  décision du porteur.

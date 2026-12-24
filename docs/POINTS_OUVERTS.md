@@ -5228,3 +5228,12 @@ au §5.7, vocabulaire du remboursement retiré de `sync_protocol.md`. Restent à
 - **OP-N366, annulation et statut de l'événement.** Conseil : `LIVE` et `CLOSING` (aligné sur §12.1), refus dès
   `RECONCILING` sauf les annulations venues d'une synchronisation, demande du terminal acceptée aussi en `CLOSING`.
   Autres choix : `LIVE` seul, ou jusqu'à `RECONCILING`.
+
+### Mission MU : constat du scénario de référence (24/12/2026)
+
+- **OP-N389, justificatif d'un versement refait après un échec.** Ouvert, à trancher par le porteur. Quand le versement
+  unique au prestataire échoue (`PAYOUT_FAILED`), `settle_payout` recrédite tout le montant sur `L-OPE-VERS`. Le versement
+  refait a le bon montant, mais son justificatif tient en une ligne : le détail par partie (§11.4) ne se lit plus que sur
+  le versement échoué. Constaté dans le scénario (99 608, 17 lignes puis une seule), confirmé par le relecteur de WP06.
+  Antérieur à MU (`0089_payout_failed_second_person.sql`, `0108_platform_views_payout.sql`, `0140_payout_schedule.sql`).
+  Aucun montant faux, aucun droit élargi.
