@@ -29,14 +29,14 @@ Détail : `audit-spec/18_D17_synthese/ordre_de_travail.md`. Elle remplace celle 
 | 1 | Phase 3 de l'audit (documents) ; démarches du porteur : juriste, comptable, auditeur, accès Wave, Orange Money et SMS | — |
 | 1 bis | **14o** Graphes de l'événement au back-office (décision du porteur du 21/12/2026 : avant MU ; lectures seulement) | Étape 1 |
 | 1 ter | **RS** Rattrapage de la SPEC 2.0 : C, D, F, G et alignement des tests sur la SPEC (décision du porteur du 21/12/2026, ADR-411, ADR-412 : avant MU) | Après 14o |
-| 1 quater | Changements du collaborateur (décision du porteur du 23/12/2026 : avant MU) | RS |
-| 2 | **MU** Modèle unique | Étape 1 ; après RS et les changements du collaborateur |
+| 2 | **MU** Modèle unique (en cours depuis le 24/12/2026) | Étape 1 ; après RS |
 | 2 bis | **AL** Alignement du code sur la SPEC, puis **PE** Pertes « Autre » (ordre fixé par le porteur le 23/12/2026 ; avant le premier événement réel) | MU |
+| 2 ter | Changements du collaborateur, adaptés au modèle unique (décision du porteur du 24/12/2026, qui remplace celle du 23/12 : après MU, AL et PE) | PE |
 | 3 | **RV** Revue v3 ; **HE** Hébergement (peut avancer en même temps) | MU ; région confirmée pour HE |
 | 4 | Applications mobiles (10b, 12) contre le contrat de RV ; petites missions : **CT**, **AF**, **EA** (D, C et F passées dans RS) | RV |
 | 5 | 13 Recette V1, puis test d'intrusion | Étapes 2 à 4, avis du juriste |
 
-Aucune règle d'argent nouvelle avant la fin de MU, **sauf RS** (décision du porteur du 21/12/2026, ADR-412 : risque de double écriture accepté ; RS n'écrit rien pour `LEGACY`). Mission H suspendue jusqu'à l'avis du juriste. Règle de priorité : la SPEC prime sur les tests depuis le 21/12/2026 (ADR-411).
+Aucune règle d'argent nouvelle avant la fin de MU, **sauf RS** (décision du porteur du 21/12/2026, ADR-412 : risque de double écriture accepté ; RS n'écrit rien pour `LEGACY`) **et le virement PSP → banque dans MU** (24/12/2026, ADR-429). Mission H suspendue jusqu'à l'avis du juriste. Règle de priorité : la SPEC prime sur les tests depuis le 21/12/2026 (ADR-411).
 
 ---
 
@@ -2639,7 +2639,7 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 > **Pourquoi** : RS a livré l'inventaire (WP01, 49 lignes à décider) et son découpage (WP21, lots `L0` à `L20`, environ 27), mais aucun
 > de ces lots n'a été lancé ni inscrit ici. Oubli constaté le 23/12/2026, après la fusion de RS.
 >
-> Dépend de : MU (ordre du porteur du 23/12/2026 : collaborateur, MU, AL, PE). À finir avant le premier événement réel.
+> Dépend de : MU (ordre du porteur du 24/12/2026 : MU, AL, PE, puis collaborateur). À finir avant le premier événement réel.
 > Sources : `kitty-specs/rattrapage-spec20-01MACG2E/alignment-inventory.md` (décisions en tête) et `alignment-plan.md` (lots, réserves au §9).
 >
 > **Déjà décidé** : 41 lignes corrigées selon l'inventaire ; AL-089 et AL-058 : corriger le code ; AL-046 et AL-057 (écritures manuelles au
@@ -2662,7 +2662,7 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 
 ## Mission PE — Pertes « Autre » : rapprochement préalable et annulation à deux (écrite le 23/12/2026)
 
-> Dépend de : AL (ordre du porteur du 23/12/2026 : collaborateur, MU, AL, PE). À livrer avant le premier événement `PLATFORM` réel.
+> Dépend de : AL (ordre du porteur du 24/12/2026 : MU, AL, PE, puis collaborateur). À livrer avant le premier événement `PLATFORM` réel.
 > Le contrat d'API gagnerait sans doute une action d'annulation : liste soumise au porteur avant le code.
 >
 > **Fichiers d'argent à faire relire par une personne** : `other_payment_loss_room`, action `OTHER_PAYMENT_LOSS`, migration.
@@ -2677,14 +2677,19 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 
 ## Mission MU — Modèle d'argent unique (audit, D-043, ADR-407 ; écrite le 21/12/2026)
 
-> Dépend de : phase 3 de l'audit. Première mission de code. Aucun changement du contrat d'API attendu.
+> Dépend de : phase 3 de l'audit. Mission créée le 24/12/2026 : `modele-unique-01MAMQCC`, branche `feat/modele-unique`.
+>
+> **Décisions du porteur du 24/12/2026** : (1) `funds_model` quitte le contrat d'API dans MU, sans attendre RV (ADR-428) ; (2) MU
+> livre l'enregistrement du **virement PSP → banque** (`PSP_SETTLEMENT`), qu'aucune route n'écrit : demande et approbation par deux
+> `PLATFORM_ADMIN` distincts (ADR-429, OP-N387) ; (3) ordre : MU, AL, PE, puis les changements du collaborateur. La liste exacte
+> des retraits et ajouts du contrat est soumise au porteur au plan, avant le code ; la note aux équipes n'est envoyée que par lui.
 >
 > **Fichiers d'argent à faire relire par une personne** : `post_transaction`, vues de position et de versement, générateurs.
 
-- [ ] /spec-kitty.specify Retrait du modèle `LEGACY` (ADR-407 ; SPECIFICATION §4.4, §5.2, §5.3, §5.8, §11.4, §12.1, §16) : un seul modèle de fonds, `PLATFORM` ; `scenario_reference.json` réécrit dans ce modèle et dans l'ordre de clôture d'ADR-309 ; `L-ESP-A-RENDRE` et autres restes retirés ; schéma consolidé produit depuis les migrations, en lecture seule, avec une étape de CI qui échoue s'il est périmé (ADR-400) ; base de démo régénérée.
+- [x] /spec-kitty.specify Retrait du modèle `LEGACY` et virement PSP → banque (ADR-407, ADR-428, ADR-429 ; SPECIFICATION §4.4, §5.2, §5.3, §5.8, §11.4, §12.1, §16) : un seul modèle de fonds, `PLATFORM` ; `scenario_reference.json` réécrit dans ce modèle et dans l'ordre de clôture d'ADR-309 ; `L-ESP-A-RENDRE` et autres restes retirés ; schéma consolidé produit depuis les migrations, en lecture seule, avec une étape de CI qui échoue s'il est périmé (ADR-400) ; base de démo régénérée.
 - [ ] /spec-kitty.plan Migration au premier numéro libre ; `.sql` générés jamais modifiés à la main (`gen_tests.py`, `gen_golden.py`, `scenario_reference.json`) ; prouver d'abord que le nouveau scénario échoue sur l'ancien ordre ; colonne `funds_model` : la retirer ou la figer à une valeur, à décider au plan ; aucune reprise de données (aucun événement réel).
 - [ ] /spec-kitty.tasks
-- [ ] spec-kitty next --agent claude --mission [slug réel : modele-unique-…]
+- [ ] spec-kitty next --agent claude --mission modele-unique-01MAMQCC
 - [ ] /spec-kitty.review --mission [slug réel]
 - [ ] /spec-kitty.accept --mission [slug réel]
 - [ ] spec-kitty merge --mission [slug réel]

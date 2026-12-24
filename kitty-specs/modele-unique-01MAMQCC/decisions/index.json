@@ -1,0 +1,74 @@
+{
+  "entries": [
+    {
+      "created_at": "2026-12-24T19:11:10.774657Z",
+      "decision_id": "01MAMQDRXP5R5Z8P7PQYHJF8CY",
+      "final_answer": "Retirer LEGACY et funds_model du contrat dans MU (choix du porteur, 24/12/2026)",
+      "input_key": "contract_funds_model",
+      "mission_id": "01MAMQCCQDCPFHYPPPXZM5YH74",
+      "mission_slug": "modele-unique-01MAMQCC",
+      "opened_by": "cli",
+      "options": [
+        "Garder le contrat inchange jusqu a RV",
+        "Retirer LEGACY et funds_model dans MU",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Le contrat d'API expose funds_model (LEGACY, PLATFORM) : le retirer dans MU, ou le garder tel quel jusqu'a la version unique du contrat portee par RV ?",
+      "rationale": null,
+      "resolved_at": "2026-12-24T19:20:35.355691Z",
+      "resolved_by": null,
+      "slot_key": "specify.contract.funds-model-field",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-24T19:20:42.827711Z",
+      "decision_id": "01MAMQZ7JBNXZQ850872D8RYDP",
+      "final_answer": "Ajouter a MU (porteur, 24/12/2026)",
+      "input_key": "psp_settlement_scope",
+      "mission_id": "01MAMQCCQDCPFHYPPPXZM5YH74",
+      "mission_slug": "modele-unique-01MAMQCC",
+      "opened_by": "cli",
+      "options": [
+        "Mission a part",
+        "Ajouter a MU",
+        "Other"
+      ],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Aucune route n'ecrit PSP_SETTLEMENT : mission a part, ou ajout a MU ?",
+      "rationale": null,
+      "resolved_at": "2026-12-24T19:20:50.235741Z",
+      "resolved_by": null,
+      "slot_key": "specify.scope.psp-settlement",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    },
+    {
+      "created_at": "2026-12-24T19:20:57.703957Z",
+      "decision_id": "01MAMQZP376ADZPQDWHMWF5SCF",
+      "final_answer": "Resume confirme ; ordre MU, AL, PE, puis changements du collaborateur (porteur, 24/12/2026)",
+      "input_key": "mission_order",
+      "mission_id": "01MAMQCCQDCPFHYPPPXZM5YH74",
+      "mission_slug": "modele-unique-01MAMQCC",
+      "opened_by": "cli",
+      "options": [],
+      "origin_flow": "specify",
+      "other_answer": false,
+      "question": "Resume d'intention de MU et ordre des missions",
+      "rationale": null,
+      "resolved_at": "2026-12-24T19:21:05.087174Z",
+      "resolved_by": null,
+      "slot_key": "specify.scope.order-and-intent",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
+    }
+  ],
+  "mission_id": "01MAMQCCQDCPFHYPPPXZM5YH74",
+  "version": 1
+}

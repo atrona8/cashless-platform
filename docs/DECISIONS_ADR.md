@@ -7895,3 +7895,21 @@ admise par la base (ADR-419, OP-N379) ; argent reçu après une perte (OP-N384) 
 - **Risque.** Renforcement. Une perte peut attendre plus longtemps.
 - **À régler à la spécification.** Deux achats jamais reçus dans la même caisse s'attendraient l'un l'autre sans fin : prévoir une issue, par exemple traiter ensemble les achats restants, sans dépasser le plafond d'ADR-426. L'issue retenue est soumise au porteur.
 - **Portée par** : mission PE, avant le premier événement `PLATFORM` réel. D'ici là, la limite d'ADR-426 demeure (borne testée : jamais plus que le total déclaré).
+
+## ADR-428 — `funds_model` quitte le contrat d'API avec le modèle `LEGACY`
+
+- **Statut** : Acceptée, décision du porteur du 24/12/2026 (mission MU, `DM-01MAMQDRXP5R5Z8P7PQYHJF8CY`). **À coder.** Complète ADR-407.
+- **Contexte.** Le contrat expose `funds_model` (`LEGACY`, `PLATFORM`) en lecture sur l'événement, et plusieurs textes décrivent l'ancien modèle. La fiche de MU n'annonçait aucun changement du contrat.
+- **Décision.** MU retire le champ, son schéma et les textes de l'ancien modèle. `funds_holder` reste : il désigne le détenteur du guichet. La liste exacte est soumise au porteur avant le code et épinglée dans `contract-baseline.json`.
+- **Option écartée.** Garder le contrat inchangé jusqu'à RV, qui publie une version unique : les équipes clientes n'auraient été prévenues qu'une fois.
+- **Risque.** Rupture pour un client qui lit le champ. Une note est préparée ; le porteur décide de son envoi.
+- **Portée par** : mission MU.
+
+## ADR-429 — Virement d'un PSP vers la banque, enregistré à deux personnes de la plateforme
+
+- **Statut** : Acceptée, décision du porteur du 24/12/2026 pour l'ajout à MU (`DM-01MAMQZ7JBNXZQ850872D8RYDP`). **À coder.** Exception à la règle « aucune règle d'argent nouvelle avant la fin de MU » (D-046).
+- **Contexte.** La SPEC §5.4 décrit `PSP_SETTLEMENT` et le moteur sait l'écrire, mais aucune opération ne l'appelle (OP-N387). L'argent d'une carte ne peut donc pas être versé.
+- **Décision.** Un `PLATFORM_ADMIN` demande l'enregistrement (PSP, montant net, référence bancaire) ; un autre `PLATFORM_ADMIN` l'approuve, comme pour un dépôt d'espèces. Refus au-delà du solde du PSP, hors des statuts admis, ou si la même référence existe déjà pour ce PSP. Les statuts admis ne changent pas.
+- **Rôles.** Choix de l'agent, le plus strict : l'argent est à la plateforme (ADR-313), donc ni le prestataire ni l'organisateur n'y ont accès.
+- **Risque.** Nouvelle opération d'argent : à faire relire par une personne. Limite connue : un virement qui regroupe plusieurs événements se saisit événement par événement.
+- **Portée par** : mission MU.
