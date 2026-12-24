@@ -2847,6 +2847,54 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 
 ---
 
+## Mission AE — Annulation d'un événement (décision du porteur du 22/12/2026, ADR-433)
+
+- [ ] /spec-kitty.specify Annulation d'un événement de `PUBLISHED` à `LIVE`, par deux personnes : liste des remboursements, rapprochement avant `CLOSED`, bracelets anonymes au guichet (SPEC §18.1 ; ADR-433 ; OP-N387)
+- [ ] /spec-kitty.plan Type d'écriture et état d'annulation à écrire dans la SPEC avant le code ; aucun code de la mission v3
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty merge --mission [slug réel]
+
+---
+
+## Mission BC — Commandes de bracelets (décision du porteur du 22/12/2026, ADR-445)
+
+- [ ] /spec-kitty.specify Commande de bracelets par lot, statut demandée, acceptée, livrée, sans paiement dans le système ; alerte sous 10 % de bracelets non affectés ; bracelet défectueux déclaré (SPEC §18.13 ; ADR-445)
+- [ ] /spec-kitty.plan Poste `PERSONALIZER` du partenaire ; code imprimé facultatif sur les lots `VIP` et `STAFF` (ADR-436)
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty merge --mission [slug réel]
+
+---
+
+## Mission BP — Bonus de recharge et pourboires (décision du porteur du 22/12/2026, ADR-438)
+
+- [ ] /spec-kitty.specify Bonus de recharge par palier et pourboire par vendeur, **après la mission v3** (SPEC §18.6 ; ADR-438 ; OP-N392)
+- [ ] /spec-kitty.plan Schémas d'écriture à écrire dans la SPEC avant le code ; enveloppe de crédits offerts imposée par la base
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty merge --mission [slug réel]
+
+---
+
+## Mission TP — Parc de terminaux, origine « apporté par » (décision du porteur du 22/12/2026, ADR-442)
+
+- [ ] /spec-kitty.specify Liste, affectation, révocation et origine des terminaux (partenaire, organisateur, commerçant) (SPEC §18.10 ; ADR-442)
+- [ ] /spec-kitty.plan Même enrôlement sécurisé que pour tout terminal ; inventaire et prêt hors périmètre (V2)
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty merge --mission [slug réel]
+
+---
+
 ## Modèle — mission non prévue dans le découpage initial
 
 > Quand un nouveau besoin fonctionnel est décidé en cours de route plutôt que planifié ici dès l'origine, ajoute

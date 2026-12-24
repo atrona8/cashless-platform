@@ -59,3 +59,17 @@ avant tout argent réel.
 18. Si une règle légale change pendant un événement et contredit le contrat signé, que faut-il appliquer ?
 19. Quels documents faut-il rédiger avant l'ouverture : conditions générales, contrat partenaire, contrat organisateur,
     politique de confidentialité ?
+
+## Décisions du 22/12/2026 (ADR-433 à 447)
+
+20. Qui est le titulaire des fonds des festivaliers à chaque étape : chez le prestataire de paiement, sur le compte de cantonnement, dans le tiroir du guichet de l'organisateur avant le dépôt ? Que protège le compte de cantonnement en cas de faillite de la plateforme, et de l'organisateur ?
+21. À qui reviennent les intérêts éventuels des fonds détenus ? Faut-il une assurance ou une garantie ?
+22. Le numéro complet de la pièce d'identité peut-il être conservé chiffré, avec quel rôle de lecture et quelle durée ? Quel avis donner sur le choix de ne plus limiter la conservation aux 4 derniers caractères ?
+23. Le choix de ne pas faire cocher l'avis de non-remboursement, mais de l'enregistrer (version, date, langue), suffit-il à le rendre opposable à un festivalier anonyme ?
+24. Aucune règle sur les mineurs ni sur l'alcool dans le système : quelle responsabilité pour la plateforme, le partenaire et l'organisateur ?
+25. Plafond de responsabilité de la plateforme pour les fautes du système : quelle formulation et quelles limites sont valables ?
+26. Rôles RGPD : la plateforme comme responsable du traitement, le partenaire avec accès limité : cette répartition est-elle valable, y compris pour les données des événements d'un partenaire tiers ?
+27. Soldes non dépensés qui deviennent une casse définitive, bracelets anonymes perdus, événement annulé : ces règles restent-elles licites (produits, fonds non réclamés) ?
+28. Pourboires reversés par le commerçant hors système : quels frais et quelle TVA, selon le pays ?
+29. Archive de 12 mois actifs puis lecture seule jusqu'à 5 ans, puis purge : ces durées sont-elles correctes ?
+30. En cas de faillite du partenaire ou de l'organisateur avec de l'espèce non déposée, qui supporte la perte et comment le prouver ?

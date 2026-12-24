@@ -7932,3 +7932,123 @@ admise par la base (ADR-419, OP-N379) ; argent reçu après une perte (OP-N384) 
 - **Gardés tels que sur `main`** (le porteur a choisi de ne pas les changer) : contrôle des dépendances dans la CI (ADR-395) ; seuil de 50 millions de lignes pour partitionner `posting` (SPEC §15).
 - **Risque accepté.** Les durées provisoires de conservation sont des propositions : le juriste peut les changer. L'analyse statique du code reste hors CI (OP-N37).
 - **Références.** SPEC §0.2, §2.1, §4.2, §13, §14, §15, §16 ; `docs/RISQUES.md` ; décisions D-051 à D-055.
+
+## ADR-433 — Annulation d'un événement
+
+- **Statut** : Acceptée, décision du porteur du 22/12/2026. Lève OP-N373 (règle de produit ; le code reste à faire).
+- **Décision.** Un événement peut être annulé de `PUBLISHED` jusqu'à `LIVE`, par deux personnes. La plateforme rembourse hors système les soldes payés des festivaliers (liste produite par le système, ADR-399), puis se retourne contre l'organisateur selon le contrat. Les crédits offerts expirent sans remboursement. Les cautions de mode D (espèces) sont rendues ; celles de mode C ne le sont pas (ADR-302). Les ventes déjà faites sont conservées. Un bracelet anonyme est remboursé au guichet sur présentation, dans un délai à fixer (OP-N387). Un pilote arrêté suit la même règle.
+- **Raison.** Les festivaliers ne perdent pas l'argent payé quand l'événement n'a pas lieu ; le recours contre l'organisateur relève du contrat.
+- **Conséquences.** Un type d'écriture et un état d'annulation à écrire (SPEC §12, §18.1). Le remboursement hors système doit être rapproché : liste numérotée, référence de paiement et bracelet restitué pour chaque ligne, total rapproché du grand livre avant `CLOSED` (constat E6 de l'analyse du circuit de l'argent).
+- **Références.** SPEC §18.1 ; ADR-302, ADR-309, ADR-399 ; OP-N373, OP-N387 ; décision D-056.
+
+## ADR-434 — Pays, devises et avis de non-remboursement
+
+- **Statut** : Acceptée, décision du porteur du 22/12/2026.
+- **Décision.** Le pays d'un événement doit figurer dans la liste des pays autorisés du partenaire ; l'organisateur peut venir de n'importe quel pays. Le profil de législation en vigueur à la mise en `LIVE` reste appliqué jusqu'à la fin de l'événement. D'autres devises que celle du profil sont permises avec un taux fixé par le partenaire pour chaque événement, figé à la première recharge (modifiable avant, par deux personnes). L'avis de non-remboursement est affiché au guichet dans la langue du festivalier et enregistré (version, date, langue), sans case à cocher.
+- **Raison.** Le principe « pas de remboursement » (ADR-302) doit pouvoir être prouvé sans alourdir le guichet.
+- **Conséquences.** Une liste de pays autorisés par partenaire ; un taux par événement ; un enregistrement de l'avis. Le choix de ne pas recueillir un consentement est à valider par le juriste (OP-N374).
+- **Références.** SPEC §18.2 ; ADR-302 ; OP-N374 ; décision D-057.
+
+## ADR-435 — Règles du festivalier
+
+- **Statut** : Acceptée, décision du porteur du 22/12/2026. Précise D-015.
+- **Décision.** (1) Aucun transfert de solde entre festivaliers ni entre bracelets, jamais : principe du système. (2) Un bracelet anonyme perdu sans son code imprimé n'ouvre aucun recours. (3) Aucune règle sur les mineurs ni sur l'alcool, pas même un affichage. (4) Les bracelets `PERSONAL` et le portefeuille commun sont gardés, mais limités à un seul organisateur. (5) Le solde s'affiche en total ; le détail payé et offert apparaît en un geste. (6) Un bracelet de remplacement est payant (prix = paramètre de l'événement, peut valoir 0, payé en espèces) ; un bracelet retrouvé après remplacement n'est jamais réactivé. (7) Le changement de numéro de téléphone se fait au guichet avec le bracelet et une pièce d'identité : le caissier demande, un superviseur approuve. Le risque d'un numéro réattribué est accepté, avec alerte de nouvel appareil. (8) Messages envoyés : reçu, confirmation de perte, solde bas (facultatif), jamais de marketing. (9) La langue du personnel se choisit par personne. (10) Aide : textes courts dans les cinq langues, pas de discussion en direct. (11) Sons et vibrations pour les personnes qui ne lisent pas ou ne voient pas, solde dit à l'oral. (12) Après l'événement : historique jusqu'à l'anonymisation (13 mois après la dernière activité), reçu par recharge, facture seulement si le pays l'exige.
+- **Raison.** Un système cashless sans remboursement ni transfert est plus simple à tenir et à contrôler ; l'absence de règle sur les mineurs est un choix du porteur.
+- **Conséquences.** Le prix du remplacement n'a pas de type d'écriture (OP-N388). L'absence de toute règle sur l'alcool et les mineurs est un risque juridique à connaître (OP-N389, avis du juriste).
+- **Références.** SPEC §18.3 ; ADR-302 ; D-015 ; OP-N388, OP-N389 ; décision D-058.
+
+## ADR-436 — Voir son solde
+
+- **Statut** : Acceptée, décision du porteur du 22/12/2026. Modifie ADR-56.
+- **Décision.** Trois moyens : (1) le terminal du vendeur affiche le solde restant après chaque paiement ; (2) le guichet consulte en lecture seule le bracelet présent ; (3) un code imprimé facultatif sur les lots `VIP` et `STAFF`, au choix de l'organisateur pour chaque lot (jusqu'ici, seuls les lots `PUBLIC` en portaient).
+- **Raison.** Un porteur de bracelet `VIP` ou `STAFF` sans code ne pouvait pas consulter son solde seul.
+- **Conséquences.** Hors ligne, l'affichage du solde suppose que le snapshot porte le solde du bracelet (OP-N390). La génération du code à la commande du lot s'étend aux lots où l'organisateur l'a demandé.
+- **Références.** SPEC §7 (code de rattachement), §18.4 ; ADR-36, ADR-56 ; OP-N390 ; décision D-059.
+
+## ADR-437 — Versements et commerçants
+
+- **Statut** : Acceptée, décision du porteur du 22/12/2026. Modifie ADR-40 (droit de place) ; précise ADR-313 (versement unique).
+- **Décision.** (1) L'organisateur choisit, pour chaque événement, un versement à la clôture seulement, ou un versement quotidien avec une réserve de 10 % gardée jusqu'à la clôture. Le partenaire prépare le versement, une seconde personne le valide, le virement se fait hors système puis est enregistré. (2) Le droit de place est par défaut payé d'avance hors système ; l'organisateur le marque payé, sinon la participation du commerçant n'est pas activée. (3) Entrée d'un commerçant : l'organisateur l'invite, le commerçant saisit son identité, son activité et son mode de paiement, l'organisateur valide ; une pièce d'identité est vérifiée par l'organisateur ou le partenaire avant le premier versement, avec trace. (4) Un changement de mode de paiement demande deux personnes et une alerte à l'ancien mode. (5) Un commerçant exclu ou retiré garde ses droits sur les ventes passées, payés à la clôture moins ses dettes. (6) Une vente se corrige pendant 15 minutes en ligne par son vendeur, puis par demande validée par un superviseur (`LIVE` et `CLOSING`) ; une erreur de saisie au guichet suit la même règle. (7) Pas de gestion de stock (un `MERCHANT_ADMIN` peut désactiver un article), pas d'horaires par stand. (8) Un vendeur est habilité par point de vente ; changer de stand ouvre une nouvelle session. (9) Une modification du catalogue prend effet à la prochaine synchronisation ; une vente hors ligne se fait au prix du snapshot. (10) Les frais sont figés à la mise en `LIVE`. (11) Le suivi en direct de l'organisateur donne des totaux, sans noms ni soldes. (12) Le modèle est gardé : un commerçant par organisateur, une participation par événement, un terminal enrôlé sur un seul événement à la fois.
+- **Raison.** Le versement quotidien aide la trésorerie des commerçants ; la réserve couvre en partie les retours tardifs.
+- **Conséquences.** Le versement quotidien contredit « un seul versement par événement » (SPEC §11.4) : base du droit exigible, taux et durée de la réserve et sort d'un versement trop élevé à écrire (OP-N391). Les confirmations de versement restent déclaratives tant que le rapprochement bancaire n'est pas exigé (constat C1).
+- **Références.** SPEC §18.5 ; ADR-40, ADR-313, ADR-333 ; OP-N391 ; décision D-060.
+
+## ADR-438 — Pourboires et bonus de recharge
+
+- **Statut** : Acceptée, décision du porteur du 22/12/2026. À coder après la mission v3.
+- **Décision.** Pourboire : un champ de paiement vers le commerçant, qui le redistribue hors système ; le montant est tracé par vendeur ; frais et TVA suivent le profil du pays (expert-comptable, OP-N3). Bonus de recharge : paliers fixes par événement, configurés par l'organisateur ; le bonus est un crédit offert pris dans l'enveloppe de crédits offerts de l'événement ; annuler la recharge annule son bonus. Pour le pilote, les crédits offerts sont un préchargement fixe par lot.
+- **Raison.** Besoin commercial constaté ; on garde les règles simples pour le pilote.
+- **Conséquences.** Les schémas d'écriture manquent (OP-N392) : bonus déjà dépensé quand la recharge est annulée, fractionnement des recharges pour atteindre un palier, plafond du pourboire. Un pourboire peut servir à sortir de l'argent par un commerçant complice (constat E1).
+- **Références.** SPEC §18.6 ; OP-N3 ; OP-N392 ; décision D-061.
+
+## ADR-439 — Espèces au guichet
+
+- **Statut** : Acceptée, décision du porteur du 22/12/2026.
+- **Décision.** Le détenteur du guichet, selon le contrat, est responsable de l'espèce et la dépose à la banque de la plateforme à l'échéance convenue. Un seuil d'espèces par guichet déclenche une alerte au superviseur, sans blocage. Le caissier saisit le montant reçu ; le système affiche la monnaie à rendre ; seule la recharge est écrite. Les faux billets se traitent par la formation : la perte est un écart de caisse, décidé par deux personnes. L'écart de caisse est écrit comme une dette du caissier ou du guichet, par décision de deux personnes. Le moyen « Autre » reste régi par l'ADR-293.
+- **Raison.** Décider qui est responsable de l'espèce tant qu'elle n'est pas à la banque.
+- **Conséquences.** L'espèce détenue avant le dépôt n'est protégée par aucun compte séparé : question au juriste (OP-N393). Le comptage à l'aveugle, le comptage par deux personnes et la limite d'opérations par caissier sont proposés (constats A1, A2) mais non décidés.
+- **Références.** SPEC §18.7 ; ADR-293 ; OP-N393 ; décision D-062.
+
+## ADR-440 — Clôture et crédits offerts
+
+- **Statut** : Acceptée, décision du porteur du 22/12/2026.
+- **Décision.** L'organisateur arrête les ventes. Le partenaire peut forcer l'arrêt après un délai (48 h proposé, par deux personnes). Les crédits offerts valent jusqu'à la clôture de l'événement, puis expirent. L'organisateur accorde des crédits offerts dans l'enveloppe de l'événement ; au-delà, deux personnes.
+- **Raison.** Un événement ne doit pas rester ouvert faute d'un organisateur qui ne ferme pas.
+- **Conséquences.** Le délai de 48 h est à confirmer (OP-N394). L'enveloppe doit être une limite imposée par la base, non un simple affichage (constat A3).
+- **Références.** SPEC §18.8, §12.1 ; décision D-063.
+
+## ADR-441 — Recharges et identification
+
+- **Statut** : Acceptée, décision du porteur du 22/12/2026. Modifie ADR-77, ADR-38 et ADR-48. **Affaiblit la minimisation des données** (numéro de pièce complet au lieu des 4 derniers caractères) ; accepté en connaissance de cause par le porteur.
+- **Décision.** (1) Le plafond de recharge par carte et par jour est fixé par le partenaire seul (l'organisateur le réglait). (2) Webhook du PSP manquant : demande en attente, interrogation du PSP, puis anomalie visible. (3) Contestation de carte selon le contrat (organisateur par défaut). (4) Recharge minimale de 500 UV, maximale selon les plafonds réglementaires, réglable par événement. (5) Frais du PSP : réglage du contrat, deux modes : A (supportés par les parties du contrat, le festivalier reçoit autant d'UV qu'il paie) et B (frais ajoutés au prix payé). (6) Identification au guichet : seuil du profil, le caissier choisit le type de pièce dans une liste et saisit le **numéro complet**, conservé chiffré (KMS), lisible par un rôle restreint, chaque lecture tracée, conservation légale, avis du juriste avant la production.
+- **Raison.** Le numéro complet permet de détecter une même pièce utilisée pour plusieurs comptes.
+- **Conséquences.** Le mode B diffère de `psp_fee_bearer = CUSTOMER` (les frais y sont retenus sur les UV) : à clarifier (OP-N395). Le stockage du numéro complet demande l'avis du juriste et un index aveugle contre les doublons (OP-N396).
+- **Références.** SPEC §18.9, §6.3, §11.1 ; ADR-38, ADR-48, ADR-54, ADR-77 ; OP-N395, OP-N396 ; décision D-064.
+
+## ADR-442 — Terminaux
+
+- **Statut** : Acceptée, décision du porteur du 22/12/2026.
+- **Décision.** Un terminal perdu ou volé est révoqué tout de suite ; le risque est borné par les plafonds hors ligne. Parc en V1 : liste, affectation, révocation et origine (« apporté par » le partenaire, l'organisateur ou le commerçant) ; inventaire, prêt et lieu en V2. Un terminal apporté suit le même enrôlement sécurisé. Plafonds hors ligne par défaut pour le pilote : 5 000 UV par vente, 10 000 UV par bracelet et par terminal, 50 000 UV par terminal. « Tout téléphone avec un simple code » est écarté.
+- **Raison.** Garder l'enrôlement sécurisé tout en permettant les terminaux des commerçants.
+- **Conséquences.** L'exposition hors ligne d'un bracelet vaut le nombre de terminaux fois le plafond par bracelet (constat D1) : à borner pour le pilote.
+- **Références.** SPEC §18.10, §8, §9.5 ; décision D-065.
+
+## ADR-443 — Personnel, double validation et sécurité
+
+- **Statut** : Acceptée, décision du porteur du 22/12/2026.
+- **Décision.** Une personne a un compte, plusieurs habilitations et une session active. Un seul `ORGANIZER_ADMIN` reste un risque gardé (OP-N371). Le passage `DRAFT` → `LIVE` exige un contrat accepté, un catalogue valide, au moins un terminal enrôlé et une vente de test réussie. Les alertes vont au superviseur de l'événement et au support du partenaire. Actions à deux personnes, sans seuil de montant : annulation d'événement, versements, résolution d'anomalie, ajustement, annulation tardive d'une vente, sortie de liste noire, arrêt forcé des ventes. L'expiration d'une demande à deux est un réglage de la plateforme (24 h par défaut). L'approbation à distance au back-office exige un second facteur et une connexion récente. Journal d'audit : le partenaire voit son périmètre, la plateforme tout, l'organisateur ses actions, 5 ans (provisoire). Un administrateur qui part est retiré tout de suite par un autre, ses sessions coupées. Le support voit le numéro masqué ; la révélation est tracée. Les exports sont sans donnée personnelle et journalisés. Une connexion depuis un nouvel appareil exige un second facteur et envoie un e-mail. La fraude interne se détecte par alertes de seuil au superviseur, sans blocage.
+- **Raison.** Réduire les risques d'une seule personne qui touche à l'argent.
+- **Conséquences.** `ADJUSTMENT` est libre (SPEC §5.3) : rôle et limites à écrire (constat A4, OP-N397).
+- **Références.** SPEC §18.11, §3.4 ; ADR-333, OP-N371, OP-N397 ; décision D-066.
+
+## ADR-444 — Partenaires, textes légaux et données
+
+- **Statut** : Acceptée, décision du porteur du 22/12/2026.
+- **Décision.** L'agrément d'un partenaire tiers exige un contrat signé, l'identité de la société vérifiée, deux administrateurs et une formation faite. Un partenaire qui se retire ne crée plus d'événement ; les événements en cours se terminent ; la plateforme reprend la main en cas de faute grave, par deux personnes. Les textes légaux sont écrits par la plateforme avec le juriste, un par pays et version ; l'organisateur n'ajoute que son nom. La responsabilité de la plateforme est plafonnée pour les fautes du système (le juriste rédige). La plateforme est responsable du traitement des données des festivaliers ; le partenaire y a un accès limité ; en fin de contrat, il reçoit un export de ses ventes et comptes ; le juriste valide les rôles RGPD. Un audit par un tiers passe par une demande écrite et un export sans donnée personnelle, validé par deux personnes. Rapports : rapport final de l'organisateur après `CLOSED`, relevé du commerçant. Archive : 12 mois actifs, puis lecture seule jusqu'à 5 ans, puis purge (le juriste confirme). Une configuration d'événement peut être copiée en brouillon, sans contrat, ventes ni données de festivaliers. Facturation et billetterie sont hors du produit, définitivement. Pas de plafond de solde propre à la plateforme au-delà des limites mensuelles du profil. Les coûts de WhatsApp et de SMS sont à la charge de la plateforme.
+- **Raison.** Poser les responsabilités avant le pilote avec un tiers.
+- **Conséquences.** Plusieurs points demandent l'avis du juriste (voir `questions_juriste.md`).
+- **Références.** SPEC §18.12 ; décision D-067.
+
+## ADR-445 — Bracelets : fourniture et commandes
+
+- **Statut** : Acceptée, décision du porteur du 22/12/2026.
+- **Décision.** Les bracelets font partie de la technologie de la plateforme, qui les fournit aux partenaires sur demande ; les organisateurs les commandent aux partenaires. Une commande par lot a un statut (demandée, acceptée, livrée) ; aucun paiement dans le système. Le poste de personnalisation (`PERSONALIZER`) est tenu par le partenaire avec les clés de la plateforme. Le système n'impose aucun délai (le guide en recommande un). Un lot inutilisé est clos ; seul un lot `POOL` se réutilise. Une alerte s'affiche sous 10 % de bracelets non affectés. Le caissier déclare un bracelet défectueux : il est retiré et tracé.
+- **Raison.** Fixer la chaîne d'approvisionnement du pilote sans en faire un module de paiement.
+- **Conséquences.** Une nouvelle mission « commandes de bracelets » (PROMPTS-A-ENVOYER.md, PRD.md).
+- **Références.** SPEC §18.13, §7 ; décision D-068.
+
+## ADR-446 — Pilote
+
+- **Statut** : Acceptée, décision du porteur du 22/12/2026.
+- **Décision.** Quelques centaines à 2 000 festivaliers, un seul organisateur. Une société tierce joue le rôle de partenaire (contrat, formation et astreinte avant le pilote). La plateforme forme les administrateurs du partenaire, qui forme le terrain. Support de niveau 1 par le partenaire, niveau 2 par la plateforme avec astreinte. Incident critique pris en compte en moins de 15 minutes, service rétabli en moins d'une heure. Tous les moyens de paiement de la V1 sont actifs (espèces, Wave, Orange Money, carte), contre la recommandation de l'audit d'en limiter le nombre ; le hors ligne est actif avec des plafonds bas sur quelques terminaux. Arrêt du pilote en cas d'écart comptable inexpliqué, de fuite de données ou d'indisponibilité au-delà de la définition pendant 15 minutes ; un pilote arrêté suit l'ADR-433. L'environnement de démo sert à la formation.
+- **Raison.** Valider le fonctionnement avec un vrai tiers avant l'ouverture large.
+- **Conséquences.** Tous les moyens de paiement actifs élargissent la surface à contrôler en pilote ; le contrat, la formation et l'astreinte du partenaire tiers sont à préparer avant (OP-N398).
+- **Références.** SPEC §18.14, §15 ; ADR-428 (environnements) ; OP-N398 ; décision D-069.
+
+## ADR-447 — Fonds des festivaliers : compte de cantonnement
+
+- **Statut** : Acceptée en principe, décision du porteur du 22/12/2026 ; le détail dépend du juriste.
+- **Décision.** En cas de faillite de la plateforme, les fonds des festivaliers sont protégés par un compte de cantonnement séparé. Le régime exact, le titulaire du compte, le sort de l'espèce détenue avant son dépôt, les intérêts éventuels et l'assurance sont précisés par le juriste avant l'argent réel.
+- **Raison.** Les fonds des festivaliers ne doivent pas être saisissables par les créanciers de la plateforme.
+- **Conséquences.** Tant que ce compte n'est pas écrit dans la SPEC, la protection repose sur le seul régime « réseau limité » (OP-B3) : constat bloquant E4 de l'analyse du circuit de l'argent.
+- **Références.** SPEC §4.4, §6.5, §18.15 ; OP-B3 ; `audit-spec/19_circuit-argent/analyse_circuit_argent.md` (E4) ; décision D-070.

@@ -483,6 +483,10 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
   compromise, sans borne codée) bloque la production** : mission 13, levée par une borne codée ou
   par la procédure de retrait (`quickstart.md`, « Clé compromise ») testée en recette.
 
+### 2.12 Décisions du porteur du 22/12/2026
+
+Écrites dans `docs/SPECIFICATION.md` §18 et `docs/DECISIONS_ADR.md` (ADR-433 à 447) : annulation d'un événement (mission AE), pays et devises, règles du festivalier (aucun transfert de solde, aucune règle sur les mineurs), solde visible et code imprimé facultatif sur les lots `VIP` et `STAFF`, versements au choix de l'organisateur et droit de place payé d'avance, pourboires et bonus de recharge (mission BP, après la mission v3), espèces au guichet, numéro de pièce complet chiffré, parc de terminaux (mission TP), commandes de bracelets (mission BC), personnel et double validation, pilote avec un partenaire tiers, compte de cantonnement. Points ouverts : OP-N387 à OP-N401.
+
 ## 3. Hors périmètre (V1)
 
 - Caisses tierces : intentions de paiement, `PAIRED_TPE`, webhooks sortants, SDK de lecture (V2, ADR-43). (§1.3)
