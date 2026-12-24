@@ -124,7 +124,7 @@ LC_ALL=C LANG=C spec-kitty agent action implement WP04 --agent claude --mission 
 ## Sous-tâche T020 : Table et preuve
 
 - `WP04.md` : une ligne par fichier de montage changé, une ligne par attente changée.
-- Joue chaque dossier touché, dossiers en parallèle sur des bases distinctes si la machine le permet (`cashless_wp04a`, `b`), jamais deux sur la même base.
+- Joue chaque dossier touché, dossiers en parallèle sur des bases distinctes si la machine le permet (`cashless_mu04a`, `b`), jamais deux sur la même base.
 
 ## Definition of Done
 

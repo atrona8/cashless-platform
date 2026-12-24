@@ -120,7 +120,7 @@ LC_ALL=C LANG=C spec-kitty agent action implement WP16 --agent claude --mission 
 
 ## Sous-tâche T080 : Mesure
 
-- Joue toutes les suites de `apps/api/test`, en parts parallèles, chacune sur sa propre base (`cashless_wp16a`, `b`, `c`). Suites de concurrence et de latence : seules, en série.
+- Joue toutes les suites de `apps/api/test`, en parts parallèles, chacune sur sa propre base (`cashless_mu16a`, `b`, `c`). Suites de concurrence et de latence : seules, en série.
 - Classe chaque rouge : montage à la main, montage commun, échec connu de la fiche, sans lien avec MU. Un doute se lève en rejouant la suite sur le point de départ de la mission.
 
 ## Sous-tâche T081 : Remise au vert

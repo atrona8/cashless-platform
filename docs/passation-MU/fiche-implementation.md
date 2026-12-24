@@ -47,12 +47,12 @@ doubles cas ; WP08, WP10, WP11 livrent le virement PSP ; WP12 la démonstration 
 ## Base et tests
 
 - Serveur : `PGHOST=127.0.0.1 PGPORT=5433 PGUSER=postgres`, conteneur `cashless-platform-pg17`. **Jamais les ports 5434 et 5435**
-  (bases du porteur). `cashless_test` est réservée à l'orchestrateur. Chaque lot a sa base `cashless_wpXX` (relecture :
-  `cashless_rvXX`). Pose `PGDATABASE` pour toutes les commandes, tests unitaires compris.
+  (bases du porteur). `cashless_test` est réservée à l'orchestrateur. Chaque lot a sa base `cashless_muXX` (relecture :
+  `cashless_murvXX`). Pose `PGDATABASE` pour toutes les commandes, tests unitaires compris.
 - Remise à zéro, depuis la lane : `bash <R>/docs/passation-MU/scripts/base-seule.sh bash packages/ledger-sql/scripts/reset-db.sh`.
 - pgTAP : `bash <R>/docs/passation-MU/scripts/pgtap.sh tests/<f>.sql`, ou toutes les suites en parallèle avec
   `PARTS=4 bash <R>/docs/passation-MU/scripts/pgtap-par.sh` (environ 3 minutes, base remise à zéro d'abord).
-- Jest, depuis `apps/api`, dans le même appel : `export PGDATABASE=cashless_wpXX; source ../../tools/dev-db/env.sh; SKIP_LATENCY=1
+- Jest, depuis `apps/api`, dans le même appel : `export PGDATABASE=cashless_muXX; source ../../tools/dev-db/env.sh; SKIP_LATENCY=1
   npx jest <chemins> --maxWorkers=3 --forceExit`. Les suites de concurrence et de latence se jouent seules, avec `--runInBand`.
 - Seulement les suites de ton lot ; l'orchestrateur lance la batterie complète. Lis le code de sortie, jamais à travers `| tail`.
   Aucun test en tâche de fond, aucun `pkill`.
@@ -83,3 +83,7 @@ Gardes à relancer selon le diff : `tests_execute_grants.sql`, `tests_definer_se
 ## Consignes ajoutées en cours de mission
 
 - 24/12/2026 : le porteur accepte l'accès P10 (ADR-430, OP-N388), pour `PSP_SETTLEMENT` seule, `PLATFORM_ADMIN`, connexion récente.
+- 24/12/2026 : bases de la mission `cashless_muXX` (relecture `cashless_murvXX`). Les bases `cashless_wpXX` et `cashless_rvXX`
+  viennent d'autres missions : ne pas y toucher.
+- 24/12/2026 : découper les longues suites en parts indépendantes, lancées ensemble, chacune sur sa base ; deux agents au moins
+  se partagent la machine (8 cœurs, 16 Go) : au plus 3 processus de test par agent. Ne retirer aucun test pour aller plus vite.

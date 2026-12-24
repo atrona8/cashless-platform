@@ -70,7 +70,7 @@ LC_ALL=C LANG=C spec-kitty agent action implement WP12 --agent claude --mission 
 
 ## Sous-tâche T064 : Génération depuis zéro
 
-- Sur `cashless_wp12` du port 5433 ou un conteneur jetable à toi, jamais 5434 ni 5435. Génère deux fois ; tous les contrôles passent. Note la durée et la commande exacte pour le porteur.
+- Sur `cashless_mu12` du port 5433 ou un conteneur jetable à toi, jamais 5434 ni 5435. Génère deux fois ; tous les contrôles passent. Note la durée et la commande exacte pour le porteur.
 - Ouvre les écrans d'argent sur cette base et décris ce qui est vu.
 
 ## Definition of Done
