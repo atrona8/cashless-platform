@@ -9,6 +9,9 @@ requirement_refs:
 planning_base_branch: feat/modele-unique
 merge_target_branch: feat/modele-unique
 branch_strategy: Planning artifacts for this mission were generated on feat/modele-unique. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/modele-unique unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-modele-unique-01MAMQCC
+base_commit: 03f7fc356dd90afa57836e5da6f16921fc2c25cd
+created_at: '2026-12-24T20:46:17.731797+00:00'
 subtasks:
 - T016
 - T017
@@ -31,7 +34,7 @@ model: sonnet
 owned_files:
 - apps/api/test/support/conforming-ledger.ts
 - apps/api/test/support/fake-customer.ts
-- "apps/api/test/integration/end-to-end/device-auth-cases/**"
+- apps/api/test/integration/end-to-end/device-auth-cases/**
 - apps/api/test/support/cash-fixtures.ts
 - apps/api/test/support/media-fixtures.ts
 - apps/api/test/support/edge-fixtures.ts
@@ -40,22 +43,22 @@ owned_files:
 - apps/api/test/support/snapshot-secrets-db.ts
 - apps/api/test/support/customer-fixtures.ts
 - apps/api/test/support/seed-cash-session.ts
-- "apps/api/test/integration/engine/**"
-- "apps/api/test/integration/ledger/**"
-- "apps/api/test/integration/media/**"
-- "apps/api/test/integration/payments/**"
-- "apps/api/test/integration/offline/**"
-- "apps/api/test/integration/debit-authority/**"
-- "apps/api/test/integration/customer-app/**"
-- "apps/api/test/integration/transverse/**"
-- "apps/api/test/integration/edge/**"
-- "apps/api/test/integration/snapshots-content/**"
-- "apps/api/test/integration/snapshots-signer/**"
-- "apps/api/test/integration/controls/**"
-- "apps/api/test/integration/devices/**"
-- "apps/api/test/integration/backoffice/**"
-- "apps/api/test/integration/kyc/**"
-- "apps/api/test/integration/operator-console/**"
+- apps/api/test/integration/engine/**
+- apps/api/test/integration/ledger/**
+- apps/api/test/integration/media/**
+- apps/api/test/integration/payments/**
+- apps/api/test/integration/offline/**
+- apps/api/test/integration/debit-authority/**
+- apps/api/test/integration/customer-app/**
+- apps/api/test/integration/transverse/**
+- apps/api/test/integration/edge/**
+- apps/api/test/integration/snapshots-content/**
+- apps/api/test/integration/snapshots-signer/**
+- apps/api/test/integration/controls/**
+- apps/api/test/integration/devices/**
+- apps/api/test/integration/backoffice/**
+- apps/api/test/integration/kyc/**
+- apps/api/test/integration/operator-console/**
 - apps/api/test/integration/end-to-end/backoffice-isolation.spec.ts
 - apps/api/test/integration/end-to-end/media-isolation.spec.ts
 - apps/api/test/integration/end-to-end/device-auth-matrix.spec.ts
