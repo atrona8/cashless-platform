@@ -17,5 +17,5 @@ L'événement reste en rapprochement tant que le PSP n'a pas viré : le virement
 Voir `docs/05-sequence-diagrams.md` : « Clôture d'un événement (§12.1) » et le versement unique de la mission RS.
 
 ## Nécessaire pour cette mission ? Oui : un échange nouveau à deux personnes.
-## Complet ? Oui pour le plan (proposition de l'Agent le 24/12/2026, en attente de confirmation du porteur).
-## Validé par : en attente du porteur
+## Complet ? Oui pour le plan (confirmé par le porteur le 24/12/2026).
+## Validé par : le porteur le 24/12/2026

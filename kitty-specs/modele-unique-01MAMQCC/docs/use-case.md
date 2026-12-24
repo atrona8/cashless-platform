@@ -34,5 +34,5 @@ flowchart LR
 Contribue à : `docs/02-use-case-diagram.md`, domaine « Argent réel : PSP, caisses, rapprochements, versements ».
 
 ## Nécessaire pour cette mission ? Oui : un cas d'usage nouveau et des droits retirés.
-## Complet ? Oui pour le plan (proposition de l'Agent le 24/12/2026, en attente de confirmation du porteur).
-## Validé par : en attente du porteur
+## Complet ? Oui pour le plan (confirmé par le porteur le 24/12/2026).
+## Validé par : le porteur le 24/12/2026

@@ -30,5 +30,5 @@ Aucun affaiblissement prévu ; deux renforcements : titulaire vérifié en base,
 Contribue à : `docs/04-architecture-diagram.md`, table « Décisions notables ».
 
 ## Nécessaire pour cette mission ? Oui : le modèle d'argent et le contrat changent.
-## Complet ? Oui pour le plan (proposition de l'Agent le 24/12/2026, en attente de confirmation du porteur).
-## Validé par : en attente du porteur
+## Complet ? Oui pour le plan (confirmé par le porteur le 24/12/2026).
+## Validé par : le porteur le 24/12/2026
