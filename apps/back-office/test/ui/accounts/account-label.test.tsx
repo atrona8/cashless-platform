@@ -27,7 +27,7 @@ function specPurposes(): string[] {
 }
 
 const wrap =
-  (locale: 'fr' | 'en') =>
+  (locale: 'fr' | 'en' | 'es' | 'it' | 'pt') =>
   ({ children }: { children: ReactNode }) => (
     <LocaleProvider locale={locale}>{children}</LocaleProvider>
   );
@@ -52,6 +52,20 @@ describe('noms lisibles des comptes', () => {
     });
     expect(parseAccount('L-MCH-0a1b2c3d')).toEqual({ purpose: 'MERCHANT' });
     expect(parseAccount('INCONNU')).toEqual({ purpose: null });
+  });
+
+  it('comptes « Autre » : un nom par moyen, dans les cinq langues', () => {
+    const names = (locale: 'fr' | 'en' | 'es' | 'it' | 'pt') => {
+      const label = renderHook(() => useAccountLabel(), { wrapper: wrap(locale) }).result.current;
+      return ['WAVE', 'OM', 'TPE', 'VIREMENT', 'DIVERS'].map((s) => label(`A-AUTRE-${s}`));
+    };
+    expect(names('fr')).toEqual(
+      ['Wave', 'Orange Money', 'Carte sur TPE', 'Virement', 'Autre moyen'].map(
+        (m) => `Paiements « Autre » reçus — ${m}`,
+      ),
+    );
+    for (const locale of ['en', 'es', 'it', 'pt'] as const)
+      for (const name of names(locale)) expect(name).not.toMatch(/AUTRE|TPE|VIREMENT|DIVERS|\./);
   });
 
   it('affiche le constat du porteur en clair, en français et en anglais', () => {

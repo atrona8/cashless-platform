@@ -63,23 +63,31 @@ describe('NFR-008, SC-003 : concurrence des caisses', () => {
 
   // Corrigé par la migration 0040 (cycle 2 de WP14) : `begin_cash_close` prend le terminal avant la session et
   // le solde, comme une recharge ; avant, 40P01 (500) dès 2 recharges simultanées.
-  it('fermeture pendant 8 recharges espèces : théorique = 1000 + recharges acceptées, caisse à 0, un CASH_CLOSE', async () => {
+  it('fermeture pendant 8 recharges espèces : jamais sur un comptage périmé (ADR-421) ; caisse à 0, un CASH_CLOSE', async () => {
     const { t, id } = await cw().ready({ expected: 1000, counted: null });
     const medias = [];
     for (let i = 0; i < 8; i += 1) medias.push(await brace());
     const counted = await cw().count(t, id, cw().w.cashierA, 1000);
     expect(counted.status).toBe(200);
     const topups = medias.map((m) =>
-      cw().term(t, 'POST', '/topups/cash', cw().w.cashierA, {
+      cw().term(t, 'POST', '/topups/desk', cw().w.cashierA, {
         amount: 100,
         currency: 'XOF',
+        method: 'CASH',
         occurred_at: new Date().toISOString(),
         tap: tapBody(m, (tap += 1)),
       }),
     );
     const [closed, ...results] = await Promise.all([cw().closeBo(id, cw().supervisor), ...topups]);
-    expect(closed.status).toBe(200);
     const accepted = results.filter((r) => r.status === 201).length;
+    // ADR-421 : une recharge passée avant la fermeture périme le comptage : 409, puis recomptage.
+    // Fermeture passée la première : aucune recharge acceptée ensuite.
+    expect(closed.status).toBe(accepted === 0 ? 200 : 409);
+    if (closed.status === 409) {
+      const total = 1000 + 100 * accepted;
+      expect((await cw().count(t, id, cw().w.cashierA, total)).status).toBe(200);
+      expect((await cw().closeBo(id, cw().supervisor, randomUUID())).status).toBe(200);
+    }
     expect(results.every((r) => r.status === 201 || r.status === 409)).toBe(true);
     const session = (await cw().session(id))!;
     expect(Number(session.expected_amount)).toBe(1000 + 100 * accepted);

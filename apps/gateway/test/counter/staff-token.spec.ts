@@ -31,7 +31,8 @@ beforeAll(async () => {
   }));
   media = await seedMedia(bench);
 }, 120_000);
-afterAll(async () => bench.close());
+// Sous charge, la fermeture du banc (base jetable) dépasse les 5 s par défaut.
+afterAll(async () => bench.close(), 60_000);
 
 const audit = () =>
   bench.q<{ edge_seq: string; detail: Record<string, unknown>; device_id: string }>(
@@ -83,7 +84,7 @@ describe('jeton expiré toléré, cas nominal', () => {
       sub: 'cashier-1',
       iss: ISSUER,
       jti,
-      route: 'createCashTopup',
+      route: 'createDeskTopup',
       device_serial: device.serial,
     });
     expect(last.detail.seconds_past_expiry).toBeGreaterThanOrEqual(1);
@@ -102,8 +103,22 @@ describe('jeton expiré toléré, cas nominal', () => {
       subject: 'cashier-1',
       issuer: ISSUER,
       jti,
-      route: 'createCashTopup',
+      route: 'createDeskTopup',
     });
+  });
+
+  it('ligne écrite avant le renommage (createCashTopup) : versée sous le nom du contrat', async () => {
+    const [last] = (await audit()).slice(-1);
+    const seq = Number(last!.edge_seq);
+    const gw = new GatewayTx(bench.db.pool);
+    await bench.q(
+      `INSERT INTO edge_audit (kind, actor, device_id, edge_seq, detail)
+       SELECT kind, actor, device_id, edge_seq, jsonb_set(detail, '{route}', '"createCashTopup"')
+         FROM edge_audit WHERE kind = 'STAFF_TOKEN_TOLERATED' AND edge_seq = $1`,
+      [seq],
+    );
+    const fed = await gw.run((tx) => pendingStaffTokenAudit(tx, seq, seq));
+    expect(fed.map((line) => line.route)).toEqual(['createDeskTopup', 'createDeskTopup']);
   });
 
   it('un rejeu de la même clé n’ajoute ni opération ni ligne d’audit', async () => {

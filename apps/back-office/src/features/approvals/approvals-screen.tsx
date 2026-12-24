@@ -55,6 +55,7 @@ export const APPROVAL_ACTIONS: readonly Approval['action'][] = [
   'TAG_KEY_RETIRE',
   'SALE_REVERSAL',
   'DESK_DEBT_WRITEOFF',
+  'OTHER_PAYMENT_LOSS',
 ];
 type View = 'toValidate' | 'mine' | 'decided';
 const VIEWS: readonly View[] = ['toValidate', 'mine', 'decided'];

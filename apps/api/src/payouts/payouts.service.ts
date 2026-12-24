@@ -14,17 +14,48 @@ import { exercisedRole, resolveChain, type ScopeLink } from '../identity/scope-r
 import { isUuid, notFound } from '../organization/platform/platform.dto';
 import type { TenantActor } from '../organization/tenant/tenant-access';
 import { EntitlementService, PAYEE_KINDS, type PayeeKind } from './entitlements';
-import { ledgerScope, missingRole, PAYOUT_ROLES, readLedger } from './payout-action';
+import {
+  ledgerScope,
+  missingRole,
+  PAYOUT_ROLES,
+  readLedger,
+  type BeneficiaryKind,
+} from './payout-action';
 import {
   decodeCursor,
   encodeCursor,
   entitlementDto,
   EXPORT_COLUMNS,
+  IS_LEGAL,
   PAYOUT_COLUMNS,
   payoutDto,
   type ConfirmInput,
   type PayoutRow,
 } from './payouts.dto';
+
+interface JustificationRow {
+  party_id: string;
+  party_kind: PayeeKind;
+  account_code: string;
+  amount: string;
+}
+
+/** Aucune ligne : versement inconnu pour ce grand livre (404). */
+function justificationDto(ledgerId: string, payoutId: string, rows: JustificationRow[]) {
+  if (rows.length === 0) throw notFound();
+  const lines = rows.map((row) => ({
+    party_id: row.party_id,
+    party_kind: row.party_kind,
+    account_code: row.account_code,
+    amount: Number(row.amount),
+  }));
+  return {
+    ledger_id: ledgerId,
+    payout_id: payoutId,
+    lines,
+    total: lines.reduce((sum, line) => sum + line.amount, 0),
+  };
+}
 
 export interface PageOut<T> {
   data: T[];
@@ -42,7 +73,10 @@ export class PayoutsService {
 
   /**
    * Grand livre (404 si inconnu ou d'un autre prestataire) et rôle tenu sur sa portée (403 sinon).
-   * */
+   * Une personne de la plateforme (arrivée par `PayoutTarget`) n'agit que sur un grand livre
+   * `PLATFORM` (ADR-413). Sur ce modèle, côté prestataire, `OPERATOR_ADMIN` seul : l'organisateur
+   * n'y a aucun accès (SPEC §11.4).
+   */
   private async scoped(
     client: TxClient,
     actor: TenantActor,
@@ -50,9 +84,38 @@ export class PayoutsService {
   ): Promise<{ ledgerId: string; chain: ScopeLink[] }> {
     const ledger = await readLedger(client, ledgerId);
     const chain = await resolveChain(client, ledgerScope(ledger));
-    if (!exercisedRole(actor.principal, PAYOUT_ROLES, chain))
-      throw new ProblemException('FORBIDDEN');
+    const allowed =
+      actor.principal.operatorId === null
+        ? actor.role === 'PLATFORM_ADMIN' && ledger.funds_model === 'PLATFORM'
+        : exercisedRole(
+            actor.principal,
+            ledger.funds_model === 'PLATFORM' ? ['OPERATOR_ADMIN'] : PAYOUT_ROLES,
+            chain,
+          ) !== undefined;
+    if (!allowed) throw new ProblemException('FORBIDDEN');
     return { ledgerId: ledger.id, chain };
+  }
+
+  /**
+   * Lecture d'un versement ou d'un justificatif par une personne de la plateforme (ADR-420,
+   * condition d'ADR-315) : une ligne à son nom dans la chaîne du prestataire, sans montant ni destination. À
+   * appeler dans la transaction qui rend la réponse : un échec du journal fait échouer la lecture.
+   * Une lecture par le prestataire n'est pas journalisée.
+   */
+  async recordPlatformRead(
+    client: TxClient,
+    actor: TenantActor,
+    object: { objectType: 'ledger' | 'payout'; objectId: string; ledgerId: string },
+  ): Promise<void> {
+    if (actor.principal.operatorId !== null) return;
+    await this.audit.record(client, {
+      ...actor.audit,
+      operatorId: actor.operatorId,
+      action: 'PAYOUT_VIEWED',
+      objectType: object.objectType,
+      objectId: object.objectId,
+      after: { ledger_id: object.ledgerId },
+    });
   }
 
   /** Route 5 : droits nets, une page par identifiant de partie. */
@@ -85,31 +148,33 @@ export class PayoutsService {
    */
   async justification(client: TxClient, ledgerId: string, payoutId: string) {
     const ledger = await readLedger(client, ledgerId);
-    const { rows } = await client.query<{
-      party_id: string;
-      party_kind: PayeeKind;
-      account_code: string;
-      amount: string;
-    }>(
+    const { rows } = await client.query<JustificationRow>(
       `SELECT party_id, party_kind::text AS party_kind, account_code, amount::text AS amount
          FROM operator_payout_justification
         WHERE ledger_id = $1 AND payout_id = $2
         ORDER BY account_code, party_id`,
       [ledger.id, payoutId],
     );
-    if (rows.length === 0) throw notFound();
-    const lines = rows.map((row) => ({
-      party_id: row.party_id,
-      party_kind: row.party_kind,
-      account_code: row.account_code,
-      amount: Number(row.amount),
-    }));
-    return {
-      ledger_id: ledger.id,
-      payout_id: payoutId,
-      lines,
-      total: lines.reduce((sum, line) => sum + line.amount, 0),
-    };
+    return justificationDto(ledger.id, payoutId, rows);
+  }
+
+  /**
+   * Le même justificatif pour la plateforme (OP-N237, partie lecture) : fonction étroite de la
+   * base, sous le rôle `cashless_platform` (aucun droit de table).
+   */
+  async justificationForPlatform(
+    client: TxClient,
+    ledger: { operatorId: string; eventId: string; ledgerId: string },
+    payoutId: string,
+  ) {
+    const { rows } = await client.query<JustificationRow>(
+      `SELECT party_id, party_kind::text AS party_kind, account_code, amount::text AS amount
+         FROM operator_payout_justification_for_platform($1, $2)
+        WHERE ledger_id = $3 AND payout_id = $4
+        ORDER BY account_code, party_id`,
+      [ledger.operatorId, ledger.eventId, ledger.ledgerId, payoutId],
+    );
+    return justificationDto(ledger.ledgerId, payoutId, rows);
   }
 
   /** Route 7 : versements, du plus récent au plus ancien ; jamais de destination. */
@@ -143,6 +208,11 @@ export class PayoutsService {
     const kept = rows.slice(0, page.limit);
     const hasMore = rows.length > page.limit;
     const last = kept[kept.length - 1];
+    await this.recordPlatformRead(client, actor, {
+      objectType: 'ledger',
+      objectId: ledger.ledgerId,
+      ledgerId: ledger.ledgerId,
+    });
     return {
       data: kept.map(payoutDto),
       next_cursor: hasMore && last ? encodeCursor([last.initiated_key, last.id]) : null,
@@ -171,7 +241,7 @@ export class PayoutsService {
     if (!request.rows[0]) throw notFound();
     const { rows } = await client.query<{
       id: string;
-      kind: PayeeKind;
+      kind: BeneficiaryKind;
       legal_name: string;
       method: string;
       msisdn: string | null;
@@ -179,7 +249,9 @@ export class PayoutsService {
       amount: string;
       currency: string;
     }>(
-      `SELECT po.id, p.kind::text AS kind, p.legal_name, po.method, po.msisdn, po.iban,
+      `SELECT po.id, CASE WHEN ${IS_LEGAL} THEN 'LEGAL' ELSE p.kind::text END AS kind,
+              CASE WHEN ${IS_LEGAL} THEN 'Compte légal' ELSE p.legal_name END AS legal_name,
+              po.method, po.msisdn, po.iban,
               po.amount::text AS amount, trim(l.currency) AS currency
          FROM payout po JOIN party p ON p.id = po.beneficiary_id JOIN ledger l ON l.id = po.ledger_id
         WHERE po.ledger_id = $1 AND po.approval_request_id = $2
@@ -241,15 +313,21 @@ export class PayoutsService {
       status: string;
       kind: PayeeKind;
       initiated_by: string;
-      approved_by: string;
+      approved_by: string | null;
+      result_kind: string | null;
+      funds_model: 'LEGACY' | 'PLATFORM';
     }>(
-      `SELECT po.ledger_id, po.status, p.kind::text AS kind, po.initiated_by, po.approved_by
+      `SELECT po.ledger_id, po.status, p.kind::text AS kind, po.initiated_by, po.approved_by,
+              po.result_kind,
+              (SELECT l.funds_model FROM ledger l WHERE l.id = po.ledger_id) AS funds_model
          FROM payout po JOIN party p ON p.id = po.beneficiary_id
         WHERE po.id = $1`,
       [id],
     );
     const current = found.rows[0];
     if (!current) throw notFound();
+    if (current.funds_model === 'PLATFORM')
+      return this.enterResult(client, actor, id, input, current);
     const ledger = await this.scoped(client, actor, current.ledger_id);
     if (!(PAYEE_KINDS as readonly string[]).includes(current.kind))
       throw new ProblemException('FORBIDDEN');
@@ -291,10 +369,138 @@ export class PayoutsService {
         // Jamais de destination : grand livre et issue seulement.
         after: { ledger_id: current.ledger_id, outcome: input.outcome },
       });
+    return this.read(client, id);
+  }
+
+  private async read(client: TxClient, id: string) {
     const { rows } = await client.query<PayoutRow>(
       `SELECT ${PAYOUT_COLUMNS} FROM payout po JOIN ledger l ON l.id = po.ledger_id WHERE po.id = $1`,
       [id],
     );
     return payoutDto(rows[0]!);
+  }
+
+  /**
+   * Modèle `PLATFORM` (ADR-397, ADR-413) : le résultat est SAISI par la plateforme seule, sans
+   * écriture au grand livre ; une autre personne le valide ou le refuse.
+   */
+  private async enterResult(
+    client: TxClient,
+    actor: TenantActor,
+    id: string,
+    input: ConfirmInput,
+    before: { ledger_id: string; result_kind: string | null },
+  ) {
+    if (actor.role !== 'PLATFORM_ADMIN')
+      throw new ProblemException('FORBIDDEN', {
+        detail: 'Le résultat de ce versement est saisi par la plateforme.',
+      });
+    const confirmed = input.outcome === 'CONFIRMED';
+    await client.query('SELECT enter_payout_result($1, $2, $3, $4, $5)', [
+      id,
+      input.outcome,
+      confirmed ? input.externalReference : null,
+      confirmed ? null : input.failureReason,
+      actor.principal.userId,
+    ]);
+    const after = await this.read(client, id);
+    // Jamais la référence ni le motif : ils sont sur la ligne.
+    await this.audit.record(client, {
+      ...actor.audit,
+      operatorId: actor.operatorId,
+      action: before.result_kind === null ? 'PAYOUT_RESULT_ENTERED' : 'PAYOUT_CONFIRM_REPLAYED',
+      objectType: 'payout',
+      objectId: id,
+      after: {
+        ledger_id: before.ledger_id,
+        outcome: input.outcome,
+        result_entry_no: after.result_entry_no,
+      },
+    });
+    return after;
+  }
+
+  /**
+   * Validation d'un versement préparé par UNE personne de la plateforme (écart accepté OP-N378).
+   */
+  async validate(client: TxClient, actor: TenantActor, id: string) {
+    await client.query('SELECT validate_payout($1, $2)', [id, actor.principal.userId]);
+    return this.transitioned(client, actor, id, 'PAYOUT_VALIDATED');
+  }
+
+  async block(client: TxClient, actor: TenantActor, id: string, reason: string) {
+    await client.query('SELECT block_payout($1, $2, $3)', [id, reason, actor.principal.userId]);
+    // Jamais le motif (texte libre) : la ligne le porte.
+    return this.transitioned(client, actor, id, 'PAYOUT_BLOCKED');
+  }
+
+  async unblock(client: TxClient, actor: TenantActor, id: string) {
+    await client.query('SELECT unblock_payout($1, $2)', [id, actor.principal.userId]);
+    return this.transitioned(client, actor, id, 'PAYOUT_UNBLOCKED');
+  }
+
+  /**
+   * La saisie validée est celle que la personne a lue (`entryNo`) ; la base exige qu'elle diffère.
+   */
+  async validateResult(client: TxClient, actor: TenantActor, id: string, entryNo: number) {
+    await client.query('SELECT validate_payout_result($1, $2, $3)', [
+      id,
+      entryNo,
+      actor.principal.userId,
+    ]);
+    const after = await this.read(client, id);
+    await this.transitioned(
+      client,
+      actor,
+      id,
+      after.status === 'CONFIRMED' ? 'PAYOUT_CONFIRMED' : 'PAYOUT_FAILED',
+    );
+    return after;
+  }
+
+  /** Refus d'une saisie (ADR-418) : la base écrit elle-même `PAYOUT_RESULT_REJECTED` au journal. */
+  async rejectResult(
+    client: TxClient,
+    actor: TenantActor,
+    id: string,
+    input: { entryNo: number; reason: string },
+  ) {
+    await client.query('SELECT reject_payout_result($1, $2, $3, $4, $5, $6)', [
+      id,
+      input.reason,
+      input.entryNo,
+      actor.principal.userId,
+      actor.audit.origin,
+      actor.audit.requestId,
+    ]);
+    return this.read(client, id);
+  }
+
+  private async transitioned(
+    client: TxClient,
+    actor: TenantActor,
+    id: string,
+    action:
+      | 'PAYOUT_VALIDATED'
+      | 'PAYOUT_BLOCKED'
+      | 'PAYOUT_UNBLOCKED'
+      | 'PAYOUT_CONFIRMED'
+      | 'PAYOUT_FAILED',
+  ) {
+    const after = await this.read(client, id);
+    await this.audit.record(client, {
+      ...actor.audit,
+      operatorId: actor.operatorId,
+      action,
+      objectType: 'payout',
+      objectId: id,
+      after: {
+        ledger_id: after.ledger_id,
+        status: after.status,
+        amount: after.amount,
+        ...(after.result_entry_no ? { result_entry_no: after.result_entry_no } : {}),
+      },
+    });
+    return after;
   }
 }

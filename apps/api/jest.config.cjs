@@ -30,6 +30,9 @@ module.exports = {
   // (`resetDatabase()`) pour que les contrôles permanents et le scellement, qui lisent TOUS les grands livres et
   // toutes les chaînes d'audit, ne voient que leurs données. Elles détruiraient la base des autres travailleurs : elles
   // tournent seules, en série, sur base recréée, après la passe parallèle (workflow CI).
+  // Mission rattrapage-spec20 (RS) : `receipts/receipt-*` recréent aussi la base (l'effacement des photos et les
+  // envois orphelins se réservent pour tous les prestataires). `resetDatabase()` refuse de tourner sous SKIP_LATENCY :
+  // une suite qui l'appelle sans être écartée ici échoue avec la marche à suivre.
   // Mission serveur-app-festivalier (WP07) : `claim-rotation` pose des lignes en version 2 du secret des codes de
   // rattachement ; cette version est globale à la base et une API de version inférieure refuse de démarrer : seule.
   // WP08 : `cli/reissue-claim-codes` pose aussi des versions > 1 (commande lancée en version 2) : seule, même étape.
@@ -61,6 +64,7 @@ module.exports = {
           'snapshot-keys/key-admin-worker',
           'controls/controls-alerts',
           'sealing/seal-and-verify',
+          'receipts/receipt-(purge|read|store)',
           'vendors/vendor-pin-latency',
           'media/claim-rotation',
           'cli/reissue-claim-codes',

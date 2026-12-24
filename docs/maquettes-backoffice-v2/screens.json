@@ -6105,5 +6105,73 @@
    "html": null,
    "note": "écran servi par le code sans maquette ; décrit par cette fiche seule (mission AU, WP01)"
   }
+ },
+ {
+  "id": "BO-18",
+  "profil": "PLT",
+  "profil_nom": "Administrateur de la plateforme",
+  "role": "PLATFORM_ADMIN",
+  "titre": "Versements des prestataires",
+  "statut_v2": "hors maquette, décrit",
+  "objectif": "Valider, bloquer ou débloquer le versement préparé, saisir son résultat et le faire valider par une autre personne (ADR-413, ADR-418).",
+  "vient_de": [
+   "Barre latérale"
+  ],
+  "mene_a": [],
+  "regles": [
+   "Événements dont la plateforme encaisse les fonds seulement.",
+   "Le résultat saisi n’est appliqué qu’après validation par une autre personne ; il se refuse avec un motif.",
+   "Sur un refus de l’API pour changement d’état, la liste est relue avant toute nouvelle action."
+  ],
+  "changements_spec2": [
+   "Mission RS (WP16, 22/12/2026) : fiche ajoutée ; l’écran est servi par le code sans maquette."
+  ],
+  "url": "/[locale]/platform/payouts",
+  "acces": "PLATFORM_ADMIN.",
+  "etats": [
+   "Choix du prestataire et de l’événement",
+   "Préparé, Bloqué, Initié, Confirmé, Échoué",
+   "Erreur avec « Réessayer »"
+  ],
+  "actions": [
+   {
+    "action": "Valider",
+    "cible": "Initié",
+    "condition": "Préparé"
+   },
+   {
+    "action": "Bloquer",
+    "cible": "Bloqué",
+    "condition": "motif obligatoire"
+   },
+   {
+    "action": "Saisir le résultat",
+    "cible": "Saisie à valider",
+    "condition": "Initié"
+   },
+   {
+    "action": "Valider le résultat",
+    "cible": "Confirmé ou Échoué",
+    "condition": "autre personne que la saisie"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "409 PAYOUT_TRANSITION_REFUSED",
+    "cas": "Le versement a changé",
+    "message": "« Rien n’a été fait : ce versement a changé. »"
+   },
+   {
+    "code": "409 PAYOUT_SAME_PERSON",
+    "cas": "La personne qui a saisi valide",
+    "message": "« La personne qui a saisi le résultat ne peut pas le valider. »"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": null,
+   "html": null,
+   "note": "écran servi par le code sans maquette ; décrit par cette fiche seule (mission RS, WP16)"
+  }
  }
 ]

@@ -34,6 +34,7 @@ export const EFFECT_KEYS: Record<ApprovalAction, string> = {
   EVENT_SETTLE: 'effect.EVENT_SETTLE',
   EVENT_CLOSE: 'effect.EVENT_CLOSE',
   OFFLINE_LIMITS_CHANGE: 'effect.OFFLINE_LIMITS_CHANGE',
+  OTHER_PAYMENT_LOSS: 'effect.OTHER_PAYMENT_LOSS',
 };
 
 /** Ce qui se passera à l'approbation ; texte générique si l'action est inconnue ou sans texte dans la langue. */

@@ -57,7 +57,15 @@ const BRANDS: Record<string, string> = {
   ORANGE_MONEY: 'Orange Money',
   OM: 'Orange Money',
 };
-const TRANSLATED_CHANNELS: Record<string, string> = { CARD: 'CARD', CARTE: 'CARD', OTHER: 'OTHER' };
+const TRANSLATED_CHANNELS: Record<string, string> = {
+  CARD: 'CARD',
+  CARTE: 'CARD',
+  OTHER: 'OTHER',
+  // Suffixes des comptes `A-AUTRE-<moyen>` (ADR-351).
+  TPE: 'TPE',
+  VIREMENT: 'TRANSFER',
+  DIVERS: 'OTHER',
+};
 
 export type AccountRef =
   | { purpose: string; desk?: string; channel?: string; wallet?: string }
@@ -70,6 +78,8 @@ export function parseAccount(value: string): AccountRef {
   if (fixed) return { purpose: fixed };
   let m = /^A-PSP-(.+)$/.exec(value);
   if (m) return { purpose: 'PSP', channel: m[1]! };
+  m = /^A-AUTRE-(.+)$/.exec(value);
+  if (m) return { purpose: 'OTHER_PAYMENT', channel: m[1]! };
   m = /^A-CAISSE-(.+)$/.exec(value);
   if (m) return { purpose: 'CASH_DESK', desk: m[1]! };
   m = /^L-WAL-(.+)-([PX])$/.exec(value);

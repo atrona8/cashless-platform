@@ -35,5 +35,21 @@
   "bearer.ORGANIZER": "El organizador",
   "bearer.OPERATOR": "El prestador",
   "basis.GROSS": "Importe bruto",
-  "basis.NET_OF_REFUNDS": "Neto de reembolsos"
+  "basis.NET_OF_REFUNDS": "Neto de reembolsos",
+  "col.payoutDelay": "Plazo de pago",
+  "payoutDelay.default": "Valor del país",
+  "payoutDelay.value.one": "{n} día",
+  "payoutDelay.value.other": "{n} días",
+  "payoutDelay.BUSINESS.one": "{n} día hábil",
+  "payoutDelay.BUSINESS.other": "{n} días hábiles",
+  "payoutDelay.CALENDAR.one": "{n} día natural",
+  "payoutDelay.CALENDAR.other": "{n} días naturales",
+  "form.payoutDelay": "Plazo de pago (días)",
+  "form.payoutDelay.hint.create": "De 0 al máximo del perfil legislativo del país (30 por defecto). Vacío: el plazo predeterminado del país.",
+  "form.payoutDelay.hint.version": "De 0 al máximo del perfil legislativo del país (30 por defecto). Vacío: se conserva el valor de la versión anterior.",
+  "form.payoutDelay.invalid": "Introduzca un número entero de 0 a 365.",
+  "form.payoutDayType": "Tipo de días del plazo",
+  "form.payoutDayType.default": "Sin cambios o valor del país",
+  "dayType.BUSINESS": "Días hábiles",
+  "dayType.CALENDAR": "Días naturales"
 }

@@ -1,6 +1,7 @@
 -- Jours fermés (migration 0114, mission 14i, lot WP02 ; ADR-328) — pgTAP, écrit à la main.
 -- Doublons refusés par type, CHECK de forme par type, droits exacts : la plateforme lit, insère et supprime (jamais
--- de mise à jour) ; cashless_app n'a aucun droit.
+-- de mise à jour) les jours du pays ; depuis 0140 (mission RS, SPEC §11.4, ADR-411, ADR-413), cashless_app lit le
+-- pays et les siens et n'écrit que les siens (cloisonnement détaillé : tests_payout_schedule.sql).
 -- A FAIRE RELIRE PAR UNE PERSONNE : la liste des droits attendus est la source de vérité de la table.
 -- Lancer : pg_prove -d <base> tests/tests_14i_closed_days.sql (base migrée, roles.sql et post-roles.sql rejoués).
 \set ON_ERROR_STOP 1
@@ -20,14 +21,16 @@ SELECT is((SELECT coalesce(string_agg(grantee || ':' || privilege_type, ' ' ORDE
              FROM information_schema.role_table_grants
             WHERE table_schema = 'public' AND table_name = 'closed_day'
               AND grantee <> (SELECT tableowner FROM pg_tables WHERE schemaname = 'public' AND tablename = 'closed_day')),
-          'cashless_platform:DELETE cashless_platform:INSERT cashless_platform:SELECT',
-          'closed_day : la plateforme lit, insère, supprime ; aucun autre rôle, pas de mise à jour');
+          'cashless_app:DELETE cashless_app:INSERT cashless_app:SELECT '
+          || 'cashless_platform:DELETE cashless_platform:INSERT cashless_platform:SELECT',
+          'closed_day : lecture, insertion, suppression (0140, ADR-413) ; jamais de mise à jour');
 SELECT ok((SELECT relrowsecurity AND relforcerowsecurity FROM pg_class WHERE oid = 'public.closed_day'::regclass),
           'closed_day : RLS activée et forcée');
 SELECT policies_are('public', 'closed_day',
   ARRAY['platform_read', 'platform_read_bound', 'platform_insert', 'platform_insert_bound', 'platform_update',
-        'platform_update_bound', 'platform_delete', 'platform_delete_bound'],
-  'closed_day : politiques nominatives de la plateforme seulement');
+        'platform_update_bound', 'platform_delete', 'platform_delete_bound',
+        'app_read', 'app_insert', 'app_delete'],
+  'closed_day : politiques nominatives de la plateforme et du prestataire (0140)');
 SELECT ok(NOT has_table_privilege('public', 'closed_day', 'SELECT'), 'PUBLIC ne lit pas closed_day');
 
 -- 2. Plateforme : insertion, doublons, CHECK -----------------------------------------------------------------------------------
@@ -73,12 +76,14 @@ SELECT is((SELECT count(*)::int FROM closed_day WHERE country_code = 'SN' AND ki
 SELECT is(pg_temp.code($$TRUNCATE closed_day$$), '42501', 'TRUNCATE refusé');
 RESET SESSION AUTHORIZATION;
 
--- 3. Prestataire : aucun accès ---------------------------------------------------------------------------------------------------
+-- 3. Prestataire : lit les jours du pays, n'en écrit ni n'en retire aucun (0140, ADR-411, ADR-413) ----------------------
 SET LOCAL SESSION AUTHORIZATION t14i_app2;
-SELECT is(pg_temp.code($$SELECT * FROM closed_day$$), '42501', 'cashless_app ne lit pas closed_day');
+SELECT ok((SELECT count(*) FROM closed_day WHERE country_code = 'SN') = 3, 'cashless_app lit les jours du pays');
 SELECT is(pg_temp.code($$INSERT INTO closed_day (country_code, kind, weekday, label, created_by)
-          VALUES ('SN', 'WEEKLY', 2, 'x', gen_random_uuid())$$), '42501', 'cashless_app n''insère pas');
-SELECT is(pg_temp.code($$DELETE FROM closed_day$$), '42501', 'cashless_app ne supprime pas');
+          VALUES ('SN', 'WEEKLY', 2, 'x', gen_random_uuid())$$), '42501', 'cashless_app n''insère pas de jour du pays');
+WITH d AS (DELETE FROM closed_day RETURNING 1)
+SELECT is((SELECT count(*)::int FROM d), 0, 'cashless_app ne supprime aucun jour du pays');
+SELECT is(pg_temp.code($$UPDATE closed_day SET label = 'x'$$), '42501', 'cashless_app ne met pas à jour');
 RESET SESSION AUTHORIZATION;
 
 SELECT * FROM finish();

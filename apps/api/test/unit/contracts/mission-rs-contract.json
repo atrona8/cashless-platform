@@ -1,0 +1,720 @@
+{
+  "main": "bec379a44",
+  "added": [
+    [
+      "paths",
+      "/cash-sessions/{cash_session_id}/counts",
+      "post",
+      "requestBody",
+      "content",
+      "application/json",
+      "schema",
+      "properties",
+      "other_totals"
+    ],
+    ["paths", "/platform/closed-days/{closed_day_id}", "delete", "responses", "409"],
+    ["paths", "/topups/desk"],
+    ["paths", "/ledgers/{ledger_id}/other-payments/gaps"],
+    ["paths", "/other-payments/{other_payment_id}/receipt"],
+    ["paths", "/ledgers/{ledger_id}/other-payments/{other_payment_id}/loss/approval-requests"],
+    ["paths", "/payouts/{payout_id}/validation"],
+    ["paths", "/payouts/{payout_id}/block"],
+    ["paths", "/payouts/{payout_id}/unblock"],
+    ["paths", "/payouts/{payout_id}/result-validation"],
+    ["paths", "/payouts/{payout_id}/result/reject"],
+    ["components", "parameters", "PayoutId"],
+    ["components", "parameters", "OtherPaymentId"],
+    ["components", "schemas", "MediaReleaseRequest", "properties", "confirmed_breakage"],
+    ["components", "schemas", "RoyaltyPaymentConfirm", "properties", "payout_id"],
+    ["components", "schemas", "ClosedDay", "properties", "operator_id"],
+    ["components", "schemas", "CashSession", "properties", "other_lines"],
+    ["components", "schemas", "JurisdictionProfile", "properties", "default_payout_delay"],
+    ["components", "schemas", "JurisdictionProfile", "properties", "default_payout_day_type"],
+    ["components", "schemas", "JurisdictionProfile", "properties", "payout_delay_max"],
+    ["components", "schemas", "JurisdictionProfileCreate", "properties", "default_payout_delay"],
+    ["components", "schemas", "JurisdictionProfileCreate", "properties", "default_payout_day_type"],
+    ["components", "schemas", "JurisdictionProfileCreate", "properties", "payout_delay_max"],
+    ["components", "schemas", "Contract", "properties", "payout_delay"],
+    ["components", "schemas", "Contract", "properties", "payout_day_type"],
+    ["components", "schemas", "OrganizerContractCreate", "properties", "payout_delay"],
+    ["components", "schemas", "OrganizerContractCreate", "properties", "payout_day_type"],
+    ["components", "schemas", "ContractVersionCreate", "properties", "payout_delay"],
+    ["components", "schemas", "ContractVersionCreate", "properties", "payout_day_type"],
+    ["components", "schemas", "Event", "properties", "other_payment_proof_threshold"],
+    ["components", "schemas", "Event", "properties", "other_payment_supervisor_threshold"],
+    ["components", "schemas", "EventCreate", "properties", "other_payment_proof_threshold"],
+    ["components", "schemas", "EventCreate", "properties", "other_payment_supervisor_threshold"],
+    ["components", "schemas", "EventUpdate", "properties", "other_payment_proof_threshold"],
+    ["components", "schemas", "EventUpdate", "properties", "other_payment_supervisor_threshold"],
+    ["components", "schemas", "PayoutLine", "properties", "beneficiary_party_id", "description"],
+    ["components", "schemas", "PayoutLine", "properties", "beneficiary_kind"],
+    ["components", "schemas", "Payout", "properties", "beneficiary_party_id", "description"],
+    ["components", "schemas", "Payout", "properties", "approved_by", "description"],
+    ["components", "schemas", "Payout", "properties", "due_date"],
+    ["components", "schemas", "Payout", "properties", "prepared_at"],
+    ["components", "schemas", "Payout", "properties", "blocked_reason"],
+    ["components", "schemas", "Payout", "properties", "result_entry_no"],
+    ["components", "schemas", "DeskTopupRequest"],
+    ["components", "schemas", "OtherMethod"],
+    ["components", "schemas", "OtherPaymentProof"],
+    ["components", "schemas", "DeskTopupResult"],
+    ["components", "schemas", "OtherCountLine"],
+    ["components", "schemas", "OtherPaymentGap"],
+    ["components", "schemas", "OtherPaymentLossRequest"],
+    ["components", "schemas", "PayoutBlock"],
+    ["components", "schemas", "PayoutResultValidation"],
+    ["components", "schemas", "PayoutResultRejection"]
+  ],
+  "restored": [
+    {
+      "path": ["paths", "/media/{media_id}/release", "post", "description"],
+      "main": "Le bracelet rendu est libéré (`RELEASED`) ; l'argent ne suit jamais le bracelet. Aucun solde ne ressort\nvers le festivalier : la seule somme rendue est la caution (`refund_deposit_by`). Le serveur enchaîne,\ndans l'ordre imposé par SPECIFICATION §7.9 : `refund_deposit` (`DEPOSIT_REFUNDED`, si la caution est\n`HELD`) → expiration des crédits offerts restants du portefeuille (`PROMO_EXPIRY`, clé\n`promo-expiry:<wallet_id>:<n° de rattachement>`) → versement du solde payé en casse définitive\n(`BREAKAGE`, clé `breakage:<wallet_id>:<n° de rattachement>` ; rien si le solde payé est nul) →\n`release_media` (exige un solde nul). Chaque étape a sa propre écriture ; la requête est idempotente dans\nson ensemble, et l'appel vaut confirmation. Préconditions : caution `HELD` sans `refund_deposit_by` :\n`409 DEPOSIT_OUTSTANDING` avant toute écriture ; portefeuille d'un autre grand livre que celui du\nterminal, non soldé : `409 BALANCE_OUTSTANDING` ; autre refus `CL020` de la base :\n`409 MEDIA_STATE_INVALID`.\nLa caution n'est rendue qu'en **espèces**, depuis la caisse de la session `cash_session_id`, qui est\nla session `OPEN` du terminal (sans session ouverte, ou session fournie différente : `409 CONFLICT_STATE`).\nLa réponse renvoie `cash_session_id`. Une caution `SEPARATE` payée par mobile money se rend par\n`refundDeposit`.\nCaution rendue en espèces au-delà de `event.deposit_cash_return_single_max` (ADR-53) : seconde personne obligatoire, par\njeton d'approbation sur place (en-tête `X-Approval-Token`, ADR-74) ; sans jeton `403 APPROVAL_REQUIRED`,\njeton refusé `403 APPROVAL_INVALID`. Le valideur écrit est le `sub` du jeton.\nIndisponible pendant `EDGE` (`409 DEBIT_AUTHORITY_EDGE`, sync_protocol.md §9.6).\n"
+    },
+    {
+      "path": ["paths", "/topups/cash"],
+      "main": {
+        "post": {
+          "tags": ["Recharges"],
+          "operationId": "createCashTopup",
+          "x-roles": ["SUPERVISOR", "CASHIER", "DEVICE"],
+          "summary": "Recharge en espèces en caisse (TOPUP_CASH)",
+          "description": "Réservé aux terminaux `TOPUP_DESK` ET à une personne `CASHIER` ou `SUPERVISOR` de l'événement\n(`X-Staff-Authorization`). Débit du compte de caisse `A-CAISSE-<série>` du terminal, crédit\n`WALLET_PAID`. Aucune espèce sans session de caisse `OPEN` du terminal : `409 CONFLICT_STATE`.\nPlafonds réglementaires appliqués par `check_wallet_limits` : au-delà, `422 WALLET_LIMIT_EXCEEDED` ou\n`422 MONTHLY_TOPUP_LIMIT_EXCEEDED` et rien n'est écrit. Si une caution `DUE` existe, elle est prélevée\nensuite dans une transaction distincte (`DEPOSIT_TAKEN`) ; le champ `deposit` porte l'état de la\ncaution lu dans la transaction du crédit. Autorisé même si `debit_authority = EDGE` (crédit).\n",
+          "security": [
+            {
+              "deviceMtls": [],
+              "deviceToken": [],
+              "deviceSignature": [],
+              "staffBearer": []
+            }
+          ],
+          "x-edge-available": true,
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/AuthorityEpoch"
+            },
+            {
+              "$ref": "#/components/parameters/IdempotencyKey"
+            },
+            {
+              "$ref": "#/components/parameters/DeviceRequestId"
+            },
+            {
+              "$ref": "#/components/parameters/SignatureInput"
+            },
+            {
+              "$ref": "#/components/parameters/Signature"
+            },
+            {
+              "$ref": "#/components/parameters/ContentDigest"
+            },
+            {
+              "$ref": "#/components/parameters/AcceptLanguage"
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashTopupRequest"
+                },
+                "example": {
+                  "amount": 10000,
+                  "currency": "XOF",
+                  "occurred_at": "2026-12-11T18:02:00Z",
+                  "tap_id": 918200,
+                  "cash_tendered": 10000,
+                  "cash_session_id": "0d4e5f6a-7b8c-4d9e-8f0a-1b2c3d4e5f6a"
+                }
+              }
+            }
+          },
+          "responses": {
+            "201": {
+              "description": "Recharge enregistrée.",
+              "headers": {
+                "X-Request-Id": {
+                  "$ref": "#/components/headers/X-Request-Id"
+                },
+                "Idempotency-Replayed": {
+                  "$ref": "#/components/headers/Idempotency-Replayed"
+                }
+              },
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/TopupResult"
+                  },
+                  "example": {
+                    "transaction_id": "6f7a8b9c-0d1e-4f2a-8b3c-4d5e6f7a8b9c",
+                    "idempotency_key": "C1-TPE:0001",
+                    "type": "TOPUP_CASH",
+                    "status": "SUCCEEDED",
+                    "amount": 10000,
+                    "currency": "XOF",
+                    "wallet_id": "b2c3d4e5-f6a7-4890-9bcd-ef0123456789",
+                    "cash_session_id": "0d4e5f6a-7b8c-4d9e-8f0a-1b2c3d4e5f6a",
+                    "balance_after": {
+                      "spendable": 10000,
+                      "paid": 10000,
+                      "promo": 0
+                    },
+                    "deposit": null
+                  }
+                }
+              }
+            },
+            "400": {
+              "$ref": "#/components/responses/BadRequest"
+            },
+            "401": {
+              "$ref": "#/components/responses/Unauthorized"
+            },
+            "403": {
+              "$ref": "#/components/responses/Forbidden"
+            },
+            "409": {
+              "$ref": "#/components/responses/Conflict"
+            },
+            "422": {
+              "$ref": "#/components/responses/Unprocessable"
+            }
+          }
+        }
+      },
+      "removed": true
+    },
+    {
+      "path": ["paths", "/cash-sessions", "post", "description"],
+      "main": "Une caisse = un terminal `TOPUP_DESK` (SPECIFICATION §11.2) : son compte d'espèces `A-CAISSE-<série>` est\ncréé à la première ouverture. Authentification : les trois preuves du terminal ET une personne `CASHIER`\nou `SUPERVISOR` de l'événement (`X-Staff-Authorization`) ; un jeton de personne seul est refusé. Une seule\nsession `OPEN` par caisse et par terminal (`409 CONFLICT_STATE` sinon). Grand livre `LIVE` ou `CLOSING`\n(`409` sinon). Terminal dont le mode d'application n'est pas `TOPUP_DESK` : `422 DEVICE_MODE_NOT_ALLOWED`.\nAucune écriture comptable à l'ouverture. Les opérations en espèces du guichet (`createCashTopup`,\n`takeDeposit`, `refundDeposit`, `releaseMedia`) désignent la session ouverte du terminal.\n`Idempotency-Key` = `<série>:<seq>` (numérotation du terminal). Le terminal est celui qui signe : le corps\nne le désigne pas.\n"
+    },
+    {
+      "path": ["paths", "/cash-sessions/{cash_session_id}/counts", "post", "description"],
+      "main": "Comptage à l'aveugle : l'agent saisit le montant compté ; le théorique n'est jamais renvoyé (ni\n`expected_amount`, ni `difference`). Authentification : les trois preuves du terminal ET une personne\n`CASHIER` ou `SUPERVISOR` de l'événement (`403 FORBIDDEN` sinon). Plusieurs comptages sont possibles, au\nplus 10 par session (le 11e : `409 CONFLICT_STATE`) ; la fermeture utilise le dernier. Montant négatif :\n`422`. Aucune écriture comptable. Session non `OPEN` : `409 CONFLICT_STATE`.\n"
+    },
+    {
+      "path": ["paths", "/cash-sessions/{cash_session_id}/close", "post", "description"],
+      "main": "Rôle `SUPERVISOR` de l'événement, qui n'a fait AUCUN comptage de la session (`403 FORBIDDEN` sinon).\nExige un comptage (`409 CONFLICT_STATE` sinon). Une seule transaction : verrou de la session et de la\ncaisse, théorique = solde de la caisse, écriture `CASH_CLOSE` (le compté passe en `A-TRANSIT` ; un manque\nest porté au compte de pertes du payeur désigné par `contract.cash_diff_bearer`, un surplus en sens\ninverse, SPECIFICATION §5.3, §11.2), anomalie `CASH_DIFF` si l'écart est non nul, caisse ramenée à 0. La\nsession passe `CLOSED` ; plus aucune opération en espèces ne peut la désigner. Clé d'écriture\n`cash-close:<cash_session_id>`. Rejeu de la même `Idempotency-Key` : même réponse. Deux voies : le\nterminal (trois preuves ET `staffBearer`) ou le back-office (`humanBearer`) ; un terminal suspendu ou\nrévoqué ne bloque pas la fermeture par le back-office.\n"
+    },
+    {
+      "path": ["paths", "/royalty-lines/{line_id}/confirm-payment", "post", "description"],
+      "main": "Le prestataire déclare avoir payé la ligne (`paid_on`, `reference`) : la ligne passe de `TO_PAY` à `PAID`. Ligne qui\nn'est pas à payer : `409 CONFLICT_STATE`. Aucune écriture dans le grand livre (ADR-328). Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet. Journalisé\n(`ROYALTY_PAYMENT_CONFIRMED`).\n"
+    },
+    {
+      "path": ["paths", "/platform/closed-days", "get", "x-roles"],
+      "main": ["PLATFORM_ADMIN"]
+    },
+    {
+      "path": ["paths", "/platform/closed-days", "get", "description"],
+      "main": "Jours où les paiements bancaires ne sont pas traités, pour un pays (`country_code`, ISO 3166-1 alpha-2, obligatoire)\net une année (`year`, année courante par défaut) : les jours de semaine (`WEEKLY`), les jours fixes de chaque année\n(`FIXED`) et les dates de l'année (`DATED`). `missing_dated_for_year` vaut `true` quand aucune date de l'année n'est\nsaisie pour le pays. Pays inconnu ou année invalide : `422 VALIDATION_FAILED`.\n"
+    },
+    {
+      "path": ["paths", "/platform/closed-days", "post", "x-roles"],
+      "main": ["PLATFORM_ADMIN"]
+    },
+    {
+      "path": ["paths", "/platform/closed-days", "post", "description"],
+      "main": "Ajoute un jour de semaine, un jour fixe ou une date, selon `kind` (un seul des trois champs `weekday`,\n`month_day`, `on_date`). Jour déjà fermé : `409 CONFLICT_STATE` (« Ce jour est déjà fermé. »). Forme invalide :\n`422 VALIDATION_FAILED`. Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet. Journalisé (`CLOSED_DAY_ADDED`).\n"
+    },
+    {
+      "path": ["paths", "/platform/closed-days/{closed_day_id}", "delete", "x-roles"],
+      "main": ["PLATFORM_ADMIN"]
+    },
+    {
+      "path": ["paths", "/platform/closed-days/{closed_day_id}", "delete", "description"],
+      "main": "Retire un jour fermé. Identifiant inconnu : `404 NOT_FOUND`. Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet. Journalisé (`CLOSED_DAY_REMOVED`).\n"
+    },
+    {
+      "path": ["paths", "/operators/{operator_id}/config-versions", "post", "description"],
+      "main": "Crée la version suivante du niveau `OPERATOR` (contenu complet). Contrôles dans l'ordre : type, bornes fixes\ndu catalogue, maximum du niveau supérieur ; premier échec : `422 VALIDATION_FAILED` (`violations`). Écriture\nconcurrente : `409 CONFLICT_STATE`. Journalisé (`CONFIG_VERSION_CREATED`). Rôle : `OPERATOR_ADMIN`.\n"
+    },
+    {
+      "path": [
+        "paths",
+        "/operators/{operator_id}/media-batches/{batch_id}",
+        "patch",
+        "description"
+      ],
+      "main": "Tant que le lot est `ORDERED` (`409` ensuite) : quantité, référence de commande, crédits offerts, caution et mode,\npolitique de réutilisation. La quantité ne se modifie plus une fois le fichier de commande produit. Journalisé (avant /\naprès). Rôle : `ORGANIZER_ADMIN` de l'organisateur.\n"
+    },
+    {
+      "path": [
+        "paths",
+        "/ledgers/{ledger_id}/payout-batches/approval-requests",
+        "post",
+        "description"
+      ],
+      "main": "Prépare un lot : crée une demande d'approbation (action `PAYOUT`) dont la charge (bénéficiaires, montants, moyens,\ndestinations) est figée, et répond `202` ; rien n'est écrit. Une seconde personne (≠ appelant) l'approuve par\n`approveApprovalRequest` : le droit net de chaque bénéficiaire est alors relu sous verrou, puis une transaction\n`PAYOUT_INITIATED` et une ligne `Payout` par bénéficiaire sont écrites. Un montant supérieur au droit net disponible\nest refusé (`409 PAYOUT_EXCEEDS_ENTITLEMENT`, `CL055`). IBAN invalide : `422 VALIDATION_FAILED`.\nRôle selon le bénéficiaire : `ORGANIZER_ADMIN` (commerçants, organisateur), `OPERATOR_ADMIN` (prestataire,\nplateforme). Le paiement lui-même se fait hors système (l'API ne verse rien) ; le résultat s'enregistre par\n`confirmPayout`.\n"
+    },
+    {
+      "path": ["paths", "/ledgers/{ledger_id}/payouts", "get", "x-roles"],
+      "main": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"]
+    },
+    {
+      "path": ["paths", "/ledgers/{ledger_id}/payouts", "get", "description"],
+      "main": "Versements du grand livre, filtrables par statut et par lot. Ne porte jamais l'IBAN ni le numéro de destination.\nRôles : `ORGANIZER_ADMIN`, `OPERATOR_ADMIN`.\n"
+    },
+    {
+      "path": ["paths", "/ledgers/{ledger_id}/payouts", "get", "parameters"],
+      "main": [
+        {
+          "$ref": "#/components/parameters/LedgerId"
+        },
+        {
+          "name": "status",
+          "in": "query",
+          "required": false,
+          "description": "Filtre par statut.",
+          "schema": {
+            "type": "string",
+            "enum": ["INITIATED", "CONFIRMED", "FAILED"]
+          }
+        },
+        {
+          "name": "approval_request_id",
+          "in": "query",
+          "required": false,
+          "description": "Filtre par lot (identifiant de la demande d'approbation).",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "$ref": "#/components/parameters/Cursor"
+        },
+        {
+          "$ref": "#/components/parameters/Limit"
+        },
+        {
+          "$ref": "#/components/parameters/RequestId"
+        },
+        {
+          "$ref": "#/components/parameters/AcceptLanguage"
+        }
+      ]
+    },
+    {
+      "path": ["paths", "/payouts/{payout_id}/confirm", "post", "x-roles"],
+      "main": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"]
+    },
+    {
+      "path": ["paths", "/payouts/{payout_id}/confirm", "post", "description"],
+      "main": "Après le paiement hors système : `CONFIRMED` avec `external_reference`, ou `FAILED` avec `failure_reason`. Écrit une\ntransaction `PAYOUT_CONFIRMED` ou `PAYOUT_FAILED`. Un versement change de statut une seule fois ; un second résultat\nreçoit `409 CONFLICT_STATE`. Rôle : celui du lot (voir `requestPayoutBatch`).\n"
+    },
+    {
+      "path": ["paths", "/approval-tokens", "post", "description"],
+      "main": "Le valideur (`SUPERVISOR` de l'événement du terminal seul, jamais un `ORGANIZER_ADMIN` : OP-N336) saisit\nson identifiant et son code personnel sur le terminal. L'API compte l'essai en base, fait vérifier le code par\nle serveur d'identité (royaume `cashless-terminal`, client d'approbation) et rend le jeton signé par celui-ci : 5 min,\nusage unique, audience d'approbation. Le terminal calcule `act_hash` (SHA-256 de la requête canonique JCS :\nméthode, chemin, corps, sans le jeton) ; l'API **enregistre en base à l'émission** `act` (= `operation_id`) et\n`act_hash` dans `approval_token_grant` ; elles ne sont pas des revendications signées (écart consigné :\nADR-362, OP-N335). Le jeton ne sert qu'à\nl'opération annoncée, une fois, dans les 5 min, et n'est jamais celui de la personne connectée.\nRefus : `403 APPROVAL_INVALID`, même corps pour un PIN faux, un valideur bloqué, sans droit, égal à la personne\nconnectée ou une opération hors de la liste fermée (`releaseMedia`, `reversePayment`, `unlockVendor`,\n`unlockCashier`). Le PIN et le jeton ne sont jamais journalisés ni conservés par l'idempotence.\n"
+    },
+    {
+      "path": ["components", "schemas", "ProblemCode", "description"],
+      "main": "Codes métier stables (ne jamais renommer ; en ajouter est une évolution compatible). La traduction\nSQLSTATE → code suit SPECIFICATION §5.7 (jamais le texte du message SQL). Sens de chaque code :\n- `VALIDATION_FAILED` (400, ou 422 pour une valeur bien formée mais non prise en charge) : requête ou donnée invalide, y compris tout refus `CL001` de la base.\n- `UNAUTHENTICATED` (401) : jeton ou certificat absent, expiré ou invalide.\n- `FORBIDDEN` (403) : rôle insuffisant (y compris le valideur d'une demande d'approbation), ou refus de la\n  base faute de seconde personne distincte de l'auteur (`23514`).\n- `APPROVAL_REQUIRED` (403) : opération de guichet qui exige une seconde personne, sans en-tête\n  `X-Approval-Token` (ADR-74).\n- `APPROVAL_INVALID` : seconde validation refusée (ADR-74). Règle : `403` pour un jeton d'approbation sur\n  place (invalide, expiré, déjà utilisé, d'une autre action ou de la même personne que l'appelant, rôle\n  du valideur insuffisant) ; `409` (`CL023`) pour une demande d'approbation du back-office (expirée, déjà\n  décidée, ou décidée par son auteur). 403 = la preuve jointe à la requête ne vaut rien ; 409 = l'état\n  de la demande enregistrée ne permet plus la décision.\n- `NOT_FOUND` (404) : objet inexistant ou d'un autre prestataire (réponse neutre).\n- `RATE_LIMITED` (429) : trop de requêtes ou d'essais ; voir `Retry-After`.\n- `INTERNAL_ERROR` (500) : erreur interne ; réessayer avec la même clé d'idempotence.\n- `SERVICE_UNAVAILABLE` (503) : service momentanément indisponible ; réessayer avec la même clé.\n- `IDEMPOTENCY_KEY_REQUIRED` (400) : écriture sans en-tête `Idempotency-Key`.\n- `IDEMPOTENCY_KEY_REUSED` (409, `CL002`) : même clé, contenu différent.\n- `IDEMPOTENCY_KEY_IN_PROGRESS` (409) : requête concurrente avec la même clé encore en cours.\n- `ENROLLMENT_CODE_INVALID` (422) : code d'enrôlement inconnu ou déjà utilisé.\n- `ENROLLMENT_CODE_EXPIRED` (422) : code d'enrôlement expiré.\n- `ATTESTATION_FAILED` (422) : attestation de clé Android non conforme (clé hors du matériel sécurisé,\n  bootloader déverrouillé, application non signée ou modifiée). Pas de MDM (ADR-69).\n- `REFRESH_TOKEN_INVALID` (401) : jeton de rafraîchissement inconnu, déjà consommé (la famille est\n  révoquée) ou preuve de possession invalide.\n- `DEVICE_SUSPENDED` (403) : terminal suspendu.\n- `DEVICE_REVOKED` (403) : terminal révoqué (SQLSTATE `42501`).\n- `DEVICE_NOT_ASSIGNED` (409) : terminal sans affectation (événement, point de vente) pour cette action.\n- `DEVICE_MODE_NOT_ALLOWED` (422) : mode d'application non permis ; en V1, tout usage de `PAIRED_TPE`\n  ou de `payment_intent_id` (V2, ADR-43).\n- `CLOCK_SKEW_TOO_LARGE` (400) : horloge du terminal hors de la tolérance (`clock_tolerance_seconds`).\n  Sur une route de terminal, l'heure du serveur est renvoyée dans l'en-tête `Date`.\n- `DEVICE_SIGNATURE_INVALID` (401) : signature de la requête du terminal absente, invalide ou rejouée\n  (`deviceSignature`) ; la réponse ne dit pas quel élément a échoué.\n- `DEVICE_SERIAL_IN_USE` (409) : `serial` déjà porté par un terminal non révoqué du même prestataire.\n- `CURRENCY_MISMATCH` (422) : devise différente de celle de l'événement.\n- `AMOUNT_OUT_OF_RANGE` (422) : montant hors des bornes permises pour l'opération.\n- `INSUFFICIENT_FUNDS` (422, `CL007`) : solde disponible insuffisant (refus en ligne définitif).\n- `WALLET_BLOCKED` (422, `CL039`) : portefeuille bloqué ou clos (à l'initiation d'une recharge PSP et à la\n  notification).\n- `WALLET_LIMIT_EXCEEDED` (422, `CL008`) : plafond de solde dépassé.\n- `MONTHLY_TOPUP_LIMIT_EXCEEDED` (422, `CL009`) : plafond mensuel de recharge dépassé.\n- `MEDIA_UNKNOWN` (404) : UID ou bracelet inconnu (chemin en ligne ; dans un lot :\n  `MEDIA_NOT_IN_SNAPSHOT`).\n- `MEDIA_BLOCKED` (422, `CL038`) : bracelet `SUSPENDED` ou `BLACKLISTED`.\n- `MEDIA_NOT_ACTIVATED` (422) : bracelet `PERSONALIZED` ou `ISSUED`, pas encore rattaché.\n- `MEDIA_RETIRED` (422) : bracelet `RETIRED` ou `DESTROYED`.\n- `MEDIA_REPLACED` (422) : bracelet remplacé par un autre.\n- `MEDIA_RELEASED` (422) : bracelet restitué.\n- `MEDIA_UID_MISMATCH` (422) : identité lue incohérente avec l'UID enregistré.\n- `MEDIA_CLONE_SUSPECTED` (422) : compteur déjà vu ou identité retirée ; bracelet mis en liste noire.\n- `MEDIA_SIGNATURE_MISMATCH` (422) : signature d'originalité différente de celle de la personnalisation\n  (résultat `SIGNATURE_MISMATCH`) ; bracelet mis en liste noire (ADR-59).\n- `MEDIA_SIGNATURE_MISSING` (422) : signature d'originalité absente alors que la puce en a une enregistrée\n  (résultat `SIGNATURE_MISSING`) ; relire le bracelet. Pas de liste noire.\n- `MEDIA_STATE_INVALID` (409, `CL020`) : bracelet ou lot dans un état qui ne permet pas l'action\n  (remplacement, lot, caution).\n- `MEDIA_WRONG_EVENT` (422) : bracelet d'un lot d'un autre événement.\n- `MEDIA_BATCH_INACTIVE` (422) : lot du bracelet non `ACTIVE`.\n- `MEDIA_CLAIM_INVALID` (422) : code de rattachement inconnu ou déjà utilisé (réponse identique).\n- `TAP_EXPIRED` (422) : `tap_id` au-delà de `tap_replay_window_seconds` (défaut 120 s), contrôle de l'API\n  avant écriture ; relire le bracelet.\n- `TAP_ALREADY_USED` (409) : `tap_id` déjà consommé par une autre opération, ou présenté par un autre\n  terminal (contrôle de l'API avant écriture).\n- `TAP_UNUSABLE` (409, `CL022`) : refus de `consume_tap` : passage déjà utilisé par une autre écriture, ou\n  par une demande de rattachement (lecture qui a confirmé un rattachement, `consume_tap_for_claim`), ou\n  écriture en ligne plus de `tap_replay_window_seconds` après la lecture ; relire le bracelet.\n- `ACTIVATION_MODE_NOT_ALLOWED` (422) : mode d'activation absent de `event.activation_modes`.\n- `ACCOUNT_REQUIRED` (422) : `identity_mode = ACCOUNT_REQUIRED` et aucun compte client fourni.\n- `DEPOSIT_OUTSTANDING` (409) : caution encore `HELD` ; la rendre avant la restitution.\n- `BALANCE_OUTSTANDING` (409) : portefeuille non soldé ; restitution impossible.\n- `DEPOSIT_PAYMENT_REQUIRED` (422) : caution `SEPARATE` sans moyen de paiement (`deposit_payment`).\n- `EVENT_CLOSING` (409, `CL004`) : grand livre en clôture ; recharges et ventes en ligne refusées.\n- `LEDGER_LOCKED` (409, `CL003`) : grand livre verrouillé.\n- `PERIOD_CLOSED` (409, `CL005`) : date dans une période close.\n- `DEBIT_AUTHORITY_EDGE` (409, `CL006`) : débits autorisés par la passerelle ; rejouer la même requête\n  (même clé) vers `edge_base_url`. Pas un refus.\n- `DEBIT_AUTHORITY_MOVING` (409) : bascule d'autorité en cours (passerelle en `RELEASING`). Pas un\n  refus définitif : garder la même clé, passer hors ligne si la politique le permet, puis rejouer vers\n  la nouvelle autorité (sync_protocol.md §5.1, §9.3).\n- `STALE_AUTHORITY_EPOCH` (409, `CL015`) : époque d'autorité périmée ; l'émetteur cesse de débiter.\n- `HANDOVER_INVALID_STATE` (409, `CL013`) : action de bascule impossible dans l'état du handover.\n- `EDGE_NOT_CAUGHT_UP` (409, `CL014`) : passerelle en retard (filigrane non atteint, `edge_seq` manquants).\n- `GATEWAY_V2_ONLY` (422, `CL070`) : passerelle locale reportée en V2 (ADR-304) ; SQLSTATE `CL070`.\n- `REVERSAL_NOT_ALLOWED` (422, `CL036`) : transaction non annulable (type, vendeur ou terminal différent).\n- `REVERSAL_WINDOW_EXPIRED` (409) : délai d'annulation dépassé.\n- `ALREADY_REVERSED` (409, `CL035`) : transaction déjà annulée (contrainte\n  `journal_transaction_reverses_once`).\n- `OFFLINE_NOT_ALLOWED` (403) : hors ligne désactivé pour ce terminal (seul nom de ce refus).\n- `SNAPSHOT_VERSION_UNKNOWN` (409) : version de snapshot inconnue pour ce grand livre ; demander un FULL.\n- `BATCH_IN_PROGRESS` (409, `CL010`) : un lot est déjà en cours pour ce terminal ; attendre son résultat.\n- `BATCH_TOO_LARGE` (413, `CL011`) : lot vide ou de plus de 500 opérations ou 1 Mio.\n- `PAYLOAD_TOO_LARGE` (413) : notification de PSP de plus de 64 Kio ; rien n'est conservé.\n- `BATCH_SIGNATURE_INVALID` (400) : signature de l'en-tête du lot invalide ; lot non traité.\n- `CHAIN_BROKEN` (409, `CL017`) : chaîne de hachage rompue (terminal ou passerelle) ; alerte, examen manuel.\n- `SEQ_OUT_OF_ORDER` (400 pour un lot de terminal non continu ; 409, `CL016`, pour un `edge_seq`\n  qui n'est pas le suivant attendu).\n- `SEQ_GAP_NOT_FOUND` (409, `CL012`) : le numéro à lever n'est pas un trou connu.\n- `SEQ_OUT_OF_RANGE` (409, `CL021`) : numéro ou lot au-delà de `contiguous_acked_seq + 10 000`\n  (`max_seq_jump`) ; refusé sans anomalie.\n- `PAYMENT_REQUEST_EXPIRED` (409) : demande de paiement QR expirée.\n- `PAYMENT_REQUEST_NOT_PENDING` (409, `CL037`) : demande de paiement QR déjà payée, annulée ou expirée, ou\n  jeton inconnu ; réponse unique, sans dire lequel des cas.\n- `QR_TOKEN_INVALID` (422) : jeton de QR client inconnu, expiré ou déjà utilisé.\n- `PAYMENT_INTENT_INVALID_STATE` (409, V2) : intention dans un état qui ne permet pas l'action.\n- `PAYMENT_INTENT_EXPIRED` (409, V2) : intention expirée.\n- `PSP_UNAVAILABLE` (503) : PSP injoignable ; réessayer avec la même clé. Inclut un fournisseur\n  indisponible en production tant que les adaptateurs réels ne sont pas livrés (OP-N81).\n- `PSP_NOT_CONFIGURED` (409) : aucune configuration PSP valide pour ce moyen et cet événement (S26b ou défaut de l'organisateur, titulaire = détenteur des fonds, ADR-72) ; le titulaire est contrôlé à la résolution.\n- `PSP_REJECTED` (422) : paiement refusé par le PSP.\n- `WEBHOOK_SIGNATURE_INVALID` (401) : signature HMAC du webhook entrant invalide.\n- `WEBHOOK_TIMESTAMP_OUT_OF_TOLERANCE` (401) : horodatage du webhook hors tolérance (rejeu suspect).\n- `OTP_INVALID` (422) : code à usage unique faux, expiré ou déjà utilisé.\n- `CARD_DAILY_LIMIT` (422) : plafond de recharge par carte et par jour atteint (ADR-77). Contrôlé à la\n  notification, jamais à l'initiation : c'est le motif d'échec d'une recharge (`failure_reason`).\n- `OTP_RATE_LIMITED` (429) : trop de demandes ou d'essais de code à usage unique (défauts : 3 envois par\n  numéro sur 15 min, 10 demandes par IP et par heure, 5 essais par code puis blocage du numéro 30 min).\n- `CONFLICT_STATE` (409) : objet dans un état qui ne permet pas l'action (ex. opération en espèces\n  sans session de caisse ouverte pour le terminal, ADR-89).\n- `EVENT_TRANSITION_INVALID` (409, `CL018`) : passage de statut d'événement non prévu (ADR-51).\n- `CLOSING_CONDITION_NOT_MET` (409, `CL019`) : condition de clôture calculable non remplie ; le détail nomme la condition (ADR-51).\n- `ENROLLMENT_EVENT_CLOSED` (422, `CL031`) : création d'un code d'enrôlement ou enrôlement refusé pour un\n  événement `CLOSED` ou un point de vente supprimé, ou, dès `CLOSING`, pour les modes `CATALOG_POS` et\n  `KEYPAD_TPE` (OP-N74) ; rien n'est écrit.\n- `VENDOR_SESSION_INVALID` (409, `CL032`) : session de vendeur absente, close, expirée, d'un autre terminal\n  ou autre que celle désignée, ou vendeur désactivé ou bloqué ; ouvrir une nouvelle session.\n- `VENDOR_PIN_INVALID` (401, `CL033`) : ouverture de session refusée ; réponse unique (même statut, même\n  corps) pour un PIN faux, un vendeur inconnu, bloqué, désactivé ou d'un autre commerçant (NFR-004).\n- `SALE_LINES_INVALID` (422, `CL034`) : lignes de vente refusées (article inconnu, inactif ou d'un autre\n  point de vente, prix ou taux ni courant ni servi au terminal, somme différente du montant) ; se\n  resynchroniser.\n- `PAYOUT_EXCEEDS_ENTITLEMENT` (409, `CL055`) : montant d'un versement supérieur au droit net disponible du\n  bénéficiaire, versements en cours déduits (mission 9b).\n- `PIN_TOO_WEAK` (422) : code PIN refusé parce que trop simple (six chiffres identiques, suite croissante ou\n  décroissante, ou code de la liste de refus tenue par le serveur) ; choisir un autre code (ADR-277,\n  ADR-286).\n- `VENDOR_NOT_ALLOWED` (403) : vendeur de la session inactif ou non habilité sur le point de vente du\n  terminal ; la vente, l'annulation ou le QR commerçant est refusé (ADR-277).\n- `EMAIL_SETTINGS_NOT_SET` (404 en lecture des réglages, 409 pour l'e-mail d'essai) : le prestataire n'a pas\n  encore enregistré de compte d'envoi des e-mails (14f).\n- `SMTP_PASSWORD_MISSING` (409) : aucun mot de passe SMTP enregistré ; l'e-mail d'essai est refusé (14f).\n- `RECIPIENT_MISSING` (409) : la personne connectée n'a pas d'adresse e-mail, destinataire de l'essai (14f).\n- `SMTP_HOST_NOT_ALLOWED` (422) : le nom du serveur SMTP se résout vers une adresse privée, de bouclage,\n  de lien local ou réservée (garde anti-SSRF) ; rien n'est envoyé (14f).\n- `REAUTH_REQUIRED` (401) : l'opération exige une authentification récente (`auth_time` du jeton d'accès\n  absent, de plus de 300 secondes ou plus de 60 secondes dans le futur) ; se réauthentifier puis rejouer\n  (setOperatorEmailSettings et sendOperatorTestEmail : garde de l'API ; autres écritures du personnel : relais).\n- `SMS_SECRET_MISSING` (409) : aucun secret SMS enregistré pour le prestataire ; l'essai ou l'activation du\n  compte SMS est refusé (14m).\n- `SMS_ACCOUNT_NOT_TESTED` (409) : le compte SMS n'a pas de dernier essai réussi sur sa version courante ;\n  l'activation est refusée (14m).\n- `PROFILE_BIRTH_DATE_INVALID` (422, `CL083`) : date de naissance future ou antérieure à 1900 (ADR-353).\n- `PROFILE_PHOTO_INVALID` (422) : photo de profil au format ou au contenu non reconnu (JPEG ou PNG, 2 Mio).\n- `PHONE_UNAVAILABLE` (409, `CL084`) : numéro déjà vérifié par un autre compte du même prestataire ; message\n  neutre, le titulaire n'est jamais révélé.\n- `STAFF_PIN_INVALID` (401) : session du caissier refusée ; réponse unique (PIN faux, inconnu, verrouillé,\n  désactivé, sans rôle sur l'événement du terminal, à activer), sans distinction possible (mission E).\n- `ACTIVATION_CODE_INVALID` (401) : code d'activation refusé ; réponse unique pour le caissier et le vendeur\n  (code faux, expiré, annulé, épuisé, inconnu ou compte non activable) (mission E).\n- `USER_HAS_OTHER_MANAGERS` (403) : désactivation refusée, la personne a des rôles hors de la gestion de\n  l'appelant ; ces rôles ne sont pas listés (mission E).\n"
+    },
+    {
+      "path": ["components", "schemas", "ProblemCode", "enum"],
+      "main": [
+        "VALIDATION_FAILED",
+        "UNAUTHENTICATED",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "RATE_LIMITED",
+        "INTERNAL_ERROR",
+        "SERVICE_UNAVAILABLE",
+        "IDEMPOTENCY_KEY_REQUIRED",
+        "IDEMPOTENCY_KEY_REUSED",
+        "IDEMPOTENCY_KEY_IN_PROGRESS",
+        "ENROLLMENT_CODE_INVALID",
+        "ENROLLMENT_CODE_EXPIRED",
+        "ATTESTATION_FAILED",
+        "REFRESH_TOKEN_INVALID",
+        "DEVICE_SUSPENDED",
+        "DEVICE_REVOKED",
+        "DEVICE_NOT_ASSIGNED",
+        "DEVICE_MODE_NOT_ALLOWED",
+        "CLOCK_SKEW_TOO_LARGE",
+        "CURRENCY_MISMATCH",
+        "AMOUNT_OUT_OF_RANGE",
+        "INSUFFICIENT_FUNDS",
+        "WALLET_BLOCKED",
+        "WALLET_LIMIT_EXCEEDED",
+        "MONTHLY_TOPUP_LIMIT_EXCEEDED",
+        "MEDIA_UNKNOWN",
+        "MEDIA_BLOCKED",
+        "MEDIA_NOT_ACTIVATED",
+        "MEDIA_RETIRED",
+        "MEDIA_REPLACED",
+        "MEDIA_RELEASED",
+        "MEDIA_UID_MISMATCH",
+        "MEDIA_CLONE_SUSPECTED",
+        "MEDIA_SIGNATURE_MISMATCH",
+        "MEDIA_SIGNATURE_MISSING",
+        "MEDIA_STATE_INVALID",
+        "MEDIA_WRONG_EVENT",
+        "MEDIA_BATCH_INACTIVE",
+        "MEDIA_CLAIM_INVALID",
+        "TAP_EXPIRED",
+        "TAP_ALREADY_USED",
+        "TAP_UNUSABLE",
+        "ACTIVATION_MODE_NOT_ALLOWED",
+        "ACCOUNT_REQUIRED",
+        "DEPOSIT_OUTSTANDING",
+        "BALANCE_OUTSTANDING",
+        "DEPOSIT_PAYMENT_REQUIRED",
+        "EVENT_CLOSING",
+        "LEDGER_LOCKED",
+        "PERIOD_CLOSED",
+        "DEBIT_AUTHORITY_EDGE",
+        "DEBIT_AUTHORITY_MOVING",
+        "STALE_AUTHORITY_EPOCH",
+        "HANDOVER_INVALID_STATE",
+        "EDGE_NOT_CAUGHT_UP",
+        "REVERSAL_NOT_ALLOWED",
+        "REVERSAL_WINDOW_EXPIRED",
+        "ALREADY_REVERSED",
+        "OFFLINE_NOT_ALLOWED",
+        "SNAPSHOT_VERSION_UNKNOWN",
+        "BATCH_IN_PROGRESS",
+        "BATCH_TOO_LARGE",
+        "PAYLOAD_TOO_LARGE",
+        "BATCH_SIGNATURE_INVALID",
+        "CHAIN_BROKEN",
+        "SEQ_OUT_OF_ORDER",
+        "SEQ_GAP_NOT_FOUND",
+        "SEQ_OUT_OF_RANGE",
+        "PAYMENT_REQUEST_EXPIRED",
+        "PAYMENT_REQUEST_NOT_PENDING",
+        "QR_TOKEN_INVALID",
+        "PAYMENT_INTENT_INVALID_STATE",
+        "PAYMENT_INTENT_EXPIRED",
+        "PSP_UNAVAILABLE",
+        "PSP_NOT_CONFIGURED",
+        "PSP_REJECTED",
+        "WEBHOOK_SIGNATURE_INVALID",
+        "WEBHOOK_TIMESTAMP_OUT_OF_TOLERANCE",
+        "OTP_INVALID",
+        "OTP_RATE_LIMITED",
+        "CONFLICT_STATE",
+        "EVENT_TRANSITION_INVALID",
+        "CLOSING_CONDITION_NOT_MET",
+        "APPROVAL_REQUIRED",
+        "APPROVAL_INVALID",
+        "CARD_DAILY_LIMIT",
+        "DEVICE_SIGNATURE_INVALID",
+        "DEVICE_SERIAL_IN_USE",
+        "ENROLLMENT_EVENT_CLOSED",
+        "VENDOR_SESSION_INVALID",
+        "VENDOR_PIN_INVALID",
+        "SALE_LINES_INVALID",
+        "PAYOUT_EXCEEDS_ENTITLEMENT",
+        "GATEWAY_V2_ONLY",
+        "PIN_TOO_WEAK",
+        "VENDOR_NOT_ALLOWED",
+        "EMAIL_SETTINGS_NOT_SET",
+        "SMTP_PASSWORD_MISSING",
+        "RECIPIENT_MISSING",
+        "SMTP_HOST_NOT_ALLOWED",
+        "REAUTH_REQUIRED",
+        "SMS_SECRET_MISSING",
+        "SMS_ACCOUNT_NOT_TESTED",
+        "PROFILE_BIRTH_DATE_INVALID",
+        "PROFILE_PHOTO_INVALID",
+        "PHONE_UNAVAILABLE",
+        "STAFF_PIN_INVALID",
+        "ACTIVATION_CODE_INVALID",
+        "USER_HAS_OTHER_MANAGERS"
+      ]
+    },
+    {
+      "path": ["components", "schemas", "TransactionType", "enum"],
+      "main": [
+        "TOPUP",
+        "TOPUP_CASH",
+        "PROMO_CREDIT",
+        "PROMO_EXPIRY",
+        "ACTIVATION_FEE",
+        "DEPOSIT_TAKEN",
+        "DEPOSIT_REFUNDED",
+        "DEPOSIT_FORFEITED",
+        "PURCHASE",
+        "REVERSAL",
+        "PITCH_FEE",
+        "OPERATOR_FEE",
+        "PLATFORM_FEE",
+        "ANOMALY_RESOLUTION",
+        "CASH_CLOSE",
+        "CASH_DEPOSIT",
+        "PSP_SETTLEMENT",
+        "CHARGEBACK",
+        "BREAKAGE",
+        "PAYOUT_INITIATED",
+        "PAYOUT_CONFIRMED",
+        "PAYOUT_FAILED",
+        "ADJUSTMENT",
+        "MERCHANT_DEBT_TRANSFER",
+        "DESK_DEBT_TO_OPERATOR"
+      ]
+    },
+    {
+      "path": [
+        "components",
+        "schemas",
+        "ApprovalTokenCreate",
+        "properties",
+        "operation_id",
+        "enum"
+      ],
+      "main": ["releaseMedia", "reversePayment", "unlockVendor", "unlockCashier"]
+    },
+    {
+      "path": ["components", "schemas", "CashTopupRequest"],
+      "main": {
+        "type": "object",
+        "required": ["amount", "currency", "occurred_at"],
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/Currency"
+          },
+          "occurred_at": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "tap_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "tap": {
+            "$ref": "#/components/schemas/TapInput"
+          },
+          "cash_tendered": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Espèces remises (pour calcul du rendu, informatif)."
+          },
+          "cash_session_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Facultatif. Une recharge `TOPUP_CASH` est rattachée à la session `OPEN` du terminal (SPECIFICATION\n§5.3) ; fourni, il DOIT être celle-là (sinon `409 CONFLICT_STATE`).\n"
+          }
+        },
+        "oneOf": [
+          {
+            "required": ["tap_id"]
+          },
+          {
+            "required": ["tap"]
+          }
+        ]
+      },
+      "removed": true
+    },
+    {
+      "path": ["components", "schemas", "TopupResult", "properties", "type", "enum"],
+      "main": ["TOPUP_CASH", "TOPUP"]
+    },
+    {
+      "path": [
+        "components",
+        "schemas",
+        "TopupResult",
+        "properties",
+        "cash_session_id",
+        "description"
+      ],
+      "main": "Session de caisse de la recharge (`TOPUP_CASH`) ; null pour une recharge PSP."
+    },
+    {
+      "path": [
+        "components",
+        "schemas",
+        "ReplicationPage",
+        "properties",
+        "wallets",
+        "items",
+        "properties",
+        "kyc_verified",
+        "description"
+      ],
+      "main": "Le portefeuille est rattaché à un client identifié (`wallet_kyc_level = VERIFIED`) à la date de la\npage. Choisit le palier des plafonds (`event.wallet_limits`). Absent : traiter comme non identifié\n(le palier le plus strict). Usage : `createCashTopup` (`422 WALLET_LIMIT_EXCEEDED`,\n`422 MONTHLY_TOPUP_LIMIT_EXCEEDED`, appliqués par `check_wallet_limits`).\n"
+    },
+    {
+      "path": [
+        "components",
+        "schemas",
+        "ReplicationPage",
+        "properties",
+        "wallets",
+        "items",
+        "properties",
+        "topup_month_paid",
+        "description"
+      ],
+      "main": "Total des recharges (`TOPUP`, `TOPUP_CASH`) créditées au portefeuille payé pendant le mois UTC\nde `to_posting_id` (même calcul que `check_wallet_limits`). La passerelle y ajoute ses propres\nrecharges du mois. Usage : plafond mensuel de `createCashTopup`. Absent : traiter comme inconnu et\nrefuser une recharge qui dépasserait le plafond mensuel du palier le plus strict.\n"
+    },
+    {
+      "path": [
+        "components",
+        "schemas",
+        "ReplicationPage",
+        "properties",
+        "edge_terms",
+        "description"
+      ],
+      "main": "Conditions que la passerelle ne peut pas déduire des écritures, pour qu'elle serve la caution, les frais\nd'activation et le plafond de recharge en espèces pendant `EDGE` (usage : `activateMedia`, `takeDeposit`,\n`createCashTopup`). Servi sur la dernière page d'une passe (`has_more = false`), état courant du central,\nlimité à l'événement et au prestataire de la passerelle. Chaque clé est facultative : une clé absente\nsignifie « inconnu » et la passerelle garde son refus (échec fermé). Champ absent : même comportement.\n"
+    },
+    {
+      "path": ["components", "schemas", "EdgeEventSettings", "description"],
+      "main": "Réglages de l'événement. Usage : `getDeviceConfig` et `postDeviceHeartbeat` (blocs `event` et\n`terminal_settings`), refus `EVENT_CLOSING` / `LEDGER_LOCKED` des ventes et recharges, mode d'activation\nautorisé de `activateMedia` (`422 ACTIVATION_MODE_NOT_ALLOWED`), plafonds de `createCashTopup`.\n"
+    },
+    {
+      "path": ["components", "schemas", "EdgeCashSession", "description"],
+      "main": "Session de caisse d'un terminal `TOPUP_DESK`. Usage : `createCashTopup` (`409 CONFLICT_STATE` sans\nsession `OPEN` du terminal, FR-015), `takeDeposit` en espèces (idem, `cash_session_id` facultatif de la\nrequête) ; condition 3 de la tolérance du jeton de personne (la personne qui a ouvert la session). Le\ncontrat public ne connaît que `OPEN` et `CLOSED` (`CashSession.status`) ; ici `CLOSING` existe aussi\n(`cash_session.status`) et vaut fermé pour la passerelle. Ni théorique, ni compté, ni écart, ni compte\nd'espèces : la passerelle n'en a pas l'usage.\n"
+    },
+    {
+      "path": ["components", "schemas", "EdgeStaff", "description"],
+      "main": "Personne habilitée au guichet ou à l'approbation de terrain, avec ses seuls rôles `CASHIER` et\n`SUPERVISOR`. Usage : `X-Staff-Authorization` de `createCashTopup`, `activateMedia`, `takeDeposit` (le\njeton prouve l'identité `issuer` + `subject` ; le prestataire, le statut et les rôles sont relus ici,\ncomme `tx.identify` au central) ; `reversePayment` sur approbation d'un `SUPERVISOR` ; condition 2 de la\ntolérance du jeton expiré (même personne que `EdgeCashSession.opened_by`). Aucune coordonnée (courriel,\ntéléphone) ni nom : le minimum pour identifier et autoriser. Un autre rôle (`OPERATOR_ADMIN`...) n'est\npas servi.\n"
+    },
+    {
+      "path": ["components", "schemas", "EdgeStaffTokenAudit", "properties", "route", "enum"],
+      "main": ["activateMedia", "takeDeposit", "createCashTopup"]
+    },
+    {
+      "path": ["components", "schemas", "ApprovalAction", "description"],
+      "main": "Action d'une demande d'approbation (`approval_request.action`, liste fermée du schéma). Correspondance :\n`WAIVE_SEQ_GAP` → `waiveSeqGap` ; `DEVICE_JOURNAL_IMPORT` → `importDeviceJournal` ; `KYC_REVOCATION` →\n`revokeKycVerification` ;\n`FORCE_CENTRAL_AUTHORITY` → `requestDebitAuthorityChange` (`force = true`). `ADJUSTMENT`,\n`ANOMALY_RESOLUTION`, `REINSTATE_MEDIA`, `PAYOUT` : opérations\ndu back-office à ajouter au contrat (SPECIFICATION §10.4), qui suivent le même flux.\nConfiguration (deux personnes du même rôle) : `EVENT_GO_LIVE` → `transitionEventStatus` (vers `LIVE`) ;\n`EVENT_SETTINGS_CHANGE` et `EVENT_OPERATOR_SETTINGS_CHANGE` → `updateEvent` (événement `LIVE`, réglages de\nl'organisateur ou du prestataire) ; `PARTICIPATION_CHANGE` → `createParticipation`, `updateParticipation`\n(événement `LIVE`) ; `FEE_RULE_CHANGE` → `createFeeRule`, `replaceFeeRule` (événement `LIVE`) ;\n`CONTRACT_VERSION` → `createOrganizerContractVersion`. Niveau plateforme (demande sans prestataire, décidée\npar un autre `PLATFORM_ADMIN`) : `PLATFORM_CONTRACT_VERSION` → `createPlatformContractVersion` ;\n`JURISDICTION_LIMITS_CHANGE` → `createJurisdictionProfileVersion` (plafond réglementaire modifié).\nBracelets : `TAG_KEY_CREATE` → `requestTagKey` ; `TAG_DEK_ROTATE` → `requestDekRotation` ; `TAG_KEY_RETIRE` →\n`requestTagKeyRetirement` ; `REINSTATE_MEDIA` → `requestMediaReinstatement`.\nRecharges et caisses (deux personnes, auteur et valideur distincts) : `CASH_DEPOSIT` → `requestCashDeposit`\n(charge `{ledger_id, amount, bank_reference}`) ; `WALLET_UNBLOCK` → `requestWalletUnblock` (charge\n`{wallet_id}`) ; `PSP_CONFIGURATION` →\n`requestPspConfigurationChange` (charge composée par l'API : `{psp_configuration_id, version, status: ACTIVE, compliance_ref}`\npour l'activation, `{psp_configuration_id, version, status: SUSPENDED}` pour la suspension ;\n`psp_configuration_id` est le `psp_config_id` du chemin) ; `EVENT_PSP_SELECTION` → `setEventPspSelection`\n(événement `LIVE`).\nPaiements : `SALE_REVERSAL` → `reversePayment` (back-office, deux personnes, source `BACKOFFICE` ; demandée\npar un `SUPERVISOR` ou un `ORGANIZER_ADMIN` de l'événement de la vente, approuvée par une seconde personne).\nDette du guichet (ADR-313) : `DESK_DEBT_WRITEOFF` → `requestDeskDebtWriteoff` (demandeur et valideur\n`PLATFORM_ADMIN`, distincts ; écrit `DESK_DEBT_TO_OPERATOR`).\nCible 2.0 (ADR-303, ADR-305 ; opérations à ajouter au contrat, SPECIFICATION 2.0 §3.4) : `APP_PSP_SELECTION` →\n`setAppPspSelection` (moyen de l'app du prestataire ; remplacera `EVENT_PSP_SELECTION`) ; `EVENT_SETTLE` et\n`EVENT_CLOSE` → `transitionEventStatus` (vers `SETTLING`, puis `CLOSED`) ; `OFFLINE_LIMITS_CHANGE` →\n`setOfflineCeiling`, `setOrganizerOfflinePolicy`, `setEventOfflinePolicy`.\n"
+    },
+    {
+      "path": ["components", "schemas", "ApprovalAction", "enum"],
+      "main": [
+        "ADJUSTMENT",
+        "ANOMALY_RESOLUTION",
+        "WAIVE_SEQ_GAP",
+        "FORCE_CENTRAL_AUTHORITY",
+        "REINSTATE_MEDIA",
+        "PAYOUT",
+        "DEVICE_JOURNAL_IMPORT",
+        "KYC_REVOCATION",
+        "PSP_CONFIGURATION",
+        "EVENT_PSP_SELECTION",
+        "WALLET_UNBLOCK",
+        "CASH_DEPOSIT",
+        "EVENT_GO_LIVE",
+        "EVENT_SETTINGS_CHANGE",
+        "EVENT_OPERATOR_SETTINGS_CHANGE",
+        "PARTICIPATION_CHANGE",
+        "FEE_RULE_CHANGE",
+        "CONTRACT_VERSION",
+        "PLATFORM_CONTRACT_VERSION",
+        "JURISDICTION_LIMITS_CHANGE",
+        "TAG_KEY_CREATE",
+        "TAG_DEK_ROTATE",
+        "TAG_KEY_RETIRE",
+        "SALE_REVERSAL",
+        "DESK_DEBT_WRITEOFF",
+        "APP_PSP_SELECTION",
+        "EVENT_SETTLE",
+        "EVENT_CLOSE",
+        "OFFLINE_LIMITS_CHANGE"
+      ]
+    },
+    {
+      "path": [
+        "components",
+        "schemas",
+        "OperatorDashboard",
+        "properties",
+        "alerts",
+        "items",
+        "properties",
+        "kind",
+        "enum"
+      ],
+      "main": ["APP_TOPUP_TO_REFUND", "EVENT_ENDED_STILL_LIVE"]
+    },
+    {
+      "path": ["components", "schemas", "Event", "description"],
+      "main": "Événement (`event`, §4.2, §9.8, §12.1). Montants en unités mineures de `currency`. Réglés par\nl'`ORGANIZER_ADMIN` : nom, dates, `identity_mode`, `activation_modes`,\n`lost_media_policy`, `deposit_cash_return_single_max`, `reversal_window_minutes`. Réglés\npar l'`OPERATOR_ADMIN` : les réglages des terminaux, `tap_replay_window_seconds`, `sync_deadline_hours`,\n`card_*`.\n"
+    },
+    {
+      "path": ["components", "schemas", "EventUpdate", "description"],
+      "main": "Modification d'un événement ; au moins une clé. Clés de l'`ORGANIZER_ADMIN` : `name`, `starts_at`, `ends_at`,\n`jurisdiction_id`, `contract_id`, `funds_holder`, `funds_holder_party_id`,\n`identity_mode`, `activation_modes`, `lost_media_policy`, `deposit_cash_return_single_max`,\n`reversal_window_minutes`. Clés de l'`OPERATOR_ADMIN` : toutes les autres.\nDevise, fuseau et organisateur ne changent pas ; `funds_holder` seulement en `DRAFT`. Le champ `issuer` est retiré (ADR-307, ADR-313) : la plateforme est\nl'émettrice des UV, et `funds_model` n'est pas modifiable par l'API.\n"
+    },
+    {
+      "path": ["components", "schemas", "PayoutLine", "required"],
+      "main": ["beneficiary_party_id", "amount", "currency", "method"]
+    },
+    {
+      "path": ["components", "schemas", "Payout", "properties", "approval_request_id", "type"],
+      "main": "string"
+    },
+    {
+      "path": [
+        "components",
+        "schemas",
+        "Payout",
+        "properties",
+        "approval_request_id",
+        "description"
+      ],
+      "main": "Lot (demande d'approbation `PAYOUT`)."
+    },
+    {
+      "path": ["components", "schemas", "Payout", "properties", "beneficiary_party_id", "type"],
+      "main": "string"
+    },
+    {
+      "path": ["components", "schemas", "Payout", "properties", "status", "enum"],
+      "main": ["INITIATED", "CONFIRMED", "FAILED"]
+    },
+    {
+      "path": ["components", "schemas", "Payout", "properties", "approved_by", "type"],
+      "main": "string"
+    },
+    {
+      "path": ["paths", "/cash-sessions/{cash_session_id}/counts", "post", "security"],
+      "main": [
+        {
+          "deviceMtls": [],
+          "deviceToken": [],
+          "deviceSignature": [],
+          "staffBearer": []
+        }
+      ]
+    },
+    {
+      "path": ["paths", "/cash-sessions/{cash_session_id}/counts", "post", "parameters"],
+      "main": [
+        {
+          "$ref": "#/components/parameters/CashSessionId"
+        },
+        {
+          "$ref": "#/components/parameters/IdempotencyKey"
+        },
+        {
+          "$ref": "#/components/parameters/DeviceRequestId"
+        },
+        {
+          "$ref": "#/components/parameters/SignatureInput"
+        },
+        {
+          "$ref": "#/components/parameters/Signature"
+        },
+        {
+          "$ref": "#/components/parameters/ContentDigest"
+        },
+        {
+          "$ref": "#/components/parameters/AcceptLanguage"
+        }
+      ]
+    },
+    {
+      "path": [
+        "paths",
+        "/ledgers/{ledger_id}/payout-batches/{approval_request_id}/export",
+        "get",
+        "description"
+      ],
+      "main": "Fichier à utiliser pour payer hors système : bénéficiaire, moyen, numéro ou IBAN, montant, référence. C'est le seul\nendroit où le numéro ou l'IBAN sortent de l'API. Journalisé (nombre de lignes, jamais les destinations). Réponse non\nrejouée. Rôle : celui du lot (voir `requestPayoutBatch`).\n"
+    }
+  ]
+}

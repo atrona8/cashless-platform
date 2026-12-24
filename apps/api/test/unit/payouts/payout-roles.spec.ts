@@ -22,6 +22,8 @@ describe('rôles des versements', () => {
       ORGANIZER: 'ORGANIZER_ADMIN',
       OPERATOR: 'OPERATOR_ADMIN',
       PLATFORM: 'OPERATOR_ADMIN',
+      // ADR-420 : compte légal, modèle PLATFORM seulement.
+      LEGAL: 'OPERATOR_ADMIN',
     });
     expect(Object.isFrozen(PAYOUT_ROLES_BY_BENEFICIARY)).toBe(true);
     expect([...PAYOUT_ROLES].sort()).toEqual(['OPERATOR_ADMIN', 'ORGANIZER_ADMIN']);

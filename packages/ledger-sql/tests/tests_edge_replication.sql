@@ -314,6 +314,21 @@ SELECT is((SELECT (w ->> 'promo')::bigint FROM pg1, jsonb_array_elements(p -> 'w
   20000::bigint, 'solde offert du portefeuille 1');
 SELECT is((SELECT (w ->> 'topup_month_paid')::bigint FROM pg1, jsonb_array_elements(p -> 'wallets') w WHERE w ->> 'wallet_id' = pg_temp.id('6a0001')::text),
   100000::bigint, 'recharges du mois UTC');
+-- 0143 : un achat « Autre » compte aussi (types changés gardes suspendues : cet événement est LEGACY).
+CREATE TEMP TABLE as_other AS SELECT DISTINCT t.id, t.type FROM journal_transaction t
+  JOIN posting p ON p.transaction_id = t.id JOIN account a ON a.id = p.account_id
+ WHERE a.wallet_id = pg_temp.id('6a0001') AND t.type IN ('TOPUP', 'TOPUP_CASH');
+SET LOCAL session_replication_role = replica;
+UPDATE journal_transaction t SET type = 'TOPUP_OTHER' FROM as_other o WHERE o.id = t.id;
+SET LOCAL session_replication_role = origin;
+SELECT is((SELECT (w ->> 'topup_month_paid')::bigint
+             FROM jsonb_array_elements(pg_temp.page('63a001', '63e001', 0, 0, 200) -> 'wallets') w
+            WHERE w ->> 'wallet_id' = pg_temp.id('6a0001')::text),
+  100000::bigint, 'recharges du mois UTC : achats « Autre » compris');
+SET LOCAL session_replication_role = replica;
+UPDATE journal_transaction t SET type = o.type FROM as_other o WHERE o.id = t.id;
+SET LOCAL session_replication_role = origin;
+SELECT pg_temp.ctx('63a001', '63e002');  -- passerelle courante d'avant
 SELECT is((SELECT (w ->> 'kyc_verified')::boolean FROM pg1, jsonb_array_elements(p -> 'wallets') w WHERE w ->> 'wallet_id' = pg_temp.id('6a0001')::text),
   false, 'palier d''identification : non vérifié');
 SELECT is((SELECT p -> 'reference' -> 'event' -> 'wallet_limits' ->> 'unidentified_max_balance' FROM pg1), '200000', 'plafonds de la législation');
@@ -506,6 +521,23 @@ SELECT throws_ok($$SELECT edge_record_staff_token_audit(pg_temp.id('63e001'), pg
   'CL001', NULL, 'ligne incomplète : refus');
 SELECT throws_ok($$SELECT edge_record_staff_token_audit(pg_temp.id('63e001'), pg_temp.id('63ca02'), jsonb_build_array(pg_temp.arow(2)))$$,
   'P0002', NULL, 'lot d''une autre passerelle : no_data_found');
+-- Route renommée (0142, ADR-351) : nouveau nom admis ; ancien nom rangé sous le nouveau ; ligne
+-- d'avant la mise à jour, renvoyée sous le nouveau nom : sans effet ; route inconnue refusée.
+SELECT lives_ok($$SELECT edge_record_staff_token_audit(pg_temp.id('63e001'), pg_temp.id('63ca01'),
+  jsonb_build_array(pg_temp.arow(12) || '{"route":"createDeskTopup"}',
+                    pg_temp.arow(13) || '{"route":"createCashTopup"}'))$$, 'route createDeskTopup admise');
+SELECT is((SELECT array_agg(route ORDER BY edge_seq) FROM edge_staff_token_audit
+            WHERE edge_seq IN (12, 13)), ARRAY['createDeskTopup', 'createDeskTopup'],
+  'ancien nom rangé sous le nouveau');
+INSERT INTO edge_staff_token_audit (gateway_id, batch_id, edge_seq, operator_id, at, subject, issuer,
+  jti, seconds_past_expiry, route, device_serial) VALUES (pg_temp.id('63e001'), pg_temp.id('63ca01'), 14,
+  pg_temp.id('63a001'), '2026-11-06T10:00:00Z', 's1', 'iss', 'j14', 30, 'createCashTopup', 'T1');
+SELECT lives_ok($$SELECT edge_record_staff_token_audit(pg_temp.id('63e001'), pg_temp.id('63ca01'),
+  jsonb_build_array(pg_temp.arow(14) || '{"route":"createDeskTopup"}'))$$,
+  'lot renvoyé après la mise à jour : sans effet');
+SELECT throws_ok($$SELECT edge_record_staff_token_audit(pg_temp.id('63e001'), pg_temp.id('63ca01'),
+  jsonb_build_array(pg_temp.arow(15) || '{"route":"createPayment"}'))$$, 'CL001', NULL,
+  'route sans tolérance : refus');
 SELECT throws_ok($$UPDATE edge_staff_token_audit SET subject = 'x'$$, NULL, NULL, 'audit immuable : UPDATE refusé');
 SELECT throws_ok($$DELETE FROM edge_staff_token_audit$$, NULL, NULL, 'audit immuable : DELETE refusé');
 SELECT throws_ok($$TRUNCATE edge_staff_token_audit$$, '42501', NULL, 'audit immuable : TRUNCATE refusé');

@@ -56,6 +56,14 @@ export const SETTINGS_CATALOG: readonly CatalogEntry[] = [
     default: 50000,
     cappedBy: 'deposit_cash_return_single_max_cap',
   }),
+  entry('other_payment_proof_threshold', ev, amount, ORG, {
+    default: 10000,
+    cappedBy: 'other_payment_proof_threshold_cap',
+  }),
+  entry('other_payment_supervisor_threshold', ev, amount, ORG, {
+    default: 50000,
+    cappedBy: 'other_payment_supervisor_threshold_cap',
+  }),
   entry('reversal_window_minutes', ev, int(0, 60), ORG, { default: 15 }),
   entry('tap_replay_window_seconds', ev, int(0, 600), OPE, { default: 120 }),
   entry('sync_deadline_hours', ev, int(1, 720), OPE, { default: 72 }),
@@ -88,6 +96,10 @@ export const SETTINGS_CATALOG: readonly CatalogEntry[] = [
     },
   ),
   entry('deposit_cash_return_single_max_cap', ['OPERATOR'], amount, OPE),
+  entry('other_payment_proof_threshold_cap', ['OPERATOR'], amount, OPE, { default: 10000 }),
+  entry('other_payment_supervisor_threshold_cap', ['OPERATOR'], amount, OPE, { default: 50000 }),
+  entry('enrollment_max_failures_per_hour', ['OPERATOR'], int(3, 10), OPE, { default: 6 }),
+  entry('enrollment_alert_failures_per_hour', ['OPERATOR'], int(5, 200), OPE, { default: 20 }),
   entry(
     'customer_app_mode',
     ['OPERATOR'],

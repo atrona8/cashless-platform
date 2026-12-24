@@ -35,5 +35,21 @@
   "bearer.ORGANIZER": "L'organizzatore",
   "bearer.OPERATOR": "L'operatore",
   "basis.GROSS": "Importo lordo",
-  "basis.NET_OF_REFUNDS": "Al netto dei rimborsi"
+  "basis.NET_OF_REFUNDS": "Al netto dei rimborsi",
+  "col.payoutDelay": "Termine di versamento",
+  "payoutDelay.default": "Valore del paese",
+  "payoutDelay.value.one": "{n} giorno",
+  "payoutDelay.value.other": "{n} giorni",
+  "payoutDelay.BUSINESS.one": "{n} giorno lavorativo",
+  "payoutDelay.BUSINESS.other": "{n} giorni lavorativi",
+  "payoutDelay.CALENDAR.one": "{n} giorno di calendario",
+  "payoutDelay.CALENDAR.other": "{n} giorni di calendario",
+  "form.payoutDelay": "Termine di versamento (giorni)",
+  "form.payoutDelay.hint.create": "Da 0 al massimo del profilo legislativo del paese (30 per impostazione predefinita). Vuoto: il termine predefinito del paese.",
+  "form.payoutDelay.hint.version": "Da 0 al massimo del profilo legislativo del paese (30 per impostazione predefinita). Vuoto: si mantiene il valore della versione precedente.",
+  "form.payoutDelay.invalid": "Inserisca un numero intero da 0 a 365.",
+  "form.payoutDayType": "Tipo di giorni del termine",
+  "form.payoutDayType.default": "Invariato o valore del paese",
+  "dayType.BUSINESS": "Giorni lavorativi",
+  "dayType.CALENDAR": "Giorni di calendario"
 }

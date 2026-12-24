@@ -38,6 +38,7 @@ export const APPROVAL_ACTION_ROLES: Readonly<Record<string, ActionRule>> = {
   PSP_CONFIGURATION: spec('OPERATOR_ADMIN'), // psp-configurations/psp-configuration-action.ts
   DESK_DEBT_WRITEOFF: spec('PLATFORM_ADMIN'), // cash-sessions/desk-debt-writeoff-action.ts
   CASH_DEPOSIT: spec('ORGANIZER_ADMIN', 'OPERATOR_ADMIN'), // cash-sessions/cash-deposit-action.ts
+  OTHER_PAYMENT_LOSS: spec('ORGANIZER_ADMIN', 'OPERATOR_ADMIN'), // ADR-351, perte « Autre »
   WALLET_UNBLOCK: spec('OPERATOR_ADMIN'), // 14m (ADR-334) : deux administrateurs du prestataire ; chargebacks/wallet-unblock-action.ts
   SALE_REVERSAL: spec('SUPERVISOR', 'ORGANIZER_ADMIN'), // SPEC §3.4 (ADR-122) ; reversals/sale-reversal-action.ts
   EVENT_GO_LIVE: spec('ORGANIZER_ADMIN'), // events/status/go-live-action.ts

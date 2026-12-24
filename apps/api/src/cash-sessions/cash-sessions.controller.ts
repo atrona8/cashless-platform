@@ -1,7 +1,8 @@
 // Routes de session de caisse (mission 6, lot WP08, T037 à T040 ; contrat Guichet : `openCashSession`,
 // `countCashSession`, `closeCashSession`, `getCashSession`).
-//  - ouverture et comptage : terminal ET personne (`@CounterAuth`), jamais une personne seule (R-04) ;
-//  - fermeture et lecture : deux chemins exclusifs (`TerminalOrPersonGuard`), terminal + personne, ou personne seule.
+//  - ouverture : terminal ET personne (`@CounterAuth`), jamais une personne seule (R-04) ;
+//  - comptage, fermeture et lecture : deux chemins exclusifs (`TerminalOrPersonGuard`), terminal + personne, ou personne seule.
+//    Un comptage par une personne seule n'est admis que si le terminal de la session est révoqué (ADR-422).
 import { Body, Controller, Get, HttpCode, Param, Post, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import type { DeviceRequest } from '../device-identity/device-identity.port';
@@ -35,8 +36,12 @@ export class CashSessionsController {
 
   @Post(':cash_session_id/counts')
   @HttpCode(200)
-  @CounterAuth()
-  @Idempotent({ scope: counterScope, deviceSeq: true })
+  @TerminalOrPersonAuth()
+  @Idempotent({
+    scope: (req) => ((req as DeviceRequest).device ? counterScope(req) : 'bo:'),
+    deviceSeq: 'when-device',
+    keyUuid: 'without-device',
+  })
   count(
     @Req() req: Request,
     @Param('cash_session_id') sessionId: string,
@@ -44,7 +49,12 @@ export class CashSessionsController {
     @IdempotentTransaction() tx: IdempotentTx,
   ) {
     const input = parseCount(body);
-    return tx.run((client) => this.sessions.count(client, req, sessionId, input));
+    const terminal = (req as DeviceRequest).device !== undefined;
+    return tx.run((client) =>
+      terminal
+        ? this.sessions.count(client, req, sessionId, input)
+        : this.sessions.countWithoutTerminal(client, req, sessionId, input),
+    );
   }
 
   @Post(':cash_session_id/close')

@@ -138,6 +138,38 @@ export function edgeAvailableOperations(spec) {
   return found.sort();
 }
 
+/**
+ * Seul remplacement admis dans l'ensemble `x-edge-available` (décision du porteur du 21/12/2026, ADR-351) :
+ * `createCashTopup` (POST /topups/cash) devient `createDeskTopup` (POST /topups/desk). Il n'est admis que si
+ * l'ancien chemin disparaît ET le nouveau le remplace avec le nouvel `operationId`, rien d'autre ne changeant.
+ * Tout autre ajout, retrait ou remplacement reste refusé.
+ */
+export const PINNED_EDGE_REPLACEMENTS = Object.freeze([
+  Object.freeze({
+    from: 'POST /topups/cash',
+    to: 'POST /topups/desk',
+    operationId: 'createDeskTopup',
+    decision: 'ADR-351',
+  }),
+]);
+
+function applyPinnedEdgeReplacements(before, after, candidate) {
+  let out = before;
+  for (const r of PINNED_EDGE_REPLACEMENTS) {
+    const [method, path] = [r.from.split(' ')[0].toLowerCase(), r.from.split(' ')[1]];
+    const [, toPath] = r.to.split(' ');
+    const ok =
+      out.includes(r.from) &&
+      !out.includes(r.to) &&
+      !after.includes(r.from) &&
+      after.includes(r.to) &&
+      candidate.paths?.[path] === undefined &&
+      candidate.paths?.[toPath]?.[method]?.operationId === r.operationId;
+    if (ok) out = out.map((x) => (x === r.from ? r.to : x)).sort();
+  }
+  return out;
+}
+
 /** Tous les `$ref` d'un document avec le pointeur de leur emplacement. */
 function collectRefs(node, pointer = '', out = []) {
   if (Array.isArray(node)) {
@@ -204,7 +236,9 @@ export function listRemovals(baseline, candidate) {
   const out = [];
   for (const d of diff(baseline, candidate)) {
     const arrayPointer =
-      (d.kind === 'REMOVE' || d.kind === 'CHANGE') && isIndexed(d.pointer) ? parentPointer(d.pointer) : d.pointer;
+      (d.kind === 'REMOVE' || d.kind === 'CHANGE') && isIndexed(d.pointer)
+        ? parentPointer(d.pointer)
+        : d.pointer;
     const before = resolvePointer(baseline, arrayPointer).value;
     const after = resolvePointer(candidate, arrayPointer).value;
     if (Array.isArray(before) && Array.isArray(after) && d.kind !== 'ADD') {
@@ -247,7 +281,10 @@ export function classify(baseline, candidate, whitelist, opts = {}) {
   const handled = [];
   const arrayPointers = new Set();
   for (const d of diff(baseline, candidate)) {
-    const p = (d.kind === 'REMOVE' || d.kind === 'CHANGE') && isIndexed(d.pointer) ? parentPointer(d.pointer) : d.pointer;
+    const p =
+      (d.kind === 'REMOVE' || d.kind === 'CHANGE') && isIndexed(d.pointer)
+        ? parentPointer(d.pointer)
+        : d.pointer;
     if (d.kind !== 'ADD') arrayPointers.add(p);
   }
   for (const pointer of arrayPointers) {
@@ -396,8 +433,12 @@ export function classify(baseline, candidate, whitelist, opts = {}) {
     }
   }
 
-  // Décompte et ensemble des opérations x-edge-available : inchangés (16).
-  const before = edgeAvailableOperations(baseline);
+  // Décompte et ensemble des opérations x-edge-available : inchangés (16), au seul remplacement épinglé près.
+  const before = applyPinnedEdgeReplacements(
+    edgeAvailableOperations(baseline),
+    edgeAvailableOperations(candidate),
+    candidate,
+  );
   const after = edgeAvailableOperations(candidate);
   if (before.join('|') !== after.join('|')) {
     refused(

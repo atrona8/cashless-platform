@@ -33,6 +33,7 @@ import {
   buildReversal,
   buildTopup,
   buildTopupCash,
+  buildTopupOther,
 } from './festival';
 
 export type DelegatedFunction =
@@ -64,6 +65,7 @@ const delegated = (fn: DelegatedFunction): DelegatedEntry => ({ kind: 'delegated
 export const BUILDERS = {
   TOPUP: lines(buildTopup),
   TOPUP_CASH: lines(buildTopupCash),
+  TOPUP_OTHER: lines(buildTopupOther),
   PROMO_CREDIT: { kind: 'mixed', delegated: { PRELOAD: 'preload_media' }, build: buildPromoCredit },
   PROMO_EXPIRY: lines(buildPromoExpiry),
   ACTIVATION_FEE: lines(buildActivationFee),

@@ -1,6 +1,7 @@
-// TOPUP (recharge par PSP) et TOPUP_CASH (recharge en espèces) — SPECIFICATION §5.4.
+// TOPUP (recharge par PSP), TOPUP_CASH (espèces) et TOPUP_OTHER (payée hors du système) — SPECIFICATION §5.4.
 import { fee } from '@cashless/shared-rules';
 import {
+  BuildError,
   money,
   partyAccounts,
   wallet,
@@ -79,6 +80,38 @@ export function buildTopupCash(
   requirePositive(amount, 'recharge en espèces');
   const lines: Line[] = [];
   push(lines, money(`A-CAISSE-${requireId(cashDesk, 'caisse')}`), amount);
+  creditWallet(lines, ctx, walletId, amount);
+  return balanced(lines);
+}
+
+/** Moyen « Autre » → suffixe de son compte d'argent `A-AUTRE-<suffixe>` (mêmes que la base). */
+export const OTHER_METHOD_SUFFIXES = {
+  WAVE: 'WAVE',
+  ORANGE_MONEY: 'OM',
+  CARD_TPE: 'TPE',
+  BANK_TRANSFER: 'VIREMENT',
+  OTHER: 'DIVERS',
+} as const;
+export type OtherMethod = keyof typeof OTHER_METHOD_SUFFIXES;
+
+export interface TopupOtherPayload {
+  walletId: string;
+  otherMethod: OtherMethod;
+  amount: bigint;
+}
+
+/** Modèle `PLATFORM` seul (ADR-351) : `A-AUTRE-<moyen>`, conversion, `L-WAL-P` ; aucun découpage. */
+export function buildTopupOther(
+  command: LedgerCommand<'TOPUP_OTHER', TopupOtherPayload>,
+  ctx: BuildContext,
+): Line[] {
+  const { walletId, otherMethod, amount } = command.payload;
+  requireId(walletId, 'portefeuille');
+  requirePositive(amount, 'recharge « Autre »');
+  if (ctx.fundsModel !== 'PLATFORM')
+    throw new BuildError('VALIDATION_FAILED', 'moyen « Autre » : modèle PLATFORM seul');
+  const lines: Line[] = [];
+  push(lines, money(`A-AUTRE-${requireId(OTHER_METHOD_SUFFIXES[otherMethod], 'moyen')}`), amount);
   creditWallet(lines, ctx, walletId, amount);
   return balanced(lines);
 }

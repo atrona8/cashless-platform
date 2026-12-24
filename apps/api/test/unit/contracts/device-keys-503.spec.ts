@@ -4,6 +4,7 @@
 import { withoutAuditAu1 } from './audit-au1-strip';
 import { withoutAuditAuMerchantAdmins } from './audit-au-merchant-admins-strip';
 import { withoutMission14o } from './mission-14o-strip';
+import { withoutMissionRs } from './mission-rs-strip';
 import { withoutAuditAuKcSync } from './audit-au-kc-sync-strip';
 import { withoutAuditAuVendors } from './audit-au-vendors-strip';
 import { withoutAuditAu3 } from './audit-au3-strip';
@@ -81,7 +82,9 @@ const load = (): Obj =>
                         withoutAuditAuMerchantAdmins(
                           withoutAuditAuVendors(
                             withoutAuditAuKcSync(
-                              withoutMission14o(parse(readFileSync(CONTRACT, 'utf8'))),
+                              withoutMission14o(
+                                withoutMissionRs(parse(readFileSync(CONTRACT, 'utf8'))),
+                              ),
                             ),
                           ),
                         ),

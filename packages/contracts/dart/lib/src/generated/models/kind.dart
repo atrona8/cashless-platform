@@ -9,7 +9,13 @@ enum Kind {
   @JsonValue('APP_TOPUP_TO_REFUND')
   appTopupToRefund('APP_TOPUP_TO_REFUND'),
   @JsonValue('EVENT_ENDED_STILL_LIVE')
-  eventEndedStillLive('EVENT_ENDED_STILL_LIVE');
+  eventEndedStillLive('EVENT_ENDED_STILL_LIVE'),
+  @JsonValue('CLOSING_LATE')
+  closingLate('CLOSING_LATE'),
+  @JsonValue('PAYOUT_BLOCKED')
+  payoutBlocked('PAYOUT_BLOCKED'),
+  @JsonValue('ENROLLMENT_FAILURES')
+  enrollmentFailures('ENROLLMENT_FAILURES');
 
   const Kind(this.json);
 

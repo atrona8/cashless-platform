@@ -69,5 +69,9 @@
   "combo.empty": "Nessuna scelta disponibile.",
   "choice.version": "versione {n}",
   "choice.since": "dal {date}",
-  "choice.none": "Nessuno"
+  "choice.none": "Nessuno",
+  "field.other_payment_proof_threshold": "Pagamento «Altro»: prova richiesta oltre",
+  "field.other_payment_supervisor_threshold": "Pagamento «Altro»: supervisore richiesto oltre",
+  "cap.value": "Massimo fissato dal fornitore di servizi: {value}",
+  "cap.none": "Il fornitore di servizi non ha fissato alcun massimo."
 }

@@ -638,9 +638,10 @@ async function main(): Promise<void> {
     const rechargerEspeces = async (c: Ctx, f: Festivalier, montant: number) => {
       await frais(c.desk!.t);
       must(
-        await deskReq(c.desk!.t, '/topups/cash', c.cashier, {
+        await deskReq(c.desk!.t, '/topups/desk', c.cashier, {
           amount: montant,
           currency: 'XOF',
+          method: 'CASH',
           occurred_at: maintenant().toISOString(),
           tap: pw.tap(f.media),
         }),

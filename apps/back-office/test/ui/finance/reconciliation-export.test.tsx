@@ -4,7 +4,7 @@ jest.mock('@/lib/api/bff-client', () => {
   return { ...actual, bffGet: jest.fn() };
 });
 
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { bffGet } from '@/lib/api/bff-client';
 import { FinancePage } from '@/features/finance/finance-page';
@@ -141,5 +141,31 @@ describe('export comptable', () => {
     await userEvent.click(screen.getByRole('button', { name: "Télécharger l'export" }));
     const url = new URL(fetchMock.mock.calls[0]![0] as string, 'http://x');
     expect(url.searchParams.get('entity')).toBe('11111111-1111-4111-8111-111111111111');
+  });
+
+  // ADR-424 : le téléchargement refusé faute de connexion récente propose de se reconnecter, puis reprend seul.
+  test('REAUTH_REQUIRED : invite, puis reprise du même format après la reconnexion', async () => {
+    const open = jest.spyOn(window, 'open').mockReturnValue(null);
+    fetchMock
+      .mockResolvedValueOnce(csv({}, 401, JSON.stringify({ code: 'REAUTH_REQUIRED' })))
+      .mockResolvedValueOnce(csv({}));
+    renderWithShell(<FinancePage eventId={EVENT_ID} />, { roles: ['ORGANIZER_ADMIN'] });
+    await userEvent.click(await screen.findByRole('button', { name: "Télécharger l'export" }));
+    expect(await screen.findByRole('button', { name: 'Se réauthentifier' })).toBeInTheDocument();
+    expect(open).toHaveBeenCalledWith('/auth/reauth', 'bo-reauth', expect.any(String));
+    expect(URL.createObjectURL).not.toHaveBeenCalled();
+    await act(async () => {
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          origin: window.location.origin,
+          data: { type: 'bo-reauth-done' },
+        }),
+      );
+    });
+    expect(await screen.findByText(/Fichier téléchargé/)).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(URL.createObjectURL).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('button', { name: 'Se réauthentifier' })).toBeNull();
+    open.mockRestore();
   });
 });

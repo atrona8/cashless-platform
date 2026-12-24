@@ -3,7 +3,7 @@
   "title.operator": "Il mio canone",
   "subtitle.platform": "Monitoraggio e decisione delle righe di canone per fornitore.",
   "subtitle.operator": "Le sue righe di canone: confermi il pagamento o contesti.",
-  "banner": "Il canone si salda fuori dal sistema: non lo paghi anche con un pagamento.",
+  "banner": "Per un evento i cui fondi sono incassati dalla piattaforma, il canone si paga con un versamento alla piattaforma, che collega qui. Altrimenti si regola fuori dal sistema: non lo paghi anche con un versamento.",
   "tabs.label": "Stati del canone",
   "tab.ALL": "Tutte",
   "tab.TO_VALIDATE": "Da convalidare",
@@ -82,5 +82,9 @@
   "detail.validationNote": "Nota di convalida",
   "detail.paid": "Pagamento (data e riferimento)",
   "detail.created": "Creata il",
-  "detail.updated": "Aggiornata il"
+  "detail.updated": "Aggiornata il",
+  "pay.payout": "Versamento alla piattaforma",
+  "pay.payout.pick": "Scelga il versamento",
+  "pay.payout.option": "{amount}, avviato il {date}, riferimento {ref}",
+  "pay.noPayout": "Nessun versamento alla piattaforma confermato dello stesso importo per questo evento. Lo richieda dai versamenti dell’evento, poi ne attenda la conferma."
 }

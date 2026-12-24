@@ -185,12 +185,18 @@ export function FieldView({
         value={text}
         disabled={disabled}
         autoComplete="off"
+        aria-describedby={hint ? `${id}-hint` : undefined}
         onChange={(e) => {
           const v = e.target.value;
           if (def.kind === 'int') onChange(/^\d+$/.test(v) ? Number(v) : v);
           else onChange(v === '' && def.nullable ? null : v);
         }}
       />
+      {hint ? (
+        <p id={`${id}-hint`} className="mt-1 text-xs text-ink3">
+          {hint}
+        </p>
+      ) : null}
       {err}
     </div>
   );

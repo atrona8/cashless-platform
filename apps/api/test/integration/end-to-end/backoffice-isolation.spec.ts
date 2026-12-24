@@ -21,6 +21,7 @@ import {
   MISSION_E_STAFF_OPERATIONS,
 } from '../../support/mission-11b-operations';
 import { MISSION_14O_OPERATIONS } from '../../support/mission-14o-operations';
+import { MISSION_RS_OPERATIONS } from '../../support/mission-rs-operations';
 import { MISSION_AU_MERCHANT_ADMINS_OPERATIONS } from '../../support/mission-au-merchant-admins-operations';
 import { MISSION_14H_OPERATIONS } from '../../support/mission-14h-operations';
 import { MISSION_14K_OPERATIONS } from '../../support/mission-14k-operations';
@@ -135,6 +136,8 @@ describe('balayage d’isolement des routes du back-office (mission 11b)', () =>
     ...MISSION_AU_MERCHANT_ADMINS_OPERATIONS,
     // Mission 14o (ADR-409) : les quatre graphes d'un événement.
     ...MISSION_14O_OPERATIONS,
+    // Mission RS (ADR-351, ADR-413) : achats « Autre » et versements de la plateforme.
+    ...MISSION_RS_OPERATIONS,
   ];
   const servedOperations = () => swept.filter(isServed);
 
@@ -226,7 +229,8 @@ describe('balayage d’isolement des routes du back-office (mission 11b)', () =>
     expect(MISSION_AU_MERCHANT_ADMINS_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
     expect(MISSION_14O_OPERATIONS).toHaveLength(4);
     expect(MISSION_14O_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
-    expect(new Set(swept).size).toBe(74);
+    expect(MISSION_RS_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
+    expect(new Set(swept).size).toBe(82);
     expect(MISSION_14I_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
     expect(MISSION_14H_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
     expect(Object.keys(registry.cases).filter((id) => !swept.includes(id))).toEqual([]);
@@ -271,7 +275,7 @@ describe('balayage d’isolement des routes du back-office (mission 11b)', () =>
         const res = await send(c, bearer(person));
         calls += 1;
         const refused = res.status === 403 || res.status === 404;
-        const allowed = c.selfScoped === true && res.status === 200;
+        const allowed = c.selfScoped === true && [200, 201].includes(res.status);
         if (!refused && !allowed) problems.push(`${id} par ${label} : ${res.status}`);
         for (const secret of leaks(res.text)) problems.push(`${id} par ${label} : fuite ${secret}`);
       }

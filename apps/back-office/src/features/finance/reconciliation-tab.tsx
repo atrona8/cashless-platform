@@ -12,6 +12,7 @@ import { bffGet } from '@/lib/api/bff-client';
 import type { Ok } from '@/lib/api/types';
 import { useT } from '@/lib/i18n';
 import { financeMessages } from './messages';
+import { OtherPaymentGaps } from './other-payment-gaps';
 import { StatementImport, type ImportResult } from './statement-import';
 import { StatementLines } from './statement-lines';
 import type { FinanceEvent } from './use-finance-event';
@@ -85,6 +86,7 @@ export function ReconciliationTab({ event }: { event: FinanceEvent }) {
         </Card>
       ))}
       <StatementLines event={event} accounts={accounts} />
+      <OtherPaymentGaps event={event} />
     </section>
   );
 }

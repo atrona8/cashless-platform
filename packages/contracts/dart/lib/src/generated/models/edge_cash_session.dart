@@ -9,7 +9,7 @@ import 'timestamp.dart';
 
 part 'edge_cash_session.g.dart';
 
-/// Session de caisse d'un terminal `TOPUP_DESK`. Usage : `createCashTopup` (`409 CONFLICT_STATE` sans.
+/// Session de caisse d'un terminal `TOPUP_DESK`. Usage : `createDeskTopup` (`409 CONFLICT_STATE` sans.
 /// session `OPEN` du terminal, FR-015), `takeDeposit` en espèces (idem, `cash_session_id` facultatif de la.
 /// requête) ; condition 3 de la tolérance du jeton de personne (la personne qui a ouvert la session). Le.
 /// contrat public ne connaît que `OPEN` et `CLOSED` (`CashSession.status`) ; ici `CLOSING` existe aussi.

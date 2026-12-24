@@ -36,7 +36,7 @@ const FIELDS = new Set(['ledger_id', 'amount', 'bank_reference', 'scope_type', '
 
 /** Refus de l'exécution : la demande passe FAILED avec ce motif lisible. */
 const SQL_FAILURES: Readonly<Record<string, string>> = {
-  CL007: 'Dépôt supérieur aux espèces en transit.',
+  CL007: 'Dépôt supérieur à la dette arrêtée du guichet.',
   CL003: 'Grand livre verrouillé : dépôt impossible.',
   CL004: 'Événement en clôture : dépôt impossible.',
   CL005: 'Période close : dépôt impossible.',

@@ -142,7 +142,7 @@ export class DepositService {
     if (terms.depositAmount <= 0n || terms.depositStatus !== 'DUE') {
       throw conflictState('NO_DEPOSIT_DUE');
     }
-    const session = requireUsableSession(device, ctx.staff.session, input.cash_session_id);
+    const session = requireUsableSession(device, ctx.staff, input.cash_session_id);
     if (session.cash_account_id === null) throw conflictState('CASH_SESSION_WITHOUT_ACCOUNT');
 
     const row = await ctx.deps.queue.append(

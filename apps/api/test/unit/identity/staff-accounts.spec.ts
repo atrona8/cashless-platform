@@ -212,7 +212,9 @@ describe('borne des droits exercés sur le serveur d’identité (ADR-346, ADR-3
   it('liste fermée de cinq actions : create, sendInvitation, removeCreated, setEnabled, resetPassword', () => {
     const methods = [...source.matchAll(/^ {2}async (\w+)\(/gm)].map((m) => m[1]);
     const declared = [
-      ...source.matchAll(/^ {2}(?:async )?(create|sendInvitation|removeCreated|setEnabled|resetPassword)\(/gm),
+      ...source.matchAll(
+        /^ {2}(?:async )?(create|sendInvitation|removeCreated|setEnabled|resetPassword)\(/gm,
+      ),
     ];
     expect(new Set(declared.map((m) => m[1]))).toEqual(
       new Set(['create', 'sendInvitation', 'removeCreated', 'setEnabled', 'resetPassword']),

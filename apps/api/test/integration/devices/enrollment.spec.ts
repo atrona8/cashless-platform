@@ -45,7 +45,12 @@ import {
   OTP_WHATSAPP_PROVIDER,
 } from '../../../src/customer-auth/otp-providers';
 import { DEV_NOTIFICATION_FABRICATOR } from '../../../src/psp/psp.tokens';
-import { ATTESTATION_VERIFIER, DEVICE_CA, TOKEN_SIGNER } from '../../../src/security/port-tokens';
+import {
+  ATTESTATION_VERIFIER,
+  DEVICE_CA,
+  PHOTO_ACCESS,
+  TOKEN_SIGNER,
+} from '../../../src/security/port-tokens';
 import { startHttpsApp, type HttpsTestApp } from '../../support/app';
 import {
   createAndroidTestPki,
@@ -544,11 +549,12 @@ describe('enrôlement des terminaux (T068 à T070)', () => {
     expect(renewed.deviceId).not.toBe(old.deviceId);
   });
 
-  it('R-16 : 11e essai d’un code dans l’heure → 429 avec Retry-After', async () => {
+  // Mission RS : seuil par code de 6 au lieu de 10 (SPEC §4.2, ADR-412, ADR-411).
+  it('R-16 : 7e essai d’un code dans l’heure → 429 avec Retry-After', async () => {
     const code = await newCode();
     const terminal = new TestTerminal();
     const body = await terminal.enrollmentBody(code, { androidPki });
-    for (let i = 0; i < 10; i += 1) {
+    for (let i = 0; i < 6; i += 1) {
       const res = await post({ ...body, serial: 'x' });
       expect(res.status).toBe(400);
     }
@@ -675,11 +681,11 @@ describe('enrôlement des terminaux (T068 à T070)', () => {
     expect(audits[0]!.text).not.toContain(hashOf(code).toString('hex'));
   });
 
-  it('ADR-117 : 11e essai d’un code inconnu → 429, même corps que pour un code existant', async () => {
+  it('ADR-117 : 7e essai d’un code inconnu → 429, même corps que pour un code existant', async () => {
     const unknown = unknownCode();
     const existing = await newCode();
     const body = await new TestTerminal().enrollmentBody(existing, { androidPki });
-    for (let i = 0; i < 10; i += 1) {
+    for (let i = 0; i < 6; i += 1) {
       expect((await post({ ...body, enrollment_code: unknown, serial: 'x' })).status).toBe(400);
       expect((await post({ ...body, serial: 'x' })).status).toBe(400);
     }
@@ -724,7 +730,7 @@ describe('enrôlement des terminaux (T068 à T070)', () => {
     const code = await newCode();
     const codeBody = { ...body, enrollment_code: code };
     const [first, second] = [testAddress(), testAddress()];
-    for (let i = 0; i < 10; i += 1)
+    for (let i = 0; i < 6; i += 1)
       expect((await post({ ...codeBody, serial: 'x' }, first)).status).toBe(400);
     for (const from of [first, second, first])
       expect((await post(codeBody, from)).status).toBe(429);
@@ -824,12 +830,10 @@ describe('enrôlement des terminaux (T068 à T070)', () => {
       const unknown: Array<Awaited<ReturnType<typeof attempt>>> = [];
       const again: Array<Awaited<ReturnType<typeof attempt>>> = [];
       for (let i = 0; i < TIMING_TRIES; i += 1) {
-        // Les limites (10 refus par code, 30 par adresse) restent hors de la mesure : adresse
-        // neuve et essais du code utilisé effacés tous les dix tours.
-        if (i % 10 === 0) {
-          address = testAddress();
-          await forgetUsed();
-        }
+        // Les limites restent hors de la mesure : adresse neuve tous les dix tours (30 refus par
+        // adresse), essais du code utilisé effacés tous les cinq (6 refus par code, ADR-412).
+        if (i % 10 === 0) address = testAddress();
+        if (i % 5 === 0) await forgetUsed();
         unknown.push(await attempt(unknownCode()));
         again.push(await attempt(used));
       }
@@ -946,7 +950,10 @@ describe('aucun faux d’attestation en production (relecture WP10)', () => {
         isFake: false,
         service: 'sms.operator',
         send: () => Promise.reject(new Error('non appelé')),
-      });
+      })
+      // Stockage des photos de reçu (mission RS, ADR-417) : « réel » neutre, pour la même raison.
+      .overrideProvider(PHOTO_ACCESS)
+      .useValue({ isFake: false });
     if (attestation) builder.overrideProvider(ATTESTATION_VERIFIER).useValue(attestation);
     return builder.compile();
   };

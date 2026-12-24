@@ -21,7 +21,9 @@ import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { COHERENCE_MESSAGES } from '@/features/coherence/messages';
 import { ReasonNote } from '@/features/coherence/reason-note';
+import { CashCountForm } from './cash-count-form';
 import { financeMessages } from './messages';
+import { OtherLines } from './other-lines';
 import { useFinanceEvent } from './use-finance-event';
 
 export function CashSessionPage({
@@ -48,7 +50,7 @@ function Detail({ eventId, cashSessionId }: { eventId: string; cashSessionId: st
       bffGet<Ok<'getCashSession'>>('getCashSession', { cash_session_id: cashSessionId }),
   });
   const tc = useCommonT();
-  const { can, profile } = useStaff();
+  const { can, profile, roles } = useStaff();
   const tg = useT(COHERENCE_MESSAGES);
   const [closed, setClosed] = useState<Ok<'closeCashSession'> | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -69,6 +71,16 @@ function Detail({ eventId, cashSessionId }: { eventId: string; cashSessionId: st
     },
   );
   const failure = close.state.failure;
+  const open = q.data?.status === 'OPEN' && closed === null;
+  // ADR-422 : le comptage ne se fait ici que si le terminal de la session est révoqué. L'API juge de nouveau.
+  const canCount = roles.has('SUPERVISOR') && can('countCashSession');
+  const deviceId = q.data?.device_id;
+  const device = useQuery({
+    queryKey: ['getDevice', deviceId],
+    queryFn: () => bffGet<Ok<'getDevice'>>('getDevice', { device_id: deviceId! }),
+    enabled: open && canCount && Boolean(deviceId),
+  });
+  const revoked = open && canCount && device.data?.status === 'REVOKED';
   const error = q.error ?? event.error;
   const s = closed ?? q.data;
   const ev = event.data;
@@ -147,6 +159,19 @@ function Detail({ eventId, cashSessionId }: { eventId: string; cashSessionId: st
           </CardContent>
         </Card>
       ) : null}
+      {s && ev ? (
+        <OtherLines lines={s.other_lines} closed={s.status === 'CLOSED'} currency={ev.currency} />
+      ) : null}
+      {device.error && open ? (
+        <ErrorBanner error={device.error} onRetry={() => void device.refetch()} />
+      ) : null}
+      {revoked && ev ? (
+        <CashCountForm
+          cashSessionId={cashSessionId}
+          currency={ev.currency}
+          onCounted={() => void q.refetch()}
+        />
+      ) : null}
       {s && ev && s.status === 'OPEN' && s.last_count && can('closeCashSession') ? (
         <div className="mt-4 max-w-2xl space-y-3">
           {confirming ? (
@@ -189,16 +214,18 @@ function Detail({ eventId, cashSessionId }: { eventId: string; cashSessionId: st
           ) : null}
           {failure && !close.state.needsReauth ? (
             <Banner tone={failure.status === 409 || failure.status === 403 ? 'warn' : 'danger'}>
-              {failure.status === 409
-                ? t('cash.close.conflict')
-                : failure.status === 403
-                  ? t('cash.close.forbidden')
-                  : messageForFailure(failure, tc)}
+              {failure.code === 'OTHER_COUNT_MISSING'
+                ? t('cash.close.otherCountMissing')
+                : failure.status === 409
+                  ? t('cash.close.conflict')
+                  : failure.status === 403
+                    ? t('cash.close.forbidden')
+                    : messageForFailure(failure, tc)}
             </Banner>
           ) : null}
         </div>
       ) : null}
-      {s && s.status === 'OPEN' && !s.last_count && can('closeCashSession') ? (
+      {s && s.status === 'OPEN' && !s.last_count && !revoked && can('closeCashSession') ? (
         <Banner tone="info" className="mt-4 max-w-2xl">
           {t('cash.close.notCounted')}
         </Banner>

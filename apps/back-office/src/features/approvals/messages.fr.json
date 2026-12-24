@@ -279,5 +279,16 @@
   "value.GROSS": "Montant brut",
   "value.NET_OF_REFUNDS": "Net des remboursements",
   "value.IN_POOL": "Prélevée dans la cagnotte",
-  "value.INVOICED": "Facturée"
+  "value.INVOICED": "Facturée",
+  "action.OTHER_PAYMENT_LOSS": "Perte d'un achat « Autre »",
+  "effect.OTHER_PAYMENT_LOSS": "La perte est écrite au grand livre et portée au payeur des écarts ; l'achat quitte la liste des achats sans ligne de relevé.",
+  "field.other_payment_id": "Achat « Autre »",
+  "field.payout_delay": "Délai de versement (jours)",
+  "field.payout_day_type": "Type de jours du délai",
+  "field.default_payout_delay": "Délai de versement par défaut (jours)",
+  "field.default_payout_day_type": "Type de jours par défaut",
+  "field.payout_delay_max": "Délai de versement maximal (jours)",
+  "value.LEGAL": "Compte légal",
+  "value.BUSINESS": "Jours ouvrés",
+  "value.CALENDAR": "Jours calendaires"
 }

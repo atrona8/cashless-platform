@@ -122,6 +122,11 @@ INSERT INTO m9b VALUES
  ('ops_claim_deliveries(text,integer)', false, 'cashless_notifier'), ('ops_finish_delivery(uuid,text,text)', false, 'cashless_notifier'),
  ('ops_closing_conditions_met(uuid,event_status)', false, NULL),
  ('ops_notify_recipients(event,text,text,integer,text,text,uuid,timestamptz)', false, NULL),
+ -- mission RS (0140, 0141) : versements dus et alerte d'enrôlement (cashless_maint) ; reprise des
+ -- rappels, appelée par la seule migration
+ ('ops_prepare_due_payouts(timestamptz)', false, 'cashless_maint'),
+ ('ops_enrollment_failure_alerts(timestamptz)', false, 'cashless_maint'),
+ ('ops_reminder_realign(timestamptz)', false, NULL),
  -- internes et fonctions de déclencheur : exécutables par personne
  ('refund_deposit(uuid,uuid,uuid,uuid)', false, NULL), ('closing_new_conditions(uuid,event_status)', false, NULL),
  ('statement_import_scope_guard()', true, NULL), ('external_statement_line_scope_guard()', true, NULL),
@@ -129,9 +134,10 @@ INSERT INTO m9b VALUES
  ('payout_scope_guard()', true, NULL), ('payout_transition_guard()', true, NULL), ('payout_no_delete()', true, NULL),
  ('account_mapping_scope_guard()', true, NULL),
  ('account_mapping_append_only()', true, NULL);
-SELECT is((SELECT count(*) FROM m9b WHERE grantee = 'cashless_maint'), 15::bigint, 'cashless_maint : quinze ops_* (14m : ops_issue_closing_reminders)');
-SELECT is((SELECT count(*) FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND proname LIKE 'ops\_%'), 19::bigint,
-  'ops_* : aucune fonction de plus que les dix-neuf listées (14m : cinq ajoutées)');
+SELECT is((SELECT count(*) FROM m9b WHERE grantee = 'cashless_maint'), 17::bigint,
+  'cashless_maint : dix-sept ops_* (14m : ops_issue_closing_reminders ; RS : deux)');
+SELECT is((SELECT count(*) FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND proname LIKE 'ops\_%'), 22::bigint,
+  'ops_* : aucune fonction de plus que les vingt-deux listées (14m : cinq ; RS : trois)');
 
 CREATE TEMP TABLE r9b (r text PRIMARY KEY);
 INSERT INTO r9b VALUES ('cashless_app'), ('cashless_platform'), ('cashless_tagkeys'), ('cashless_perso'),

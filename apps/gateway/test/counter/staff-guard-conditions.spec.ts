@@ -68,7 +68,7 @@ async function condition(
     await gatewayTx.run((tx) =>
       authorizer.authorize(tx, expiredPrincipal(), {
         device: { deviceId: who.deviceId, serial: who.serial } as never,
-        route: o.route ?? 'createCashTopup',
+        route: o.route ?? 'createDeskTopup',
         citedSessionId: o.cited === undefined ? sessionId : o.cited,
       }),
     );
@@ -119,7 +119,7 @@ describe('chaque condition de R-20 échoue SEULE (appel direct de authorize)', (
     for (const route of ['createTap', 'getOfflineSnapshot', 'postDeviceHeartbeat', '']) {
       expect(await condition(device, { route })).toBe(0);
     }
-    for (const route of ['activateMedia', 'takeDeposit', 'createCashTopup']) {
+    for (const route of ['activateMedia', 'takeDeposit', 'createDeskTopup']) {
       expect(await condition(device, { route })).toBe('accepted');
     }
   });

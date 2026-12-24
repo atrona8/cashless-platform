@@ -25,6 +25,8 @@ export interface DeviceIdentityPort {
    * journal (la garde refera l'identification complète et journalisera). Absent : on ne peut pas filtrer.
    */
   preAuthenticate?(req: Request): Promise<boolean>;
+  /** Même filtre que `preAuthenticate`, qui rend en plus le terminal prouvé (pour juger la session de la personne). */
+  preIdentify?(req: Request): Promise<DeviceClaims | null>;
 }
 
 /** Terminal de la requête, tel que la base le connaît (jamais tel que la requête le déclare). */

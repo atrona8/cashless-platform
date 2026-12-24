@@ -3,10 +3,13 @@
 // tout entière le contrôle préalable, n'écrit que 10 refus et une trace RATE_LIMITED (verrous du
 // code pris avant le contrôle, dans la transaction qui écrit). N-c : la limite par adresse vaut
 // pour un /64 IPv6. N-a : la trace RATE_LIMITED nomme la limite franchie (`limit`).
+// Mission RS (WP17) : aligné sur la SPEC §4.2 (ADR-412, ADR-411) : 6 refus par code au lieu de 10,
+// réglable de 3 à 10
+// par le prestataire (ses codes encore ouverts).
 // Isolation (relecture de WP14, N1) : adresses tirées dans 2001:db8::/32 (documentation), un /48
 // par exécution, et codes neufs ; la suite n'efface que ses propres essais.
 import 'reflect-metadata';
-import { createHmac, randomInt } from 'node:crypto';
+import { createHmac, randomInt, randomUUID } from 'node:crypto';
 import { loadConfig } from '../../../src/config/config';
 import { startHttpsApp, type HttpsTestApp } from '../../support/app';
 import { withOwner } from '../../support/db';
@@ -71,7 +74,7 @@ describe('limites d’enrôlement : rafale simultanée, /64 IPv6 (ADR-117)', () 
     await api?.close();
   });
 
-  it('N-b : rafale simultanée sur un code fuité → 10 refus et une trace RATE_LIMITED', async () => {
+  it('N-b : rafale simultanée sur un code fuité → 6 refus et une trace RATE_LIMITED', async () => {
     const code = await createEnrollmentCode(server, w.operatorAdminA.token, {
       event_id: w.ids.eventA,
     });
@@ -85,7 +88,7 @@ describe('limites d’enrôlement : rafale simultanée, /64 IPv6 (ADR-117)', () 
       'SELECT result FROM device_enrollment_attempt WHERE code_hash = $1',
       [hash],
     );
-    expect(attempts).toHaveLength(11);
+    expect(attempts).toHaveLength(7);
     expect(attempts.filter((a) => a.result === 'RATE_LIMITED')).toHaveLength(1);
     const codeId = (
       await ownerRows<{ id: string }>(
@@ -94,7 +97,7 @@ describe('limites d’enrôlement : rafale simultanée, /64 IPv6 (ADR-117)', () 
       )
     )[0]!.id;
     const lines = await audits(`after->>'enrollment_code_id' = $1`, [codeId]);
-    expect(lines).toHaveLength(11);
+    expect(lines).toHaveLength(7);
     expect(lines.every((a) => a.operator_id === w.ops.a)).toBe(true);
     const limited = lines.filter((a) => a.after.result === 'RATE_LIMITED');
     expect(limited).toHaveLength(1);
@@ -105,6 +108,29 @@ describe('limites d’enrôlement : rafale simultanée, /64 IPv6 (ADR-117)', () 
       [codeId],
     );
     expect(used[0]!.used_at).toBeNull();
+  }, 60_000);
+
+  it('réglage du prestataire : 2 et 11 refusés (422) ; à 3, le 4e essai d’un code ouvert est refusé', async () => {
+    const publish = (value: number) =>
+      postJson(
+        server,
+        `/operators/${w.ops.a}/config-versions`,
+        { settings: { enrollment_max_failures_per_hour: value } },
+        { authorization: `Bearer ${w.operatorAdminA.token}`, 'idempotency-key': randomUUID() },
+      );
+    for (const value of [2, 11]) expect((await publish(value)).status).toBe(422);
+    expect((await publish(3)).status).toBe(201);
+    try {
+      const code = await createEnrollmentCode(server, w.operatorAdminA.token, {
+        event_id: w.ids.eventA,
+      });
+      hashOf(code);
+      const statuses: number[] = [];
+      for (let i = 0; i < 4; i += 1) statuses.push((await refuse(code, v6(0x300 + i, 1))).status);
+      expect(statuses).toEqual([400, 400, 400, 429]);
+    } finally {
+      expect((await publish(6)).status).toBe(201);
+    }
   }, 60_000);
 
   it('N-c : 30 refus depuis un /64 IPv6 → 429 dans tout le /64, pas ailleurs', async () => {

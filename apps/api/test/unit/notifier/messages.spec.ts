@@ -46,4 +46,30 @@ describe('messages', () => {
     expect(() => backOfficeBase('https://u:p@bo.exemple.sn', false)).toThrow();
     expect(() => backOfficeBase('pas une adresse', false)).toThrow();
   });
+
+  it('espagnol : « de » et « el » se contractent, « la » reste entier', () => {
+    const text = (expected_step: string) =>
+      buildMessage(job({ locale: 'es', expected_step }), null).text;
+    expect(text('CLOSING')).toContain('pendiente del cierre.');
+    expect(text('CLOSED')).toContain('pendiente del cierre definitivo.');
+    expect(text('RECONCILING')).toContain('pendiente de la conciliación.');
+  });
+
+  it('cinq langues (mission RS) : rappel et escalade, étape traduite, lien de la langue', () => {
+    const expected = {
+      es: ['recordatorio', 'escalada', 'la liquidación'],
+      it: ['promemoria', 'sollecito', 'il regolamento'],
+      pt: ['lembrete', 'escalonamento', 'a liquidação'],
+    } as const;
+    for (const [locale, [reminder, escalation, step]] of Object.entries(expected)) {
+      const m = buildMessage(job({ locale, expected_step: 'SETTLING' }), 'https://bo.exemple.sn');
+      expect(m.subject).toContain(reminder);
+      expect(m.text).toContain(step);
+      expect(m.text).toContain(`/${locale}/notifications`);
+      expect([...m.sms].length).toBeLessThanOrEqual(SMS_MAX_LENGTH);
+      expect(buildMessage(job({ locale, kind: 'CLOSING_ESCALATION' }), null).subject).toContain(
+        escalation,
+      );
+    }
+  });
 });

@@ -194,8 +194,7 @@ export class MediaActivationService {
     }
     if (deposit === 0n && method !== null)
       throw validation('deposit_payment : aucune caution prévue');
-    const session =
-      deposit > 0n ? requireUsableSession(device, ctx.staff.session, undefined) : null;
+    const session = deposit > 0n ? requireUsableSession(device, ctx.staff, undefined) : null;
     if (session !== null && session.cash_account_id === null) {
       throw conflictState('CASH_SESSION_WITHOUT_ACCOUNT');
     }

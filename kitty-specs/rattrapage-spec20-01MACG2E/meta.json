@@ -1,0 +1,37 @@
+{
+  "accept_commit": "a748a2346813a40701ad3f89b023b0ad5d1c8997",
+  "acceptance_history": [
+    {
+      "accept_commit": "a748a2346813a40701ad3f89b023b0ad5d1c8997",
+      "acceptance_mode": "local",
+      "accepted_at": "2026-12-22T22:08:50.066633+00:00",
+      "accepted_by": "xaamga",
+      "accepted_from_commit": "36143f92e979cf58842e433d6e22bc71b21caf0e"
+    }
+  ],
+  "acceptance_mode": "local",
+  "accepted_at": "2026-12-22T22:08:50.066633+00:00",
+  "accepted_by": "xaamga",
+  "accepted_from_commit": "36143f92e979cf58842e433d6e22bc71b21caf0e",
+  "baseline_merge_commit": "cbf9e9f21d8237947317290ab46608d7d6262f9e",
+  "change_mode": "bulk_edit",
+  "coordination_branch": "kitty/mission-rattrapage-spec20-01MACG2E",
+  "created_at": "2026-12-21T14:28:44.409210+00:00",
+  "flattened": false,
+  "friendly_name": "Rattrapage de la SPEC 2.0 (mission RS)",
+  "merged_at": "2026-12-22T22:23:58.380672+00:00",
+  "merged_commit": "c1b6b9efd409d1cc1883f28f0f07b43f5eba2741",
+  "mid8": "01MACG2E",
+  "mission_id": "01MACG2EM9BWS64QGW37PWCY3B",
+  "mission_number": 29,
+  "mission_slug": "rattrapage-spec20-01MACG2E",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "Le tri du 18/12/2026 a gardé des restes des missions C, D, F et G de la SPEC 2.0. Le porteur les regroupe en une mission, code compris, avant le modèle d'argent unique, et adopte la règle qui met la SPEC au-dessus des tests (ADR-411, ADR-412).",
+  "purpose_tldr": "Finir ce que la SPEC 2.0 a laissé : guichet « Autre », caution, versements, rappels de clôture, et aligner tests et code sur la SPEC.",
+  "slug": "rattrapage-spec20-01MACG2E",
+  "source_description": "Mission RS (PROMPTS-A-ENVOYER.md), décisions du porteur du 21/12/2026, ADR-411 et ADR-412 ; reprend guichet-deux-detenteurs-01M9K9KD.",
+  "target_branch": "feat/rattrapage-spec20",
+  "topology": "coord",
+  "vcs": "git"
+}

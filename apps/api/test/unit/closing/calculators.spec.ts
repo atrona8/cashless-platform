@@ -58,7 +58,7 @@ function context(
 const bases =
   (topups: string, media: string): Handler =>
   (sql) => {
-    if (sql.includes("t.type IN ('TOPUP', 'TOPUP_CASH')")) return [{ v: topups }];
+    if (sql.includes("t.type IN ('TOPUP', 'TOPUP_CASH', 'TOPUP_OTHER')")) return [{ v: topups }];
     if (sql.includes('media_assignment')) return [{ n: media }];
     return undefined;
   };

@@ -53,5 +53,16 @@
   "combo.empty": "No choice available.",
   "list.filter.all": "All countries",
   "prov.rules.taxes": "Taxes of the country",
-  "prov.unknown": "Unlisted field"
+  "prov.unknown": "Unlisted field",
+  "detail.payout": "Payout delay",
+  "field.defaultPayoutDelay": "Default payout delay (days)",
+  "field.defaultPayoutDayType": "Default day type",
+  "field.payoutDelayMax": "Maximum payout delay (days)",
+  "dayType.BUSINESS": "Business days",
+  "dayType.CALENDAR": "Calendar days",
+  "dayType.provisional": "Provisional value (business days)",
+  "version.delayHint": "From 0 to 365 days. The default delay cannot exceed the maximum.",
+  "create.delayHint": "From 0 to 365 days. Empty: provisional value (3 days, maximum 30).",
+  "invalid.delay": "Enter a whole number of days from 0 to 365.",
+  "invalid.delayAboveMax": "The default delay cannot exceed the maximum delay."
 }

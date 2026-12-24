@@ -18,7 +18,7 @@
 | MCH Commerçant | 8 | 0 | 0 | 8 |
 | **Total maquettes** | 72 | 6 | 0 | 78 |
 
-Entrées hors maquette (pages servies sans écran équivalent) : 17.
+Entrées hors maquette (pages servies sans écran équivalent) : 18.
 
 ## COM Communs
 
@@ -54,7 +54,7 @@ Entrées hors maquette (pages servies sans écran équivalent) : 17.
 
 | Id | Titre | Classement | Thème du menu | Route actuelle | Opérations | Manques |
 | --- | --- | --- | --- | --- | --- | --- |
-| OPE-01 | Tableau de bord du partenaire | servi | Accueil | `/[locale]/dashboard` | `getOperatorDashboard` | — |
+| OPE-01 | Tableau de bord du partenaire | servi | Accueil | `/[locale]/dashboard` | `getOperatorDashboard`, `getEvent`, `listPayouts` | — |
 | OPE-02 | Organisateurs | servi | Personnes | `/[locale]/organizers` | `listOrganizers`, `createOrganizer` | — |
 | OPE-03 | Nouvel organisateur | servi | — | — | `createOrganizer` | — |
 | OPE-04 | Fiche d’un organisateur | servi | — | `/[locale]/organizers/[organizerId]` | `getOrganizer`, `listOrganizerContracts`, `listUsers`, `createStaffAccount`, `createStaffInvitation`, `sendUserInvitation`, `grantRole`, `revokeRole`, `disableUser`, `enableUser` | — |
@@ -97,7 +97,7 @@ Entrées hors maquette (pages servies sans écran équivalent) : 17.
 | ORG-18 | Versements de l’organisateur | servi | Argent | — | `listPayoutEntitlements`, `listPayouts`, `requestPayoutBatch`, `exportPayoutBatch` | — |
 | ORG-19 | Relevés et exports | servi | Argent | — | `getPartyStatement`, `exportAccounting` | — |
 | ORG-21 | Identifications des clients de l'événement | servi | Terrain | — | `listKycVerifications`, `revokeKycVerification` | — |
-| ORG-22 | Rapprochement des relevés | servi | Argent | — | `importAccountStatement`, `listStatementLines`, `matchStatementLine`, `getLedgerReconciliation`, `getEventRemainingBalances` | — |
+| ORG-22 | Rapprochement des relevés | servi | Argent | — | `importAccountStatement`, `listStatementLines`, `matchStatementLine`, `getLedgerReconciliation`, `getEventRemainingBalances`, `listOtherPaymentGaps`, `getOtherPaymentReceipt`, `requestOtherPaymentLoss` | — |
 | ORG-23 | Dépôts d'espèces en banque | servi | Argent | `/[locale]/cash-deposits` | `listCashDeposits`, `requestCashDeposit` | — |
 | ORG-24 | Vendeurs de l’organisateur | servi | Personnes | `/[locale]/vendors` | `listVendors`, `getVendor` | — |
 
@@ -112,7 +112,7 @@ Entrées hors maquette (pages servies sans écran équivalent) : 17.
 | SUP-06 | Bracelet : recherche et sortie de liste noire | partiel | Terrain | — | `searchMedia`, `requestMediaReinstatement` | servi par la recherche (BO-02) et la fiche bracelet (BO-04) ; pas d'écran dédié du superviseur |
 | SUP-07 | Personnel bloqué | servi | Terrain | `/[locale]/supervision/blocked-vendors` | `listEventBlockedVendors` | — |
 | SUP-08 | Ventes : demander une annulation | servi | Argent | `/[locale]/events/[eventId]/sale-reversal-requests` | `listEventSaleReversalRequests`, `validateSaleReversalRequest`, `refuseSaleReversalRequest` | — |
-| SUP-09 | Sessions de caisse | servi | Argent | — | `listCashSessions`, `getCashSession`, `closeCashSession` | — |
+| SUP-09 | Sessions de caisse | servi | Argent | — | `listCashSessions`, `getCashSession`, `countCashSession`, `closeCashSession` | — |
 | SUP-10 | Portefeuille d'un festivalier | servi | Terrain | `/[locale]/customers` | `searchCustomerByPhone`, `getWalletOverview`, `getMediaAdmin`, `blacklistMedia`, `reportMediaLost`, `recoverMedia` | — |
 
 ## MCH Commerçant
@@ -143,12 +143,13 @@ Entrées hors maquette (pages servies sans écran équivalent) : 17.
 | BO-09 | Moyens de paiement (PSP) | Réglages | `/[locale]/psp` | `listPspConfigurations` | settings 2 (OPE, ORG) |
 | BO-10 | PSP d'un organisateur | — | `/[locale]/psp/[organizerId]` | `listPspConfigurations`, `listOrganizers`, `createPspConfiguration`, `storePspSecret`, `listApprovalRequests` | — |
 | BO-11 | Configuration PSP | — | `/[locale]/psp/config/[pspConfigId]` | `getPspConfiguration`, `requestPspConfigurationChange` | — |
-| BO-12 | Finances d'un événement | — | `/[locale]/finance/[eventId]` | `getPartyStatement`, `getEventRemainingBalances`, `listCashSessions`, `listPayoutEntitlements`, `listPayouts`, `getLedgerReconciliation`, `exportAccounting`, `listStatementLines`, `importAccountStatement`, `matchStatementLine` | — |
+| BO-12 | Finances d'un événement | — | `/[locale]/finance/[eventId]` | `getPartyStatement`, `getEventRemainingBalances`, `listCashSessions`, `listPayoutEntitlements`, `listPayouts`, `getLedgerReconciliation`, `exportAccounting`, `listStatementLines`, `importAccountStatement`, `matchStatementLine`, `listOtherPaymentGaps`, `getOtherPaymentReceipt`, `requestOtherPaymentLoss` | — |
 | BO-13 | Session de caisse | — | `/[locale]/finance/[eventId]/cash/[cashSessionId]` | `getCashSession` | — |
 | BO-14 | Mes événements | Accueil | `/[locale]/merchant` | `listMerchantEvents` | main 0 (MCH) |
 | BO-15 | Redevance de la plateforme (vue du partenaire) | Argent | `/[locale]/royalty` | `listRoyaltyLines`, `getRoyaltyContestDelay`, `confirmRoyaltyPayment`, `contestRoyaltyLine` | money 1 (OPE) |
 | BO-16 | Choix des moyens de paiement de l’événement | — | `/[locale]/events/[eventId]/psp` | `getEventPspSelections`, `setEventPspSelection` | fondu dans ORG-20 |
 | BO-17 | Relevé du commerçant pour un événement | Argent | `/[locale]/merchant/events/[eventId]/statement` | `getPartyStatement` | money 1 (MCH) |
+| BO-18 | Versements des partenaires | Argent | `/[locale]/platform/payouts` | `listPayouts`, `validatePayout`, `blockPayout`, `unblockPayout`, `confirmPayout`, `validatePayoutResult`, `rejectPayoutResult`, `listOperators`, `listEvents`, `getOperatorPayoutJustification` | money 0 (PLT) |
 
 ## Opérations ou données absentes du contrat, ou écarts à signaler
 

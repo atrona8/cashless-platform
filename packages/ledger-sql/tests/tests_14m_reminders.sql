@@ -6,6 +6,12 @@
 -- SKIPPED sans configuration, secrets scellés seulement) et marquage lu.
 -- FOR UPDATE SKIP LOCKED : prouvé ici par le texte des deux fonctions (une session) ; la prise concurrente à deux connexions
 -- est rejouée par les tests Jest du lot WP05 / WP07.
+-- Aligné sur la SPEC §12.1 (ADR-414, ADR-411 ; mission RS, 0141) : CLOSING et RECONCILING rappelés
+-- 1 h, 6 h puis toutes les
+-- 24 h après l'entrée dans l'état, sans attendre les conditions ; e-mail et cloche seulement (les
+-- livraisons SMS et WHATSAPP
+-- de ces tests sont posées à la main). Cadence, escalade et réglages :
+-- tests_reminders_enrollment.sql.
 -- A FAIRE RELIRE PAR UNE PERSONNE (fonction DEFINER hors tenant, secrets scellés rendus au notifier).
 -- Lancer : pg_prove -d <base> tests/tests_14m_reminders.sql (base migrée, roles.sql et post-roles.sql rejoués).
 \set ON_ERROR_STOP 1
@@ -76,7 +82,9 @@ SELECT is(pg_temp.rem('14be01', 'CLOSING'), 'LIVE_OVERDUE|1|false|-', 'rappel 1 
 SELECT is((SELECT string_agg(recipient_user_id::text, ',' ORDER BY recipient_user_id) FROM staff_notification WHERE event_id = pg_temp.id('14be01')),
   pg_temp.id('14f001') || ',' || pg_temp.id('14f002'), 'destinataires : ni retiré (f03), ni désactivé (f04), ni superviseur, ni autre prestataire');
 SELECT is((SELECT count(*)::int FROM notification_delivery d JOIN staff_notification n ON n.id = d.notification_id
-            WHERE n.event_id = pg_temp.id('14be01') AND d.status = 'PENDING' AND d.attempts = 0), 6, 'trois livraisons PENDING (EMAIL, SMS, WHATSAPP) par notification (migration 0122)');
+            WHERE n.event_id = pg_temp.id('14be01') AND d.status = 'PENDING' AND d.attempts = 0 AND
+                d.channel = 'EMAIL'), 2,
+                'une livraison PENDING, EMAIL, par notification (ADR-414)');
 SELECT is(pg_temp.run('2026-06-01 13:00:00+00'), 0, 'passage rejoué à la même seconde : aucune notification de plus (idempotence)');
 SELECT is(pg_temp.run('2026-06-01 18:59:59+00'), 0, 'une seconde avant +6 h : aucun rappel');
 SELECT is(pg_temp.run('2026-06-01 19:00:00+00'), 2, 'à +6 h pile : rappel 2');
@@ -95,19 +103,26 @@ SELECT is(pg_temp.cnt('14be01', 'CLOSING_ESCALATION'), 2, 'escalade UNIQUE par �
 SELECT is(pg_temp.rem('14be01', 'CLOSING'), 'LIVE_OVERDUE|5|true|-', 'cinq rappels, escalade unique');
 SELECT is((SELECT count(*)::int FROM event_reminder WHERE event_id = pg_temp.id('14be02')), 0, 'LIVE sans fin prévue : aucun rappel');
 
--- 3. Étape suivante prête : un rappel par jour ; étape atteinte : résolu, jamais rouvert -------------------------------------------
+-- 3. CLOSING : rappels depuis l'entrée (1 h, 6 h, puis 24 h) ; étape atteinte : résolu, jamais rouv
 UPDATE event SET status = 'CLOSED' WHERE id = pg_temp.id('14be01');   -- fige le premier événement (résolu au prochain passage)
 UPDATE event SET status = 'CLOSING' WHERE id = pg_temp.id('14be03');
-SELECT is(pg_temp.run('2026-06-03 00:00:00+00'), 2, 'CLOSING, conditions de RECONCILING remplies : premier rappel immédiat (f01, f02)');
-SELECT is(pg_temp.rem('14be03', 'RECONCILING'), 'NEXT_STEP_READY|1|false|-', 'rappel 1 : NEXT_STEP_READY');
+INSERT INTO event_status_history (operator_id, event_id, from_status, to_status, actor_id,
+    changed_at)
+VALUES (pg_temp.id('14ba01'), pg_temp.id('14be03'), 'LIVE', 'CLOSING', pg_temp.id('14f001'),
+    '2026-06-02 23:00:00+00');
+SELECT is(pg_temp.run('2026-06-03 00:00:00+00'), 2,
+    'CLOSING, entrée + 1 h : premier rappel (f01, f02)');
+SELECT is(pg_temp.rem('14be03', 'RECONCILING'), 'STATE_OVERDUE|1|false|-',
+    'rappel 1 : STATE_OVERDUE');
 SELECT is(pg_temp.rem('14be01', 'CLOSING'), 'LIVE_OVERDUE|5|true|CLOSED', 'événement CLOSED : rappel résolu (CLOSED)');
-SELECT is(pg_temp.run('2026-06-03 23:59:59+00'), 0, 'une seconde avant +1 jour : rien');
-SELECT is(pg_temp.run('2026-06-04 00:00:00+00'), 2, 'à +1 jour pile : rappel 2');
+SELECT is(pg_temp.run('2026-06-03 04:59:59+00'), 0, 'une seconde avant entrée + 6 h : rien');
+SELECT is(pg_temp.run('2026-06-03 05:00:00+00'), 2, 'à entrée + 6 h : rappel 2');
 SELECT is((SELECT next_due_at - last_sent_at FROM event_reminder WHERE event_id = pg_temp.id('14be03') AND expected_step = 'RECONCILING'),
-  interval '1 day', 'cadence de l''étape suivante : un jour exactement');
+  interval '1 day', 'ensuite : 24 h exactement');
 UPDATE event SET status = 'RECONCILING' WHERE id = pg_temp.id('14be03');
 SELECT ok(pg_temp.run('2026-06-04 00:00:01+00') >= 0, 'passage après l''atteinte de l''étape');
-SELECT is(pg_temp.rem('14be03', 'RECONCILING'), 'NEXT_STEP_READY|2|false|STEP_REACHED', 'étape atteinte : rappel résolu (STEP_REACHED)');
+SELECT is(pg_temp.rem('14be03', 'RECONCILING'), 'STATE_OVERDUE|2|false|STEP_REACHED',
+    'étape atteinte : rappel résolu (STEP_REACHED)');
 SELECT ok(pg_temp.run('2026-06-20 00:00:00+00') >= 0, 'passage ultérieur');
 SELECT is((SELECT reminder_count FROM event_reminder WHERE event_id = pg_temp.id('14be03') AND expected_step = 'RECONCILING'), 2,
   'rappel résolu : jamais rouvert, plus aucun rappel');
@@ -115,6 +130,15 @@ SELECT is((SELECT count(*)::int FROM staff_notification WHERE event_id = pg_temp
   'quatre notifications (deux rappels, deux personnes) pour l''étape RECONCILING');
 
 -- 4. Livraisons : bail, tentatives, attente croissante, configuration absente (prestataire A) ---------------------------------------
+-- ADR-414 : les rappels ne créent plus de SMS ni de WhatsApp ; ces canaux restent pris par le
+-- notifier : posés ici.
+CREATE FUNCTION pg_temp.other_channels() RETURNS void LANGUAGE sql AS $$
+  INSERT INTO notification_delivery (operator_id, notification_id, channel)
+  SELECT n.operator_id, n.id, c FROM staff_notification n CROSS JOIN unnest(ARRAY['SMS',
+      'WHATSAPP']) c
+  ON CONFLICT DO NOTHING
+$$;
+SELECT pg_temp.other_channels();
 SELECT ok((SELECT prosrc LIKE '%FOR UPDATE OF x SKIP LOCKED%' FROM pg_proc WHERE proname = 'ops_claim_deliveries'),
   'ops_claim_deliveries : FOR UPDATE SKIP LOCKED');
 SELECT ok((SELECT prosrc LIKE '%FOR UPDATE SKIP LOCKED%' FROM pg_proc WHERE proname = 'ops_issue_closing_reminders'),
@@ -143,6 +167,7 @@ VALUES (pg_temp.id('14ba02'), 'FAKE_A', 'BSMS', 'enc:v1:k1:secret-sms-scelle', n
 UPDATE app_user SET phone = '+221700000011' WHERE id = pg_temp.id('14f011');
 SELECT ok(pg_temp.run('2026-07-05 13:00:00+00') >= 1, 'passage : B est rappelé (A aussi : e03, étape SETTLING prête)');
 SELECT is(pg_temp.cnt('14be04'), 1, 'B : un rappel à son ORGANIZER_ADMIN (f11)');
+SELECT pg_temp.other_channels();
 CREATE TEMP TABLE jobs AS SELECT * FROM ops_claim_deliveries('w2', 10);
 SELECT is((SELECT count(*)::int FROM jobs WHERE channel <> 'WHATSAPP'), 2, 'deux livraisons rendues (e-mail et SMS)');
 SELECT is((SELECT count(*)::int FROM jobs WHERE channel = 'WHATSAPP' AND recipient_phone IS NOT NULL AND recipient_email IS NULL
@@ -203,24 +228,29 @@ SELECT ok(pg_temp.run('2026-07-07 00:00:00+00') >= 0, 'passage avec app.operator
 SELECT is(current_setting('app.operator_id', true), pg_temp.id('14ba02')::text, 'app.operator_id de l''appelant remis après le passage');
 SELECT set_config('app.operator_id', '', true);
 
--- 7. Branche SYNC_DEADLINE (ajout du relecteur) : RECONCILING, conditions de SETTLING non remplies, date limite de synchronisation
---    (fin prévue + 72 h) atteinte : un rappel par jour sur l'étape SETTLING. closing_new_conditions est redéfinie ici (annulé par
---    ROLLBACK) pour rendre une condition non remplie sans monter un grand livre complet.
+-- 7. Conditions non remplies (closing_new_conditions redéfinie ici, annulé par ROLLBACK) :
+-- RECONCILING est rappelé quand même,
+--    depuis l'entrée dans l'état ; REFUND_WINDOW garde la règle de 0118 (rappel seulement quand
+--    l'étape suivante est prête).
 CREATE OR REPLACE FUNCTION closing_new_conditions(p_event uuid, p_to event_status)
 RETURNS TABLE (code text, met boolean, detail text) LANGUAGE sql AS
   $$ SELECT 'FIXTURE_UNMET'::text, false, 'condition non remplie (fixture)'::text $$;
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id, funds_holder, status, ends_at) VALUES
- (pg_temp.id('14be05'), pg_temp.id('14ba01'), pg_temp.id('14bb01'), 'Synchro', 'XOF', 'Africa/Dakar', pg_temp.id('14bc01'), 'ORGANIZER', 'RECONCILING', '2026-08-01 12:00:00+00');
-SELECT is(pg_temp.cnt('14be05'), 0, 'SYNC_DEADLINE : aucune notification avant le passage');
-SELECT ok(pg_temp.run('2026-08-04 11:59:59+00') >= 0, 'passage une seconde avant la date limite');
-SELECT is(pg_temp.cnt('14be05'), 0, 'avant la date limite et conditions non remplies : aucun rappel');
-SELECT ok(pg_temp.run('2026-08-04 12:00:00+00') >= 0, 'passage à la date limite');
-SELECT is(pg_temp.rem('14be05', 'SETTLING'), 'SYNC_DEADLINE|1|false|-', 'à la date limite : rappel 1, SYNC_DEADLINE, étape SETTLING');
+ (pg_temp.id('14be05'), pg_temp.id('14ba01'), pg_temp.id('14bb01'), 'Synchro', 'XOF',
+     'Africa/Dakar', pg_temp.id('14bc01'), 'ORGANIZER', 'RECONCILING', '2026-08-01 12:00:00+00'),
+ (pg_temp.id('14be06'), pg_temp.id('14ba01'), pg_temp.id('14bb01'), 'Fenêtre', 'XOF',
+     'Africa/Dakar', pg_temp.id('14bc01'), 'ORGANIZER', 'REFUND_WINDOW', '2026-08-01 12:00:00+00');
+INSERT INTO event_status_history (operator_id, event_id, from_status, to_status, actor_id,
+    changed_at)
+VALUES (pg_temp.id('14ba01'), pg_temp.id('14be05'), 'CLOSING', 'RECONCILING', pg_temp.id('14f001'),
+    '2026-08-02 00:00:00+00');
+SELECT ok(pg_temp.run('2026-08-02 00:59:59+00') >= 0, 'passage une seconde avant entrée + 1 h');
+SELECT is(pg_temp.cnt('14be05'), 0, 'avant entrée + 1 h : aucun rappel');
+SELECT ok(pg_temp.run('2026-08-02 01:00:00+00') >= 0, 'passage à entrée + 1 h');
+SELECT is(pg_temp.rem('14be05', 'SETTLING'), 'STATE_OVERDUE|1|false|-',
+    'rappel 1, conditions non remplies, étape SETTLING');
 SELECT is(pg_temp.cnt('14be05'), 2, 'rappel aux deux ORGANIZER_ADMIN actifs (f01, f02)');
-SELECT ok(pg_temp.run('2026-08-05 11:59:59+00') >= 0, 'passage une seconde avant +1 jour');
-SELECT is(pg_temp.cnt('14be05'), 2, 'un rappel par jour : rien avant +1 jour');
-SELECT ok(pg_temp.run('2026-08-05 12:00:00+00') >= 0, 'passage à +1 jour');
-SELECT is(pg_temp.rem('14be05', 'SETTLING'), 'SYNC_DEADLINE|2|false|-', 'à +1 jour : rappel 2');
+SELECT is(pg_temp.cnt('14be06'), 0, 'REFUND_WINDOW, conditions non remplies : aucun rappel');
 
 SELECT * FROM finish();
 ROLLBACK;

@@ -33,7 +33,7 @@ export const SERVED_OPERATION_IDS = [
   'createPayment',
   'getPayment',
   'reversePayment',
-  'createCashTopup',
+  'createDeskTopup',
   'getOfflineSnapshot',
   'ackOfflineSnapshot',
   'submitOfflineBatch',

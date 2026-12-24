@@ -17,6 +17,7 @@ import { PartyLabel, PayeeLabel } from '@/features/payouts/payee-label';
 import { kindsByParty, payoutGate, type PayoutGate } from '@/features/payouts/payout-roles';
 import { COHERENCE_MESSAGES } from '@/features/coherence/messages';
 import { ReasonNote } from '@/features/coherence/reason-note';
+import { PlatformModelPayouts } from '@/features/payouts/platform-model';
 import { PendingBatchBanner, type PendingBatch } from '@/features/payouts/pending-banner';
 import { useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
@@ -29,6 +30,8 @@ type Entitlement = components['schemas']['PayoutEntitlement'];
 type Payout = components['schemas']['Payout'];
 
 const STATUS_TONE: Record<Payout['status'], BadgeTone> = {
+  PREPARED: 'neutral',
+  BLOCKED: 'danger',
   INITIATED: 'warn',
   CONFIRMED: 'ok',
   FAILED: 'danger',
@@ -48,6 +51,15 @@ function useExhaust<T>(list: CursorList<T>): boolean {
  * Un lot demandé répond `202` : bandeau d'attente, jamais « versé ». Montants toujours ceux de l'API.
  */
 export function PayoutsTab({ event }: { event: FinanceEvent }) {
+  return event.funds_model === 'PLATFORM' ? (
+    <PlatformModelPayouts event={event} />
+  ) : (
+    <LegacyPayouts event={event} />
+  );
+}
+
+/** Grand livre ancien : chaque partie garde ses droits et ses lots (inchangé). */
+function LegacyPayouts({ event }: { event: FinanceEvent }) {
   const t = useT(financeMessages);
   const tp = useT(payoutsMessages);
   const tg = useT(COHERENCE_MESSAGES);
@@ -72,15 +84,18 @@ export function PayoutsTab({ event }: { event: FinanceEvent }) {
   const requestable = entComplete
     ? ent.items.filter((e) => payoutGate(roles, [e.party_kind]).ok)
     : [];
+  // Compte légal (sans titulaire) : nature lue avant tout identifiant.
+  const kindOf = (p: Payout) =>
+    p.beneficiary_party_id === null ? 'LEGAL' : kinds.get(p.beneficiary_party_id);
   const gateReason = (g: PayoutGate) => (g.ok ? null : tg(`payout.gate.${g.reason}`));
   const lotGate = (p: Payout): PayoutGate =>
-    !entComplete || !allPayComplete
+    !entComplete || !allPayComplete || p.approval_request_id === null
       ? { ok: false, reason: 'unknown' }
       : payoutGate(
           roles,
           allPay.items
             .filter((x) => x.approval_request_id === p.approval_request_id)
-            .map((x) => kinds.get(x.beneficiary_party_id)),
+            .map((x) => kindOf(x)),
         );
   const money = (minor: number, currency: string) => <Money minor={minor} currency={currency} />;
 
@@ -186,12 +201,7 @@ export function PayoutsTab({ event }: { event: FinanceEvent }) {
                 {
                   key: 'who',
                   header: t('payouts.beneficiary'),
-                  cell: (p) => (
-                    <PayeeLabel
-                      kind={kinds.get(p.beneficiary_party_id)}
-                      id={p.beneficiary_party_id}
-                    />
-                  ),
+                  cell: (p) => <PayeeLabel kind={kindOf(p)} id={p.beneficiary_party_id ?? ''} />,
                 },
                 {
                   key: 'amount',
@@ -235,7 +245,7 @@ export function PayoutsTab({ event }: { event: FinanceEvent }) {
                                 payout={p}
                                 gate={
                                   entComplete
-                                    ? payoutGate(roles, [kinds.get(p.beneficiary_party_id)])
+                                    ? payoutGate(roles, [kindOf(p)])
                                     : { ok: false, reason: 'unknown' }
                                 }
                                 label={tp('confirm.button')}
@@ -246,7 +256,7 @@ export function PayoutsTab({ event }: { event: FinanceEvent }) {
                                 }}
                               />
                             ) : null}
-                            {can('exportPayoutBatch') ? (
+                            {can('exportPayoutBatch') && p.approval_request_id !== null ? (
                               <ExportAction
                                 gate={lotGate(p)}
                                 payoutId={p.payout_id}

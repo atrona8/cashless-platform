@@ -53,5 +53,16 @@
   "combo.empty": "Nessuna scelta disponibile.",
   "list.filter.all": "Tutti i paesi",
   "prov.rules.taxes": "Imposte del paese",
-  "prov.unknown": "Campo non catalogato"
+  "prov.unknown": "Campo non catalogato",
+  "detail.payout": "Termine di versamento",
+  "field.defaultPayoutDelay": "Termine di versamento predefinito (giorni)",
+  "field.defaultPayoutDayType": "Tipo di giorni predefinito",
+  "field.payoutDelayMax": "Termine di versamento massimo (giorni)",
+  "dayType.BUSINESS": "Giorni lavorativi",
+  "dayType.CALENDAR": "Giorni di calendario",
+  "dayType.provisional": "Valore provvisorio (giorni lavorativi)",
+  "version.delayHint": "Da 0 a 365 giorni. Il termine predefinito non supera il massimo.",
+  "create.delayHint": "Da 0 a 365 giorni. Vuoto: valore provvisorio (3 giorni, massimo 30).",
+  "invalid.delay": "Inserisca un numero intero di giorni da 0 a 365.",
+  "invalid.delayAboveMax": "Il termine predefinito non può superare il termine massimo."
 }

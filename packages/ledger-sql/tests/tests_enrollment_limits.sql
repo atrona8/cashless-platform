@@ -6,6 +6,9 @@
 -- Les requêtes réellement simultanées sont prouvées par
 -- apps/api/test/integration/devices/enrollment-limits.spec.ts ; ici, des refus appelés sans le
 -- contrôle préalable de l'API jouent ceux d'une rafale qui l'a passé tout entière.
+-- Aligné sur la SPEC §4.2 (ADR-412, ADR-411 ; mission RS, 0141) : 6 refus par code et par heure au
+-- lieu de 10 (réglage du
+-- prestataire : tests_reminders_enrollment.sql).
 \set ON_ERROR_STOP 1
 \set QUIET 1
 BEGIN;
@@ -112,14 +115,14 @@ SELECT is(pg_temp.refuse(NULL, '2001:db8:30:1::abcd', 'RATE_LIMITED'), true,
   'adresse limitée : la trace RATE_LIMITED est écrite');
 SELECT is(pg_temp.refuse(pg_temp.h('code'), '10.30.4.' || n, 'CODE_INVALID'), true,
   'code : refus ' || n || ' écrit')
-  FROM generate_series(1, 10) n;
+  FROM generate_series(1, 6) n;
 SELECT is(pg_temp.refuse(pg_temp.h('code'), '10.30.4.99', 'RATE_LIMITED'), true,
   'code limité : la trace RATE_LIMITED est écrite');
 -- Les deux limites franchies par le même essai.
 SELECT pg_temp.refuse(pg_temp.h('double ' || (n % 2)), '10.30.5.1', 'CODE_INVALID')
-  FROM generate_series(1, 20) n;
+  FROM generate_series(1, 12) n;
 SELECT pg_temp.refuse(pg_temp.h('double ' || n), '10.30.5.1', 'CODE_INVALID')
-  FROM generate_series(2, 11) n;
+  FROM generate_series(2, 19) n;
 SELECT is(pg_temp.refuse(pg_temp.h('double 0'), '10.30.5.1', 'RATE_LIMITED'), true,
   'code et adresse limités : une trace');
 RESET ROLE;
@@ -139,8 +142,8 @@ SELECT set_config('app.operator_id', '', true);
 -- Code fuité : 25 refus « simultanés » (aucun contrôle préalable), chacun d'une adresse neuve.
 SELECT is(ARRAY(SELECT pg_temp.refuse(pg_temp.h('fuité'), '10.30.6.' || n, 'ATTESTATION_FAILED')
                   FROM generate_series(1, 25) n ORDER BY n),
-  array_fill(true, ARRAY[11]) || array_fill(false, ARRAY[14]),
-  'rafale sur un code fuité : 10 refus et une trace RATE_LIMITED écrits, rien ensuite');
+  array_fill(true, ARRAY[7]) || array_fill(false, ARRAY[18]),
+  'rafale sur un code fuité : 6 refus et une trace RATE_LIMITED écrits, rien ensuite');
 -- Adresse : 40 refus de codes inconnus distincts depuis une seule clé d'adresse.
 SELECT is(ARRAY(SELECT pg_temp.refuse(pg_temp.h('rafale ' || n), '2001:db8:30:7::' || to_hex(n),
                                       'CODE_INVALID')
@@ -150,8 +153,8 @@ SELECT is(ARRAY(SELECT pg_temp.refuse(pg_temp.h('rafale ' || n), '2001:db8:30:7:
 RESET ROLE;
 SELECT is((SELECT count(*)::int FROM audit_log
             WHERE action = 'DEVICE_ENROLLMENT_REFUSED' AND operator_id = pg_temp.id('30a001')
-              AND after->>'enrollment_code_id' = pg_temp.id('30f001')::text), 11,
-  'code fuité : 11 lignes d''audit dans la chaîne du prestataire, pas 25');
+              AND after->>'enrollment_code_id' = pg_temp.id('30f001')::text), 7,
+  'code fuité : 7 lignes d''audit dans la chaîne du prestataire, pas 25');
 SELECT is((SELECT array_agg(concat_ws(' ', after->>'result', after->>'limit', after->>'refusal')
                             ORDER BY id) FROM audit_log
             WHERE action = 'DEVICE_ENROLLMENT_REFUSED'
@@ -160,8 +163,8 @@ SELECT is((SELECT array_agg(concat_ws(' ', after->>'result', after->>'limit', af
   ARRAY['RATE_LIMITED code ATTESTATION_FAILED'],
   'code fuité : le refus au-delà de la limite s''écrit comme son franchissement (refusal gardé)');
 SELECT is((SELECT count(*)::int FROM device_enrollment_attempt
-            WHERE code_hash = pg_temp.h('fuité')), 11,
-  'code fuité : 11 essais');
+            WHERE code_hash = pg_temp.h('fuité')), 7,
+  'code fuité : 7 essais');
 SELECT is(cardinality(pg_temp.traces('2001:db8:30:7::1')), 31,
   'rafale depuis un /64 : 31 lignes d''audit');
 SELECT is((pg_temp.traces('2001:db8:30:7::1'))[31], 'RATE_LIMITED address CODE_INVALID',

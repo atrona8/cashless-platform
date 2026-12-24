@@ -1,4 +1,5 @@
 // Cas de la matrice x-roles : counter (mission routes-backoffice, WP10 ; interfaces.md §3, research D3).
+import { FAKE_DEVICE_MARKER } from '../../../support/fake-device';
 import type { XRolesCase } from './registry';
 
 export const cases: XRolesCase[] = [
@@ -6,12 +7,13 @@ export const cases: XRolesCase[] = [
   {
     operationId: 'countCashSession',
     device: true,
-    note: 'Le comptage est joué sur la session du SECOND terminal : un comptage réussi du SUPERVISOR rendrait ensuite sa clôture de la session principale impossible (« le fermeur ne compte pas », CL041).',
+    note: 'Le comptage est joué sur la session du SECOND terminal : un comptage réussi du SUPERVISOR rendrait ensuite sa clôture de la session principale impossible (« le fermeur ne compte pas », CL041). La personne seule (terminal révoqué, ADR-422) : `cash-sessions/revoked-count.spec.ts`.',
     validBody: true,
     prepare: (fx) => ({
       method: 'POST',
       path: `/cash-sessions/${fx.ids.other_cash_session_id}/counts`,
       terminal: 'other',
+      headers: FAKE_DEVICE_MARKER,
     }),
   },
   {

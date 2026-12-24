@@ -25,6 +25,7 @@ import {
 
 const BEARERS = ['ORGANIZER', 'OPERATOR'] as const;
 const FEE_BASES = ['GROSS', 'NET_OF_REFUNDS'] as const;
+const DAY_TYPES = ['BUSINESS', 'CALENDAR'] as const;
 
 export interface OrganizerContractTerms {
   offline_loss_bearer: (typeof BEARERS)[number];
@@ -32,6 +33,9 @@ export interface OrganizerContractTerms {
   breakage_organizer_bps: number;
   operator_fee_basis: (typeof FEE_BASES)[number];
   chargeback_bearer: (typeof BEARERS)[number];
+  /** Versement unique (ADR-413) : null = défaut du profil de législation. */
+  payout_delay: number | null;
+  payout_day_type: (typeof DAY_TYPES)[number] | null;
 }
 export type OrganizerContractInput = OrganizerContractTerms & { valid_from: string };
 export type OrganizerContractChanges = Partial<OrganizerContractTerms> & { valid_from: string };
@@ -50,6 +54,9 @@ function terms(body: Record<string, unknown>): Partial<OrganizerContractTerms> {
   set('breakage_organizer_bps', intField(body, 'breakage_organizer_bps', 0, 10000, 'optional'));
   set('operator_fee_basis', enumField(body, 'operator_fee_basis', FEE_BASES, 'optional'));
   set('chargeback_bearer', enumField(body, 'chargeback_bearer', BEARERS, 'optional'));
+  // La base borne le délai au maximum du pays (`CL001`).
+  set('payout_delay', intField(body, 'payout_delay', 0, 365, 'optional'));
+  set('payout_day_type', enumField(body, 'payout_day_type', DAY_TYPES, 'optional'));
   return parsed;
 }
 
@@ -69,6 +76,8 @@ export function parseOrganizerContractCreate(raw: unknown): OrganizerContractInp
     breakage_organizer_bps: parsed.breakage_organizer_bps!,
     operator_fee_basis: parsed.operator_fee_basis ?? 'GROSS',
     chargeback_bearer: parsed.chargeback_bearer ?? 'ORGANIZER',
+    payout_delay: parsed.payout_delay ?? null,
+    payout_day_type: parsed.payout_day_type ?? null,
   };
 }
 
@@ -167,6 +176,10 @@ export class ContractsService {
       chargeback_bearer:
         changes.chargeback_bearer ??
         (previous.chargeback_bearer as OrganizerContractTerms['chargeback_bearer']),
+      payout_delay: changes.payout_delay ?? previous.payout_delay,
+      payout_day_type:
+        changes.payout_day_type ??
+        (previous.payout_day_type as OrganizerContractTerms['payout_day_type']),
     };
     return this.insert(
       client,
@@ -190,8 +203,9 @@ export class ContractsService {
   ): Promise<ContractDto> {
     const { rows } = await client.query<ContractRow>(
       `INSERT INTO contract (operator_id, kind, counterparty_id, valid_from, offline_loss_bearer, cash_diff_bearer,
-                             breakage_organizer_bps, operator_fee_basis, chargeback_bearer)
-       VALUES ($1, 'OPERATOR_ORGANIZER', $2, $3, $4, $5, $6, $7, $8) RETURNING *`,
+                             breakage_organizer_bps, operator_fee_basis, chargeback_bearer,
+                             payout_delay, payout_day_type)
+       VALUES ($1, 'OPERATOR_ORGANIZER', $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING *`,
       [
         operatorId,
         organizerId,
@@ -201,6 +215,8 @@ export class ContractsService {
         input.breakage_organizer_bps,
         input.operator_fee_basis,
         input.chargeback_bearer,
+        input.payout_delay,
+        input.payout_day_type,
       ],
     );
     const created = contractDto(rows[0]!);

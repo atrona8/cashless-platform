@@ -6,6 +6,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 import 'amount.dart';
 import 'currency.dart';
+import 'payout_line_beneficiary_kind.dart';
 import 'payout_line_method.dart';
 
 part 'payout_line.g.dart';
@@ -16,10 +17,11 @@ part 'payout_line.g.dart';
 @JsonSerializable()
 class PayoutLine {
   const PayoutLine({
-    required this.beneficiaryPartyId,
     required this.amount,
     required this.currency,
     required this.method,
+    this.beneficiaryPartyId,
+    this.beneficiaryKind,
     this.msisdn,
     this.iban,
   });
@@ -27,8 +29,15 @@ class PayoutLine {
   factory PayoutLine.fromJson(Map<String, Object?> json) =>
       _$PayoutLineFromJson(json);
 
+  /// Exigé, sauf pour le compte légal (`beneficiary_kind`), où il est interdit ; sinon `422`.
   @JsonKey(name: 'beneficiary_party_id')
-  final String beneficiaryPartyId;
+  final String? beneficiaryPartyId;
+
+  /// Compte légal, sans titulaire (ADR-420) : grand livre `PLATFORM` seulement, `OPERATOR_ADMIN`, deux.
+  /// personnes, au plus le solde du compte légal. Absent pour toute autre ligne.
+  ///
+  @JsonKey(name: 'beneficiary_kind')
+  final PayoutLineBeneficiaryKind? beneficiaryKind;
   final Amount amount;
   final Currency currency;
   final PayoutLineMethod method;

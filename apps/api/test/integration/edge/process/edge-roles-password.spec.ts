@@ -5,6 +5,9 @@ import 'reflect-metadata';
 import type { Client } from 'pg';
 import { migrate } from '@cashless/ledger-sql/src/migrate';
 
+// La recréation de la base ou la série de migrations dépasse 5 s : délai de préparation, pas un seuil mesuré.
+jest.setTimeout(60_000);
+
 function recorder(): { client: Client; queries: string[] } {
   const queries: string[] = [];
   const client = {

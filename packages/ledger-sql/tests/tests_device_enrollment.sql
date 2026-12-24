@@ -5,6 +5,8 @@
 -- Deux enrôlements réellement concurrents ne se simulent pas en pgTAP (une seule session) : la suite
 -- vérifie que le second appel sur un code utilisé échoue ; la concurrence est prouvée par les tests
 -- d'intégration de l'API (20 enrôlements simultanés, NFR-008).
+-- Aligné sur la SPEC §4.2 (ADR-412, ADR-411 ; mission RS, 0141) : 6 refus par code et par heure au
+-- lieu de 10.
 \set ON_ERROR_STOP 1
 \set QUIET 1
 BEGIN;
@@ -667,13 +669,15 @@ SELECT throws_ok(format('SELECT record_device_heartbeat(%L, ''1.2.3'', now())', 
 
 -- 8. Essais d'enrôlement (R-16) ---------------------------------------------------------------------
 SELECT pg_temp.none();
-SELECT record_enrollment_attempt(pg_temp.h('code c2'), '10.0.0.1', 'CODE_INVALID') FROM generate_series(1, 9);
-SELECT is(enrollment_attempts_exceeded(pg_temp.h('code c2'), '10.9.9.9'), false, '9 essais du code : pas de limite');
+SELECT record_enrollment_attempt(pg_temp.h('code c2'), '10.0.0.1', 'CODE_INVALID') FROM
+    generate_series(1, 5);
+SELECT is(enrollment_attempts_exceeded(pg_temp.h('code c2'), '10.9.9.9'), false,
+    '5 essais du code : pas de limite');
 SELECT record_enrollment_attempt(pg_temp.h('code c2'), '10.0.0.1', 'ATTESTATION_FAILED');
 SELECT is(enrollment_attempts_exceeded(pg_temp.h('code c2'), '10.9.9.9'), true,
-  '10 essais du code dans l''heure : le 11e est refusé');
+  '6 essais du code dans l''heure : le 7e est refusé');
 SELECT is((SELECT count(*)::int FROM device_enrollment_attempt
-            WHERE code_hash = pg_temp.h('code c2') AND operator_id = pg_temp.id('22a001')), 10,
+            WHERE code_hash = pg_temp.h('code c2') AND operator_id = pg_temp.id('22a001')), 6,
   'code connu : essais rattachés à son prestataire et à son empreinte');
 SELECT record_enrollment_attempt(pg_temp.h('code c9'), '10.0.0.4', 'RATE_LIMITED') FROM generate_series(1, 12);
 SELECT is(enrollment_attempts_exceeded(pg_temp.h('code c9'), '10.0.0.4'), false,
@@ -723,7 +727,7 @@ SELECT is((SELECT count(*)::int FROM device_status_history WHERE operator_id <> 
 SELECT ok((SELECT count(*) FROM device_status_history) > 0, 'A : son historique visible');
 SELECT is((SELECT count(*)::int FROM device_enrollment_attempt WHERE operator_id IS NULL), 0,
   'A : essais sur codes inconnus invisibles');
-SELECT is((SELECT count(*)::int FROM device_enrollment_attempt WHERE address = '10.0.0.1'), 10,
+SELECT is((SELECT count(*)::int FROM device_enrollment_attempt WHERE address = '10.0.0.1'), 6,
   'A : essais sur ses codes visibles');
 SELECT set_config('app.operator_id', '00000000-0000-0000-0000-00000022a002', true);
 SELECT is((SELECT count(*)::int FROM device_enrollment_code), 1, 'B : son seul code visible');

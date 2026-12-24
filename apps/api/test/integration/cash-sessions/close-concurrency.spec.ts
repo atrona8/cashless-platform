@@ -70,7 +70,7 @@ describe('fermeture concurrente (WP08)', () => {
     expect((await cw.count(t, id, cw.w.cashierA, 5)).status).toBe(409);
   });
 
-  it('fermeture simultanée à une écriture d’espèces sur la caisse : la caisse finit à 0, la recharge perdante est refusée', async () => {
+  it('fermeture simultanée à une écriture d’espèces sur la caisse : une seule passe, la caisse finit à 0', async () => {
     const { t, id } = await cw.ready({ expected: 1_000, counted: 1_000 });
     const [closed, topup] = await Promise.all([
       cw.closeBo(id, cw.supervisor),
@@ -79,11 +79,19 @@ describe('fermeture concurrente (WP08)', () => {
         () => 'refusée' as const,
       ),
     ]);
-    expect(closed.status).toBe(200);
+    // Écritures sérialisées par le verrou du solde : la fermeture gagne et la recharge est refusée, ou la
+    // recharge passe avant et rend le comptage périmé (ADR-421) : 409, rien d'écrit, jamais les deux.
+    if (topup === 'ok') {
+      expect([closed.status, closed.body.code]).toEqual([409, 'CONFLICT_STATE']);
+      expect(await closeTxs(id)).toHaveLength(0);
+      expect(await cw.deskBalance(t)).toBe(1_400);
+      expect((await cw.count(t, id, cw.w.cashierA, 1_400)).status).toBe(200);
+      expect((await cw.closeBo(id, cw.supervisor, randomUUID())).status).toBe(200);
+    } else expect(closed.status).toBe(200);
+    expect(await closeTxs(id)).toHaveLength(1);
     expect(await cw.deskBalance(t)).toBe(0);
-    // Écriture sérialisée par le verrou du solde : soit avant la fermeture (alors incluse dans le théorique figé),
-    // soit après (refusée par la garde de caisse). Dans les deux cas, la caisse est à zéro et le journal équilibré.
     const session = await cw.session(id);
+    expect(session.status).toBe('CLOSED');
     expect(Number(session.expected_amount)).toBe(topup === 'ok' ? 1_400 : 1_000);
   });
 });

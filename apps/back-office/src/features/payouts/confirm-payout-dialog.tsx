@@ -1,11 +1,12 @@
 'use client';
 import { useState, useRef } from 'react';
+import type { components } from '@cashless/contracts';
 import { ReauthPrompt } from '@/components/reauth-prompt';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
 import { Input } from '@/components/ui/input';
-import { bffPost } from '@/lib/api/bff-client';
+import { ApiFailure, bffPost } from '@/lib/api/bff-client';
 import { useWrite } from '@/lib/api/use-write';
 import { messageForFailure } from '@/lib/errors';
 import { useCommonT, useT } from '@/lib/i18n';
@@ -18,14 +19,20 @@ type Outcome = 'CONFIRMED' | 'FAILED';
 export function ConfirmPayoutDialog({
   payoutId,
   failureAllowed = true,
+  entry = false,
   onClose,
   onDone,
+  onConflict,
 }: {
   payoutId: string;
   /** Faux si la personne a préparé ou validé le lot : l'API refuse alors l'échec (`CONFIRMED` reste permis). */
   failureAllowed?: boolean;
+  /** Saisie par la plateforme : rien n'est appliqué avant qu'une autre personne la valide. */
+  entry?: boolean;
   onClose: () => void;
-  onDone: () => void;
+  onDone: (result?: components['schemas']['Payout']) => void;
+  /** Saisie seulement : le versement a changé, à relire avant toute nouvelle action. */
+  onConflict?: () => void;
 }) {
   const t = useT(payoutsMessages);
   const tc = useCommonT();
@@ -39,8 +46,20 @@ export function ConfirmPayoutDialog({
       ? { outcome, external_reference: value }
       : { outcome, failure_reason: value };
   const { state, submit, reauthenticate } = useWrite(
-    (idempotencyKey) => bffPost('confirmPayout', { payout_id: payoutId }, body, { idempotencyKey }),
-    { onSuccess: () => onDone() },
+    async (idempotencyKey) => {
+      try {
+        return await bffPost<components['schemas']['Payout']>(
+          'confirmPayout',
+          { payout_id: payoutId },
+          body,
+          { idempotencyKey },
+        );
+      } catch (err) {
+        if (err instanceof ApiFailure && err.status === 409) onConflict?.();
+        throw err;
+      }
+    },
+    { onSuccess: (result) => onDone(result) },
   );
   const { pending, failure, needsReauth } = state;
   const root = useRef<HTMLDivElement>(null);
@@ -63,8 +82,9 @@ export function ConfirmPayoutDialog({
         }}
       >
         <h2 id="confirm-payout-title" className="text-[17px] font-semibold text-ink">
-          {t('confirm.title')}
+          {t(entry ? 'action.enter' : 'confirm.title')}
         </h2>
+        {entry ? <p className="text-sm text-ink2">{t('enter.help')}</p> : null}
         <Combobox
           id="confirm-payout-outcome"
           label={t('confirm.outcome')}

@@ -121,5 +121,17 @@
   "setting.deposit_cash_return_single_max_cap.label": "Ceiling for deposit returned in cash by one person",
   "setting.deposit_cash_return_single_max_cap.help": "Maximum set for events on the deposit one person may return in cash.",
   "operatorSettings.title": "Operator settings",
-  "operatorSettings.subtitle": "Settings shared by all of the operator's events, and the offline ceiling."
+  "operatorSettings.subtitle": "Settings shared by all of the operator's events, and the offline ceiling.",
+  "setting.other_payment_proof_threshold.label": "“Other” payment: proof required above",
+  "setting.other_payment_proof_threshold.help": "Above this amount, a receipt photo or the last 4 characters of the reference are required. Limited by the provider's maximum.",
+  "setting.other_payment_supervisor_threshold.label": "“Other” payment: supervisor required above",
+  "setting.other_payment_supervisor_threshold.help": "Above this amount, a supervisor other than the cashier must approve the purchase. Limited by the provider's maximum.",
+  "setting.other_payment_proof_threshold_cap.label": "Cap on the proof threshold of “Other” payments",
+  "setting.other_payment_proof_threshold_cap.help": "Highest value events may choose for the proof threshold.",
+  "setting.enrollment_max_failures_per_hour.label": "Failed enrolments allowed per code per hour",
+  "setting.enrollment_max_failures_per_hour.help": "While failures within one hour reach this number, attempts with this code are refused.",
+  "setting.enrollment_alert_failures_per_hour.label": "Alert threshold for failed enrolments per hour",
+  "setting.enrollment_alert_failures_per_hour.help": "Above this number of failures in one hour, an alert appears on the dashboard.",
+  "setting.other_payment_supervisor_threshold_cap.label": "Cap on the supervisor threshold of “Other” payments",
+  "setting.other_payment_supervisor_threshold_cap.help": "Highest value events may choose for the supervisor threshold."
 }

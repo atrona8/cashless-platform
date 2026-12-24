@@ -6,7 +6,7 @@
 import { Module } from '@nestjs/common';
 import { DeviceModule } from '../../device/device.module';
 import { StaffModule } from '../../staff/staff.module';
-import { CashTopupService } from './cash-topup.service';
+import { DeskTopupService } from './desk-topup.service';
 import { CounterController } from './counter.controller';
 import { DepositService } from './deposit.service';
 import { MediaActivationService } from './media-activation.service';
@@ -14,6 +14,6 @@ import { MediaActivationService } from './media-activation.service';
 @Module({
   imports: [DeviceModule, StaffModule],
   controllers: [CounterController],
-  providers: [CashTopupService, MediaActivationService, DepositService],
+  providers: [DeskTopupService, MediaActivationService, DepositService],
 })
 export class CounterModule {}

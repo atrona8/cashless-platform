@@ -31,6 +31,28 @@ const RELAYED_HEADERS = [
   'x-unmapped-count',
 ] as const;
 
+const IMAGE_TYPES: ReadonlySet<string> = new Set(['image/jpeg', 'image/png']);
+/** Plafond d'une photo relayée (celui que l'API accepte). */
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+
+/** Corps lu en entier avant tout envoi ; `null` au-delà du plafond (la longueur annoncée ne fait pas foi). */
+async function readImage(upstream: Response): Promise<Uint8Array<ArrayBuffer> | null> {
+  const reader = upstream.body?.getReader();
+  if (!reader) return new Uint8Array(0);
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return new Uint8Array(Buffer.concat(chunks));
+    size += value.byteLength;
+    if (size > MAX_IMAGE_BYTES) {
+      void reader.cancel().catch(() => undefined);
+      return null;
+    }
+    chunks.push(value);
+  }
+}
+
 type Ctx = { params: Promise<{ operation: string }> };
 
 const CODES: Record<number, string> = {
@@ -93,6 +115,11 @@ async function handle(request: NextRequest, ctx: Ctx, method: 'GET' | 'POST'): P
       if (origin !== expected || request.headers.get('x-requested-with') !== 'bo') {
         return finish(problem(403, requestId, request));
       }
+    }
+
+    // Image : demandée par le code de l'application seulement (aucun lien, aucune balise, aucun autre site).
+    if (op.image && request.headers.get('x-requested-with') !== 'bo') {
+      return finish(problem(403, requestId, request));
     }
 
     // 3. paramètres de chemin (avant la session : rien n'est lu du corps, rien n'est envoyé)
@@ -178,7 +205,19 @@ async function handle(request: NextRequest, ctx: Ctx, method: 'GET' | 'POST'): P
       if (value !== null) headers.set(name, value);
     }
     headers.set('cache-control', 'no-store');
-    return finish(new Response(upstream.body, { status: upstream.status, headers }));
+    let relayed: BodyInit | null = upstream.body;
+    if (op.image && upstream.ok) {
+      if (!IMAGE_TYPES.has(upstream.headers.get('content-type') ?? '')) {
+        void upstream.body?.cancel();
+        return finish(problem(502, requestId, request));
+      }
+      const image = await readImage(upstream);
+      if (!image) return finish(problem(502, requestId, request));
+      relayed = image;
+      headers.set('x-content-type-options', 'nosniff');
+      headers.set('content-security-policy', "default-src 'none'; sandbox");
+    }
+    return finish(new Response(relayed, { status: upstream.status, headers }));
   } catch {
     return finish(problem(502, requestId, request));
   }

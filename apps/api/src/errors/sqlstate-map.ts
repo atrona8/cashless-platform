@@ -101,6 +101,10 @@ export const SQLSTATE_MAP: Readonly<Record<string, MappedProblem>> = {
   CL076: { code: 'CONFLICT_STATE', status: 409 },
   // Mission 14m (migration 0120, WP06) : limite d'essais SMS tenue en base (5 en 10 minutes ; trigger du compte SMS).
   CL077: { code: 'RATE_LIMITED', status: 429 },
+  // Mission RS (0138) : perte et contre-passation d'un achat « Autre » s'excluent, une perte par
+  // achat, aucun rapprochement après la perte (ADR-420). Le rapprochement d'un montant ou d'un sens
+  // différent lève CL047 (ci-dessus, 422).
+  CL082: { code: 'CONFLICT_STATE', status: 409 },
   // Mission K (migration 0126, profil de l'utilisateur) : CL083 date de naissance future ; CL084 numéro déjà vérifié
   // par un autre compte du prestataire (révélé à la confirmation seulement, E9) ; CL085 prestataire du profil
   // différent de celui du compte.
@@ -119,6 +123,20 @@ export const SQLSTATE_MAP: Readonly<Record<string, MappedProblem>> = {
   CL090: { code: 'ACTIVATION_CODE_INVALID', status: 401 },
   CL091: { code: 'APPROVAL_INVALID', status: 403 },
   CL092: { code: 'CONFLICT_STATE', status: 409 },
+  // Mission RS (migrations 0136 à 0141, rattrapage de la SPEC 2.0 ; ADR-351, ADR-413) : CL093 achat « Autre » non
+  // admis (hors PLATFORM, hors ligne) ; CL094 preuve exigée ; CL095 jeton du superviseur exigé ; CL096 total déclaré
+  // manquant ; CL097 caution figée ; CL098 transition de versement refusée ; CL099 même personne ; CL100 jour fermé
+  // verrouillé ; CL101 redevance sans versement lié ; CL102 comptage périmé (ADR-421).
+  CL093: { code: 'OTHER_PAYMENT_NOT_ALLOWED', status: 409 },
+  CL094: { code: 'OTHER_PAYMENT_PROOF_REQUIRED', status: 422 },
+  CL095: { code: 'APPROVAL_REQUIRED', status: 403 },
+  CL096: { code: 'OTHER_COUNT_MISSING', status: 409 },
+  CL097: { code: 'DEPOSIT_FROZEN', status: 409 },
+  CL098: { code: 'PAYOUT_TRANSITION_REFUSED', status: 409 },
+  CL099: { code: 'PAYOUT_SAME_PERSON', status: 409 },
+  CL100: { code: 'CLOSED_DAY_LOCKED', status: 409 },
+  CL101: { code: 'ROYALTY_PAYOUT_MISMATCH', status: 409 },
+  CL102: { code: 'CONFLICT_STATE', status: 409 },
   P0002: { code: 'NOT_FOUND', status: 404 },
   // FR-024 : seul usage prévu en V1, le terminal révoqué (`open_offline_batch`,
   // `record_device_heartbeat`, `assert_device_active`). Le SQLSTATE seul ne distingue pas un refus

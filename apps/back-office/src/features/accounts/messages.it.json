@@ -38,5 +38,8 @@
   "wallet": "portafoglio {id}",
   "desk": "cassa {n}",
   "channel.CARD": "Carta",
-  "channel.OTHER": "Altro metodo"
+  "channel.OTHER": "Altro metodo",
+  "purpose.OTHER_PAYMENT": "Pagamenti «Altro» ricevuti",
+  "channel.TPE": "Carta su POS",
+  "channel.TRANSFER": "Bonifico"
 }

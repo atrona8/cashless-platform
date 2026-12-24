@@ -805,10 +805,15 @@ OP-N46, OP-N50 et OP-N54 proposées par l'agent et confirmées par le porteur le
   - G, clôture : rappels (1 h, 6 h, puis quotidiens) et escalade au partenaire après trois, alertes de retard au tableau de
     bord du partenaire, action à deux `OFFLINE_LIMITS_CHANGE`, réglages `enrollment_*_failures_per_hour` ;
   - alignement d'ADR-411 : inventaire des contradictions entre la SPEC et les tests, le schéma et le contrat (hors règles « à
-    coder » d'une autre mission), puis tests et code alignés sur la SPEC.
+    coder » d'une autre mission) ; les corrections validées le 21/12/2026 n'ont pas été codées par RS : mission AL.
+  Écart accepté au plan (ADR-413, OP-N378) : versement validé par une seule personne de la plateforme, levé par HE.
   Abandonnés et non repris : deux détenteurs et compensation, versements par bénéficiaire, « un bracelet = un événement » au
   sens strict, borne. Hors RS : H (avis du juriste), I et applications mobiles. Le collaborateur prépare d'autres changements :
   ils viendront après RS.
+- AL. Alignement du code sur la SPEC (ADR-411, décisions du porteur du 21/12/2026, inscrite le 23/12/2026) : corrections de
+  l'inventaire de RS (49 lignes, lots `L0` à `L20`), dont vendeurs habilités par point de vente, QR à 60 s, partage de la casse du
+  partenaire, règles de frais non appliquées refusées, destruction programmée des clés, écritures manuelles à deux personnes.
+  Après MU et avant PE (ordre du porteur du 23/12/2026) ; bornes et alignements qui affaiblissent la sécurité soumis au porteur avant le code.
 - MU. Modèle d'argent unique : retrait de `LEGACY`, scénario de référence réécrit, schéma consolidé (ADR-407, ADR-400).
 - RV. Revue v3 : publication et contrat négocié, hors ligne par événement, et tous les changements du contrat d'API de l'audit.
 - HE. Hébergement et production : dettes de sécurité levées, second facteur, reprise en 1 heure, alertes, guide d'exploitation.
@@ -856,7 +861,17 @@ ADR des patchs renumérotés 243 à 306. Puis :
   contrat (ADR-307), app terminal prévenue avant la fusion ; plan du 11/12/2026 (ADR-351, ADR-352) : photo chiffrée en
   base, clé dans la configuration du processus (écart accepté, OP-N324, levé par la mission d'hébergement), lecture par
   `ORGANIZER_ADMIN` et `OPERATOR_ADMIN`, seuils de l'organisateur sous plafond du partenaire ; OP-N325 (durée de garde
-  d'une photo jamais rapprochée, à la recette avec le juriste) ;
+  d'une photo jamais rapprochée, achat contre-passé compris (ADR-416), à la recette avec le juriste) ; demande du porteur du 22/12/2026 :
+  archiver les photos à 90 jours dans un stockage objet de la plateforme au lieu de les effacer, **si le juriste le permet**
+  (OP-N380, mission AR) ; **stockage S3 privé au lieu de la base** (ADR-417, décision du porteur du 22/12/2026), photos
+  de profil comprises (mission PS) ; versements `PLATFORM` : redevance et casse légale demandées à deux, résultat mal saisi
+  refusable (ADR-418), droit changé après préparation à trancher (OP-N381) ; annulation partielle d'un achat « Autre »
+  à fermer avant toute route qui la permettrait (OP-N379) ;
+  décisions d'ADR-420 : compte légal payable par l'API, lectures de la plateforme journalisées, rapprochement refusé après
+  une perte (annulation de perte à venir, OP-N384 ; dans une caisse en manque, perte refusée avant le rapprochement des autres achats, décision du 23/12/2026, à coder, OP-N386, ADR-427 ; mission PE), langue préférée du personnel à venir (OP-N383) ;
+  comptage d'une caisse au back-office par un superviseur si le terminal est révoqué, fermeture par un autre (ADR-422,
+  OP-N385), plafond mensuel comptant les achats « Autre » (ADR-423), connexion récente pour l'export des versements (ADR-424), écrans livrés le 22/12/2026 ;
+  OP-N225 levé ; OP-N237 levé en partie : créance d'une dette de guichet et configuration PSP de la plateforme encore fermées ;
 - D. Un bracelet = un événement, activation au premier crédit, `deposit_policy` ; passage `RETIRED` placé après la casse
   écrite en tête du règlement par B ;
 - E. Personnel et droits (réduction de droits Q1, connexion du personnel, `createApprovalToken`) ; code d'activation d'un caissier

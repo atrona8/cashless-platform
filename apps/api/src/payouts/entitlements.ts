@@ -60,7 +60,11 @@ const SELECT = `
     JOIN party p ON p.id = pp.owner_party_id
     JOIN ledger l ON l.id = pp.ledger_id
     LEFT JOIN (SELECT beneficiary_id, sum(amount) AS total FROM payout
-                WHERE ledger_id = $1 AND status = 'INITIATED' GROUP BY beneficiary_id) pend
+                WHERE ledger_id = $1 AND status = 'INITIATED'
+                  -- Le compte légal (ADR-420) n'est le droit d'aucune partie.
+                  AND origin_account_id NOT IN (SELECT id FROM account
+                        WHERE ledger_id = $1 AND code = 'L-LEGAL-CASSE')
+                GROUP BY beneficiary_id) pend
            ON pend.beneficiary_id = pp.owner_party_id
    WHERE pp.ledger_id = $1 AND p.kind::text = ANY($2::text[])`;
 
@@ -110,6 +114,17 @@ export class EntitlementService {
       [...partyIds],
     ]);
     return new Map(rows.map((row) => [row.party_id, toEntitlement(row)]));
+  }
+
+  /** Solde du compte légal du grand livre (ADR-420) ; 0 sans compte. */
+  async legalBalance(client: TxClient, ledgerId: string): Promise<bigint> {
+    const { rows } = await client.query<{ balance: string }>(
+      `SELECT coalesce(-sum(p.amount), 0)::text AS balance
+         FROM account a JOIN posting p ON p.account_id = a.id
+        WHERE a.ledger_id = $1 AND a.code = 'L-LEGAL-CASSE'`,
+      [ledgerId],
+    );
+    return BigInt(rows[0]!.balance);
   }
 
   private async ledgerInfo(client: TxClient, ledgerId: string): Promise<LedgerInfo | undefined> {

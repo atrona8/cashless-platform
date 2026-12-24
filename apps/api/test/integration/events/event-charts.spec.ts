@@ -86,6 +86,8 @@ describe('graphes d’un événement', () => {
       await db.query('BEGIN');
       await db.query('SET LOCAL session_replication_role = replica');
       await move(db, 'TOPUP_CASH', 3000, '2026-06-01T09:10:00Z');
+      // Achat « Autre » au guichet (ADR-351, ADR-411) : une recharge, comptée au moyen OTHER.
+      await move(db, 'TOPUP_OTHER', 1500, '2026-06-01T09:11:00Z');
       const wave = await move(db, 'TOPUP', 5000, '2026-06-01T09:01:00Z');
       const cancelled = await move(db, 'TOPUP_CASH', 700, '2026-06-01T09:20:00Z');
       await move(db, 'REVERSAL', -700, '2026-06-01T09:21:00Z', cancelled);
@@ -169,7 +171,7 @@ describe('graphes d’un événement', () => {
           reversed_count: 1,
           reversed_amount: 507,
         },
-        topups: { count: 2, amount: 8000 },
+        topups: { count: 3, amount: 9500 },
       });
       expect(body.buckets).toEqual([
         {
@@ -193,8 +195,8 @@ describe('graphes d’un événement', () => {
           sales_count: 107,
           sales_amount: amount(valid) - amount(offline),
           reversed_count: 1,
-          topups_count: 2,
-          topups_amount: 8000,
+          topups_count: 3,
+          topups_amount: 9500,
         },
       ]);
       expect(body.hours_of_day).toHaveLength(24);
@@ -254,7 +256,7 @@ describe('graphes d’un événement', () => {
         const day = await ok(w.operatorAdminA, 'activity', JUNE_1);
         // Les recharges de 9 h UTC tombent le 1er juin à 23 h ; aucune vente ce jour-là.
         expect(day.sales.count).toBe(0);
-        expect(day.topups.count).toBe(2);
+        expect(day.topups.count).toBe(3);
       } finally {
         await zone('Africa/Dakar');
       }
@@ -308,6 +310,7 @@ describe('graphes d’un événement', () => {
     expect(body.methods).toEqual([
       { method: 'WAVE', count: 1, amount: 5000 },
       { method: 'CASH', count: 1, amount: 3000 },
+      { method: 'OTHER', count: 1, amount: 1500 },
     ]);
     expect(body.online_attempts).toEqual([
       { method: 'ORANGE_MONEY', succeeded: 0, failed: 0, expired: 1, cancelled: 0, pending: 0 },
@@ -327,7 +330,7 @@ describe('graphes d’un événement', () => {
     const { sold, offered, spent, other, remaining } = body.uv;
     // Le jeu ne pose aucune écriture pour la vente annulée : ses UV restent dépensées au grand livre.
     expect({ sold, offered, spent, other }).toEqual({
-      sold: 8000,
+      sold: 9500,
       offered: 1000,
       spent: amount(N),
       other: -200,

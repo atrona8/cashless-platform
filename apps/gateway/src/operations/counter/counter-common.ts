@@ -311,14 +311,16 @@ export async function consumeTap(tx: TxClient, tapId: number, edgeSeq: number): 
 
 /**
  * Session de caisse utilisable sur la passerelle : `OPEN`, `usable_on_edge` (ouverte et répliquée
- * AVANT la bascule), du terminal de la requête. Aucune exemption (C-005). `provided` : la session
+ * AVANT la bascule), du terminal de la requête, ouverte par la personne connectée (SPEC §3.3, comme
+ * `lock_own_cash_session` au central). Aucune exemption (C-005). `provided` : la session
  * citée par la requête, qui DOIT être celle-là.
  */
 export function requireUsableSession(
   device: AuthenticatedDevice,
-  session: CashSessionRow | null,
+  staff: StaffAuthorization,
   provided: unknown,
 ): CashSessionRow {
+  const { session } = staff;
   if (
     session === null ||
     session.device_id !== device.deviceId ||
@@ -328,6 +330,8 @@ export function requireUsableSession(
   ) {
     throw conflictState('NO_REPLICATED_CASH_SESSION');
   }
+  if (session.opened_by_user_id?.toLowerCase() !== staff.userId.toLowerCase())
+    throw conflictState('CASH_SESSION_OF_ANOTHER_PERSON');
   if (provided !== undefined && provided !== null) {
     if (typeof provided !== 'string' || provided.toLowerCase() !== session.cash_session_id) {
       throw conflictState('CASH_SESSION_MISMATCH');

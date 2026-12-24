@@ -537,10 +537,50 @@
       "source": "apps/api/src/media/lifecycle/counter-access.ts:93",
       "note": "CounterAuth (claims.controller.ts:68) : terminal ET personne ; COUNTER_ROLES (l.27)"
     },
-    "createCashTopup": {
+    "createDeskTopup": {
       "roles": ["SUPERVISOR", "CASHIER", "DEVICE"],
       "source": "apps/api/src/media/lifecycle/counter-access.ts:93",
-      "note": "CounterAuth (cash-topup.controller.ts:23) : terminal ET personne ; COUNTER_ROLES (l.27)"
+      "note": "CounterAuth (desk-topup.controller.ts, WP08 ; ex cash-topup.controller.ts:23) : terminal ET personne ; COUNTER_ROLES (l.27)"
+    },
+    "listOtherPaymentGaps": {
+      "roles": ["ORGANIZER_ADMIN", "OPERATOR_ADMIN"],
+      "source": "apps/api/src/receipts/other-payment-gaps.controller.ts:1",
+      "note": "Mission RS, WP10 (chemin prévu, interfaces-guichet.md §3) ; ADR-351 : deux rôles seulement"
+    },
+    "getOtherPaymentReceipt": {
+      "roles": ["ORGANIZER_ADMIN", "OPERATOR_ADMIN"],
+      "source": "apps/api/src/receipts/receipt.controller.ts:1",
+      "note": "Mission RS, WP07 (chemin prévu, interfaces-guichet.md §3.1) ; ADR-352 : photo lisible par deux rôles seulement"
+    },
+    "requestOtherPaymentLoss": {
+      "roles": ["ORGANIZER_ADMIN", "OPERATOR_ADMIN"],
+      "source": "apps/api/src/receipts/other-payment-loss.controller.ts:1",
+      "note": "Mission RS, WP10 (chemin prévu, interfaces-guichet.md §3) ; perte à deux personnes (ADR-351)"
+    },
+    "validatePayout": {
+      "roles": ["PLATFORM_ADMIN"],
+      "source": "apps/api/src/payouts/payouts.controller.ts:33",
+      "note": "Mission RS, WP15 (ADR-413) ; une personne de la plateforme (OP-N378)"
+    },
+    "blockPayout": {
+      "roles": ["PLATFORM_ADMIN"],
+      "source": "apps/api/src/payouts/payouts.controller.ts:33",
+      "note": "Mission RS, WP15 (ADR-413)"
+    },
+    "unblockPayout": {
+      "roles": ["PLATFORM_ADMIN"],
+      "source": "apps/api/src/payouts/payouts.controller.ts:33",
+      "note": "Mission RS, WP15 (ADR-413)"
+    },
+    "rejectPayoutResult": {
+      "roles": ["PLATFORM_ADMIN"],
+      "source": "apps/api/src/payouts/payouts.controller.ts:33",
+      "note": "Mission RS, WP15 (ADR-418)"
+    },
+    "validatePayoutResult": {
+      "roles": ["PLATFORM_ADMIN"],
+      "source": "apps/api/src/payouts/payouts.controller.ts:33",
+      "note": "Mission RS, WP15 (ADR-413) ; personne distincte de la saisie (CL099)"
     },
     "initiatePspTopup": {
       "roles": ["SUPERVISOR", "CASHIER", "CUSTOMER", "DEVICE"],
@@ -565,7 +605,7 @@
     "countCashSession": {
       "roles": ["SUPERVISOR", "CASHIER", "DEVICE"],
       "source": "apps/api/src/cash-sessions/cash-sessions.service.ts:51",
-      "note": "CounterAuth (cash-sessions.controller.ts:38) : counter.authorize, COUNTER_ROLES (counter-access.ts:27)"
+      "note": "TerminalOrPersonAuth : terminal, counter.authorize, COUNTER_ROLES (counter-access.ts:27) ; personne seule, assertSupervisor et terminal révoqué (countWithoutTerminal, ADR-422)"
     },
     "closeCashSession": {
       "roles": ["SUPERVISOR", "DEVICE"],
@@ -753,7 +793,7 @@
       "note": "PAYOUT_ROLES (payout-action.ts:54)"
     },
     "listPayouts": {
-      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
+      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
       "source": "apps/api/src/payouts/payout-batches.controller.ts:75",
       "note": "PAYOUT_ROLES (payout-action.ts:54)"
     },
@@ -763,7 +803,7 @@
       "note": "PAYOUT_ROLES (payout-action.ts:54)"
     },
     "confirmPayout": {
-      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
+      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
       "source": "apps/api/src/payouts/payouts.controller.ts:33",
       "note": "PAYOUT_ROLES (payout-action.ts:54)"
     },
@@ -1331,17 +1371,17 @@
       "note": "14i, ADR-328 : droit de la plateforme sur royalty_contest_delay ; RequireRecentAuth ; contrôle servi par WP04"
     },
     "listClosedDays": {
-      "roles": ["PLATFORM_ADMIN"],
+      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN"],
       "source": "apps/api/src/platform/closed-days/closed-days.controller.ts:1",
       "note": "14i, WP05 ; contrôle servi par WP05"
     },
     "addClosedDay": {
-      "roles": ["PLATFORM_ADMIN"],
+      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN"],
       "source": "apps/api/src/platform/closed-days/closed-days.controller.ts:1",
       "note": "14i, WP05 ; contrôle servi par WP05"
     },
     "removeClosedDay": {
-      "roles": ["PLATFORM_ADMIN"],
+      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN"],
       "source": "apps/api/src/platform/closed-days/closed-days.controller.ts:1",
       "note": "14i, WP05 ; contrôle servi par WP05"
     },

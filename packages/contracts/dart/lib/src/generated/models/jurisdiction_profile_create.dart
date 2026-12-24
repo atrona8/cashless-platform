@@ -5,6 +5,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'jurisdiction_profile_create_breakage_destination.dart';
+import 'jurisdiction_profile_create_default_payout_day_type.dart';
 
 part 'jurisdiction_profile_create.g.dart';
 
@@ -23,6 +24,9 @@ class JurisdictionProfileCreate {
     this.unidentifiedMonthlyLimit,
     this.identifiedMonthlyLimit,
     this.rules,
+    this.defaultPayoutDelay,
+    this.defaultPayoutDayType,
+    this.payoutDelayMax,
   });
 
   factory JurisdictionProfileCreate.fromJson(Map<String, Object?> json) =>
@@ -45,6 +49,12 @@ class JurisdictionProfileCreate {
   @JsonKey(name: 'identified_monthly_limit')
   final int? identifiedMonthlyLimit;
   final dynamic rules;
+  @JsonKey(name: 'default_payout_delay')
+  final int? defaultPayoutDelay;
+  @JsonKey(name: 'default_payout_day_type')
+  final JurisdictionProfileCreateDefaultPayoutDayType? defaultPayoutDayType;
+  @JsonKey(name: 'payout_delay_max')
+  final int? payoutDelayMax;
 
   Map<String, Object?> toJson() => _$JurisdictionProfileCreateToJson(this);
 }

@@ -2850,7 +2850,7 @@
   {
     "mission": "guichet-deux-detenteurs-01M9K9KD",
     "titre_cas_usage": "Guichet : moyen « Autre » et fermeture de caisse par moyen",
-    "statut": "planifiée (plan finalisé le 11/12/2026, rien n'est codé)",
+    "statut": "regroupée dans RS (rattrapage-spec20-01MACG2E, 21/12/2026) ; plan du 11/12/2026, rien n'est codé",
     "user_stories": [
       {
         "titre": "Vendre des UV Autre",
@@ -3196,5 +3196,84 @@
       "Délai réseau garanti par un test (NFR-007)"
     ],
     "source": "kitty-specs/corrections-audit-01M9XGQ7/spec.md"
+  },
+  {
+    "mission": "rattrapage-spec20-01MACG2E",
+    "titre_cas_usage": "Rattrapage de la SPEC 2.0 : guichet « Autre », caution, versements, rappels de clôture, alignement",
+    "statut": "fusionnée dans main le 22/12/2026 par la PR #83 (0ee742ed0) ; squash c1b6b9efd, 21 lots ; revue PASS WITH NOTES",
+    "user_stories": [
+      {
+        "titre": "SPEC et dépôt alignés",
+        "detail": "Le porteur reçoit la liste de toutes les contradictions entre la SPEC et les tests, le schéma réel et le contrat, valide chaque ligne, puis l'agent aligne les tests, le schéma et le code sur ce qu'il a validé (ADR-411)."
+      },
+      {
+        "titre": "Vendre des UV Autre",
+        "detail": "Un caissier vend des UV contre des espèces ou un paiement hors du système avec une seule opération ; preuve au-delà de 10 000, superviseur au-delà de 50 000 ; à la fermeture, il déclare le total reçu par moyen et la dette du guichet suit."
+      },
+      {
+        "titre": "Rendre la caution, confirmer la casse",
+        "detail": "La caution est rendue en espèces seulement, jamais en mode C, et figée après la publication ; le terminal renvoie le montant de casse affiché et le serveur refuse s'il diffère du solde réel (OP-N225 levé)."
+      },
+      {
+        "titre": "Être payé à une date connue",
+        "detail": "Le système prépare le versement unique à la fin de l'événement plus le délai, en jours ouvrés, jamais avant le règlement ; une personne de la plateforme le valide, le bloque ou le débloque avec un motif ; le résultat est saisi par une personne et validé par une autre (ADR-413, OP-N378)."
+      },
+      {
+        "titre": "Ne pas oublier de clôturer",
+        "detail": "Rappels par e-mail et dans le back-office à 1 h, 6 h puis chaque jour depuis l'entrée dans l'état ; après trois, le prestataire est alerté et voit le retard sur son tableau de bord ; les plafonds hors ligne se changent à deux."
+      }
+    ],
+    "entites_cles": [
+      "Ligne d'inventaire",
+      "Achat « Autre »",
+      "Compte « Autre » d'un moyen",
+      "Photo de reçu",
+      "Versement",
+      "Jour fermé",
+      "Rappel de clôture"
+    ],
+    "resultat_mesurable": "0 restitution acceptée avec un montant de casse faux ; 100 % des versements d'événements réglés préparés au plus 1 h après leur date ; 0 résultat de versement validé par son auteur ; écart de couverture de l'émission égal à 0 ; 100 % des sections de la SPEC passées en revue dans l'inventaire",
+    "hypotheses": [
+      "La validation des versements revient à la plateforme, qui paie (modèle PLATFORM)",
+      "La contestation de la redevance est déjà livrée (ADR-328) ; RS lie la ligne payée au versement",
+      "ADR-397 (résultat à deux personnes) avancé de RV à RS : un renforcement",
+      "Rappels par e-mail du prestataire et notification du back-office, aucun SMS",
+      "Règles détaillées de C, D, F et G prises dans la SPEC 2.0 cible, puis écrites dans la SPEC avant d'être codées"
+    ],
+    "contraintes": [
+      "Grand livre immuable : correction par contre-passation ou écriture à deux",
+      "Modèle PLATFORM seul ; rien n'est écrit pour LEGACY (retiré par la mission MU)",
+      "Tout écart qui affaiblit la sécurité est soumis au porteur avant d'être codé",
+      "Aucun faux en production",
+      "Fichiers .sql générés jamais modifiés à la main",
+      "Hors périmètre : H, I, applications mobiles, nouveaux changements du collaborateur ; production fermée (OP-B3)"
+    ],
+    "cas_limites": [
+      "Achat « Autre » rejoué hors ligne ou par la passerelle : refusé",
+      "Achat qui dépasse un plafond du portefeuille : refusé en entier",
+      "Événement réglé après sa date de versement : versement préparé au règlement",
+      "Versement nul ou négatif non préparé (CL055)",
+      "Versement bloqué : repart après déblocage",
+      "Retrait d'un jour fermé passé ou qui a daté un versement : refusé",
+      "Rappels arrêtés au passage en CLOSED",
+      "Règle de la SPEC introuvable dans le code : écart listé comme une contradiction"
+    ],
+    "fonctionnel": [
+      "Inventaire des contradictions, décision puis alignement (FR-001 à FR-004)",
+      "Opération unique du guichet, espèces ou « Autre », photo chiffrée, fermeture par moyen, rapprochement, perte à deux (FR-101 à FR-118)",
+      "Caution en espèces seulement et figée, casse confirmée par le serveur (FR-201 à FR-204)",
+      "Versement préparé par le système, jours ouvrés, validation, blocage, résultat à deux, justificatif, jours fermés, alerte à 48 h (FR-301 à FR-307)",
+      "Rappels de clôture, escalade, plafonds hors ligne à deux, limites d'enrôlement (FR-401 à FR-404)",
+      "SPEC écrite avant le code (FR-501)"
+    ],
+    "non_fonctionnel": [
+      "Achat au guichet sans photo en moins de 500 ms au 95e centile",
+      "Photo bornée à 2 Mio, JPEG ou PNG, jamais en clair",
+      "Photos effacées au plus 24 h après l'échéance de 90 jours",
+      "Rappels au plus 15 min après leur échéance",
+      "Cinq langues au back-office (fr, en, es, it, pt)",
+      "Inventaire complet de la SPEC"
+    ],
+    "source": "kitty-specs/rattrapage-spec20-01MACG2E/spec.md"
   }
 ]

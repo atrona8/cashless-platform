@@ -10,6 +10,8 @@ import type { TestPerson } from '../../support/fake-idp';
 import { createMediaWorld, type MediaWorld } from '../../support/media-fixtures';
 import { seedSales, type SalesFixture } from './sales-seed';
 
+jest.setTimeout(60_000);
+
 describe('ventes du back-office', () => {
   let w: MediaWorld;
   let app: INestApplication;

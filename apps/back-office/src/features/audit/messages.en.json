@@ -213,6 +213,7 @@
   "objectType.journal_transaction": "Journal transaction",
   "objectType.jurisdiction_profile": "Jurisdiction profile",
   "objectType.kyc_verification": "Identity verification",
+  "objectType.ledger": "Ledger",
   "objectType.media": "Media",
   "objectType.media_batch": "Media batch",
   "objectType.merchant_participation": "Merchant participation",
@@ -220,6 +221,7 @@
   "objectType.offline_snapshot": "Offline snapshot",
   "objectType.operator_email_settings": "Operator email settings",
   "objectType.ops_alarm": "Operations alarm",
+  "objectType.other_payment": "Other payment",
   "objectType.party": "Party (operator, organizer or merchant)",
   "objectType.payout": "Payout",
   "objectType.phone_model": "Phone model",
@@ -261,7 +263,14 @@
   "action.EDGE_GATEWAY_ROLE_CHANGED": "Gateway role changed",
   "action.EDGE_REPLAY_CEILING": "Replay ceiling reached",
   "action.EDGE_SNAPSHOT_KEY_REGISTERED": "Gateway snapshot key registered",
+  "action.PAYOUT_BLOCKED": "Payout blocked",
+  "action.PAYOUT_RESULT_ENTERED": "Payout result entered",
+  "action.PAYOUT_RESULT_REJECTED": "Payout result rejected",
+  "action.PAYOUT_UNBLOCKED": "Payout unblocked",
+  "action.PAYOUT_VALIDATED": "Payout validated",
+  "action.PAYOUT_VIEWED": "Payout viewed by the platform",
   "action.PSP_SECRET_STORED": "PSP secret stored in the vault",
   "action.PROFILE_VIEWED": "Profile viewed",
-  "action.PROFILE_PHOTO_VIEWED": "Profile photo viewed"
+  "action.PROFILE_PHOTO_VIEWED": "Profile photo viewed",
+  "action.RECEIPT_VIEWED": "Receipt photo viewed"
 }

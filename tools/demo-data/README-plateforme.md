@@ -34,8 +34,9 @@ porteur lance lui-même ces quatre commandes avec ses variables ; l'agent ne le 
    ventes aux deux commerçants (route du terminal). Caisse comptée et fermée.
 3. Événement conduit à `RECONCILING`, passage en règlement **refusé** (409 `DESK_DEBT_OPEN`), dépôts de 5 000 puis 3 000
    (routes à deux personnes), relevé Wave importé et rapproché, passage en règlement accepté.
-4. **Un seul versement** au partenaire (somme des droits des commerçants, de l'organisateur et du partenaire), demandé
-   et approuvé par deux personnes, laissé `INITIATED` (non confirmé).
+4. Six étapes de clôture (route), puis **un seul versement** au partenaire (somme des droits des commerçants, de
+   l'organisateur et du partenaire), préparé par le système et validé par la plateforme (ADR-413), laissé `INITIATED`
+   (non confirmé).
 
 ## Ce que montre chaque route
 

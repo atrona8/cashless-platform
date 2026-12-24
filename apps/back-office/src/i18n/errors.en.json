@@ -115,5 +115,17 @@
   "errors.PHONE_UNAVAILABLE": "This number cannot be used.",
   "errors.USER_HAS_OTHER_MANAGERS": "You do not manage all of this person's roles: another manager must disable the account.",
   "errors.STAFF_PIN_INVALID": "This PIN is not valid.",
-  "errors.ACTIVATION_CODE_INVALID": "This activation code is not valid."
+  "errors.ACTIVATION_CODE_INVALID": "This activation code is not valid.",
+  "errors.OTHER_PAYMENT_NOT_ALLOWED": "“Other” payments are not allowed here (old ledger or offline operation). Take cash or use an online top-up desk.",
+  "errors.OTHER_PAYMENT_PROOF_REQUIRED": "Proof of payment is required above this amount. Add the receipt photo or the last 4 characters of the reference.",
+  "errors.OTHER_COUNT_MISSING": "A used “Other” method has no declared total. Count again, declaring every method, then close the session.",
+  "errors.RECEIPT_INVALID": "The receipt photo is rejected. Take it again as JPEG or PNG, 2 MiB at most.",
+  "errors.BREAKAGE_MISMATCH": "The confirmed breakage does not match the paid balance of the wristband. Read the balance again, then confirm that amount.",
+  "errors.BREAKAGE_CONFIRMATION_REQUIRED": "A paid balance remains on this wristband. Confirm the breakage amount before returning it.",
+  "errors.DEPOSIT_NOT_REFUNDABLE": "This deposit is never refunded: it was taken from the balance. There is nothing to pay back.",
+  "errors.DEPOSIT_FROZEN": "A batch deposit can no longer change after the event is published. It is set while the event is a draft.",
+  "errors.PAYOUT_TRANSITION_REFUSED": "This payout cannot move to that state. Reload the page to see its current state.",
+  "errors.PAYOUT_SAME_PERSON": "The person who entered the result cannot validate it. Ask another person to do it.",
+  "errors.CLOSED_DAY_LOCKED": "This closed day is past or has been used to date a payout: it can no longer be removed.",
+  "errors.ROYALTY_PAYOUT_MISMATCH": "The royalty must be linked to a confirmed platform payout of the same event and amount that is not yet linked. Choose that payout."
 }

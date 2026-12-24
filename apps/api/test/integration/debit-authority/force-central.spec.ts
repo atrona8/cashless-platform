@@ -83,7 +83,9 @@ describe('reprise forcée FORCE_CENTRAL_AUTHORITY (WP11, T048)', () => {
   it('sans confirmation « hors ligne », ou sans autorité EDGE : la demande n’est pas créée', async () => {
     const count = () =>
       ownerRows<{ n: number }>(
-        `SELECT count(*)::int AS n FROM approval_request WHERE action = 'FORCE_CENTRAL_AUTHORITY'`,
+        `SELECT count(*)::int AS n FROM approval_request
+          WHERE action = 'FORCE_CENTRAL_AUTHORITY' AND operator_id = $1`,
+        [dw.pw.w.ops.a],
       ).then((r) => r[0]!.n);
     const before = await count();
     // Grand livre CENTRAL : rien à reprendre.

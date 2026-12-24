@@ -9,13 +9,15 @@
 import { Injectable } from '@nestjs/common';
 import type { Request } from 'express';
 import { auditContext } from '../audit/audit-context';
-import { AuditService } from '../audit/audit.service';
+import { AuditService, type AuditContext } from '../audit/audit.service';
 import type { TxClient } from '../db/tenant-tx';
 import { assertDeviceMode } from '../device-identity/device-identity.port';
 import { ProblemException } from '../errors/problem';
+import { isSqlError } from '../errors/sqlstate-map';
 import { requestPrincipal, type Principal } from '../identity/principal';
 import type { RolesRequest } from '../identity/roles.guard';
 import { exercisedRole } from '../identity/scope-resolver';
+import type { OtherMethod } from '../ledger/builders/festival/topup';
 import { LedgerEngineService } from '../ledger/ledger-engine.service';
 import { CounterAccess, type CounterActor } from '../media/lifecycle/counter-access';
 import { conflict, notFound, unprocessable } from '../organization/platform/platform.dto';
@@ -25,9 +27,16 @@ import {
   type CashSessionDto,
   type CashSessionRow,
   type CountInput,
+  type OtherTotal,
 } from './cash-sessions.dto';
 
 const CASH_DESK_PREFIX = 'A-CAISSE-';
+// ADR-421 : sans montant, il ne dit rien du théorique.
+const STALE_COUNT =
+  'Des opérations ont eu lieu depuis le dernier comptage : recomptez la caisse avant de fermer.';
+// ADR-422 : un terminal suspendu se réactive, il n'ouvre pas le comptage au back-office.
+const COUNT_AT_TERMINAL =
+  'Comptez cette caisse depuis son terminal : le comptage au back-office est réservé à un terminal révoqué.';
 
 interface BeginRow {
   cash_account_id: string;
@@ -36,6 +45,12 @@ interface BeginRow {
   event_id: string;
   counted_amount: string;
   expected_amount: string;
+}
+
+interface OtherRow {
+  method: OtherMethod;
+  expected: string;
+  declared: string;
 }
 
 @Injectable()
@@ -106,23 +121,121 @@ export class CashSessionsService {
     // Absente, d'un autre événement ou d'un autre terminal que celui de l'acteur : neutre.
     if (!row || row.event_id !== actor.eventId || row.device_id !== actor.device.deviceId)
       throw notFound();
+    // Une session appartient à qui l'a ouverte (SPEC §3.3, §5.3) ; un SUPERVISOR de l'événement
+    // compte celle d'un caissier absent (contrat). La base admet tout CASHIER de l'événement : ce
+    // contrôle est ici. `opened_by` ne change jamais : lu sans verrou.
+    let role = actor.audit.actorRole;
+    if (row.opened_by !== actor.userId) {
+      const chain = await eventChain(client, row.event_id);
+      if (!exercisedRole(requestPrincipal(req), ['SUPERVISOR'], chain))
+        throw new ProblemException('FORBIDDEN');
+      (req as RolesRequest).exercisedRole = role = 'SUPERVISOR';
+    }
     if (row.status !== 'OPEN') throw conflict('Cette session de caisse n’est pas ouverte.');
+    return this.writeCount(client, sessionId, input, {
+      userId: actor.userId,
+      deviceId: actor.device.deviceId,
+      operatorId: actor.operatorId,
+      audit: { ...actor.audit, actorRole: role },
+    });
+  }
+
+  /**
+   * Comptage au back-office (ADR-422) : seulement si le terminal de la session est RÉVOQUÉ (il ne
+   * comptera plus jamais), par un `SUPERVISOR` de l'événement. Toujours à l'aveugle ; la personne qui a
+   * compté ne ferme pas (`close`). La base refait les deux contrôles (0144).
+   */
+  async countWithoutTerminal(
+    client: TxClient,
+    req: Request,
+    sessionId: string,
+    input: CountInput,
+  ): Promise<CashSessionDto> {
+    const principal = requestPrincipal(req);
+    const row = await loadSession(client, sessionId);
+    if (!row) throw notFound();
+    await this.assertSupervisor(client, req, principal, row.event_id);
+    if (row.status !== 'OPEN') throw conflict('Cette session de caisse n’est pas ouverte.');
+    const { rows } = await client.query<{ status: string }>(
+      'SELECT status FROM device WHERE id = $1',
+      [row.device_id],
+    );
+    if (rows[0]?.status !== 'REVOKED') throw conflict(COUNT_AT_TERMINAL);
+    return this.writeCount(client, sessionId, input, {
+      userId: principal.userId,
+      deviceId: null,
+      operatorId: principal.operatorId,
+      audit: auditContext(req),
+    });
+  }
+
+  private async writeCount(
+    client: TxClient,
+    sessionId: string,
+    input: CountInput,
+    by: { userId: string; deviceId: string | null; operatorId: string | null; audit: AuditContext },
+  ): Promise<CashSessionDto> {
     // L'heure du comptage est celle de la base (`count_cash_session` n'a pas de paramètre d'heure déclarée) :
     // `counted_at` du corps est validé mais non retenu.
     const { rows } = await client.query<{ n: number }>(
       'SELECT count_cash_session($1, $2, $3, $4, $5) AS n',
-      [sessionId, input.amount.toString(), actor.userId, actor.device.deviceId, input.note],
+      [sessionId, input.amount.toString(), by.userId, by.deviceId, input.note],
     );
+    // Sous le verrou de session pris par `count_cash_session` : aucun achat ne s'y ajoute en cours
+    // de route.
+    const declared = await this.declare(client, sessionId, rows[0]!.n, by.userId, input.others);
     await this.audit.record(client, {
-      ...actor.audit,
-      operatorId: actor.operatorId,
+      ...by.audit,
+      operatorId: by.operatorId,
       action: 'CASH_SESSION_COUNTED',
       objectType: 'cash_session',
       objectId: sessionId,
       // Le montant compté n'est pas le théorique.
-      after: { count_no: rows[0]!.n, counted_amount: input.amount, counted_by: actor.userId },
+      after: {
+        count_no: rows[0]!.n,
+        counted_amount: input.amount,
+        counted_by: by.userId,
+        ...(by.deviceId === null ? { terminal_revoked: true } : {}),
+        ...(declared.length > 0
+          ? {
+              other_totals: declared.map((t) => ({ other_method: t.method, amount: t.amount })),
+            }
+          : {}),
+      },
     });
     return toDto(await this.reload(client, sessionId), 'AGENT');
+  }
+
+  /**
+   * Écrit les déclarations « Autre » du comptage (`record_other_counts`, seul chemin d'écriture).
+   * La liste des moyens utilisés est lue SANS montant : aucun théorique sur ce chemin. Un zéro pour
+   * un moyen sans achat ne déclare rien ; un total positif est refusé (la base ne l'admet pas).
+   * Rend ce qui a été écrit.
+   */
+  private async declare(
+    client: TxClient,
+    sessionId: string,
+    countNo: number,
+    userId: string,
+    totals: OtherTotal[],
+  ): Promise<OtherTotal[]> {
+    if (totals.length === 0) return [];
+    const { rows } = await client.query<{ other_method: string }>(
+      'SELECT DISTINCT other_method FROM other_payment WHERE cash_session_id = $1',
+      [sessionId],
+    );
+    const used = new Set(rows.map((r) => r.other_method));
+    if (totals.some((t) => t.amount > 0n && !used.has(t.method)))
+      throw unprocessable('other_totals : aucun achat de ce moyen dans la session.');
+    const declared = totals.filter((t) => used.has(t.method));
+    if (declared.length > 0)
+      await client.query('SELECT record_other_counts($1, $2, $3, $4::jsonb)', [
+        sessionId,
+        countNo,
+        userId,
+        JSON.stringify(declared.map((t) => ({ other_method: t.method, amount: Number(t.amount) }))),
+      ]);
+    return declared;
   }
 
   // ------------------------------------------------------------------ fermeture (T039)
@@ -158,17 +271,45 @@ export class CashSessionsService {
     if (counts.rows.some((count) => count.counted_by === principal.userId))
       throw new ProblemException('FORBIDDEN');
 
-    const { rows } = await client.query<BeginRow>(
-      `SELECT cash_account_id, account_code, ledger_id, event_id, counted_amount::text AS counted_amount,
+    const { rows } = await client
+      .query<BeginRow>(
+        `SELECT cash_account_id, account_code, ledger_id, event_id, counted_amount::text AS counted_amount,
               expected_amount::text AS expected_amount
          FROM begin_cash_close($1, $2)`,
-      [sessionId, principal.userId],
-    );
+        [sessionId, principal.userId],
+      )
+      .catch((error: unknown) => {
+        if (isSqlError(error) && error.code === 'CL102') throw conflict(STALE_COUNT);
+        throw error;
+      });
     const begin = rows[0]!;
     const counted = BigInt(begin.counted_amount);
     const expected = BigInt(begin.expected_amount);
+    // Sous le verrou de la session (`begin_cash_close`, qui a déjà refusé par CL096, soit
+    // `OTHER_COUNT_MISSING`, un moyen utilisé sans déclaration au dernier comptage).
+    const others = (
+      await client.query<OtherRow>(
+        `SELECT t.other_method AS method, t.expected::text AS expected,
+                o.declared_amount::text AS declared
+           FROM cash_session_other_totals($1) t
+           JOIN cash_session_other_count o
+             ON o.cash_session_id = $1 AND o.other_method = t.other_method
+            AND o.count_no = (SELECT max(c.count_no) FROM cash_session_count c
+                               WHERE c.cash_session_id = $1)
+          ORDER BY t.other_method`,
+        [sessionId],
+      )
+    ).rows.map((r) => ({
+      method: r.method,
+      expected: BigInt(r.expected),
+      declared: BigInt(r.declared),
+    }));
     let closeTx: string | null = null;
-    if (counted !== 0n || expected !== 0n) {
+    if (
+      counted !== 0n ||
+      expected !== 0n ||
+      others.some((o) => o.expected !== 0n || o.declared !== 0n)
+    ) {
       const { rows: ctx } = await client.query<{ currency: string; now: Date }>(
         `SELECT trim(l.currency) AS currency, clock_timestamp() AS now FROM ledger l WHERE l.id = $1`,
         [begin.ledger_id],
@@ -187,6 +328,7 @@ export class CashSessionsService {
           cashDesk: begin.account_code.slice(CASH_DESK_PREFIX.length),
           counted,
           expected,
+          others,
         },
       });
       if (!written.transactionId || written.replayed)
@@ -212,6 +354,15 @@ export class CashSessionsService {
         expected_amount: expected,
         counted_amount: counted,
         difference: counted - expected,
+        ...(others.length > 0
+          ? {
+              other_totals: others.map((o) => ({
+                other_method: o.method,
+                expected_amount: o.expected,
+                declared_amount: o.declared,
+              })),
+            }
+          : {}),
         cash_close_transaction_id: closeTx,
         cash_diff_anomaly_id: row.cash_diff_anomaly_id,
       },

@@ -7,6 +7,9 @@ import { Client } from 'pg';
 import { migrate } from '../../../../../packages/ledger-sql/src/migrate';
 import { NOTIFIER_URL, OWNER_URL, connect, withOwner } from '../../support/db';
 
+// La recréation de la base ou la série de migrations dépasse 5 s : délai de préparation, pas un seuil mesuré.
+jest.setTimeout(60_000);
+
 const DB = `cashless_migrate_${randomBytes(4).toString('hex')}`;
 const urlFor = (base: string): string => {
   const url = new URL(base);

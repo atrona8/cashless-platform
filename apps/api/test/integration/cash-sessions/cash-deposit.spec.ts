@@ -111,7 +111,9 @@ describe('dépôt en banque CASH_DEPOSIT (WP08)', () => {
   it('autres rôles 403 ; autre prestataire 404 ; sans jeton 401 ; rien n’est créé', async () => {
     const count = () =>
       ownerRows<{ n: number }>(
-        `SELECT count(*)::int AS n FROM approval_request WHERE action = 'CASH_DEPOSIT'`,
+        `SELECT count(*)::int AS n FROM approval_request
+          WHERE action = 'CASH_DEPOSIT' AND operator_id = ANY($1::uuid[])`,
+        [[cw.w.ops.a, cw.w.ops.b]],
       ).then((r) => r[0]!.n);
     const before = await count();
     for (const who of [cw.w.cashierA, cw.supervisor, cw.w.supervisorA, cw.w.platformAdmin])

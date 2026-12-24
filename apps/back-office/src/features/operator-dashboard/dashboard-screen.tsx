@@ -2,14 +2,12 @@
 // OPE-01 : tableau de bord du prestataire. Tous les chiffres sont rendus tels que l'API les donne :
 // aucune somme ni aucun total n'est calculé ici (indicateurs approchés, décision du porteur).
 import { useQuery } from '@tanstack/react-query';
-import Link from 'next/link';
 import { DataTable } from '@/components/data-table';
 import { ErrorBanner } from '@/components/error-banner';
 import { Money } from '@/components/money';
 import { ObjectLabel } from '@/components/object-label';
 import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
-import { Banner } from '@/components/ui/banner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { KeyFigures } from '@/components/ui/key-figures';
 import { bffGet } from '@/lib/api/bff-client';
@@ -17,6 +15,7 @@ import type { Ok } from '@/lib/api/types';
 import { formatDateTime } from '@/lib/format';
 import { useCommonT, useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
+import { Alerts } from './alerts';
 import { OPERATOR_DASHBOARD_MESSAGES } from './messages';
 
 type Dashboard = Ok<'getOperatorDashboard'>;
@@ -150,34 +149,5 @@ function Loaded({ d }: { d: Dashboard }) {
         </CardContent>
       </Card>
     </div>
-  );
-}
-
-function Alerts({ alerts }: { alerts: Dashboard['alerts'] }) {
-  const t = useT(OPERATOR_DASHBOARD_MESSAGES);
-  const locale = useLocale();
-  return (
-    <section aria-label={t('alerts.title')} className="flex flex-col gap-2">
-      {alerts.map((a) => {
-        const href =
-          a.kind === 'APP_TOPUP_TO_REFUND'
-            ? `/${locale}/app-ledger`
-            : a.event_id
-              ? `/${locale}/events/${a.event_id}`
-              : null;
-        return (
-          <Banner key={`${a.kind}-${a.event_id ?? ''}`} tone="warn">
-            <span>
-              {t(`alert.${a.kind}`, { count: a.count })}{' '}
-              {href ? (
-                <Link href={href} className="underline">
-                  {t(`alert.${a.kind}.link`)}
-                </Link>
-              ) : null}
-            </span>
-          </Banner>
-        );
-      })}
-    </section>
   );
 }

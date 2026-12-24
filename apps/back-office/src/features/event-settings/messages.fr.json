@@ -69,5 +69,9 @@
   "combo.empty": "Aucun choix disponible.",
   "choice.version": "version {n}",
   "choice.since": "depuis le {date}",
-  "choice.none": "Aucun"
+  "choice.none": "Aucun",
+  "field.other_payment_proof_threshold": "Paiement « Autre » : preuve exigée au-delà de",
+  "field.other_payment_supervisor_threshold": "Paiement « Autre » : superviseur exigé au-delà de",
+  "cap.value": "Maximum fixé par le prestataire : {value}",
+  "cap.none": "Aucun maximum fixé par le prestataire."
 }
