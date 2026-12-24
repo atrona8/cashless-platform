@@ -29,10 +29,10 @@ Compte administrateur Keycloak : `admin` / `admin-demo-publique-2026`.
 | Identifiant        | Mot de passe         | Rôle (en base de l'API)                           | Profil montré                                           |
 | ------------------ | -------------------- | ------------------------------------------------- | ------------------------------------------------------- |
 | `orga.demo`        | `demo-cashless-2026` | `ORGANIZER_ADMIN` (organisateur de l'événement A) | organisatrice : événements, ventes, anomalies, finances |
-| `presta.demo`      | `demo-cashless-2026` | `OPERATOR_ADMIN` (prestataire A)                  | prestataire : terminaux, modèles, recherche, demandes   |
+| `presta.demo`      | `demo-cashless-2026` | `OPERATOR_ADMIN` (partenaire A)                  | partenaire : terminaux, modèles, recherche, demandes   |
 | `superviseur.demo` | `demo-cashless-2026` | `SUPERVISOR` (événement A)                        | superviseur : lecture de l'événement                    |
 | `sansrole.demo`    | `demo-cashless-2026` | aucun                                             | écran « aucun accès »                                   |
-| `plateforme.demo`  | `demo-cashless-2026` | `PLATFORM_ADMIN` (plateforme, aucun prestataire)  | plateforme : `/platform/cash-position`, couverture      |
+| `plateforme.demo`  | `demo-cashless-2026` | `PLATFORM_ADMIN` (plateforme, aucun partenaire)  | plateforme : `/platform/cash-position`, couverture      |
 
 Les rôles **ne viennent pas du jeton** : l'API lit `iss` et `sub` et cherche la personne dans `app_user`. Les `sub` sont
 fixes (`5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0001` à `…0005`).

@@ -1,6 +1,6 @@
 # Démonstration du modèle « plateforme » (mission J, conversion en UV, ADR-313)
 
-Événement **« Foire gourmande de Ngor »** du prestataire A, en modèle `PLATFORM` : la plateforme émet les UV et détient
+Événement **« Foire gourmande de Ngor »** du partenaire A, en modèle `PLATFORM` : la plateforme émet les UV et détient
 l'argent (`A-BANQUE`, `A-PSP-WAVE`) ; le détenteur du guichet porte une **dette** (solde de `A-CAISSE-*` et `A-TRANSIT`).
 L'événement A (`LEGACY`) n'est pas touché (le script le vérifie : même nombre de transactions avant et après).
 
@@ -34,7 +34,7 @@ porteur lance lui-même ces quatre commandes avec ses variables ; l'agent ne le 
    ventes aux deux commerçants (route du terminal). Caisse comptée et fermée.
 3. Événement conduit à `RECONCILING`, passage en règlement **refusé** (409 `DESK_DEBT_OPEN`), dépôts de 5 000 puis 3 000
    (routes à deux personnes), relevé Wave importé et rapproché, passage en règlement accepté.
-4. **Un seul versement** au prestataire (somme des droits des commerçants, de l'organisateur et du prestataire), demandé
+4. **Un seul versement** au partenaire (somme des droits des commerçants, de l'organisateur et du partenaire), demandé
    et approuvé par deux personnes, laissé `INITIATED` (non confirmé).
 
 ## Ce que montre chaque route
@@ -49,7 +49,7 @@ porteur lance lui-même ces quatre commandes avec ses variables ; l'agent ne le 
 
 **Montants attendus** (XOF, relevés par la relecture de WP09) : position `A-PSP-WAVE` **14 775**
 après les frais de 1,5 % ; espèces **8 000** (dette du guichet avant les dépôts) ; versement unique
-au prestataire **22 775** ; couverture de l'émission : `converted` 23 000 = `issued` 23 000, `gap`
+au partenaire **22 775** ; couverture de l'émission : `converted` 23 000 = `issued` 23 000, `gap`
 0.
 
 Le relevé à deux temps (argent reçu puis conversion) se lit dans les lignes du grand livre (`C-CONVERSION` : un débit
@@ -58,8 +58,8 @@ et un crédit de même montant, net nul). Le relevé CSV du festivalier ne montr
 ## Comptes à utiliser et limites
 
 - **Keycloak (`tools/keycloak/README.md`)** : `plateforme.demo` (`PLATFORM_ADMIN`), `presta.demo`
-  (`OPERATOR_ADMIN` du prestataire A) et `orga.demo`
-  (`ORGANIZER_ADMIN` de l'organisateur A) voient l'événement B (même prestataire et même organisateur que l'événement A) :
+  (`OPERATOR_ADMIN` du partenaire A) et `orga.demo`
+  (`ORGANIZER_ADMIN` de l'organisateur A) voient l'événement B (même partenaire et même organisateur que l'événement A) :
   dette, justificatif, droits au versement. Les personnes du script (jetons du faux fournisseur d'identité) ne valent
   que dans son processus.
 - **`PLATFORM_ADMIN`** : `plateforme.demo` est dans le royaume Keycloak (`seed-staff.ts`) ; pour les

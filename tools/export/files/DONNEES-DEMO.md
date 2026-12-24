@@ -7,7 +7,7 @@ vous faites (rattachements, QR, demandes) reste en base d'un redémarrage à l'a
 
 ## 1. S'identifier comme festivalier
 
-**Connexion réelle** (recommandée) : le prestataire se désigne par son code public (`demo-a`, `demo-b`).
+**Connexion réelle** (recommandée) : le partenaire se désigne par son code public (`demo-a`, `demo-b`).
 
 ```bash
 # 1. demander un code (réponse 202 ; ici le code est lu dans l'en-tête X-Test-Otp-Code)
@@ -31,10 +31,10 @@ invalide donne `401`, jamais un repli sur ces en-têtes.
 | En-tête | Valeur |
 |---|---|
 | `X-Test-Customer-Id` | identifiant du festivalier (tableau §2) |
-| `X-Test-Operator-Id` | identifiant de SON prestataire |
+| `X-Test-Operator-Id` | identifiant de SON partenaire |
 | `X-Test-Customer-Device` | référence libre de l'appareil, ex. `app-awa-pixel7` (`[A-Za-z0-9._:-]`, 100 car.) |
 
-Le festivalier doit exister en base pour ce prestataire, sinon `401`. Toute requête `POST` porte aussi
+Le festivalier doit exister en base pour ce partenaire, sinon `401`. Toute requête `POST` porte aussi
 `Idempotency-Key` (UUID neuf par opération ; le même pour un rejeu). Derrière ngrok (offre gratuite), ajouter
 `ngrok-skip-browser-warning: 1`. Préfixe des routes : `/v1`.
 
@@ -50,11 +50,11 @@ curl -X POST "$API/v1/me/customer-qr-tokens" \
 
 ## 2. Qui est en base
 
-**Prestataire A** (`operator_code` `demo-a`) `ec04692a-229e-482b-8542-7492544766c8`, événement « Festival Sons du Fleuve 2026 »
+**Partenaire A** (`operator_code` `demo-a`) `ec04692a-229e-482b-8542-7492544766c8`, événement « Festival Sons du Fleuve 2026 »
 `16f8cb90-4cfd-4052-89e6-e3f155d0b29d` (EN SERVICE, XOF, rattachement depuis l'app autorisé).
-**Prestataire B** (`operator_code` `demo-b`) `6c4bedbe-a509-40c0-a6df-ecad419ef5d5`, événement `6ccda773-c3c4-493c-bfa8-895fc96c96b0`.
+**Partenaire B** (`operator_code` `demo-b`) `6c4bedbe-a509-40c0-a6df-ecad419ef5d5`, événement `6ccda773-c3c4-493c-bfa8-895fc96c96b0`.
 
-| Festivalier | Numéro (OTP) | `X-Test-Customer-Id` | Prestataire | Portefeuille (`wallet_id`) | Solde | Code de son bracelet | Sert à |
+| Festivalier | Numéro (OTP) | `X-Test-Customer-Id` | Partenaire | Portefeuille (`wallet_id`) | Solde | Code de son bracelet | Sert à |
 |---|---|---|---|---|---|---|---|
 | Awa Diop | `+221770000001` | `c10e0ac3-f0ca-43fc-9b1a-8fcf53cd07ae` | A | `44f1a187-a49c-4152-8f5d-8f4991cdb6c8` | 25 000 | `9TS5N-FFKZB` | cas nominal |
 | Moussa Ndiaye | `+221770000002` | `22ba6846-28a5-46bc-91e4-6502de5d2a1b` | A | `921f33c9-93fc-474a-b93d-6a5747b2b151` | 8 000 | `ATZAX-A9K5N` | petit solde |
@@ -64,15 +64,15 @@ curl -X POST "$API/v1/me/customer-qr-tokens" \
 
 Montants en XOF (entiers). Sur un code déjà utilisé, l'API répond `422 MEDIA_CLAIM_INVALID`.
 
-**Bracelets libres du prestataire A** (jamais activés ; un code = un rattachement, puis il est consommé) :
+**Bracelets libres du partenaire A** (jamais activés ; un code = un rattachement, puis il est consommé) :
 `SL6WM-28D6E` `DLSG2-8YNX4` `H3CZY-ZYL5A` `UKK77-UPV5P` `QBQ56-PRCJT` `VMW3S-EJU9M` `GKZL5-CTWXP` `XV3EM-AXKFJ`
 `TBA56-D2VYY` `XVYBX-HJLF8` `Q3GKJ-EYGSV` `KMHLV-A6VW6` `VW5SG-BDCLK` `NAQPU-LHLB7` `63NFN-88TBA` `8RJGE-5K6D5`
 `8HMM9-SG72M` `D926Y-TSWK4` `NW53W-YM5UW` `STGGV-8K25P`
 
-**Bracelets anonymes du prestataire A** (actifs, sans compte) : `FNT97-9A3JD` (10 000), `82CFB-WJUG9` (2 500),
+**Bracelets anonymes du partenaire A** (actifs, sans compte) : `FNT97-9A3JD` (10 000), `82CFB-WJUG9` (2 500),
 `WZ6WZ-DEEQE` (0).
 
-Catalogue (prestataire A) : Le Comptoir du Baobab (Jus de bissap 1 500, Soda 1 000, Eau 500), Chez Tante Coumba (Thiéboudienne 3 500,
+Catalogue (partenaire A) : Le Comptoir du Baobab (Jus de bissap 1 500, Soda 1 000, Eau 500), Chez Tante Coumba (Thiéboudienne 3 500,
 Dibi 3 000), Boutique officielle du festival (T-shirt 7 500, Casquette 4 000). Il est servi aux terminaux, pas à l'app festivalier.
 
 ## 3. Ce que l'app festivalier peut faire aujourd'hui
@@ -83,10 +83,10 @@ Dibi 3 000), Boutique officielle du festival (T-shirt 7 500, Casquette 4 000). I
 | … sur un portefeuille bloqué | idem | Ibrahima | `404 NOT_FOUND` |
 | Rattacher un bracelet libre | `POST /me/media` `{claim_code}` | Fatou + un code libre | `201`, `ACTIVE`, portefeuille créé |
 | Rattacher un bracelet déjà crédité | `POST /me/media` | Fatou + `FNT97-9A3JD` | `202 PENDING_DESK_CONFIRMATION` + code à 6 chiffres (confirmation au guichet) |
-| Code d'un autre prestataire | `POST /me/media` | Khady + un code libre de A | `422 MEDIA_CLAIM_INVALID` |
+| Code d'un autre partenaire | `POST /me/media` | Khady + un code libre de A | `422 MEDIA_CLAIM_INVALID` |
 | Connexion par numéro | `POST /customer-auth/otp` puis `/token` | Awa, `demo-a` | `202` (code en en-tête `X-Test-Otp-Code`), puis `200` avec jetons |
 | Déclarer un bracelet perdu | `POST /me/media/{media_id}/report-lost` | Awa + son bracelet (`GET /me/media`) | `200`, `SUSPENDED` ; bracelet d'un autre compte : `404` |
-| Se dire d'un autre prestataire | n'importe quelle route | Khady avec l'en-tête de A | `401` |
+| Se dire d'un autre partenaire | n'importe quelle route | Khady avec l'en-tête de A | `401` |
 | Solde d'un bracelet anonyme, sans compte | `POST /public/balance-lookups` `{claim_code}` | `82CFB-WJUG9` | `200`, solde et opérations récentes ; bracelet rattaché à un compte : `404` |
 
 Client d'exemple, sans dépendance : `node exemple-app-festivalier.mjs` (un appel par écran de l'app, avec ce qui

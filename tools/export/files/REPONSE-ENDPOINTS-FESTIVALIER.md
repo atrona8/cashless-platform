@@ -31,7 +31,7 @@ Deux façons de s'authentifier, en développement seulement pour la seconde :
 
 ### `POST /customer-auth/otp`
 
-Le corps **doit** porter `operator_code`, le code public du prestataire (`demo-a` ou `demo-b` en démo). C'est lui qui
+Le corps **doit** porter `operator_code`, le code public du partenaire (`demo-a` ou `demo-b` en démo). C'est lui qui
 fixe le tenant ; sans lui, la requête est refusée.
 
 ```json
@@ -116,7 +116,7 @@ En-tête **`Idempotency-Key: <UUID>`** obligatoire, le même en cas de nouvel es
   `currency`, `wallet_id`, `checkout_url`, `expires_at`.
 - Vérifié le 13/11 sur l'API partagée : `201`. Le PSP est simulé jusqu'à la mission 12b, et `checkout_url` pointe vers
   une page de paiement factice.
-- Un `409 PSP_NOT_CONFIGURED` signifie que l'événement du portefeuille n'a pas de configuration pour ce prestataire
+- Un `409 PSP_NOT_CONFIGURED` signifie que l'événement du portefeuille n'a pas de configuration pour ce partenaire
   de paiement. Les portefeuilles de « Festival Sons du Fleuve 2026 » en ont une. Vérifiez le `wallet_id` et le `provider` envoyés.
 
 ### `GET /topups/psp/{topup_id}`
