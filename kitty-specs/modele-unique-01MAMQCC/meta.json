@@ -1,0 +1,17 @@
+{
+  "coordination_branch": "kitty/mission-modele-unique-01MAMQCC",
+  "created_at": "2026-12-24T19:10:25.627120+00:00",
+  "flattened": false,
+  "friendly_name": "Modele d'argent unique",
+  "mid8": "01MAMQCC",
+  "mission_id": "01MAMQCCQDCPFHYPPPXZM5YH74",
+  "mission_number": null,
+  "mission_slug": "modele-unique-01MAMQCC",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "Le code porte deux modeles d'argent, dont un, LEGACY, qu'aucun evenement reel n'a utilise. Chaque regle s'ecrit et se teste deux fois, et le scenario de reference joue encore l'ancien modele. La mission ne garde que le modele PLATFORM, avant tout evenement reel (ADR-407, ADR-400).",
+  "purpose_tldr": "Retirer l'ancien modele d'argent LEGACY : une seule facon de detenir et de compter les fonds.",
+  "slug": "modele-unique-01MAMQCC",
+  "target_branch": "feat/modele-unique",
+  "topology": "coord"
+}
