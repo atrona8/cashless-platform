@@ -4,26 +4,26 @@ artifact_type: spec-kitty.analysis-report
 command: /spec-kitty.analyze
 mission_slug: modele-unique-01MAMQCC
 mission_id: 01MAMQCCQDCPFHYPPPXZM5YH74
-generated_at: '2026-12-24T20:11:54.619770+00:00'
+generated_at: '2026-12-25T15:49:09.558029+00:00'
 analyzer_agent: unknown
 input_artifacts:
   spec.md:
     path: kitty-specs/modele-unique-01MAMQCC/spec.md
-    sha256: fb015c367a7739532c0dc3cb16353b2cfb5e5a36b84c3f262af62566ac78c7a4
+    sha256: a93bfbe2457ee71b6ae1be2d397725ed8e4f271d1a74c55e8997075b7b013497
   plan.md:
     path: kitty-specs/modele-unique-01MAMQCC/plan.md
     sha256: 499ae2cf1cd3c512355c7d4fa94bd743b622cdb0ea3b48e4a963ced16bbb74bc
   tasks.md:
     path: kitty-specs/modele-unique-01MAMQCC/tasks.md
-    sha256: 38e2b1f691b583861bffd62c38891212a589391a969374d83372d1d771fb3e32
+    sha256: d038d3ca0461298967c8d6e2d88e788e07bd71dc69f903f578412d5109449df4
   charter:
     path:
     sha256:
 verdict: ready
 issue_counts:
-  critical: 0
   high: 0
-  low: 1
+  low: 3
+  critical: 0
   medium: 0
   info: 0
 findings:
@@ -31,15 +31,27 @@ findings:
   severity: low
   category: coverage
   summary: C-006 (relecture humaine) et C-007 (hors périmètre) ne sont cités par aucun lot.
+- id: C1
+  severity: low
+  category: underspecification
+  summary: T083 (ADR-431) est dans spec C-001, tasks.md et WP07 ; plan.md ne le cite pas.
+- id: C2
+  severity: low
+  category: coverage
+  summary: "Vérification (WP14) et report SPEC §11.4 (WP15) d'ADR-431 : dans la fiche, pas dans ces lots."
 ---
 
 ## Specification Analysis Report
 
-Seconde passe, après correction de E1, F1, F2 et E3 (première passe : verdict `blocked`, dans l'historique git).
+Troisième passe, limitée à l'écart depuis le rapport du 24/12 : une ligne de `spec.md` (C-001) et
+la sous-tâche T083 dans `tasks.md`. `plan.md` est inchangé. T083 est compatible avec C-001 (lecture
+seule) et C-002, et rattachée à WP07.
 
 | ID | Category | Severity | Location(s) | Summary | Recommendation |
 |---|---|---|---|---|---|
-| E2 | coverage | LOW | spec C-006, C-007 | C-006 (relecture humaine) et C-007 (hors périmètre) ne sont cités par aucun lot. | C-006 est porté par la fiche commune et tasks.md ; C-007 est une borne : aucun lot requis |
+| E2 | coverage | LOW | spec C-006, C-007 | Non cités par un lot | Porté par la fiche ; aucune action |
+| C1 | underspecification | LOW | plan.md | T083 absente du plan | ADR-431 et WP07 la décrivent |
+| C2 | coverage | LOW | WP14, WP15 | Suites d'ADR-431 dans la fiche seule | La fiche fait foi |
 
 **Coverage Summary Table:**
 
