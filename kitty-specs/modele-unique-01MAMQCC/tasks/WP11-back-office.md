@@ -1,6 +1,6 @@
 ---
 work_package_id: WP11
-title: "Back-office : modèle unique et écran du virement PSP"
+title: 'Back-office : modèle unique et écran du virement PSP'
 dependencies:
 - WP10
 requirement_refs:
@@ -9,6 +9,9 @@ requirement_refs:
 planning_base_branch: feat/modele-unique
 merge_target_branch: feat/modele-unique
 branch_strategy: Planning artifacts for this mission were generated on feat/modele-unique. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/modele-unique unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-modele-unique-01MAMQCC
+base_commit: baf4a0f40e8be79e43c9f26b9f1a7de306ffe705
+created_at: '2026-12-25T19:04:24.548581+00:00'
 subtasks:
 - T055
 - T056
@@ -26,29 +29,29 @@ agent_profile: implementer-ivan
 authoritative_surface: apps/back-office/src/features/
 create_intent:
 - apps/back-office/src/features/psp-settlements/psp-settlements-screen.tsx
-- "apps/back-office/src/app/[locale]/(staff)/platform/psp-settlements/page.tsx"
+- apps/back-office/src/app/[locale]/(staff)/platform/psp-settlements/page.tsx
 - apps/back-office/test/ui/psp-settlements/psp-settlements.test.tsx
 - apps/back-office/test/ui/field-inventory/wpMU11.json
 - apps/back-office/test/server/bff/added-mu.ts
 execution_mode: code_change
 model: sonnet
 owned_files:
-- "apps/back-office/src/features/finance/**"
-- "apps/back-office/src/features/payouts/**"
-- "apps/back-office/src/features/royalty/**"
-- "apps/back-office/src/features/approvals/**"
-- "apps/back-office/src/features/audit/**"
-- "apps/back-office/src/features/psp-settlements/**"
-- "apps/back-office/src/app/**/platform/psp-settlements/**"
-- "apps/back-office/src/generated/**"
+- apps/back-office/src/features/finance/**
+- apps/back-office/src/features/payouts/**
+- apps/back-office/src/features/royalty/**
+- apps/back-office/src/features/approvals/**
+- apps/back-office/src/features/audit/**
+- apps/back-office/src/features/psp-settlements/**
+- apps/back-office/src/app/**/platform/psp-settlements/**
+- apps/back-office/src/generated/**
 - apps/back-office/src/lib/api/types.ts
 - apps/back-office/src/lib/nav/screen-map.json
 - apps/back-office/src/server/bff/operations.ts
-- "apps/back-office/test/ui/finance/**"
-- "apps/back-office/test/ui/payouts/**"
-- "apps/back-office/test/ui/royalty/**"
-- "apps/back-office/test/ui/approvals/**"
-- "apps/back-office/test/ui/psp-settlements/**"
+- apps/back-office/test/ui/finance/**
+- apps/back-office/test/ui/payouts/**
+- apps/back-office/test/ui/royalty/**
+- apps/back-office/test/ui/approvals/**
+- apps/back-office/test/ui/psp-settlements/**
 - apps/back-office/test/ui/field-inventory/wpMU11.json
 - apps/back-office/test/server/bff/added-mu.ts
 role: implementer
