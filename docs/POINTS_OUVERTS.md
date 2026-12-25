@@ -5300,3 +5300,9 @@ au §5.7, vocabulaire du remboursement retiré de `sync_protocol.md`. Restent à
   données, or la migration `0146` refuse une base qui contient l'ancien modèle. Il faut refaire le dump depuis une base régénérée, puis
   faire recréer la base du serveur par le DevOps (données perdues), alors que le `README.small.md` de ce dépôt interdit
   `docker compose down -v`. Constaté par l'implémenteur de WP12.
+- **OP-N404, limites du contrôle du schéma consolidé (`check-schema.sh`).** Ouvert, risque faible. (1) Aucune garde n'empêche de viser un
+  serveur partagé ou de production : le contrôle y rejouerait `roles.sql` et `post-roles.sql` et poserait les mots de passe de
+  l'environnement sur les rôles communs. À fermer en priorité (refus hors poste local et CI). (2) Un changement de propriétaire d'une table
+  ou d'une fonction `SECURITY DEFINER` peut passer inaperçu. (3) Le fichier ne contient ni les droits sur la base, ni les attributs et
+  appartenances des rôles. (4) Le mot de passe de la base de développement ou de CI est visible dans la liste des processus. Constaté par
+  le relecteur de WP13.

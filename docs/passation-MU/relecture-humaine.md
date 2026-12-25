@@ -24,3 +24,6 @@ Fichiers de WP11 à relire, au commit `4438a9357` (sous `apps/back-office/src/`)
 Fichiers de WP12 à relire, au commit `edf05866d` (configuration PSP de la plateforme insérée en base, OP-N237) : `seedEvent` de
 `tools/demo-data/seed-platform-demo.ts`, `seedPspConfigurations` de `tools/demo-data/seed-demo.ts`, `configurationsPlateforme` de
 `tools/activite-simulee/generer.ts`.
+
+Fichiers de WP13 à relire, au commit `9858929df` (sous `packages/ledger-sql/`) : `migrations/0149_drop_funds_model.sql`,
+`scripts/check-schema.sh`, section des droits de `schema_consolide.sql`.
