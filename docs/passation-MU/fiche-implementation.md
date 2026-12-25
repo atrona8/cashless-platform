@@ -172,3 +172,8 @@ Gardes à relancer selon le diff : `tests_execute_grants.sql`, `tests_definer_se
 - 25/12/2026 : le porteur a relu `0147`, `0148`, leurs droits et les quatre fichiers de versement de WP09
   (`docs/passation-MU/relecture-humaine.md`). Un lot qui retouche un de ces fichiers le dit dans son compte rendu : la différence est à
   relire.
+- 25/12/2026 (relecture WP09), pour **WP10** : `media-isolation.spec.ts` compte 51 routes au lieu de 50 (`listPspSettlements`), à
+  reprendre avec les deux cas de `x-roles-matrix`. Pour **WP11** et **WP12** : l'organisateur ne demande ni ne lit plus aucun versement,
+  aucun bénéficiaire commerçant, résultat saisi par la plateforme seule, justificatif à plusieurs lignes après un échec. Pour **WP14** :
+  jouer `closing-journey` et le détail après échec. Un lot qui change un droit ou une réponse joue `scenario/` et `invariants-cloture/`
+  en entier : deux suites rouges avaient échappé à WP09.
