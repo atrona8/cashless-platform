@@ -1,6 +1,6 @@
 ---
 work_package_id: WP12
-title: "Démonstration et activité simulée"
+title: Démonstration et activité simulée
 dependencies:
 - WP10
 requirement_refs:
@@ -8,6 +8,9 @@ requirement_refs:
 planning_base_branch: feat/modele-unique
 merge_target_branch: feat/modele-unique
 branch_strategy: Planning artifacts for this mission were generated on feat/modele-unique. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/modele-unique unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-modele-unique-01MAMQCC
+base_commit: baf4a0f40e8be79e43c9f26b9f1a7de306ffe705
+created_at: '2026-12-25T19:04:24.429867+00:00'
 subtasks:
 - T061
 - T062
@@ -25,8 +28,8 @@ create_intent: []
 execution_mode: code_change
 model: sonnet
 owned_files:
-- "tools/demo-data/**"
-- "tools/activite-simulee/**"
+- tools/demo-data/**
+- tools/activite-simulee/**
 role: implementer
 ---
 # WP12 : Démonstration et activité simulée
