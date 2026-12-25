@@ -5266,3 +5266,9 @@ au §5.7, vocabulaire du remboursement retiré de `sync_protocol.md`. Restent à
   zéro ou moins, le versement préparé garde son ancien montant ; sa validation est refusée (`CL055`). Antérieur à MU. (b) Si un
   ajustement manuel consomme le recrédit d'un échec, la vue de détail (ADR-431) garde les lignes du versement échoué et ajoute une
   ligne `L-OPE-VERS` négative, jusqu'au prochain versement confirmé ; le total reste exact. Constaté par le relecteur de WP07.
+- **OP-N395, un virement PSP mal saisi ne se corrige pas par une opération dédiée.** Ouvert. La ligne `psp_settlement` est immuable et
+  sa référence reste prise. À décider avant le premier événement réel : procédure de correction (par exemple un `ADJUSTMENT` à deux
+  personnes, à vérifier sur `A-BANQUE` et `A-PSP-*`) ou annulation dédiée. Constaté par le relecteur de WP08.
+- **OP-N396, référence bancaire : variantes non reconnues comme doublons.** Ouvert, risque faible. Doubles espaces internes, ponctuation
+  (`VIR-1` et `VIR1`), lettres d'apparence identique, formes Unicode NFC et NFD, et quelques caractères de format rares passent pour des
+  références différentes. Bornes : deux personnes et solde du PSP. L'unicité vaut par grand livre et par PSP.

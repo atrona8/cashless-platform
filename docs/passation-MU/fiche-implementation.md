@@ -164,3 +164,8 @@ Gardes à relancer selon le diff : `tests_execute_grants.sql`, `tests_definer_se
   simultanées) se prouve dans WP10, par un test versionné. Le chemin de l'API ne passe jamais par `post_transaction` seul (OP-N393).
 - 25/12/2026 (WP08) : le solde d'un PSP n'était pas borné par `post_transaction` (compte « chaud ») : `record_psp_settlement` le borne.
   **WP15** corrige la phrase contraire de la documentation, s'il en reste une.
+- 25/12/2026 (relecture WP08), pour **WP10** : la base ne contrôle pas le statut de l'événement ; appliquer `status-matrix` (`LIVE`,
+  `RECONCILING`) et tester le refus. Tests versionnés à livrer : 20 approbations simultanées, même référence en parallèle, somme de deux
+  virements au-delà du solde. Sans `CL103` et `CL104` dans `sqlstate-map`, pas de retour au point de sauvegarde en `FAILED`. Une clé
+  absente de la charge donne `23502` : la valider avant. Lire `psp_settlement` sous `cashless_app` avec le prestataire. Pour **WP15** :
+  citer OP-N395 et OP-N396.
