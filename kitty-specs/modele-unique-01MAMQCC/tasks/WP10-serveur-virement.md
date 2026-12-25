@@ -1,6 +1,6 @@
 ---
 work_package_id: WP10
-title: "Serveur : virement PSP à deux administrateurs"
+title: 'Serveur : virement PSP à deux administrateurs'
 dependencies:
 - WP08
 - WP09
@@ -14,6 +14,9 @@ requirement_refs:
 planning_base_branch: feat/modele-unique
 merge_target_branch: feat/modele-unique
 branch_strategy: Planning artifacts for this mission were generated on feat/modele-unique. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/modele-unique unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-modele-unique-01MAMQCC
+base_commit: 3dbb13c57495e7c700c99c8039d925117c49334f
+created_at: '2026-12-25T17:54:58.200204+00:00'
 subtasks:
 - T049
 - T050
@@ -39,15 +42,15 @@ create_intent:
 execution_mode: code_change
 model: sonnet
 owned_files:
-- "apps/api/src/psp-settlements/**"
+- apps/api/src/psp-settlements/**
 - apps/api/src/approval/approval.controller.ts
 - apps/api/src/approval/approval-target.ts
 - apps/api/src/approval/approval.module.ts
 - apps/api/src/app.module.ts
 - apps/api/src/audit/audit.service.ts
 - apps/api/src/errors/sqlstate-map.ts
-- "apps/api/test/unit/errors/**"
-- "apps/api/test/integration/psp-settlements/**"
+- apps/api/test/unit/errors/**
+- apps/api/test/integration/psp-settlements/**
 - apps/api/test/support/mission-mu-operations.ts
 - apps/api/test/integration/end-to-end/x-roles-cases/mission-mu.cases.ts
 - apps/api/test/integration/end-to-end/backoffice-isolation-cases/mission-mu.cases.ts
