@@ -5270,8 +5270,9 @@ au §5.7, vocabulaire du remboursement retiré de `sync_protocol.md`. Restent à
   sa référence reste prise. À décider avant le premier événement réel : procédure de correction (par exemple un `ADJUSTMENT` à deux
   personnes, à vérifier sur `A-BANQUE` et `A-PSP-*`) ou annulation dédiée. Constaté par le relecteur de WP08.
 - **OP-N396, référence bancaire : variantes non reconnues comme doublons.** Ouvert, risque faible. Doubles espaces internes, ponctuation
-  (`VIR-1` et `VIR1`), lettres d'apparence identique, formes Unicode NFC et NFD, et quelques caractères de format rares passent pour des
+  (`VIR-1` et `VIR1`), lettres d'apparence identique, et quelques caractères de format rares passent pour des
   références différentes. Bornes : deux personnes et solde du PSP. L'unicité vaut par grand livre et par PSP.
+  Formes Unicode NFC et NFD : réglé côté serveur dans WP10 (`37830ddd5`), la base seule les distingue encore.
 - **OP-N397, un virement PSP reçu après la phase de rapprochement ne s'enregistre plus.** Ouvert. `PSP_SETTLEMENT` n'est admis qu'en
   `LIVE` et `RECONCILING` (statuts inchangés, ADR-429). Un virement arrivé plus tard, ou oublié, resterait hors du grand livre.
   Procédure à décider avec OP-N395, avant le premier événement réel. Constaté par le relecteur de WP10.

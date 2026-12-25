@@ -13,3 +13,6 @@ Après la relecture de WP09 : un seul commentaire corrigé dans `payout-action.t
 
 Encore à relire : WP10 (accès de la plateforme à une demande de virement, ADR-430 ; opérations du virement PSP) et tout fichier
 que les lots suivants signalent.
+
+Fichiers de WP10 à relire, au commit `37830ddd5` : `approval-target.ts`, `approval.controller.ts`, `idempotency.interceptor.ts`,
+`psp-settlement-action.ts`, `psp-settlement-target.ts` (tous sous `apps/api/src/`).
