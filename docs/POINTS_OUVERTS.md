@@ -5232,7 +5232,7 @@ au §5.7, vocabulaire du remboursement retiré de `sync_protocol.md`. Restent à
 ### Mission MU : constat du scénario de référence (24/12/2026)
 
 - **OP-N389, justificatif d'un versement refait après un échec.** **Tranché par le porteur le
-  24/12/2026 (ADR-431) : à corriger dans MU, lot WP07.** Quand le versement
+  24/12/2026 (ADR-431), précisé le 25/12 : nouvelle vue de lecture, dans MU, lots WP07 et WP09.** Quand le versement
   unique au prestataire échoue (`PAYOUT_FAILED`), `settle_payout` recrédite tout le montant sur `L-OPE-VERS`. Le versement
   refait a le bon montant, mais son justificatif tient en une ligne : le détail par partie (§11.4) ne se lit plus que sur
   le versement échoué. Constaté dans le scénario (99 608, 17 lignes puis une seule), confirmé par le relecteur de WP06.

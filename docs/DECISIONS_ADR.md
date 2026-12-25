@@ -7930,7 +7930,12 @@ admise par la base (ADR-419, OP-N379) ; argent reçu après une perte (OP-N384) 
 - **Décision.** Le justificatif du versement refait reprend les lignes du versement échoué, à la place de la part recréditée, y compris après plusieurs échecs. Seule la vue de lecture change : ni écriture, ni montant, ni droit. Le total reste égal au montant du versement.
 - **Option écartée.** Corriger dans AL, ou garder ainsi.
 - **Risque.** `validate_payout` relit le montant dans cette vue : un total faux laisserait passer ou bloquerait un versement. Bornes : test d'égalité du total, avec zéro, un et deux échecs ; relecture par une personne.
-- **Portée par** : mission MU, lot WP07 (T083).
+- **Précision du porteur, 25/12/2026.** `validate_payout` écrit au grand livre les lignes de `operator_payout_justification` : changer cette
+  vue changerait des écritures. Le détail passe donc par une **nouvelle vue de lecture**, distincte ; `operator_payout_justification` et
+  `validate_payout` ne changent pas. Seul droit ajouté : `SELECT` sur la nouvelle vue au rôle `cashless_app`, avec le même cloisonnement
+  et les mêmes lecteurs que la vue actuelle. Option écartée : faire calculer ses lignes à `validate_payout`. Risque : deux vues qui
+  divergent ; un test exige le même total par versement.
+- **Portée par** : mission MU, lot WP07 (T083, vue et lecture de la plateforme), lot WP09 (lecture par l'API).
 
 ## ADR-432 — Suspension d'une configuration PSP de la plateforme : ouverte par la mission HE
 

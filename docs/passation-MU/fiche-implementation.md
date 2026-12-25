@@ -143,3 +143,9 @@ Gardes à relancer selon le diff : `tests_execute_grants.sql`, `tests_definer_se
   `payout-batches.controller.ts:51` (`ORGANIZER_ADMIN`) et `payouts.controller.ts:33` (`OPERATOR_ADMIN`, `ORGANIZER_ADMIN`) ;
   `payout-export.spec.ts:33-37` est à revoir avec OP-N391. Pour **WP10** : deux cas à `x-roles-matrix` (`listPspSettlements`,
   `requestPspSettlement`). Pour **WP14** : dans `topup-journey`, la configuration choisie en LIVE est posée en amorçage (OP-N237).
+- 25/12/2026 (décision du porteur, ADR-431 précisé), **T083** : nouvelle vue de détail en lecture ; `operator_payout_justification` et
+  `validate_payout` restent inchangées, contrairement au texte du lot. WP07 livre la vue, son droit `SELECT` et la lecture de la
+  plateforme ; **WP09** fait lire la nouvelle vue à l'API, là où elle rend le justificatif.
+- 25/12/2026 (WP07) : `settle_payout` refuse tout appel (`CL098`). **WP09** retire la branche morte de `payouts.service.ts` et les
+  lectures de `funds_model` (`payout-action`, `payout-target`, `entitlements`). **WP08** part des corps de `0147` ;
+  `tests_single_model_functions` fige la liste des fonctions `payout` ouvertes à `cashless_app`.
