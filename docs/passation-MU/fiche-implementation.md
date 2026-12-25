@@ -184,3 +184,6 @@ Gardes à relancer selon le diff : `tests_execute_grants.sql`, `tests_definer_se
   `channel` = suffixe d'`A-PSP-*` ; avertir si l'événement n'est ni `LIVE` ni `RECONCILING` (la demande passe, l'exécution échoue).
   Pour **WP12** : deux `PLATFORM_ADMIN`, PSP alimenté avant, événement `LIVE` ou `RECONCILING` avec son contrat. Pour **WP14** : demande,
   auto-approbation refusée, seconde personne, `FAILED` au-delà du solde, puis rapprochement des deux relevés par l'`OPERATOR_ADMIN`.
+- 25/12/2026 (relecture WP11), pour **WP14** : comparer à l'écran, pour les trois profils, les écrans d'argent avant et après MU (FR-014), ce
+  que WP11 n'a prouvé que par les tests. Pour **WP15** : citer OP-N398, OP-N399 et OP-N400 ; relire la SPEC §3.4 (ligne `PAYOUT` et
+  paragraphe sur `confirmPayout`), retouchée par WP11.

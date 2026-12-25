@@ -5276,3 +5276,11 @@ au §5.7, vocabulaire du remboursement retiré de `sync_protocol.md`. Restent à
 - **OP-N397, un virement PSP reçu après la phase de rapprochement ne s'enregistre plus.** Ouvert. `PSP_SETTLEMENT` n'est admis qu'en
   `LIVE` et `RECONCILING` (statuts inchangés, ADR-429). Un virement arrivé plus tard, ou oublié, resterait hors du grand livre.
   Procédure à décider avec OP-N395, avant le premier événement réel. Constaté par le relecteur de WP10.
+- **OP-N398, virement PSP impossible depuis l'écran si la plateforme tient plusieurs devises.** Ouvert. `getPlatformCashPosition` rend 409
+  dès que deux devises existent (le contrat décrit une seule devise) : l'écran PLT-13 ne peut plus proposer de PSP ni créer de demande ; la
+  liste et l'approbation restent utilisables. À lever par un solde par grand livre, ajout au contrat à soumettre au porteur, avant tout
+  événement dans une seconde devise. Constaté par l'implémenteur de WP11.
+- **OP-N399, motif d'échec d'un virement PSP en français seulement.** Ouvert, sans risque pour l'argent. Le texte vient du serveur
+  (`psp-settlement-action.ts`) ; l'écran l'affiche tel quel dans les cinq langues. Constaté par l'implémenteur de WP11.
+- **OP-N400, back-office trop large sur un téléphone.** Ouvert, confort. À 390 px, PLT-13 déborde de 89 px ; cause supposée, la coque
+  commune (colonne fixe, sélecteur de langue), non modifiée par MU. Mesure avant MU non faite. Constaté par l'implémenteur de WP11.
