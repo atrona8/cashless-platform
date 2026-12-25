@@ -5255,3 +5255,11 @@ au §5.7, vocabulaire du remboursement retiré de `sync_protocol.md`. Restent à
   (`role_assignment_guard`, `0128`). Seul un accès direct à la base le permet. Risque : un compte PSP compromis ne se coupe
   pas depuis l'application, alors que tous les événements du modèle unique utilisent ces comptes. Antérieur à MU ; la
   création et l'activation ont la même limite (OP-N237, mission HE).
+- **OP-N393, la règle des deux personnes en base croit les identités données par l'API.** Ouvert, antérieur à MU (même limite
+  qu'OP-N196). Les fonctions de versement refusent un auteur égal au valideur, mais lisent les deux dans leurs paramètres : une
+  session `cashless_app` compromise peut nommer deux administrateurs réels. L'API passe toujours l'identité de la session.
+  Constaté par le relecteur de WP07. Vaut aussi pour le virement PSP (WP08). Aucune mission ne le porte encore.
+- **OP-N394, versement préparé et droits qui bougent.** Ouvert, sans urgence, aucun montant faux payé. (a) Si les droits retombent à
+  zéro ou moins, le versement préparé garde son ancien montant ; sa validation est refusée (`CL055`). Antérieur à MU. (b) Si un
+  ajustement manuel consomme le recrédit d'un échec, la vue de détail (ADR-431) garde les lignes du versement échoué et ajoute une
+  ligne `L-OPE-VERS` négative, jusqu'au prochain versement confirmé ; le total reste exact. Constaté par le relecteur de WP07.

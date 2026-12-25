@@ -149,3 +149,11 @@ Gardes à relancer selon le diff : `tests_execute_grants.sql`, `tests_definer_se
 - 25/12/2026 (WP07) : `settle_payout` refuse tout appel (`CL098`). **WP09** retire la branche morte de `payouts.service.ts` et les
   lectures de `funds_model` (`payout-action`, `payout-target`, `entitlements`). **WP08** part des corps de `0147` ;
   `tests_single_model_functions` fige la liste des fonctions `payout` ouvertes à `cashless_app`.
+- 25/12/2026 (relecture WP07), retouches confiées à **WP08** : ajouter à `protection/WP07.md` la ligne de l'empreinte
+  d'`open_event_ledger` (`tests_psp_configurations.sql:215`) ; ajouter à `tests_payout_justification_retry.sql` les cas « premier
+  versement inchangé après l'échec du second », deux grands livres et échec après un versement confirmé (la mutation « sans
+  `f.seq < me.seq` » doit rougir). Ne citer ni `funds_model` ni `LEGACY` dans `0148`, même en commentaire.
+- 25/12/2026 (relecture WP07), pour **WP09** : `payouts.service.ts`, l. 153 lit `operator_payout_justification_detail`, avec un test
+  côté prestataire après un échec ; branche `settle_payout` l. 329-360 ; `funds_model` l. 89, 92 et 318-329. Pour **WP13** : retirer
+  l'exception `event_funds_model_frozen` de `tests_single_model_functions`. Pour **WP14** : détail après un et deux échecs, côté
+  prestataire et côté plateforme. Dette connue : OP-N393 et OP-N394, à citer par WP15, rien à coder.
