@@ -1,0 +1,13 @@
+# Relecture par une personne (mission MU)
+
+Déclarée par le porteur le 25/12/2026. Un fichier modifié après le commit indiqué est à relire sur sa différence
+(`git diff <commit> -- <fichier>`), avant la fusion.
+
+| Lot | Fichiers relus | Commit relu |
+|---|---|---|
+| WP07 | `0147_single_funds_model_functions.sql` ; `post-roles.sql`, droits de la vue de détail | `223e0fc54`, `3884e4684` |
+| WP08 | `0148_psp_settlement.sql` ; `post-roles.sql` §31 | `5b75d3ee7` |
+| WP09 | `payouts.service.ts`, `payout-target.ts`, `payout-action.ts`, `entitlements.ts` | `ff6bf7d6f` |
+
+Encore à relire : WP10 (accès de la plateforme à une demande de virement, ADR-430 ; opérations du virement PSP) et tout fichier
+que les lots suivants signalent.

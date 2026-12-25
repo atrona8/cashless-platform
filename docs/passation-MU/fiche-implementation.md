@@ -169,3 +169,6 @@ Gardes à relancer selon le diff : `tests_execute_grants.sql`, `tests_definer_se
   virements au-delà du solde. Sans `CL103` et `CL104` dans `sqlstate-map`, pas de retour au point de sauvegarde en `FAILED`. Une clé
   absente de la charge donne `23502` : la valider avant. Lire `psp_settlement` sous `cashless_app` avec le prestataire. Pour **WP15** :
   citer OP-N395 et OP-N396.
+- 25/12/2026 : le porteur a relu `0147`, `0148`, leurs droits et les quatre fichiers de versement de WP09
+  (`docs/passation-MU/relecture-humaine.md`). Un lot qui retouche un de ces fichiers le dit dans son compte rendu : la différence est à
+  relire.
