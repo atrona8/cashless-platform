@@ -1,6 +1,6 @@
 ---
 work_package_id: WP15
-title: "Documents"
+title: Documents
 dependencies:
 - WP14
 requirement_refs:
@@ -8,6 +8,9 @@ requirement_refs:
 planning_base_branch: feat/modele-unique
 merge_target_branch: feat/modele-unique
 branch_strategy: Planning artifacts for this mission were generated on feat/modele-unique. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/modele-unique unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-modele-unique-01MAMQCC
+base_commit: 4d9c688aba1815e126cd1087bfe3a10f168a0569
+created_at: '2026-12-25T23:35:11.195164+00:00'
 subtasks:
 - T075
 - T076
