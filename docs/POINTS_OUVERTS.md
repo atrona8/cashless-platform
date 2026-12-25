@@ -5258,7 +5258,10 @@ au §5.7, vocabulaire du remboursement retiré de `sync_protocol.md`. Restent à
 - **OP-N393, la règle des deux personnes en base croit les identités données par l'API.** Ouvert, antérieur à MU (même limite
   qu'OP-N196). Les fonctions de versement refusent un auteur égal au valideur, mais lisent les deux dans leurs paramètres : une
   session `cashless_app` compromise peut nommer deux administrateurs réels. L'API passe toujours l'identité de la session.
-  Constaté par le relecteur de WP07. Vaut aussi pour le virement PSP (WP08). Aucune mission ne le porte encore.
+  Constaté par le relecteur de WP07. Vaut aussi pour le virement PSP (WP08). Même famille, constatée dans WP08 : `cashless_app`
+  peut écrire une `PSP_SETTLEMENT` par `post_transaction`, sans `record_psp_settlement`, donc sans demande ni borne de solde ; il en va
+  de même des autres types, dont `CASH_DEPOSIT`. Renforcement possible : un déclencheur différé qui exige la ligne `psp_settlement`.
+  Aucune mission ne le porte encore ; à placer avant le premier événement réel.
 - **OP-N394, versement préparé et droits qui bougent.** Ouvert, sans urgence, aucun montant faux payé. (a) Si les droits retombent à
   zéro ou moins, le versement préparé garde son ancien montant ; sa validation est refusée (`CL055`). Antérieur à MU. (b) Si un
   ajustement manuel consomme le recrédit d'un échec, la vue de détail (ADR-431) garde les lignes du versement échoué et ajoute une

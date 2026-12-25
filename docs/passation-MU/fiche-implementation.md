@@ -157,3 +157,10 @@ Gardes à relancer selon le diff : `tests_execute_grants.sql`, `tests_definer_se
   côté prestataire après un échec ; branche `settle_payout` l. 329-360 ; `funds_model` l. 89, 92 et 318-329. Pour **WP13** : retirer
   l'exception `event_funds_model_frozen` de `tests_single_model_functions`. Pour **WP14** : détail après un et deux échecs, côté
   prestataire et côté plateforme. Dette connue : OP-N393 et OP-N394, à citer par WP15, rien à coder.
+- 25/12/2026 (WP08), pour **WP10** : `record_psp_settlement` s'appelle après l'écriture, dans la même transaction, demande encore
+  `APPROVED` ; charge `{ledger_id, channel, amount (nombre), bank_reference, scope_type, scope_id}`, clé `psp-settlement:<demande>`,
+  source `BACKOFFICE`, exactement deux lignes. Codes : `CL103` référence prise, `CL104` demande ou écriture, `CL007` solde, `CL041`
+  rôle, `23514` référence invalide, `P0002` hors prestataire ; ajouter `CL103` et `CL104` à `sqlstate-map`. NFR-004 (20 approbations
+  simultanées) se prouve dans WP10, par un test versionné. Le chemin de l'API ne passe jamais par `post_transaction` seul (OP-N393).
+- 25/12/2026 (WP08) : le solde d'un PSP n'était pas borné par `post_transaction` (compte « chaud ») : `record_psp_settlement` le borne.
+  **WP15** corrige la phrase contraire de la documentation, s'il en reste une.
