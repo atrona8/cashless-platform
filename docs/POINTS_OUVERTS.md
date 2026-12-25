@@ -5284,3 +5284,9 @@ au §5.7, vocabulaire du remboursement retiré de `sync_protocol.md`. Restent à
   (`psp-settlement-action.ts`) ; l'écran l'affiche tel quel dans les cinq langues. Constaté par l'implémenteur de WP11.
 - **OP-N400, back-office trop large sur un téléphone.** Ouvert, confort. À 390 px, PLT-13 déborde de 89 px ; cause supposée, la coque
   commune (colonne fixe, sélecteur de langue), non modifiée par MU. Mesure avant MU non faite. Constaté par l'implémenteur de WP11.
+- **OP-N401, reconnexion : une saisie modifiée peut partir sans nouveau clic dans d'autres formulaires.** Ouvert, antérieur à MU. Après
+  `401 REAUTH_REQUIRED`, `useWrite` renvoie la demande dès la fin de la reconnexion, avec la saisie du moment et l'ancienne clé. Lu dans le
+  code pour la demande d'un lot de versements (`batch-request-dialog.tsx`) ; les autres formulaires qui appellent `useWrite` directement
+  (environ 45 fichiers) ne sont pas vérifiés. Corrigé dans WP11 pour le virement PSP et pour les fenêtres bâties sur `WriteDialog`
+  (`4438a9357`). Bornes : la personne vient de se reconnecter, et les droits et la seconde personne restent exigés par le serveur là où ils
+  le sont. Levée proposée : corriger au centre, dans `use-write.ts`. Mission à choisir par le porteur.

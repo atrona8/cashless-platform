@@ -16,3 +16,7 @@ que les lots suivants signalent.
 
 Fichiers de WP10 à relire, au commit `37830ddd5` : `approval-target.ts`, `approval.controller.ts`, `idempotency.interceptor.ts`,
 `psp-settlement-action.ts`, `psp-settlement-target.ts` (tous sous `apps/api/src/`).
+
+Fichiers de WP11 à relire, au commit `4438a9357` (sous `apps/back-office/src/`) : `server/bff/operations.ts`, `lib/api/use-write.ts`,
+`components/write-dialog.tsx`, `features/psp-settlements/`, et dans `features/approvals/` : `reauth-read.tsx`, `approval-detail.tsx`,
+`payload-summary.tsx`.

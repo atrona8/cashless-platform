@@ -187,3 +187,8 @@ Gardes à relancer selon le diff : `tests_execute_grants.sql`, `tests_definer_se
 - 25/12/2026 (relecture WP11), pour **WP14** : comparer à l'écran, pour les trois profils, les écrans d'argent avant et après MU (FR-014), ce
   que WP11 n'a prouvé que par les tests. Pour **WP15** : citer OP-N398, OP-N399 et OP-N400 ; relire la SPEC §3.4 (ligne `PAYOUT` et
   paragraphe sur `confirmPayout`), retouchée par WP11.
+- 25/12/2026 (WP11, cycle 2), pour **WP15** : citer OP-N401 ; SPEC §11.4 (point 5) parle encore de `LEGACY` ; ADR-397 se dit encore « pas
+  encore codée » ; la note d'ADR-204 et ADR-296 (point 2) disent la redevance validée par la plateforme, ce qu'ADR-418, postérieur,
+  remplace par `OPERATOR_ADMIN` à deux.
+- 25/12/2026 (tous), Jest du back-office dans une lane : lier aussi les paquets d'`apps/back-office/node_modules` du dépôt principal
+  (`@testing-library`…), sinon aucun test ne se charge. Trois parts en parallèle (`--shard=n/3 --maxWorkers=1`) : 80 s environ.
