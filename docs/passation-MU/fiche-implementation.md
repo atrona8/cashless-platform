@@ -134,9 +134,12 @@ Gardes à relancer selon le diff : `tests_execute_grants.sql`, `tests_definer_se
   n'ouvrir aucun droit. WP09 vérifie qu'un test refuse la suspension à `OPERATOR_ADMIN` et à `PLATFORM_ADMIN` (403), sinon l'ajoute.
 - 24/12/2026 : le porteur fait corriger OP-N389 dans MU (ADR-431) : **WP07**, sous-tâche T083. Vue de lecture seule, total inchangé,
   aucune écriture au grand livre modifiée. WP14 le vérifie dans son parcours d'échec ; WP15 le reporte dans la SPEC §11.4.
-- 25/12/2026 (batterie de WP16) : `consignation.spec.ts` borne les points ouverts à OP-N388 dans la lane, alors que `feat` en est à
-  OP-N392 (OP-N389 à OP-N392 ajoutés depuis). **WP15** porte la borne au dernier numéro de la mission en citant chaque OP, dans la même
-  lane que les documents ; sinon la suite rougit à la consolidation.
+- 25/12/2026 (batterie et relecture de WP16) : `consignation.spec.ts:226` borne les **lignes de tableau** à OP-N388. OP-N389 à OP-N392
+  sont en puces : si **WP15** les passe en tableau, il relève la borne dans le même commit, en citant chaque OP.
 - 25/12/2026 (batterie de WP16) : jouer `payment-latency` et `statement-latency` seules, chacune sur une base remise à zéro : à la suite
   d'autres mesures sur la même base, elles rougissent (910 ms et 1 677 ms) sans régression. Les suites de la passerelle ne se jouent pas
   en même temps que celles de l'API (délais de 5 s).
+- 25/12/2026 (relecture WP16), pour **WP09** : refuser le rôle avant la validation du corps (422 aujourd'hui, défaut antérieur à MU) sur
+  `payout-batches.controller.ts:51` (`ORGANIZER_ADMIN`) et `payouts.controller.ts:33` (`OPERATOR_ADMIN`, `ORGANIZER_ADMIN`) ;
+  `payout-export.spec.ts:33-37` est à revoir avec OP-N391. Pour **WP10** : deux cas à `x-roles-matrix` (`listPspSettlements`,
+  `requestPspSettlement`). Pour **WP14** : dans `topup-journey`, la configuration choisie en LIVE est posée en amorçage (OP-N237).
