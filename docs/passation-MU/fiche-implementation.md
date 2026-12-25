@@ -177,3 +177,10 @@ Gardes à relancer selon le diff : `tests_execute_grants.sql`, `tests_definer_se
   aucun bénéficiaire commerçant, résultat saisi par la plateforme seule, justificatif à plusieurs lignes après un échec. Pour **WP14** :
   jouer `closing-journey` et le détail après échec. Un lot qui change un droit ou une réponse joue `scenario/` et `invariants-cloture/`
   en entier : deux suites rouges avaient échappé à WP09.
+- 25/12/2026 (tous) : poser `PGDATABASE` **avant** de sourcer `tools/dev-db/env.sh`, qui prend sinon `cashless_test` par défaut. Une remise à
+  zéro de WP10 l'a visée par erreur (refusée par la garde de `0146`, base intacte). `x-roles-matrix` se joue sans `SKIP_LATENCY`.
+- 25/12/2026 (WP10), pour **WP11** : liste `listPspSettlements` sans connexion récente, par grand livre, seul endroit où trouver une demande
+  en attente ; demande, lecture par identifiant et décision avec connexion récente (gérer 401) ; motif d'échec par `getApprovalRequest` ;
+  `channel` = suffixe d'`A-PSP-*` ; avertir si l'événement n'est ni `LIVE` ni `RECONCILING` (la demande passe, l'exécution échoue).
+  Pour **WP12** : deux `PLATFORM_ADMIN`, PSP alimenté avant, événement `LIVE` ou `RECONCILING` avec son contrat. Pour **WP14** : demande,
+  auto-approbation refusée, seconde personne, `FAILED` au-delà du solde, puis rapprochement des deux relevés par l'`OPERATOR_ADMIN`.
