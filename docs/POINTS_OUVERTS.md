@@ -5290,3 +5290,8 @@ au §5.7, vocabulaire du remboursement retiré de `sync_protocol.md`. Restent à
   (environ 45 fichiers) ne sont pas vérifiés. Corrigé dans WP11 pour le virement PSP et pour les fenêtres bâties sur `WriteDialog`
   (`4438a9357`). Bornes : la personne vient de se reconnecter, et les droits et la seconde personne restent exigés par le serveur là où ils
   le sont. Levée proposée : corriger au centre, dans `use-write.ts`. Mission à choisir par le porteur.
+- **OP-N402, deux semis de démonstration écrivent un état que le serveur refuserait.** Ouvert, antérieur à MU, démonstration seulement
+  (refusés en production). `seed-14i-demo.ts` écrit une redevance sans contrepartie, déclencheurs suspendus : le grand livre « Sons du
+  Fleuve 2025 » est déséquilibré de 295 000. `seed-14m-demo.ts` insère trois versements à un commerçant, bénéficiaire retiré par le modèle
+  unique. Les écrans de cette démonstration montrent donc des chiffres faux. À réécrire ou à retirer, au choix du porteur. Constaté par le
+  relecteur de WP12.
