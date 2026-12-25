@@ -1,6 +1,6 @@
 ---
 work_package_id: WP14
-title: "Preuves de bout en bout"
+title: Preuves de bout en bout
 dependencies:
 - WP13
 requirement_refs:
@@ -12,6 +12,9 @@ requirement_refs:
 planning_base_branch: feat/modele-unique
 merge_target_branch: feat/modele-unique
 branch_strategy: Planning artifacts for this mission were generated on feat/modele-unique. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/modele-unique unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-modele-unique-01MAMQCC
+base_commit: 186ca2ba01fa68e006c39366ac20f487913a3690
+created_at: '2026-12-25T20:58:00.921136+00:00'
 subtasks:
 - T070
 - T071
