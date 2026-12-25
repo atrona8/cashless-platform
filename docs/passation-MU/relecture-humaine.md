@@ -9,5 +9,7 @@ Déclarée par le porteur le 25/12/2026. Un fichier modifié après le commit in
 | WP08 | `0148_psp_settlement.sql` ; `post-roles.sql` §31 | `5b75d3ee7` |
 | WP09 | `payouts.service.ts`, `payout-target.ts`, `payout-action.ts`, `entitlements.ts` | `ff6bf7d6f` |
 
+Après la relecture de WP09 : un seul commentaire corrigé dans `payout-action.ts` (« participation » retiré), aucun code ; rien à relire.
+
 Encore à relire : WP10 (accès de la plateforme à une demande de virement, ADR-430 ; opérations du virement PSP) et tout fichier
 que les lots suivants signalent.
