@@ -5295,3 +5295,8 @@ au §5.7, vocabulaire du remboursement retiré de `sync_protocol.md`. Restent à
   Fleuve 2025 » est déséquilibré de 295 000. `seed-14m-demo.ts` insère trois versements à un commerçant, bénéficiaire retiré par le modèle
   unique. Les écrans de cette démonstration montrent donc des chiffres faux. À réécrire ou à retirer, au choix du porteur. Constaté par le
   relecteur de WP12.
+- **OP-N403, la démonstration en ligne refusera MU tant que sa base n'est pas refaite.** Ouvert, à décider par le porteur **avant tout
+  envoi de MU** dans `Regiosis/xaamga-cashless-backoffice` (un envoi sur `main` y déploie la démonstration). Sa mise à jour garde les
+  données, or la migration `0146` refuse une base qui contient l'ancien modèle. Il faut refaire le dump depuis une base régénérée, puis
+  faire recréer la base du serveur par le DevOps (données perdues), alors que le `README.small.md` de ce dépôt interdit
+  `docker compose down -v`. Constaté par l'implémenteur de WP12.

@@ -20,3 +20,7 @@ Fichiers de WP10 à relire, au commit `37830ddd5` : `approval-target.ts`, `appro
 Fichiers de WP11 à relire, au commit `4438a9357` (sous `apps/back-office/src/`) : `server/bff/operations.ts`, `lib/api/use-write.ts`,
 `components/write-dialog.tsx`, `features/psp-settlements/`, et dans `features/approvals/` : `reauth-read.tsx`, `approval-detail.tsx`,
 `payload-summary.tsx`.
+
+Fichiers de WP12 à relire, au commit `edf05866d` (configuration PSP de la plateforme insérée en base, OP-N237) : `seedEvent` de
+`tools/demo-data/seed-platform-demo.ts`, `seedPspConfigurations` de `tools/demo-data/seed-demo.ts`, `configurationsPlateforme` de
+`tools/activite-simulee/generer.ts`.

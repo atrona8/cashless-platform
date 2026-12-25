@@ -194,3 +194,4 @@ Gardes à relancer selon le diff : `tests_execute_grants.sql`, `tests_definer_se
   (`@testing-library`…), sinon aucun test ne se charge. Trois parts en parallèle (`--shard=n/3 --maxWorkers=1`) : 80 s environ.
 - 25/12/2026 (relecture WP12), pour **WP14** : partir d'une base neuve ; `cashless_demo` (5433, `demarrer.sh`) contient encore des grands
   livres `LEGACY` et appartient au porteur, n'y pas toucher. Pour **WP15** : citer OP-N402.
+- 25/12/2026 (WP12), pour **WP15** : citer OP-N403 ; aucun envoi vers la démonstration en ligne avant la décision du porteur.
