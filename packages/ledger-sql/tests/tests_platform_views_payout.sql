@@ -12,9 +12,7 @@
 -- du guichet ;
 -- create_payout_batch en PLATFORM (bénéficiaires, somme exacte, lignes par compte de droit,
 -- justificatif,
--- règlement) et un cas témoin LEGACY ; cloisonnement des vues ; déclencheur
--- event_funds_model_frozen sous
--- le rôle applicatif (relecture de WP01).
+-- règlement) ; cloisonnement des vues.
 \set ON_ERROR_STOP 1
 \set QUIET 1
 BEGIN;
@@ -43,31 +41,27 @@ INSERT INTO party (id, kind, operator_id, legal_name, country_code, parent_id) V
 INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination)
 VALUES (pg_temp.id('108d00'), 'SN', 108001, '2026-01-01', 'ORGANIZER'),
        (pg_temp.id('108d01'), 'SN', 108002, '2026-01-01', 'LEGAL_ACCOUNT');
--- Événements : e01 PLATFORM (scénario), e02 PLATFORM d'un autre prestataire, e03 LEGACY (témoin),
--- e04 PLATFORM (versement), e05 PLATFORM terminé il y a 16 jours (dette), e06 PLATFORM (écart
--- provoqué),
--- e07 PLATFORM sans grand livre (changement de modèle permis).
+-- Événements : e01 (scénario), e02 d'un autre prestataire, e04 (versement), e05 terminé il y a
+-- 16 jours (dette), e06 (écart provoqué), e08 (créance supérieure aux droits).
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,
-                   funds_holder, issuer, status, funds_model, ends_at)
+                   funds_holder, issuer, status, ends_at)
 SELECT pg_temp.id(e), pg_temp.id(o), pg_temp.id(g), 'Événement ' || e, 'XOF', 'Africa/Dakar',
        pg_temp.id(CASE WHEN e = '108e04' THEN '108d01' ELSE '108d00' END), 'ORGANIZER', 'ORGANIZER',
-       'LIVE', m, clock_timestamp() + d
-  FROM (VALUES ('108e01', '108a01', '108b01', 'PLATFORM', interval '0'),
-               ('108e02', '108a02', '108b02', 'PLATFORM', interval '0'),
-               ('108e03', '108a01', '108b01', 'LEGACY', interval '0'),
-               ('108e04', '108a01', '108b01', 'PLATFORM', interval '0'),
-               ('108e05', '108a01', '108b01', 'PLATFORM', interval '-16 days'),
-               ('108e06', '108a01', '108b01', 'PLATFORM', interval '0'),
-               ('108e07', '108a01', '108b01', 'PLATFORM', interval '0'),
-               ('108e08', '108a01', '108b01', 'PLATFORM', interval '0')) AS v(e, o, g, m, d);
+       'LIVE', clock_timestamp() + d
+  FROM (VALUES ('108e01', '108a01', '108b01', interval '0'),
+               ('108e02', '108a02', '108b02', interval '0'),
+               ('108e04', '108a01', '108b01', interval '0'),
+               ('108e05', '108a01', '108b01', interval '-16 days'),
+               ('108e06', '108a01', '108b01', interval '0'),
+               ('108e08', '108a01', '108b01', interval '0')) AS v(e, o, g, d);
 INSERT INTO merchant_participation (id, operator_id, event_id, merchant_id, link_type, payout_to)
 SELECT pg_temp.id(p), pg_temp.id('108a01'), pg_temp.id(e), pg_temp.id(c), 'EXTERNAL', pg_temp.id(c)
   FROM (VALUES ('108f01', '108e01', '108c01'), ('108f02', '108e04', '108c01'),
-               ('108f03', '108e04', '108c02'), ('108f04', '108e03', '108c01'),
+               ('108f03', '108e04', '108c02'),
                ('108f05', '108e08', '108c01')) AS v(p, e, c);
 SELECT pg_temp.op();
-SELECT open_event_ledger(pg_temp.id(e)) FROM unnest(ARRAY['108e01', '108e03', '108e04', '108e05', '108e06', '108e08']) e;
-SELECT open_participation_account(pg_temp.id(p)) FROM unnest(ARRAY['108f01', '108f02', '108f03', '108f04', '108f05']) p;
+SELECT open_event_ledger(pg_temp.id(e)) FROM unnest(ARRAY['108e01', '108e04', '108e05', '108e06', '108e08']) e;
+SELECT open_participation_account(pg_temp.id(p)) FROM unnest(ARRAY['108f01', '108f02', '108f03', '108f05']) p;
 SELECT pg_temp.op('108a02');
 SELECT open_event_ledger(pg_temp.id('108e02'));
 SELECT pg_temp.op();
@@ -108,8 +102,8 @@ CREATE FUNCTION pg_temp.adj(p_event text, p_key text, p_lines jsonb) RETURNS uui
 CREATE FUNCTION pg_temp.cov(p_event text) RETURNS boolean LANGUAGE sql AS $$
   SELECT gap = 0 AND wallets_paid <= issued FROM issuance_coverage WHERE ledger_id = pg_temp.lg(p_event) $$;
 
-SELECT open_event_wallet(pg_temp.id(e)) FROM unnest(ARRAY['108e01', '108e03', '108e06']) e;
-SELECT open_psp_accounts(pg_temp.lg(e)) FROM unnest(ARRAY['108e01', '108e03', '108e04', '108e06']) e;
+SELECT open_event_wallet(pg_temp.id(e)) FROM unnest(ARRAY['108e01', '108e06']) e;
+SELECT open_psp_accounts(pg_temp.lg(e)) FROM unnest(ARRAY['108e01', '108e04', '108e06']) e;
 INSERT INTO app_user (id, operator_id, issuer, subject, email, display_name)
 VALUES (pg_temp.id('108e91'), pg_temp.id('108a01'), 'https://idp.test', 's0108e91', 'e91@test', 'Personne 1'),
        (pg_temp.id('108e92'), pg_temp.id('108a01'), 'https://idp.test', 's0108e92', 'e92@test', 'Personne 2');
@@ -135,10 +129,6 @@ SELECT columns_are('public', 'operator_payout_justification', ARRAY['ledger_id',
 SELECT is((SELECT count(*)::int FROM pg_class WHERE relname IN ('platform_cash_position', 'desk_debt',
             'issuance_coverage', 'operator_payout_justification')
             AND reloptions @> ARRAY['security_invoker=true']), 4, 'les quatre vues sont security_invoker');
-SELECT is((SELECT count(*)::int FROM issuance_coverage WHERE ledger_id = pg_temp.lg('108e03')), 0,
-  'LEGACY : aucune ligne de couverture');
-SELECT is((SELECT count(*)::int FROM desk_debt WHERE ledger_id = pg_temp.lg('108e03')), 0,
-  'LEGACY : aucune ligne de dette du guichet');
 
 -- ===== 2. Scénario PLATFORM (E4) : couverture nulle à chaque étape
 -- ==================================
@@ -318,7 +308,6 @@ SELECT is((SELECT detail ->> 'key' FROM anomaly WHERE ledger_id = pg_temp.lg('10
 SELECT is(check_issuance_coverage(pg_temp.lg('108e01')), 0::bigint, 'grand livre couvert : écart nul');
 SELECT is((SELECT count(*)::int FROM anomaly WHERE ledger_id = pg_temp.lg('108e01')), 0,
   'grand livre couvert : aucune anomalie');
-SELECT is(check_issuance_coverage(pg_temp.lg('108e03')), 0::bigint, 'LEGACY : rien à contrôler');
 SELECT is(left(pg_temp.msg(format($q$SELECT check_issuance_coverage(%L)$q$, pg_temp.lg('108e02'))), 8),
   'P0002 Ob', 'check_issuance_coverage : le grand livre d''un autre prestataire est refusé (assert_tenant)');
 
@@ -358,8 +347,6 @@ SELECT pg_temp.id('108ab' || n), pg_temp.id('108a01'), 'PAYOUT', pg_temp.lg('108
        pg_temp.id('108e91') FROM generate_series(1, 9) n;
 INSERT INTO approval_request (id, operator_id, action, target_id, payload, requested_by)
 VALUES (pg_temp.id('108abe'), pg_temp.id('108a01'), 'PAYOUT', pg_temp.lg('108e05'), '{}', pg_temp.id('108e91')),
-       (pg_temp.id('108abf'), pg_temp.id('108a01'), 'PAYOUT', pg_temp.lg('108e03'), '{}', pg_temp.id('108e91')),
-       (pg_temp.id('108abd'), pg_temp.id('108a01'), 'PAYOUT', pg_temp.lg('108e03'), '{}', pg_temp.id('108e91')),
        (pg_temp.id('108abc'), pg_temp.id('108a01'), 'PAYOUT', pg_temp.lg('108e08'), '{}', pg_temp.id('108e91')),
        (pg_temp.id('108abb'), pg_temp.id('108a01'), 'PAYOUT', pg_temp.lg('108e08'), '{}', pg_temp.id('108e91')),
        (pg_temp.id('108aba'), pg_temp.id('108a01'), 'PAYOUT', pg_temp.lg('108e08'), '{}', pg_temp.id('108e91')),
@@ -539,28 +526,6 @@ SELECT pg_temp.adj('108e08', 'g:cr2', jsonb_build_array(pg_temp.ln('108e08', 'L-
 SELECT is(ops_prepare_due_payouts(NULL), 0,
   'créance supérieure aux droits (somme <= 0) : aucun versement préparé');
 
--- ===== 7. Témoin LEGACY (e03) : comportement actuel
--- ===================================================
-SELECT pg_temp.adj('108e03', 'l:m1', jsonb_build_array(pg_temp.ln('108e03', 'S-ATTENTE', 1000),
-  pg_temp.ln('108e03', 'L-MCH-' || pg_temp.id('108f04'), -1000)));
-SELECT pg_temp.adj('108e03', 'l:org', jsonb_build_array(pg_temp.ln('108e03', 'S-ATTENTE', 800),
-  pg_temp.ln('108e03', 'L-ORG-PLACE', -800)));
-SELECT pg_temp.adj('108e03', 'l:bank', jsonb_build_array(pg_temp.ln('108e03', 'A-BANQUE', 5000),
-  pg_temp.ln('108e03', 'S-ATTENTE', -5000)));
-SELECT is(pg_temp.try_batch('108e03', '108abf', jsonb_build_array(
-    pg_temp.pl(jsonb_build_object('participation_id', pg_temp.id('108f04')), pg_temp.id('108c01'), 1000),
-    pg_temp.pl('"ORGANIZER"', pg_temp.id('108b01'), 500))), 'OK',
-  'LEGACY : un versement à un commerçant et un montant partiel à l''organisateur restent permis');
-SELECT is((SELECT count(*)::int FROM payout WHERE ledger_id = pg_temp.lg('108e03')), 2,
-  'LEGACY : un versement par bénéficiaire');
-SELECT is((SELECT array_agg(a.code || '=' || p.amount ORDER BY a.code) FROM payout po
-             JOIN posting p ON p.transaction_id = po.initiated_tx_id JOIN account a ON a.id = p.account_id
-            WHERE po.ledger_id = pg_temp.lg('108e03') AND po.beneficiary_id = pg_temp.id('108c01')),
-  ARRAY['L-MCH-' || pg_temp.id('108f04') || '=1000', 'L-ORG-VERS=500', 'L-VERS-ENCOURS=-1500'],
-  'LEGACY : un débit par bénéficiaire, un crédit du total (forme de 0085)');
-SELECT is(left(pg_temp.try_batch('108e03', '108abd', jsonb_build_array(
-    pg_temp.pl('"ORGANIZER"', pg_temp.id('108b01'), 5000))), 4), 'CL05', 'LEGACY : la borne par droit reste CL055');
-
 -- ===== 8. Cloisonnement des vues et droits
 -- ===========================================================
 SELECT is(has_table_privilege('cashless_app', v, 'SELECT'), true, 'cashless_app lit ' || v)
@@ -603,13 +568,6 @@ SELECT is((SELECT count(*)::int FROM desk_debt WHERE ledger_id NOT IN (SELECT id
 SELECT is(check_issuance_coverage(pg_temp.lg('108e01')), 0::bigint, 'cashless_app : check_issuance_coverage');
 SELECT is(left(pg_temp.msg(format($q$SELECT check_issuance_coverage(%L)$q$, pg_temp.lg('108e02'))), 8),
   'P0002 Ob', 'cashless_app : le grand livre de B est refusé à A');
--- Relecture de WP01 : le déclencheur du modèle des fonds, sous le rôle applicatif (RLS de ledger).
-SELECT is(pg_temp.msg($$UPDATE event SET funds_model = 'LEGACY' WHERE id = pg_temp.id('108e01')$$),
-  'CL001 Modèle des fonds : immuable après l''ouverture du grand livre',
-  'rôle applicatif : changer le modèle après l''ouverture du grand livre est refusé');
-SELECT is((SELECT funds_model FROM event WHERE id = pg_temp.id('108e01')), 'PLATFORM', 'le modèle est resté PLATFORM');
-SELECT is(pg_temp.msg($$UPDATE event SET funds_model = 'LEGACY' WHERE id = pg_temp.id('108e07')$$), NULL,
-  'rôle applicatif : sans grand livre, le modèle reste modifiable (témoin)');
 SELECT pg_temp.op('108a02');
 SELECT is((SELECT count(*)::int FROM desk_debt), 1, 'prestataire B : une seule dette de guichet, la sienne');
 SELECT is((SELECT ledger_id FROM issuance_coverage), pg_temp.lg('108e02'), 'prestataire B : sa seule couverture');

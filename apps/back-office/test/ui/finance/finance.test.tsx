@@ -36,7 +36,7 @@ const NO_DATA = {
 };
 
 describe('onglets', () => {
-  test('ORGANIZER_ADMIN voit les six onglets', async () => {
+  test('ORGANIZER_ADMIN voit cinq onglets, sans les versements', async () => {
     routeGet(mockGet, NO_DATA);
     renderWithShell(<FinancePage eventId={EVENT_ID} />, { roles: ['ORGANIZER_ADMIN'] });
     const nav = await screen.findByRole('navigation', { name: 'Sections des finances' });
@@ -44,14 +44,7 @@ describe('onglets', () => {
       within(nav)
         .getAllByRole('link')
         .map((a) => a.textContent),
-    ).toEqual([
-      'Relevé',
-      'Soldes restants',
-      'Caisses',
-      'Versements',
-      'Rapprochement',
-      'Export comptable',
-    ]);
+    ).toEqual(['Relevé', 'Soldes restants', 'Caisses', 'Rapprochement', 'Export comptable']);
     expect(await screen.findByText('Festival A', { exact: false })).toBeInTheDocument();
   });
 
@@ -238,59 +231,17 @@ describe('versements et rapprochement', () => {
         },
       ]),
     });
-    renderWithShell(<FinancePage eventId={EVENT_ID} />, { roles: ['ORGANIZER_ADMIN'] });
+    renderWithShell(<FinancePage eventId={EVENT_ID} />, { roles: ['OPERATOR_ADMIN'] });
     await screen.findByText(/400\s000\sFCFA/);
     const label = screen.getAllByTitle(ORGANIZER_ID)[0]!;
     expect(label).toHaveTextContent(ORGANIZER_ID.slice(0, 8));
     expect(screen.queryByText(ORGANIZER_ID)).not.toBeInTheDocument();
   });
 
-  test('actions limitées au lot, à la confirmation et à l’export (lecture seule levée, WP10)', async () => {
-    navigationSpies.search = 'tab=payouts';
-    routeGet(mockGet, {
-      ...NO_DATA,
-      listPayoutEntitlements: page([
-        {
-          party_id: ORGANIZER_ID,
-          party_kind: 'ORGANIZER',
-          currency: 'XOF',
-          net_claim: 500000,
-          pending_payouts: 100000,
-          available: 400000,
-        },
-      ]),
-      listPayouts: page([
-        {
-          payout_id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
-          beneficiary_party_id: ORGANIZER_ID,
-          amount: 100000,
-          currency: 'XOF',
-          method: 'WAVE',
-          status: 'INITIATED',
-          external_reference: null,
-          failure_reason: null,
-          initiated_at: '2026-12-13T10:00:00Z',
-        },
-      ]),
-    });
-    renderWithShell(<FinancePage eventId={EVENT_ID} />, { roles: ['ORGANIZER_ADMIN'] });
-    expect(await screen.findByText(/400\s000\sFCFA/)).toBeInTheDocument();
-    expect(await screen.findByText('Wave')).toBeInTheDocument();
-    // Avant le WP10 : aucun bouton (C-005). Désormais seulement les trois actions du lot, rien d'autre.
-    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual([
-      'Demander un lot',
-      'Confirmer le virement',
-      'Exporter le lot',
-      // Même export du lot, au format Excel (porteur, 10/12/2026 : CSV et Excel au moins) : aucune action de plus.
-      'Télécharger en Excel',
-    ]);
-    expect(calls('listPayouts')[0]![1]).toMatchObject({ ledger_id: expect.any(String) });
-  });
-
   test('états vides des deux blocs', async () => {
     navigationSpies.search = 'tab=payouts';
     routeGet(mockGet, NO_DATA);
-    renderWithShell(<FinancePage eventId={EVENT_ID} />, { roles: ['ORGANIZER_ADMIN'] });
+    renderWithShell(<FinancePage eventId={EVENT_ID} />, { roles: ['OPERATOR_ADMIN'] });
     expect(await screen.findByText('Aucun droit à versement.')).toBeInTheDocument();
     expect(await screen.findByText('Aucun versement.')).toBeInTheDocument();
   });

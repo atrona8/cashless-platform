@@ -7,7 +7,7 @@
 -- Exécuté en propriétaire (les droits des fonctions nouvelles sont posés par WP05), sauf le cas A6.
 -- Couvre : TOPUP_OTHER (CL093 hors PLATFORM et hors ONLINE, CLOSING, garde 5, plafonds CL008/CL009,
 -- contre-passation), ensure_other_payment_account, seuils de l'événement, other_payment (CL094,
--- CL095, immuabilité, session), issuance_coverage, non-effet sur LEGACY, parcours de bout en bout.
+-- CL095, immuabilité, session), issuance_coverage, parcours de bout en bout.
 \set ON_ERROR_STOP 1
 \set QUIET 1
 BEGIN;
@@ -28,8 +28,8 @@ BEGIN EXECUTE p; RETURN 'OK'; EXCEPTION WHEN OTHERS THEN RETURN SQLSTATE; END $$
 CREATE FUNCTION pg_temp.op() RETURNS void LANGUAGE sql AS
   $$ SELECT set_config('app.operator_id', pg_temp.id('136a01')::text, true) $$;
 
--- Données (propriétaire). Événements : d01 PLATFORM (achats, guichet), d02 LEGACY, d03 PLATFORM en
--- CLOSING, d04 PLATFORM avec plafonds (organisateur d'un pays à plafonds), d05 PLATFORM (autre).
+-- Données (propriétaire). Événements : d01 (achats, guichet), d02 (guichet), d03 en CLOSING,
+-- d04 avec plafonds (organisateur d'un pays à plafonds), d05 (autre).
 INSERT INTO party (id, kind, legal_name, created_at)
 VALUES (pg_temp.id('136a00'), 'PLATFORM', 'Plateforme 0136', '1900-01-01');
 INSERT INTO party (id, kind, legal_name, country_code)
@@ -45,13 +45,12 @@ INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakag
     unidentified_monthly_limit)
 VALUES (pg_temp.id('136c02'), 'CI', 136002, '2026-01-01', 'LEGAL_ACCOUNT', 5000, 5000, 7000, 7000);
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,
-                   funds_holder, issuer, status, funds_model, ends_at)
+                   funds_holder, issuer, status, ends_at)
 SELECT pg_temp.id(e), pg_temp.id('136a01'), pg_temp.id(o), 'Événement ' || e, 'XOF',
-       'Africa/Dakar', pg_temp.id(j), 'ORGANIZER', 'ORGANIZER', 'LIVE', m, clock_timestamp()
-  FROM (VALUES ('136d01', '136b01', '136c01', 'PLATFORM'), ('136d02', '136b01', '136c01', 'LEGACY'),
-               ('136d03', '136b01', '136c01', 'PLATFORM'), ('136d04', '136b02', '136c02',
-                 'PLATFORM'),
-               ('136d05', '136b01', '136c01', 'PLATFORM')) AS v(e, o, j, m);
+       'Africa/Dakar', pg_temp.id(j), 'ORGANIZER', 'ORGANIZER', 'LIVE', clock_timestamp()
+  FROM (VALUES ('136d01', '136b01', '136c01'), ('136d02', '136b01', '136c01'),
+               ('136d03', '136b01', '136c01'), ('136d04', '136b02', '136c02'),
+               ('136d05', '136b01', '136c01')) AS v(e, o, j);
 SELECT pg_temp.op();
 SELECT open_event_ledger(pg_temp.id(e))
   FROM unnest(ARRAY['136d01', '136d02', '136d03', '136d04', '136d05']) e;
@@ -143,12 +142,6 @@ SELECT is((SELECT count(*)::int FROM posting WHERE transaction_id = pg_temp.txid
   4, 'achat « Autre » : quatre lignes');
 SELECT is(pg_temp.bal('136d01', 'C-CONVERSION'), 0::bigint, 'C-CONVERSION reste soldé');
 SELECT is(pg_temp.bal('136d01', 'A-AUTRE-WAVE'), 8000::bigint, 'A-AUTRE-WAVE débité du montant');
-SELECT is(pg_temp.try_post('136d02', 'TOPUP_OTHER', 'to-legacy', jsonb_build_array(
-    pg_temp.ln('136d02', 'A-PSP-WAVE', 1000), pg_temp.lw('136d02', -1000))),
-  'CL093 Achat « Autre » non admis', 'LEGACY : TOPUP_OTHER refusé (CL093)');
-SELECT is((SELECT count(*)::int FROM journal_transaction
-            WHERE ledger_id = pg_temp.lg('136d02') AND type = 'TOPUP_OTHER'), 0,
-  'LEGACY : aucune écriture laissée par le refus');
 SELECT is(pg_temp.top('136d01', 'to-off', 1000, 'WAVE', 'OFFLINE_SYNC'),
   'CL093 Achat « Autre » non admis', 'OFFLINE_SYNC : refusé (CL093)');
 SELECT is(pg_temp.top('136d01', 'to-edge', 1000, 'WAVE', 'EDGE_SYNC'),
@@ -247,9 +240,6 @@ SELECT is((SELECT row(family::text, normal_side, allow_negative, hot, is_active,
 SELECT is((SELECT count(*)::int FROM account_balance WHERE account_id = pg_temp.acc('136d01',
   'A-AUTRE-DIVERS')),
   1, 'ligne account_balance créée');
-SELECT is(pg_temp.code($$SELECT ensure_other_payment_account(pg_temp.lg('136d02'), 'WAVE')$$),
-  'CL093',
-  'LEGACY : ensure_other_payment_account refusé (CL093)');
 SELECT is(pg_temp.code($$SELECT ensure_other_payment_account(pg_temp.lg('136d01'), 'PAYPAL')$$),
   'CL001',
   'moyen inconnu : CL001');
@@ -544,19 +534,7 @@ SELECT is((SELECT array_agg(a.attname ORDER BY a.attnum) FROM pg_attribute a
         'spent', 'breakage', 'other_out']::name[],
           'issuance_coverage : colonnes inchangées, même ordre');
 
--- ===== 7. LEGACY inchangé et liste des types ===================================================
-SELECT is(pg_temp.try_post('136d02', 'TOPUP', 'lg-tp', jsonb_build_array(
-    pg_temp.ln('136d02', 'A-PSP-WAVE', 1000), pg_temp.lw('136d02', -1000))), 'OK',
-  'LEGACY : TOPUP à une paire accepté (aucun changement)');
-SELECT is((SELECT count(*)::int FROM account WHERE ledger_id = pg_temp.lg('136d02')
-            AND (code = 'C-CONVERSION' OR purpose = 'OTHER_PAYMENT')), 0,
-  'LEGACY : ni C-CONVERSION ni compte « Autre »');
-SELECT is(pg_temp.try_post('136d02', 'PURCHASE', 'lg-pu', jsonb_build_array(
-    pg_temp.lw('136d02', 400), pg_temp.ln('136d02', 'L-ORG-COM', -400))), 'OK',
-  'LEGACY : PURCHASE accepté (aucun changement)');
-SELECT is(left(pg_temp.try_post('136d02', 'TOPUP', 'lg-limit', jsonb_build_array(
-    pg_temp.ln('136d02', 'A-PSP-WAVE', 500), pg_temp.lw('136d02', -500))), 2), 'OK',
-  'LEGACY : second TOPUP accepté');
+-- ===== 7. Liste des types ===================================================
 SELECT is((SELECT pg_get_constraintdef(oid) FROM pg_constraint
             WHERE conname = 'journal_transaction_type_check') ~
               'TOPUP_OTHER''::text\]\)\)\) NOT VALID$', true,

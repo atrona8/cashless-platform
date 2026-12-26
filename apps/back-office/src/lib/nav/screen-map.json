@@ -296,6 +296,30 @@
     }
   },
   {
+    "id": "PLT-13",
+    "profile": "PLT",
+    "title_fr": "Virements des PSP vers la banque",
+    "title_en": "PSP transfers to the bank",
+    "classement": "servi",
+    "route": "/[locale]/platform/psp-settlements",
+    "operations": [
+      "listPspSettlements",
+      "requestPspSettlement",
+      "getPlatformCashPosition",
+      "listOperators",
+      "listEvents",
+      "getApprovalRequest",
+      "approveApprovalRequest",
+      "rejectApprovalRequest"
+    ],
+    "manques": [],
+    "nav": {
+      "group": "money",
+      "order": 4,
+      "profiles": ["PLT"]
+    }
+  },
+  {
     "id": "OPE-01",
     "profile": "OPE",
     "title_fr": "Tableau de bord du prestataire",
@@ -437,7 +461,6 @@
     "operations": [
       "listPayouts",
       "listPayoutEntitlements",
-      "confirmPayout",
       "requestPayoutBatch",
       "exportPayoutBatch",
       "getOperatorPayoutJustification"
@@ -879,20 +902,13 @@
     "profile": "ORG",
     "title_fr": "Versements de l’organisateur",
     "title_en": "Organizer payouts",
-    "classement": "servi",
+    "classement": "manquant",
     "route": null,
-    "operations": [
-      "listPayoutEntitlements",
-      "listPayouts",
-      "requestPayoutBatch",
-      "exportPayoutBatch"
+    "operations": [],
+    "manques": [
+      "retiré par la mission MU : la plateforme et le prestataire suivent les versements (BO-18, OPE-09), l’organisateur n’y a aucun accès"
     ],
-    "manques": [],
-    "nav": {
-      "group": "money",
-      "order": 0,
-      "profiles": ["ORG"]
-    }
+    "nav": null
   },
   {
     "id": "ORG-19",

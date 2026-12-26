@@ -1,4 +1,4 @@
-// Sécurité : liste fermée des 249 opérations relayées vers l'API (R-05, C-001) ; le reste rend 404.
+// Sécurité : liste fermée des 251 opérations relayées vers l'API (R-05, C-001) ; le reste rend 404.
 // Le relais ne juge d'aucun droit (NFR-002) : l'API juge. À faire relire par une personne.
 
 export interface BffOperation {
@@ -590,6 +590,15 @@ export const BFF_OPERATIONS = {
   listKycVerifications: get('/kyc-verifications', [], ['event_id', 'status', ...PAGE]),
   listCashDeposits: get('/ledgers/{ledger_id}/cash-deposits', ['ledger_id'], ['status', ...PAGE]),
   requestCashDeposit: post('/ledgers/{ledger_id}/cash-deposits/approval-requests', ['ledger_id']),
+  // Mission MU (ADR-429) : virement d'un PSP vers la banque, `PLATFORM_ADMIN` seul (jugé par l'API).
+  listPspSettlements: get(
+    '/ledgers/{ledger_id}/psp-settlements',
+    ['ledger_id'],
+    ['status', ...PAGE],
+  ),
+  requestPspSettlement: post('/ledgers/{ledger_id}/psp-settlements/approval-requests', [
+    'ledger_id',
+  ]),
   getDeskDebt: get('/ledgers/{ledger_id}/desk-debt', ['ledger_id']),
   // ADR-350 : même lecture, prestataire du chemin (seule voie ouverte à une personne de la plateforme).
   getOperatorDeskDebt: get('/operators/{operator_id}/ledgers/{ledger_id}/desk-debt', [

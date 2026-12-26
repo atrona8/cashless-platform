@@ -3275,5 +3275,101 @@
       "Inventaire complet de la SPEC"
     ],
     "source": "kitty-specs/rattrapage-spec20-01MACG2E/spec.md"
+  },
+  {
+    "mission": "modele-unique-01MAMQCC",
+    "titre_cas_usage": "Modèle d'argent unique et virement d'un PSP vers la banque",
+    "statut": "implémentée, revue terminée (16 lots approuvés le 26/12/2026), acceptée et consolidée sur feat/modele-unique (squash 32a1fdfd7) ; non fusionnée dans main",
+    "user_stories": [
+      {
+        "titre": "Un seul modèle d'argent",
+        "detail": "Une personne qui relit, teste ou fait évoluer une règle d'argent ne trouve plus qu'une façon de tenir les comptes. Tout événement, quelle que soit la façon dont il est créé, a la plateforme pour titulaire de l'argent en ligne et en banque."
+      },
+      {
+        "titre": "Un scénario de référence qui dit vrai",
+        "detail": "Une personne qui vérifie les calculs lit un scénario complet joué dans le modèle unique et dans l'ordre de clôture en vigueur : la casse d'abord, puis les cautions, les crédits offerts, les droits de place, les frais du prestataire et la redevance ; ensuite un seul versement au prestataire."
+      },
+      {
+        "titre": "Enregistrer le virement d'un PSP vers la banque",
+        "detail": "Un administrateur de la plateforme voit sur son relevé bancaire que Wave, Orange Money ou le PSP carte a viré l'argent. Il demande l'enregistrement du virement, avec son montant et sa référence. Un second administrateur l'approuve. L'argent passe alors du compte du PSP au compte bancaire de la plateforme, et peut être versé."
+      },
+      {
+        "titre": "Un contrat d'API sans l'ancien modèle",
+        "detail": "Une équipe cliente qui lit le contrat n'y trouve plus de champ ni de règle de l'ancien modèle. Une note lui dit ce qui est retiré, ce qui est ajouté et ce qu'elle doit changer."
+      },
+      {
+        "titre": "Le schéma complet en un fichier",
+        "detail": "Une personne qui cherche l'état réel de la base lit un seul fichier, produit depuis les migrations et jamais écrit à la main."
+      },
+      {
+        "titre": "Une démonstration dans le modèle unique",
+        "detail": "Le porteur montre un événement complet, carte comprise, dont l'argent suit le modèle unique du début à la fin."
+      }
+    ],
+    "entites_cles": [
+      "Grand livre d'événement",
+      "Virement PSP",
+      "Scénario de référence",
+      "Schéma consolidé",
+      "Table de protection"
+    ],
+    "resultat_mesurable": "Aucun chemin ne crée l'ancien modèle ; 100 % des soldes du scénario atteints dans la base et le serveur ; 100 % des virements PSP tentés seul, par un autre rôle ou au-delà du solde refusés",
+    "hypotheses": [
+      "Les deux personnes du virement PSP sont des administrateurs de la plateforme, puisque l'argent est à elle. Même forme que le dépôt d'espèces : demande, puis approbation.",
+      "Le virement PSP s'enregistre dans les statuts où le grand livre l'admet déjà ; cette liste ne change pas.",
+      "Un virement regroupant plusieurs événements se saisit événement par événement ; aucune répartition automatique.",
+      "La colonne interne qui portait le modèle est supprimée (choix du plan, migration 0149).",
+      "Le champ `funds_holder` reste au contrat : il désigne le détenteur du guichet. Seul son texte change.",
+      "Les notes aux équipes déjà en attente (missions C et RS) restent en attente ; celle de MU s'y ajoute."
+    ],
+    "contraintes": [
+      "Aucune règle d'argent nouvelle : Hors le virement PSP (déjà décrit en SPEC §5.4), aucune règle d'argent n'est ajoutée ni changée. Tout autre écart est soumis au porteur.",
+      "Sécurité : Aucun droit élargi, aucun contrôle retiré hors de l'ancien modèle. Un affaiblissement découvert en route est soumis au porteur avant le code (règle du 13/10/2026).",
+      "Contrat soumis : La liste exacte des retraits et des ajouts du contrat est soumise au porteur avant le code ; tout retrait hors liste est refusé par la CI.",
+      "Fichiers générés : Les fichiers `.sql` générés ne se modifient jamais à la main ; le schéma d'origine et les migrations déjà fusionnées ne se modifient pas.",
+      "Pas de reprise : Aucune reprise de données : aucun événement réel n'existe et la production part d'une base neuve.",
+      "Relecture humaine : Les fichiers d'argent, de droits de la base et le virement PSP sont signalés au porteur pour relecture par une personne avant la fusion.",
+      "Hors périmètre : Restent hors de MU : grand livre créé à l'acceptation et grand livre commun (RV), alignements (AL), pertes « Autre » (PE), configuration PSP au nom de la plateforme (HE), contestation tardive (CT).",
+      "Envoi des notes : Aucune note n'est envoyée aux équipes extérieures sans accord du porteur."
+    ],
+    "cas_limites": [
+      "Une base de démonstration ou de développement contient des grands livres de l'ancien modèle : la mise à jour s'arrête avec un message clair, sans rien convertir ni effacer. Ces bases se régénèrent.",
+      "Une règle n'était vérifiée que par un test de l'ancien modèle : le test est réécrit dans le modèle unique, pas supprimé.",
+      "Un même virement bancaire est saisi deux fois avec la même référence pour le même PSP : la seconde saisie est refusée.",
+      "Un PSP vire en plusieurs fois, ou regroupe plusieurs événements : un enregistrement par événement et par virement reçu ; le rapprochement garde sa limite connue sur les virements multiples.",
+      "Une contestation de carte arrive après le virement : le compte du PSP suit les règles déjà en vigueur ; aucune règle n'est ajoutée ici.",
+      "Le virement est demandé hors des statuts où le grand livre l'admet, ou sur un grand livre verrouillé : refus.",
+      "Un moyen « Autre » du guichet n'est pas un PSP : aucun virement PSP ne le concerne."
+    ],
+    "fonctionnel": [
+      "FR-001 Modèle unique à l'ouverture",
+      "FR-002 Ancien modèle impossible",
+      "FR-003 Règles sans double cas",
+      "FR-004 Droits de l'ancien modèle retirés",
+      "FR-005 Mise à jour prudente",
+      "FR-006 Scénario réécrit",
+      "FR-007 Protection gardée",
+      "FR-008 Demande de virement PSP",
+      "FR-009 Virement à deux personnes",
+      "FR-010 Virement borné",
+      "FR-011 Virement tracé et rapproché",
+      "FR-012 Écran du virement",
+      "FR-013 Contrat sans ancien modèle",
+      "FR-014 Écrans d'argent inchangés",
+      "FR-015 Note aux équipes",
+      "FR-016 Schéma consolidé",
+      "FR-017 Schéma périmé refusé",
+      "FR-018 Démonstration régénérée",
+      "FR-019 Documents à jour",
+      "Ajout du porteur (ADR-431) : justificatif détaillé d'un versement refait après un échec"
+    ],
+    "non_fonctionnel": [
+      "Équilibre : 100 % des transactions du scénario ont une somme nulle, et l'écart entre UV émises et argent converti vaut 0.",
+      "Pas de ralentissement : Le temps serveur du 95e centile d'un paiement en ligne reste au plus à 200 ms et n'augmente pas de plus de 10 % par rapport à la mesure faite avant la mission sur la même machine.",
+      "Contrôle du schéma rapide : Produire et comparer le schéma consolidé prend moins de 2 minutes en CI.",
+      "Exécution unique : Sur 20 approbations simultanées du même virement PSP, exactement 1 écriture est créée.",
+      "Couverture gardée : 0 règle sans test dans la table de FR-007 à la fin de la mission."
+    ],
+    "source": "kitty-specs/modele-unique-01MAMQCC/spec.md"
   }
 ]

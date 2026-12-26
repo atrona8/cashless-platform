@@ -1,0 +1,181 @@
+{
+  "main": "ab731e4b0",
+  "added": [
+    ["paths", "/ledgers/{ledger_id}/psp-settlements"],
+    ["paths", "/ledgers/{ledger_id}/psp-settlements/approval-requests"],
+    ["components", "schemas", "PspSettlement"],
+    ["components", "schemas", "PspSettlementPage"]
+  ],
+  "restored": [
+    {
+      "path": ["paths", "/topups/desk", "post", "description"],
+      "main": "Remplace `createCashTopup` (retirée, ADR-307 ; décisions du porteur du 11/12/2026, ADR-351, ADR-352).\nRéservé aux terminaux `TOPUP_DESK` ET à une personne `CASHIER` ou `SUPERVISOR` de l'événement\n(`X-Staff-Authorization`). Moyen `CASH` : débit du compte de caisse `A-CAISSE-<série>` du terminal, crédit\n`WALLET_PAID` (`TOPUP_CASH`). Moyen `OTHER` (paiement fait hors du système : Wave, Orange Money, carte sur\nTPE, virement, divers ; `other_method` obligatoire) : débit du compte `A-AUTRE-<moyen>`, crédit `WALLET_PAID`\n(`TOPUP_OTHER`), en ligne et en modèle `PLATFORM` seulement : grand livre `LEGACY`, source hors ligne ou\npasserelle : `409 OTHER_PAYMENT_NOT_ALLOWED`. `other_method` est interdit avec `CASH`, et `proof` n'est\nadmis qu'avec `OTHER`. Aucune espèce sans session de caisse `OPEN` du terminal : `409 CONFLICT_STATE`.\nAu-delà de `event.other_payment_proof_threshold` (10 000 par défaut), une preuve est exigée (`proof` :\n4 derniers caractères de la référence, ou photo du reçu en JPEG ou PNG de 2 Mio au plus, décodés) :\nsans elle `422 OTHER_PAYMENT_PROOF_REQUIRED`, photo refusée `422 RECEIPT_INVALID`. Au-delà de\n`event.other_payment_supervisor_threshold` (50 000 par défaut), le jeton `X-Approval-Token` d'un\nsuperviseur distinct du caissier est obligatoire : absent `403 APPROVAL_REQUIRED`, refusé\n`403 APPROVAL_INVALID` ; envoyé sans nécessité, il est vérifié puis consommé. Corps de 3 Mio au plus\n(`413`). La photo n'est jamais renvoyée ni journalisée.\nStockage des photos indisponible : `503 SERVICE_UNAVAILABLE`, rien n'est écrit ; rejouer avec la même clé.\nPlafonds réglementaires appliqués par `check_wallet_limits` : au-delà, `422 WALLET_LIMIT_EXCEEDED` ou\n`422 MONTHLY_TOPUP_LIMIT_EXCEEDED` et rien n'est écrit. Si une caution `DUE` existe, elle est prélevée\nensuite dans une transaction distincte (`DEPOSIT_TAKEN`) ; le champ `deposit` porte l'état de la\ncaution lu dans la transaction du crédit. Idempotence : clé `<série>:<seq>` ; un rejeu avec un autre\nmoyen, un autre montant ou une autre preuve est refusé. Le moyen `CASH` est autorisé même si\n`debit_authority = EDGE` (crédit) ; le moyen `OTHER` ne l'est jamais.\n",
+      "mu": "20df33f3eec87d88b34b054cb9c65acd55b756d772b151d9d1c64e1621f0688a"
+    },
+    {
+      "path": [
+        "paths",
+        "/ledgers/{ledger_id}/desk-debt-writeoffs/approval-requests",
+        "post",
+        "description"
+      ],
+      "main": "Mission J (ADR-313). Action `DESK_DEBT_WRITEOFF`, charge `{ledger_id, reason}` (`ledger_id` vient du chemin).\nRéservé à `PLATFORM_ADMIN` ; le valideur est aussi `PLATFORM_ADMIN` et distinct du demandeur. Refusé avant\n15 jours après la clôture (délai de plateforme). À l'approbation : écriture `DESK_DEBT_TO_OPERATOR` du montant\n`outstanding` de la dette au moment de l'exécution (source `BACKOFFICE`), qui transforme la dette du détenteur du\nguichet en créance sur le prestataire. Opération à deux personnes (ADR-74) : l'appel crée une demande\nd'approbation (`PENDING`) et répond `202` ; rien n'est exécuté. Grand livre `LEGACY` ou sans dette : `409`.\n",
+      "mu": "976886e5b553b3eba9a1073d5db63d9fedac11437ec0dbbf7398bf28b5085a36"
+    },
+    {
+      "path": ["paths", "/ledgers/{ledger_id}/desk-debt", "get", "description"],
+      "main": "Mission J (ADR-313). Dette du détenteur du guichet : somme des caisses (`A-CAISSE-*`) et de l'argent en transit\n(`A-TRANSIT`), moins les dépôts (`CASH_DEPOSIT`) et les passages en créance (`DESK_DEBT_TO_OPERATOR`) ; `outstanding`\nest le reste dû. `writeoff_opens_at` : date à partir de laquelle un passage en créance sur le prestataire peut être\ndemandé (15 jours après la clôture, réglage de plateforme), `null` tant que l'événement n'est pas clos. Sur un\ngrand livre `LEGACY`, les compteurs valent `0` et `writeoff_opens_at` est `null`. Lecture seule. Rôles :\n`PLATFORM_ADMIN`, `OPERATOR_ADMIN` et `ORGANIZER_ADMIN` de l'événement. Grand livre d'un autre prestataire : `404`.\n",
+      "mu": "195c8692f0f5a51f1ab4368c755024a92643f8f3b914221d07a751f61140bd54"
+    },
+    {
+      "path": ["paths", "/platform/cash-position", "get", "description"],
+      "main": "Mission J (ADR-313). Soldes des comptes d'argent (`A-BANQUE`, `A-PSP-*`) que la plateforme détient pour les\névénements du modèle `PLATFORM`, par devise puis par événement. Lecture seule. Réservé à `PLATFORM_ADMIN`.\n",
+      "mu": "e6cbb92303a1c657c1c3d364b9e2cd25a071a0452935070cd98c0fa5df111c12"
+    },
+    {
+      "path": ["paths", "/ledgers/{ledger_id}/payout-entitlements", "get", "x-roles"],
+      "main": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
+      "mu": "31781b6999d98820e7984d8247d8f3319ed75e85d202a2a1170450dbde880d06"
+    },
+    {
+      "path": ["paths", "/ledgers/{ledger_id}/payout-entitlements", "get", "description"],
+      "main": "Pour chaque partie du grand livre : droit net (`party_position`), versements `INITIATED` non réglés, et montant\ndisponible pour un nouveau versement. Lecture seule. Rôles : `ORGANIZER_ADMIN`, `OPERATOR_ADMIN`.\n",
+      "mu": "452436e9b281f629b746eb07165db6f0f4e60e17f921f4cb05d1216a56d4f6e9"
+    },
+    {
+      "path": ["paths", "/ledgers/{ledger_id}/payout-batches/approval-requests", "post", "x-roles"],
+      "main": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
+      "mu": "31781b6999d98820e7984d8247d8f3319ed75e85d202a2a1170450dbde880d06"
+    },
+    {
+      "path": [
+        "paths",
+        "/ledgers/{ledger_id}/payout-batches/approval-requests",
+        "post",
+        "description"
+      ],
+      "main": "Prépare un lot : crée une demande d'approbation (action `PAYOUT`) dont la charge (bénéficiaires, montants, moyens,\ndestinations) est figée, et répond `202` ; rien n'est écrit. Une seconde personne (≠ appelant) l'approuve par\n`approveApprovalRequest` : le droit net de chaque bénéficiaire est alors relu sous verrou, puis une transaction\n`PAYOUT_INITIATED` et une ligne `Payout` par bénéficiaire sont écrites. Un montant supérieur au droit net disponible\nest refusé (`409 PAYOUT_EXCEEDS_ENTITLEMENT`, `CL055`). IBAN invalide : `422 VALIDATION_FAILED`.\nRôle selon le bénéficiaire : `ORGANIZER_ADMIN` (commerçants, organisateur), `OPERATOR_ADMIN` (prestataire,\nplateforme). Le paiement lui-même se fait hors système (l'API ne verse rien) ; le résultat s'enregistre par\n`confirmPayout`. Grand livre `PLATFORM` : le versement unique du prestataire est préparé par le système, jamais\ndemandé ici (bénéficiaire `OPERATOR` : `409 PAYOUT_TRANSITION_REFUSED`) ; la redevance (`PLATFORM`) et le compte\nlégal (ligne `beneficiary_kind: LEGAL`, sans `beneficiary_party_id`) se demandent ici, à deux personnes (ADR-418,\nADR-420) ; `LEGACY` inchangé, et la ligne `LEGAL` y est refusée (`422`).\n",
+      "mu": "e3fe481887f8c2c444dd0a7596a5f14d14dd6fb31e620c739a35c665a3cad715"
+    },
+    {
+      "path": ["paths", "/ledgers/{ledger_id}/payouts", "get", "x-roles"],
+      "main": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
+      "mu": "e3f2ed73a75ce74ea208181dd8672a2bd67b6be2d2aea9a4e482612da03df942"
+    },
+    {
+      "path": ["paths", "/ledgers/{ledger_id}/payouts", "get", "description"],
+      "main": "Versements du grand livre, filtrables par statut et par lot. Ne porte jamais l'IBAN ni le numéro de destination.\nRôles : `ORGANIZER_ADMIN`, `OPERATOR_ADMIN` (lecture) et `PLATFORM_ADMIN`. États `PREPARED` (préparé par le\nsystème) et `BLOCKED` (bloqué avec motif) pour le versement unique du modèle `PLATFORM` (ADR-413).\n`ORGANIZER_ADMIN` lit en modèle `LEGACY` seulement ; `PLATFORM_ADMIN`, en modèle `PLATFORM` seulement.\n",
+      "mu": "e24576ab6d205c949a6f8114a84da06e1e43af884a0d3d61b8468a97f92edf01"
+    },
+    {
+      "path": [
+        "paths",
+        "/ledgers/{ledger_id}/payout-batches/{approval_request_id}/export",
+        "get",
+        "x-roles"
+      ],
+      "main": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
+      "mu": "31781b6999d98820e7984d8247d8f3319ed75e85d202a2a1170450dbde880d06"
+    },
+    {
+      "path": ["paths", "/payouts/{payout_id}/confirm", "post", "x-roles"],
+      "main": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
+      "mu": "290f6bf93c4e6553e736e4ad89b78323192b3f853b42d40682702b9cd79bbd69"
+    },
+    {
+      "path": ["paths", "/payouts/{payout_id}/confirm", "post", "description"],
+      "main": "Après le paiement hors système : `CONFIRMED` avec `external_reference`, ou `FAILED` avec `failure_reason`. Écrit une\ntransaction `PAYOUT_CONFIRMED` ou `PAYOUT_FAILED`. Un versement change de statut une seule fois ; un second résultat\nreçoit `409 CONFLICT_STATE`. Rôle : celui du lot (voir `requestPayoutBatch`). Versement unique `PLATFORM`\n(ADR-413) : `PLATFORM_ADMIN` seul saisit le résultat (`OPERATOR_ADMIN` et `ORGANIZER_ADMIN` : `403`) ; la\nsaisie ne passe pas le versement : une autre personne la valide par `validatePayoutResult`\n(`409 PAYOUT_SAME_PERSON` pour la même personne).\n",
+      "mu": "3951eba22fbcd093c1de967a0e863d9b7acdd5aaa22514049261be91be4e1fa1"
+    },
+    {
+      "path": ["components", "schemas", "ProblemCode", "description"],
+      "main": "Codes métier stables (ne jamais renommer ; en ajouter est une évolution compatible). La traduction\nSQLSTATE → code suit SPECIFICATION §5.7 (jamais le texte du message SQL). Sens de chaque code :\n- `VALIDATION_FAILED` (400, ou 422 pour une valeur bien formée mais non prise en charge) : requête ou donnée invalide, y compris tout refus `CL001` de la base.\n- `UNAUTHENTICATED` (401) : jeton ou certificat absent, expiré ou invalide.\n- `FORBIDDEN` (403) : rôle insuffisant (y compris le valideur d'une demande d'approbation), ou refus de la\n  base faute de seconde personne distincte de l'auteur (`23514`).\n- `APPROVAL_REQUIRED` (403) : opération de guichet qui exige une seconde personne, sans en-tête\n  `X-Approval-Token` (ADR-74).\n- `APPROVAL_INVALID` : seconde validation refusée (ADR-74). Règle : `403` pour un jeton d'approbation sur\n  place (invalide, expiré, déjà utilisé, d'une autre action ou de la même personne que l'appelant, rôle\n  du valideur insuffisant) ; `409` (`CL023`) pour une demande d'approbation du back-office (expirée, déjà\n  décidée, ou décidée par son auteur). 403 = la preuve jointe à la requête ne vaut rien ; 409 = l'état\n  de la demande enregistrée ne permet plus la décision.\n- `NOT_FOUND` (404) : objet inexistant ou d'un autre prestataire (réponse neutre).\n- `RATE_LIMITED` (429) : trop de requêtes ou d'essais ; voir `Retry-After`.\n- `INTERNAL_ERROR` (500) : erreur interne ; réessayer avec la même clé d'idempotence.\n- `SERVICE_UNAVAILABLE` (503) : service momentanément indisponible ; réessayer avec la même clé.\n- `IDEMPOTENCY_KEY_REQUIRED` (400) : écriture sans en-tête `Idempotency-Key`.\n- `IDEMPOTENCY_KEY_REUSED` (409, `CL002`) : même clé, contenu différent.\n- `IDEMPOTENCY_KEY_IN_PROGRESS` (409) : requête concurrente avec la même clé encore en cours.\n- `ENROLLMENT_CODE_INVALID` (422) : code d'enrôlement inconnu ou déjà utilisé.\n- `ENROLLMENT_CODE_EXPIRED` (422) : code d'enrôlement expiré.\n- `ATTESTATION_FAILED` (422) : attestation de clé Android non conforme (clé hors du matériel sécurisé,\n  bootloader déverrouillé, application non signée ou modifiée). Pas de MDM (ADR-69).\n- `REFRESH_TOKEN_INVALID` (401) : jeton de rafraîchissement inconnu, déjà consommé (la famille est\n  révoquée) ou preuve de possession invalide.\n- `DEVICE_SUSPENDED` (403) : terminal suspendu.\n- `DEVICE_REVOKED` (403) : terminal révoqué (SQLSTATE `42501`).\n- `DEVICE_NOT_ASSIGNED` (409) : terminal sans affectation (événement, point de vente) pour cette action.\n- `DEVICE_MODE_NOT_ALLOWED` (422) : mode d'application non permis ; en V1, tout usage de `PAIRED_TPE`\n  ou de `payment_intent_id` (V2, ADR-43).\n- `CLOCK_SKEW_TOO_LARGE` (400) : horloge du terminal hors de la tolérance (`clock_tolerance_seconds`).\n  Sur une route de terminal, l'heure du serveur est renvoyée dans l'en-tête `Date`.\n- `DEVICE_SIGNATURE_INVALID` (401) : signature de la requête du terminal absente, invalide ou rejouée\n  (`deviceSignature`) ; la réponse ne dit pas quel élément a échoué.\n- `DEVICE_SERIAL_IN_USE` (409) : `serial` déjà porté par un terminal non révoqué du même prestataire.\n- `CURRENCY_MISMATCH` (422) : devise différente de celle de l'événement.\n- `AMOUNT_OUT_OF_RANGE` (422) : montant hors des bornes permises pour l'opération.\n- `INSUFFICIENT_FUNDS` (422, `CL007`) : solde disponible insuffisant (refus en ligne définitif).\n- `WALLET_BLOCKED` (422, `CL039`) : portefeuille bloqué ou clos (à l'initiation d'une recharge PSP et à la\n  notification).\n- `WALLET_LIMIT_EXCEEDED` (422, `CL008`) : plafond de solde dépassé.\n- `MONTHLY_TOPUP_LIMIT_EXCEEDED` (422, `CL009`) : plafond mensuel de recharge dépassé.\n- `MEDIA_UNKNOWN` (404) : UID ou bracelet inconnu (chemin en ligne ; dans un lot :\n  `MEDIA_NOT_IN_SNAPSHOT`).\n- `MEDIA_BLOCKED` (422, `CL038`) : bracelet `SUSPENDED` ou `BLACKLISTED`.\n- `MEDIA_NOT_ACTIVATED` (422) : bracelet `PERSONALIZED` ou `ISSUED`, pas encore rattaché.\n- `MEDIA_RETIRED` (422) : bracelet `RETIRED` ou `DESTROYED`.\n- `MEDIA_REPLACED` (422) : bracelet remplacé par un autre.\n- `MEDIA_RELEASED` (422) : bracelet restitué.\n- `MEDIA_UID_MISMATCH` (422) : identité lue incohérente avec l'UID enregistré.\n- `MEDIA_CLONE_SUSPECTED` (422) : compteur déjà vu ou identité retirée ; bracelet mis en liste noire.\n- `MEDIA_SIGNATURE_MISMATCH` (422) : signature d'originalité différente de celle de la personnalisation\n  (résultat `SIGNATURE_MISMATCH`) ; bracelet mis en liste noire (ADR-59).\n- `MEDIA_SIGNATURE_MISSING` (422) : signature d'originalité absente alors que la puce en a une enregistrée\n  (résultat `SIGNATURE_MISSING`) ; relire le bracelet. Pas de liste noire.\n- `MEDIA_STATE_INVALID` (409, `CL020`) : bracelet ou lot dans un état qui ne permet pas l'action\n  (remplacement, lot, caution).\n- `MEDIA_WRONG_EVENT` (422) : bracelet d'un lot d'un autre événement.\n- `MEDIA_BATCH_INACTIVE` (422) : lot du bracelet non `ACTIVE`.\n- `MEDIA_CLAIM_INVALID` (422) : code de rattachement inconnu ou déjà utilisé (réponse identique).\n- `TAP_EXPIRED` (422) : `tap_id` au-delà de `tap_replay_window_seconds` (défaut 120 s), contrôle de l'API\n  avant écriture ; relire le bracelet.\n- `TAP_ALREADY_USED` (409) : `tap_id` déjà consommé par une autre opération, ou présenté par un autre\n  terminal (contrôle de l'API avant écriture).\n- `TAP_UNUSABLE` (409, `CL022`) : refus de `consume_tap` : passage déjà utilisé par une autre écriture, ou\n  par une demande de rattachement (lecture qui a confirmé un rattachement, `consume_tap_for_claim`), ou\n  écriture en ligne plus de `tap_replay_window_seconds` après la lecture ; relire le bracelet.\n- `ACTIVATION_MODE_NOT_ALLOWED` (422) : mode d'activation absent de `event.activation_modes`.\n- `ACCOUNT_REQUIRED` (422) : `identity_mode = ACCOUNT_REQUIRED` et aucun compte client fourni.\n- `DEPOSIT_OUTSTANDING` (409) : caution encore `HELD` ; la rendre avant la restitution.\n- `BALANCE_OUTSTANDING` (409) : portefeuille non soldé ; restitution impossible.\n- `DEPOSIT_PAYMENT_REQUIRED` (422) : caution `SEPARATE` sans moyen de paiement (`deposit_payment`).\n- `EVENT_CLOSING` (409, `CL004`) : grand livre en clôture ; recharges et ventes en ligne refusées.\n- `LEDGER_LOCKED` (409, `CL003`) : grand livre verrouillé.\n- `PERIOD_CLOSED` (409, `CL005`) : date dans une période close.\n- `DEBIT_AUTHORITY_EDGE` (409, `CL006`) : débits autorisés par la passerelle ; rejouer la même requête\n  (même clé) vers `edge_base_url`. Pas un refus.\n- `DEBIT_AUTHORITY_MOVING` (409) : bascule d'autorité en cours (passerelle en `RELEASING`). Pas un\n  refus définitif : garder la même clé, passer hors ligne si la politique le permet, puis rejouer vers\n  la nouvelle autorité (sync_protocol.md §5.1, §9.3).\n- `STALE_AUTHORITY_EPOCH` (409, `CL015`) : époque d'autorité périmée ; l'émetteur cesse de débiter.\n- `HANDOVER_INVALID_STATE` (409, `CL013`) : action de bascule impossible dans l'état du handover.\n- `EDGE_NOT_CAUGHT_UP` (409, `CL014`) : passerelle en retard (filigrane non atteint, `edge_seq` manquants).\n- `GATEWAY_V2_ONLY` (422, `CL070`) : passerelle locale reportée en V2 (ADR-304) ; SQLSTATE `CL070`.\n- `REVERSAL_NOT_ALLOWED` (422, `CL036`) : transaction non annulable (type, vendeur ou terminal différent).\n- `REVERSAL_WINDOW_EXPIRED` (409) : délai d'annulation dépassé.\n- `ALREADY_REVERSED` (409, `CL035`) : transaction déjà annulée (contrainte\n  `journal_transaction_reverses_once`).\n- `OFFLINE_NOT_ALLOWED` (403) : hors ligne désactivé pour ce terminal (seul nom de ce refus).\n- `SNAPSHOT_VERSION_UNKNOWN` (409) : version de snapshot inconnue pour ce grand livre ; demander un FULL.\n- `BATCH_IN_PROGRESS` (409, `CL010`) : un lot est déjà en cours pour ce terminal ; attendre son résultat.\n- `BATCH_TOO_LARGE` (413, `CL011`) : lot vide ou de plus de 500 opérations ou 1 Mio.\n- `PAYLOAD_TOO_LARGE` (413) : notification de PSP de plus de 64 Kio ; rien n'est conservé.\n- `BATCH_SIGNATURE_INVALID` (400) : signature de l'en-tête du lot invalide ; lot non traité.\n- `CHAIN_BROKEN` (409, `CL017`) : chaîne de hachage rompue (terminal ou passerelle) ; alerte, examen manuel.\n- `SEQ_OUT_OF_ORDER` (400 pour un lot de terminal non continu ; 409, `CL016`, pour un `edge_seq`\n  qui n'est pas le suivant attendu).\n- `SEQ_GAP_NOT_FOUND` (409, `CL012`) : le numéro à lever n'est pas un trou connu.\n- `SEQ_OUT_OF_RANGE` (409, `CL021`) : numéro ou lot au-delà de `contiguous_acked_seq + 10 000`\n  (`max_seq_jump`) ; refusé sans anomalie.\n- `PAYMENT_REQUEST_EXPIRED` (409) : demande de paiement QR expirée.\n- `PAYMENT_REQUEST_NOT_PENDING` (409, `CL037`) : demande de paiement QR déjà payée, annulée ou expirée, ou\n  jeton inconnu ; réponse unique, sans dire lequel des cas.\n- `QR_TOKEN_INVALID` (422) : jeton de QR client inconnu, expiré ou déjà utilisé.\n- `PAYMENT_INTENT_INVALID_STATE` (409, V2) : intention dans un état qui ne permet pas l'action.\n- `PAYMENT_INTENT_EXPIRED` (409, V2) : intention expirée.\n- `PSP_UNAVAILABLE` (503) : PSP injoignable ; réessayer avec la même clé. Inclut un fournisseur\n  indisponible en production tant que les adaptateurs réels ne sont pas livrés (OP-N81).\n- `PSP_NOT_CONFIGURED` (409) : aucune configuration PSP valide pour ce moyen et cet événement (S26b ou défaut de l'organisateur, titulaire = détenteur des fonds, ADR-72) ; le titulaire est contrôlé à la résolution.\n- `PSP_REJECTED` (422) : paiement refusé par le PSP.\n- `WEBHOOK_SIGNATURE_INVALID` (401) : signature HMAC du webhook entrant invalide.\n- `WEBHOOK_TIMESTAMP_OUT_OF_TOLERANCE` (401) : horodatage du webhook hors tolérance (rejeu suspect).\n- `OTP_INVALID` (422) : code à usage unique faux, expiré ou déjà utilisé.\n- `CARD_DAILY_LIMIT` (422) : plafond de recharge par carte et par jour atteint (ADR-77). Contrôlé à la\n  notification, jamais à l'initiation : c'est le motif d'échec d'une recharge (`failure_reason`).\n- `OTP_RATE_LIMITED` (429) : trop de demandes ou d'essais de code à usage unique (défauts : 3 envois par\n  numéro sur 15 min, 10 demandes par IP et par heure, 5 essais par code puis blocage du numéro 30 min).\n- `CONFLICT_STATE` (409) : objet dans un état qui ne permet pas l'action (ex. opération en espèces\n  sans session de caisse ouverte pour le terminal, ADR-89).\n- `EVENT_TRANSITION_INVALID` (409, `CL018`) : passage de statut d'événement non prévu (ADR-51).\n- `CLOSING_CONDITION_NOT_MET` (409, `CL019`) : condition de clôture calculable non remplie ; le détail nomme la condition (ADR-51).\n- `ENROLLMENT_EVENT_CLOSED` (422, `CL031`) : création d'un code d'enrôlement ou enrôlement refusé pour un\n  événement `CLOSED` ou un point de vente supprimé, ou, dès `CLOSING`, pour les modes `CATALOG_POS` et\n  `KEYPAD_TPE` (OP-N74) ; rien n'est écrit.\n- `VENDOR_SESSION_INVALID` (409, `CL032`) : session de vendeur absente, close, expirée, d'un autre terminal\n  ou autre que celle désignée, ou vendeur désactivé ou bloqué ; ouvrir une nouvelle session.\n- `VENDOR_PIN_INVALID` (401, `CL033`) : ouverture de session refusée ; réponse unique (même statut, même\n  corps) pour un PIN faux, un vendeur inconnu, bloqué, désactivé ou d'un autre commerçant (NFR-004).\n- `SALE_LINES_INVALID` (422, `CL034`) : lignes de vente refusées (article inconnu, inactif ou d'un autre\n  point de vente, prix ou taux ni courant ni servi au terminal, somme différente du montant) ; se\n  resynchroniser.\n- `PAYOUT_EXCEEDS_ENTITLEMENT` (409, `CL055`) : montant d'un versement supérieur au droit net disponible du\n  bénéficiaire, versements en cours déduits (mission 9b).\n- `PIN_TOO_WEAK` (422) : code PIN refusé parce que trop simple (six chiffres identiques, suite croissante ou\n  décroissante, ou code de la liste de refus tenue par le serveur) ; choisir un autre code (ADR-277,\n  ADR-286).\n- `VENDOR_NOT_ALLOWED` (403) : vendeur de la session inactif ou non habilité sur le point de vente du\n  terminal ; la vente, l'annulation ou le QR commerçant est refusé (ADR-277).\n- `EMAIL_SETTINGS_NOT_SET` (404 en lecture des réglages, 409 pour l'e-mail d'essai) : le prestataire n'a pas\n  encore enregistré de compte d'envoi des e-mails (14f).\n- `SMTP_PASSWORD_MISSING` (409) : aucun mot de passe SMTP enregistré ; l'e-mail d'essai est refusé (14f).\n- `RECIPIENT_MISSING` (409) : la personne connectée n'a pas d'adresse e-mail, destinataire de l'essai (14f).\n- `SMTP_HOST_NOT_ALLOWED` (422) : le nom du serveur SMTP se résout vers une adresse privée, de bouclage,\n  de lien local ou réservée (garde anti-SSRF) ; rien n'est envoyé (14f).\n- `REAUTH_REQUIRED` (401) : l'opération exige une authentification récente (`auth_time` du jeton d'accès\n  absent, de plus de 300 secondes ou plus de 60 secondes dans le futur) ; se réauthentifier puis rejouer\n  (setOperatorEmailSettings et sendOperatorTestEmail : garde de l'API ; autres écritures du personnel : relais).\n- `SMS_SECRET_MISSING` (409) : aucun secret SMS enregistré pour le prestataire ; l'essai ou l'activation du\n  compte SMS est refusé (14m).\n- `SMS_ACCOUNT_NOT_TESTED` (409) : le compte SMS n'a pas de dernier essai réussi sur sa version courante ;\n  l'activation est refusée (14m).\n- `PROFILE_BIRTH_DATE_INVALID` (422, `CL083`) : date de naissance future ou antérieure à 1900 (ADR-353).\n- `PROFILE_PHOTO_INVALID` (422) : photo de profil au format ou au contenu non reconnu (JPEG ou PNG, 2 Mio).\n- `PHONE_UNAVAILABLE` (409, `CL084`) : numéro déjà vérifié par un autre compte du même prestataire ; message\n  neutre, le titulaire n'est jamais révélé.\n- `STAFF_PIN_INVALID` (401) : session du caissier refusée ; réponse unique (PIN faux, inconnu, verrouillé,\n  désactivé, sans rôle sur l'événement du terminal, à activer), sans distinction possible (mission E).\n- `ACTIVATION_CODE_INVALID` (401) : code d'activation refusé ; réponse unique pour le caissier et le vendeur\n  (code faux, expiré, annulé, épuisé, inconnu ou compte non activable) (mission E).\n- `USER_HAS_OTHER_MANAGERS` (403) : désactivation refusée, la personne a des rôles hors de la gestion de\n  l'appelant ; ces rôles ne sont pas listés (mission E).\n- `OTHER_PAYMENT_NOT_ALLOWED` (409, `CL093`) : paiement « Autre » refusé (grand livre `LEGACY`, source hors\n  ligne ou passerelle) (mission C, ADR-351).\n- `OTHER_PAYMENT_PROOF_REQUIRED` (422, `CL094`) : preuve du paiement « Autre » exigée au-delà du seuil de\n  preuve (mission C).\n- `OTHER_COUNT_MISSING` (409, `CL096`) : fermeture refusée, un moyen « Autre » utilisé n'a pas de total\n  déclaré au dernier comptage (mission C).\n- `RECEIPT_INVALID` (422) : photo du reçu refusée, ni JPEG ni PNG ou de plus de 2 Mio (mission C, ADR-352).\n- `BREAKAGE_MISMATCH` (409) : casse confirmée différente du solde payé réel du bracelet (mission RS, ADR-412).\n- `BREAKAGE_CONFIRMATION_REQUIRED` (422) : un solde payé reste et la restitution ne porte pas\n  `confirmed_breakage` (mission RS).\n- `DEPOSIT_NOT_REFUNDABLE` (409) : caution de mode `FROM_BALANCE` (mode C), jamais rendue (mission RS).\n- `DEPOSIT_FROZEN` (409, `CL097`) : caution d'un lot changée après la publication de l'événement\n  (mission RS).\n- `PAYOUT_TRANSITION_REFUSED` (409, `CL098`) : transition de versement interdite (`PREPARED`, `BLOCKED`,\n  résultat) (mission RS, ADR-413).\n- `PAYOUT_SAME_PERSON` (409, `CL099`) : résultat de versement validé par la personne qui l'a saisi\n  (mission RS).\n- `CLOSED_DAY_LOCKED` (409, `CL100`) : jour fermé passé ou ayant servi à dater un versement, non retirable\n  (mission RS).\n- `ROYALTY_PAYOUT_MISMATCH` (409, `CL101`) : redevance sans versement `PLATFORM` confirmé du même événement\n  et du même montant, ou déjà liée (mission RS).\n",
+      "mu": "0435a4d1c1af92e7d3cdc8135d9a920604bb93880e5bd65a23cb6920ce3d3cfa"
+    },
+    {
+      "path": ["components", "schemas", "ApprovalAction", "description"],
+      "main": "Action d'une demande d'approbation (`approval_request.action`, liste fermée du schéma). Correspondance :\n`WAIVE_SEQ_GAP` → `waiveSeqGap` ; `DEVICE_JOURNAL_IMPORT` → `importDeviceJournal` ; `KYC_REVOCATION` →\n`revokeKycVerification` ;\n`FORCE_CENTRAL_AUTHORITY` → `requestDebitAuthorityChange` (`force = true`). `ADJUSTMENT`,\n`ANOMALY_RESOLUTION`, `REINSTATE_MEDIA`, `PAYOUT` : opérations\ndu back-office à ajouter au contrat (SPECIFICATION §10.4), qui suivent le même flux.\nConfiguration (deux personnes du même rôle) : `EVENT_GO_LIVE` → `transitionEventStatus` (vers `LIVE`) ;\n`EVENT_SETTINGS_CHANGE` et `EVENT_OPERATOR_SETTINGS_CHANGE` → `updateEvent` (événement `LIVE`, réglages de\nl'organisateur ou du prestataire) ; `PARTICIPATION_CHANGE` → `createParticipation`, `updateParticipation`\n(événement `LIVE`) ; `FEE_RULE_CHANGE` → `createFeeRule`, `replaceFeeRule` (événement `LIVE`) ;\n`CONTRACT_VERSION` → `createOrganizerContractVersion`. Niveau plateforme (demande sans prestataire, décidée\npar un autre `PLATFORM_ADMIN`) : `PLATFORM_CONTRACT_VERSION` → `createPlatformContractVersion` ;\n`JURISDICTION_LIMITS_CHANGE` → `createJurisdictionProfileVersion` (plafond réglementaire modifié).\nBracelets : `TAG_KEY_CREATE` → `requestTagKey` ; `TAG_DEK_ROTATE` → `requestDekRotation` ; `TAG_KEY_RETIRE` →\n`requestTagKeyRetirement` ; `REINSTATE_MEDIA` → `requestMediaReinstatement`.\nRecharges et caisses (deux personnes, auteur et valideur distincts) : `CASH_DEPOSIT` → `requestCashDeposit`\n(charge `{ledger_id, amount, bank_reference}`) ; `WALLET_UNBLOCK` → `requestWalletUnblock` (charge\n`{wallet_id}`) ; `PSP_CONFIGURATION` →\n`requestPspConfigurationChange` (charge composée par l'API : `{psp_configuration_id, version, status: ACTIVE, compliance_ref}`\npour l'activation, `{psp_configuration_id, version, status: SUSPENDED}` pour la suspension ;\n`psp_configuration_id` est le `psp_config_id` du chemin) ; `EVENT_PSP_SELECTION` → `setEventPspSelection`\n(événement `LIVE`).\nPaiements : `SALE_REVERSAL` → `reversePayment` (back-office, deux personnes, source `BACKOFFICE` ; demandée\npar un `SUPERVISOR` ou un `ORGANIZER_ADMIN` de l'événement de la vente, approuvée par une seconde personne).\nDette du guichet (ADR-313) : `DESK_DEBT_WRITEOFF` → `requestDeskDebtWriteoff` (demandeur et valideur\n`PLATFORM_ADMIN`, distincts ; écrit `DESK_DEBT_TO_OPERATOR`).\nAchats « Autre » (ADR-351) : `OTHER_PAYMENT_LOSS` → `requestOtherPaymentLoss` (charge\n`{other_payment_id, amount, reason}` ; deux personnes distinctes, `ORGANIZER_ADMIN` ou `OPERATOR_ADMIN` ;\nécrit `ADJUSTMENT`).\nCible 2.0 (ADR-303, ADR-305 ; opérations à ajouter au contrat, SPECIFICATION 2.0 §3.4) : `APP_PSP_SELECTION` →\n`setAppPspSelection` (moyen de l'app du prestataire ; remplacera `EVENT_PSP_SELECTION`) ; `EVENT_SETTLE` et\n`EVENT_CLOSE` → `transitionEventStatus` (vers `SETTLING`, puis `CLOSED`) ; `OFFLINE_LIMITS_CHANGE` →\n`setOfflineCeiling`, `setOrganizerOfflinePolicy`, `setEventOfflinePolicy`.\n",
+      "mu": "ee8141ac13d401482d29b0c3383fdb3ae40ae749ab4480a638ba94d25d4faeba"
+    },
+    {
+      "path": ["components", "schemas", "ApprovalAction", "enum"],
+      "main": [
+        "ADJUSTMENT",
+        "ANOMALY_RESOLUTION",
+        "WAIVE_SEQ_GAP",
+        "FORCE_CENTRAL_AUTHORITY",
+        "REINSTATE_MEDIA",
+        "PAYOUT",
+        "DEVICE_JOURNAL_IMPORT",
+        "KYC_REVOCATION",
+        "PSP_CONFIGURATION",
+        "EVENT_PSP_SELECTION",
+        "WALLET_UNBLOCK",
+        "CASH_DEPOSIT",
+        "EVENT_GO_LIVE",
+        "EVENT_SETTINGS_CHANGE",
+        "EVENT_OPERATOR_SETTINGS_CHANGE",
+        "PARTICIPATION_CHANGE",
+        "FEE_RULE_CHANGE",
+        "CONTRACT_VERSION",
+        "PLATFORM_CONTRACT_VERSION",
+        "JURISDICTION_LIMITS_CHANGE",
+        "TAG_KEY_CREATE",
+        "TAG_DEK_ROTATE",
+        "TAG_KEY_RETIRE",
+        "SALE_REVERSAL",
+        "DESK_DEBT_WRITEOFF",
+        "APP_PSP_SELECTION",
+        "EVENT_SETTLE",
+        "EVENT_CLOSE",
+        "OFFLINE_LIMITS_CHANGE",
+        "OTHER_PAYMENT_LOSS"
+      ],
+      "mu": "33a7dd69f0281d1f497c39de6094ef2e81a22d38f15bef35f0c902accc53eeda"
+    },
+    {
+      "path": ["components", "schemas", "FundsHolder", "description"],
+      "main": "Détenteur du guichet : titulaire des caisses et de l'argent en transit, débiteur de la plateforme (ADR-313).\nÉvénements anciens (`funds_model = LEGACY`) : titulaire des comptes d'argent (§4.4). Obligatoire, sans\nvaleur par défaut, hors cascade.\n",
+      "mu": "354b359833d3722e2a600033a6a028bdb2fdbcedaea8db468a5eeccf72ace366"
+    },
+    {
+      "path": ["components", "schemas", "FundsModel"],
+      "main": {
+        "type": "string",
+        "description": "Modèle des fonds du grand livre de l'événement (lecture seule, ADR-313). `PLATFORM` : la plateforme émet les UV\net détient les comptes d'argent, chaque achat d'UV passe par `C-CONVERSION`. `LEGACY` : événements ouverts\navant la migration 0106, inchangés. Toute création d'événement par l'API pose `PLATFORM` ; aucun champ de\ncréation ni de modification ne permet de le choisir.\n",
+        "readOnly": true,
+        "enum": ["LEGACY", "PLATFORM"]
+      },
+      "removed": true
+    },
+    {
+      "path": ["components", "schemas", "Event", "properties", "funds_model"],
+      "main": {
+        "$ref": "#/components/schemas/FundsModel"
+      },
+      "removed": true
+    },
+    {
+      "path": ["components", "schemas", "EventUpdate", "description"],
+      "main": "Modification d'un événement ; au moins une clé. Clés de l'`ORGANIZER_ADMIN` : `name`, `starts_at`, `ends_at`,\n`jurisdiction_id`, `contract_id`, `funds_holder`, `funds_holder_party_id`,\n`identity_mode`, `activation_modes`, `lost_media_policy`, `deposit_cash_return_single_max`,\n`other_payment_proof_threshold`, `other_payment_supervisor_threshold`,\n`reversal_window_minutes`. Clés de l'`OPERATOR_ADMIN` : toutes les autres.\nDevise, fuseau et organisateur ne changent pas ; `funds_holder` seulement en `DRAFT`. Le champ `issuer` est retiré (ADR-307, ADR-313) : la plateforme est\nl'émettrice des UV, et `funds_model` n'est pas modifiable par l'API.\n",
+      "mu": "6346a4e901bf3b613831bc33ef83ff264461ee162ffc1725e83a801dac389ebe"
+    },
+    {
+      "path": [
+        "components",
+        "schemas",
+        "DeskDebt",
+        "properties",
+        "writeoff_opens_at",
+        "description"
+      ],
+      "main": "Date d'ouverture du passage en créance ; `null` si l'événement n'est pas clos ou le grand livre `LEGACY`.",
+      "mu": "028fa97864154dd4bd1f8fe2ae25e61594b7fc0ffd0fe222518f26eb91686cac"
+    },
+    {
+      "path": ["components", "schemas", "Payout", "properties", "result_entry_no", "description"],
+      "main": "Numéro de la dernière saisie du résultat (modèle `PLATFORM`, ADR-418), absent avant toute saisie. Tant que\nla saisie n'est pas validée (`INITIATED`), `external_reference` (payé) ou `failure_reason` (échec) la porte.\n`validatePayoutResult` et `rejectPayoutResult` le renvoient.\n",
+      "mu": "d6bf6c60d79f87f752fa16b4e213cf9c1cba2739b5e6eadb23ffbff150b16a2e"
+    }
+  ]
+}

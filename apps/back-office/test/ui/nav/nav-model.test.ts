@@ -158,7 +158,7 @@ describe('entrées servies par un onglet existant (décision du porteur du 06/12
   const ids = Object.keys(TAB_SERVED);
 
   it('la liste est celle de la décision', () => {
-    expect(ids.sort()).toEqual(['ORG-18', 'ORG-19', 'SUP-09']);
+    expect(ids.sort()).toEqual(['ORG-19', 'SUP-09']);
   });
 
   it.each(Object.entries(TAB_SERVED))(
@@ -180,7 +180,6 @@ describe('entrées servies par un onglet existant (décision du porteur du 06/12
   });
 
   it.each([
-    ['ORG', 'ORGANIZER_ADMIN', 'ORG-18', 'payouts'],
     ['ORG', 'ORGANIZER_ADMIN', 'ORG-19', 'statement'],
     ['SUP', 'SUPERVISOR', 'SUP-09', 'cash'],
   ] as const)(
@@ -197,13 +196,15 @@ describe('entrées servies par un onglet existant (décision du porteur du 06/12
   );
 
   it('forbidden si l’opération de l’onglet n’est pas permise', () => {
-    // ORG-18 : onglet payouts, opérations listPayoutEntitlements et listPayouts (pas SUPERVISOR)
-    const ops = FINANCE_TABS.find((x) => x.key === 'payouts')!.ops;
-    expect(
-      ops.some((op) => !(OPERATION_ROLES[op] as readonly string[]).includes('SUPERVISOR')),
-    ).toBe(true);
+    // ORG-19 : onglet statement, `getPartyStatement` (pas SUPERVISOR)
+    expect(OPERATION_ROLES.getPartyStatement as readonly string[]).not.toContain('SUPERVISOR');
     const denied = buildNav('ORG', canOf('SUPERVISOR'), `/fr/finance/${EV}`, 'fr', t);
-    expect(byId(denied, 'ORG-18')).toMatchObject({ state: 'forbidden', href: null });
+    expect(byId(denied, 'ORG-19')).toMatchObject({ state: 'forbidden', href: null });
+  });
+
+  it('les versements de l’organisateur n’ont plus d’entrée (mission MU)', () => {
+    const items = nav('ORG', ['ORGANIZER_ADMIN'], `/fr/finance/${EV}`);
+    expect(byId(items, 'ORG-18')).toBeUndefined();
   });
 
   it('les entrées sans route ni onglet restent soon', () => {
@@ -294,7 +295,7 @@ describe('écrans de mise en place et d’argent (mission 14f)', () => {
     }
   });
 
-  it('classement : 21 servis, OPE-12 seul partiel avec ses manques nommés', () => {
+  it('classement : 20 servis, OPE-12 seul partiel avec ses manques nommés', () => {
     const ids = [
       'ORG-06',
       'ORG-07',
@@ -305,7 +306,6 @@ describe('écrans de mise en place et d’argent (mission 14f)', () => {
       'ORG-12',
       'ORG-13',
       'ORG-16',
-      'ORG-18',
       'ORG-19',
       'OPE-09',
       'SUP-09',
@@ -320,7 +320,7 @@ describe('écrans de mise en place et d’argent (mission 14f)', () => {
       'OPE-12',
     ];
     const entries = ids.map((id) => SCREEN_MAP.find((e) => e.id === id)!);
-    expect(entries.filter((e) => e.classement === 'servi')).toHaveLength(21);
+    expect(entries.filter((e) => e.classement === 'servi')).toHaveLength(20);
     const partiels = entries.filter((e) => e.classement === 'partiel').map((e) => e.id);
     expect(partiels.sort()).toEqual(['OPE-12']);
     for (const e of entries.filter((x) => x.classement === 'partiel')) {

@@ -24,12 +24,12 @@ VALUES (pg_temp.id('109b01'), 'ORGANIZER', pg_temp.id('109a01'), 'Organisateur 0
 INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination)
 VALUES (pg_temp.id('109c01'), 'SN', 109001, '2026-01-01', 'LEGAL_ACCOUNT');
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,
-                   funds_holder, issuer, status, funds_model, ends_at)
+                   funds_holder, issuer, status, ends_at)
 VALUES (pg_temp.id('109d01'), pg_temp.id('109a01'), pg_temp.id('109b01'), 'Événement 0109', 'XOF',
-        'Africa/Dakar', pg_temp.id('109c01'), 'ORGANIZER', 'ORGANIZER', 'DRAFT', 'PLATFORM',
+        'Africa/Dakar', pg_temp.id('109c01'), 'ORGANIZER', 'ORGANIZER', 'DRAFT',
         '2026-06-01 00:00+00'),
        (pg_temp.id('109d02'), pg_temp.id('109a01'), pg_temp.id('109b01'), 'Sans fin 0109', 'XOF',
-        'Africa/Dakar', pg_temp.id('109c01'), 'ORGANIZER', 'ORGANIZER', 'DRAFT', 'PLATFORM', NULL);
+        'Africa/Dakar', pg_temp.id('109c01'), 'ORGANIZER', 'ORGANIZER', 'DRAFT', NULL);
 SELECT set_config('app.operator_id', pg_temp.id('109a01')::text, true);
 CREATE TEMP TABLE lg AS
 SELECT e AS ev, open_event_ledger(pg_temp.id(e)) AS id FROM (VALUES ('109d01'), ('109d02')) v(e);

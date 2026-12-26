@@ -79,8 +79,10 @@ INSERT INTO wallet (id, operator_id, ledger_id, status) VALUES
 INSERT INTO account (operator_id, ledger_id, code, family, purpose, wallet_id, normal_side) VALUES
  (pg_temp.id('44a001'), pg_temp.lg('44d001'), 'L-WAL-44-P', 'CLAIM', 'WALLET_PAID',
   pg_temp.id('44f001'), 'C');
-INSERT INTO account (operator_id, ledger_id, code, family, purpose, normal_side)
-VALUES (pg_temp.id('44a001'), pg_temp.lg('44d001'), 'A-BANK-44', 'ASSET', 'BANK', 'D');
+\ir _platform_party.sql
+INSERT INTO account (operator_id, ledger_id, code, family, purpose, normal_side, owner_party_id)
+VALUES (pg_temp.id('44a001'), pg_temp.lg('44d001'), 'A-BANK-44', 'ASSET', 'BANK', 'D',
+        pg_temp.plt());
 INSERT INTO tag_key (operator_id, key_index, kms_key_ref, status) VALUES
  (pg_temp.id('44a001'), 1, 'test:hmac-44', 'ACTIVE'), (pg_temp.id('44a002'), 1, 'test:hmac-44b', 'ACTIVE');
 INSERT INTO tag_data_key (id, operator_id, key_index, version, wrapping_kms_key_ref, encrypted_dek) VALUES
@@ -471,7 +473,11 @@ SELECT is((SELECT count(*)::int FROM offline_snapshot_source_delta(pg_temp.lg('4
 SELECT post_transaction(pg_temp.lg('44d001'), 'TOPUP_CASH', 'T44-1', clock_timestamp(), 'ONLINE',
   jsonb_build_array(
     jsonb_build_object('account_id', (SELECT id FROM account WHERE code = 'A-BANK-44'), 'amount', 700),
-    jsonb_build_object('account_id', (SELECT id FROM account WHERE code = 'L-WAL-44-P'), 'amount', -700)));
+    jsonb_build_object('account_id', (SELECT id FROM account WHERE code = 'L-WAL-44-P'), 'amount', -700),
+    jsonb_build_object('account_id', (SELECT id FROM account WHERE ledger_id = pg_temp.lg('44d001')
+                                       AND code = 'C-CONVERSION'), 'amount', -700),
+    jsonb_build_object('account_id', (SELECT id FROM account WHERE ledger_id = pg_temp.lg('44d001')
+                                       AND code = 'C-CONVERSION'), 'amount', 700)));
 SELECT is((SELECT count(*)::int FROM offline_snapshot_source_delta(pg_temp.lg('44d001'),
             clock_timestamp() + interval '2 seconds') WHERE token_hash = sha256('m44-1')), 1,
        'delta : solde modifié, bracelet repris');

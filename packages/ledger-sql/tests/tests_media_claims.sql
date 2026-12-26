@@ -24,9 +24,10 @@ INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakag
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id, funds_holder) VALUES
  ('00000000-0000-0000-0000-00000010a061','00000000-0000-0000-0000-00000010a001','00000000-0000-0000-0000-00000010a011',
   'Événement A','XOF','Africa/Dakar','00000000-0000-0000-0000-00000010a041','ORGANIZER');
+\ir _platform_party.sql
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id) VALUES
  ('00000000-0000-0000-0000-00000010a071','00000000-0000-0000-0000-00000010a001','EVENT','00000000-0000-0000-0000-00000010a061','XOF',
-  '00000000-0000-0000-0000-00000010a011','00000000-0000-0000-0000-00000010a011');
+  pg_temp.plt(),pg_temp.plt());
 INSERT INTO tag_key (operator_id, key_index, kms_key_ref) VALUES
  ('00000000-0000-0000-0000-00000010a001', 1, 'test:hmac-a'), ('00000000-0000-0000-0000-00000010a002', 1, 'test:hmac-b');
 INSERT INTO media_batch (id, operator_id, organizer_id, kind, quantity, key_index, reuse_policy) VALUES

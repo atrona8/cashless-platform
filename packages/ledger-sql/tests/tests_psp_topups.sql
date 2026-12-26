@@ -85,7 +85,10 @@ SELECT pg_temp.id(u), 'ORGANIZER_ADMIN', 'ORGANIZER', pg_temp.id(o), NULL
 CREATE TEMP TABLE k (name text PRIMARY KEY, id uuid NOT NULL);
 CREATE FUNCTION pg_temp.k(p text) RETURNS uuid LANGUAGE sql AS
   $$ SELECT id FROM k WHERE name = p $$;
--- Création sous la session d'un prestataire (a : A/e001 ; b : B/e011).
+-- Création sous la session d'un prestataire (a : A/e001 ; b : B/e011). Titulaire 'PLT' : la
+-- plateforme, seule à détenir les comptes PSP (ADR-407) ; create_psp_configuration ne le permet
+-- pas encore (OP-N237, mission HE) : insertion en préparation, comme platform-fixtures.ts.
+\ir _platform_party.sql
 CREATE FUNCTION pg_temp.mk(p_name text, p_org text, p_method text, p_provider text,
                            p_holder text, p_default boolean,
                            p_from timestamptz DEFAULT clock_timestamp() - interval '2 days',
@@ -93,6 +96,18 @@ CREATE FUNCTION pg_temp.mk(p_name text, p_org text, p_method text, p_provider te
                            p_actor text DEFAULT '38e001') RETURNS void LANGUAGE plpgsql AS $$
 DECLARE v_id uuid;
 BEGIN
+  IF p_holder = 'PLT' THEN
+    INSERT INTO psp_configuration (operator_id, organizer_id, method, provider, holder_party_id,
+      secret_ref, is_default, valid_from, valid_until, version, created_by, supersedes_id)
+    VALUES (current_setting('app.operator_id')::uuid, pg_temp.id(p_org), p_method, p_provider,
+      pg_temp.plt(), 'psp/' || pg_temp.plt() || '/' || p_name, p_default, p_from, p_until,
+      coalesce((SELECT version + 1 FROM psp_configuration
+                 WHERE psp_configuration_id = pg_temp.k(p_super)), 1),
+      pg_temp.id(p_actor), pg_temp.k(p_super))
+    RETURNING psp_configuration_id INTO v_id;
+    INSERT INTO k VALUES (p_name, v_id);
+    RETURN;
+  END IF;
   v_id := create_psp_configuration(pg_temp.id(p_org), p_method, p_provider, pg_temp.id(p_holder),
             'psp/' || pg_temp.id(p_holder) || '/' || p_name, p_default, p_from, p_until,
             pg_temp.id(p_actor), CASE WHEN p_super IS NULL THEN NULL ELSE pg_temp.k(p_super) END);
@@ -171,6 +186,11 @@ BEGIN
                                        AND code = psp_account_code(t.method)), 'amount', p_gross),
     jsonb_build_object('account_id', (SELECT id FROM account WHERE wallet_id = t.wallet_id
                                        AND purpose = 'WALLET_PAID'), 'amount', -(p_gross - p_fee)));
+  IF p_type IN ('TOPUP', 'TOPUP_CASH') THEN   -- conversion en UV (ADR-313), au net des frais
+    v_lines := v_lines || (SELECT jsonb_agg(jsonb_build_object('account_id', a.id, 'amount', x.m))
+      FROM account a, unnest(ARRAY[-(p_gross - p_fee), p_gross - p_fee]) x(m)
+     WHERE a.ledger_id = t.ledger_id AND a.code = 'C-CONVERSION');
+  END IF;
   IF p_fee > 0 THEN
     v_lines := v_lines || jsonb_build_array(jsonb_build_object('account_id',
       (SELECT id FROM account WHERE ledger_id = t.ledger_id AND code = 'L-OPE-FRAIS'),
@@ -242,9 +262,9 @@ INSERT INTO device (id, operator_id, kind, app_mode, serial) VALUES
 UPDATE device SET status = 'SUSPENDED' WHERE id = pg_temp.id('38aa03');
 -- Configurations actives de A (organisateur b001, événement d001) et de B (insertion directe).
 SELECT pg_temp.sa();
-SELECT pg_temp.mk('wave1', '38b001', 'WAVE', 'WAVE', '38b001', true);
-SELECT pg_temp.mk('om1', '38b001', 'ORANGE_MONEY', 'ORANGE_MONEY', '38b001', true);
-SELECT pg_temp.mk('card1', '38b001', 'CARD', 'PAYDUNYA', '38b001', true);
+SELECT pg_temp.mk('wave1', '38b001', 'WAVE', 'WAVE', 'PLT', true);
+SELECT pg_temp.mk('om1', '38b001', 'ORANGE_MONEY', 'ORANGE_MONEY', 'PLT', true);
+SELECT pg_temp.mk('card1', '38b001', 'CARD', 'PAYDUNYA', 'PLT', true);
 SELECT pg_temp.quick('wave1', '38ee01');
 SELECT pg_temp.quick('om1', '38ee02');
 SELECT pg_temp.quick('card1', '38ee03');
@@ -252,11 +272,13 @@ INSERT INTO psp_configuration (psp_configuration_id, operator_id, organizer_id, 
     holder_party_id, secret_ref, status, valid_from, created_by, approved_by, compliance_ref,
     activated_at, is_default)
 VALUES (pg_temp.id('38ca01'), pg_temp.id('38a002'), pg_temp.id('38b011'), 'WAVE', 'WAVE',
-        pg_temp.id('38b011'), 'psp/' || pg_temp.id('38b011') || '/bwave', 'ACTIVE',
+        pg_temp.plt(), 'psp/' || pg_temp.plt() || '/bwave', 'ACTIVE',
         clock_timestamp() - interval '2 days', pg_temp.id('38e011'), pg_temp.id('38e012'),
         'BCEAO-B-1', clock_timestamp(), true);
 -- Portefeuilles : w1 (client c1), w2 (client c2), wp1..wp8 (anonymes), wc1..wc12 (cartes et
--- contestations), wd002 (événement sans configuration), wd003 (futur CLOSING), wB (prestataire B).
+-- contestations), wd002 (événement sans configuration : d005, organisateur b002 ; les comptes PSP
+-- étant à la plateforme, le détenteur des fonds ne distingue plus les événements), wd003 (futur
+-- CLOSING), wB (prestataire B).
 SELECT pg_temp.sa();
 INSERT INTO wl VALUES ('w1', open_event_wallet(pg_temp.id('38d001'), pg_temp.id('38b201'))),
                       ('w2', open_event_wallet(pg_temp.id('38d001'), pg_temp.id('38b202')));
@@ -264,7 +286,7 @@ INSERT INTO wl SELECT 'wp' || i, open_event_wallet(pg_temp.id('38d001')) FROM ge
 INSERT INTO wl SELECT 'wc' || i, open_event_wallet(pg_temp.id('38d001')) FROM generate_series(1, 12) i;
 -- we1..we3 : causes de blocage multiples (0042).
 INSERT INTO wl SELECT 'we' || i, open_event_wallet(pg_temp.id('38d001')) FROM generate_series(1, 3) i;
-INSERT INTO wl VALUES ('wd002', open_event_wallet(pg_temp.id('38d002'))),
+INSERT INTO wl VALUES ('wd002', open_event_wallet(pg_temp.id('38d005'))),
                       ('wd003', open_event_wallet(pg_temp.id('38d003')));
 SELECT pg_temp.sb();
 INSERT INTO wl VALUES ('wB', open_event_wallet(pg_temp.id('38d011')));
@@ -289,6 +311,8 @@ SELECT is((SELECT string_agg(c.relname || ':' || p.proname, ' ' ORDER BY c.relna
             WHERE NOT t.tgisinternal AND c.relname LIKE 'psp\_%'),
   'psp_chargeback:psp_chargeback_cap psp_chargeback:psp_chargeback_guard '
   'psp_configuration:psp_configuration_immutable psp_event:psp_event_guard '
+  -- 0148 (mission MU) : virement PSP en ajout seul.
+  'psp_settlement:forbid_mutation psp_settlement:forbid_mutation '
   'psp_topup:psp_topup_transition_guard', 'déclencheurs : automate, ajout seul, plafond, immuabilité');
 SELECT is((SELECT count(*)::int FROM pg_proc WHERE pronamespace = 'public'::regnamespace
             AND proname IN ('create_psp_topup','mark_psp_topup_initiated','cancel_psp_topup',

@@ -1,0 +1,47 @@
+[
+  {
+    "screen": "PLT-13",
+    "file": "src/features/psp-settlements/psp-settlements-screen.tsx",
+    "field": "operatorId",
+    "nature": "référentiel",
+    "control": "liste",
+    "source": "listOperators",
+    "justification": null
+  },
+  {
+    "screen": "PLT-13",
+    "file": "src/features/psp-settlements/psp-settlements-screen.tsx",
+    "field": "status",
+    "nature": "énumération",
+    "control": "liste",
+    "source": "listPspSettlements",
+    "justification": null
+  },
+  {
+    "screen": "PLT-13.request",
+    "file": "src/features/psp-settlements/request-panel.tsx",
+    "field": "channel",
+    "nature": "référentiel",
+    "control": "liste",
+    "source": "getPlatformCashPosition",
+    "justification": null
+  },
+  {
+    "screen": "PLT-13.request",
+    "file": "src/features/psp-settlements/request-panel.tsx",
+    "field": "amount",
+    "nature": "montant",
+    "control": "libre",
+    "source": "requestPspSettlement",
+    "justification": "Montant net reçu en banque, saisi d'après le relevé, converti en unités mineures"
+  },
+  {
+    "screen": "PLT-13.request",
+    "file": "src/features/psp-settlements/request-panel.tsx",
+    "field": "reference",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "requestPspSettlement",
+    "justification": "Référence du virement telle qu'elle figure sur le relevé bancaire"
+  }
+]

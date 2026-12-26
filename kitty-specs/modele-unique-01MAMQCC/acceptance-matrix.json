@@ -1,0 +1,199 @@
+{
+  "mission_slug": "modele-unique-01MAMQCC",
+  "mission_number": "",
+  "mission_type": "",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "Verify FR-001 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/tests/tests_single_funds_model.sql ; apps/api/test/integration/end-to-end/psp-settlement-journey.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-26T00:10:00+00:00",
+      "notes": "Grand livre ouvert au nom de la plateforme ; champ de l'ancien mod\u00e8le sans effet par l'API."
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Verify FR-002 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/tests/tests_single_funds_model.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-26T00:10:00+00:00",
+      "notes": "Refus en base au propri\u00e9taire et \u00e0 cashless_app (CL001, 42501, 42703)."
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Verify FR-003 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/tests/tests_single_model_functions.sql ; packages/ledger-sql/migrations/0147_single_funds_model_functions.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-26T00:10:00+00:00",
+      "notes": "Fonctions et vues sans double cas ; colonne supprim\u00e9e par 0149."
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Verify FR-004 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/payouts/payout-mixed-visibility.spec.ts ; packages/ledger-sql/tests/tests_single_model_functions.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-26T00:10:00+00:00",
+      "notes": "Organisateur \u00e9cart\u00e9 des versements ; settle_payout refuse toujours (CL098)."
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "Verify FR-005 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/tests/tests_single_funds_model_upgrade.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-26T00:10:00+00:00",
+      "notes": "Migration arr\u00eat\u00e9e si un grand livre de l'ancien mod\u00e8le existe."
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "Verify FR-006 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/scenario_reference_test.sql ; apps/api/test/scenario/replay.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-26T00:10:00+00:00",
+      "notes": "84 assertions pgTAP ; rejeu par l'API."
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "Verify FR-007 is satisfied",
+      "proof_type": "manual_review",
+      "evidence": "docs/passation-MU/table-protection.md",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-26T00:10:00+00:00",
+      "notes": "Chaque test retir\u00e9 ou r\u00e9\u00e9crit reli\u00e9 \u00e0 son nouveau test ; relue lot par lot."
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "Verify FR-008 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/psp-settlements/psp-settlement.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-26T00:10:00+00:00",
+      "notes": "202 PENDING, rien d'\u00e9crit avant l'approbation."
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "Verify FR-009 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/psp-settlements/psp-settlement.spec.ts ; packages/ledger-sql/tests/tests_psp_settlement.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-26T00:10:00+00:00",
+      "notes": "Auteur 403, demande PENDING ; CL023 et CL041 en base. OP-N393 ouvert (identit\u00e9s donn\u00e9es par l'API)."
+    },
+    {
+      "criterion_id": "FR-010",
+      "description": "Verify FR-010 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/tests/tests_psp_settlement.sql ; apps/api/test/integration/psp-settlements/psp-settlement-concurrency.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-26T00:10:00+00:00",
+      "notes": "Solde CL007, r\u00e9f\u00e9rence CL103, statuts LIVE et RECONCILING."
+    },
+    {
+      "criterion_id": "FR-011",
+      "description": "Verify FR-011 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/psp-settlements/psp-settlement.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-26T00:10:00+00:00",
+      "notes": "Test FR-011 : rapprochement avec le relev\u00e9 de la banque et celui du PSP."
+    },
+    {
+      "criterion_id": "FR-012",
+      "description": "Verify FR-012 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/src/features/psp-settlements ; docs/passation-MU/protection/WP11.md",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-26T00:10:00+00:00",
+      "notes": "\u00c9cran PLT-13 en cinq langues ; Jest du back-office vert (3 814 tests). Limites : OP-N398 \u00e0 OP-N400."
+    },
+    {
+      "criterion_id": "FR-013",
+      "description": "Verify FR-013 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/unit/contracts/mission-mu-contract.spec.ts ; tools/contract-stability/contract-baseline.json",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-26T00:10:00+00:00",
+      "notes": "\u00c9carts limit\u00e9s \u00e0 la liste accept\u00e9e par le porteur le 24/12/2026."
+    },
+    {
+      "criterion_id": "FR-014",
+      "description": "Verify FR-014 is satisfied",
+      "proof_type": "manual_review",
+      "evidence": "docs/passation-MU/preuves.md",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-26T00:10:00+00:00",
+      "notes": "90 lectures sur 96 identiques, 6 \u00e9carts annonc\u00e9s ; en fran\u00e7ais seulement."
+    },
+    {
+      "criterion_id": "FR-015",
+      "description": "Verify FR-015 is satisfied",
+      "proof_type": "manual_review",
+      "evidence": "docs/notes/equipe-terminal-mission-MU.md ; docs/notes/equipe-festivalier-mission-MU.md",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-26T00:10:00+00:00",
+      "notes": "Notes pr\u00eates, non envoy\u00e9es : le porteur d\u00e9cide."
+    },
+    {
+      "criterion_id": "FR-016",
+      "description": "Verify FR-016 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/schema_consolide.sql ; packages/ledger-sql/scripts/check-schema.sh",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-26T00:10:00+00:00",
+      "notes": "Produit depuis les migrations ; limites du contr\u00f4le : OP-N404."
+    },
+    {
+      "criterion_id": "FR-017",
+      "description": "Verify FR-017 is satisfied",
+      "proof_type": "automated_test",
+      "evidence": ".github/workflows/ledger-tests.yml ; docs/passation-MU/protection/WP13.md",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-26T00:10:00+00:00",
+      "notes": "\u00c9tape \u00ab Sch\u00e9ma consolid\u00e9 \u00e0 jour \u00bb ; mutations d\u00e9tect\u00e9es."
+    },
+    {
+      "criterion_id": "FR-018",
+      "description": "Verify FR-018 is satisfied",
+      "proof_type": "manual_review",
+      "evidence": "docs/passation-MU/preuves.md",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-26T00:10:00+00:00",
+      "notes": "SC-007 : r\u00e9g\u00e9n\u00e9r\u00e9e dans un conteneur d'essai, 11 contr\u00f4les verts. D\u00e9monstration en ligne non refaite : OP-N403."
+    },
+    {
+      "criterion_id": "FR-019",
+      "description": "Verify FR-019 is satisfied",
+      "proof_type": "manual_review",
+      "evidence": "docs/SPECIFICATION.md ; PRD.md",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-26T00:10:00+00:00",
+      "notes": "SPEC 1.5 ; l'ancien mod\u00e8le n'y est plus qu'un historique ; relecture en deux cycles."
+    }
+  ],
+  "negative_invariants": []
+}

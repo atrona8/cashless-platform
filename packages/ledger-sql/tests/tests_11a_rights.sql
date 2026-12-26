@@ -50,9 +50,10 @@ VALUES (pg_temp.id('11aa01'), pg_temp.id('11a001'), 'POS', 'KEYPAD_TPE', pg_temp
 INSERT INTO device_app_attest_key (device_id, operator_id, key_id, public_key)
 VALUES (pg_temp.id('11aa01'), pg_temp.id('11a001'), sha256('cle 11a'), '\x3059');
 INSERT INTO tag_key (operator_id, key_index, kms_key_ref, status) VALUES (pg_temp.id('11a001'), 1, 'test:hmac-11a', 'ACTIVE');
+\ir _platform_party.sql
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id)
-VALUES (pg_temp.id('11cc01'), pg_temp.id('11a001'), 'EVENT', pg_temp.id('11d001'), 'XOF', pg_temp.id('11b001'),
-        pg_temp.id('11b001'));
+VALUES (pg_temp.id('11cc01'), pg_temp.id('11a001'), 'EVENT', pg_temp.id('11d001'), 'XOF', pg_temp.plt(),
+        pg_temp.plt());
 INSERT INTO wallet (id, operator_id, ledger_id) VALUES (pg_temp.id('11cb01'), pg_temp.id('11a001'), pg_temp.id('11cc01'));
 INSERT INTO media (id, operator_id, kind, token_hash, nfc_uid, wallet_id, status)
 VALUES (pg_temp.id('11d9001'), pg_temp.id('11a001'), 'NFC_TAG', sha256('\x11a001'::bytea), '\x04110000000001',

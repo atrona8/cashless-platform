@@ -26,9 +26,10 @@ INSERT INTO party (id, kind, legal_name, country_code) VALUES
  ('00000000-0000-0000-0000-00000021a002','OPERATOR','Prestataire B','CI');
 INSERT INTO party (id, kind, operator_id, legal_name, country_code) VALUES
  ('00000000-0000-0000-0000-00000021a011','ORGANIZER','00000000-0000-0000-0000-00000021a001','Organisateur A','SN');
+\ir _platform_party.sql
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id) VALUES
  ('00000000-0000-0000-0000-00000021b001','00000000-0000-0000-0000-00000021a001','EVENT', gen_random_uuid(),'XOF',
-  '00000000-0000-0000-0000-00000021a011','00000000-0000-0000-0000-00000021a011');
+  pg_temp.plt(),pg_temp.plt());
 INSERT INTO wallet (id, operator_id, ledger_id) VALUES
  ('00000000-0000-0000-0000-00000021c001','00000000-0000-0000-0000-00000021a001','00000000-0000-0000-0000-00000021b001');
 INSERT INTO tag_key (operator_id, key_index, kms_key_ref, status) VALUES

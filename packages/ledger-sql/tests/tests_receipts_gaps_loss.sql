@@ -31,9 +31,9 @@ VALUES (pg_temp.id('138b01'), 'ORGANIZER', pg_temp.id('138a01'), 'Organisateur 0
 INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination)
 VALUES (pg_temp.id('138c01'), 'SN', 138001, '2026-01-01', 'LEGAL_ACCOUNT');
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,
-                   funds_holder, issuer, status, funds_model, ends_at)
+                   funds_holder, issuer, status, ends_at)
 SELECT pg_temp.id(e), pg_temp.id(op), pg_temp.id(o), 'Événement ' || e, 'XOF', 'Africa/Dakar',
-       pg_temp.id('138c01'), 'ORGANIZER', 'ORGANIZER', 'LIVE', 'PLATFORM', clock_timestamp()
+       pg_temp.id('138c01'), 'ORGANIZER', 'ORGANIZER', 'LIVE', clock_timestamp()
   FROM (VALUES ('138d01', '138a01', '138b01'), ('138d02', '138a02', '138b02'),
                ('138d03', '138a01', '138b01')) AS v(e, op, o);
 -- Personnes : e01/e11 caissiers (prestataires 1 et 2), e02 seconde personne.

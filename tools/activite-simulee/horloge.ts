@@ -1,11 +1,11 @@
 // Horloge simulée du générateur d'activité (mission AS). Une seule heure pour tout le système pendant la génération :
-//   - la base dédiée (conteneur `cashless-activite-pg`, libfaketime) lit son décalage dans /horloge/decalage ;
+//   - la base dédiée (conteneur de `generer.sh`, libfaketime) lit son décalage dans /horloge/decalage ;
 //   - ce processus Node (API embarquée, terminaux et festivaliers de test) voit `Date` décalée d'autant.
 // L'heure ne fait qu'AVANCER : reculer casserait l'ordre du grand livre et les contrôles d'heure du serveur (§9.6).
 // Développement seulement : refusé si NODE_ENV=production.
 import { execFileSync } from 'node:child_process';
 
-export const CONTENEUR = process.env.ACTIVITE_CONTENEUR ?? 'cashless-activite-pg';
+export const CONTENEUR = process.env.ACTIVITE_CONTENEUR ?? 'cashless-activite-essai';
 
 /** `Date` réelle, gardée avant le remplacement (heure du poste, pour TLS). */
 export const RealDate = Date;

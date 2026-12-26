@@ -20,6 +20,7 @@ import { DeviceTokenService } from '../../apps/api/src/device-tokens/device-toke
 import { startHttpsApp, testPinDigester } from '../../apps/api/test/support/app';
 import * as dbSupport from '../../apps/api/test/support/db';
 import { demoId } from './seed-demo';
+import { VENDOR_TO_ACTIVATE_NAME } from './seed-staff';
 import { checkSeedTarget } from './seed-guard';
 import { FakeIdp } from '../../apps/api/test/support/fake-idp';
 import type { MediaWorld } from '../../apps/api/test/support/media-fixtures';
@@ -143,8 +144,10 @@ async function main(): Promise<void> {
     for (const [i, p] of posRows.entries()) {
       let vendorId = (
         await q<{ id: string }>(
-          `SELECT id FROM vendor WHERE merchant_id = $1 AND status = 'ACTIVE' ORDER BY created_at LIMIT 1`,
-          [p.merchant_id],
+          // Jamais le vendeur « à activer » de seed-staff : il n'a pas le PIN de démo.
+          `SELECT id FROM vendor WHERE merchant_id = $1 AND status = 'ACTIVE' AND display_name <> $2
+            ORDER BY created_at LIMIT 1`,
+          [p.merchant_id, VENDOR_TO_ACTIVATE_NAME],
         )
       )[0]?.id;
       if (!vendorId)

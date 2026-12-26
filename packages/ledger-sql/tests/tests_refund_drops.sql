@@ -116,10 +116,10 @@ SELECT is((SELECT count(*)::int FROM account WHERE ledger_id = pg_temp.lg('105e0
             AND (code = 'L-ESP-A-RENDRE' OR purpose = 'CUSTOMER_CASH_DUE')), 0,
   'nouveau grand livre : aucun compte L-ESP-A-RENDRE / CUSTOMER_CASH_DUE');
 SELECT is((SELECT count(*)::int FROM account
-            WHERE ledger_id = pg_temp.lg('105e01') AND code NOT LIKE 'A-PSP-%'), 27,
-  'nouveau grand livre : 27 comptes fixes (28 avant la migration)');
-SELECT is((SELECT count(*)::int FROM account WHERE ledger_id = pg_temp.lg('105e02')), 28,
-  'nouveau grand livre à casse légale : 28 comptes fixes');
+            WHERE ledger_id = pg_temp.lg('105e01') AND code NOT LIKE 'A-PSP-%'), 28,
+  'nouveau grand livre : 28 comptes fixes (C-CONVERSION compris, ADR-313)');
+SELECT is((SELECT count(*)::int FROM account WHERE ledger_id = pg_temp.lg('105e02')), 29,
+  'nouveau grand livre à casse légale : 29 comptes fixes');
 SELECT is((SELECT string_agg(purpose || '=' || allow_negative::text, ',' ORDER BY purpose)
              FROM account WHERE ledger_id = pg_temp.lg('105e02')
               AND purpose IN ('ORG_CASSE', 'OPE_CASSE', 'LEGAL_BREAKAGE')),

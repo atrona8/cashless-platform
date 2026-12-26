@@ -26,6 +26,7 @@ import {
   type MediaWorld,
   type SeededMedia,
 } from '../../support/media-fixtures';
+import { fundWallet } from '../../support/conforming-ledger';
 
 const CASH = { method: 'CASH' };
 
@@ -220,13 +221,16 @@ describe('guichet de retour enchaîné', () => {
     // en espèces d'un bracelet à part l'alimente.
     const float = await prepare(batches.plain, 0);
     await withOwner(async (db) => {
-      await db.query(`SELECT set_config('app.operator_id', $1, false)`, [w.ops.a]);
-      await db.query(
-        `SELECT post_transaction($1, 'TOPUP_CASH', $2, now(), 'ONLINE', jsonb_build_array(
-           jsonb_build_object('account_id', $3::uuid, 'amount', 500000::bigint),
-           jsonb_build_object('account_id', (SELECT id FROM account WHERE wallet_id = $4 AND purpose = 'WALLET_PAID'), 'amount', -500000::bigint)))`,
-        [w.ids.ledgerA, `test-desk-float:${randomUUID()}`, session.accountId, float.walletId],
+      const paid = await db.query<{ id: string }>(
+        `SELECT id FROM account WHERE wallet_id = $1 AND purpose = 'WALLET_PAID'`,
+        [float.walletId],
       );
+      await fundWallet(db, w.ids.ledgerA, paid.rows[0]!.id, 500_000, {
+        moneyAccountCode: session.code,
+        type: 'TOPUP_CASH',
+        source: 'ONLINE',
+        idempotencyKey: `test-desk-float:${randomUUID()}`,
+      });
     });
   });
 

@@ -96,10 +96,11 @@ UPDATE event SET status = 'CLOSED' WHERE id = pg_temp.id('32d002');
 ALTER TABLE event ENABLE TRIGGER event_status_guard;
 -- Grand livre de A : attente, commerçant de f001 (point f101), commerçant de f003 (point f103),
 -- commission de l'organisateur.
+\ir _platform_party.sql
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id,
                     funds_holder_id) VALUES
  (pg_temp.id('32ca01'), pg_temp.id('32a001'), 'EVENT', pg_temp.id('32d001'), 'XOF',
-  pg_temp.id('32b001'), pg_temp.id('32b001'));
+  pg_temp.plt(), pg_temp.plt());
 INSERT INTO account (id, operator_id, ledger_id, code, family, purpose, participation_id,
                      normal_side, allow_negative) VALUES
  (pg_temp.id('32cb01'), pg_temp.id('32a001'), pg_temp.id('32ca01'), 'S-0032', 'SUSPENSE',

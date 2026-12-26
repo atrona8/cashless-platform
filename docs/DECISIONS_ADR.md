@@ -366,17 +366,17 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-394 | Priorité des sources : un ADR accepté postérieur au schéma prime sur lui (audit, D-001) | Acceptée, décision du porteur du 17/12/2026 |
 | ADR-395 | Contrôle automatique des failles connues des dépendances (alertes GitHub et CI) | Acceptée, décision du porteur du 18/12/2026 |
 | ADR-396 | Robustesse de l'API : une seule fabrique de pools, coupure de PostgreSQL sans arrêt du processus, délais de connexion et HTTP | Acceptée, lot autorisé par le porteur le 18/12/2026 |
-| ADR-397 | Résultat d'un versement à deux personnes, payé comme en échec ; modifie ADR-214 (audit, D-009) | Acceptée, décision du porteur du 18/12/2026 ; à coder (mission v3) |
+| ADR-397 | Résultat d'un versement à deux personnes, payé comme en échec ; modifie ADR-214 (audit, D-009) | Acceptée, décision du porteur du 18/12/2026 ; codée (missions RS et MU) |
 | ADR-398 | Acceptation du contrat par un seul `ORGANIZER_ADMIN` réauthentifié ; avertissement si un seul administrateur (audit, D-011, D-012) | Acceptée, décision du porteur du 18/12/2026 ; à coder (mission v3) |
 | ADR-399 | Événement annulé : soldes payés remboursés hors du système ; seule exception à ADR-302 (audit, D-022) | Acceptée, décision du porteur du 18/12/2026 ; modalités ouvertes (OP-N373), pas codée |
-| ADR-400 | Le schéma réel est le résultat des migrations ; schéma consolidé produit et contrôlé par la CI ; modifie ADR-394 (audit, D-026) | Acceptée, décision du porteur du 18/12/2026 ; outil à écrire (mission « modèle unique ») |
+| ADR-400 | Le schéma réel est le résultat des migrations ; schéma consolidé produit et contrôlé par la CI ; modifie ADR-394 (audit, D-026) | Acceptée, décision du porteur du 18/12/2026 ; codée par la mission MU |
 | ADR-401 | Le festivalier est informé du non-remboursement par les conditions générales seulement (audit, D-031) | Acceptée, décision du porteur du 18/12/2026, risque accepté |
 | ADR-402 | Panne grave pendant `LIVE` : 5 minutes de données perdues au plus, reprise en 1 heure ; trois événements simultanés ; complète ADR-45 (audit, D-033, D-034) | Acceptée, décisions du porteur du 18/12/2026 ; à prouver |
 | ADR-403 | Double authentification obligatoire des administrateurs (audit, D-036) | Acceptée, décision du porteur du 18/12/2026 ; à configurer (mission d'hébergement) |
 | ADR-404 | Fermeture du compte et copie des données sur demande au support, sans écran dans l'app (audit, D-039) | Acceptée, décision du porteur du 18/12/2026, risque accepté |
 | ADR-405 | Alertes critiques envoyées à une personne d'astreinte, seconde personne après 10 minutes ; modifie ADR-198 (audit, D-041) | Acceptée, décision du porteur du 18/12/2026 ; à coder |
 | ADR-406 | Deux environnements, démo et production, sans recette (audit, D-042) | Acceptée, décision du porteur du 18/12/2026, risque accepté |
-| ADR-407 | Modèle `LEGACY` retiré, scénario de référence réécrit en `PLATFORM`, production sur base neuve ; modifie ADR-313 (audit, D-043) | Acceptée, décision du porteur du 18/12/2026 ; à coder (mission « modèle unique ») |
+| ADR-407 | Modèle `LEGACY` retiré, scénario de référence réécrit en `PLATFORM`, production sur base neuve ; modifie ADR-313 (audit, D-043) | Acceptée, décision du porteur du 18/12/2026 ; codée par la mission MU |
 | ADR-408 | Tri des ADR-243 à 306 et des missions restantes de la SPEC 2.0 ; fin de la réserve d'ADR-307 (audit, D-003, D-044, D-045) | Acceptée, décision du porteur du 18/12/2026 |
 | ADR-409 | Graphes d'un événement au back-office : quatre lectures ; `MERCHANT_ADMIN` lit les deux premières pour ses propres ventes (mission 14o) | Acceptée, décision du porteur du 21/12/2026 |
 | ADR-410 | Noms rendus avec chaque vente ; nom du vendeur lisible par tous ceux qui voient la vente (mission 14o, OP-N377) | Acceptée, décision du porteur du 21/12/2026 |
@@ -395,6 +395,13 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-423 | Le plafond mensuel compte les achats « Autre » | Acceptée, décision du porteur du 22/12/2026 |
 | ADR-424 | Connexion récente exigée pour exporter les versements | Acceptée, décision du porteur du 22/12/2026 |
 | ADR-425 | Seuil d'essais d'enrôlement réglable de 3 à 10, et non de 3 à 20 ; modifie ADR-285 | Acceptée, décision du porteur du 21/12/2026 |
+| ADR-426 | Une perte « Autre » ne charge jamais deux fois le payeur | Acceptée le 22/12/2026, sous l'autonomie donnée par le porteur (mission RS) |
+| ADR-427 | Une perte « Autre » attend le rapprochement des autres achats d'une caisse en manque | Acceptée, décision du porteur du 23/12/2026 ; à coder (mission PE) |
+| ADR-428 | `funds_model` quitte le contrat d'API avec le modèle `LEGACY` | Acceptée, décision du porteur du 24/12/2026 ; codée par la mission MU |
+| ADR-429 | Virement d'un PSP vers la banque, enregistré à deux personnes de la plateforme | Acceptée, décision du porteur du 24/12/2026 ; codée par la mission MU |
+| ADR-430 | La plateforme atteint une demande de virement PSP rattachée à un prestataire, pour cette seule action | Acceptée, décision du porteur du 24/12/2026 ; codée par la mission MU ; relecture par une personne attendue |
+| ADR-431 | Le justificatif d'un versement refait après un échec garde le détail par partie | Acceptée, décision du porteur du 24/12/2026 ; codée par la mission MU |
+| ADR-432 | Suspension d'une configuration PSP de la plateforme : ouverte par la mission HE | Acceptée, décision du porteur du 24/12/2026 ; à coder (mission HE) |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -3326,6 +3333,9 @@ Décisions du porteur n° 13 (16/11/2026) et n° 14 (17/11/2026) ; consigné par
 
 ## ADR-204 — Mission 9b : versements (rôle selon le bénéficiaire, droit net, export) ; résultat d'approbation `WALLET_REFUND` (OP-N137, OP-N147)
 
+**Note du 25/12/2026 (mission MU)** : l'ancien modèle étant retiré, un lot demandé par `requestPayoutBatch` ne vise plus que la
+redevance (`PLATFORM`) et la casse légale (`LEGAL`), à deux `OPERATOR_ADMIN` (ADR-418) ; l'`ORGANIZER_ADMIN` n'y a plus accès (OP-N391).
+
 **Mise à jour du 19/11/2026 (mission 11a)** : OP-N137 est levé par la mission 11a (garde de
 décision, refus par classe, audit du rejeu, `409 APPROVAL_INVALID` exact) ; voir ADR-220.
 
@@ -4991,7 +5001,7 @@ parce que compromise, sans borne codée).
 
 ## ADR-296 — Versements : validation, confirmation, échec et blocage
 
-- **Statut** : Acceptée, 24 et 25 novembre 2026 (décisions de Fadel, V5, V7 à V11). Modifie ADR-204 (qui valide la redevance de la plateforme, préparation automatique) ; garde ADR-214.
+- **Statut** : Acceptée, 24 et 25 novembre 2026 (décisions de Fadel, V5, V7 à V11). Modifie ADR-204 (qui valide la redevance de la plateforme, préparation automatique) ; garde ADR-214. Note du 25/12/2026 (mission MU) : la redevance (point 2) se demande et se valide à deux `OPERATOR_ADMIN` (ADR-418), pour tout grand livre.
 - **Contexte.** La préparation devient automatique (ADR-295). Il fallait dire quels contrôles humains restent, et comment retenir un versement en cas de doute.
 - **Décision.**
   1. **Validation avant le virement**, toujours : le versement préparé attend la validation d'une personne habilitée, puis passe « à payer ».
@@ -7604,7 +7614,7 @@ admise par la base (ADR-419, OP-N379) ; argent reçu après une perte (OP-N384) 
 
 ## ADR-397 — Résultat d'un versement à deux personnes
 
-- **Statut** : Acceptée, décision du porteur du 18/12/2026 (audit, Q-D01-01, décision D-009). **Renforcement.** Modifie ADR-214, qui laissait `PAYOUT_CONFIRMED` à une personne. **Pas encore codée.**
+- **Statut** : Acceptée, décision du porteur du 18/12/2026 (audit, Q-D01-01, décision D-009). **Renforcement.** Modifie ADR-214, qui laissait `PAYOUT_CONFIRMED` à une personne. **Codée** : par RS pour le versement unique, étendue à tout versement par MU (25/12/2026), qui retire l'ancien modèle : `settle_payout` refuse toujours (`0147`). Preuves : `tests_payout_schedule.sql` et `payout-schedule.spec.ts` (`CL099`), `tests_single_model_functions.sql` (`CL098`).
 - **Contexte.** SPEC §3.4 et §11.4 se contredisaient (constat C-D01-002). Une personne seule pouvait déclarer payé un versement qui ne l'était pas.
 - **Décision.** Le résultat d'un versement est saisi par une personne et validé par une autre, payé comme en échec. La règle propre à l'échec (personne distincte du préparateur et du valideur du lot) reste.
 - **Conséquences.** `settle_payout` (migration), `confirmPayout` (contrat), écran du back-office. Portée par la mission v3 (D-030). D'ici là, le code suit l'ADR-214.
@@ -7633,7 +7643,7 @@ admise par la base (ADR-419, OP-N379) ; argent reçu après une perte (OP-N384) 
 
 ## ADR-400 — Le schéma réel est le résultat des migrations
 
-- **Statut** : Acceptée, décision du porteur du 18/12/2026 (audit, Q-D05-01, décision D-026). Précise ADR-394 : au rang « schéma SQL » de la SPEC §0.3, on lit le schéma réel.
+- **Statut** : Acceptée, décision du porteur du 18/12/2026 (audit, Q-D05-01, décision D-026). Précise ADR-394 : au rang « schéma SQL » de la SPEC §0.3, on lit le schéma réel. **Codée par MU (25/12/2026)** : `schema_consolide.sql`, `scripts/check-schema.sh`, étape « Schéma consolidé à jour » de `ledger-tests.yml`. Limites du contrôle : OP-N404.
 - **Contexte.** Le schéma réel est la somme de `schema_grand_livre_cashless.sql` et de plus de 120 migrations. Le fichier d'origine, resté « normatif », garde des types et des tables retirés et en ignore de nouveaux (constats C-D02-008 et C-D05-001).
 - **Décision.** (1) Le fichier d'origine n'est plus une référence normative ; il reste le point de départ des migrations et ne se modifie pas. (2) Un schéma consolidé est produit depuis les migrations, en lecture seule. (3) La CI échoue s'il est périmé.
 - **À écrire (mission « modèle unique »).** L'outil de production, le fichier et l'étape de CI. D'ici là, lire les migrations.
@@ -7692,7 +7702,7 @@ admise par la base (ADR-419, OP-N379) ; argent reçu après une perte (OP-N384) 
 
 ## ADR-407 — Retrait du modèle `LEGACY`
 
-- **Statut** : Acceptée, décision du porteur du 18/12/2026 (audit, Q-D14-01, décision D-043). Modifie ADR-313 (point 1 et précision E4).
+- **Statut** : Acceptée, décision du porteur du 18/12/2026 (audit, Q-D14-01, décision D-043). Modifie ADR-313 (point 1 et précision E4). **Codée par MU (25/12/2026)** : migrations `0146`, `0147` et `0149`, scénario réécrit, démonstration régénérée depuis une base vide dans un conteneur d'essai (`preuves.md`, SC-007). Preuves : `tests_single_funds_model.sql`, `tests_single_funds_model_upgrade.sql`, `scenario_reference_test.sql`. La base de démonstration locale (`cashless_demo`) et celle en ligne (OP-N403) restent à refaire.
 - **Contexte.** Le code et la SPEC portent deux modèles d'argent. `LEGACY` ne sert à aucun événement créé par l'API, et aucun événement réel n'a eu lieu. Le scénario de référence, au premier rang des sources, joue pourtant ce modèle et l'ancien ordre de clôture (constat C-D13-001, bloquant).
 - **Décision.** (1) `LEGACY` est retiré du code, de la base et des documents. (2) `scenario_reference.json` est réécrit en `PLATFORM`, dans l'ordre de clôture d'ADR-309. (3) La production part d'une base neuve.
 - **Conséquences.** Mission « modèle unique », avant toute règle d'argent nouvelle (D-046) : générateurs, gardes, vues, tests, base de démo régénérée. D'ici là, le scénario reste une référence pour les calculs, pas pour le détenteur des fonds ni pour l'ordre de clôture.
@@ -7895,3 +7905,54 @@ admise par la base (ADR-419, OP-N379) ; argent reçu après une perte (OP-N384) 
 - **Risque.** Renforcement. Une perte peut attendre plus longtemps.
 - **À régler à la spécification.** Deux achats jamais reçus dans la même caisse s'attendraient l'un l'autre sans fin : prévoir une issue, par exemple traiter ensemble les achats restants, sans dépasser le plafond d'ADR-426. L'issue retenue est soumise au porteur.
 - **Portée par** : mission PE, avant le premier événement `PLATFORM` réel. D'ici là, la limite d'ADR-426 demeure (borne testée : jamais plus que le total déclaré).
+
+## ADR-428 — `funds_model` quitte le contrat d'API avec le modèle `LEGACY`
+
+- **Statut** : Acceptée, décision du porteur du 24/12/2026 (mission MU, `DM-01MAMQDRXP5R5Z8P7PQYHJF8CY`). **Codée par MU (25/12/2026)** ; preuve : `mission-mu-contract.spec.ts`. Complète ADR-407.
+- **Contexte.** Le contrat expose `funds_model` (`LEGACY`, `PLATFORM`) en lecture sur l'événement, et plusieurs textes décrivent l'ancien modèle. La fiche de MU n'annonçait aucun changement du contrat.
+- **Décision.** MU retire le champ, son schéma et les textes de l'ancien modèle. `funds_holder` reste : il désigne le détenteur du guichet. La liste exacte est soumise au porteur avant le code et épinglée dans `contract-baseline.json`.
+- **Option écartée.** Garder le contrat inchangé jusqu'à RV, qui publie une version unique : les équipes clientes n'auraient été prévenues qu'une fois.
+- **Risque.** Rupture pour un client qui lit le champ. Une note est préparée ; le porteur décide de son envoi.
+- **Portée par** : mission MU.
+
+## ADR-429 — Virement d'un PSP vers la banque, enregistré à deux personnes de la plateforme
+
+- **Statut** : Acceptée, décision du porteur du 24/12/2026 pour l'ajout à MU (`DM-01MAMQZ7JBNXZQ850872D8RYDP`). **Codée par MU (25/12/2026)** : migration `0148`, `psp-settlement-action.ts`. Preuves : `tests_psp_settlement.sql`, `psp-settlement.spec.ts`, `psp-settlement-concurrency.spec.ts`, `psp-settlement-journey.spec.ts`. Exception à la règle « aucune règle d'argent nouvelle avant la fin de MU » (D-046).
+- **Contexte.** La SPEC §5.4 décrit `PSP_SETTLEMENT` et le moteur sait l'écrire, mais aucune opération ne l'appelle (OP-N387). L'argent d'une carte ne peut donc pas être versé.
+- **Décision.** Un `PLATFORM_ADMIN` demande l'enregistrement (PSP, montant net, référence bancaire) ; un autre `PLATFORM_ADMIN` l'approuve, comme pour un dépôt d'espèces. Refus au-delà du solde du PSP, hors des statuts admis, ou si la même référence existe déjà pour ce PSP. Les statuts admis ne changent pas.
+- **Rôles.** Choix de l'agent, le plus strict : l'argent est à la plateforme (ADR-313), donc ni le prestataire ni l'organisateur n'y ont accès.
+- **Risque.** Nouvelle opération d'argent : à faire relire par une personne. Limite connue : un virement qui regroupe plusieurs événements se saisit événement par événement.
+- **Portée par** : mission MU.
+
+## ADR-430 — La plateforme atteint une demande de virement PSP rattachée à un prestataire, pour cette seule action
+
+- **Statut** : Acceptée, décision du porteur du 24/12/2026 (mission MU, plan P10). **Codée par MU (25/12/2026)** ; test de limite : `psp-settlement-access.spec.ts`. Relecture par une personne encore attendue (OP-N388). Complète ADR-429 ; même procédé qu'ADR-413.
+- **Contexte.** `/approval-requests` ne sert à une personne de la plateforme que les demandes de la plateforme (OP-N237). Une demande `PSP_SETTLEMENT` est rattachée au prestataire du grand livre : sans accès, le second `PLATFORM_ADMIN` ne pourrait pas l'approuver.
+- **Décision.** Pour lire, approuver ou refuser une demande par son identifiant, le serveur retrouve le prestataire en base, seulement si l'action est `PSP_SETTLEMENT`. `PLATFORM_ADMIN` seul, connexion récente exigée. La liste `/approval-requests` et toutes les autres actions ne changent pas.
+- **Option écartée.** Ne pas ouvrir l'accès : le virement resterait impossible par l'API.
+- **Risque.** Droit plus large (OP-N388) : un défaut du filtre montrerait à la plateforme d'autres demandes d'un prestataire. Bornes : un test de refus par autre action, qui échoue si l'accès s'élargit ; relecture par une personne avant la fusion.
+- **Portée par** : mission MU, lot WP10.
+
+## ADR-431 — Le justificatif d'un versement refait après un échec garde le détail par partie
+
+- **Statut** : Acceptée, décision du porteur du 24/12/2026 (mission MU, OP-N389). **Codée par MU (25/12/2026)** : vue `operator_payout_justification_detail` (`0147`). Preuve : `payout-justification-retry.spec.ts`. Précise SPEC §11.4.
+- **Contexte.** Un versement en échec recrédite tout son montant sur `L-OPE-VERS`. Le justificatif du versement refait n'a donc plus qu'une ligne ; le détail ne se lit que sur le versement échoué.
+- **Décision.** Le justificatif du versement refait reprend les lignes du versement échoué, à la place de la part recréditée, y compris après plusieurs échecs. Seule la vue de lecture change : ni écriture, ni montant, ni droit. Le total reste égal au montant du versement.
+- **Option écartée.** Corriger dans AL, ou garder ainsi.
+- **Risque.** `validate_payout` relit le montant dans cette vue : un total faux laisserait passer ou bloquerait un versement. Bornes : test d'égalité du total, avec zéro, un et deux échecs ; relecture par une personne.
+- **Précision du porteur, 25/12/2026.** `validate_payout` écrit au grand livre les lignes de `operator_payout_justification` : changer cette
+  vue changerait des écritures. Le détail passe donc par une **nouvelle vue de lecture**, distincte ; `operator_payout_justification` et
+  `validate_payout` ne changent pas. Seul droit ajouté : `SELECT` sur la nouvelle vue au rôle `cashless_app`, avec le même cloisonnement
+  et les mêmes lecteurs que la vue actuelle. Option écartée : faire calculer ses lignes à `validate_payout`. Risque : deux vues qui
+  divergent ; un test exige le même total par versement.
+- **Portée par** : mission MU, lot WP07 (T083, vue et lecture de la plateforme), lot WP09 (lecture par l'API).
+
+## ADR-432 — Suspension d'une configuration PSP de la plateforme : ouverte par la mission HE
+
+- **Statut** : Acceptée, décision du porteur du 24/12/2026 (OP-N392). **À coder.** Complète ADR-315.
+- **Contexte.** Personne ne peut suspendre par l'API une configuration PSP dont la plateforme est titulaire : 403 au `OPERATOR_ADMIN` comme au `PLATFORM_ADMIN`, et la base refuse le cumul des deux rôles. Création et activation ont la même limite (OP-N237).
+- **Décision.** La mission HE ouvre ensemble création, activation et suspension au `PLATFORM_ADMIN`. MU n'ouvre aucun droit de plus.
+- **Options écartées.** Ouvrir la suspension seule dans MU, à deux personnes ou à une seule.
+- **Risque.** D'ici là, un compte PSP compromis ne se coupe que par un accès direct à la base. Aucun argent réel ne circule avant HE.
+- **Condition de levée.** Avant le premier événement réel : suspension par l'API prouvée par un test, refus au `OPERATOR_ADMIN` gardé. D'ici là, un test de refus aux deux rôles échoue si l'accès s'élargit.
+- **Portée par** : mission HE.

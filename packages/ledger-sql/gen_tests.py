@@ -3,10 +3,19 @@ SN = "00000000-0000-0000-0000-000000000002"
 CI = "00000000-0000-0000-0000-000000000009"
 ORG = "00000000-0000-0000-0000-000000000003"
 ORG2 = "00000000-0000-0000-0000-000000000005"
+# Modèle unique (ADR-407, ADR-313) : la plateforme émet les UV et tient les comptes PSP ; une recharge
+# s'écrit en quatre lignes (argent reçu, C-CONVERSION deux fois, portefeuille).
+PLT = "00000000-0000-0000-0000-000000000001"
 L = "10000000-0000-0000-0000-000000000001"
 EV = "60000000-0000-0000-0000-000000000001"
 A_WAVE, W1P, FOOD, ORGCOM = ("20000000-0000-0000-0000-000000000001", "20000000-0000-0000-0000-000000000002",
                              "20000000-0000-0000-0000-000000000003", "20000000-0000-0000-0000-000000000004")
+CONV_L, CONV_LIM, CONV_EUR, CONV_LE, CONV_L9 = ("2c000000-0000-0000-0000-00000000000%d" % i for i in range(1, 6))
+def conv(account, amount):
+    return ((account, -amount), (account, amount))
+def conv_account(account, ledger):
+    return f"""INSERT INTO account (id, operator_id, ledger_id, code, family, purpose, normal_side) VALUES
+ ('{account}','{SN}','{ledger}','C-CONVERSION','SUSPENSE','CONVERSION','D')"""
 steps = []
 def run(sql): steps.append(("run", sql))
 def lives(sql, d): steps.append(("lives", sql, d))
@@ -19,6 +28,8 @@ def section(t): steps.append(("section", t))
 def lines(*pairs):
     return "'[" + ",".join('{"account_id":"%s","amount":%d}' % p for p in pairs) + "]'"
 def post(typ, key, src, *pairs, occurred="now()", extra=""):
+    if typ == "TOPUP":
+        pairs = pairs + conv(CONV_L, pairs[0][1])
     return f"SELECT post_transaction('{L}','{typ}','{key}',{occurred},'{src}',{lines(*pairs)}{extra})"
 def tap(tok, uid, counter, occurred="now()", device="NULL", mode="ONLINE", op=SN):
     return f"(SELECT result FROM register_tap('{op}', sha256('{tok}'::bytea), '{uid}', {counter}, {occurred}, {device}, '{mode}'))"
@@ -31,9 +42,10 @@ INSERT INTO party (id, kind, operator_id, legal_name, country_code, parent_id) V
  ('{ORG}','ORGANIZER','{SN}','Organisateur','SN',NULL), ('00000000-0000-0000-0000-000000000004','MERCHANT','{SN}','Food truck','SN','{ORG}'),
  ('{ORG2}','ORGANIZER','{SN}','Autre organisateur','SN',NULL);
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id) VALUES
- ('{L}','{SN}','EVENT','{EV}','XOF','{ORG}','{ORG}');
+ ('{L}','{SN}','EVENT','{EV}','XOF','{PLT}','{PLT}');
+{conv_account(CONV_L, L)};
 INSERT INTO account (id, operator_id, ledger_id, code, family, purpose, owner_party_id, normal_side, allow_negative) VALUES
- ('{A_WAVE}','{SN}','{L}','A-PSP-WAVE','ASSET','PSP',NULL,'D',false),
+ ('{A_WAVE}','{SN}','{L}','A-PSP-WAVE','ASSET','PSP','{PLT}','D',false),
  ('{W1P}','{SN}','{L}','L-WAL-W01-P','CLAIM','WALLET_PAID',NULL,'C',false),
  ('{FOOD}','{SN}','{L}','L-MCH-FOOD','CLAIM','MERCHANT','00000000-0000-0000-0000-000000000004','C',true),
  ('{ORGCOM}','{SN}','{L}','L-ORG-COM','CLAIM','ORG_COM','{ORG}','C',false);
@@ -434,7 +446,8 @@ run(f"""INSERT INTO jurisdiction_profile (id, country_code, version, valid_from,
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id, funds_holder) VALUES
  ('60000000-0000-0000-0000-000000000009','{SN}','{ORG}','Événement plafonné','XOF','Africa/Dakar','50000000-0000-0000-0000-000000000009','OPERATOR');
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id) VALUES
- ('{LIM}','{SN}','EVENT','60000000-0000-0000-0000-000000000009','XOF','{ORG}','{SN}');
+ ('{LIM}','{SN}','EVENT','60000000-0000-0000-0000-000000000009','XOF','{PLT}','{PLT}');
+{conv_account(CONV_LIM, LIM)};
 INSERT INTO party (id, kind, operator_id, legal_name, country_code) VALUES
  ('00000000-0000-0000-0000-0000000000c1','CUSTOMER','{SN}','Festivalier identifié','SN');
 INSERT INTO wallet (id, operator_id, ledger_id, customer_id) VALUES
@@ -442,12 +455,15 @@ INSERT INTO wallet (id, operator_id, ledger_id, customer_id) VALUES
 INSERT INTO kyc_verification (id, operator_id, customer_id, wallet_id, agent_id, id_type, id_country, id_last4, id_expires_on) VALUES
  ('c0000000-0000-0000-0000-000000000001','{SN}','00000000-0000-0000-0000-0000000000c1','30000000-0000-0000-0000-000000000092',
   '90000000-0000-0000-0000-000000000001','NATIONAL_ID','SN','4821', current_date + 365);
+INSERT INTO account (id, operator_id, ledger_id, code, family, purpose, owner_party_id, normal_side, allow_negative) VALUES
+ ('20000000-0000-0000-0000-000000000090','{SN}','{LIM}','A-PSP-WAVE','ASSET','PSP','{PLT}','D',false);
 INSERT INTO account (id, operator_id, ledger_id, code, family, purpose, wallet_id, normal_side, allow_negative) VALUES
- ('20000000-0000-0000-0000-000000000090','{SN}','{LIM}','A-PSP-WAVE','ASSET','PSP',NULL,'D',false),
  ('20000000-0000-0000-0000-000000000091','{SN}','{LIM}','L-WAL-N-P','CLAIM','WALLET_PAID','30000000-0000-0000-0000-000000000091','C',false),
  ('20000000-0000-0000-0000-000000000092','{SN}','{LIM}','L-WAL-V-P','CLAIM','WALLET_PAID','30000000-0000-0000-0000-000000000092','C',false),
  ('20000000-0000-0000-0000-000000000093','{SN}','{LIM}','L-MCH-X','CLAIM','MERCHANT',NULL,'C',true)""")
 def postl(typ, key, *pairs):
+    if typ == "TOPUP":
+        pairs = pairs + conv(CONV_LIM, pairs[0][1])
     return f"SELECT post_transaction('{LIM}','{typ}','{key}',now(),'ONLINE',{lines(*pairs)})"
 A9, N, V, M9 = ("20000000-0000-0000-0000-000000000090", "20000000-0000-0000-0000-000000000091",
                 "20000000-0000-0000-0000-000000000092", "20000000-0000-0000-0000-000000000093")
@@ -468,7 +484,7 @@ run(f"""CREATE TEMP TABLE hr AS SELECT wallet_topup_headroom('{W91}', now()) AS 
 is_("(SELECT h FROM hr)", "(SELECT least(greatest(150000 - bal, 0), greatest(200000 - mtot, 0)) FROM hr)",
     "marge de recharge : minimum du plafond de solde et du plafond mensuel restants")
 # Plus de découpage d'une recharge espèces (ADR-302) : au-delà de la marge, l'écriture est refusée sans rien écrire
-throws_code(f"SELECT post_transaction('{LIM}','TOPUP_CASH','cashover:1',now(),'OFFLINE_SYNC', jsonb_build_array(jsonb_build_object('account_id','{A9}','amount',(SELECT h FROM hr) + 1), jsonb_build_object('account_id','{N}','amount',-((SELECT h FROM hr) + 1))))",
+throws_code(f"SELECT post_transaction('{LIM}','TOPUP_CASH','cashover:1',now(),'OFFLINE_SYNC', jsonb_build_array(jsonb_build_object('account_id','{A9}','amount',(SELECT h FROM hr) + 1), jsonb_build_object('account_id','{N}','amount',-((SELECT h FROM hr) + 1)), jsonb_build_object('account_id','{CONV_LIM}','amount',-((SELECT h FROM hr) + 1)), jsonb_build_object('account_id','{CONV_LIM}','amount',(SELECT h FROM hr) + 1)))",
             "CL008", "recharge espèces au-delà de la marge : refusée, aucun reste dû au client")
 is_(f"(SELECT count(*) FROM journal_transaction WHERE idempotency_key = 'cashover:1')::int", "0", "recharge refusée : rien d'écrit")
 is_(f"wallet_topup_headroom('{W91}', now())", "0", "marge de recharge nulle : aucune recharge espèces n'est découpée")
@@ -487,18 +503,20 @@ throws_code(postl("TOPUP", "lim:8", (A9, 1000000), (V, -1000000)), "CL008", "ide
 section("Multi-devises : un portefeuille par devise sur un même bracelet")
 EUR = "10000000-0000-0000-0000-000000000003"
 run(f"""INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id) VALUES
- ('{EUR}','{SN}','ORGANIZER','{ORG}','EUR','{ORG}','{ORG}');
+ ('{EUR}','{SN}','ORGANIZER','{ORG}','EUR','{PLT}','{PLT}');
+{conv_account(CONV_EUR, EUR)};
 INSERT INTO wallet (id, operator_id, ledger_id) VALUES ('30000000-0000-0000-0000-000000000099','{SN}','{EUR}'),
  ('30000000-0000-0000-0000-000000000098','{SN}','{L}');
 INSERT INTO account (id, operator_id, ledger_id, code, family, purpose, wallet_id, normal_side, allow_negative) VALUES
- ('20000000-0000-0000-0000-000000000099','{SN}','{EUR}','L-WAL-E-P','CLAIM','WALLET_PAID','30000000-0000-0000-0000-000000000099','C',false),
- ('20000000-0000-0000-0000-000000000098','{SN}','{EUR}','A-PSP-CARTE','ASSET','PSP',NULL,'D',false)""")
+ ('20000000-0000-0000-0000-000000000099','{SN}','{EUR}','L-WAL-E-P','CLAIM','WALLET_PAID','30000000-0000-0000-0000-000000000099','C',false);
+INSERT INTO account (id, operator_id, ledger_id, code, family, purpose, owner_party_id, normal_side, allow_negative) VALUES
+ ('20000000-0000-0000-0000-000000000098','{SN}','{EUR}','A-PSP-CARTE','ASSET','PSP','{PLT}','D',false)""")
 lives("SELECT attach_wallet('40000000-0000-0000-0000-000000000061','30000000-0000-0000-0000-000000000099')", "ajout d'un portefeuille EUR au bracelet")
 throws("SELECT attach_wallet('40000000-0000-0000-0000-000000000061','30000000-0000-0000-0000-000000000098')", "%media_assignment_one_open%",
        "second portefeuille dans la même devise refusé")
 is_("media_wallet('40000000-0000-0000-0000-000000000061','EUR')", "'30000000-0000-0000-0000-000000000099'::uuid", "portefeuille EUR retrouvé par devise")
 is_("media_wallet('40000000-0000-0000-0000-000000000061','XOF')", "'30000000-0000-0000-0000-000000000050'::uuid", "portefeuille XOF retrouvé par devise")
-run(f"SELECT post_transaction('{EUR}','TOPUP','eur:1',now(),'PSP_WEBHOOK',{lines(('20000000-0000-0000-0000-000000000098', 2000), ('20000000-0000-0000-0000-000000000099', -2000))})")
+run(f"SELECT post_transaction('{EUR}','TOPUP','eur:1',now(),'PSP_WEBHOOK',{lines(('20000000-0000-0000-0000-000000000098', 2000), ('20000000-0000-0000-0000-000000000099', -2000), *conv(CONV_EUR, 2000))})")
 throws("SELECT release_media('40000000-0000-0000-0000-000000000061')", "Restitution refusée : solde%", "restitution refusée si le portefeuille EUR n'est pas soldé")
 
 
@@ -635,13 +653,14 @@ AE, WE, ME = "2e000000-0000-0000-0000-000000000001", "2e000000-0000-0000-0000-00
 EVL = "60000000-0000-0000-0000-0000000000e1"
 run(f"""INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id, funds_holder) VALUES
  ('{EVL}','{SN}','{ORG}','Festival passerelle','XOF','Africa/Dakar','50000000-0000-0000-0000-000000000001','OPERATOR');
-INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id) VALUES ('{LE}','{SN}','EVENT','{EVL}','XOF','{ORG}','{ORG}');
+INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id) VALUES ('{LE}','{SN}','EVENT','{EVL}','XOF','{PLT}','{PLT}');
+{conv_account(CONV_LE, LE)};
 INSERT INTO account (id, operator_id, ledger_id, code, family, purpose, owner_party_id, normal_side, allow_negative) VALUES
- ('{AE}','{SN}','{LE}','A-PSP-WAVE','ASSET','PSP',NULL,'D',false), ('{WE}','{SN}','{LE}','L-WAL-E1-P','CLAIM','WALLET_PAID',NULL,'C',false),
+ ('{AE}','{SN}','{LE}','A-PSP-WAVE','ASSET','PSP','{PLT}','D',false), ('{WE}','{SN}','{LE}','L-WAL-E1-P','CLAIM','WALLET_PAID',NULL,'C',false),
  ('{ME}','{SN}','{LE}','L-MCH-E1','CLAIM','MERCHANT','00000000-0000-0000-0000-000000000004','C',true);
 INSERT INTO edge_gateway (id, operator_id, event_id, serial, role) VALUES ('{G1}','{SN}','{EVL}','GW-1','PRIMARY'), ('{G2}','{SN}','{EVL}','GW-2','STANDBY'),
  ('{G3}','{SN}','{EVL}','GW-3','PRIMARY');
-SELECT post_transaction('{LE}','TOPUP','e:topup:1',now(),'PSP_WEBHOOK','[{{"account_id":"{AE}","amount":5000}},{{"account_id":"{WE}","amount":-5000}}]')""")
+SELECT post_transaction('{LE}','TOPUP','e:topup:1',now(),'PSP_WEBHOOK','[{{"account_id":"{AE}","amount":5000}},{{"account_id":"{WE}","amount":-5000}},{{"account_id":"{CONV_LE}","amount":-5000}},{{"account_id":"{CONV_LE}","amount":5000}}]')""")
 def pe(key): return f"SELECT post_transaction('{LE}','PURCHASE','{key}',now(),'ONLINE','[{{\"account_id\":\"{WE}\",\"amount\":100}},{{\"account_id\":\"{ME}\",\"amount\":-100}}]')"
 def hid(direction, status): return f"(SELECT id FROM debit_authority_handover WHERE ledger_id = '{LE}' AND direction = '{direction}' AND status = '{status}')"
 throws_code(f"SELECT grant_edge_authority('{LE}', '{G2}', '{U1}')", "CL013", "passerelle STANDBY : bascule refusée (CL013)")
@@ -717,7 +736,7 @@ section("Statut de l'événement et du grand livre (ADR-51)")
 E9, L9 = "60000000-0000-0000-0000-0000000000e9", "10000000-0000-0000-0000-0000000000e9"
 def acc(led, pfx):
     return f"""INSERT INTO account (id, operator_id, ledger_id, code, family, purpose, owner_party_id, normal_side, allow_negative) VALUES
- ('{pfx}01','{SN}','{led}','A-PSP-WAVE','ASSET','PSP',NULL,'D',false),
+ ('{pfx}01','{SN}','{led}','A-PSP-WAVE','ASSET','PSP','{PLT}','D',false),
  ('{pfx}02','{SN}','{led}','L-WAL-Z-P','CLAIM','WALLET_PAID',NULL,'C',false),
  ('{pfx}03','{SN}','{led}','L-MCH-FOOD','CLAIM','MERCHANT','00000000-0000-0000-0000-000000000004','C',true),
  ('{pfx}04','{SN}','{led}','S-ATTENTE','SUSPENSE','SUSPENSE',NULL,'D',true),
@@ -731,11 +750,13 @@ throws(f"INSERT INTO jurisdiction_profile (id, country_code, version, valid_from
 run(f"""INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id, funds_holder) VALUES
  ('{E9}','{SN}','{ORG}','Clôture complète','XOF','Africa/Dakar','50000000-0000-0000-0000-000000000001','ORGANIZER');
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id) VALUES
- ('{L9}','{SN}','EVENT','{E9}','XOF','{ORG}','{ORG}');
+ ('{L9}','{SN}','EVENT','{E9}','XOF','{PLT}','{PLT}');
+{conv_account(CONV_L9, L9)};
 {acc(L9, P9)}""")
 def pz(led, pfx, typ, key, a, b, amt, src="BATCH", extra=""):
+    more = "".join(f',{{"account_id":"{c}","amount":{m}}}' for c, m in conv(CONV_L9, amt)) if typ == "TOPUP" else ""
     return (f"SELECT post_transaction('{led}','{typ}','{key}',clock_timestamp(),'{src}',"
-            f"'[{{\"account_id\":\"{pfx}{a}\",\"amount\":{amt}}},{{\"account_id\":\"{pfx}{b}\",\"amount\":{-amt}}}]'{extra})")
+            f"'[{{\"account_id\":\"{pfx}{a}\",\"amount\":{amt}}},{{\"account_id\":\"{pfx}{b}\",\"amount\":{-amt}}}{more}]'{extra})")
 BO = f", NULL, NULL, '{U1}', '{U2}'"
 def st(ev, s_): return f"SELECT set_event_status('{ev}', '{s_}', '{U1}')"
 # Conditions de clôture (mission 9b, 0083-0084, mission B) : relevé PSP qui concorde avant SETTLING ; les six
@@ -816,7 +837,7 @@ is_(f"(SELECT late_claims_until IS NULL FROM ledger WHERE id = '{L9}')", "true",
 E7, L7 = "60000000-0000-0000-0000-0000000000e7", "10000000-0000-0000-0000-0000000000e7"
 run(f"""INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id, funds_holder) VALUES
  ('{E7}','{SN}','{ORG}','Clôture sous passerelle','XOF','Africa/Dakar','50000000-0000-0000-0000-000000000001','ORGANIZER');
-INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id) VALUES ('{L7}','{SN}','EVENT','{E7}','XOF','{ORG}','{ORG}');
+INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id) VALUES ('{L7}','{SN}','EVENT','{E7}','XOF','{PLT}','{PLT}');
 SELECT set_debit_authority('{L7}', 'EDGE', 'e0000000-0000-0000-0000-000000000001');
 {st(E7, "LIVE")}; {st(E7, "CLOSING")}""")
 throws_code(st(E7, "RECONCILING"), "CL019", "rapprochement refusé tant qu'une passerelle détient l'autorité de débit")

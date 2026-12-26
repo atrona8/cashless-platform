@@ -8,14 +8,11 @@ import { settingOf } from '../../../../src/configuration/settings-catalog';
 import { BuildError, type BuildContext } from '../../../../src/ledger/types';
 import { command, scenarioConfig } from '../support/scenario-lines';
 
-const ctx = (fundsModel: BuildContext['fundsModel']): BuildContext => ({
-  config: scenarioConfig(),
-  fundsModel,
-});
-const build = (otherMethod: string, context = ctx('PLATFORM'), amount = 7_000n) =>
+const ctx: BuildContext = { config: scenarioConfig() };
+const build = (otherMethod: string, amount = 7_000n) =>
   buildTopupOther(
     command(4, { walletId: 'W04', otherMethod, amount }, { type: 'TOPUP_OTHER' }) as never,
-    context,
+    ctx,
   );
 
 describe('TOPUP_OTHER', () => {
@@ -37,10 +34,9 @@ describe('TOPUP_OTHER', () => {
     }
   });
 
-  it('LEGACY, moyen inconnu ou montant nul : refusé', () => {
-    expect(() => build('WAVE', ctx('LEGACY'))).toThrow(BuildError);
+  it('moyen inconnu ou montant nul : refusé', () => {
     expect(() => build('MTN')).toThrow(BuildError);
-    expect(() => build('WAVE', ctx('PLATFORM'), 0n)).toThrow(BuildError);
+    expect(() => build('WAVE', 0n)).toThrow(BuildError);
   });
 });
 

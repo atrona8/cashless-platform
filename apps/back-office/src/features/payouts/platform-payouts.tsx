@@ -1,5 +1,5 @@
 'use client';
-// Versements vus par la plateforme : un prestataire, puis un de ses événements dont elle encaisse les fonds.
+// Versements vus par la plateforme : un prestataire, puis un de ses événements.
 import { useState } from 'react';
 import type { components } from '@cashless/contracts';
 import { ErrorBanner } from '@/components/error-banner';
@@ -68,10 +68,9 @@ function Body() {
 function Events({ operatorId }: { operatorId: string }) {
   const t = useT(payoutsMessages);
   const list = useCursorList<EventRow>('listEvents', { operator_id: operatorId });
-  const events = list.items.filter((e) => e.funds_model === 'PLATFORM');
   const [picked, setPicked] = useState('');
-  const options = useOptionsFrom(events, eventOption);
-  const event = events.find((e) => e.event_id === picked);
+  const options = useOptionsFrom(list.items, eventOption);
+  const event = list.items.find((e) => e.event_id === picked);
   return (
     <>
       {list.error ? <ErrorBanner error={list.error} onRetry={list.reload} /> : null}

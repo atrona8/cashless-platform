@@ -25,6 +25,7 @@ import { MISSION_14I_OPERATIONS } from '../../support/mission-14i-operations';
 import { MISSION_14K_CONTRACT_OPERATIONS } from '../../support/mission-14k-operations';
 import { MISSION_14M_CONTRACT_OPERATIONS } from '../../support/mission-14m-operations';
 import { MISSION_14O_OPERATIONS } from '../../support/mission-14o-operations';
+import { MISSION_MU_OPERATIONS } from '../../support/mission-mu-operations';
 import { MISSION_RS_OPERATIONS } from '../../support/mission-rs-operations';
 import { MISSION_AU_MERCHANT_ADMINS_OPERATIONS } from '../../support/mission-au-merchant-admins-operations';
 import { MISSION_K_OPERATIONS } from '../../support/mission-k-operations';
@@ -99,6 +100,8 @@ function missionRoutes(): Route[] {
       .filter((method) => !MISSION_14O_OPERATIONS.includes(operations[method]!.operationId!))
       // Mission RS : huit opérations du personnel, liste figée ; cas `mission-rs.cases.ts`.
       .filter((method) => !MISSION_RS_OPERATIONS.includes(operations[method]!.operationId!))
+      // Mission MU : virement PSP, liste figée ; cas `mission-mu.cases.ts`.
+      .filter((method) => !MISSION_MU_OPERATIONS.includes(operations[method]!.operationId!))
       // Mission K : 23 opérations (profil), liste figée ; preuves dédiées (`profile.cases.ts`).
       .filter((method) => !MISSION_K_OPERATIONS.includes(operations[method]!.operationId!))
       // Mission AU, WP16, ADR-380 : `inviteMerchantAdmin`, `resendMerchantAdminInvitation`, `removeMerchantAdmin`, liste

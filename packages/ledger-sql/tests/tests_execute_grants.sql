@@ -258,7 +258,9 @@ SELECT is(pg_temp.fns('cashless_app'), pg_temp.sigs(ARRAY[
   'validate_payout(uuid,uuid)', 'block_payout(uuid,text,uuid)', 'unblock_payout(uuid,uuid)',
   'enter_payout_result(uuid,text,text,text,uuid)', 'validate_payout_result(uuid,integer,uuid)',
   'reject_payout_result(uuid,text,integer,uuid,text,uuid)',
-  'royalty_line_transition(uuid,text,uuid,text,date,text,uuid)'
+  'royalty_line_transition(uuid,text,uuid,text,date,text,uuid)',
+  -- 0148 : mission MU, WP08 (post-roles.sql §31, ADR-429) : virement d'un PSP vers la banque
+  'record_psp_settlement(uuid,text,bigint,text,uuid,uuid)'
 ]::text[]::regprocedure[]),
   'cashless_app : liste exacte des fonctions exécutables');
 SELECT ok(NOT has_function_privilege('cashless_app', f, 'EXECUTE'),

@@ -46,9 +46,10 @@ SELECT ('00000000-0000-0000-0000-00000024c00' || n)::uuid, '00000000-0000-0000-0
   FROM generate_series(1, 4) n;
 -- Écritures du bracelet (sans lignes : seul `consume_tap` les lit ici) : f081 et f082 en ligne,
 -- f083 et f084 synchronisées hors ligne (aucune fenêtre de délai).
+\ir _platform_party.sql
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id) VALUES
  ('00000000-0000-0000-0000-00000024f071','00000000-0000-0000-0000-00000024a001','ORGANIZER','00000000-0000-0000-0000-00000024a011','XOF',
-  '00000000-0000-0000-0000-00000024a011','00000000-0000-0000-0000-00000024a011');
+  pg_temp.plt(),pg_temp.plt());
 INSERT INTO journal_transaction (id, operator_id, ledger_id, type, idempotency_key, request_hash, occurred_at, source, device_id, media_id)
 SELECT ('00000000-0000-0000-0000-00000024f08' || n)::uuid, '00000000-0000-0000-0000-00000024a001',
        '00000000-0000-0000-0000-00000024f071', 'PURCHASE', 'tap-0024:' || n, 'empreinte 0024', now(),

@@ -7,6 +7,7 @@ import {
   TEST_CUSTOMER_HEADER,
   TEST_CUSTOMER_OPERATOR_HEADER,
 } from '../../src/customer-identity/fake-customer-identity';
+import { fundWallet } from './conforming-ledger';
 
 export interface TestCustomer {
   customerId: string;
@@ -69,13 +70,11 @@ export async function createCustomerWallet(
       [input.operatorId, input.ledgerId, `L-WAL-${walletId}-${suffix}`, purpose, walletId],
     );
   if ((input.funds ?? 0) > 0) {
-    await db.query(`SELECT set_config('app.operator_id', $1, false)`, [input.operatorId]);
-    await db.query(
-      `SELECT post_transaction($1, 'TOPUP', $2, now(), 'PSP_WEBHOOK', jsonb_build_array(
-         jsonb_build_object('account_id', (SELECT id FROM account WHERE ledger_id = $1 AND purpose = 'BANK'), 'amount', $4::bigint),
-         jsonb_build_object('account_id', (SELECT id FROM account WHERE wallet_id = $3 AND purpose = 'WALLET_PAID'), 'amount', -$4::bigint)))`,
-      [input.ledgerId, `test-topup:${randomUUID()}`, walletId, input.funds],
+    const { rows } = await db.query<{ id: string }>(
+      `SELECT id FROM account WHERE wallet_id = $1 AND purpose = 'WALLET_PAID'`,
+      [walletId],
     );
+    await fundWallet(db, input.ledgerId, rows[0]!.id, input.funds!);
   }
   return { walletId };
 }

@@ -157,7 +157,6 @@ export class LedgerEngineService {
     const { command: enriched, balances } = await enrich(client, command);
     const buildContext: BuildContext = {
       config,
-      fundsModel: context.fundsModel,
       ...(balances ? { balances } : {}),
     };
     if (command.type === 'REVERSAL') {

@@ -55,7 +55,7 @@ export class DeskDebtWriteoffActions {
   }
 
   /**
-   * Demande : grand livre `PLATFORM` (409 sinon), dette à solder (409 sinon), date d'ouverture atteinte (409 qui
+   * Demande : dette à solder (409 sinon), date d'ouverture atteinte (409 qui
    * nomme la date). Le rôle de l'auteur est contrôlé par le service d'approbation (`PLATFORM_ADMIN`). Audit :
    * `APPROVAL_REQUESTED` du registre d'approbation.
    */
@@ -70,11 +70,6 @@ export class DeskDebtWriteoffActions {
     const chain = await resolveChain(client, { type: 'EVENT', id: ledger.eventId });
     if (!exercisedRole(actor.principal, DESK_DEBT_WRITEOFF_ROLES, chain))
       throw new ProblemException('FORBIDDEN');
-    if (ledger.fundsModel !== 'PLATFORM')
-      throw new ProblemException('CLOSING_CONDITION_NOT_MET', {
-        status: 409,
-        detail: 'Grand livre sans modèle plateforme : aucune dette de guichet à passer en créance.',
-      });
     const state = await this.debts.state(client, ledger);
     if (state.outstanding <= 0)
       throw new ProblemException('CLOSING_CONDITION_NOT_MET', {
@@ -127,7 +122,7 @@ export class DeskDebtWriteoffActions {
           });
         try {
           const ledger = await this.debts.ledger(client, payload.ledger_id);
-          if (ledger.eventId !== payload.scope_id || ledger.fundsModel !== 'PLATFORM')
+          if (ledger.eventId !== payload.scope_id)
             throw new ProblemException('VALIDATION_FAILED', {
               status: 422,
               detail: 'La portée de la demande n’est pas l’événement d’un grand livre plateforme.',

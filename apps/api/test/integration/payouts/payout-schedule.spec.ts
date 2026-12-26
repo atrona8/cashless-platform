@@ -8,6 +8,7 @@ import type { TestingModule } from '@nestjs/testing';
 import type { Client } from 'pg';
 import { AuditService } from '../../../src/audit/audit.service';
 import { PayoutDueWorker } from '../../../src/processes/controls/payout-due.worker';
+import { addPspAccount } from '../../support/conforming-ledger';
 import { contractViolations } from '../../support/contract-schema';
 import { withOwner } from '../../support/db';
 import type { TestPerson } from '../../support/fake-idp';
@@ -180,7 +181,7 @@ describe('versement unique : préparation, validation, résultat à deux (PLATFO
     expect(contractViolations('Payout', payout)).toEqual([]);
   });
 
-  it('SPEC §11.4 : organisateur sans accès en PLATFORM ; il lit en LEGACY', async () => {
+  it('SPEC §11.4 : organisateur sans accès aux versements', async () => {
     for (const path of [
       `/ledgers/${ledger}/payouts`,
       `/ledgers/${ledger}/payout-entitlements`,
@@ -190,12 +191,12 @@ describe('versement unique : préparation, validation, résultat à deux (PLATFO
       const res = await call('GET', path, organizer);
       expect([path, res.status]).toEqual([path, 403]);
     }
-    expect((await list(organizer, x.w.ids.ledgerA)).status).toBe(200);
+    // Ni sur l'autre événement du même organisateur.
+    expect((await list(organizer, x.w.ids.ledgerA)).status).toBe(403);
   });
 
-  it('lecture : autre prestataire 404 ; plateforme refusée sur un grand livre LEGACY', async () => {
+  it('lecture : autre prestataire 404 ; grand livre inconnu 404', async () => {
     expect((await list(operatorB)).status).toBe(404);
-    expect((await list(admin1, x.w.ids.ledgerA)).status).toBe(403);
     expect((await list(admin1, randomUUID())).status).toBe(404);
   });
 
@@ -280,7 +281,7 @@ describe('versement unique : préparation, validation, résultat à deux (PLATFO
     expect(await audits('PAYOUT_UNBLOCKED')).toHaveLength(1);
   });
 
-  it('OP-N237 : la plateforme lit le justificatif ; autre prestataire 404, LEGACY 403', async () => {
+  it('OP-N237 : la plateforme lit le justificatif ; autre prestataire 404', async () => {
     const path = (lg: string) =>
       `/ledgers/${lg}/operator-payout-justification?payout_id=${payoutId}`;
     for (const who of [admin1, operator1]) {
@@ -290,7 +291,6 @@ describe('versement unique : préparation, validation, résultat à deux (PLATFO
       expect(contractViolations('OperatorPayoutJustification', res.body)).toEqual([]);
     }
     expect((await call('GET', path(ledger), operatorB)).status).toBe(404);
-    expect((await call('GET', path(x.w.ids.ledgerA), admin1)).status).toBe(403);
     expect(
       (
         await call(
@@ -443,14 +443,7 @@ describe('versement unique : préparation, validation, résultat à deux (PLATFO
       expect(asked.status).toBe(202);
       await withOwner(async (db) => {
         await db.query(`SELECT set_config('app.operator_id', $1, false)`, [x.w.ops.a]);
-        await db.query(
-          `INSERT INTO account (operator_id, ledger_id, code, family, purpose, owner_party_id,
-                                normal_side, allow_negative)
-           SELECT $1, $2, 'A-PSP-WAVE', 'ASSET', 'PSP', $3, 'D', true
-            WHERE NOT EXISTS (SELECT 1 FROM account
-              WHERE ledger_id = $2 AND code = 'A-PSP-WAVE')`,
-          [x.w.ops.a, ledger, x.p.platformPartyId],
-        );
+        await addPspAccount(db, ledger, 'WAVE');
       });
       await fund('A-PSP-WAVE', -1_000);
       const approved = await call(
@@ -506,7 +499,7 @@ describe('versement unique : préparation, validation, résultat à deux (PLATFO
     });
   });
 
-  it('LEGACY inchangé : la plateforme ne confirme pas un versement LEGACY (403)', async () => {
+  it('confirmer un versement inconnu : la plateforme ne reçoit aucun prestataire (403)', async () => {
     const res = await call('POST', `/payouts/${randomUUID()}/confirm`, admin1, {
       outcome: 'CONFIRMED',
       external_reference: 'X',
@@ -596,14 +589,13 @@ describe('versement unique : préparation, validation, résultat à deux (PLATFO
       });
     });
 
-    it('formes refusées (422), LEGACY refusé, plus que le solde refusé (409)', async () => {
+    it('formes refusées (422), organisateur refusé (403), plus que le solde refusé (409)', async () => {
       for (const line of [
         legalLine(90, { beneficiary_party_id: x.w.ops.a }),
         legalLine(90, { beneficiary_kind: 'PLATFORM' }),
         { ...legalLine(90), beneficiary_kind: undefined },
       ])
         expect((await ask([line])).status).toBe(422);
-      expect((await ask([legalLine(1)], x.w.ids.ledgerA)).status).toBe(422);
       expect((await ask([legalLine(1)], ledger, organizer)).status).toBe(403);
       const over = await ask([legalLine(91)]);
       expect([over.status, over.body.code]).toEqual([409, 'PAYOUT_EXCEEDS_ENTITLEMENT']);

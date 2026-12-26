@@ -195,7 +195,9 @@ test('T11 bis : le openapi.yaml réel du dépôt est admis', () => {
   // mission RS (ADR-351, ADR-413) : guichet « Autre » (createDeskTopup, trois lectures, perte), versements D, F, G,
   // 12 codes ProblemCode, retrait de createCashTopup = 662 ; WP15 (ADR-418, ADR-420) : rejectPayoutResult et ses deux
   // schémas = 665, + comptage terminal révoqué (ADR-422) = 670 (décompte mesuré).
-  assert.match(out, /670 admise\(s\), 0 refusée/);
+  // mission MU (ADR-428, ADR-429) : FundsModel et funds_model retirés (-2), 2 chemins et 2 schémas du virement PSP
+  // (+4) ; PSP_SETTLEMENT reste compté dans la ligne de l'énumération ApprovalAction = 672 (décompte mesuré).
+  assert.match(out, /672 admise\(s\), 0 refusée/);
 });
 test('T12 SHA-256 épinglée fausse : code 1', () => {
   const wrong = join(TMP, 'baseline-wrong.json');

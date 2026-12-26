@@ -6,16 +6,11 @@
 // `PAYOUT_INITIATED` et les
 // lignes `payout`. L'API ne verse rien (C-003) : paiement hors système, puis `confirmPayout`.
 //
-// Rôle selon le bénéficiaire (décision du porteur, contradiction 1 ; SPECIFICATION §3.2 amendée par
-// WP14) :
-// `ORGANIZER_ADMIN` pour `MERCHANT` et `ORGANIZER`, `OPERATOR_ADMIN` pour `OPERATOR` et `PLATFORM`.
-// Le registre ne
-// connaît qu'une liste de rôles (l'un quelconque) : l'auteur ET le valideur doivent tenir le rôle
-// de CHAQUE classe
-// présente dans le lot (contrôle ici, à la demande puis à l'exécution). Un lot qui mêle les deux
-// classes exige donc
-// les deux rôles. Le bénéficiaire `LEGAL` (compte sans titulaire, ADR-420) : grand livre `PLATFORM`
-// seulement, `OPERATOR_ADMIN`, au plus le solde de `L-LEGAL-CASSE` (relu à l'exécution : CL055).
+// Rôle (mission MU, modèle unique ; SPEC §11.4) : `OPERATOR_ADMIN` seul, auteur comme valideur, et un
+// lot ne paie que la plateforme (redevance) et le compte légal (`LEGAL`, compte sans titulaire,
+// ADR-420, au plus le solde de `L-LEGAL-CASSE`, relu à l'exécution : CL055). L'organisateur n'a aucun
+// accès (OP-N391). Un commerçant ou un organisateur n'est plus payable : toute ligne qui en porte un
+// est refusée, à l'export aussi.
 import { Injectable } from '@nestjs/common';
 import { ApprovalActionRegistry, type ApprovalActionDefinition } from '../approval/action-registry';
 import type { ApprovalRequestDto } from '../approval/approval.mapper';
@@ -36,27 +31,23 @@ import {
   type ScopeRef,
 } from '../identity/scope-resolver';
 import { isUuid, notFound, unprocessable } from '../organization/platform/platform.dto';
-import { EntitlementService, PAYEE_KINDS, type PayeeKind } from './entitlements';
+import { EntitlementService, PAYEE_KINDS } from './entitlements';
 
 /**
- * Rôle exigé selon la nature du bénéficiaire (liste figée par un test : tout ajout ou retrait le
- * fait échouer). */
-export type BeneficiaryKind = PayeeKind | 'LEGAL';
+ * Rôle exigé selon la nature du bénéficiaire (liste figée : une nature absente n'est pas payable).
+ */
+export type BeneficiaryKind = 'OPERATOR' | 'PLATFORM' | 'LEGAL';
 
 export const PAYOUT_ROLES_BY_BENEFICIARY: Readonly<Record<BeneficiaryKind, StaffRole>> =
   Object.freeze({
-    MERCHANT: 'ORGANIZER_ADMIN',
-    ORGANIZER: 'ORGANIZER_ADMIN',
     OPERATOR: 'OPERATOR_ADMIN',
     PLATFORM: 'OPERATOR_ADMIN',
     // ADR-420 : le compte légal, avec les droits et les deux personnes d'ADR-418.
     LEGAL: 'OPERATOR_ADMIN',
   });
 
-/**
- * Rôles admis par le registre (union des classes) ; le contrôle par bénéficiaire s'ajoute (voir ci-
- * dessus). */
-export const PAYOUT_ROLES: readonly StaffRole[] = ['ORGANIZER_ADMIN', 'OPERATOR_ADMIN'];
+/** Rôles admis par le registre et par les routes de versement du prestataire. */
+export const PAYOUT_ROLES: readonly StaffRole[] = ['OPERATOR_ADMIN'];
 
 export const PAYOUT_METHODS = ['WAVE', 'ORANGE_MONEY', 'BANK_TRANSFER'] as const;
 export type PayoutMethod = (typeof PAYOUT_METHODS)[number];
@@ -68,8 +59,6 @@ export interface PayoutLinePayload {
   /** Compte légal (`LEGAL`, sans titulaire) : le prestataire du grand livre, comme en base. */
   beneficiary_party_id: string;
   beneficiary_kind: BeneficiaryKind;
-  /** Participation du commerçant dans l'événement du grand livre (nature `MERCHANT` seulement). */
-  participation_id?: string;
   amount: number;
   method: PayoutMethod;
   msisdn?: string;
@@ -94,12 +83,10 @@ export interface PayoutBatchPayload {
 }
 
 const FIELDS = new Set(['ledger_id', 'scope_type', 'scope_id', 'lines']);
-const LEGAL_REFUSAL = 'Versement : le compte légal ne se demande qu’en modèle plateforme.';
 
 const LINE_FIELDS = new Set([
   'beneficiary_party_id',
   'beneficiary_kind',
-  'participation_id',
   'amount',
   'method',
   'msisdn',
@@ -125,14 +112,12 @@ export interface LedgerRow {
   scope_id: string;
   currency: string;
   status: 'OPEN' | 'CLOSING' | 'LOCKED';
-  /** Modèle des fonds (ADR-313) : `PLATFORM` = un seul versement au prestataire. */
-  funds_model: 'LEGACY' | 'PLATFORM';
 }
 
 export async function readLedger(client: TxClient, id: string): Promise<LedgerRow> {
   if (!isUuid(id)) throw notFound();
   const { rows } = await client.query<LedgerRow>(
-    `SELECT id, operator_id, scope_type, scope_id, trim(currency) AS currency, status, funds_model
+    `SELECT id, operator_id, scope_type, scope_id, trim(currency) AS currency, status
        FROM ledger WHERE id = $1`,
     [id],
   );
@@ -153,15 +138,20 @@ export function ledgerScope(ledger: Pick<LedgerRow, 'scope_type' | 'scope_id'>):
 
 /**
  * Premier rôle manquant parmi ceux que les natures de bénéficiaire exigent (undefined : tous
- * tenus). Les attributions
- * sont celles de la personne ; la portée est la chaîne du grand livre.
+ * tenus). Les attributions sont celles de la personne ; la portée est la chaîne du grand livre.
+ * Une nature sans rôle n'est payable par personne : `403` (refus par défaut).
  */
 export function missingRole(
   principal: Pick<Principal, 'assignments'>,
-  kinds: Iterable<BeneficiaryKind>,
+  kinds: Iterable<string>,
   chain: readonly ScopeLink[],
 ): StaffRole | undefined {
-  const needed = new Set([...kinds].map((kind) => PAYOUT_ROLES_BY_BENEFICIARY[kind]));
+  const needed = new Set<StaffRole>();
+  for (const kind of kinds) {
+    if (!Object.hasOwn(PAYOUT_ROLES_BY_BENEFICIARY, kind))
+      throw new ProblemException('FORBIDDEN', { detail: 'Ce bénéficiaire n’est pas payable.' });
+    needed.add(PAYOUT_ROLES_BY_BENEFICIARY[kind as BeneficiaryKind]);
+  }
   for (const role of needed) {
     if (!exercisedRole(principal as Principal, [role], chain)) return role;
   }
@@ -188,11 +178,10 @@ export async function readAssignments(
   };
 }
 
-const PLATFORM_PAYEE_REFUSAL =
-  'Versement : en modèle plateforme, un lot ne paie que la plateforme (redevance).';
+const PLATFORM_PAYEE_REFUSAL = 'Versement : un lot ne paie que la plateforme (redevance).';
 /** ADR-413, ADR-418 : le versement unique du prestataire est préparé par le système. */
 const PLATFORM_OPERATOR_REFUSAL =
-  'Versement unique : préparé par le système en modèle plateforme, jamais demandé par un lot.';
+  'Versement unique : préparé par le système, jamais demandé par un lot.';
 
 /** Refus de l'exécution : la demande passe FAILED avec ce motif lisible ; rien n'est écrit. */
 const SQL_FAILURES: Readonly<Record<string, string>> = {
@@ -280,7 +269,7 @@ export class PayoutActions {
     return dto;
   }
 
-  /** Nature, participation et devise de chaque ligne, lues en base ; refus `422` sinon. */
+  /** Nature et devise de chaque ligne, lues en base ; refus `422` sinon. */
   private async resolve(
     client: TxClient,
     ledger: LedgerRow,
@@ -296,16 +285,6 @@ export class PayoutActions {
       [ids],
     );
     const kindOf = new Map(parties.rows.map((row) => [row.id, row.kind]));
-    const merchants = ids.filter((id) => kindOf.get(id) === 'MERCHANT');
-    const participations = new Map<string, string>();
-    if (merchants.length > 0 && ledger.scope_type === 'EVENT') {
-      const found = await client.query<{ merchant_id: string; id: string }>(
-        `SELECT merchant_id, id FROM merchant_participation
-          WHERE event_id = $1 AND merchant_id = ANY($2::uuid[])`,
-        [ledger.scope_id, merchants],
-      );
-      for (const row of found.rows) participations.set(row.merchant_id, row.id);
-    }
     return inputs.map((line, index) => {
       const partyId = ids[index]!;
       const legal = line.beneficiaryPartyId === undefined;
@@ -314,10 +293,9 @@ export class PayoutActions {
         throw unprocessable('Bénéficiaire inconnu ou qui ne peut pas recevoir de versement.');
       if (line.currency !== ledger.currency)
         throw unprocessable('currency : la devise du grand livre est attendue.');
-      // ADR-313, ADR-418 : en modèle plateforme, un lot ne paie que la plateforme ; le versement
-      // unique du prestataire du grand livre est préparé par le système (la base : CL098).
-      if (legal && ledger.funds_model !== 'PLATFORM') throw unprocessable(LEGAL_REFUSAL);
-      if (ledger.funds_model === 'PLATFORM' && kind !== 'PLATFORM' && !legal) {
+      // ADR-313, ADR-418 : un lot ne paie que la plateforme ; le versement unique du prestataire
+      // du grand livre est préparé par le système (la base : CL098).
+      if (kind !== 'PLATFORM' && !legal) {
         if (kind === 'OPERATOR' && partyId === ledger.operator_id)
           throw new ProblemException('PAYOUT_TRANSITION_REFUSED', {
             detail: PLATFORM_OPERATOR_REFUSAL,
@@ -338,12 +316,6 @@ export class PayoutActions {
         const clear = normalizeIban(line.iban);
         out.iban_mask = maskIban(clear);
         out.iban = this.vault.seal(clear, operatorId);
-      }
-      if (kind === 'MERCHANT') {
-        const participation = participations.get(partyId);
-        if (!participation)
-          throw unprocessable('Commerçant sans participation à l’événement de ce grand livre.');
-        out.participation_id = participation;
       }
       return out;
     });
@@ -438,12 +410,6 @@ export class PayoutActions {
             throw new ProblemException('LEDGER_LOCKED', {
               detail: 'Grand livre verrouillé : versement impossible.',
             });
-          // Relu à l'exécution : la base admettrait le compte légal aussi en `LEGACY`.
-          if (
-            ledger.funds_model !== 'PLATFORM' &&
-            batch.lines.some((l) => l.beneficiary_kind === 'LEGAL')
-          )
-            throw unprocessable(LEGAL_REFUSAL);
           // Défense en profondeur : `guardDecision` a déjà contrôlé le rôle de l'approbateur avant
           // la décision ; ce contrôle ne sert plus que si une attribution est révoquée entre la
           // décision et l'exécution (seul cas où un refus de rôle fait encore passer FAILED).
@@ -515,10 +481,7 @@ export class PayoutActions {
  * destination. */
 function sqlLines(batch: PayoutBatchPayload): unknown[] {
   return batch.lines.map((line) => ({
-    beneficiary:
-      line.beneficiary_kind === 'MERCHANT'
-        ? { participation_id: line.participation_id }
-        : line.beneficiary_kind,
+    beneficiary: line.beneficiary_kind,
     beneficiary_id: line.beneficiary_party_id,
     amount: line.amount,
     method: line.method,
@@ -554,25 +517,18 @@ function validateLine(raw: unknown): PayoutLinePayload {
     throw unprocessable('beneficiary_party_id : identifiant attendu.');
   const kind = l.beneficiary_kind;
   if (typeof kind !== 'string' || !Object.hasOwn(PAYOUT_ROLES_BY_BENEFICIARY, kind))
-    throw unprocessable(
-      'beneficiary_kind : MERCHANT, ORGANIZER, OPERATOR, PLATFORM ou LEGAL attendu.',
-    );
+    throw unprocessable('beneficiary_kind : OPERATOR, PLATFORM ou LEGAL attendu.');
   if (typeof l.amount !== 'number' || !Number.isSafeInteger(l.amount) || l.amount <= 0)
     throw unprocessable('amount : entier strictement positif attendu.');
   const method = l.method;
   if (typeof method !== 'string' || !(PAYOUT_METHODS as readonly string[]).includes(method))
     throw unprocessable('method : WAVE, ORANGE_MONEY ou BANK_TRANSFER attendu.');
-  if ((kind === 'MERCHANT') !== (l.participation_id !== undefined))
-    throw unprocessable('participation_id : exigé pour un commerçant, interdit sinon.');
-  if (l.participation_id !== undefined && !isUuid(l.participation_id))
-    throw unprocessable('participation_id : identifiant attendu.');
   const out: PayoutLinePayload = {
     beneficiary_party_id: l.beneficiary_party_id,
     beneficiary_kind: kind as BeneficiaryKind,
     amount: l.amount,
     method: method as PayoutMethod,
   };
-  if (typeof l.participation_id === 'string') out.participation_id = l.participation_id;
   if (method === 'BANK_TRANSFER') {
     if (l.msisdn !== undefined) throw unprocessable('msisdn : interdit pour un virement bancaire.');
     // Seule une enveloppe est admise : un IBAN en clair dans la charge est refusé (422).

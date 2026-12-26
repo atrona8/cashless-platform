@@ -30,9 +30,10 @@ INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, juri
 SELECT pg_temp.id(e), pg_temp.id(o), pg_temp.id(g), 'Événement ' || e, 'XOF', 'Africa/Dakar',
        pg_temp.id('68c001'), 'ORGANIZER'
   FROM (VALUES ('68d001','68a001','68b001'), ('68d011','68a002','68b011')) AS v(e, o, g);
+\ir _platform_party.sql
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id) VALUES
- (pg_temp.id('68f001'), pg_temp.id('68a001'), 'EVENT', pg_temp.id('68d001'), 'XOF', pg_temp.id('68b001'), pg_temp.id('68b001')),
- (pg_temp.id('68f011'), pg_temp.id('68a002'), 'EVENT', pg_temp.id('68d011'), 'XOF', pg_temp.id('68b011'), pg_temp.id('68b011'));
+ (pg_temp.id('68f001'), pg_temp.id('68a001'), 'EVENT', pg_temp.id('68d001'), 'XOF', pg_temp.plt(), pg_temp.plt()),
+ (pg_temp.id('68f011'), pg_temp.id('68a002'), 'EVENT', pg_temp.id('68d011'), 'XOF', pg_temp.plt(), pg_temp.plt());
 INSERT INTO device (id, operator_id, kind, event_id, serial) VALUES
  (pg_temp.id('68aa01'), pg_temp.id('68a001'), 'POS', pg_temp.id('68d001'), 'C68-AA01');
 SELECT pg_temp.a();

@@ -1,20 +1,21 @@
-// Données de DÉMONSTRATION de la mission J (conversion en UV, ADR-313) : un événement « Foire gourmande de Ngor » du
-// prestataire A, en modèle `PLATFORM` (la plateforme émet les UV et détient l'argent ; le détenteur du guichet porte
+// Données de DÉMONSTRATION de la conversion en UV (ADR-313, modèle d'argent unique, ADR-407) : un événement « Foire
+// gourmande de Ngor » du prestataire A (la plateforme émet les UV et détient l'argent ; le détenteur du guichet porte
 // une dette). Développement seulement : refusé en production (NODE_ENV, configuration de production, base hors de la
 // liste de `seed-guard.ts`). À lancer APRÈS `seed-demo.ts` (et `seed-staff.ts`), comme `seed-backoffice-demo.ts` :
 //   node --require ./tools/demo-data/swc-register.cjs tools/demo-data/seed-platform-demo.ts
 //
 // Parcours écrit (XOF seulement : `/platform/cash-position` refuse plusieurs devises, 409) :
-//   1. amorçage : événement `PLATFORM`, grand livre ouvert par `open_event_ledger`, configuration PSP Wave AU TITULAIRE
+//   1. amorçage : événement, grand livre ouvert par `open_event_ledger`, configuration PSP Wave AU TITULAIRE
 //      PLATEFORME, deux commerçants (catalogue, vendeur, caisse), terminaux ;
 //   2. deux achats Wave (10 000 et 5 000) par le chemin de réception des paiements PSP, deux achats en espèces
 //      (5 000 et 3 000) par la route du guichet, ventes chez deux commerçants par la route du terminal, caisse comptée
 //      puis fermée par les routes : la dette du guichet est de 8 000 ;
 //   3. événement conduit à RECONCILING, passage en règlement REFUSÉ (DESK_DEBT_OPEN), dépôts de 5 000 puis du reste
-//      (routes à deux personnes), passage en règlement accepté, étapes de clôture, versement UNIQUE au
+//      (routes à deux personnes), virement de Wave vers la banque demandé par un administrateur de la plateforme et
+//      approuvé par un autre (ADR-429), passage en règlement accepté, étapes de clôture, versement UNIQUE au
 //      prestataire préparé par le système et validé par la plateforme (route), laissé INITIATED (non
 //      confirmé : de quoi montrer le justificatif) ;
-//   4. lectures : dette, justificatif, position d'argent et couverture de la plateforme.
+//   4. lectures : dette, justificatif, virement, position d'argent et couverture de la plateforme.
 //
 // Écritures directes du propriétaire : AMORÇAGE seulement (événement, configuration PSP au titulaire plateforme,
 // commerçants, catalogue, vendeurs, terminaux, bracelets, dates de l'événement). Aucune écriture directe dans le grand
@@ -138,20 +139,18 @@ async function seedEvent(db: Db, idp: FakeIdp): Promise<void> {
     throw new Error("Événement de démo A absent : lancer d'abord seed-demo.ts.");
   await db.query(
     `INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,
-                        funds_holder, contract_id, activation_modes, funds_model)
+                        funds_holder, contract_id, activation_modes)
      SELECT $2::uuid, operator_id, organizer_id, $3, currency, timezone, jurisdiction_id, funds_holder,
-            contract_id, activation_modes, 'PLATFORM' FROM event WHERE id = $1`,
+            contract_id, activation_modes FROM event WHERE id = $1`,
     [EVENT_A, EVENT_P, EVENT_P_NAME],
   );
   await db.query(`SELECT set_config('app.operator_id', $1, false)`, [OP]);
   const ledger = await db.query<{ id: string }>('SELECT open_event_ledger($1) AS id', [EVENT_P]);
   const ledgerId = ledger.rows[0]!.id;
-  const holder = await db.query<{ funds_holder_id: string; funds_model: string }>(
-    'SELECT funds_holder_id, funds_model FROM ledger WHERE id = $1',
+  const holder = await db.query<{ funds_holder_id: string }>(
+    'SELECT funds_holder_id FROM ledger WHERE id = $1',
     [ledgerId],
   );
-  if (holder.rows[0]!.funds_model !== 'PLATFORM')
-    throw new Error('Le grand livre de la démo n’est pas en modèle PLATFORM.');
   const platform = holder.rows[0]!.funds_holder_id;
   // Deux personnes distinctes (créateur et valideur) pour la configuration PSP.
   const roles = [{ role: 'OPERATOR_ADMIN' as const, scopeType: 'OPERATOR' as const, scopeId: OP }];
@@ -311,7 +310,7 @@ async function main(): Promise<void> {
           status: 'ACTIVE',
           quantity: 50,
         });
-        log(`événement « ${EVENT_P_NAME} » (PLATFORM) amorcé, grand livre ${ledgerId}.`);
+        log(`événement « ${EVENT_P_NAME} » amorcé, grand livre ${ledgerId}.`);
         await db.query('COMMIT');
       } catch (error) {
         await db.query('ROLLBACK');
@@ -321,14 +320,11 @@ async function main(): Promise<void> {
   } else {
     log('événement de la démo plateforme déjà présent : amorçage non rejoué.');
   }
-  const ledgerRow = (
-    await q<{ id: string; funds_holder_id: string; funds_model: string }>(
-      `SELECT id, funds_holder_id, funds_model FROM ledger WHERE scope_type = 'EVENT' AND scope_id = $1`,
-      [EVENT_P],
-    )
-  )[0]!;
-  if (ledgerRow.funds_model !== 'PLATFORM') throw new Error('Grand livre de démo : pas PLATFORM.');
-  const ledgerId = ledgerRow.id;
+  const ledgerId = (
+    await q<{ id: string }>(`SELECT id FROM ledger WHERE scope_type = 'EVENT' AND scope_id = $1`, [
+      EVENT_P,
+    ])
+  )[0]!.id;
   const batchId = (
     await q<{ id: string }>(
       `SELECT id FROM media_batch WHERE operator_id = $1 AND event_id = $2 ORDER BY id LIMIT 1`,
@@ -369,6 +365,11 @@ async function main(): Promise<void> {
       supervisor: await make('SUPERVISOR', 'EVENT', EVENT_P),
       cashier: await make('CASHIER', 'EVENT', EVENT_P),
       platformAdmin: await idp.createPerson(db, {
+        operatorId: null,
+        roles: [{ role: 'PLATFORM_ADMIN', scopeType: 'PLATFORM' }],
+      }),
+      // Seconde personne de la plateforme : approuve le virement du PSP (ADR-429).
+      platformAdmin2: await idp.createPerson(db, {
         operatorId: null,
         roles: [{ role: 'PLATFORM_ADMIN', scopeType: 'PLATFORM' }],
       }),
@@ -673,6 +674,38 @@ async function main(): Promise<void> {
       d = await debt();
       log(`dépôt du reste (${rest}) : dette restante ${d.outstanding}.`);
     }
+    // Virement de Wave vers la banque : demandé par un administrateur de la plateforme, approuvé par un autre
+    // (ADR-429). Le montant est le solde du compte ; rien s'il est déjà viré.
+    if ((await status()) === 'RECONCILING') {
+      const balance = Number(
+        (
+          await q<{ v: string }>(
+            `SELECT coalesce(sum(p.amount), 0)::text AS v FROM posting p JOIN account a ON a.id = p.account_id
+              WHERE a.ledger_id = $1 AND a.code = 'A-PSP-WAVE'`,
+            [ledgerId],
+          )
+        )[0]!.v,
+      );
+      if (balance > 0) {
+        const asked = await person(
+          'POST',
+          `/ledgers/${ledgerId}/psp-settlements/approval-requests`,
+          people.platformAdmin,
+          { channel: 'WAVE', amount: balance, bank_reference: 'VIR-WAVE-NGOR-DEMO' },
+        );
+        must(asked, 202, 'demande de virement PSP');
+        const approved = await person(
+          'POST',
+          `/approval-requests/${String(asked.body.approval_request_id)}/approve`,
+          people.platformAdmin2,
+          {},
+        );
+        must(approved, 200, 'approbation du virement PSP');
+        if (approved.body.status !== 'EXECUTED')
+          throw new Error(`virement PSP non exécuté : ${approved.text}`);
+        log(`virement Wave → banque de ${balance} XOF, à deux administrateurs de la plateforme.`);
+      }
+    }
     // Rapprochement du compte A-PSP-WAVE de la plateforme avec le relevé Wave (condition PSP_RECONCILED) :
     // relevé importé par la route, une ligne par transaction, lignes rapprochées par une autre personne.
     if ((await status()) === 'RECONCILING') {
@@ -804,20 +837,24 @@ async function main(): Promise<void> {
       `justificatif : total ${String(just.body.total)}, ${(just.body.lines as unknown[]).length} droits soldés.`,
     );
     const cash = await person('GET', '/platform/cash-position', people.platformAdmin);
-    log(`position d'argent de la plateforme : ${cash.status} ${cash.text}`);
+    must(cash, 200, 'position d’argent de la plateforme');
+    log(`position d'argent de la plateforme : ${cash.text}`);
     const coverage = await person('GET', '/platform/issuance-coverage', people.platformAdmin);
-    log(`couverture de l'émission : ${coverage.status} ${coverage.text}`);
-    const checks = await q<{ gap: string; payouts: string; conv: string }>(
+    must(coverage, 200, 'couverture de l’émission');
+    log(`couverture de l'émission : ${coverage.text}`);
+    const checks = await q<{ gap: string; payouts: string; conv: string; settlements: string }>(
       `SELECT (SELECT gap::text FROM issuance_coverage WHERE ledger_id = $1) AS gap,
               (SELECT count(*)::text FROM payout WHERE ledger_id = $1) AS payouts,
               (SELECT coalesce(sum(p.amount), 0)::text FROM posting p JOIN account a ON a.id = p.account_id
-                WHERE a.ledger_id = $1 AND a.code = 'C-CONVERSION') AS conv`,
+                WHERE a.ledger_id = $1 AND a.code = 'C-CONVERSION') AS conv,
+              (SELECT count(*)::text FROM psp_settlement WHERE ledger_id = $1) AS settlements`,
       [ledgerId],
     );
     const after = await countA();
     log(
       `CONTRÔLES : écart de couverture ${checks[0]!.gap} ; dette restante ${(await debt()).outstanding} ; ` +
-        `versements ${checks[0]!.payouts} ; C-CONVERSION ${checks[0]!.conv} ; ` +
+        `versements ${checks[0]!.payouts} ; virements PSP ${checks[0]!.settlements} ; ` +
+        `C-CONVERSION ${checks[0]!.conv} ; ` +
         `transactions de l'événement A ${eventATransactionsBefore} -> ${after}.`,
     );
     if (after !== eventATransactionsBefore) throw new Error('L’événement A a changé.');

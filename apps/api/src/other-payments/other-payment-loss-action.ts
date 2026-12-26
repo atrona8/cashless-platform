@@ -95,8 +95,7 @@ export class OtherPaymentLossActions {
     input: { ledgerId: string; otherPaymentId: string; amount: number; reason: string },
   ): Promise<ApprovalRequestDto> {
     // La portée d'abord : hors portée, aucun état de l'achat ne se devine.
-    const ledger = await loadOtherPaymentLedger(client, actor, input.ledgerId);
-    if (ledger.fundsModel !== 'PLATFORM') throw new ProblemException('OTHER_PAYMENT_NOT_ALLOWED');
+    await loadOtherPaymentLedger(client, actor, input.ledgerId);
     // Deux demandes simultanées sur le même achat : la seconde attend et voit la première.
     await client.query(`SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`, [
       `other-payment-loss:${input.otherPaymentId}`,

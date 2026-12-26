@@ -504,7 +504,8 @@ export const PSP_DEMO = [
 /**
  * Configurations PSP (recharge PSP testable avec les faux PSP, OP-N121). Idempotent, et rejoué à chaque lancement
  * comme `seedAuthentication` : une base déjà amorcée les reçoit. Ne réécrit rien si la configuration existe.
- * Titulaire = détenteur des fonds du grand livre ; règle de frais comme les tests d'intégration.
+ * Titulaire = titulaire du grand livre, donc la plateforme (modèle unique) : aucune route ne crée une telle
+ * configuration (OP-N237), elle est posée ici en préparation. Règle de frais comme les tests d'intégration.
  */
 async function seedPspConfigurations(idp: FakeIdp): Promise<number> {
   let written = 0;

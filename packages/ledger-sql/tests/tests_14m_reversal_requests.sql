@@ -119,12 +119,13 @@ SELECT pg_temp.id(s), pg_temp.id(o), pg_temp.id(v), pg_temp.id(d), now() - age,
                ('33fb011', '33a002', '33fa011', '33ab01', interval '1 hour', false))
        AS x(s, o, v, d, age, closed);
 -- Grands livres, portefeuilles (A : w001 ACTIVE, w002 BLOCKED, w003 CLOSED ; B : w011).
+\ir _platform_party.sql
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id,
                     funds_holder_id) VALUES
  (pg_temp.id('33cc001'), pg_temp.id('33a001'), 'ORGANIZER', pg_temp.id('33b001'), 'XOF',
-  pg_temp.id('33b001'), pg_temp.id('33b001')),
+  pg_temp.plt(), pg_temp.plt()),
  (pg_temp.id('33cc011'), pg_temp.id('33a002'), 'ORGANIZER', pg_temp.id('33b011'), 'XOF',
-  pg_temp.id('33b011'), pg_temp.id('33b011'));
+  pg_temp.plt(), pg_temp.plt());
 INSERT INTO wallet (id, operator_id, ledger_id, status) VALUES
  (pg_temp.id('33cb001'), pg_temp.id('33a001'), pg_temp.id('33cc001'), 'ACTIVE'),
  (pg_temp.id('33cb002'), pg_temp.id('33a001'), pg_temp.id('33cc001'), 'BLOCKED'),

@@ -12,7 +12,7 @@ import { ApiFailure, bffGet, bffPost } from '@/lib/api/bff-client';
 import { OperatorRoyaltyScreen, PlatformRoyaltyScreen } from '@/features/royalty/royalty-screen';
 import { ContestDelayCard } from '@/features/royalty/royalty-delay';
 import { renderWithShell } from '../support/render';
-import { page, routeGet } from '../finance/support';
+import { EVENT, page, routeGet } from '../finance/support';
 
 const mockGet = bffGet as jest.Mock;
 const mockPost = bffPost as jest.Mock;
@@ -223,6 +223,35 @@ test('délai hors 1-90 : aucun appel', async () => {
   expect(mockPost).not.toHaveBeenCalled();
 });
 
+const PAYOUT_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+
+/** Ajoute aux réponses en place l'événement et un versement confirmé à la plateforme, du montant de la ligne. */
+function withPayout() {
+  const served = mockGet.getMockImplementation()!;
+  const l = line();
+  mockGet.mockImplementation(async (op: string, params?: Record<string, unknown>) => {
+    if (op === 'getEvent') return EVENT;
+    if (op === 'listPayouts')
+      return page([
+        {
+          payout_id: PAYOUT_ID,
+          beneficiary_party_id: '44444444-4444-4444-8444-444444444444',
+          amount: l.amount_ttc,
+          currency: l.currency,
+          status: 'CONFIRMED',
+          external_reference: 'VIR-PLT',
+          initiated_at: '2026-12-05T10:00:00Z',
+        },
+      ]);
+    return served(op, params);
+  });
+}
+const pickPayout = async (dialog: HTMLElement) =>
+  userEvent.selectOptions(
+    await within(dialog).findByRole('combobox', { name: 'Versement à la plateforme' }),
+    PAYOUT_ID,
+  );
+
 test("prestataire : « J'ai payé » sur À payer, motif de blocage et note visibles", async () => {
   routeGet(mockGet, {
     listRoyaltyLines: page([
@@ -232,6 +261,7 @@ test("prestataire : « J'ai payé » sur À payer, motif de blocage et note visi
     ]),
   });
   mockPost.mockResolvedValue(line({ status: 'PAID' }));
+  withPayout();
   renderWithShell(<OperatorRoyaltyScreen />, { roles: ['OPERATOR_ADMIN'] });
   expect(await screen.findByText(/Note de validation : Vérifié/)).toBeInTheDocument();
   expect(screen.getByText(/Motif du blocage : Litige en cours/)).toBeInTheDocument();
@@ -244,11 +274,12 @@ test("prestataire : « J'ai payé » sur À payer, motif de blocage et note visi
   expect(within(dialog).getByRole('button', { name: 'Confirmer' })).toBeDisabled();
   await userEvent.type(within(dialog).getByLabelText('Date du paiement'), '2026-12-07');
   await userEvent.type(within(dialog).getByLabelText('Référence du paiement'), 'VIR-1');
+  await pickPayout(dialog);
   await userEvent.click(within(dialog).getByRole('button', { name: 'Confirmer' }));
   expect(mockPost).toHaveBeenCalledWith(
     'confirmRoyaltyPayment',
     { line_id: 'p' },
-    { paid_on: '2026-12-07', reference: 'VIR-1' },
+    { paid_on: '2026-12-07', reference: 'VIR-1', payout_id: PAYOUT_ID },
     { idempotencyKey: expect.any(String) },
   );
 });
@@ -256,11 +287,13 @@ test("prestataire : « J'ai payé » sur À payer, motif de blocage et note visi
 test('prestataire : 409 au paiement, contestation avec motif', async () => {
   routeGet(mockGet, { listRoyaltyLines: page([line({ status: 'TO_PAY' })]) });
   mockPost.mockRejectedValueOnce(new ApiFailure({ status: 409, code: 'CONFLICT_STATE' }));
+  withPayout();
   renderWithShell(<OperatorRoyaltyScreen />, { roles: ['OPERATOR_ADMIN'] });
   await userEvent.click(await screen.findByRole('button', { name: "J'ai payé" }));
   let dialog = screen.getByRole('dialog');
   await userEvent.type(within(dialog).getByLabelText('Date du paiement'), '2026-12-07');
   await userEvent.type(within(dialog).getByLabelText('Référence du paiement'), 'X');
+  await pickPayout(dialog);
   await userEvent.click(within(dialog).getByRole('button', { name: 'Confirmer' }));
   expect(await within(dialog).findByText(/n'est plus à payer/)).toBeInTheDocument();
   await userEvent.click(within(dialog).getByRole('button', { name: 'Annuler' }));

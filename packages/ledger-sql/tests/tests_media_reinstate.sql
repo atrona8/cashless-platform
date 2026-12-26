@@ -15,9 +15,10 @@ INSERT INTO party (id, kind, legal_name, country_code) VALUES
  ('00000000-0000-0000-0000-00000017a002','OPERATOR','Prestataire B','CI');
 INSERT INTO party (id, kind, operator_id, legal_name, country_code) VALUES
  ('00000000-0000-0000-0000-00000017a011','ORGANIZER','00000000-0000-0000-0000-00000017a001','Organisateur A','SN');
+\ir _platform_party.sql
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id) VALUES
  ('00000000-0000-0000-0000-00000017b001','00000000-0000-0000-0000-00000017a001','EVENT', gen_random_uuid(),'XOF',
-  '00000000-0000-0000-0000-00000017a011','00000000-0000-0000-0000-00000017a011');
+  pg_temp.plt(),pg_temp.plt());
 INSERT INTO wallet (id, operator_id, ledger_id) VALUES
  ('00000000-0000-0000-0000-00000017c001','00000000-0000-0000-0000-00000017a001','00000000-0000-0000-0000-00000017b001');
 INSERT INTO media (id, operator_id, kind, token_hash, nfc_uid, wallet_id, status) VALUES

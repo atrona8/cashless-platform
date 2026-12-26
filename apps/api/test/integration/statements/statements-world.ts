@@ -1,5 +1,5 @@
 // Monde de test des relevés et de l'export (WP13) : le festival de référence construit PAR LES ROUTES (fixture de la
-// mission configuration), rejoué EN ENTIER par le moteur (T1 à T48, comme `api-config-replay.spec.ts`), plus les
+// mission configuration), rejoué EN ENTIER (T1 à T35 par le moteur, les versements comme en production), plus les
 // personnes dont les tests ont besoin (commerçants, superviseur, caissier, autre organisateur, autre prestataire).
 // Même mécanique que `closing-world.ts` (WP07), reprise ici parce que le faux serveur d'identité n'y est pas exposé.
 import { randomBytes, randomUUID } from 'node:crypto';
@@ -13,6 +13,7 @@ import type { EventStatus } from '../../../src/ledger/status-matrix';
 import { createApiConfigFixture, type ApiConfigFixture } from '../../scenario/api-config-fixture';
 import { STEPS, type ScenarioStep } from '../../scenario/commands';
 import { MERCHANTS, type MerchantKey } from '../../scenario/fixture';
+import { playPayouts } from '../../scenario/payouts';
 import { createTestApp } from '../../support/app';
 import { withOwner } from '../../support/db';
 import { FakeIdp, type TestPerson } from '../../support/fake-idp';
@@ -43,7 +44,8 @@ export interface StatementsWorld {
   eventPath(path: string, operatorId?: string): string;
   get(path: string, token?: string): request.Test;
   post(path: string, token?: string): request.Test;
-  /** Menée par le moteur jusqu'à la transaction `to` (T1 à T48), avec les passages de statut. */
+  /** Menée jusqu'à la transaction `to` du scénario, avec les passages de statut ; au-delà de la
+   * dernière écriture du moteur, tous les versements sont joués. */
   replayTo(to: number): Promise<void>;
   /** Soldes du grand livre par code du scénario (comptes des commerçants par leur clé). */
   balances(): Promise<Record<string, bigint>>;
@@ -136,45 +138,51 @@ export async function createStatementsWorld(): Promise<StatementsWorld> {
            AND EXISTS (SELECT 1 FROM posting p WHERE p.account_id = a.id)`,
       [op, fx.ledgerId, fx.users.author],
     );
-  /** Étapes de clôture faites par les routes (T30 à T32 et T41 à T43, toutes en SETTLING, la casse d'abord) : elles alimentent `closing_step`. */
-  const closingSteps: Record<number, string[]> = {
-    30: [
+  /**
+   * T30 à T35 sont les six étapes de clôture, faites par les routes (la casse d'abord, ADR-309) :
+   * elles alimentent `closing_step`. Les versements suivants ne sont pas des commandes du moteur.
+   */
+  const runClosingSteps = async () => {
+    for (const step of [
       'BREAKAGE',
       'DEPOSIT_FORFEIT',
       'PROMO_EXPIRY',
       'PITCH_FEES',
       'OPERATOR_FEE',
       'PLATFORM_FEE',
-    ],
+    ]) {
+      const res = await http()
+        .post(`/v1/operators/${op}/events/${fx.eventId}/closing-steps/${step}`)
+        .set('Authorization', `Bearer ${fx.people.operatorAdmin.token}`)
+        .set('Idempotency-Key', randomUUID());
+      if (res.status !== 200) throw new Error(`étape ${step} : ${res.status} ${res.text}`);
+    }
   };
-  const byRoutes = (no: number) => no === 31 || no === 32 || (no >= 41 && no <= 43);
   let done = 0;
+  let paid = false;
   const replayTo = async (to: number) => {
     for (const s of STEPS.filter((x) => x.no > done && x.no <= to)) {
       if (s.no === 30) {
         await reconcilePsp();
         await setStatus('SETTLING');
+        await runClosingSteps();
       }
-      if (byRoutes(s.no)) {
-        done = s.no;
-        continue;
-      }
-      for (const status of s.statusBefore ?? []) {
-        if (status === 'SETTLING') continue;
-        if (status === 'RECONCILING') await closeCashSessions();
-        await setStatus(status);
-      }
-      const steps = closingSteps[s.no];
-      if (steps) {
-        for (const step of steps) {
-          const res = await http()
-            .post(`/v1/operators/${op}/events/${fx.eventId}/closing-steps/${step}`)
-            .set('Authorization', `Bearer ${fx.people.operatorAdmin.token}`)
-            .set('Idempotency-Key', randomUUID());
-          if (res.status !== 200) throw new Error(`étape ${step} : ${res.status} ${res.text}`);
+      if (s.no < 30) {
+        for (const status of s.statusBefore ?? []) {
+          if (status === 'RECONCILING') await closeCashSessions();
+          await setStatus(status);
         }
-      } else await execute(s);
+        await execute(s);
+      }
       done = s.no;
+    }
+    if (!paid && to > STEPS[STEPS.length - 1]!.no) {
+      await playPayouts(fx, tx, {
+        admins: fx.admins,
+        requester: fx.people.operatorAdmin.userId,
+        approver: fx.people.organizerAdmin.userId,
+      });
+      paid = true;
     }
   };
 

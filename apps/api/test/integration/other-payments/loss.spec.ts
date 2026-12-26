@@ -425,15 +425,15 @@ describe('refus à la demande', () => {
     await refusedRequest(() => x.requestLoss({ ...purchase, id: randomUUID() }), 404, 'NOT_FOUND');
   });
 
-  it('achat d’un autre grand livre PLATFORM du même prestataire : 404', async () => {
+  it('achat d’un autre grand livre du même prestataire : 404', async () => {
     const purchase = await closed(5910);
     const event = randomUUID();
     const ledger = await withOwner(async (db) => {
       await db.query(
         `INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone,
-                            jurisdiction_id, funds_holder, funds_model)
+                            jurisdiction_id, funds_holder)
          SELECT $1, operator_id, organizer_id, 'Autre événement', currency, timezone,
-                jurisdiction_id, funds_holder, 'PLATFORM' FROM event WHERE id = $2`,
+                jurisdiction_id, funds_holder FROM event WHERE id = $2`,
         [event, x.c.w.ids.eventA],
       );
       await db.query(`SELECT set_config('app.operator_id', $1, false)`, [x.c.w.ops.a]);
@@ -479,25 +479,6 @@ describe('refus à la demande', () => {
     expect(
       await rows('SELECT id FROM journal_transaction WHERE reverses_id = $1', [purchase.txId]),
     ).toEqual([]);
-  });
-
-  it('grand livre LEGACY : 409', async () => {
-    const purchase = await closed(5900);
-    const [legacy] = await rows<{ id: string }>(
-      `SELECT id FROM ledger WHERE scope_type = 'EVENT' AND operator_id = $1
-          AND funds_model = 'LEGACY' LIMIT 1`,
-      [x.c.w.ops.a],
-    );
-    await refusedRequest(
-      () =>
-        x.post(
-          `/ledgers/${legacy!.id}/other-payments/${purchase.id}/loss/approval-requests`,
-          author(),
-          { amount: 100, reason: 'Jamais reçu.' },
-        ),
-      409,
-      'OTHER_PAYMENT_NOT_ALLOWED',
-    );
   });
 });
 

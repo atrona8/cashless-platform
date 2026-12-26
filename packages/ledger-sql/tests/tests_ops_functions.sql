@@ -57,17 +57,19 @@ INSERT INTO party (id, kind, legal_name, country_code) VALUES
  (pg_temp.id('87a001'), 'OPERATOR', 'Prestataire A', 'SN'), (pg_temp.id('87a002'), 'OPERATOR', 'Prestataire B', 'SN');
 INSERT INTO party (id, kind, operator_id, legal_name) VALUES
  (pg_temp.id('87b001'), 'ORGANIZER', pg_temp.id('87a001'), 'Org A'), (pg_temp.id('87b002'), 'ORGANIZER', pg_temp.id('87a002'), 'Org B');
+\ir _platform_party.sql
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id) VALUES
- (pg_temp.id('87c001'), pg_temp.id('87a001'), 'EVENT', gen_random_uuid(), 'XOF', pg_temp.id('87b001'), pg_temp.id('87b001')),
- (pg_temp.id('87c002'), pg_temp.id('87a002'), 'EVENT', gen_random_uuid(), 'XOF', pg_temp.id('87b002'), pg_temp.id('87b002')),
- (pg_temp.id('87c003'), pg_temp.id('87a001'), 'ORGANIZER', gen_random_uuid(), 'XOF', pg_temp.id('87b001'), pg_temp.id('87b001'));
-INSERT INTO account (id, operator_id, ledger_id, code, family, purpose, normal_side, hot, allow_negative) VALUES
- (pg_temp.id('87d001'), pg_temp.id('87a001'), pg_temp.id('87c001'), 'A-BANQUE', 'ASSET', 'BANK', 'D', false, false),
- (pg_temp.id('87d002'), pg_temp.id('87a001'), pg_temp.id('87c001'), 'L-DROITS', 'CLAIM', 'MERCHANT', 'C', false, false),
- (pg_temp.id('87d011'), pg_temp.id('87a002'), pg_temp.id('87c002'), 'A-BANQUE', 'ASSET', 'BANK', 'D', false, false),
- (pg_temp.id('87d012'), pg_temp.id('87a002'), pg_temp.id('87c002'), 'L-DROITS', 'CLAIM', 'MERCHANT', 'C', false, false),
- (pg_temp.id('87d021'), pg_temp.id('87a001'), pg_temp.id('87c003'), 'A-BANQUE', 'ASSET', 'BANK', 'D', false, false),
- (pg_temp.id('87d022'), pg_temp.id('87a001'), pg_temp.id('87c003'), 'L-DROITS', 'CLAIM', 'MERCHANT', 'C', false, false);
+ (pg_temp.id('87c001'), pg_temp.id('87a001'), 'EVENT', gen_random_uuid(), 'XOF', pg_temp.plt(), pg_temp.plt()),
+ (pg_temp.id('87c002'), pg_temp.id('87a002'), 'EVENT', gen_random_uuid(), 'XOF', pg_temp.plt(), pg_temp.plt()),
+ (pg_temp.id('87c003'), pg_temp.id('87a001'), 'ORGANIZER', gen_random_uuid(), 'XOF', pg_temp.plt(), pg_temp.plt());
+INSERT INTO account (id, operator_id, ledger_id, code, family, purpose, normal_side, hot, allow_negative,
+                     owner_party_id) VALUES
+ (pg_temp.id('87d001'), pg_temp.id('87a001'), pg_temp.id('87c001'), 'A-BANQUE', 'ASSET', 'BANK', 'D', false, false, pg_temp.plt()),
+ (pg_temp.id('87d002'), pg_temp.id('87a001'), pg_temp.id('87c001'), 'L-DROITS', 'CLAIM', 'MERCHANT', 'C', false, false, NULL),
+ (pg_temp.id('87d011'), pg_temp.id('87a002'), pg_temp.id('87c002'), 'A-BANQUE', 'ASSET', 'BANK', 'D', false, false, pg_temp.plt()),
+ (pg_temp.id('87d012'), pg_temp.id('87a002'), pg_temp.id('87c002'), 'L-DROITS', 'CLAIM', 'MERCHANT', 'C', false, false, NULL),
+ (pg_temp.id('87d021'), pg_temp.id('87a001'), pg_temp.id('87c003'), 'A-BANQUE', 'ASSET', 'BANK', 'D', false, false, pg_temp.plt()),
+ (pg_temp.id('87d022'), pg_temp.id('87a001'), pg_temp.id('87c003'), 'L-DROITS', 'CLAIM', 'MERCHANT', 'C', false, false, NULL);
 INSERT INTO journal_transaction (id, operator_id, ledger_id, type, idempotency_key, request_hash, occurred_at, recorded_at, source)
 SELECT pg_temp.id(t), pg_temp.id(o), pg_temp.id(l), 'TOPUP', 'k87:' || t, 'h', now(), now() - interval '1 hour', 'ONLINE'
   FROM (VALUES ('87f001', '87a001', '87c001'), ('87f002', '87a002', '87c002'), ('87f003', '87a001', '87c003')) x(t, o, l);

@@ -21,7 +21,6 @@ const post = bffPost as jest.Mock;
 const EV = {
   ...EVENT,
   operator_id: DEMO_OPERATOR_ID,
-  funds_model: 'PLATFORM',
 } as unknown as FinanceEvent;
 const PLT = { roles: ['PLATFORM_ADMIN'], operatorId: null } as const;
 const OPE = { roles: ['OPERATOR_ADMIN'] } as const;

@@ -38,8 +38,8 @@ function find(operationId: string) {
 describe('registre du relais et contrat (garde de C-001)', () => {
   const entries = Object.entries(BFF_OPERATIONS) as [string, BffOperation][];
 
-  it('compte exactement 249 opérations ; tout POST est sous garde, sauf la recherche', () => {
-    expect(entries).toHaveLength(249);
+  it('compte exactement 251 opérations ; tout POST est sous garde, sauf la recherche', () => {
+    expect(entries).toHaveLength(251);
     for (const [name, op] of entries) {
       if (op.method !== 'POST' || name === 'searchCustomerByPhone') continue;
       // `createPlatformAdmin` : pas d'`Idempotency-Key` au contrat (14k), écriture sous garde quand même.

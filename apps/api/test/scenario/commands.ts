@@ -1,5 +1,6 @@
-// Les 46 transactions du scénario de référence sous forme de commandes MÉTIER (montant, portefeuille, participation,
+// Les 35 premières transactions du scénario de référence sous forme de commandes MÉTIER (montant, portefeuille, participation,
 // canal, espèces comptées…), jamais leurs lignes : les lignes du JSON ne servent qu'à comparer ce qui a été écrit.
+// Les versements (T36 à T41) ne passent pas par le moteur : voir `payouts.ts`.
 // Clés d'idempotence, dates et sources sont celles du JSON ; les statuts de l'événement suivent la projection R-08.
 import type { EventStatus } from '../../src/ledger/status-matrix';
 import type { LedgerCommand } from '../../src/ledger/types';
@@ -60,10 +61,6 @@ const sale =
     participationId: P(fx, merchant),
     amount,
   });
-const confirmed =
-  (amount: bigint): Payload =>
-  () => ({ amount, moneyAccount: 'A-BANQUE' });
-
 export const STEPS: ScenarioStep[] = [
   step(1, topup('W01', 'WAVE', 20_000n), { statusBefore: ['LIVE'] }),
   step(2, topup('W02', 'OM', 15_000n)),
@@ -100,56 +97,32 @@ export const STEPS: ScenarioStep[] = [
   step(27, () => ({ channel: 'WAVE', net: 19_800n })),
   step(28, () => ({ channel: 'OM', net: 14_775n })),
   step(29, () => ({ channel: 'CARTE', net: 29_250n })),
+  // SETTLING : les six étapes, dans l'ordre de clôture (ADR-309) : la casse d'abord.
   step(
     30,
     (fx) => ({
-      items: [
-        { participationId: P(fx, 'FOOD'), mode: 'DEDUCT_OR_DEBT' },
-        { participationId: P(fx, 'TEE'), mode: 'DEDUCT_OR_DEBT' },
-        { participationId: P(fx, 'BAR'), mode: 'PREPAID' },
+      wallets: [
+        { walletId: W(fx, 'W01'), paid: 9000n },
+        { walletId: W(fx, 'W02'), paid: 2000n },
+        { walletId: W(fx, 'W03'), paid: 12_500n },
+        { walletId: W(fx, 'W05'), paid: 11_000n },
       ],
     }),
     { statusBefore: ['SETTLING'] },
   ),
-  // Assiettes de la période : recharges payées (T1-T4, T6) et bracelets activés (paramètre du scénario).
-  step(31, () => ({ bases: { TOPUP_AMOUNT: 100_000n, PER_MEDIA: 6n } })),
-  step(32, () => ({ operatorFeeHt: 5085n })),
+  step(31, () => ({}), { media: 'W04' }), // forfeit_deposit : bracelet jamais rendu
+  step(32, (fx) => ({ walletId: W(fx, 'W06'), amount: 1000n })),
   step(33, (fx) => ({
-    payouts: [
-      { beneficiary: { participationId: P(fx, 'FOOD') }, amount: 11_400n },
-      { beneficiary: { participationId: P(fx, 'TEE') }, amount: 8000n },
-      { beneficiary: { participationId: P(fx, 'BAR') }, amount: 18_500n },
-      { beneficiary: 'OPERATOR', amount: 4983n },
-      { beneficiary: 'PLATFORM', amount: 1017n },
+    items: [
+      { participationId: P(fx, 'FOOD'), mode: 'DEDUCT_OR_DEBT' },
+      { participationId: P(fx, 'TEE'), mode: 'DEDUCT_OR_DEBT' },
+      { participationId: P(fx, 'BAR'), mode: 'PREPAID' },
     ],
   })),
-  step(34, confirmed(11_400n)),
-  step(35, (fx) => ({ amount: 8000n, beneficiary: { participationId: P(fx, 'TEE') } })),
-  step(36, confirmed(18_500n)),
-  step(37, confirmed(4983n)),
-  step(38, confirmed(1017n)),
-  step(39, (fx) => ({
-    payouts: [{ beneficiary: { participationId: P(fx, 'TEE') }, amount: 8000n }],
-  })),
-  step(40, confirmed(8000n)),
-  step(41, (fx) => ({
-    wallets: [
-      { walletId: W(fx, 'W01'), paid: 9000n },
-      { walletId: W(fx, 'W02'), paid: 2000n },
-      { walletId: W(fx, 'W03'), paid: 12_500n },
-      { walletId: W(fx, 'W05'), paid: 11_000n },
-    ],
-  })),
-  step(42, () => ({}), { media: 'W04' }), // forfeit_deposit : bracelet jamais rendu
-  step(43, (fx) => ({ walletId: W(fx, 'W06'), amount: 1000n })),
-  step(44, () => ({
-    payouts: [
-      { beneficiary: 'ORGANIZER', amount: 49_825n },
-      { beneficiary: 'OPERATOR', amount: 6900n },
-    ],
-  })),
-  step(45, confirmed(49_825n)),
-  step(46, confirmed(6900n)),
+  // Assiettes de la période : recharges payées (T1-T4, T6) et bracelets activés (paramètre du
+  // scénario).
+  step(34, () => ({ bases: { TOPUP_AMOUNT: 100_000n, PER_MEDIA: 6n } })),
+  step(35, () => ({ operatorFeeHt: 5085n })),
 ];
 
 /** Passage final, après la dernière transaction. */

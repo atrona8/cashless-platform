@@ -1,0 +1,293 @@
+{
+  "event_count": 137,
+  "last_event_id": "01MAQVCDSYY6F8XW935H6NSEYT",
+  "materialized_at": "2026-12-26T00:18:04.223036+00:00",
+  "mission_number": "",
+  "mission_slug": "modele-unique-01MAMQCC",
+  "mission_type": "",
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 16,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVAXMKP0XKDDBXW0F300FT",
+      "last_transition_at": "2026-12-26T00:17:14.899327+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP01-contrat/review-cycle-1.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP01-contrat/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 22669,
+      "shell_pid_created_at": "1798143137.532402"
+    },
+    "WP02": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVB0TEVMYW20J85QFHCPJ3",
+      "last_transition_at": "2026-12-26T00:17:18.158493+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP02-base-garde/review-cycle-1.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP02-base-garde/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 22669,
+      "shell_pid_created_at": "1798143137.532402"
+    },
+    "WP03": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVB40VRFT67AXZ7XAS3ADB",
+      "last_transition_at": "2026-12-26T00:17:21.435429+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP03-tests-base/review-cycle-1.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP03-tests-base/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 52782,
+      "shell_pid_created_at": "1798145056.274664"
+    },
+    "WP04": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVB77DWR99SSDPRH70MBPP",
+      "last_transition_at": "2026-12-26T00:17:24.717374+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP04-tests-api-1/review-cycle-1.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP04-tests-api-1/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 52782,
+      "shell_pid_created_at": "1798145056.274664"
+    },
+    "WP05": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVBDP5JY93FPHC60XZFA1X",
+      "last_transition_at": "2026-12-26T00:17:31.333426+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP05-tests-api-2/review-cycle-1.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP05-tests-api-2/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 99544,
+      "shell_pid_created_at": "1798152432.820615"
+    },
+    "WP06": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVBACVK8JH6W4VQTXAP6KV",
+      "last_transition_at": "2026-12-26T00:17:27.963542+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP06-scenario/review-cycle-1.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP06-scenario/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 52782,
+      "shell_pid_created_at": "1798145056.274664"
+    },
+    "WP07": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVBM1ZMDW35FGGE64B918F",
+      "last_transition_at": "2026-12-26T00:17:37.855423+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP07-base-fonctions/review-cycle-1.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP07-base-fonctions/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 15396,
+      "shell_pid_created_at": "1798213801.171363"
+    },
+    "WP08": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVBQD5T0X6AE4N20ZKY3NN",
+      "last_transition_at": "2026-12-26T00:17:41.285575+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP08-base-virement/review-cycle-1.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP08-base-virement/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 34565,
+      "shell_pid_created_at": "1798216658.396607"
+    },
+    "WP09": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVBTK4NA6AE8AYETBAYPHD",
+      "last_transition_at": "2026-12-26T00:17:44.549072+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP09-serveur/review-cycle-2.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP09-serveur/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 63567,
+      "shell_pid_created_at": "1798220170.179521"
+    },
+    "WP10": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVBXR5P42KMDNVH9BT5NJ9",
+      "last_transition_at": "2026-12-26T00:17:47.781912+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP10-serveur-virement/review-cycle-2.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP10-serveur-virement/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 93938,
+      "shell_pid_created_at": "1798224061.647157"
+    },
+    "WP11": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVC0YZ4X4QFKVDA5GMAR1A",
+      "last_transition_at": "2026-12-26T00:17:51.071592+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP11-back-office/review-cycle-2.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP11-back-office/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 61970,
+      "shell_pid_created_at": "1798228045.48628"
+    },
+    "WP12": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVC45NVFZHEYA2A6QYP9TV",
+      "last_transition_at": "2026-12-26T00:17:54.358148+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP12-demonstration/review-cycle-2.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP12-demonstration/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 94586,
+      "shell_pid_created_at": "1798229531.819191"
+    },
+    "WP13": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVC7C6B9XNV5A1SSQ88M2T",
+      "last_transition_at": "2026-12-26T00:17:57.638347+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP13-colonne-schema/review-cycle-1.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP13-colonne-schema/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 2386,
+      "shell_pid_created_at": "1798230046.75183"
+    },
+    "WP14": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVCAMAFVJKVY4NHC1MEYHC",
+      "last_transition_at": "2026-12-26T00:18:00.970266+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP14-preuves/review-cycle-2.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP14-preuves/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 27239,
+      "shell_pid_created_at": "1798241461.437591"
+    },
+    "WP15": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVCDSYY6F8XW935H6NSEYT",
+      "last_transition_at": "2026-12-26T00:18:04.223036+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP15-documents/review-cycle-1.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP15-documents/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 30712,
+      "shell_pid_created_at": "1798241682.002996"
+    },
+    "WP16": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVBGWY3M4GRKMRXQVDKSMM",
+      "last_transition_at": "2026-12-26T00:17:34.622232+00:00",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP16-tests-api-3/review-cycle-1.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP16-tests-api-3/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "shell_pid": 13114,
+      "shell_pid_created_at": "1798155749.984407"
+    }
+  }
+}

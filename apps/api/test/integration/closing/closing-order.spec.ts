@@ -96,8 +96,7 @@ describe('ordre et conditions des étapes de clôture', () => {
       'PLATFORM_FEE',
     ])
       expect((await w.post(`/closing-steps/${step}`)).status).toBe(200);
-    await w.payOutMerchants();
-    await w.replay(44, 46);
+    await w.payOuts();
     const closed = await w.transition('CLOSED');
     expect([closed.status, closed.body.detail]).toEqual([200, undefined]);
   });

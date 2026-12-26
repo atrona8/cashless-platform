@@ -55,34 +55,33 @@ SELECT is((SELECT default_payout_delay || '|' || default_payout_day_type || '|' 
   'profil : 3 jours ouvrés, 30 au plus par défaut');
 
 ALTER TABLE event DISABLE TRIGGER event_status_guard;   -- fixtures (annulé par ROLLBACK)
--- e01 défaut du profil ; e02 contrat (1 jour calendaire) ; e03 réglé tard ; e04 LEGACY ;
+-- e01 défaut du profil ; e02 contrat (1 jour calendaire) ; e03 réglé tard ;
 -- e05 pas encore réglé ; e06 pas encore dû ; e07 droits nuls ; e08 droits négatifs ;
 -- e09 (prestataire B) ; e10 redevance.
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,
-                   funds_holder, issuer, status, funds_model, ends_at, contract_id)
+                   funds_holder, issuer, status, ends_at, contract_id)
 SELECT pg_temp.id(e), pg_temp.id(o), pg_temp.id(g), 'Événement ' || e, 'XOF', 'Africa/Dakar',
-       pg_temp.id('14d01'), 'ORGANIZER', 'ORGANIZER', s::event_status, m, t::timestamptz,
+       pg_temp.id('14d01'), 'ORGANIZER', 'ORGANIZER', s::event_status, t::timestamptz,
        pg_temp.id(c)
   FROM (VALUES
-   ('14e01', '14a01', '14b01', 'SETTLING', 'PLATFORM', '2026-01-02 22:00+00', NULL),
-   ('14e02', '14a01', '14b01', 'SETTLING', 'PLATFORM', '2026-01-02 22:00+00', '14f01'),
-   ('14e03', '14a01', '14b01', 'SETTLING', 'PLATFORM', '2026-01-02 22:00+00', NULL),
-   ('14e04', '14a01', '14b01', 'SETTLING', 'LEGACY',   '2026-01-02 22:00+00', NULL),
-   ('14e05', '14a01', '14b01', 'LIVE',     'PLATFORM', '2026-01-02 22:00+00', NULL),
-   ('14e06', '14a01', '14b01', 'SETTLING', 'PLATFORM', '2099-01-02 22:00+00', NULL),
-   ('14e07', '14a01', '14b01', 'SETTLING', 'PLATFORM', '2026-01-02 22:00+00', NULL),
-   ('14e08', '14a01', '14b01', 'SETTLING', 'PLATFORM', '2026-01-02 22:00+00', NULL),
-   ('14e09', '14a02', '14b02', 'SETTLING', 'PLATFORM', '2026-01-02 22:00+00', NULL),
-   ('14e10', '14a01', '14b01', 'SETTLING', 'PLATFORM', '2026-01-02 22:00+00', NULL),
-   ('14e11', '14a01', '14b01', 'SETTLING', 'PLATFORM', '2026-01-02 22:00+00', NULL),
-   ('14e12', '14a01', '14b01', 'SETTLING', 'PLATFORM', '2026-01-02 22:00+00', NULL))
-   v(e, o, g, s, m, t, c);
+   ('14e01', '14a01', '14b01', 'SETTLING', '2026-01-02 22:00+00', NULL),
+   ('14e02', '14a01', '14b01', 'SETTLING', '2026-01-02 22:00+00', '14f01'),
+   ('14e03', '14a01', '14b01', 'SETTLING', '2026-01-02 22:00+00', NULL),
+   ('14e05', '14a01', '14b01', 'LIVE', '2026-01-02 22:00+00', NULL),
+   ('14e06', '14a01', '14b01', 'SETTLING', '2099-01-02 22:00+00', NULL),
+   ('14e07', '14a01', '14b01', 'SETTLING', '2026-01-02 22:00+00', NULL),
+   ('14e08', '14a01', '14b01', 'SETTLING', '2026-01-02 22:00+00', NULL),
+   ('14e09', '14a02', '14b02', 'SETTLING', '2026-01-02 22:00+00', NULL),
+   ('14e10', '14a01', '14b01', 'SETTLING', '2026-01-02 22:00+00', NULL),
+   ('14e11', '14a01', '14b01', 'SETTLING', '2026-01-02 22:00+00', NULL),
+   ('14e12', '14a01', '14b01', 'SETTLING', '2026-01-02 22:00+00', NULL))
+   v(e, o, g, s, t, c);
 INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination)
 VALUES (pg_temp.id('14d02'), 'SN', 140002, '2026-01-01', 'LEGAL_ACCOUNT');
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,
-                   funds_holder, issuer, status, funds_model, ends_at)
+                   funds_holder, issuer, status, ends_at)
 VALUES (pg_temp.id('14e15'), pg_temp.id('14a01'), pg_temp.id('14b01'), 'Événement 14e15', 'XOF',
-        'Africa/Dakar', pg_temp.id('14d02'), 'ORGANIZER', 'ORGANIZER', 'LIVE', 'PLATFORM',
+        'Africa/Dakar', pg_temp.id('14d02'), 'ORGANIZER', 'ORGANIZER', 'LIVE',
         '2026-01-02 22:00+00');
 -- Les six étapes de clôture (SPEC §12.1) ; e11 et e12 : PLATFORM_FEE manque.
 CREATE FUNCTION pg_temp.steps(p text, p_step text[]) RETURNS void LANGUAGE sql AS $$
@@ -91,10 +90,10 @@ CREATE FUNCTION pg_temp.steps(p text, p_step text[]) RETURNS void LANGUAGE sql A
     FROM event e, unnest(p_step) x WHERE e.id = pg_temp.id(p)
 $$;
 SELECT pg_temp.steps(e, ARRAY['BREAKAGE', 'DEPOSIT_FORFEIT', 'PROMO_EXPIRY', 'PITCH_FEES',
-    'OPERATOR_FEE']) FROM unnest(ARRAY['14e01', '14e02', '14e03', '14e04', '14e05', '14e06',
+    'OPERATOR_FEE']) FROM unnest(ARRAY['14e01', '14e02', '14e03', '14e05', '14e06',
     '14e07', '14e08', '14e09', '14e10', '14e11', '14e12']) e;
 SELECT pg_temp.steps(e, ARRAY['PLATFORM_FEE']) FROM unnest(ARRAY['14e01', '14e02', '14e03',
-    '14e04', '14e05', '14e06', '14e07', '14e08', '14e09', '14e10']) e;
+    '14e05', '14e06', '14e07', '14e08', '14e09', '14e10']) e;
 INSERT INTO event_status_history (operator_id, event_id, from_status, to_status, actor_id,
                                   changed_at)
 SELECT e.operator_id, e.id, 'RECONCILING', 'SETTLING', pg_temp.id('14c04'),
@@ -115,14 +114,12 @@ LANGUAGE sql AS $$
       jsonb_build_object('account_id', pg_temp.acc(p, p_code), 'amount', -p_amount)),
     pg_temp.id(p), NULL, pg_temp.id('14c04'), pg_temp.id('14c05'))
 $$;
-SELECT open_event_ledger(pg_temp.id(e)) FROM unnest(ARRAY['14e01', '14e02', '14e03', '14e04',
-  '14e05', '14e06', '14e07', '14e08', '14e10', '14e11', '14e12', '14e15']) e;
+SELECT open_event_ledger(pg_temp.id(e)) FROM unnest(ARRAY['14e01', '14e02', '14e03', '14e05', '14e06', '14e07', '14e08', '14e10', '14e11', '14e12', '14e15']) e;
 SELECT set_config('app.operator_id', pg_temp.id('14a02')::text, true);
 SELECT open_event_ledger(pg_temp.id('14e09'));
 SELECT pg_temp.fund('14e09', 'L-OPE-CASSE', 90, 'f9');
 SELECT set_config('app.operator_id', pg_temp.id('14a01')::text, true);
-SELECT pg_temp.fund(e, 'L-OPE-CASSE', 700, 'f1') FROM unnest(ARRAY['14e02', '14e03', '14e04',
-  '14e05', '14e06']) e;
+SELECT pg_temp.fund(e, 'L-OPE-CASSE', 700, 'f1') FROM unnest(ARRAY['14e02', '14e03', '14e05', '14e06']) e;
 SELECT pg_temp.fund('14e01', 'L-OPE-CASSE', 700, 'f1');
 SELECT pg_temp.fund('14e01', 'L-ORG-PLACE', 300, 'f2');
 SELECT pg_temp.fund('14e01', 'L-PLT-REDEV', 50, 'f3');
@@ -184,10 +181,10 @@ SELECT is((SELECT status || '|' || amount || '|' || (beneficiary_id = pg_temp.id
               || '|' || prepared_by_system FROM pg_temp.po('14e01')),
   'PREPARED|1000|true|2026-01-08|BANK_TRANSFER|-|true',
   'PREPARED, bénéficiaire prestataire, montant = droits hors plateforme, date due');
-SELECT is((SELECT string_agg(e, ' ' ORDER BY e) FROM unnest(ARRAY['14e04', '14e05', '14e06',
+SELECT is((SELECT string_agg(e, ' ' ORDER BY e) FROM unnest(ARRAY['14e05', '14e06',
             '14e07', '14e08']) e
             WHERE EXISTS (SELECT 1 FROM payout WHERE ledger_id = pg_temp.lg(e))), NULL,
-  'rien pour LEGACY, avant SETTLING, avant la date, pour un montant nul ou négatif');
+  'rien avant SETTLING, avant la date, pour un montant nul ou négatif');
 SELECT is((SELECT p || '|' || j FROM before),
   (SELECT count(*) || '|' || (SELECT count(*) FROM journal_transaction) FROM posting),
   'la préparation n''écrit rien au grand livre');
@@ -439,11 +436,11 @@ SELECT ok(EXISTS (SELECT 1 FROM ops_overdue_payouts(interval '-1 minute') o
 -- 6. Lot manuel -----------------------------------------------------------------------------------
 INSERT INTO approval_request (id, operator_id, action, target_id, payload, requested_by)
 SELECT pg_temp.id(r), pg_temp.id('14a01'), 'PAYOUT', pg_temp.lg(e), '{}', pg_temp.id('14c04')
-  FROM (VALUES ('14101', '14e06'), ('14102', '14e10'), ('14103', '14e04'), ('14104', '14e15'),
+  FROM (VALUES ('14101', '14e06'), ('14102', '14e10'), ('14104', '14e15'),
                ('14105', '14e07')) v(r, e);
 UPDATE approval_request SET status = 'APPROVED', decided_by = pg_temp.id('14c05'), decided_at =
   now()
- WHERE id IN (pg_temp.id('14101'), pg_temp.id('14102'), pg_temp.id('14103'), pg_temp.id('14104'),
+ WHERE id IN (pg_temp.id('14101'), pg_temp.id('14102'), pg_temp.id('14104'),
               pg_temp.id('14105'));
 CREATE FUNCTION pg_temp.batch(p text, p_req text, p_ben text, p_party text, p_amount bigint)
 RETURNS jsonb LANGUAGE sql AS $$
@@ -456,8 +453,6 @@ $$;
 SET LOCAL SESSION AUTHORIZATION t140_app;
 SELECT is(pg_temp.code($$SELECT pg_temp.batch('14e06', '14101', 'OPERATOR', '14a01', 700)$$),
   'CL098', 'requestPayoutBatch : le versement unique d''un grand livre PLATFORM est refusé');
-SELECT is(pg_temp.code($$SELECT pg_temp.batch('14e04', '14103', 'OPERATOR', '14a01', 700)$$), NULL,
-  'LEGACY inchangé');
 SELECT is(pg_temp.code($$SELECT pg_temp.batch('14e10', '14102', 'PLATFORM', 'PLT', 118)$$), NULL,
   'PLATFORM : la redevance reste payée par le lot à deux personnes');
 SELECT is(pg_temp.code($$SELECT pg_temp.batch('14e15', '14104', 'LEGAL', '14a01', 90)$$), NULL,
@@ -473,7 +468,7 @@ INSERT INTO royalty_line (id, operator_id, event_id, event_name, operator_name, 
                           amount_ttc, amount_ht, amount_tax, status)
 SELECT pg_temp.id(l), pg_temp.id('14a01'), pg_temp.id(e), 'x', 'x', 'XOF', a, a, 0, 'TO_PAY'
   FROM (VALUES ('14201', '14e10', 118), ('14202', '14e07', 118), ('14203', '14e06', 118),
-               ('14204', '14e01', 1000), ('14205', '14e04', 118)) v(l, e, a);
+               ('14204', '14e01', 1000)) v(l, e, a);
 CREATE TEMP TABLE plt7 AS SELECT id FROM payout WHERE ledger_id = pg_temp.lg('14e07');
 GRANT SELECT ON plt7 TO PUBLIC;
 CREATE TEMP TABLE plt AS SELECT id FROM payout WHERE ledger_id = pg_temp.lg('14e10');
@@ -504,9 +499,6 @@ SELECT is(pg_temp.pay('14202', (SELECT id FROM plt7)), 'CL101',
   'versement confirmé à la plateforme, même événement, montant différent');
 SELECT is(pg_temp.pay('14204', pg_temp.pid('14e01')), 'CL101',
   'versement confirmé au prestataire, même événement, même montant');
-SELECT is(pg_temp.pay('14205', (SELECT id FROM plt)), 'CL101',
-  'LEGACY : aucun versement lié à la ligne');
-SELECT is(pg_temp.pay('14205', NULL), NULL, 'LEGACY : paiement sans versement inchangé');
 SELECT is(pg_temp.pay('14201', (SELECT id FROM plt)), NULL, 'ligne payée avec son versement');
 RESET SESSION AUTHORIZATION;
 SELECT is((SELECT status || '|' || (payout_id = (SELECT id FROM plt))::text FROM royalty_line

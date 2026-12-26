@@ -20,13 +20,12 @@ export interface PayoutTarget {
   ledgerId: string;
   /** Événement du grand livre ; null pour un autre grand livre. */
   eventId: string | null;
-  fundsModel: 'LEGACY' | 'PLATFORM';
 }
 
-const BY_LEDGER = `SELECT l.id AS "ledgerId", l.funds_model AS "fundsModel",
+const BY_LEDGER = `SELECT l.id AS "ledgerId",
     CASE WHEN l.scope_type = 'EVENT' THEN l.scope_id END AS "eventId"
   FROM ledger l WHERE l.id = $1`;
-const BY_PAYOUT = `SELECT l.id AS "ledgerId", l.funds_model AS "fundsModel",
+const BY_PAYOUT = `SELECT l.id AS "ledgerId",
     CASE WHEN l.scope_type = 'EVENT' THEN l.scope_id END AS "eventId"
   FROM payout po JOIN ledger l ON l.id = po.ledger_id WHERE po.id = $1`;
 
@@ -48,6 +47,15 @@ export class PayoutTargets {
   /** Désigne le prestataire de la transaction de cette requête (personne de la plateforme). */
   aim(req: Request, target: PayoutTarget): void {
     (req as PlatformTargetRequest).platformTargetOperatorId = target.operatorId;
+  }
+
+  /** Versement visible du prestataire de la session (RLS) : ne désigne rien sur la requête. */
+  async owns(operatorId: string, payoutId: string): Promise<boolean> {
+    if (!isUuid(payoutId)) return false;
+    return this.tx.run(operatorId, async (client) => {
+      const { rows } = await client.query('SELECT 1 FROM payout WHERE id = $1', [payoutId]);
+      return rows.length > 0;
+    });
   }
 
   /** `PLATFORM_ADMIN` seulement ; un essai par prestataire (ils sont peu nombreux). */
@@ -79,8 +87,7 @@ const payoutParam = (req: Request): string => String(req.params.payout_id);
 
 /**
  * Écritures de la plateforme sur le versement unique : `PLATFORM_ADMIN` seul, réauthentification
- * récente, puis prestataire d'un versement `PLATFORM` (un versement `LEGACY` est refusé avant : la
- * plateforme n'y reçoit aucun prestataire). Garde : tout refus précède l'idempotence.
+ * récente, puis prestataire du versement visé. Garde : tout refus précède l'idempotence.
  */
 @Injectable()
 export class PlatformPayoutGuard implements CanActivate {
@@ -92,15 +99,16 @@ export class PlatformPayoutGuard implements CanActivate {
     assertRecentAuth(req);
     const target = await this.targets.ofPayout(req, payoutParam(req));
     if (!target) throw notFound();
-    if (target.fundsModel !== 'PLATFORM') throw new ProblemException('FORBIDDEN');
     this.targets.aim(req, target);
     return true;
   }
 }
 
 /**
- * `confirmPayout`, partagé avec `LEGACY` : seule une personne de la plateforme sur un versement
- * `PLATFORM` reçoit un prestataire. Sur un versement `LEGACY`, elle reste refusée (403, inchangé).
+ * `confirmPayout` : la plateforme seule. Le refus d'une personne d'un prestataire précède la
+ * validation du corps ; son administrateur garde le `404` d'un versement inconnu ou d'un autre
+ * prestataire, les autres reçoivent `403`. Une personne de la plateforme sans versement visé n'a
+ * aucun prestataire : la route la refuse (403, inchangé).
  */
 @Injectable()
 export class PayoutConfirmGuard implements CanActivate {
@@ -108,9 +116,20 @@ export class PayoutConfirmGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const req = context.switchToHttp().getRequest<Request>();
-    if (!isPlatformPerson(req)) return true;
+    if (!isPlatformPerson(req)) {
+      const { operatorId, assignments } = requestPrincipal(req);
+      if (
+        operatorId !== null &&
+        assignments.some((a) => a.role === 'OPERATOR_ADMIN') &&
+        !(await this.targets.owns(operatorId, payoutParam(req)))
+      )
+        throw notFound();
+      throw new ProblemException('FORBIDDEN', {
+        detail: 'Le résultat de ce versement est saisi par la plateforme.',
+      });
+    }
     const target = await this.targets.ofPayout(req, payoutParam(req));
-    if (target?.fundsModel !== 'PLATFORM') return true;
+    if (!target) return true;
     assertRecentAuth(req);
     this.targets.aim(req, target);
     return true;

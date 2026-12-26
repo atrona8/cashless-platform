@@ -138,11 +138,11 @@ SELECT ok(NOT has_function_privilege('cashless_app', 'grant_edge_authority(uuid,
 -- 6. Création d'un grand livre en EDGE (interfaces.md §1.4 bis) : déclencheur BEFORE INSERT sur ledger ------------
 -- Interrupteur : A fermé (ligne enabled = false), B sans ligne ; puis ouvert pour A seulement.
 UPDATE gateway_v2_switch SET enabled = false WHERE operator_id = pg_temp.id('103a01');
+\ir _platform_party.sql
 CREATE FUNCTION pg_temp.ins(p_op text, p_scope text, p_auth text, p_gw text) RETURNS void LANGUAGE sql AS
   $$ INSERT INTO ledger (operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id, debit_authority,
                          authority_epoch, edge_gateway_id)
-     VALUES (pg_temp.id(p_op), 'EVENT', pg_temp.id(p_scope), 'XOF', pg_temp.id(CASE p_op WHEN '103a01' THEN '103b01'
-             ELSE '103b02' END), pg_temp.id(CASE p_op WHEN '103a01' THEN '103b01' ELSE '103b02' END), p_auth,
+     VALUES (pg_temp.id(p_op), 'EVENT', pg_temp.id(p_scope), 'XOF', pg_temp.plt(), pg_temp.plt(), p_auth,
              CASE p_auth WHEN 'EDGE' THEN 5 ELSE 0 END, CASE p_gw WHEN '' THEN NULL ELSE pg_temp.id(p_gw) END) $$;
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id, funds_holder, status)
 SELECT pg_temp.id(e), pg_temp.id(o), pg_temp.id(g), 'Evénement ' || e, 'XOF', 'Africa/Dakar',
@@ -161,14 +161,14 @@ SET LOCAL ROLE cashless_app;
 SELECT pg_temp.a();
 SELECT throws_ok($$INSERT INTO ledger (operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id,
     debit_authority, authority_epoch) VALUES (pg_temp.id('103a01'), 'EVENT', pg_temp.id('103d13'), 'XOF',
-    pg_temp.id('103b01'), pg_temp.id('103b01'), 'EDGE', 5)$$, 'CL070', 'Passerelle locale reportée en V2 (ADR-304)',
+    pg_temp.plt(), pg_temp.plt(), 'EDGE', 5)$$, 'CL070', 'Passerelle locale reportée en V2 (ADR-304)',
   'ledger EDGE par cashless_app, fermé : CL070');
 SELECT throws_ok($$INSERT INTO ledger (operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id,
     edge_gateway_id) VALUES (pg_temp.id('103a01'), 'EVENT', pg_temp.id('103d13'), 'XOF',
-    pg_temp.id('103b01'), pg_temp.id('103b01'), pg_temp.id('103e01'))$$, 'CL070', NULL,
+    pg_temp.plt(), pg_temp.plt(), pg_temp.id('103e01'))$$, 'CL070', NULL,
   'ledger avec edge_gateway_id par cashless_app, fermé : CL070');
 SELECT lives_ok($$INSERT INTO ledger (operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id)
-    VALUES (pg_temp.id('103a01'), 'EVENT', pg_temp.id('103d13'), 'XOF', pg_temp.id('103b01'), pg_temp.id('103b01'))$$,
+    VALUES (pg_temp.id('103a01'), 'EVENT', pg_temp.id('103d13'), 'XOF', pg_temp.plt(), pg_temp.plt())$$,
   'ledger CENTRAL par cashless_app : accepté');
 RESET ROLE;
 UPDATE gateway_v2_switch SET enabled = true WHERE operator_id = pg_temp.id('103a01');

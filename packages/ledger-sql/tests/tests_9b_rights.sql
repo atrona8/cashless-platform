@@ -28,14 +28,16 @@ INSERT INTO party (id, kind, operator_id, legal_name) VALUES
  (pg_temp.id('9bb002'), 'ORGANIZER', pg_temp.id('9ba002'), 'Org B');
 INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination)
 VALUES (pg_temp.id('9bd001'), 'SN', 960096, '2026-01-01', 'ORGANIZER');
+\ir _platform_party.sql
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id) VALUES
- (pg_temp.id('9bc001'), pg_temp.id('9ba001'), 'ORGANIZER', gen_random_uuid(), 'XOF', pg_temp.id('9bb001'), pg_temp.id('9bb001')),
- (pg_temp.id('9bc002'), pg_temp.id('9ba002'), 'ORGANIZER', gen_random_uuid(), 'XOF', pg_temp.id('9bb002'), pg_temp.id('9bb002'));
-INSERT INTO account (id, operator_id, ledger_id, code, family, purpose, normal_side, hot, allow_negative) VALUES
- (pg_temp.id('9be001'), pg_temp.id('9ba001'), pg_temp.id('9bc001'), 'A-BANQUE', 'ASSET', 'BANK', 'D', false, false),
- (pg_temp.id('9be002'), pg_temp.id('9ba001'), pg_temp.id('9bc001'), 'L-DROITS', 'CLAIM', 'MERCHANT', 'C', false, false),
- (pg_temp.id('9be011'), pg_temp.id('9ba002'), pg_temp.id('9bc002'), 'A-BANQUE', 'ASSET', 'BANK', 'D', false, false),
- (pg_temp.id('9be012'), pg_temp.id('9ba002'), pg_temp.id('9bc002'), 'L-DROITS', 'CLAIM', 'MERCHANT', 'C', false, false);
+ (pg_temp.id('9bc001'), pg_temp.id('9ba001'), 'ORGANIZER', gen_random_uuid(), 'XOF', pg_temp.plt(), pg_temp.plt()),
+ (pg_temp.id('9bc002'), pg_temp.id('9ba002'), 'ORGANIZER', gen_random_uuid(), 'XOF', pg_temp.plt(), pg_temp.plt());
+INSERT INTO account (id, operator_id, ledger_id, code, family, purpose, normal_side, hot, allow_negative,
+                     owner_party_id) VALUES
+ (pg_temp.id('9be001'), pg_temp.id('9ba001'), pg_temp.id('9bc001'), 'A-BANQUE', 'ASSET', 'BANK', 'D', false, false, pg_temp.plt()),
+ (pg_temp.id('9be002'), pg_temp.id('9ba001'), pg_temp.id('9bc001'), 'L-DROITS', 'CLAIM', 'MERCHANT', 'C', false, false, NULL),
+ (pg_temp.id('9be011'), pg_temp.id('9ba002'), pg_temp.id('9bc002'), 'A-BANQUE', 'ASSET', 'BANK', 'D', false, false, pg_temp.plt()),
+ (pg_temp.id('9be012'), pg_temp.id('9ba002'), pg_temp.id('9bc002'), 'L-DROITS', 'CLAIM', 'MERCHANT', 'C', false, false, NULL);
 INSERT INTO journal_transaction (id, operator_id, ledger_id, type, idempotency_key, request_hash, occurred_at, recorded_at, source)
 SELECT pg_temp.id(t), pg_temp.id(o), pg_temp.id(l), 'TOPUP', 'k9b:' || t, 'h', now(), now() - interval '1 hour', 'ONLINE'
   FROM (VALUES ('9bf001', '9ba001', '9bc001'), ('9bf002', '9ba002', '9bc002')) x(t, o, l);

@@ -130,7 +130,9 @@ SELECT is((SELECT coalesce(string_agg(c.relname, ' ' ORDER BY c.relname), '') FR
  'cash_session_other_count',
 -- 0138 : mission RS, WP05 (lecture sans object_key, aucun droit sur receipt_upload : bornés par
 -- tests_receipts_gaps_loss.sql)
-'receipt_photo', 'receipt_upload'])), '',
+'receipt_photo', 'receipt_upload',
+-- 0148 : mission MU, WP08 (SELECT seul à cashless_app : borné par tests_psp_settlement.sql)
+'psp_settlement'])), '',
   'aucune table de public hors de la liste d''avant 0043 et des dix tables de la mission');
 SELECT is((SELECT count(*)::int FROM new_tables n JOIN pg_class c ON c.relname = n.t
             AND c.relnamespace = 'public'::regnamespace), 10, 'les dix tables nouvelles existent');

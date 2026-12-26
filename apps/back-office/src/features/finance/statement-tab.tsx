@@ -72,8 +72,6 @@ export function StatementTab({ event }: { event: FinanceEvent }) {
   const closing = q.data?.pages[0]?.closing_balance;
 
   const typeLabel = (type: string) => {
-    // Modèle `PLATFORM` : une recharge est l'argent reçu converti en UV (écriture `C-CONVERSION`).
-    if (type === 'TOPUP' && event.funds_model === 'PLATFORM') return t('statement.type.TOPUP.uv');
     const label = t(`statement.type.${type}`);
     return label === `statement.type.${type}` ? type : label;
   };
@@ -129,7 +127,8 @@ export function StatementTab({ event }: { event: FinanceEvent }) {
                 key: 'type',
                 header: t('statement.type'),
                 cell: (l) =>
-                  l.type === 'TOPUP' && event.funds_model === 'PLATFORM' ? (
+                  // Une recharge est l'argent reçu converti en UV (écriture `C-CONVERSION`).
+                  l.type === 'TOPUP' ? (
                     <PaymentMethodBadge kind="UV" label={typeLabel(l.type)} />
                   ) : (
                     typeLabel(l.type)

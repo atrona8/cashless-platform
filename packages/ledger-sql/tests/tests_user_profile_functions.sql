@@ -77,16 +77,17 @@ INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, juri
   pg_temp.id('3c02'), 'ORGANIZER', 'LIVE', NULL),
  (pg_temp.id('3e04'), pg_temp.id('3a02'), pg_temp.id('3b02'), 'Festival B', 'XOF', 'Africa/Dakar',
   pg_temp.id('3c03'), 'ORGANIZER', 'LIVE', '2026-06-15 12:00:00+00');
+\ir _platform_party.sql
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id)
 VALUES
- (pg_temp.id('3d01'), pg_temp.id('3a01'), 'EVENT', pg_temp.id('3e01'), 'XOF', pg_temp.id('3b01'),
-  pg_temp.id('3b01')),
- (pg_temp.id('3d02'), pg_temp.id('3a01'), 'EVENT', pg_temp.id('3e02'), 'XOF', pg_temp.id('3b01'),
-  pg_temp.id('3b01')),
- (pg_temp.id('3d03'), pg_temp.id('3a01'), 'EVENT', pg_temp.id('3e03'), 'XOF', pg_temp.id('3b01'),
-  pg_temp.id('3b01')),
- (pg_temp.id('3d04'), pg_temp.id('3a02'), 'EVENT', pg_temp.id('3e04'), 'XOF', pg_temp.id('3b02'),
-  pg_temp.id('3b02'));
+ (pg_temp.id('3d01'), pg_temp.id('3a01'), 'EVENT', pg_temp.id('3e01'), 'XOF', pg_temp.plt(),
+  pg_temp.plt()),
+ (pg_temp.id('3d02'), pg_temp.id('3a01'), 'EVENT', pg_temp.id('3e02'), 'XOF', pg_temp.plt(),
+  pg_temp.plt()),
+ (pg_temp.id('3d03'), pg_temp.id('3a01'), 'EVENT', pg_temp.id('3e03'), 'XOF', pg_temp.plt(),
+  pg_temp.plt()),
+ (pg_temp.id('3d04'), pg_temp.id('3a02'), 'EVENT', pg_temp.id('3e04'), 'XOF', pg_temp.plt(),
+  pg_temp.plt());
 
 -- Statistiques : population de l'événement 3e01 (date de référence 2026-06-15).
 SELECT pg_temp.mkcust(i, pg_temp.id('3a01'), pg_temp.id('3d01'), DATE '2004-01-01', 'FEMALE')

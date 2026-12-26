@@ -51,11 +51,12 @@ INSERT INTO tag_key (operator_id, key_index, kms_key_ref, status) VALUES
 -- Lot de B (isolation) et bracelet de B.
 INSERT INTO media_batch (id, operator_id, organizer_id, kind, quantity, key_index) VALUES
  (pg_temp.id('91b9001'), pg_temp.id('91a002'), pg_temp.id('91b011'), 'PUBLIC', 5, 1);
+\ir _platform_party.sql
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id) VALUES
  (pg_temp.id('91cc01'), pg_temp.id('91a001'), 'EVENT', pg_temp.id('91d001'), 'XOF',
-  pg_temp.id('91b001'), pg_temp.id('91b001')),
+  pg_temp.plt(), pg_temp.plt()),
  (pg_temp.id('91cc11'), pg_temp.id('91a002'), 'EVENT', pg_temp.id('91d011'), 'XOF',
-  pg_temp.id('91b011'), pg_temp.id('91b011'));
+  pg_temp.plt(), pg_temp.plt());
 INSERT INTO wallet (id, operator_id, ledger_id) VALUES
  (pg_temp.id('91cb01'), pg_temp.id('91a001'), pg_temp.id('91cc01')),
  (pg_temp.id('91cb02'), pg_temp.id('91a001'), pg_temp.id('91cc01')),

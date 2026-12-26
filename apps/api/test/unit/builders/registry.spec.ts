@@ -44,7 +44,6 @@ const run = <P>(
 ): Plan =>
   plan(command(no, payload, { type, ...extra }) as LedgerCommand, {
     config,
-    fundsModel: 'LEGACY',
     ...(balancesOf ? { balances: walletBalancesBefore(no, balancesOf) } : {}),
     original: originalLines(15),
   });
@@ -67,9 +66,9 @@ const SAMPLES: Record<TransactionType, () => Plan> = {
     run(10, 'PURCHASE', { walletId: 'W01', participationId: 'FOOD', amount: 6000n }, {}, 'W01'),
   REVERSAL: () => run(16, 'REVERSAL', {}, { reversesId: 'tx-15' }),
   PITCH_FEE: () =>
-    run(30, 'PITCH_FEE', { items: [{ participationId: 'FOOD', mode: 'DEDUCT_OR_DEBT' }] }),
-  OPERATOR_FEE: () => run(31, 'OPERATOR_FEE', { bases: { TOPUP_AMOUNT: 100_000n, PER_MEDIA: 6n } }),
-  PLATFORM_FEE: () => run(32, 'PLATFORM_FEE', { operatorFeeHt: 5085n }),
+    run(33, 'PITCH_FEE', { items: [{ participationId: 'FOOD', mode: 'DEDUCT_OR_DEBT' }] }),
+  OPERATOR_FEE: () => run(34, 'OPERATOR_FEE', { bases: { TOPUP_AMOUNT: 100_000n, PER_MEDIA: 6n } }),
+  PLATFORM_FEE: () => run(35, 'PLATFORM_FEE', { operatorFeeHt: 5085n }),
   ANOMALY_RESOLUTION: () => run(25, 'ANOMALY_RESOLUTION', { amount: 3000n }, TWO_PEOPLE),
   CASH_CLOSE: () =>
     run(24, 'CASH_CLOSE', { cashDesk: 'C1', counted: 36_800n, expected: 37_000n }, TWO_PEOPLE),
@@ -82,12 +81,26 @@ const SAMPLES: Record<TransactionType, () => Plan> = {
       wallets: [{ walletId: 'W01', paid: 9000n }],
     }),
   PAYOUT_INITIATED: () =>
-    run(noOfKey('payout-batch:2027-02-16'), 'PAYOUT_INITIATED', {
-      payouts: [{ beneficiary: 'ORGANIZER', amount: 100n }],
-    }),
+    run(
+      noOfKey('payout-batch:2027-02-16'),
+      'PAYOUT_INITIATED',
+      { payouts: [{ beneficiary: 'ORGANIZER', amount: 100n }] },
+      TWO_PEOPLE,
+    ),
   PAYOUT_CONFIRMED: () =>
-    run(noOfKey('bank:PAY-1007'), 'PAYOUT_CONFIRMED', { amount: 100n, moneyAccount: 'A-BANQUE' }),
-  PAYOUT_FAILED: () => run(35, 'PAYOUT_FAILED', { amount: 100n, beneficiary: 'ORGANIZER' }),
+    run(
+      noOfKey('bank:PAY-1007'),
+      'PAYOUT_CONFIRMED',
+      { amount: 100n, moneyAccount: 'A-BANQUE' },
+      TWO_PEOPLE,
+    ),
+  PAYOUT_FAILED: () =>
+    run(
+      noOfKey('bank:PAY-1008'),
+      'PAYOUT_FAILED',
+      { amount: 100n, beneficiary: 'ORGANIZER' },
+      TWO_PEOPLE,
+    ),
   ADJUSTMENT: () =>
     run(
       25,
@@ -101,14 +114,13 @@ const SAMPLES: Record<TransactionType, () => Plan> = {
       { ...TWO_PEOPLE, metadata: { reason: 'test' } },
     ),
   MERCHANT_DEBT_TRANSFER: () =>
-    run(30, 'MERCHANT_DEBT_TRANSFER', { participationId: 'TEE', merchantBalance: -1n }),
-  DESK_DEBT_TO_OPERATOR: () => run(31, 'DESK_DEBT_TO_OPERATOR', { amount: 1n }, TWO_PEOPLE),
+    run(33, 'MERCHANT_DEBT_TRANSFER', { participationId: 'TEE', merchantBalance: -1n }),
+  DESK_DEBT_TO_OPERATOR: () => run(34, 'DESK_DEBT_TO_OPERATOR', { amount: 1n }, TWO_PEOPLE),
   TOPUP_OTHER: () =>
     plan(
       command(4, { walletId: 'W04', otherMethod: 'WAVE', amount: 1n }, { type: 'TOPUP_OTHER' }),
       {
         config,
-        fundsModel: 'PLATFORM',
       },
     ),
 };

@@ -78,7 +78,12 @@ describe('correspondance comptable et export comptable', () => {
       valid_from: '2026-01-01',
       mappings: [
         // Exemple indicatif de SPECIFICATION §12.3 (à valider, OP-N3) : jamais livré par le code.
-        { purpose: 'PSP', transaction_type: 'TOPUP', debit_account: '521', credit_account: '4191' },
+        {
+          purpose: 'ORG_FPSP',
+          transaction_type: 'TOPUP',
+          debit_account: '521',
+          credit_account: '4191',
+        },
         {
           purpose: 'CASH_DESK',
           transaction_type: 'TOPUP_CASH',
@@ -108,10 +113,10 @@ describe('correspondance comptable et export comptable', () => {
         ...v1,
         entity_party_id: org,
         valid_from: '2026-12-11',
-        // Une version est COMPLÈTE : elle reprend les lignes inchangées et ne change que PSP / TOPUP.
+        // Une version est COMPLÈTE : elle reprend les lignes inchangées et ne change que ORG_FPSP / TOPUP.
         mappings: [
           {
-            purpose: 'PSP',
+            purpose: 'ORG_FPSP',
             transaction_type: 'TOPUP',
             debit_account: '5211',
             credit_account: '4192',
@@ -260,7 +265,7 @@ describe('correspondance comptable et export comptable', () => {
       );
       expect(heads).toHaveLength(unmappedPairs.size);
       // Les couples mappés ne sont pas listés comme non mappés ; ORG_COM l'est pour tous les types.
-      expect(unmappedPairs.has('PSP|TOPUP')).toBe(false);
+      expect(unmappedPairs.has('ORG_FPSP|TOPUP')).toBe(false);
       expect(unmappedPairs.has('ORG_COM|PURCHASE')).toBe(false);
       // Équilibre réel : par transaction et par sens (D/C), la somme exportée égale celle des écritures de
       // l'entité au grand livre ; une écriture omise, ou un sens inversé, change au moins une somme.
@@ -295,10 +300,10 @@ describe('correspondance comptable et export comptable', () => {
     it('FR-023 : chaque écriture reçoit les comptes de la version en vigueur à sa date ; les anciennes gardent l’ancienne', async () => {
       const { rows } = await csv(org);
       const topups = rows.filter(
-        (r) => r.ligne === 'ECRITURE' && r.transaction_type === 'TOPUP' && r.purpose === 'PSP',
+        (r) => r.ligne === 'ECRITURE' && r.transaction_type === 'TOPUP' && r.purpose === 'ORG_FPSP',
       );
-      // T1 le 2026-12-01 (version 1) ; T2 et T3 le 2026-12-11 (version 2, valide dès ce jour). Chaque recharge
-      // compte deux écritures sur le compte du canal (montant et frais) : mêmes comptes légaux.
+      // T1 le 2026-12-01 (version 1) ; T2 et T3 le 2026-12-11 (version 2, valide dès ce jour). Chaque
+      // recharge compte une écriture de frais PSP à la charge de l'organisateur.
       const byDate = new Map<string, Set<string>>();
       for (const r of topups)
         byDate.set(
@@ -309,7 +314,10 @@ describe('correspondance comptable et export comptable', () => {
         ['2026-12-01', ['521/4191']],
         ['2026-12-11', ['5211/4192']],
       ]);
-      expect(topups).toHaveLength(6);
+      expect(topups).toHaveLength(3);
+      // Modèle unique (ADR-313) : la banque et les comptes PSP sont à la plateforme, jamais dans
+      // l'export de l'organisateur.
+      expect(rows.filter((r) => r.purpose === 'PSP' || r.purpose === 'BANK')).toEqual([]);
       const cash = rows.filter(
         (r) =>
           r.ligne === 'ECRITURE' &&

@@ -1330,11 +1330,14 @@ GRANT EXECUTE ON FUNCTION gateway_v2_any_enabled() TO cashless_edge;
 -- en tête : date d'ouverture du passage en créance, lecture du seul réglage de délai). ledger_desk_holder (INVOKER)
 -- n'est appelée que par open_cash_session (SECURITY DEFINER) : elle n'est accordée à personne.
 -- Les fonctions create_payout_batch et settle_payout gardent leur droit (§12a), sans élargissement.
+-- 0147 (ADR-431) : operator_payout_justification_detail, mêmes droits que la vue dont elle part.
 -- -----------------------------------------------------------------------------------------------
 REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON
-  platform_cash_position, desk_debt, issuance_coverage, operator_payout_justification FROM cashless_app;
+  platform_cash_position, desk_debt, issuance_coverage, operator_payout_justification,
+  operator_payout_justification_detail FROM cashless_app;
 GRANT SELECT ON
-  platform_cash_position, desk_debt, issuance_coverage, operator_payout_justification TO cashless_app;
+  platform_cash_position, desk_debt, issuance_coverage, operator_payout_justification,
+  operator_payout_justification_detail TO cashless_app;
 GRANT EXECUTE ON FUNCTION check_issuance_coverage(uuid), desk_debt_writeoff_open_at(uuid) TO cashless_app;
 -- 0109 : seul cashless_app exécute la fonction DEFINER (REVOKE FROM PUBLIC dans la migration).
 
@@ -1639,3 +1642,16 @@ REVOKE ALL ON FUNCTION
   enrollment_code_limit(bytea), ops_enrollment_failure_alerts(timestamptz)
   FROM PUBLIC, cashless_app, cashless_platform, cashless_maint;
 GRANT EXECUTE ON FUNCTION ops_enrollment_failure_alerts(timestamptz) TO cashless_maint;
+
+-- --------------------------------------------------------------------------------------------
+-- 31. Mission MU, lot WP08, migration 0148 ; ADR-429. Rejouable.
+-- A FAIRE RELIRE PAR UNE PERSONNE (droits de la base, argent).
+-- cashless_app : SELECT seul sur psp_settlement (roles.sql rend INSERT et UPDATE à chaque rejeu :
+-- retirés ici) et EXECUTE de record_psp_settlement. Aucun autre rôle n'a de droit.
+-- --------------------------------------------------------------------------------------------
+REVOKE ALL ON psp_settlement FROM PUBLIC, cashless_app, cashless_platform, cashless_maint;
+GRANT SELECT ON psp_settlement TO cashless_app;
+REVOKE ALL ON FUNCTION record_psp_settlement(uuid, text, bigint, text, uuid, uuid)
+  FROM PUBLIC, cashless_app, cashless_platform, cashless_maint;
+GRANT EXECUTE ON FUNCTION record_psp_settlement(uuid, text, bigint, text, uuid, uuid)
+  TO cashless_app;

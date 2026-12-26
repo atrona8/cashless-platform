@@ -53,9 +53,10 @@ VALUES (pg_temp.id('97a041'), 'SN', 970001, '2026-01-01', 'ORGANIZER');
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id, funds_holder)
 VALUES (pg_temp.id('97a061'), pg_temp.id('97a001'), pg_temp.id('97a011'), 'Événement A', 'XOF',
         'Africa/Dakar', pg_temp.id('97a041'), 'ORGANIZER');
+\ir _platform_party.sql
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id)
 VALUES (pg_temp.id('97a071'), pg_temp.id('97a001'), 'EVENT', pg_temp.id('97a061'), 'XOF',
-        pg_temp.id('97a011'), pg_temp.id('97a011'));
+        pg_temp.plt(), pg_temp.plt());
 INSERT INTO tag_key (operator_id, key_index, kms_key_ref) VALUES
  (pg_temp.id('97a001'), 1, 'test:hmac-a'), (pg_temp.id('97a002'), 1, 'test:hmac-b');
 -- bP (PUBLIC, 6) ; bS (STAFF) ; bC (PUBLIC, sera clos) ; bQ (PUBLIC, 4, autre lot du même prestataire) ; bB (B).

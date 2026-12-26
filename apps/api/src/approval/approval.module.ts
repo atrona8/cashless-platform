@@ -3,6 +3,7 @@
 import { Global, Module } from '@nestjs/common';
 import { OnsiteApprovalModule } from './onsite/onsite-approval.module';
 import { ApprovalActionRegistry } from './action-registry';
+import { ApprovalTargets, PlatformApprovalGuard } from './approval-target';
 import { ApprovalController } from './approval.controller';
 import { ApprovalService } from './approval.service';
 
@@ -10,7 +11,7 @@ import { ApprovalService } from './approval.service';
 @Module({
   imports: [OnsiteApprovalModule],
   controllers: [ApprovalController],
-  providers: [ApprovalActionRegistry, ApprovalService],
+  providers: [ApprovalActionRegistry, ApprovalService, ApprovalTargets, PlatformApprovalGuard],
   exports: [ApprovalActionRegistry, ApprovalService],
 })
 export class ApprovalModule {}

@@ -14,6 +14,7 @@ import {
   type EdgeWorld,
   type Reply,
 } from '../../../support/edge-fixtures';
+import { fundWallet } from '../../../support/conforming-ledger';
 
 export interface SendOptions {
   client?: ClientCert;
@@ -347,15 +348,10 @@ export async function topup(
   wallet: SeededWallet,
   amount: number,
 ): Promise<void> {
-  await db.query(`SELECT set_config('app.operator_id', $1, false)`, [world.operatorId]);
-  await db.query(`SELECT post_transaction($1, 'TOPUP', $2, now(), 'BATCH', $3::jsonb)`, [
-    gw.ledgerId,
-    `fund-${randomUUID()}`,
-    JSON.stringify([
-      { account_id: wallet.paidAccount, amount: -amount },
-      { account_id: wallet.bankAccount, amount },
-    ]),
-  ]);
+  await fundWallet(db, gw.ledgerId, wallet.paidAccount, amount, {
+    source: 'BATCH',
+    idempotencyKey: `fund-${randomUUID()}`,
+  });
 }
 
 /** Crédit promotionnel : ne touche pas le compte `A-BANQUE` (deux sessions ouvertes ne se bloquent pas). */

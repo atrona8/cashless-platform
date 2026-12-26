@@ -222,7 +222,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N228 | `ledger/builders/closing/fees.ts` : variante `regularization` sans appelant (code mort gardé, mission B) | Non | Non | Mission qui retire `NET_OF_REFUNDS` du contrat (OP-N229) |
 | OP-N229 | Restes du contrat non listés dans `api-changes.md` : étiquette « App client », texte de `personal_phone`, règle `PER_REFUND`, valeur `NET_OF_REFUNDS`, commentaires `REFUND_WINDOW` de `shared-rules` (mission B) | Non | Non | Porteur ; mission D pour `personal_phone` et « App client » |
 | OP-N236 | Mission J : la plateforme détient l'argent de tous les événements, de tous les prestataires (concentration) ; séparation par grand livre d'événement et contrôle de couverture seulement, pas de compte cantonné (ADR-313) | Non | **Oui** (avec OP-B3 : avis écrit du juriste, compte cantonné à étudier) | Porteur, avec le juriste et la banque |
-| OP-N237 | Mission J : aucun accès HTTP d'un `PLATFORM_ADMIN` aux prestataires (passage en créance, justificatif de versement, configuration PSP plateforme) : droit prévu, non servi (ADR-315). **Lecture de la dette du guichet ouverte le 11/12/2026 (ADR-350, `getOperatorDeskDebt`)** ; **versement et justificatif ouverts le 22/12/2026** par la mission RS (WP15, ADR-413 ; `payout-schedule.spec.ts`, `operator-payout.spec.ts`). **Reste** : passage en créance (`requestDeskDebtWriteoff`, 403) et configuration PSP au titulaire plateforme | Non | **Oui** (avec OP-B3, pour exploiter le modèle `PLATFORM`) ; décision du porteur du 04/12/2026 | Porteur ; mission d'accès de la plateforme aux prestataires |
+| OP-N237 | Mission J : aucun accès HTTP d'un `PLATFORM_ADMIN` aux prestataires (passage en créance, justificatif de versement, configuration PSP plateforme) : droit prévu, non servi (ADR-315). **Lecture de la dette du guichet ouverte le 11/12/2026 (ADR-350, `getOperatorDeskDebt`)** ; **versement et justificatif ouverts le 22/12/2026** par la mission RS (WP15, ADR-413 ; `payout-schedule.spec.ts`, `operator-payout.spec.ts`). **virement PSP → banque ouvert le 25/12/2026** par la mission MU (ADR-429 ; `psp-settlement.spec.ts`). **Reste** : passage en créance (`requestDeskDebtWriteoff`, 403) et configuration PSP au titulaire plateforme | Non | **Oui** (avec OP-B3, pour exploiter le modèle `PLATFORM`) ; décision du porteur du 04/12/2026 | Porteur ; mission d'accès de la plateforme aux prestataires |
 | OP-N238 | Mission J : `/platform/cash-position` renvoie 409 s'il y a plusieurs devises, contre « une position par devise, aucun refus » (spec J) | Non | Non | Porteur (décision à demander) |
 | OP-N239 | Mission J : l'export comptable ne traite pas la plateforme comme entité exportable (404) | Non | Non | Porteur ; mission des exports |
 | OP-N240 | Mission J : le relevé CSV du festivalier ne montre qu'une ligne par recharge (les deux temps de la conversion sont dans les lignes du grand livre) | Non | Non | Porteur (décision à demander) |
@@ -372,6 +372,8 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N384 | Mission RS (WP10, ADR-420) : **argent reçu après une perte confirmée** : le rapprochement est refusé et signalé, mais la perte reste écrite, à la charge du payeur, faute d'annulation de perte | Non | Oui | Mission PE (annulation d'une perte à deux personnes), avant le premier événement `PLATFORM` réel |
 | OP-N385 | Mission RS (WP19, ADR-422) : **comptage d'une caisse sans les preuves du terminal**, au back-office, quand le terminal est révoqué : seule la connexion du superviseur prouve la saisie. Bornes testées : terminal révoqué seulement, `SUPERVISOR` de l'événement, un autre superviseur ferme, montant attendu jamais montré, audit `terminal_revoked` ; accepté le 22/12/2026. Écran livré le 22/12/2026 (page de la session de caisse) | Non | Oui | Mission **HE**, à revoir après le premier événement réel (nombre de comptages de ce type au journal d'audit) |
 | OP-N386 | Mission RS (ADR-426) : **perte confirmée avant le rapprochement des autres achats** de la même session et du même moyen, quand la fermeture avait un manque : le plafond ne connaît que les rapprochements déjà faits, le payeur peut être chargé en trop. **Tranché par le porteur le 23/12/2026 (ADR-427) : ces achats sont d'abord rapprochés ; à coder.** À régler à la spécification : deux achats jamais reçus dans la même caisse ne doivent pas se bloquer l'un l'autre. Borne testée : jamais plus que le total déclaré (`tests_cash_close_by_method.sql`) | Non | Oui | Mission PE (avec OP-N384), avant le premier événement `PLATFORM` réel |
+| OP-N387 | **Levé le 25/12/2026** (mission MU, WP08, WP10, WP11, WP14 ; `tests_psp_settlement.sql`, `psp-settlement.spec.ts`, `psp-settlement-journey.spec.ts`). Constat du 24/12/2026 (mission MU) : **aucune opération n'enregistre le virement d'un PSP vers la banque** (`PSP_SETTLEMENT`, SPEC §5.4). Seul l'outil d'activité simulée l'écrit, par accès direct au moteur. L'argent reçu par carte reste compté chez le PSP et ne peut pas être versé | Non | Non | Suites : OP-N395, OP-N397, OP-N398 |
+| OP-N388 | Écart accepté le 24/12/2026 (mission MU, ADR-430) : un `PLATFORM_ADMIN` atteint une demande d'approbation rattachée à un prestataire, **pour la seule action `PSP_SETTLEMENT`**, avec connexion récente. Risque : un défaut du filtre ouvrirait d'autres demandes. Un test de refus par autre action borne l'écart | Non | Oui | Mission **MU**, lot WP10. Levée : tests de refus verts et relecture par une personne. **Au 25/12/2026** : tests verts (`psp-settlement-access.spec.ts`), relecture par une personne non faite, donc **ouvert** |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4449,6 +4451,10 @@ valide, le bloque et en saisit le résultat ; chaque lecture chez un prestataire
 `payout-schedule.spec.ts`, `operator-payout.spec.ts`. **Restent** les effets (1), passage en créance (403), et (3), configuration PSP
 au titulaire plateforme : la production reste bloquée par ce point.
 
+**Mission MU (25/12/2026).** Le virement d'un PSP vers la banque est servi à la plateforme (ADR-429, ADR-430 ;
+`psp-settlement.spec.ts`), pour cette seule action. Les effets (1) et (3) restent ouverts ; la suspension d'une configuration PSP de
+la plateforme les rejoint (OP-N392, ADR-432, mission HE).
+
 ### OP-N238 — `/platform/cash-position` : 409 s'il y a plusieurs devises (4 décembre 2026)
 
 Mission J, relecture de WP08. Le contrat ne décrit qu'une devise par réponse ; le serveur refuse
@@ -5226,3 +5232,83 @@ au §5.7, vocabulaire du remboursement retiré de `sync_protocol.md`. Restent à
 - **OP-N366, annulation et statut de l'événement.** Conseil : `LIVE` et `CLOSING` (aligné sur §12.1), refus dès
   `RECONCILING` sauf les annulations venues d'une synchronisation, demande du terminal acceptée aussi en `CLOSING`.
   Autres choix : `LIVE` seul, ou jusqu'à `RECONCILING`.
+
+### Mission MU : constat du scénario de référence (24/12/2026)
+
+- **OP-N389, justificatif d'un versement refait après un échec.** **Levé le 25/12/2026** (WP07, WP09 ;
+  `payout-justification-retry.spec.ts`). **Tranché par le porteur le
+  24/12/2026 (ADR-431), précisé le 25/12 : nouvelle vue de lecture, dans MU, lots WP07 et WP09.** Quand le versement
+  unique au prestataire échoue (`PAYOUT_FAILED`), `settle_payout` recrédite tout le montant sur `L-OPE-VERS`. Le versement
+  refait a le bon montant, mais son justificatif tient en une ligne : le détail par partie (§11.4) ne se lit plus que sur
+  le versement échoué. Constaté dans le scénario (99 608, 17 lignes puis une seule), confirmé par le relecteur de WP06.
+  Antérieur à MU (`0089_payout_failed_second_person.sql`, `0108_platform_views_payout.sql`, `0140_payout_schedule.sql`).
+  Aucun montant faux, aucun droit élargi.
+- **OP-N390, `idempotency.spec` instable quand l'horloge de la base recule.** Ouvert, sans urgence, test seul. La route de
+  test (`test-route.module.ts`) date sa version de configuration à `now()` ; si l'horloge du poste recule entre deux
+  écritures (0,1 à 0,2 s mesurées), `config_version_assign` refuse la seconde en `CL001` (422). Établi par le relecteur de
+  WP04, antérieur à MU. La production n'est pas touchée : `cascade.service.ts` prend au plus tôt la date de la version
+  précédente, et la date d'un contrat est saisie. À faire hors de MU : dater la route de test de la même façon.
+- **OP-N391, l'organisateur lit la demande d'approbation d'un versement.** **Levé le 25/12/2026** (WP09 ;
+  `payout-mixed-visibility.spec.ts` : 404, absente de sa liste). Constat d'origine : Un `ORGANIZER_ADMIN`
+  reçoit 200 sur `GET /approval-requests/{id}` et dans la liste pour un lot vers la redevance ou le compte légal : montants,
+  moyens, bénéficiaires, IBAN et numéro masqués. Il ne peut pas décider. SPEC §11.4 l'écarte des versements. Cause :
+  `PAYOUT_ROLES` (`payout-action.ts`) admet encore son rôle, et `canSee` (`approval.service.ts`) ne regarde que ce rôle.
+  Antérieur à MU (OP-N160 b, limité alors aux lots mixtes). Correction : retirer le rôle, donc réduction de droits.
+- **OP-N392, personne ne peut suspendre une configuration PSP de la plateforme.** **Tranché par le porteur le
+  24/12/2026 (ADR-432) : ouvert par la mission HE, avec la création et l'activation, avant le premier événement réel.**
+  `requestPspConfigurationChange` répond 403 à un `OPERATOR_ADMIN` (« exige un `PLATFORM_ADMIN` ») et 403 à un
+  `PLATFORM_ADMIN` (action réservée au rôle de prestataire) ; la base refuse qu'une personne cumule les deux
+  (`role_assignment_guard`, `0128`). Seul un accès direct à la base le permet. Risque : un compte PSP compromis ne se coupe
+  pas depuis l'application, alors que tous les événements du modèle unique utilisent ces comptes. Antérieur à MU ; la
+  création et l'activation ont la même limite (OP-N237, mission HE).
+- **OP-N393, la règle des deux personnes en base croit les identités données par l'API.** Ouvert, antérieur à MU (même limite
+  qu'OP-N196). Les fonctions de versement refusent un auteur égal au valideur, mais lisent les deux dans leurs paramètres : une
+  session `cashless_app` compromise peut nommer deux administrateurs réels. L'API passe toujours l'identité de la session.
+  Constaté par le relecteur de WP07. Vaut aussi pour le virement PSP (WP08). Même famille, constatée dans WP08 : `cashless_app`
+  peut écrire une `PSP_SETTLEMENT` par `post_transaction`, sans `record_psp_settlement`, donc sans demande ni borne de solde ; il en va
+  de même des autres types, dont `CASH_DEPOSIT`. Renforcement possible : un déclencheur différé qui exige la ligne `psp_settlement`.
+  Aucune mission ne le porte encore ; à placer avant le premier événement réel.
+- **OP-N394, versement préparé et droits qui bougent.** Ouvert, sans urgence, aucun montant faux payé. (a) Si les droits retombent à
+  zéro ou moins, le versement préparé garde son ancien montant ; sa validation est refusée (`CL055`). Antérieur à MU. (b) Si un
+  ajustement manuel consomme le recrédit d'un échec, la vue de détail (ADR-431) garde les lignes du versement échoué et ajoute une
+  ligne `L-OPE-VERS` négative, jusqu'au prochain versement confirmé ; le total reste exact. Constaté par le relecteur de WP07.
+- **OP-N395, un virement PSP mal saisi ne se corrige pas par une opération dédiée.** Ouvert. La ligne `psp_settlement` est immuable et
+  sa référence reste prise. À décider avant le premier événement réel : procédure de correction (par exemple un `ADJUSTMENT` à deux
+  personnes, à vérifier sur `A-BANQUE` et `A-PSP-*`) ou annulation dédiée. Constaté par le relecteur de WP08.
+- **OP-N396, référence bancaire : variantes non reconnues comme doublons.** Ouvert, risque faible. Doubles espaces internes, ponctuation
+  (`VIR-1` et `VIR1`), lettres d'apparence identique, et quelques caractères de format rares passent pour des
+  références différentes. Bornes : deux personnes et solde du PSP. L'unicité vaut par grand livre et par PSP.
+  Formes Unicode NFC et NFD : réglé côté serveur dans WP10 (`37830ddd5`), la base seule les distingue encore.
+- **OP-N397, un virement PSP reçu après la phase de rapprochement ne s'enregistre plus.** Ouvert. `PSP_SETTLEMENT` n'est admis qu'en
+  `LIVE` et `RECONCILING` (statuts inchangés, ADR-429). Un virement arrivé plus tard, ou oublié, resterait hors du grand livre.
+  Procédure à décider avec OP-N395, avant le premier événement réel. Constaté par le relecteur de WP10.
+- **OP-N398, virement PSP impossible depuis l'écran si la plateforme tient plusieurs devises.** Ouvert. `getPlatformCashPosition` rend 409
+  dès que deux devises existent (le contrat décrit une seule devise) : l'écran PLT-13 ne peut plus proposer de PSP ni créer de demande ; la
+  liste et l'approbation restent utilisables. À lever par un solde par grand livre, ajout au contrat à soumettre au porteur, avant tout
+  événement dans une seconde devise. Constaté par l'implémenteur de WP11.
+- **OP-N399, motif d'échec d'un virement PSP en français seulement.** Ouvert, sans risque pour l'argent. Le texte vient du serveur
+  (`psp-settlement-action.ts`) ; l'écran l'affiche tel quel dans les cinq langues. Constaté par l'implémenteur de WP11.
+- **OP-N400, back-office trop large sur un téléphone.** Ouvert, confort. À 390 px, PLT-13 déborde de 89 px ; cause supposée, la coque
+  commune (colonne fixe, sélecteur de langue), non modifiée par MU. Mesure avant MU non faite. Constaté par l'implémenteur de WP11.
+- **OP-N401, reconnexion : une saisie modifiée peut partir sans nouveau clic dans d'autres formulaires.** Ouvert, antérieur à MU. Après
+  `401 REAUTH_REQUIRED`, `useWrite` renvoie la demande dès la fin de la reconnexion, avec la saisie du moment et l'ancienne clé. Lu dans le
+  code pour la demande d'un lot de versements (`batch-request-dialog.tsx`) ; les autres formulaires qui appellent `useWrite` directement
+  (environ 45 fichiers) ne sont pas vérifiés. Corrigé dans WP11 pour le virement PSP et pour les fenêtres bâties sur `WriteDialog`
+  (`4438a9357`). Bornes : la personne vient de se reconnecter, et les droits et la seconde personne restent exigés par le serveur là où ils
+  le sont. Levée proposée : corriger au centre, dans `use-write.ts`. Mission à choisir par le porteur.
+- **OP-N402, deux semis de démonstration écrivent un état que le serveur refuserait.** Ouvert, antérieur à MU, démonstration seulement
+  (refusés en production). `seed-14i-demo.ts` écrit une redevance sans contrepartie, déclencheurs suspendus : le grand livre « Sons du
+  Fleuve 2025 » est déséquilibré de 295 000. `seed-14m-demo.ts` insère trois versements à un commerçant, bénéficiaire retiré par le modèle
+  unique. Les écrans de cette démonstration montrent donc des chiffres faux. À réécrire ou à retirer, au choix du porteur. Constaté par le
+  relecteur de WP12.
+- **OP-N403, la démonstration en ligne refusera MU tant que sa base n'est pas refaite.** Ouvert, à décider par le porteur **avant tout
+  envoi de MU** dans `Regiosis/xaamga-cashless-backoffice` (un envoi sur `main` y déploie la démonstration). Sa mise à jour garde les
+  données, or la migration `0146` refuse une base qui contient l'ancien modèle. Il faut refaire le dump depuis une base régénérée, puis
+  faire recréer la base du serveur par le DevOps (données perdues), alors que le `README.small.md` de ce dépôt interdit
+  `docker compose down -v`. Constaté par l'implémenteur de WP12.
+- **OP-N404, limites du contrôle du schéma consolidé (`check-schema.sh`).** Ouvert, risque faible. (1) Aucune garde n'empêche de viser un
+  serveur partagé ou de production : le contrôle y rejouerait `roles.sql` et `post-roles.sql` et poserait les mots de passe de
+  l'environnement sur les rôles communs. À fermer en priorité (refus hors poste local et CI). (2) Un changement de propriétaire d'une table
+  ou d'une fonction `SECURITY DEFINER` peut passer inaperçu. (3) Le fichier ne contient ni les droits sur la base, ni les attributs et
+  appartenances des rôles. (4) Le mot de passe de la base de développement ou de CI est visible dans la liste des processus. Constaté par
+  le relecteur de WP13.

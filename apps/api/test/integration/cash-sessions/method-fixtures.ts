@@ -50,7 +50,7 @@ export interface MethodWorld {
 export const other = (other_method: string, amount: number) => ({ other_method, amount });
 
 export async function createMethodWorld(): Promise<MethodWorld> {
-  const c = await createCashWorld({ fundsModel: 'PLATFORM' });
+  const c = await createCashWorld({ eventStaff: true });
   const { w, app } = c;
   const [cashier2, supervisor2] = await withOwner(async (db) => {
     const person = (role: 'CASHIER' | 'SUPERVISOR') =>

@@ -77,7 +77,7 @@ export class StatusService {
     }
     if (to === 'SETTLING') {
       const gaps = await this.coverageGaps(client, event);
-      // Aucun grand livre PLATFORM (LEGACY) : aucune condition de plus.
+      // Aucun grand livre : aucune condition de plus.
       if (gaps.length > 0) {
         const unmet = gaps.filter((gap) => gap.gap !== 0n);
         const total = unmet.reduce((sum, gap) => sum + (gap.gap < 0n ? -gap.gap : gap.gap), 0n);

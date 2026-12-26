@@ -44,9 +44,12 @@ export function WriteDialog<T>({
   // `onDone` aussi après une reprise suite à la réauthentification (le retour de `submit` n'y est lu par personne).
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
-  const { state, submit, reauthenticate } = useWrite((key) => run(key, textRef.current.trim()), {
-    onSuccess: (result) => onDoneRef.current(result),
-  });
+  const { state, submit, reauthenticate, abandon } = useWrite(
+    (key) => run(key, textRef.current.trim()),
+    {
+      onSuccess: (result) => onDoneRef.current(result),
+    },
+  );
   const root = useRef<HTMLDivElement>(null);
   const { pending, failure, needsReauth } = state;
 
@@ -102,7 +105,10 @@ export function WriteDialog<T>({
               maxLength={reason.maxLength}
               disabled={pending}
               aria-invalid={localError || Boolean(fieldError)}
-              onChange={(e) => setText(e.target.value)}
+              onChange={(e) => {
+                abandon();
+                setText(e.target.value);
+              }}
             />
             <div
               role={localError || fieldError ? 'alert' : undefined}

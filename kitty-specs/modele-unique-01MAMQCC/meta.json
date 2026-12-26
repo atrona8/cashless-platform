@@ -1,0 +1,37 @@
+{
+  "accept_commit": "bb52f2b0a8d59bd9137ce82fb7b60f6ccfcf9a58",
+  "acceptance_history": [
+    {
+      "accept_commit": "bb52f2b0a8d59bd9137ce82fb7b60f6ccfcf9a58",
+      "acceptance_mode": "local",
+      "accepted_at": "2026-12-26T00:10:51.055321+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "ab85ec3c374ea8beb235f4ec8c09fafbbfc2afa2"
+    }
+  ],
+  "acceptance_mode": "local",
+  "accepted_at": "2026-12-26T00:10:51.055321+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "ab85ec3c374ea8beb235f4ec8c09fafbbfc2afa2",
+  "baseline_merge_commit": "dd3cd332b375196aab0ebbc248f938fabb14e165",
+  "coordination_branch": "kitty/mission-modele-unique-01MAMQCC",
+  "created_at": "2026-12-24T19:10:25.627120+00:00",
+  "flattened": false,
+  "friendly_name": "Modele d'argent unique",
+  "merged_at": "2026-12-26T00:18:23.550348+00:00",
+  "merged_commit": "32a1fdfd73b72d5774015e9ad136db95a1a7828b",
+  "mid8": "01MAMQCC",
+  "mission_id": "01MAMQCCQDCPFHYPPPXZM5YH74",
+  "mission_number": 30,
+  "mission_slug": "modele-unique-01MAMQCC",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "Le code porte deux modeles d'argent, dont un, LEGACY, qu'aucun evenement reel n'a utilise. Chaque regle s'ecrit et se teste deux fois, et le scenario de reference joue encore l'ancien modele. La mission ne garde que le modele PLATFORM, avant tout evenement reel (ADR-407, ADR-400).",
+  "purpose_tldr": "Retirer l'ancien modele d'argent LEGACY : une seule facon de detenir et de compter les fonds.",
+  "slug": "modele-unique-01MAMQCC",
+  "status_phase": "1",
+  "target_branch": "feat/modele-unique",
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-24T20:12:29.917215+00:00"
+}

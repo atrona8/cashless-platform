@@ -42,6 +42,12 @@ export function useWrite<T>(
   state: WriteState;
   submit(): Promise<T | undefined>;
   reauthenticate(): void;
+  /**
+   * À appeler quand la personne modifie sa saisie : si une reconnexion est attendue, la demande en attente est
+   * abandonnée (rien ne repart sans nouvelle confirmation) et la suivante aura une nouvelle clé. Sans effet sinon :
+   * après un envoi d'issue inconnue, la clé doit rester la même.
+   */
+  abandon(): void;
 } {
   const key = useRef<string | null>(null);
   key.current ??= newIdempotencyKey();
@@ -106,5 +112,12 @@ export function useWrite<T>(
     };
   }, [submit]);
 
-  return { state, submit, reauthenticate };
+  const abandon = useCallback((): void => {
+    if (!awaitingReauth.current) return;
+    awaitingReauth.current = false;
+    key.current = newIdempotencyKey();
+    setState(IDLE);
+  }, []);
+
+  return { state, submit, reauthenticate, abandon };
 }

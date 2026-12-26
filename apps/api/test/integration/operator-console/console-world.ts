@@ -3,6 +3,7 @@
 // (`session_replication_role = replica`) : les contraintes de forme (CHECK) restent appliquées.
 import { randomUUID } from 'node:crypto';
 import type { Client } from 'pg';
+import { ensurePlatformParty } from '../../support/conforming-ledger';
 
 /** Instant local d'un fuseau : jour d'aujourd'hui (+ `day`) à `hhmm`, rendu en SQL (l'horloge est celle de la base). */
 export const localAt = (tz: string, day: number, hhmm: string): string =>
@@ -57,6 +58,8 @@ export async function seedConsoleWorld(db: Client, operatorId: string, o: Opts):
       [profile],
     );
     const ledgers = new Map<string, string>();
+    // Grands livres écrits à la main : la console compte exactement ces comptes et ces écritures.
+    const platform = await ensurePlatformParty(db);
     const event = async (
       eid: string,
       org: string,
@@ -77,7 +80,7 @@ export async function seedConsoleWorld(db: Client, operatorId: string, o: Opts):
       await db.query(
         `INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id)
          VALUES ($1, $2, 'EVENT', $3, $4, $5, $5)`,
-        [lid, operatorId, eid, currency, org],
+        [lid, operatorId, eid, currency, platform],
       );
     };
     await event(

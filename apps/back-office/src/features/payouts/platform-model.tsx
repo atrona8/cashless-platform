@@ -1,7 +1,7 @@
 'use client';
 // Versements d'un grand livre dont la plateforme encaisse les fonds (ADR-313, ADR-413, ADR-418, ADR-420).
 // La plateforme agit ; le prestataire lit, et demande seulement la redevance et le compte légal ;
-// l'organisateur n'a aucun accès (l'API lui répond 403 : rien ne lui est montré ni appelé).
+// l'organisateur n'a aucun accès : sans le droit de l'opération, rien n'est montré ni appelé.
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { components } from '@cashless/contracts';
@@ -52,11 +52,7 @@ const TONE: Record<Payout['status'], BadgeTone> = {
 };
 
 export function PlatformModelPayouts({ event }: { event: FinanceEvent }) {
-  const t = useT(payoutsMessages);
-  const { can, roles } = useStaff();
-  if (!roles.has('PLATFORM_ADMIN') && !roles.has('OPERATOR_ADMIN')) {
-    return <Banner tone="info">{t('restricted')}</Banner>;
-  }
+  const { can } = useStaff();
   return (
     <div className="space-y-8">
       {can('listPayoutEntitlements') ? <Rights event={event} /> : null}

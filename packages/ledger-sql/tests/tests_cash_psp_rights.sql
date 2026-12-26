@@ -71,6 +71,7 @@ END $$;
 -- d011, e013 SUPERVISOR d011, f111 ORGANIZER_ADMIN de b011.
 INSERT INTO party (kind, legal_name) SELECT 'PLATFORM', 'Plateforme (test)'
  WHERE NOT EXISTS (SELECT 1 FROM party WHERE kind = 'PLATFORM');
+\ir _platform_party.sql
 INSERT INTO party (id, kind, legal_name, country_code) VALUES
  (pg_temp.id('53a001'), 'OPERATOR', 'Prestataire A', 'SN'),
  (pg_temp.id('53a002'), 'OPERATOR', 'Prestataire B', 'CI');
@@ -121,21 +122,22 @@ INSERT INTO device (id, operator_id, kind, app_mode, event_id, serial) VALUES
  (pg_temp.id('53ab02'), pg_temp.id('53a002'), 'TOPUP', 'TOPUP_DESK', pg_temp.id('53d011'),
   'R53-AB02');
 -- Configurations ACTIVES, insérées en propriétaire (amorçage : l'activation passe par une demande
--- approuvée, hors de ce lot). A : WAVE par défaut de b001. B : WAVE et CARD de b011.
+-- approuvée, hors de ce lot). A : WAVE par défaut de b001. B : WAVE et CARD de b011. Titulaire : la
+-- plateforme (ADR-407, OP-N237).
 INSERT INTO psp_configuration (psp_configuration_id, operator_id, organizer_id, method, provider,
     holder_party_id, secret_ref, status, valid_from, created_by, approved_by, compliance_ref,
     activated_at, is_default)
 VALUES
  (pg_temp.id('53ca01'), pg_temp.id('53a001'), pg_temp.id('53b001'), 'WAVE', 'WAVE',
-  pg_temp.id('53b001'), 'psp/' || pg_temp.id('53b001') || '/awave', 'ACTIVE',
+  pg_temp.plt(), 'psp/' || pg_temp.plt() || '/awave', 'ACTIVE',
   clock_timestamp() - interval '2 days', pg_temp.id('53e001'), pg_temp.id('53e002'),
   'BCEAO-A-1', clock_timestamp(), true),
  (pg_temp.id('53cb01'), pg_temp.id('53a002'), pg_temp.id('53b011'), 'WAVE', 'WAVE',
-  pg_temp.id('53b011'), 'psp/' || pg_temp.id('53b011') || '/bwave', 'ACTIVE',
+  pg_temp.plt(), 'psp/' || pg_temp.plt() || '/bwave', 'ACTIVE',
   clock_timestamp() - interval '2 days', pg_temp.id('53e011'), pg_temp.id('53e012'),
   'BCEAO-B-1', clock_timestamp(), true),
  (pg_temp.id('53cb02'), pg_temp.id('53a002'), pg_temp.id('53b011'), 'CARD', 'PAYDUNYA',
-  pg_temp.id('53b011'), 'psp/' || pg_temp.id('53b011') || '/bcard', 'ACTIVE',
+  pg_temp.plt(), 'psp/' || pg_temp.plt() || '/bcard', 'ACTIVE',
   clock_timestamp() - interval '2 days', pg_temp.id('53e011'), pg_temp.id('53e012'),
   'BCEAO-B-2', clock_timestamp(), true);
 -- B : choix du PSP par événement, en propriétaire (amorçage : en direct, la fonction exige une
@@ -173,7 +175,13 @@ SELECT set_config('wp05.txb', post_transaction(
     jsonb_build_object('account_id', (SELECT cash_account_id FROM cash_session
                                        WHERE cash_session_id = pg_temp.g('sb')), 'amount', 2000),
     jsonb_build_object('account_id', (SELECT id FROM account WHERE wallet_id = pg_temp.g('wb')
-                                         AND purpose = 'WALLET_PAID'), 'amount', -2000)),
+                                         AND purpose = 'WALLET_PAID'), 'amount', -2000),
+    jsonb_build_object('account_id', (SELECT id FROM account WHERE ledger_id = (SELECT ledger_id FROM cash_session
+                                         WHERE cash_session_id = pg_temp.g('sb'))
+                                         AND code = 'C-CONVERSION'), 'amount', -2000),
+    jsonb_build_object('account_id', (SELECT id FROM account WHERE ledger_id = (SELECT ledger_id FROM cash_session
+                                         WHERE cash_session_id = pg_temp.g('sb'))
+                                         AND code = 'C-CONVERSION'), 'amount', 2000)),
   NULL, NULL, NULL, NULL, NULL, NULL)::text, true);
 SELECT attach_cash_tx(pg_temp.g('sb'), pg_temp.g('txb'));
 -- Recharge CARD de B créditée (transaction PSP + complétion), puis contestation.
@@ -189,7 +197,13 @@ SELECT set_config('wp05.tcb', post_transaction(
                          ON t.ledger_id = a.ledger_id AND a.code = psp_account_code('CARD')
                         WHERE t.psp_topup_id = pg_temp.id('53ff02')), 'amount', 4000),
     jsonb_build_object('account_id', (SELECT id FROM account WHERE wallet_id = pg_temp.g('wb')
-                                         AND purpose = 'WALLET_PAID'), 'amount', -4000)),
+                                         AND purpose = 'WALLET_PAID'), 'amount', -4000),
+    jsonb_build_object('account_id', (SELECT id FROM account WHERE ledger_id = (SELECT ledger_id FROM psp_topup
+                                         WHERE psp_topup_id = pg_temp.id('53ff02'))
+                                         AND code = 'C-CONVERSION'), 'amount', -4000),
+    jsonb_build_object('account_id', (SELECT id FROM account WHERE ledger_id = (SELECT ledger_id FROM psp_topup
+                                         WHERE psp_topup_id = pg_temp.id('53ff02'))
+                                         AND code = 'C-CONVERSION'), 'amount', 4000)),
   pg_temp.id('53d011'))::text, true);
 SELECT complete_card_topup(pg_temp.id('53ff02'), pg_temp.g('tcb'), 0, 'fp53', 'SUCCEEDED');
 SELECT set_config('wp05.cbb', (SELECT psp_chargeback_id FROM record_chargeback(
@@ -419,9 +433,13 @@ RESET ROLE;
 -- 4. A6 : création de comptes CASH_DESK et PSP refusée à cashless_app -----------------------------
 SET LOCAL ROLE cashless_app;
 SELECT pg_temp.a();
+-- Titulaire : la plateforme, pour que le refus vienne bien de la garde de rôle et non du modèle
+-- unique (0146).
 SELECT throws_ok(format($q$INSERT INTO account (operator_id, ledger_id, code, family, purpose,
-    normal_side) VALUES (%L, (SELECT id FROM ledger WHERE scope_id = %L), %L, 'ASSET', %L, 'D')$q$,
-    pg_temp.id('53a001'), pg_temp.id('53d001'), c, p), '42501', NULL,
+    normal_side, owner_party_id) VALUES (%L, (SELECT id FROM ledger WHERE scope_id = %L), %L, 'ASSET',
+    %L, 'D', %L)$q$,
+    pg_temp.id('53a001'), pg_temp.id('53d001'), c, p, CASE WHEN p = 'PSP' THEN pg_temp.plt() END),
+    '42501', NULL,
   'A6 : cashless_app ne crée pas de compte ' || p || ' (' || c || ')')
   FROM (VALUES ('A-CAISSE-X53', 'CASH_DESK'), ('A-PSP-X53', 'PSP')) AS v(c, p);
 SELECT throws_ok(format($q$UPDATE account SET purpose = 'CASH_DESK' WHERE ledger_id =
@@ -464,7 +482,11 @@ SELECT isnt(pg_temp.code(format($q$SELECT post_transaction(%L, 'TOPUP_CASH', 'k5
       jsonb_build_object('account_id', (SELECT id FROM account
                                          WHERE code = 'A-CAISSE-R53-NOSESSION'), 'amount', 100),
       jsonb_build_object('account_id', (SELECT id FROM account WHERE wallet_id = pg_temp.g('wa')
-                                           AND purpose = 'WALLET_PAID'), 'amount', -100))::text)),
+                                           AND purpose = 'WALLET_PAID'), 'amount', -100),
+      jsonb_build_object('account_id', (SELECT a.id FROM account a JOIN ledger l ON l.id = a.ledger_id
+        WHERE l.scope_id = pg_temp.id('53d001') AND a.code = 'C-CONVERSION'), 'amount', -100),
+      jsonb_build_object('account_id', (SELECT a.id FROM account a JOIN ledger l ON l.id = a.ledger_id
+        WHERE l.scope_id = pg_temp.id('53d001') AND a.code = 'C-CONVERSION'), 'amount', 100))::text)),
   'ok', 'A7 : écriture sur une caisse sans session OPEN refusée malgré la variable posée');
 SELECT is((SELECT count(*)::int FROM posting p JOIN account a ON a.id = p.account_id
             WHERE a.code = 'A-CAISSE-R53-NOSESSION'), 0,

@@ -25,7 +25,7 @@ BEGIN EXECUTE p; RETURN 'OK'; EXCEPTION WHEN OTHERS THEN RETURN SQLSTATE; END $$
 CREATE FUNCTION pg_temp.op() RETURNS void LANGUAGE sql AS
   $$ SELECT set_config('app.operator_id', pg_temp.id('137a01')::text, true) $$;
 
--- Données (propriétaire). d01 PLATFORM (sessions), d02 LEGACY, d03 PLATFORM (dette du guichet).
+-- Données (propriétaire). d01 (sessions), d02 (rôles), d03 (dette du guichet).
 INSERT INTO party (id, kind, legal_name, created_at)
 VALUES (pg_temp.id('137a00'), 'PLATFORM', 'Plateforme 0137', '1900-01-01');
 INSERT INTO party (id, kind, legal_name, country_code)
@@ -36,12 +36,12 @@ VALUES (pg_temp.id('137b01'), 'ORGANIZER', pg_temp.id('137a01'), 'Organisateur 0
 INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination)
 VALUES (pg_temp.id('137c01'), 'SN', 137001, '2026-01-01', 'LEGAL_ACCOUNT');
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,
-                   funds_holder, issuer, status, funds_model, ends_at,
+                   funds_holder, issuer, status, ends_at,
                    other_payment_proof_threshold, other_payment_supervisor_threshold)
 SELECT pg_temp.id(e), pg_temp.id('137a01'), pg_temp.id('137b01'), 'Événement ' || e, 'XOF',
-       'Africa/Dakar', pg_temp.id('137c01'), 'ORGANIZER', 'ORGANIZER', 'LIVE', m,
+       'Africa/Dakar', pg_temp.id('137c01'), 'ORGANIZER', 'ORGANIZER', 'LIVE',
        clock_timestamp(), 10000000, 10000000
-  FROM (VALUES ('137d01', 'PLATFORM'), ('137d02', 'LEGACY'), ('137d03', 'PLATFORM')) AS v(e, m);
+  FROM (VALUES ('137d01'), ('137d02'), ('137d03')) AS v(e);
 SELECT pg_temp.op();
 SELECT open_event_ledger(pg_temp.id(e)) FROM unnest(ARRAY['137d01', '137d02', '137d03']) e;
 SELECT open_event_wallet(pg_temp.id(e)) FROM unnest(ARRAY['137d01', '137d02', '137d03']) e;
@@ -481,18 +481,6 @@ SELECT is(pg_temp.fin(15, NULL), 'CL029', 'session non commencée : CL029 (incha
 SELECT pg_temp.cnt(15, 0);
 SELECT is(pg_temp.beg(15), 'OK', 'session vide : begin accepté');
 SELECT is(pg_temp.fin(15, NULL), 'OK', 'session vide : fermeture sans écriture (inchangé)');
--- LEGACY : espèces seules, aucune ligne de dette.
-SELECT pg_temp.open(30);
-SELECT pg_temp.cash(30, 2000, 's30-cash');
-SELECT pg_temp.cnt(30, 2000);
-SELECT is(pg_temp.beg(30), 'OK', 'LEGACY : begin accepté');
-SELECT is(pg_temp.fin(30, pg_temp.ctx(30, 'x', 2000, 2000, '{}', 0)), 'OK',
-  'LEGACY : fermeture en espèces seules acceptée');
-SELECT is((SELECT count(*)::int FROM desk_debt WHERE ledger_id = pg_temp.lg('137d02')), 0,
-  'LEGACY : aucune ligne desk_debt');
-SELECT is((SELECT count(*)::int FROM closing_new_conditions(pg_temp.id('137d02'), 'SETTLING') c
-            WHERE c.code = 'DESK_DEBT_OPEN'), 0, 'LEGACY : aucune ligne DESK_DEBT_OPEN');
-
 -- ===== 6. Dette du guichet : desk_debt et DESK_DEBT_OPEN ========================================
 CREATE FUNCTION pg_temp.dd() RETURNS text LANGUAGE sql AS $$
   SELECT row(in_cash_desks, in_other_accounts, in_transit, outstanding, deposited)::text

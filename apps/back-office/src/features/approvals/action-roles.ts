@@ -26,8 +26,9 @@ export interface ActionRule {
 const spec = (...roles: ApprovalRole[]): ActionRule => ({ roles, source: 'SPEC' });
 
 export const APPROVAL_ACTION_ROLES: Readonly<Record<string, ActionRule>> = {
-  // §3.4 : selon le bénéficiaire (ADR-204) ; le rôle exact par lot se vérifie à l'écran des versements.
-  PAYOUT: spec('ORGANIZER_ADMIN', 'OPERATOR_ADMIN'),
+  // Demande d'un lot seulement : redevance et compte légal (ADR-418, ADR-420). Le résultat d'un versement n'est pas
+  // une demande d'approbation : la plateforme le saisit puis le valide à deux (ADR-397).
+  PAYOUT: spec('OPERATOR_ADMIN'),
   EVENT_PSP_SELECTION: spec('ORGANIZER_ADMIN'),
   REINSTATE_MEDIA: spec('SUPERVISOR'),
   WAIVE_SEQ_GAP: spec('SUPERVISOR'),
@@ -37,6 +38,7 @@ export const APPROVAL_ACTION_ROLES: Readonly<Record<string, ActionRule>> = {
   // Le tableau §3.4 les chiffre depuis la SPEC 1.3 (21/12/2026) ; fichier : registre de l'API (`requiredRole`).
   PSP_CONFIGURATION: spec('OPERATOR_ADMIN'), // psp-configurations/psp-configuration-action.ts
   DESK_DEBT_WRITEOFF: spec('PLATFORM_ADMIN'), // cash-sessions/desk-debt-writeoff-action.ts
+  PSP_SETTLEMENT: spec('PLATFORM_ADMIN'), // psp-settlements/psp-settlement-action.ts (ADR-429)
   CASH_DEPOSIT: spec('ORGANIZER_ADMIN', 'OPERATOR_ADMIN'), // cash-sessions/cash-deposit-action.ts
   OTHER_PAYMENT_LOSS: spec('ORGANIZER_ADMIN', 'OPERATOR_ADMIN'), // ADR-351, perte « Autre »
   WALLET_UNBLOCK: spec('OPERATOR_ADMIN'), // 14m (ADR-334) : deux administrateurs du prestataire ; chargebacks/wallet-unblock-action.ts

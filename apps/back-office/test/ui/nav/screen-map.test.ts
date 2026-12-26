@@ -34,9 +34,9 @@ function pageFile(route: string): string {
 }
 
 describe('carte des écrans : identifiants', () => {
-  it('contient les 78 écrans des maquettes, une fois chacun, et aucun autre écran de maquette', () => {
-    // 74 écrans d'origine plus PLT-12, OPE-19, ORG-13b et ORG-24 (mission AU).
-    expect(mockupIds).toHaveLength(78);
+  it('contient les 79 écrans des maquettes, une fois chacun, et aucun autre écran de maquette', () => {
+    // 74 écrans d'origine plus PLT-12, OPE-19, ORG-13b et ORG-24 (mission AU), et PLT-13 (mission MU).
+    expect(mockupIds).toHaveLength(79);
     const mapped = SCREEN_MAP.filter((e) => !e.hors_maquette).map((e) => e.id);
     expect([...mapped].sort()).toEqual([...mockupIds].sort());
     expect(new Set(mapped).size).toBe(mapped.length);
@@ -101,8 +101,8 @@ describe('carte des écrans : conformité au schéma', () => {
     }
   });
 
-  it('SC-004 : 6 écrans partiels sur 96, ORG-12 servi sur la route du personnel', () => {
-    expect(SCREEN_MAP).toHaveLength(96); // BO-18 : versements vus par la plateforme (mission RS).
+  it('SC-004 : 6 écrans partiels sur 97, ORG-12 servi sur la route du personnel', () => {
+    expect(SCREEN_MAP).toHaveLength(97); // PLT-13 : virements PSP (mission MU).
     expect(SCREEN_MAP.filter((e) => e.classement === 'partiel')).toHaveLength(6);
     const org12 = SCREEN_MAP.find((e) => e.id === 'ORG-12')!;
     expect(org12.classement).toBe('servi');

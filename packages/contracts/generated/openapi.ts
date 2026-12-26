@@ -997,8 +997,8 @@ export type paths = {
          *     (`X-Staff-Authorization`). Moyen `CASH` : débit du compte de caisse `A-CAISSE-<série>` du terminal, crédit
          *     `WALLET_PAID` (`TOPUP_CASH`). Moyen `OTHER` (paiement fait hors du système : Wave, Orange Money, carte sur
          *     TPE, virement, divers ; `other_method` obligatoire) : débit du compte `A-AUTRE-<moyen>`, crédit `WALLET_PAID`
-         *     (`TOPUP_OTHER`), en ligne et en modèle `PLATFORM` seulement : grand livre `LEGACY`, source hors ligne ou
-         *     passerelle : `409 OTHER_PAYMENT_NOT_ALLOWED`. `other_method` est interdit avec `CASH`, et `proof` n'est
+         *     (`TOPUP_OTHER`), en ligne seulement : source hors ligne ou passerelle :
+         *     `409 OTHER_PAYMENT_NOT_ALLOWED`. `other_method` est interdit avec `CASH`, et `proof` n'est
          *     admis qu'avec `OTHER`. Aucune espèce sans session de caisse `OPEN` du terminal : `409 CONFLICT_STATE`.
          *     Au-delà de `event.other_payment_proof_threshold` (10 000 par défaut), une preuve est exigée (`proof` :
          *     4 derniers caractères de la référence, ou photo du reçu en JPEG ou PNG de 2 Mio au plus, décodés) :
@@ -1529,7 +1529,7 @@ export type paths = {
          *     15 jours après la clôture (délai de plateforme). À l'approbation : écriture `DESK_DEBT_TO_OPERATOR` du montant
          *     `outstanding` de la dette au moment de l'exécution (source `BACKOFFICE`), qui transforme la dette du détenteur du
          *     guichet en créance sur le prestataire. Opération à deux personnes (ADR-74) : l'appel crée une demande
-         *     d'approbation (`PENDING`) et répond `202` ; rien n'est exécuté. Grand livre `LEGACY` ou sans dette : `409`.
+         *     d'approbation (`PENDING`) et répond `202` ; rien n'est exécuté. Grand livre sans dette : `409`.
          */
         post: operations["requestDeskDebtWriteoff"];
         delete?: never;
@@ -1621,8 +1621,8 @@ export type paths = {
          * @description Mission J (ADR-313). Dette du détenteur du guichet : somme des caisses (`A-CAISSE-*`) et de l'argent en transit
          *     (`A-TRANSIT`), moins les dépôts (`CASH_DEPOSIT`) et les passages en créance (`DESK_DEBT_TO_OPERATOR`) ; `outstanding`
          *     est le reste dû. `writeoff_opens_at` : date à partir de laquelle un passage en créance sur le prestataire peut être
-         *     demandé (15 jours après la clôture, réglage de plateforme), `null` tant que l'événement n'est pas clos. Sur un
-         *     grand livre `LEGACY`, les compteurs valent `0` et `writeoff_opens_at` est `null`. Lecture seule. Rôles :
+         *     demandé (15 jours après la clôture, réglage de plateforme), `null` tant que l'événement n'est pas clos. Lecture
+         *     seule. Rôles :
          *     `PLATFORM_ADMIN`, `OPERATOR_ADMIN` et `ORGANIZER_ADMIN` de l'événement. Grand livre d'un autre prestataire : `404`.
          */
         get: operations["getDeskDebt"];
@@ -1691,7 +1691,7 @@ export type paths = {
         /**
          * Position d'argent de la plateforme par devise
          * @description Mission J (ADR-313). Soldes des comptes d'argent (`A-BANQUE`, `A-PSP-*`) que la plateforme détient pour les
-         *     événements du modèle `PLATFORM`, par devise puis par événement. Lecture seule. Réservé à `PLATFORM_ADMIN`.
+         *     événements, par devise puis par événement. Lecture seule. Réservé à `PLATFORM_ADMIN`.
          */
         get: operations["getPlatformCashPosition"];
         put?: never;
@@ -3230,6 +3230,59 @@ export type paths = {
         get: operations["getApprovalRequest"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ledgers/{ledger_id}/psp-settlements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lister les virements d'un PSP vers la banque d'un grand livre
+         * @description Demandes `PSP_SETTLEMENT` du grand livre, de la plus récente à la plus ancienne, avec leur état et, si elles
+         *     ont été exécutées, l'écriture produite (ADR-429). Rôle `PLATFORM_ADMIN` seul. Grand livre inconnu : `404`.
+         *     Filtre facultatif `status`. Pagination par curseur (`limit` de 1 à 200, `400 VALIDATION_FAILED` hors de cette
+         *     plage) ; curseur ou filtre invalide : `422 VALIDATION_FAILED` (ADR-330).
+         */
+        get: operations["listPspSettlements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ledgers/{ledger_id}/psp-settlements/approval-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Demander l'enregistrement d'un virement d'un PSP vers la banque (deux personnes)
+         * @description Rôle `PLATFORM_ADMIN` seul (ADR-429). Action `PSP_SETTLEMENT`, charge `{ledger_id, channel, amount,
+         *     bank_reference}` (`ledger_id` vient du chemin). `amount` est le montant net reçu du PSP. Exige une
+         *     réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout
+         *     effet.
+         *     Opération à deux personnes : l'appel crée une demande d'approbation (`PENDING`) et répond `202` ; rien n'est
+         *     écrit. Un autre `PLATFORM_ADMIN` l'approuve par `approveApprovalRequest`, qui écrit `PSP_SETTLEMENT` (débit
+         *     `A-BANQUE`, crédit `A-PSP-<channel>`) ; l'auteur de la demande reçoit `403 FORBIDDEN` et la demande reste
+         *     `PENDING`. Un montant supérieur au solde du PSP au moment de l'exécution fait passer la demande à `FAILED`,
+         *     sans écriture.
+         *     Grand livre inconnu : `404`. PSP sans compte dans ce grand livre, montant nul ou référence vide :
+         *     `422 VALIDATION_FAILED`. Référence déjà enregistrée pour ce PSP : `409 CONFLICT_STATE`.
+         */
+        post: operations["requestPspSettlement"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5361,7 +5414,7 @@ export type paths = {
         /**
          * Droits nets des parties, moins les versements en cours
          * @description Pour chaque partie du grand livre : droit net (`party_position`), versements `INITIATED` non réglés, et montant
-         *     disponible pour un nouveau versement. Lecture seule. Rôles : `ORGANIZER_ADMIN`, `OPERATOR_ADMIN`.
+         *     disponible pour un nouveau versement. Lecture seule. Rôle : `OPERATOR_ADMIN`.
          */
         get: operations["listPayoutEntitlements"];
         put?: never;
@@ -5388,12 +5441,11 @@ export type paths = {
          *     `approveApprovalRequest` : le droit net de chaque bénéficiaire est alors relu sous verrou, puis une transaction
          *     `PAYOUT_INITIATED` et une ligne `Payout` par bénéficiaire sont écrites. Un montant supérieur au droit net disponible
          *     est refusé (`409 PAYOUT_EXCEEDS_ENTITLEMENT`, `CL055`). IBAN invalide : `422 VALIDATION_FAILED`.
-         *     Rôle selon le bénéficiaire : `ORGANIZER_ADMIN` (commerçants, organisateur), `OPERATOR_ADMIN` (prestataire,
-         *     plateforme). Le paiement lui-même se fait hors système (l'API ne verse rien) ; le résultat s'enregistre par
-         *     `confirmPayout`. Grand livre `PLATFORM` : le versement unique du prestataire est préparé par le système, jamais
+         *     Rôle : `OPERATOR_ADMIN`. Le paiement lui-même se fait hors système (l'API ne verse rien) ; le résultat s'enregistre par
+         *     `confirmPayout`. Le versement unique du prestataire est préparé par le système, jamais
          *     demandé ici (bénéficiaire `OPERATOR` : `409 PAYOUT_TRANSITION_REFUSED`) ; la redevance (`PLATFORM`) et le compte
          *     légal (ligne `beneficiary_kind: LEGAL`, sans `beneficiary_party_id`) se demandent ici, à deux personnes (ADR-418,
-         *     ADR-420) ; `LEGACY` inchangé, et la ligne `LEGAL` y est refusée (`422`).
+         *     ADR-420).
          */
         post: operations["requestPayoutBatch"];
         delete?: never;
@@ -5412,9 +5464,8 @@ export type paths = {
         /**
          * Lister les versements
          * @description Versements du grand livre, filtrables par statut et par lot. Ne porte jamais l'IBAN ni le numéro de destination.
-         *     Rôles : `ORGANIZER_ADMIN`, `OPERATOR_ADMIN` (lecture) et `PLATFORM_ADMIN`. États `PREPARED` (préparé par le
-         *     système) et `BLOCKED` (bloqué avec motif) pour le versement unique du modèle `PLATFORM` (ADR-413).
-         *     `ORGANIZER_ADMIN` lit en modèle `LEGACY` seulement ; `PLATFORM_ADMIN`, en modèle `PLATFORM` seulement.
+         *     Rôles : `OPERATOR_ADMIN` (lecture) et `PLATFORM_ADMIN`. États `PREPARED` (préparé par le système) et `BLOCKED`
+         *     (bloqué avec motif) pour le versement unique (ADR-413).
          */
         get: operations["listPayouts"];
         put?: never;
@@ -5461,8 +5512,7 @@ export type paths = {
          * Enregistrer le résultat d'un versement
          * @description Après le paiement hors système : `CONFIRMED` avec `external_reference`, ou `FAILED` avec `failure_reason`. Écrit une
          *     transaction `PAYOUT_CONFIRMED` ou `PAYOUT_FAILED`. Un versement change de statut une seule fois ; un second résultat
-         *     reçoit `409 CONFLICT_STATE`. Rôle : celui du lot (voir `requestPayoutBatch`). Versement unique `PLATFORM`
-         *     (ADR-413) : `PLATFORM_ADMIN` seul saisit le résultat (`OPERATOR_ADMIN` et `ORGANIZER_ADMIN` : `403`) ; la
+         *     reçoit `409 CONFLICT_STATE`. Rôle : `PLATFORM_ADMIN` seul saisit le résultat (ADR-413) ; la
          *     saisie ne passe pas le versement : une autre personne la valide par `validatePayoutResult`
          *     (`409 PAYOUT_SAME_PERSON` pour la même personne).
          */
@@ -7453,8 +7503,8 @@ export type components = {
          *       (code faux, expiré, annulé, épuisé, inconnu ou compte non activable) (mission E).
          *     - `USER_HAS_OTHER_MANAGERS` (403) : désactivation refusée, la personne a des rôles hors de la gestion de
          *       l'appelant ; ces rôles ne sont pas listés (mission E).
-         *     - `OTHER_PAYMENT_NOT_ALLOWED` (409, `CL093`) : paiement « Autre » refusé (grand livre `LEGACY`, source hors
-         *       ligne ou passerelle) (mission C, ADR-351).
+         *     - `OTHER_PAYMENT_NOT_ALLOWED` (409, `CL093`) : paiement « Autre » refusé (source hors ligne ou
+         *       passerelle) (mission C, ADR-351).
          *     - `OTHER_PAYMENT_PROOF_REQUIRED` (422, `CL094`) : preuve du paiement « Autre » exigée au-delà du seuil de
          *       preuve (mission C).
          *     - `OTHER_COUNT_MISSING` (409, `CL096`) : fermeture refusée, un moyen « Autre » utilisé n'a pas de total
@@ -8459,6 +8509,35 @@ export type components = {
         };
         CashDepositPage: {
             data: components["schemas"]["CashDeposit"][];
+            next_cursor?: string | null;
+            has_more: boolean;
+        };
+        /** @description Demande d'enregistrement d'un virement d'un PSP vers la banque (`PSP_SETTLEMENT`) d'un grand livre. */
+        PspSettlement: {
+            /** Format: uuid */
+            approval_request_id: string;
+            status: components["schemas"]["ApprovalRequestStatus"];
+            /** @description Canal du PSP (compte `A-PSP-<channel>`). */
+            channel: string;
+            amount: components["schemas"]["Amount"];
+            currency: components["schemas"]["Currency"];
+            bank_reference: string;
+            /** Format: uuid */
+            requested_by: string;
+            /** Format: date-time */
+            requested_at: string;
+            /** Format: uuid */
+            decided_by?: string | null;
+            /** Format: date-time */
+            decided_at?: string | null;
+            /**
+             * Format: uuid
+             * @description Écriture produite à l'exécution, si la demande a été exécutée.
+             */
+            transaction_id?: string | null;
+        };
+        PspSettlementPage: {
+            data: components["schemas"]["PspSettlement"][];
             next_cursor?: string | null;
             has_more: boolean;
         };
@@ -10409,13 +10488,17 @@ export type components = {
          *     Achats « Autre » (ADR-351) : `OTHER_PAYMENT_LOSS` → `requestOtherPaymentLoss` (charge
          *     `{other_payment_id, amount, reason}` ; deux personnes distinctes, `ORGANIZER_ADMIN` ou `OPERATOR_ADMIN` ;
          *     écrit `ADJUSTMENT`).
+         *     Virement d'un PSP vers la banque (ADR-429) : `PSP_SETTLEMENT` → `requestPspSettlement` (charge
+         *     `{ledger_id, channel, amount, bank_reference}` ; demandeur et valideur `PLATFORM_ADMIN`, distincts : l'auteur
+         *     reçoit `403 FORBIDDEN` et la demande reste `PENDING` ; réauthentification récente exigée,
+         *     `401 REAUTH_REQUIRED` ; écrit `PSP_SETTLEMENT`).
          *     Cible 2.0 (ADR-303, ADR-305 ; opérations à ajouter au contrat, SPECIFICATION 2.0 §3.4) : `APP_PSP_SELECTION` →
          *     `setAppPspSelection` (moyen de l'app du prestataire ; remplacera `EVENT_PSP_SELECTION`) ; `EVENT_SETTLE` et
          *     `EVENT_CLOSE` → `transitionEventStatus` (vers `SETTLING`, puis `CLOSED`) ; `OFFLINE_LIMITS_CHANGE` →
          *     `setOfflineCeiling`, `setOrganizerOfflinePolicy`, `setEventOfflinePolicy`.
          * @enum {string}
          */
-        ApprovalAction: "ADJUSTMENT" | "ANOMALY_RESOLUTION" | "WAIVE_SEQ_GAP" | "FORCE_CENTRAL_AUTHORITY" | "REINSTATE_MEDIA" | "PAYOUT" | "DEVICE_JOURNAL_IMPORT" | "KYC_REVOCATION" | "PSP_CONFIGURATION" | "EVENT_PSP_SELECTION" | "WALLET_UNBLOCK" | "CASH_DEPOSIT" | "EVENT_GO_LIVE" | "EVENT_SETTINGS_CHANGE" | "EVENT_OPERATOR_SETTINGS_CHANGE" | "PARTICIPATION_CHANGE" | "FEE_RULE_CHANGE" | "CONTRACT_VERSION" | "PLATFORM_CONTRACT_VERSION" | "JURISDICTION_LIMITS_CHANGE" | "TAG_KEY_CREATE" | "TAG_DEK_ROTATE" | "TAG_KEY_RETIRE" | "SALE_REVERSAL" | "DESK_DEBT_WRITEOFF" | "APP_PSP_SELECTION" | "EVENT_SETTLE" | "EVENT_CLOSE" | "OFFLINE_LIMITS_CHANGE" | "OTHER_PAYMENT_LOSS";
+        ApprovalAction: "ADJUSTMENT" | "ANOMALY_RESOLUTION" | "WAIVE_SEQ_GAP" | "FORCE_CENTRAL_AUTHORITY" | "REINSTATE_MEDIA" | "PAYOUT" | "DEVICE_JOURNAL_IMPORT" | "KYC_REVOCATION" | "PSP_CONFIGURATION" | "EVENT_PSP_SELECTION" | "WALLET_UNBLOCK" | "CASH_DEPOSIT" | "EVENT_GO_LIVE" | "EVENT_SETTINGS_CHANGE" | "EVENT_OPERATOR_SETTINGS_CHANGE" | "PARTICIPATION_CHANGE" | "FEE_RULE_CHANGE" | "CONTRACT_VERSION" | "PLATFORM_CONTRACT_VERSION" | "JURISDICTION_LIMITS_CHANGE" | "TAG_KEY_CREATE" | "TAG_DEK_ROTATE" | "TAG_KEY_RETIRE" | "SALE_REVERSAL" | "DESK_DEBT_WRITEOFF" | "APP_PSP_SELECTION" | "EVENT_SETTLE" | "EVENT_CLOSE" | "OFFLINE_LIMITS_CHANGE" | "OTHER_PAYMENT_LOSS" | "PSP_SETTLEMENT";
         /**
          * @description `PENDING` → `APPROVED` | `REJECTED` | `EXPIRED` ; `APPROVED` → `EXECUTED` | `FAILED` (garde de la base).
          *     `APPROVED` est un état de passage : `approveApprovalRequest` exécute l'action dans la foulée.
@@ -11217,19 +11300,10 @@ export type components = {
         };
         /**
          * @description Détenteur du guichet : titulaire des caisses et de l'argent en transit, débiteur de la plateforme (ADR-313).
-         *     Événements anciens (`funds_model = LEGACY`) : titulaire des comptes d'argent (§4.4). Obligatoire, sans
-         *     valeur par défaut, hors cascade.
+         *     Obligatoire, sans valeur par défaut, hors cascade.
          * @enum {string}
          */
         FundsHolder: "ORGANIZER" | "OPERATOR" | "THIRD_PARTY";
-        /**
-         * @description Modèle des fonds du grand livre de l'événement (lecture seule, ADR-313). `PLATFORM` : la plateforme émet les UV
-         *     et détient les comptes d'argent, chaque achat d'UV passe par `C-CONVERSION`. `LEGACY` : événements ouverts
-         *     avant la migration 0106, inchangés. Toute création d'événement par l'API pose `PLATFORM` ; aucun champ de
-         *     création ni de modification ne permet de le choisir.
-         * @enum {string}
-         */
-        FundsModel: "LEGACY" | "PLATFORM";
         /**
          * @description Événement (`event`, §4.2, §9.8, §12.1). Montants en unités mineures de `currency`. Réglés par
          *     l'`ORGANIZER_ADMIN` : nom, dates, `identity_mode`, `activation_modes`,
@@ -11267,7 +11341,6 @@ export type components = {
              * @description Partie tierce détentrice des fonds ; renseignée si et seulement si `funds_holder = THIRD_PARTY`.
              */
             funds_holder_party_id: string | null;
-            funds_model?: components["schemas"]["FundsModel"];
             /** @enum {string} */
             identity_mode: "ANONYMOUS_ALLOWED" | "ACCOUNT_REQUIRED";
             activation_modes: ("DESK" | "SELF_APP" | "FIRST_TOPUP")[];
@@ -11362,7 +11435,7 @@ export type components = {
          *     `other_payment_proof_threshold`, `other_payment_supervisor_threshold`,
          *     `reversal_window_minutes`. Clés de l'`OPERATOR_ADMIN` : toutes les autres.
          *     Devise, fuseau et organisateur ne changent pas ; `funds_holder` seulement en `DRAFT`. Le champ `issuer` est retiré (ADR-307, ADR-313) : la plateforme est
-         *     l'émettrice des UV, et `funds_model` n'est pas modifiable par l'API.
+         *     l'émettrice des UV.
          */
         EventUpdate: {
             name?: string;
@@ -11985,7 +12058,7 @@ export type components = {
             currency: components["schemas"]["Currency"];
             /**
              * Format: date-time
-             * @description Date d'ouverture du passage en créance ; `null` si l'événement n'est pas clos ou le grand livre `LEGACY`.
+             * @description Date d'ouverture du passage en créance ; `null` si l'événement n'est pas clos.
              */
             writeoff_opens_at: string | null;
         };
@@ -12138,7 +12211,7 @@ export type components = {
             /** @description Motif du blocage (état `BLOCKED`) ; null sinon. */
             blocked_reason?: string | null;
             /**
-             * @description Numéro de la dernière saisie du résultat (modèle `PLATFORM`, ADR-418), absent avant toute saisie. Tant que
+             * @description Numéro de la dernière saisie du résultat (ADR-418), absent avant toute saisie. Tant que
              *     la saisie n'est pas validée (`INITIATED`), `external_reference` (payé) ou `failure_reason` (échec) la porte.
              *     `validatePayoutResult` et `rejectPayoutResult` le renvoient.
              */
@@ -21846,6 +21919,107 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    listPspSettlements: {
+        parameters: {
+            query?: {
+                /** @description Ne rendre que les virements de cet état. */
+                status?: components["schemas"]["ApprovalRequestStatus"];
+                /** @description Curseur opaque renvoyé par la page précédente (`next_cursor`). */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: {
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                ledger_id: components["parameters"]["LedgerId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Page de virements PSP. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PspSettlementPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    requestPspSettlement: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Clé d'idempotence. Terminaux : `<device_serial>:<seq>` (seq ≥ 1, au moins 4 chiffres). Autres : UUID.
+                 *     Conservée au moins 30 jours (terminaux : pour toujours, c'est la clé du grand livre).
+                 *     Terminal : `<device_serial>` DOIT être le `serial` du terminal authentifié, sinon `422 VALIDATION_FAILED`
+                 *     sans aucune écriture. Les refus non définitifs `409 DEBIT_AUTHORITY_MOVING` et `409 DEBIT_AUTHORITY_EDGE`
+                 *     ne sont pas enregistrés : ni réponse d'idempotence ni numéro consommé, la même clé est rejouable.
+                 *     Exception : `openVendorSession` et `closeVendorSession` (sessions de vendeur) prennent une clé UUID (portée
+                 *     `device:<device_id>:`), car aucun numéro `<seq>` n'y est enregistré dans le registre des numéros du
+                 *     terminal (un tel numéro laisserait un trou dans `contiguous_acked_seq`).
+                 *     Routes à réponse non conservée (`openVendorSession`, `closeVendorSession`, `createPaymentRequest`,
+                 *     `createCustomerQrToken`, `createDeviceEnrollmentCode`, `exportPayoutBatch`) : aucune réponse n'est enregistrée ; un renvoi de la
+                 *     même clé reçoit `409 CONFLICT_STATE`, sans rien de la réponse d'origine.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                ledger_id: components["parameters"]["LedgerId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "channel": "WAVE",
+                 *       "amount": 60000,
+                 *       "bank_reference": "VIR-2026-12-0042"
+                 *     }
+                 */
+                "application/json": {
+                    /** @description Canal du PSP, celui de son compte `A-PSP-<channel>` dans le grand livre. */
+                    channel: string;
+                    amount: components["schemas"]["Amount"];
+                    /** @description Référence du virement sur le relevé bancaire. */
+                    bank_reference: string;
+                };
+            };
+        };
+        responses: {
+            202: components["responses"]["ApprovalRequestAccepted"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
         };
     };
     approveApprovalRequest: {

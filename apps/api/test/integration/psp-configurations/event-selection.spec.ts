@@ -7,13 +7,9 @@ jest.setTimeout(240_000);
 
 describe('choix de PSP par événement (brouillon)', () => {
   let w: PspWorld;
-  let org: string;
   let event: string;
   beforeAll(async () => {
     w = await createPspWorld();
-    org = w.fx.parties.ORG;
-    // Événement LEGACY inséré en base : celui du jeu d'essai, créé par l'API, est PLATFORM (E7,
-    // mission J).
     event = await w.createEvent();
   });
   afterAll(async () => {
@@ -27,7 +23,7 @@ describe('choix de PSP par événement (brouillon)', () => {
     ]);
 
   it('choix direct 200, relu par les deux rôles sans secret_ref, identique = 200', async () => {
-    const cfg = await w.activeConfig();
+    const cfg = await w.platformConfig();
     const res = await put(w.org1, 'WAVE', cfg);
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({
@@ -49,30 +45,30 @@ describe('choix de PSP par événement (brouillon)', () => {
 
   it('refus de la base en 422, rien d’écrit : brouillon, suspendue, autre organisateur, autre moyen, autre titulaire', async () => {
     const event2 = await w.createEvent();
-    const draft = await w.createConfig(w.op1);
-    const suspended = await w.activeConfig();
-    const s = await w.requestChange(w.op1, suspended, { status: 'SUSPENDED' });
-    await w.approve(w.op2, s.approval_request_id);
-    const otherOrganizer = await w.activeConfig({}, w.organizer2);
-    const card = await w.activeConfig({
-      method: 'CARD',
-      provider: 'STRIPE',
-      secret_ref: `psp/${org}/card`,
-    });
+    // Chaque configuration ne diffère de la bonne que par le défaut éprouvé.
+    const draft = await w.platformConfig({ status: 'DRAFT' });
+    const suspended = await w.platformConfig();
+    await w.suspendPlatformConfig(suspended);
+    const otherOrganizer = await w.platformConfig({ organizerId: w.organizer2 });
+    const card = await w.platformConfig({ method: 'CARD' });
+    const organizerHolder = await w.activeConfig();
     const operatorHolder = await w.activeConfig({
       holder_party_id: w.fx.parties.OPE,
       secret_ref: `psp/${w.fx.parties.OPE}/op-holder`,
     });
-    for (const cfg of [draft, suspended, otherOrganizer, card, operatorHolder]) {
+    const refused = [draft, suspended, otherOrganizer, card, organizerHolder, operatorHolder];
+    for (const cfg of refused) {
       const res = await put(w.org1, 'WAVE', cfg, event2);
       expect({ cfg, status: res.status }).toEqual({ cfg, status: 422 });
     }
     expect(await rows(event2)).toEqual([]);
     expect((await put(w.org1, 'WAVE', randomUUID(), event2)).status).toBe(422);
+    // Témoin : la même demande avec la bonne configuration passe.
+    expect((await put(w.org1, 'WAVE', await w.platformConfig(), event2)).status).toBe(200);
   });
 
   it('cloisonnement : autre organisateur et autre prestataire 404 (lecture et écriture), OPERATOR_ADMIN 403 à l’écriture', async () => {
-    const cfg = await w.activeConfig();
+    const cfg = await w.platformConfig();
     const before = await rows();
     for (const who of [w.org2Other, w.orgBAdmin, w.opBAdmin]) {
       expect((await put(who, 'WAVE', cfg)).status).toBe(who === w.opBAdmin ? 403 : 404);
@@ -83,7 +79,7 @@ describe('choix de PSP par événement (brouillon)', () => {
   });
 
   it('validations : moyen inconnu 400, corps inconnu 422, événement inexistant 404', async () => {
-    const cfg = await w.activeConfig();
+    const cfg = await w.platformConfig();
     expect((await put(w.org1, 'PAYPAL', cfg)).status).toBe(400);
     expect(
       (

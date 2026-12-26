@@ -13,10 +13,12 @@ import { expectedLines, scenario } from '../unit/builders/support/scenario-lines
 import { closingPrep } from './closing-prep';
 import { FINAL_STATUS, STEPS, type ScenarioStep } from './commands';
 import { createScenarioFixture, type ScenarioFixture } from './fixture';
+import { byAccount, expectedPayoutLines, PAYOUT_TXS, playPayouts } from './payouts';
 import { scenarioConfigResolver } from './scenario-config';
 
 interface Expected {
   after_festival: { after_tx: number; balances: Record<string, number> };
+  before_payouts: { after_tx: number; balances: Record<string, number> };
   after_closing: { after_tx: number; balances: Record<string, number> };
 }
 const expected = (scenario as unknown as { expected: Expected }).expected;
@@ -67,7 +69,6 @@ describe('scénario de référence rejoué par le moteur', () => {
   const setStatus = async (status: EventStatus, before: string): Promise<void> => {
     // Conditions réelles de la mission versements-rapprochements-cloture (voir `closing-prep.ts`).
     await prep.beforeStatus(status);
-    if (status === FINAL_STATUS) await prep.beforeClosed();
     try {
       await tx.run(fx.parties.OPE, (client) =>
         client.query('SELECT set_event_status($1, $2, $3)', [fx.eventId, status, fx.users.author]),
@@ -144,8 +145,21 @@ describe('scénario de référence rejoué par le moteur', () => {
     expect(await balances()).toEqual(asBigints(expected.after_festival.balances));
   });
 
-  it(`T${expected.after_festival.after_tx + 1}-T${expected.after_closing.after_tx} : soldes de clôture exacts, CLOSED, LOCKED`, async () => {
-    await replay(expected.after_festival.after_tx + 1, expected.after_closing.after_tx);
+  it(`T${expected.after_festival.after_tx + 1}-T${expected.before_payouts.after_tx} : clôture dans l'ordre, soldes avant versements`, async () => {
+    await replay(expected.after_festival.after_tx + 1, expected.before_payouts.after_tx);
+    expect(await balances()).toEqual(asBigints(expected.before_payouts.balances));
+  });
+
+  it(`T${expected.before_payouts.after_tx + 1}-T${expected.after_closing.after_tx} : versements écrits par la base, soldes de clôture exacts, CLOSED, LOCKED`, async () => {
+    const payouts = await playPayouts(fx, tx, {
+      admins: fx.admins,
+      requester: fx.users.author,
+      approver: fx.users.approver,
+    });
+    for (const t of PAYOUT_TXS) {
+      const lines = byAccount(await postedLines(payouts.get(t.no)!));
+      expect({ no: t.no, lines }).toEqual({ no: t.no, lines: expectedPayoutLines(t) });
+    }
     expect(await balances()).toEqual(asBigints(expected.after_closing.balances));
     await setStatus(FINAL_STATUS, 'après la dernière transaction');
 
@@ -169,9 +183,9 @@ describe('scénario de référence rejoué par le moteur', () => {
     });
   });
 
-  it('second rejeu des 48 commandes, grand livre verrouillé : 0 transaction et 0 ligne créées', async () => {
+  it('second rejeu des 35 commandes du moteur, grand livre verrouillé : 0 transaction et 0 ligne créées', async () => {
     const before = await counts();
-    expect(before.transactions).toBe(STEPS.length);
+    expect(before.transactions).toBe(STEPS.length + PAYOUT_TXS.length);
     for (const s of STEPS) {
       const result = await execute(s);
       // Types à lignes : la transaction existante ; cautions déléguées : sans effet (rien n'est réécrit).

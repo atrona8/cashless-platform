@@ -31,7 +31,7 @@ en partie double, de l'argent encaissé et dû à chaque intervenant (§1.1).
 | Vendeur (`VENDOR`) | Encaisser en une seconde, même sans réseau | Terminal qui refuse quand le réseau tombe |
 | Caissier de guichet (`CASHIER`) | Recharger, poser et rendre une caution, remplacer un bracelet | Erreurs de caisse, contrôle à deux personnes lourd |
 | Commerçant (`MERCHANT_ADMIN`) | Être payé de toutes ses ventes, hors ligne comprises | Ventes hors ligne contestées, relevés incomplets |
-| Organisateur (`ORGANIZER_ADMIN`, `SUPERVISOR`) | Configurer l'événement, maîtriser le risque hors ligne, clôturer et verser | Clôture longue, écarts entre caisses, PSP et ventes |
+| Organisateur (`ORGANIZER_ADMIN`, `SUPERVISOR`) | Configurer l'événement, maîtriser le risque hors ligne, clôturer | Clôture longue, écarts entre caisses, PSP et ventes |
 | Prestataire cashless (`OPERATOR_ADMIN`) | Fournir bracelets et terminaux à plusieurs organisateurs, isolés entre eux | Données mélangées, clés de bracelets exposées |
 | Plateforme (`PLATFORM_ADMIN`) | Superviser les prestataires, percevoir la redevance | Visibilité sur l'ensemble |
 
@@ -53,9 +53,9 @@ consignation). La mission 6 (recharges, caisses et PSP) est mergée, dans `main`
   référence rejoué au centime près jusqu'à `CLOSED`/`LOCKED`
 - Mission(s) associée(s) : `fondations-grand-livre-01M4AY8M` (Fondations du grand livre et de l'API)
 
-### Configuration, contrats et détenteur des fonds
+### Configuration, contrats et détenteur du guichet
 - Description : cascade versionnée plateforme → prestataire → organisateur → événement → commerçant, bornée par
-  le profil de législation ; contrats ; détenteur des fonds par événement (§4). La mission couvre aussi
+  le profil de législation ; contrats ; détenteur du guichet par événement (§4.4 ; l'argent en banque et chez les PSP est à la plateforme). La mission couvre aussi
   l'organisation des parties (prestataires, organisateurs, commerçants, participations, points de vente), les
   profils de législation (gérés par la plateforme), les règles de frais des quatre flux, la création du grand livre
   d'un événement et le passage de ses statuts, par l'API du back-office (sans écran).
@@ -151,6 +151,9 @@ consignation). La mission 6 (recharges, caisses et PSP) est mergée, dans `main`
 - Remboursements des festivaliers (mission 9a, **implémentée, acceptée le 16/11/2026 (`8cd5ae97`), dans `main` par la PR #15 le 16/11/2026**) : demande de remboursement du solde payé vers Wave ou Orange Money (numéro vérifié ou autre numéro sous contrôle du titulaire), circuit à deux personnes au back-office, paiement fait hors système puis confirmé (`PAID` ou `FAILED`, ce dernier recrédite et est refusé à qui a proposé ou exécuté le remboursement), guichet de retour enchaîné (caution, crédits offerts, solde payé, espèces dues, restitution ; seconde personne exigée quand le cumul des espèces sorties dépasse le plafond). Un autre numéro exige un compte à identité vérifiée (sinon `422`) et le titulaire reçoit son code avec un lien. Dette consignée : OP-N124 à N126 et N128. Hors périmètre : demande créée par le back-office et virement (OP-N123), versements, rapprochements et clôture (mission 9b), remboursement par carte. Détail : `kitty-specs/remboursements-01M7AG5V/docs/`.
 - Mission(s) associée(s) : `remboursements-01M7AG5V` (Remboursements des festivaliers, ✅ acceptée le 16/11/2026, dans `main` par la PR #15 le 16/11/2026)
 - Versements, rapprochements et clôture (mission 9b, **implémentée, mergée sur `feat/versements-rapprochements-cloture` (acceptée le 17/11/2026, `15f1a19c` ; squash `b4b81d8c`, 14 lots), dans `main` par la PR #18 le 18/11/2026**) : clôture d'un événement par sept étapes ordonnées avec aperçu (droits de place, frais du prestataire, redevance, régularisation, casse, cautions acquises, crédits offerts), passage jusqu'à `CLOSED` puis verrouillage des grands livres ; lot de versements préparé par un administrateur et validé par un second (montant borné par le droit net), export CSV, paiement hors système puis confirmation ; import CSV des relevés et rapprochement automatique puis manuel ; réclamations tardives à deux ; demande de remboursement créée par le back-office (virement, OP-N123) ; scellement des grands livres toutes les 5 minutes (huit travailleurs du processus `maintenance`) avec copie externe simulée (refusée en production), contrôles permanents et alertes (sans envoi réel avant la 12b) ; relevés des parties (API et CSV) et export comptable configurable. Lève OP-N123, N124, N126, N128, N130 et N147. Détail : `kitty-specs/versements-rapprochements-cloture-01M7JT4G/docs/`.
+- Modèle d'argent unique (mission MU `modele-unique-01MAMQCC`, 🔀 **acceptée (`bb52f2b0a`) et consolidée sur `feat/modele-unique` (squash `32a1fdfd7`) le 26/12/2026, 16 lots ; non fusionnée dans `main`**) : tout l'argent en banque et chez les PSP est à la
+  plateforme, sans second modèle (ADR-407). Nouveau : deux administrateurs de la plateforme enregistrent le virement d'un PSP vers la
+  banque, jamais au-delà du solde du PSP (ADR-429). Tout résultat de versement est à deux personnes (ADR-397).
 - Mission(s) associée(s) : `versements-rapprochements-cloture-01M7JT4G` (Versements, rapprochements et clôture, ✅ mergée sur `feat/versements-rapprochements-cloture` (acceptée le 17/11/2026, `15f1a19c` ; squash `b4b81d8c`, 14 lots), dans `main` par la PR #18 le 18/11/2026)
 
 ### Cycle de l'événement et clôture

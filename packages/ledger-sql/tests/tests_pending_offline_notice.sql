@@ -34,8 +34,9 @@ SELECT pg_temp.id(e), pg_temp.id(o), pg_temp.id(g), 'Événement ' || e, 'XOF', 
                ('98d005','98a001','98b001','RECONCILING'), ('98d006','98a001','98b001','SETTLING'),
                ('98d007','98a001','98b001','REFUND_WINDOW'), ('98d011','98a002','98b011','LIVE'))
        AS v(e, o, g, s);
+\ir _platform_party.sql
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id)
-SELECT pg_temp.id(l), pg_temp.id(o), t, pg_temp.id(s), 'XOF', pg_temp.id(g), pg_temp.id(g)
+SELECT pg_temp.id(l), pg_temp.id(o), t, pg_temp.id(s), 'XOF', pg_temp.plt(), pg_temp.plt()
   FROM (VALUES ('98f001','98a001','EVENT','98d001','98b001'), ('98f002','98a001','EVENT','98d002','98b001'),
                ('98f003','98a001','EVENT','98d003','98b001'), ('98f004','98a001','EVENT','98d004','98b001'),
                ('98f005','98a001','EVENT','98d005','98b001'), ('98f006','98a001','EVENT','98d006','98b001'),
@@ -46,7 +47,7 @@ SELECT pg_temp.id(l), pg_temp.id(o), t, pg_temp.id(s), 'XOF', pg_temp.id(g), pg_
 -- Second grand livre de l'événement d001 impossible (UNIQUE scope, devise) : on varie la devise
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id)
 VALUES (pg_temp.id('98f009'), pg_temp.id('98a001'), 'EVENT', pg_temp.id('98d001'), 'EUR',
-        pg_temp.id('98b001'), pg_temp.id('98b001'));
+        pg_temp.plt(), pg_temp.plt());
 -- Un portefeuille par grand livre : c = 98cb + suffixe du grand livre
 INSERT INTO wallet (id, operator_id, ledger_id, status)
 SELECT pg_temp.id('98cb' || right(id::text, 3)), operator_id, id, 'ACTIVE'
@@ -55,10 +56,10 @@ SELECT pg_temp.id('98cb' || right(id::text, 3)), operator_id, id, 'ACTIVE'
 -- Grands livres supplémentaires de l'événement d001 : f010 (USD, cas multi-grands livres), f012 (ORGANIZER dont le
 -- scope_id est un événement non clos : seul scope_type l'écarte)
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id) VALUES
- (pg_temp.id('98f010'), pg_temp.id('98a001'), 'EVENT', pg_temp.id('98d001'), 'USD', pg_temp.id('98b001'),
-  pg_temp.id('98b001')),
- (pg_temp.id('98f012'), pg_temp.id('98a001'), 'ORGANIZER', pg_temp.id('98d001'), 'XOF', pg_temp.id('98b001'),
-  pg_temp.id('98b001'));
+ (pg_temp.id('98f010'), pg_temp.id('98a001'), 'EVENT', pg_temp.id('98d001'), 'USD', pg_temp.plt(),
+  pg_temp.plt()),
+ (pg_temp.id('98f012'), pg_temp.id('98a001'), 'ORGANIZER', pg_temp.id('98d001'), 'XOF', pg_temp.plt(),
+  pg_temp.plt());
 INSERT INTO wallet (id, operator_id, ledger_id, status) VALUES
  (pg_temp.id('98cb010'), pg_temp.id('98a001'), pg_temp.id('98f010'), 'ACTIVE'),
  (pg_temp.id('98cb012'), pg_temp.id('98a001'), pg_temp.id('98f012'), 'ACTIVE');

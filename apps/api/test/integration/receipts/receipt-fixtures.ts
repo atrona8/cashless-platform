@@ -1,4 +1,4 @@
-// Monde de test des photos de reçus (mission RS, WP07) : un événement `PLATFORM` en service, une
+// Monde de test des photos de reçus (mission RS, WP07) : un événement en service, une
 // session de caisse ouverte, et des achats « Autre » écrits par le propriétaire de la base
 // (`post_transaction` puis `record_other_payment`) : la route d'achat est au lot WP08. La photo est
 // envoyée par le vrai `ReceiptsService.prepare` AVANT la transaction de l'achat, puis rattachée par
@@ -55,9 +55,9 @@ export async function createReceiptWorld(): Promise<ReceiptWorld> {
   await withOwner(async (db) => {
     await db.query(
       `INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone,
-                          jurisdiction_id, funds_holder, issuer, funds_model, ends_at)
+                          jurisdiction_id, funds_holder, issuer, ends_at)
        SELECT $1, operator_id, organizer_id, 'Événement reçus', currency, timezone,
-              jurisdiction_id, 'ORGANIZER', 'ORGANIZER', 'PLATFORM', clock_timestamp()
+              jurisdiction_id, 'ORGANIZER', 'ORGANIZER', clock_timestamp()
          FROM event WHERE id = $2`,
       [eventId, w.ids.eventA],
     );

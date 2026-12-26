@@ -4,6 +4,7 @@
 // niveau (`TECHNICAL`) sont laissés au volet « Détails techniques », qui montre la charge entière, telle que reçue.
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { DateTime } from '@/components/date-time';
 import { Money } from '@/components/money';
 import { ObjectLabel } from '@/components/object-label';
@@ -11,7 +12,10 @@ import { useAccountLabel } from '@/features/accounts/account-label';
 import { CONFIG_MESSAGES } from '@/features/config/messages';
 import { useEvent } from '@/features/events/use-event';
 import { LegalLabel, PartyLabel } from '@/features/payouts/payee-label';
+import { bffGet } from '@/lib/api/bff-client';
+import type { Ok } from '@/lib/api/types';
 import { useLocale, useT } from '@/lib/i18n';
+import { useStaff } from '@/lib/staff/staff-context';
 import type { ObjectType } from '@/lib/names/types';
 import { APPROVALS_MESSAGES } from './messages';
 
@@ -85,6 +89,14 @@ export function PayloadSummary({ action, payload }: { action: string; payload: u
   const t = useT(APPROVALS_MESSAGES);
   const data: Json = isRecord(payload) ? payload : {};
   const event = useEvent(eventOf(data)).data;
+  // La plateforme n'a pas de prestataire : l'événement d'un virement PSP ne se lit pas ici. La devise vient alors
+  // de sa position d'argent, sinon le montant s'afficherait en unités mineures.
+  const { can } = useStaff();
+  const position = useQuery({
+    queryKey: ['getPlatformCashPosition'],
+    queryFn: () => bffGet<Ok<'getPlatformCashPosition'>>('getPlatformCashPosition', {}),
+    enabled: action === 'PSP_SETTLEMENT' && !event && can('getPlatformCashPosition'),
+  });
   // `FORCE_CENTRAL_AUTHORITY` fige `scope_id` sans `scope_type` : c'est l'événement du grand livre.
   const scope = String(
     data.scope_type ?? data.level ?? (action === 'FORCE_CENTRAL_AUTHORITY' ? 'EVENT' : ''),
@@ -100,7 +112,11 @@ export function PayloadSummary({ action, payload }: { action: string; payload: u
       {entries.length === 0 ? (
         <span>—</span>
       ) : (
-        <Entries entries={entries} scope={scope} currency={event?.currency} />
+        <Entries
+          entries={entries}
+          scope={scope}
+          currency={event?.currency ?? position.data?.currency}
+        />
       )}
       {Object.keys(data).length > 0 ? (
         <details className="mt-2 text-xs text-ink2">

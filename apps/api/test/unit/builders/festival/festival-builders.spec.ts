@@ -31,7 +31,6 @@ const PROMO_EXPIRY_NO = noOfKey('closing:EVT-2026:promo-expiry');
 const config = scenarioConfig();
 const ctx = (extra: Partial<BuildContext> = {}): BuildContext => ({
   config,
-  fundsModel: 'LEGACY',
   ...extra,
 });
 
@@ -141,7 +140,6 @@ describe('cas limites', () => {
       command(10, { walletId: 'W01', participationId: 'FOOD', amount: 6000n }),
       {
         config: scenarioConfig({ taxBps: 0n }),
-        fundsModel: 'LEGACY',
         balances: { promo: 0n, paid: 6000n },
       },
     );
@@ -157,11 +155,12 @@ describe('cas limites', () => {
   it('frais PSP payés par le festivalier : portefeuille crédité du net, frais HT + taxe', () => {
     const lines = buildTopup(command(1, { walletId: 'W01', channel: 'WAVE', amount: 20_000n }), {
       config: scenarioConfig({ pspFeeBearer: 'CUSTOMER' }),
-      fundsModel: 'LEGACY',
     });
     expectBalanced(lines);
     expect(coded(lines)).toEqual([
       { account: 'A-PSP-WAVE', amount: 20_000n },
+      { account: 'C-CONVERSION', amount: -19_800n },
+      { account: 'C-CONVERSION', amount: 19_800n },
       { account: 'L-WAL-W01-P', amount: -19_800n },
       { account: 'L-ORG-FFEST', amount: -169n },
       { account: 'L-ORG-TVA', amount: -31n },
@@ -171,9 +170,8 @@ describe('cas limites', () => {
   it('frais PSP payés par le prestataire', () => {
     const lines = buildTopup(command(1, { walletId: 'W01', channel: 'WAVE', amount: 20_000n }), {
       config: scenarioConfig({ pspFeeBearer: 'OPERATOR' }),
-      fundsModel: 'LEGACY',
     });
-    expect(lines[2]).toEqual({
+    expect(lines[4]).toEqual({
       account: { purpose: 'OPE_FPSP', ownerPartyId: config.parties.operatorId },
       amount: 200n,
     });
@@ -187,6 +185,8 @@ describe('cas limites', () => {
     expectBalanced(lines);
     expect(lines).toEqual([
       { account: { code: 'A-CAISSE-C1' }, amount: 10_000n },
+      { account: { code: 'C-CONVERSION' }, amount: -10_000n },
+      { account: { code: 'C-CONVERSION' }, amount: 10_000n },
       { account: { purpose: 'WALLET_PAID', walletId: 'W04' }, amount: -10_000n },
     ]);
   });
@@ -211,7 +211,6 @@ describe('cas limites', () => {
           ),
           {
             config: scenarioConfig({ chargebackBearer: bearer }),
-            fundsModel: 'LEGACY',
             balances: { promo: 0n, paid },
           },
         ),
@@ -237,7 +236,6 @@ describe('cas limites', () => {
         command(3, { walletId: 'W03', channel: 'CARTE', amount: 30_000n }, { type: 'CHARGEBACK' }),
         {
           config: scenarioConfig({ chargebackBearer: 'OPERATOR' }),
-          fundsModel: 'LEGACY',
           balances: { promo: 0n, paid: 0n },
         },
       );

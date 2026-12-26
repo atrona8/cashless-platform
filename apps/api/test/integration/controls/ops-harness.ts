@@ -8,6 +8,7 @@ import { MaintenanceProcessModule } from '../../../src/processes/maintenance.mod
 import { SEAL_COPY } from '../../../src/security/port-tokens';
 import type { SealExternalCopy } from '../../../src/sealing/seal-copy';
 import { MAINT_URL, withOwner } from '../../support/db';
+import { ensurePlatformParty } from '../../support/conforming-ledger';
 
 /** Identifiant de test : `00000000-0000-4000-8000-<12 chiffres>`. */
 export const uid = (n: string | number): string =>
@@ -53,10 +54,7 @@ export async function seedLedger(
     string,
     string,
   ];
-  await db.query(
-    `INSERT INTO party (kind, legal_name) SELECT 'PLATFORM', 'Plateforme (essai)'
-      WHERE NOT EXISTS (SELECT 1 FROM party WHERE kind = 'PLATFORM')`,
-  );
+  const platform = await ensurePlatformParty(db);
   await db.query(
     `INSERT INTO party (id, kind, legal_name, country_code) VALUES ($1, 'OPERATOR', 'Prestataire ' || $2::text, 'SN')`,
     [operator, String(n)],
@@ -65,16 +63,18 @@ export async function seedLedger(
     `INSERT INTO party (id, kind, operator_id, legal_name) VALUES ($1, 'ORGANIZER', $2, 'Org ' || $3::text)`,
     [organizer, operator, String(n)],
   );
+  // Écrit à la main : aucun événement, deux comptes comptés par les contrôles. Titulaire plateforme.
   await db.query(
     `INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id)
      VALUES ($1, $2, 'EVENT', gen_random_uuid(), 'XOF', $3, $3)`,
-    [ledger, operator, organizer],
+    [ledger, operator, platform],
   );
   await db.query(
-    `INSERT INTO account (id, operator_id, ledger_id, code, family, purpose, normal_side, hot, allow_negative) VALUES
-       ($1, $3, $4, 'A-BANQUE', 'ASSET', 'BANK', 'D', false, false),
-       ($2, $3, $4, 'L-DROITS', 'CLAIM', 'MERCHANT', 'C', false, false)`,
-    [bank, claims, operator, ledger],
+    `INSERT INTO account (id, operator_id, ledger_id, code, family, purpose, normal_side, hot,
+                          allow_negative, owner_party_id) VALUES
+       ($1, $3, $4, 'A-BANQUE', 'ASSET', 'BANK', 'D', false, false, $5),
+       ($2, $3, $4, 'L-DROITS', 'CLAIM', 'MERCHANT', 'C', false, false, NULL)`,
+    [bank, claims, operator, ledger, platform],
   );
   await db.query(
     `INSERT INTO journal_transaction (id, operator_id, ledger_id, type, idempotency_key, request_hash, occurred_at,

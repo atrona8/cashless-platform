@@ -1,13 +1,10 @@
-// Mission J (WP05) : achats d'UV par `C-CONVERSION` en modèle PLATFORM (ADR-313) ; lignes LEGACY figées.
+// Mission J (WP05) : achats d'UV par `C-CONVERSION` (ADR-313).
 import { buildTopup, buildTopupCash } from '../../../../src/ledger/builders/festival/topup';
 import { buildDeskDebtToOperator } from '../../../../src/ledger/builders/closing/cash';
 import { BuildError, type BuildContext, type Line } from '../../../../src/ledger/types';
 import { command, scenarioConfig } from '../support/scenario-lines';
 
-const ctx = (fundsModel: BuildContext['fundsModel'], overrides = {}): BuildContext => ({
-  config: scenarioConfig(overrides),
-  fundsModel,
-});
+const ctx = (overrides = {}): BuildContext => ({ config: scenarioConfig(overrides) });
 const topup = (context: BuildContext, amount = 20_000n): Line[] =>
   buildTopup(command(1, { walletId: 'W01', channel: 'WAVE', amount }), context);
 const topupCash = (context: BuildContext, amount = 10_000n): Line[] =>
@@ -40,9 +37,9 @@ const conversionDebit = (lines: Line[]): bigint =>
     .filter((l) => 'code' in l.account && l.account.code === 'C-CONVERSION' && l.amount > 0n)
     .reduce((total, line) => total + line.amount, 0n);
 
-describe('TOPUP en modèle PLATFORM : conversion par C-CONVERSION', () => {
+describe('TOPUP : conversion par C-CONVERSION', () => {
   it('frais payés par le prestataire : le montant entier est converti, les frais restent à part', () => {
-    const lines = topup(ctx('PLATFORM', { pspFeeBearer: 'OPERATOR' }));
+    const lines = topup(ctx({ pspFeeBearer: 'OPERATOR' }));
     expect(coded(lines)).toEqual([
       { account: 'A-PSP-WAVE', amount: 20_000n },
       { account: 'C-CONVERSION', amount: -20_000n },
@@ -54,7 +51,7 @@ describe('TOPUP en modèle PLATFORM : conversion par C-CONVERSION', () => {
   });
 
   it('frais payés par l’organisateur : même conversion, frais sur le compte de l’organisateur', () => {
-    const lines = topup(ctx('PLATFORM', { pspFeeBearer: 'ORGANIZER' }));
+    const lines = topup(ctx({ pspFeeBearer: 'ORGANIZER' }));
     expect(coded(lines)).toEqual([
       { account: 'A-PSP-WAVE', amount: 20_000n },
       { account: 'C-CONVERSION', amount: -20_000n },
@@ -66,7 +63,7 @@ describe('TOPUP en modèle PLATFORM : conversion par C-CONVERSION', () => {
   });
 
   it('frais payés par le festivalier : seul le net est converti, les frais ne passent pas par C-CONVERSION', () => {
-    const lines = topup(ctx('PLATFORM', { pspFeeBearer: 'CUSTOMER' }));
+    const lines = topup(ctx({ pspFeeBearer: 'CUSTOMER' }));
     expect(coded(lines)).toEqual([
       { account: 'A-PSP-WAVE', amount: 20_000n },
       { account: 'C-CONVERSION', amount: -19_800n },
@@ -80,18 +77,17 @@ describe('TOPUP en modèle PLATFORM : conversion par C-CONVERSION', () => {
   it.each(['ORGANIZER', 'OPERATOR', 'CUSTOMER'] as const)(
     'payeur %s : somme nulle, C-CONVERSION net nul, crédit du portefeuille = débit de C-CONVERSION',
     (pspFeeBearer) => {
-      const platform = topup(ctx('PLATFORM', { pspFeeBearer }));
-      const legacy = topup(ctx('LEGACY', { pspFeeBearer }));
-      expect(sum(platform)).toBe(0n);
-      expect(conversionNet(platform)).toBe(0n);
-      expect(conversionDebit(platform)).toBe(walletCredit(platform));
-      // Le montant crédité au portefeuille ne change pas avec le modèle.
-      expect(walletCredit(platform)).toBe(walletCredit(legacy));
+      const lines = topup(ctx({ pspFeeBearer }));
+      expect(sum(lines)).toBe(0n);
+      expect(conversionNet(lines)).toBe(0n);
+      expect(conversionDebit(lines)).toBe(walletCredit(lines));
+      // Net des frais seulement quand le festivalier les paie.
+      expect(walletCredit(lines)).toBe(pspFeeBearer === 'CUSTOMER' ? 19_800n : 20_000n);
     },
   );
 
   it('recharge en espèces : caisse, conversion, portefeuille', () => {
-    const lines = topupCash(ctx('PLATFORM'));
+    const lines = topupCash(ctx());
     expect(coded(lines)).toEqual([
       { account: 'A-CAISSE-C1', amount: 10_000n },
       { account: 'C-CONVERSION', amount: -10_000n },
@@ -104,44 +100,14 @@ describe('TOPUP en modèle PLATFORM : conversion par C-CONVERSION', () => {
   });
 
   it('un achat de 0 reste refusé', () => {
-    expect(() => topup(ctx('PLATFORM'), 0n)).toThrow(BuildError);
-    expect(() => topupCash(ctx('PLATFORM'), 0n)).toThrow(BuildError);
-  });
-});
-
-describe('TOPUP en modèle LEGACY : lignes figées (instantané écrit en dur)', () => {
-  it('PSP, frais payés par le prestataire', () => {
-    expect(coded(topup(ctx('LEGACY', { pspFeeBearer: 'OPERATOR' })))).toEqual([
-      { account: 'A-PSP-WAVE', amount: 20_000n },
-      { account: 'WALLET_PAID:W01', amount: -20_000n },
-      { account: 'OPE_FPSP@OPERATOR', amount: 200n },
-      { account: 'A-PSP-WAVE', amount: -200n },
-    ]);
-  });
-
-  it('PSP, frais payés par le festivalier', () => {
-    expect(coded(topup(ctx('LEGACY', { pspFeeBearer: 'CUSTOMER' })))).toEqual([
-      { account: 'A-PSP-WAVE', amount: 20_000n },
-      { account: 'WALLET_PAID:W01', amount: -19_800n },
-      { account: 'ORG_FFEST@ORGANIZER', amount: -169n },
-      { account: 'ORG_TAX@ORGANIZER', amount: -31n },
-    ]);
-  });
-
-  it('espèces', () => {
-    expect(coded(topupCash(ctx('LEGACY')))).toEqual([
-      { account: 'A-CAISSE-C1', amount: 10_000n },
-      { account: 'WALLET_PAID:W04', amount: -10_000n },
-    ]);
+    expect(() => topup(ctx(), 0n)).toThrow(BuildError);
+    expect(() => topupCash(ctx(), 0n)).toThrow(BuildError);
   });
 });
 
 describe('DESK_DEBT_TO_OPERATOR : lignes exactes (la base n’impose que le BACKOFFICE à deux personnes)', () => {
   const build = (amount: bigint): Line[] =>
-    buildDeskDebtToOperator(
-      command(31, { amount }, { type: 'DESK_DEBT_TO_OPERATOR' }),
-      ctx('PLATFORM'),
-    );
+    buildDeskDebtToOperator(command(31, { amount }, { type: 'DESK_DEBT_TO_OPERATOR' }), ctx());
 
   it('débit des pertes du prestataire, crédit de A-TRANSIT, rien d’autre', () => {
     const config = scenarioConfig();

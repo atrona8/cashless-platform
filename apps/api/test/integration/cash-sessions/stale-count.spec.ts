@@ -1,6 +1,6 @@
 // Fermeture refusée sur un comptage périmé (mission RS, WP19 ; ADR-421) : une opération qui touche la
 // session après son dernier comptage (espèces, moyen « Autre », contre-passation, caution) fait
-// refuser la fermeture, sans montant ; un recomptage la permet. LEGACY et PLATFORM.
+// refuser la fermeture, sans montant ; un recomptage la permet.
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
@@ -14,10 +14,10 @@ import { openCashSession, ownerRows as rows, tapBody } from '../../support/media
 
 jest.setTimeout(300_000);
 
-describe.each([['LEGACY'], ['PLATFORM']] as const)('comptage périmé, %s', (model) => {
+describe('comptage périmé', () => {
   let c: CashWorld;
   beforeAll(async () => {
-    c = await createCashWorld(model === 'PLATFORM' ? { fundsModel: 'PLATFORM' } : {});
+    c = await createCashWorld({ eventStaff: true });
     // Écoute une fois pour toutes : sans cela, supertest ferme le serveur à la fin d'une requête
     // pendant qu'une autre, simultanée, en lit l'adresse.
     await c.app.listen(0);
@@ -176,9 +176,7 @@ describe.each([['LEGACY'], ['PLATFORM']] as const)('comptage périmé, %s', (mod
     await recountThenClose(d, 1000);
   });
 
-  const other = model === 'PLATFORM' ? it : it.skip;
-
-  other('vente « Autre » après le comptage : 409', async () => {
+  it('vente « Autre » après le comptage : 409', async () => {
     const d = await desk();
     expect((await count(d, 0)).status).toBe(200);
     await sold(d, 700, 'OTHER');
@@ -186,7 +184,7 @@ describe.each([['LEGACY'], ['PLATFORM']] as const)('comptage périmé, %s', (mod
     await recountThenClose(d, 0, [{ other_method: 'WAVE', amount: 700 }]);
   });
 
-  other('contre-passation d’un achat « Autre » après le comptage : 409', async () => {
+  it('contre-passation d’un achat « Autre » après le comptage : 409', async () => {
     const d = await desk();
     const txId = await sold(d, 700, 'OTHER');
     expect((await count(d, 0, [{ other_method: 'WAVE', amount: 700 }])).status).toBe(200);

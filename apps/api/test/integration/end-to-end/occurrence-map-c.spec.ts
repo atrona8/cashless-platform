@@ -16,11 +16,14 @@ const SELF = 'apps/api/test/integration/end-to-end/occurrence-map-c.spec.ts';
 const KEPT: Readonly<Record<string, string>> = {
   [SELF]: 'ce contrôle',
   'apps/api/test/unit/contracts/mission-rs-contract.json': 'contrat d’avant la mission',
+  'apps/api/test/unit/contracts/mission-mu-contract.json': 'contrat d’avant la mission MU',
   'apps/gateway/src/queue/staff-audit-feed.ts': 'lignes persistées avant le renommage',
   'apps/gateway/test/counter/staff-token.spec.ts': 'test de ces lignes',
   'apps/gateway/test/startup/architecture.spec.ts': 'document de la mission 8, lu tel quel',
   'packages/contracts/openapi.yaml': 'description : « Remplace `createCashTopup` »',
   'packages/contracts/generated/openapi.ts': 'même description, générée',
+  'packages/ledger-sql/schema_consolide.sql':
+    'fonction et contrainte de 0142, qui lisent les lignes d’audit immuables',
   'packages/ledger-sql/tests/tests_edge_replication.sql': 'lignes d’audit immuables (0142)',
   'tools/contract-stability/check.mjs': 'remplacement épinglé',
   'tools/contract-stability/check.test.mjs': 'tests de ce remplacement',

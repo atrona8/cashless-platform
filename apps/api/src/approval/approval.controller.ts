@@ -2,8 +2,21 @@
 // Une personne de la plateforme (sans prestataire) y voit et y décide les seules demandes de niveau plateforme, par
 // la transaction de la plateforme (contrat platform-access, règle 5) ; clé d'idempotence `plt:` au lieu de `bo:`.
 // Décisions idempotentes (`bo:`) ; décision, exécution, statut et audit dans IdempotentTx.run (règle RISK-2).
+// Seule exception (ADR-430) : une demande `PSP_SETTLEMENT` d'un prestataire, par identifiant
+// (`approval-target.ts`) ; la liste ne la montre pas.
 // Corps : seule `note` est lue ; `approved_by`, `decided_by` et tout autre champ sont ignorés (FR-013).
-import { Body, Controller, Get, HttpCode, Inject, Param, Post, Query, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Inject,
+  Param,
+  Post,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import type { Request } from 'express';
 import { auditContext } from '../audit/audit-context';
 import { ProblemException } from '../errors/problem';
@@ -13,8 +26,10 @@ import {
   type IdempotentTx,
 } from '../idempotency/idempotent.decorator';
 import { assertPlatformAdmin, isPlatformPerson } from '../idempotency/platform-person';
+import type { PlatformTargetRequest } from '../identity/identity-tenant-context';
 import { requestPrincipal } from '../identity/principal';
 import { TENANT_CONTEXT, type TenantContextProvider } from '../tenancy/tenant-context';
+import { PlatformApprovalGuard } from './approval-target';
 import { ApprovalService } from './approval.service';
 
 function note(body: unknown, required: boolean): string | null {
@@ -78,13 +93,15 @@ export class ApprovalController {
   }
 
   @Get(':approval_request_id')
+  @UseGuards(PlatformApprovalGuard)
   get(@Req() req: Request, @Param('approval_request_id') id: string) {
-    const operatorId = this.level(req);
+    const operatorId = this.levelOf(req);
     return this.approvals.get(operatorId, requestPrincipal(req), id);
   }
 
   @Post(':approval_request_id/approve')
   @HttpCode(200)
+  @UseGuards(PlatformApprovalGuard)
   @Idempotent({ scope: decisionScope, platform: 'principal' })
   approve(
     @Req() req: Request,
@@ -92,7 +109,7 @@ export class ApprovalController {
     @Body() body: unknown,
     @IdempotentTransaction() tx: IdempotentTx,
   ) {
-    const operatorId = this.level(req);
+    const operatorId = this.levelOf(req);
     const decisionNote = note(body, false);
     const actor = { principal: requestPrincipal(req), audit: auditContext(req) };
     return tx.run((client) => this.approvals.approve(client, operatorId, id, decisionNote, actor));
@@ -100,6 +117,7 @@ export class ApprovalController {
 
   @Post(':approval_request_id/reject')
   @HttpCode(200)
+  @UseGuards(PlatformApprovalGuard)
   @Idempotent({ scope: decisionScope, platform: 'principal' })
   reject(
     @Req() req: Request,
@@ -107,7 +125,7 @@ export class ApprovalController {
     @Body() body: unknown,
     @IdempotentTransaction() tx: IdempotentTx,
   ) {
-    const operatorId = this.level(req);
+    const operatorId = this.levelOf(req);
     const rejectionNote = note(body, true)!;
     const actor = { principal: requestPrincipal(req), audit: auditContext(req) };
     return tx.run((client) => this.approvals.reject(client, operatorId, id, rejectionNote, actor));
@@ -118,5 +136,11 @@ export class ApprovalController {
     if (!isPlatformPerson(req)) return this.tenant.current(req).operatorId;
     assertPlatformAdmin(req);
     return null;
+  }
+
+  /** Demande visée par identifiant : le prestataire désigné par la garde, sinon `level`. */
+  private levelOf(req: Request): string | null {
+    const level = this.level(req);
+    return level ?? (req as PlatformTargetRequest).platformTargetOperatorId ?? null;
   }
 }

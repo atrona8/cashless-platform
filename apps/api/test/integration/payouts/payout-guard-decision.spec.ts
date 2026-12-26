@@ -16,14 +16,7 @@ describe('crochet guardDecision (versements)', () => {
     await p.close();
   });
 
-  const operatorLine = () => ({
-    beneficiary_party_id: p.w.ops.a,
-    amount: 1_000,
-    currency: 'XOF',
-    method: 'WAVE',
-    msisdn: '+221770000009',
-  });
-  const statusOf = async (id: string, who = p.w.organizerAdminA) =>
+  const statusOf = async (id: string, who = p.w.operatorAdminA) =>
     (await p.bo('GET', `/approval-requests/${id}`, who)).body.status;
   const count = async (action: string, id: string) =>
     (
@@ -35,45 +28,42 @@ describe('crochet guardDecision (versements)', () => {
   const reject = (id: string, who: TestPerson) =>
     p.bo('POST', `/approval-requests/${id}/reject`, who, { note: 'Non conforme' });
 
-  async function mixedRequest() {
-    await p.fund('L-OPE-CASSE', 4_000);
-    const m = await p.merchant(5_000);
-    const both = await p.holdingBoth();
-    const asked = await p.request([p.line(m, 1_000), operatorLine()], both);
+  /** Lot de redevance et de compte légal : les deux demandent `OPERATOR_ADMIN`. */
+  async function pendingRequest() {
+    const royalty = await p.payee('PLATFORM', 5_000);
+    const legal = await p.payee('LEGAL', 4_000);
+    const asked = await p.request([p.line(royalty, 1_000), p.line(legal, 1_000)]);
     expect(asked.status).toBe(202);
-    return { id: String(asked.body.approval_request_id), both };
+    return String(asked.body.approval_request_id);
   }
 
-  it('FR-013 : approbation d’un lot mixte par une seule classe : 403, PENDING, rien écrit ; puis un détenteur des deux exécute la même demande', async () => {
-    const { id, both } = await mixedRequest();
+  it('FR-013 : approbation sans le rôle du lot : 403, PENDING, rien écrit ; puis un détenteur du rôle exécute la même demande', async () => {
+    const id = await pendingRequest();
     const before = await p.txCount('PAYOUT_INITIATED');
-    for (const one of [p.organizerAdmin2, p.operatorAdmin2]) {
-      const res = await p.approve(id, one);
-      expect(res.status).toBe(403);
-    }
-    expect(await statusOf(id, both)).toBe('PENDING');
+    const res = await p.approve(id, p.organizerAdmin2);
+    expect(res.status).toBe(403);
+    expect(await statusOf(id)).toBe('PENDING');
     expect(await count('APPROVAL_FAILED', id)).toBe(0);
     expect(await p.payoutsOf(id)).toHaveLength(0);
     expect(await p.txCount('PAYOUT_INITIATED')).toBe(before);
-    const ok = await p.approve(id, await p.holdingBoth());
+    const ok = await p.approve(id);
     expect(ok.status).toBe(200);
     expect(ok.body.status).toBe('EXECUTED');
     expect(await p.payoutsOf(id)).toHaveLength(2);
   });
 
-  it('FR-014 : refus d’un lot mixte par une seule classe : 403, PENDING ; par un détenteur des deux : REJECTED', async () => {
-    const { id, both } = await mixedRequest();
+  it('FR-014 : refus sans le rôle du lot : 403, PENDING ; par un détenteur du rôle : REJECTED', async () => {
+    const id = await pendingRequest();
     expect((await reject(id, p.organizerAdmin2)).status).toBe(403);
-    expect((await reject(id, p.operatorAdmin2)).status).toBe(403);
-    expect(await statusOf(id, both)).toBe('PENDING');
+    expect(await statusOf(id)).toBe('PENDING');
     expect(await count('APPROVAL_REJECTED', id)).toBe(0);
-    const res = await reject(id, await p.holdingBoth());
+    const res = await reject(id, p.operatorAdmin2);
     expect(res.status).toBe(200);
     expect(res.body.status).toBe('REJECTED');
   });
 
   it('attribution révoquée avant la décision : 403 par le crochet, demande PENDING, rien écrit', async () => {
-    const { id } = await mixedRequest();
+    const id = await pendingRequest();
     const approver = await p.holdingBoth();
     // Le contrôle d'`execute` (défense en profondeur) ne joue que pour une révocation entre le crochet
     // et l'exécution, dans la même transaction : non reproductible par la route.

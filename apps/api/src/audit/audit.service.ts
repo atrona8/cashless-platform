@@ -106,6 +106,8 @@ export type AuditAction =
   | 'CASH_SESSION_CLOSED'
   | 'CASH_DEPOSIT_REQUESTED'
   | 'CASH_TOPUP'
+  // Mission MU (WP10) : demande d'enregistrement d'un virement PSP vers la banque
+  | 'PSP_SETTLEMENT_REQUESTED'
   // Mission 6 (lot WP11) : recharges PSP
   | 'PSP_TOPUP_REQUESTED'
   | 'PSP_TOPUP_CANCELLED'

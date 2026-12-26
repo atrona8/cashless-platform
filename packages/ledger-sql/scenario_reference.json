@@ -24,7 +24,7 @@
   "Caution par bracelet (lots avec caution)": 2000,
   "Espèces comptées à la fermeture de la caisse C1": 36800,
   "Balance arrêtée à la transaction n° (vide = toutes)": null,
-  "Transaction de fin effective (calculé)": 46
+  "Transaction de fin effective (calculé)": 41
  },
  "parties": {
   "PLT": {
@@ -64,7 +64,7 @@
    "label": "Créance sur Wave",
    "family": "ASSET",
    "purpose": "PSP",
-   "owner": "ORG",
+   "owner": "PLT",
    "normal_side": "D",
    "allow_negative": false
   },
@@ -73,7 +73,7 @@
    "label": "Créance sur Orange Money",
    "family": "ASSET",
    "purpose": "PSP",
-   "owner": "ORG",
+   "owner": "PLT",
    "normal_side": "D",
    "allow_negative": false
   },
@@ -82,7 +82,7 @@
    "label": "Créance sur PSP carte",
    "family": "ASSET",
    "purpose": "PSP",
-   "owner": "ORG",
+   "owner": "PLT",
    "normal_side": "D",
    "allow_negative": false
   },
@@ -106,10 +106,19 @@
   },
   {
    "code": "A-BANQUE",
-   "label": "Banque — compte cantonné du pool",
+   "label": "Banque de la plateforme",
    "family": "ASSET",
    "purpose": "BANK",
-   "owner": "ORG",
+   "owner": "PLT",
+   "normal_side": "D",
+   "allow_negative": false
+  },
+  {
+   "code": "C-CONVERSION",
+   "label": "Passage de l'argent reçu en UV",
+   "family": "SUSPENSE",
+   "purpose": "CONVERSION",
+   "owner": null,
    "normal_side": "D",
    "allow_negative": false
   },
@@ -408,6 +417,16 @@
      "memo": "Recharge WAVE — Awa (prévente en ligne)"
     },
     {
+     "account": "C-CONVERSION",
+     "amount": -20000,
+     "memo": "Conversion en UV (1 FCFA = 1 UV)"
+    },
+    {
+     "account": "C-CONVERSION",
+     "amount": 20000,
+     "memo": "Conversion en UV (1 FCFA = 1 UV)"
+    },
+    {
      "account": "L-WAL-W01-P",
      "amount": -20000,
      "memo": "Recharge WAVE — Awa (prévente en ligne)"
@@ -436,6 +455,16 @@
      "account": "A-PSP-OM",
      "amount": 15000,
      "memo": "Recharge OM — Moussa"
+    },
+    {
+     "account": "C-CONVERSION",
+     "amount": -15000,
+     "memo": "Conversion en UV (1 FCFA = 1 UV)"
+    },
+    {
+     "account": "C-CONVERSION",
+     "amount": 15000,
+     "memo": "Conversion en UV (1 FCFA = 1 UV)"
     },
     {
      "account": "L-WAL-W02-P",
@@ -468,6 +497,16 @@
      "memo": "Recharge CARTE — Fatou"
     },
     {
+     "account": "C-CONVERSION",
+     "amount": -30000,
+     "memo": "Conversion en UV (1 FCFA = 1 UV)"
+    },
+    {
+     "account": "C-CONVERSION",
+     "amount": 30000,
+     "memo": "Conversion en UV (1 FCFA = 1 UV)"
+    },
+    {
      "account": "L-WAL-W03-P",
      "amount": -30000,
      "memo": "Recharge CARTE — Fatou"
@@ -496,6 +535,16 @@
      "account": "A-CAISSE-C1",
      "amount": 10000,
      "memo": "Recharge espèces caisse C1 — Jean"
+    },
+    {
+     "account": "C-CONVERSION",
+     "amount": -10000,
+     "memo": "Conversion en UV (1 FCFA = 1 UV)"
+    },
+    {
+     "account": "C-CONVERSION",
+     "amount": 10000,
+     "memo": "Conversion en UV (1 FCFA = 1 UV)"
     },
     {
      "account": "L-WAL-W04-P",
@@ -536,6 +585,16 @@
      "account": "A-CAISSE-C1",
      "amount": 25000,
      "memo": "Recharge espèces caisse C1 — Aminata"
+    },
+    {
+     "account": "C-CONVERSION",
+     "amount": -25000,
+     "memo": "Conversion en UV (1 FCFA = 1 UV)"
+    },
+    {
+     "account": "C-CONVERSION",
+     "amount": 25000,
+     "memo": "Conversion en UV (1 FCFA = 1 UV)"
     },
     {
      "account": "L-WAL-W05-P",
@@ -1147,272 +1206,7 @@
   },
   {
    "no": 30,
-   "occurred_at": "2026-12-16T12:00:00+00:00",
-   "label": "Droits de place",
-   "type": "PITCH_FEE",
-   "source": "BATCH",
-   "idempotency_key": "closing:EVT-2026:place",
-   "lines": [
-    {
-     "account": "L-MCH-FOOD",
-     "amount": 15000,
-     "memo": "Droit de place TTC Food truck"
-    },
-    {
-     "account": "L-MCH-TEE",
-     "amount": 10000,
-     "memo": "Droit de place TTC Tee-shirts"
-    },
-    {
-     "account": "L-ORG-PLACE",
-     "amount": -21186,
-     "memo": "Droits de place perçus (HT)"
-    },
-    {
-     "account": "L-ORG-TVA",
-     "amount": -3814,
-     "memo": "Droits de place perçus (taxe collectée)"
-    }
-   ]
-  },
-  {
-   "no": 31,
-   "occurred_at": "2026-12-16T12:05:00+00:00",
-   "label": "Frais prestataire",
-   "type": "OPERATOR_FEE",
-   "source": "BATCH",
-   "idempotency_key": "closing:EVT-2026:operator-fee",
-   "lines": [
-    {
-     "account": "L-ORG-FPREST",
-     "amount": 3000,
-     "memo": "Frais TTC : % des recharges payées"
-    },
-    {
-     "account": "L-ORG-FPREST",
-     "amount": 3000,
-     "memo": "Frais TTC : par bracelet activé"
-    },
-    {
-     "account": "L-OPE-FRAIS",
-     "amount": -5085,
-     "memo": "Frais facturés à l'organisateur (HT)"
-    },
-    {
-     "account": "L-OPE-TVA",
-     "amount": -915,
-     "memo": "Frais facturés à l'organisateur (taxe collectée)"
-    }
-   ]
-  },
-  {
-   "no": 32,
-   "occurred_at": "2026-12-16T12:10:00+00:00",
-   "label": "Redevance plateforme",
-   "type": "PLATFORM_FEE",
-   "source": "BATCH",
-   "idempotency_key": "closing:EVT-2026:platform-fee",
-   "lines": [
-    {
-     "account": "L-OPE-REDEV",
-     "amount": 1017,
-     "memo": "Redevance TTC sur les frais HT du prestataire"
-    },
-    {
-     "account": "L-PLT-REDEV",
-     "amount": -862,
-     "memo": "Redevance plateforme (HT)"
-    },
-    {
-     "account": "L-PLT-TVA",
-     "amount": -155,
-     "memo": "Redevance plateforme (taxe collectée)"
-    }
-   ]
-  },
-  {
-   "no": 33,
-   "occurred_at": "2026-12-20T10:00:00+00:00",
-   "label": "Versements initiés",
-   "type": "PAYOUT_INITIATED",
-   "source": "BATCH",
-   "idempotency_key": "payout-batch:2026-12-20",
-   "lines": [
-    {
-     "account": "L-MCH-FOOD",
-     "amount": 11400,
-     "memo": "Versement initié — Food truck"
-    },
-    {
-     "account": "L-MCH-TEE",
-     "amount": 8000,
-     "memo": "Versement initié — Tee-shirts"
-    },
-    {
-     "account": "L-MCH-BAR",
-     "amount": 18500,
-     "memo": "Versement initié — Bar interne → organisateur"
-    },
-    {
-     "account": "L-OPE-VERS",
-     "amount": 4983,
-     "memo": "Versement initié — Prestataire (frais TTC − redevance)"
-    },
-    {
-     "account": "L-PLT-VERS",
-     "amount": 1017,
-     "memo": "Versement initié — Plateforme (redevance TTC)"
-    },
-    {
-     "account": "L-VERS-ENCOURS",
-     "amount": -43900,
-     "memo": "Versements en cours (lot du 20/12)"
-    }
-   ]
-  },
-  {
-   "no": 34,
-   "occurred_at": "2026-12-20T10:05:00+00:00",
-   "label": "Versement confirmé",
-   "type": "PAYOUT_CONFIRMED",
-   "source": "PSP_WEBHOOK",
-   "idempotency_key": "bank:PAY-1001",
-   "lines": [
-    {
-     "account": "L-VERS-ENCOURS",
-     "amount": 11400,
-     "memo": "Versement confirmé — Food truck"
-    },
-    {
-     "account": "A-BANQUE",
-     "amount": -11400,
-     "memo": "Versement confirmé — Food truck"
-    }
-   ]
-  },
-  {
-   "no": 35,
-   "occurred_at": "2026-12-20T10:06:00+00:00",
-   "label": "Versement échoué",
-   "type": "PAYOUT_FAILED",
-   "source": "PSP_WEBHOOK",
-   "idempotency_key": "wave:PAY-1002:failed",
-   "lines": [
-    {
-     "account": "L-VERS-ENCOURS",
-     "amount": 8000,
-     "memo": "Échec : numéro mobile money invalide — Tee-shirts"
-    },
-    {
-     "account": "L-MCH-TEE",
-     "amount": -8000,
-     "memo": "Échec : montant recrédité au commerçant"
-    }
-   ]
-  },
-  {
-   "no": 36,
-   "occurred_at": "2026-12-20T10:07:00+00:00",
-   "label": "Versement confirmé",
-   "type": "PAYOUT_CONFIRMED",
-   "source": "PSP_WEBHOOK",
-   "idempotency_key": "bank:PAY-1003",
-   "lines": [
-    {
-     "account": "L-VERS-ENCOURS",
-     "amount": 18500,
-     "memo": "Versement confirmé — Bar interne → organisateur"
-    },
-    {
-     "account": "A-BANQUE",
-     "amount": -18500,
-     "memo": "Versement confirmé — Bar interne → organisateur"
-    }
-   ]
-  },
-  {
-   "no": 37,
-   "occurred_at": "2026-12-20T10:08:00+00:00",
-   "label": "Versement confirmé",
-   "type": "PAYOUT_CONFIRMED",
-   "source": "PSP_WEBHOOK",
-   "idempotency_key": "bank:PAY-1004",
-   "lines": [
-    {
-     "account": "L-VERS-ENCOURS",
-     "amount": 4983,
-     "memo": "Versement confirmé — Prestataire"
-    },
-    {
-     "account": "A-BANQUE",
-     "amount": -4983,
-     "memo": "Versement confirmé — Prestataire"
-    }
-   ]
-  },
-  {
-   "no": 38,
-   "occurred_at": "2026-12-20T10:09:00+00:00",
-   "label": "Versement confirmé",
-   "type": "PAYOUT_CONFIRMED",
-   "source": "PSP_WEBHOOK",
-   "idempotency_key": "bank:PAY-1005",
-   "lines": [
-    {
-     "account": "L-VERS-ENCOURS",
-     "amount": 1017,
-     "memo": "Versement confirmé — Plateforme"
-    },
-    {
-     "account": "A-BANQUE",
-     "amount": -1017,
-     "memo": "Versement confirmé — Plateforme"
-    }
-   ]
-  },
-  {
-   "no": 39,
-   "occurred_at": "2026-12-22T09:00:00+00:00",
-   "label": "Versement initié",
-   "type": "PAYOUT_INITIATED",
-   "source": "BACKOFFICE",
-   "idempotency_key": "payout:PAY-1006",
-   "lines": [
-    {
-     "account": "L-MCH-TEE",
-     "amount": 8000,
-     "memo": "Versement initié (2e tentative, numéro corrigé) — Tee-shirts"
-    },
-    {
-     "account": "L-VERS-ENCOURS",
-     "amount": -8000,
-     "memo": "Versement en cours"
-    }
-   ]
-  },
-  {
-   "no": 40,
-   "occurred_at": "2026-12-22T09:05:00+00:00",
-   "label": "Versement confirmé",
-   "type": "PAYOUT_CONFIRMED",
-   "source": "PSP_WEBHOOK",
-   "idempotency_key": "wave:PAY-1006",
-   "lines": [
-    {
-     "account": "L-VERS-ENCOURS",
-     "amount": 8000,
-     "memo": "Versement confirmé — Tee-shirts"
-    },
-    {
-     "account": "A-BANQUE",
-     "amount": -8000,
-     "memo": "Versement confirmé — Tee-shirts"
-    }
-   ]
-  },
-  {
-   "no": 41,
-   "occurred_at": "2027-02-15T00:00:00+00:00",
+   "occurred_at": "2026-12-16T11:00:00+00:00",
    "label": "Casse",
    "type": "BREAKAGE",
    "source": "BATCH",
@@ -1451,8 +1245,8 @@
    ]
   },
   {
-   "no": 42,
-   "occurred_at": "2027-02-15T00:02:00+00:00",
+   "no": 31,
+   "occurred_at": "2026-12-16T11:02:00+00:00",
    "label": "Caution acquise",
    "type": "DEPOSIT_FORFEITED",
    "source": "BATCH",
@@ -1471,8 +1265,8 @@
    ]
   },
   {
-   "no": 43,
-   "occurred_at": "2027-02-15T00:05:00+00:00",
+   "no": 32,
+   "occurred_at": "2026-12-16T11:05:00+00:00",
    "label": "Expiration crédits offerts",
    "type": "PROMO_EXPIRY",
    "source": "BATCH",
@@ -1491,67 +1285,296 @@
    ]
   },
   {
-   "no": 44,
-   "occurred_at": "2027-02-16T10:00:00+00:00",
-   "label": "Versements initiés",
-   "type": "PAYOUT_INITIATED",
+   "no": 33,
+   "occurred_at": "2026-12-16T12:00:00+00:00",
+   "label": "Droits de place",
+   "type": "PITCH_FEE",
    "source": "BATCH",
-   "idempotency_key": "payout-batch:2027-02-16",
+   "idempotency_key": "closing:EVT-2026:place",
    "lines": [
     {
-     "account": "L-ORG-VERS",
-     "amount": 49825,
-     "memo": "Versement final initié — organisateur (droit net)"
+     "account": "L-MCH-FOOD",
+     "amount": 15000,
+     "memo": "Droit de place TTC Food truck"
     },
     {
-     "account": "L-OPE-VERS",
+     "account": "L-MCH-TEE",
+     "amount": 10000,
+     "memo": "Droit de place TTC Tee-shirts"
+    },
+    {
+     "account": "L-ORG-PLACE",
+     "amount": -21186,
+     "memo": "Droits de place perçus (HT)"
+    },
+    {
+     "account": "L-ORG-TVA",
+     "amount": -3814,
+     "memo": "Droits de place perçus (taxe collectée)"
+    }
+   ]
+  },
+  {
+   "no": 34,
+   "occurred_at": "2026-12-16T12:05:00+00:00",
+   "label": "Frais prestataire",
+   "type": "OPERATOR_FEE",
+   "source": "BATCH",
+   "idempotency_key": "closing:EVT-2026:operator-fee",
+   "lines": [
+    {
+     "account": "L-ORG-FPREST",
+     "amount": 3000,
+     "memo": "Frais TTC : % des recharges payées"
+    },
+    {
+     "account": "L-ORG-FPREST",
+     "amount": 3000,
+     "memo": "Frais TTC : par bracelet activé"
+    },
+    {
+     "account": "L-OPE-FRAIS",
+     "amount": -5085,
+     "memo": "Frais facturés à l'organisateur (HT)"
+    },
+    {
+     "account": "L-OPE-TVA",
+     "amount": -915,
+     "memo": "Frais facturés à l'organisateur (taxe collectée)"
+    }
+   ]
+  },
+  {
+   "no": 35,
+   "occurred_at": "2026-12-16T12:10:00+00:00",
+   "label": "Redevance plateforme",
+   "type": "PLATFORM_FEE",
+   "source": "BATCH",
+   "idempotency_key": "closing:EVT-2026:platform-fee",
+   "lines": [
+    {
+     "account": "L-OPE-REDEV",
+     "amount": 1017,
+     "memo": "Redevance TTC sur les frais HT du prestataire"
+    },
+    {
+     "account": "L-PLT-REDEV",
+     "amount": -862,
+     "memo": "Redevance plateforme (HT)"
+    },
+    {
+     "account": "L-PLT-TVA",
+     "amount": -155,
+     "memo": "Redevance plateforme (taxe collectée)"
+    }
+   ]
+  },
+  {
+   "no": 36,
+   "occurred_at": "2026-12-20T10:00:00+00:00",
+   "label": "Versement initié",
+   "type": "PAYOUT_INITIATED",
+   "source": "BACKOFFICE",
+   "idempotency_key": "payout:unique:1",
+   "via": "validate_payout",
+   "lines": [
+    {
+     "account": "L-MCH-BAR",
+     "amount": 18500,
+     "memo": "Versement initié"
+    },
+    {
+     "account": "L-MCH-FOOD",
+     "amount": 11400,
+     "memo": "Versement initié"
+    },
+    {
+     "account": "L-MCH-TEE",
+     "amount": 8000,
+     "memo": "Versement initié"
+    },
+    {
+     "account": "L-ORG-COM",
+     "amount": 4745,
+     "memo": "Versement initié"
+    },
+    {
+     "account": "L-ORG-PLACE",
+     "amount": 21186,
+     "memo": "Versement initié"
+    },
+    {
+     "account": "L-ORG-FFEST",
+     "amount": 4237,
+     "memo": "Versement initié"
+    },
+    {
+     "account": "L-ORG-TVA",
+     "amount": 5432,
+     "memo": "Versement initié"
+    },
+    {
+     "account": "L-ORG-CASSE",
+     "amount": 27600,
+     "memo": "Versement initié"
+    },
+    {
+     "account": "L-ORG-CAUTION-ACQ",
+     "amount": 2000,
+     "memo": "Versement initié"
+    },
+    {
+     "account": "L-ORG-PROMO",
+     "amount": -5000,
+     "memo": "Versement initié"
+    },
+    {
+     "account": "L-ORG-FPSP",
+     "amount": -1175,
+     "memo": "Versement initié"
+    },
+    {
+     "account": "L-ORG-FPREST",
+     "amount": -6000,
+     "memo": "Versement initié"
+    },
+    {
+     "account": "L-ORG-PERTES",
+     "amount": -3200,
+     "memo": "Versement initié"
+    },
+    {
+     "account": "L-OPE-FRAIS",
+     "amount": 5085,
+     "memo": "Versement initié"
+    },
+    {
+     "account": "L-OPE-TVA",
+     "amount": 915,
+     "memo": "Versement initié"
+    },
+    {
+     "account": "L-OPE-CASSE",
      "amount": 6900,
-     "memo": "Versement final initié — prestataire (part de casse)"
+     "memo": "Versement initié"
+    },
+    {
+     "account": "L-OPE-REDEV",
+     "amount": -1017,
+     "memo": "Versement initié"
     },
     {
      "account": "L-VERS-ENCOURS",
-     "amount": -56725,
+     "amount": -99608,
      "memo": "Versements en cours"
     }
    ]
   },
   {
-   "no": 45,
-   "occurred_at": "2027-02-16T10:05:00+00:00",
-   "label": "Versement confirmé",
-   "type": "PAYOUT_CONFIRMED",
-   "source": "PSP_WEBHOOK",
-   "idempotency_key": "bank:PAY-1007",
+   "no": 37,
+   "occurred_at": "2026-12-20T10:01:00+00:00",
+   "label": "Versements initiés",
+   "type": "PAYOUT_INITIATED",
+   "source": "BACKOFFICE",
+   "idempotency_key": "payout-batch:2027-02-16",
+   "via": "payout_batch",
    "lines": [
     {
-     "account": "L-VERS-ENCOURS",
-     "amount": 49825,
-     "memo": "Versement confirmé — organisateur"
+     "account": "L-PLT-VERS",
+     "amount": 1017,
+     "memo": "Versement initié"
     },
     {
-     "account": "A-BANQUE",
-     "amount": -49825,
-     "memo": "Versement confirmé — organisateur"
+     "account": "L-VERS-ENCOURS",
+     "amount": -1017,
+     "memo": "Versements en cours"
     }
    ]
   },
   {
-   "no": 46,
-   "occurred_at": "2027-02-16T10:06:00+00:00",
+   "no": 38,
+   "occurred_at": "2026-12-20T10:05:00+00:00",
    "label": "Versement confirmé",
    "type": "PAYOUT_CONFIRMED",
-   "source": "PSP_WEBHOOK",
-   "idempotency_key": "bank:PAY-1008",
+   "source": "BACKOFFICE",
+   "idempotency_key": "bank:PAY-1007",
+   "via": "payout_result",
+   "of": "payout-batch:2027-02-16",
    "lines": [
     {
      "account": "L-VERS-ENCOURS",
-     "amount": 6900,
-     "memo": "Versement confirmé — prestataire"
+     "amount": 1017,
+     "memo": "Versement confirmé"
     },
     {
      "account": "A-BANQUE",
-     "amount": -6900,
-     "memo": "Versement confirmé — prestataire"
+     "amount": -1017,
+     "memo": "Versement confirmé"
+    }
+   ]
+  },
+  {
+   "no": 39,
+   "occurred_at": "2026-12-20T10:06:00+00:00",
+   "label": "Versement échoué",
+   "type": "PAYOUT_FAILED",
+   "source": "BACKOFFICE",
+   "idempotency_key": "bank:PAY-1008",
+   "via": "payout_result",
+   "of": "payout:unique:1",
+   "lines": [
+    {
+     "account": "L-VERS-ENCOURS",
+     "amount": 99608,
+     "memo": "Versement échoué"
+    },
+    {
+     "account": "L-OPE-VERS",
+     "amount": -99608,
+     "memo": "Versement échoué"
+    }
+   ]
+  },
+  {
+   "no": 40,
+   "occurred_at": "2026-12-22T09:00:00+00:00",
+   "label": "Versement initié",
+   "type": "PAYOUT_INITIATED",
+   "source": "BACKOFFICE",
+   "idempotency_key": "payout:unique:2",
+   "via": "validate_payout",
+   "lines": [
+    {
+     "account": "L-OPE-VERS",
+     "amount": 99608,
+     "memo": "Versement initié"
+    },
+    {
+     "account": "L-VERS-ENCOURS",
+     "amount": -99608,
+     "memo": "Versements en cours"
+    }
+   ]
+  },
+  {
+   "no": 41,
+   "occurred_at": "2026-12-22T09:05:00+00:00",
+   "label": "Versement confirmé",
+   "type": "PAYOUT_CONFIRMED",
+   "source": "BACKOFFICE",
+   "idempotency_key": "bank:PAY-1009",
+   "via": "payout_result",
+   "of": "payout:unique:2",
+   "lines": [
+    {
+     "account": "L-VERS-ENCOURS",
+     "amount": 99608,
+     "memo": "Versement confirmé"
+    },
+    {
+     "account": "A-BANQUE",
+     "amount": -99608,
+     "memo": "Versement confirmé"
     }
    ]
   }
@@ -1566,6 +1589,7 @@
     "A-CAISSE-C1": 37000,
     "A-TRANSIT": 0,
     "A-BANQUE": 0,
+    "C-CONVERSION": 0,
     "L-WAL-W01-P": -9000,
     "L-WAL-W02-P": -2000,
     "L-WAL-W03-P": -12500,
@@ -1599,24 +1623,25 @@
     "S-ATTENTE": 3000
    }
   },
-  "after_closing": {
-   "after_tx": 46,
+  "before_payouts": {
+   "after_tx": 35,
    "balances": {
     "A-PSP-WAVE": 0,
     "A-PSP-OM": 0,
     "A-PSP-CARTE": 0,
     "A-CAISSE-C1": 0,
     "A-TRANSIT": 0,
-    "A-BANQUE": 0,
+    "A-BANQUE": 100625,
+    "C-CONVERSION": 0,
     "L-WAL-W01-P": 0,
     "L-WAL-W02-P": 0,
     "L-WAL-W03-P": 0,
     "L-WAL-W04-P": 0,
     "L-WAL-W05-P": 0,
     "L-WAL-W06-X": 0,
-    "L-MCH-BAR": 0,
-    "L-MCH-FOOD": 0,
-    "L-MCH-TEE": 0,
+    "L-MCH-BAR": -18500,
+    "L-MCH-FOOD": -11400,
+    "L-MCH-TEE": -8000,
     "L-ORG-COM": -4745,
     "L-ORG-PLACE": -21186,
     "L-ORG-FFEST": -4237,
@@ -1628,18 +1653,70 @@
     "L-ORG-FPSP": 1175,
     "L-ORG-FPREST": 6000,
     "L-ORG-PERTES": 3200,
-    "L-ORG-VERS": 49825,
+    "L-ORG-VERS": 0,
     "L-OPE-FRAIS": -5085,
     "L-OPE-TVA": -915,
     "L-OPE-CASSE": -6900,
     "L-OPE-REDEV": 1017,
-    "L-OPE-VERS": 11883,
+    "L-OPE-VERS": 0,
+    "L-PLT-REDEV": -862,
+    "L-PLT-TVA": -155,
+    "L-PLT-VERS": 0,
+    "L-VERS-ENCOURS": 0,
+    "S-ATTENTE": 0
+   }
+  },
+  "after_closing": {
+   "after_tx": 41,
+   "balances": {
+    "A-PSP-WAVE": 0,
+    "A-PSP-OM": 0,
+    "A-PSP-CARTE": 0,
+    "A-CAISSE-C1": 0,
+    "A-TRANSIT": 0,
+    "A-BANQUE": 0,
+    "C-CONVERSION": 0,
+    "L-WAL-W01-P": 0,
+    "L-WAL-W02-P": 0,
+    "L-WAL-W03-P": 0,
+    "L-WAL-W04-P": 0,
+    "L-WAL-W05-P": 0,
+    "L-WAL-W06-X": 0,
+    "L-MCH-BAR": 0,
+    "L-MCH-FOOD": 0,
+    "L-MCH-TEE": 0,
+    "L-ORG-COM": 0,
+    "L-ORG-PLACE": 0,
+    "L-ORG-FFEST": 0,
+    "L-ORG-TVA": 0,
+    "L-ORG-CASSE": 0,
+    "L-ORG-CAUTION": 0,
+    "L-ORG-CAUTION-ACQ": 0,
+    "L-ORG-PROMO": 0,
+    "L-ORG-FPSP": 0,
+    "L-ORG-FPREST": 0,
+    "L-ORG-PERTES": 0,
+    "L-ORG-VERS": 0,
+    "L-OPE-FRAIS": 0,
+    "L-OPE-TVA": 0,
+    "L-OPE-CASSE": 0,
+    "L-OPE-REDEV": 0,
+    "L-OPE-VERS": 0,
     "L-PLT-REDEV": -862,
     "L-PLT-TVA": -155,
     "L-PLT-VERS": 1017,
     "L-VERS-ENCOURS": 0,
     "S-ATTENTE": 0
    }
+  },
+  "coverage": {
+   "converted": 100000,
+   "issued": 100000,
+   "spent": 60500,
+   "breakage": 34500,
+   "other_out": 5000,
+   "gap": 0,
+   "wallets_paid": 0
   }
  }
 }

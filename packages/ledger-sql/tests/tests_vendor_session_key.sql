@@ -43,9 +43,10 @@ INSERT INTO device (id, operator_id, kind, app_mode, event_id, pos_id, serial, s
   pg_temp.id('90f101'), 'P90-AA01', 'ACTIVE'),
  (pg_temp.id('90aa02'), pg_temp.id('90a001'), 'POS', 'KEYPAD_TPE', pg_temp.id('90d001'),
   pg_temp.id('90f101'), 'P90-AA02', 'ACTIVE');
+\ir _platform_party.sql
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id)
 VALUES (pg_temp.id('90cc01'), pg_temp.id('90a001'), 'EVENT', pg_temp.id('90d001'), 'XOF',
-        pg_temp.id('90b001'), pg_temp.id('90b001'));
+        pg_temp.plt(), pg_temp.plt());
 
 SELECT set_config('app.operator_id', pg_temp.id('90a001')::text, true);
 SELECT set_config('t90.va', create_vendor(pg_temp.id('90b101'), 'Vendeur A',

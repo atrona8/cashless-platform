@@ -1,11 +1,12 @@
 // Intégration (mission J, WP07 ; FR-007, SC-004) : en modèle PLATFORM, les droits des commerçants,
 // de l'organisateur et du prestataire forment UN droit du prestataire, payé en un seul versement ;
-// la plateforme garde le sien. Le justificatif liste chaque droit soldé. En LEGACY, rien ne change.
+// la plateforme garde le sien. Le justificatif liste chaque droit soldé.
 // Le versement unique est préparé par le système, validé par la plateforme, et son résultat saisi
 // puis validé par deux personnes (ADR-397, ADR-418 ; ADR-411) : plus aucune demande du prestataire.
 // Toute action passe par la ROUTE ; les droits sont amorcés par des ajustements à deux personnes et
 // la préparation est celle de la base (amorçage seulement).
 import { randomUUID } from 'node:crypto';
+import { addPspAccount } from '../../support/conforming-ledger';
 import { withOwner } from '../../support/db';
 import type { TestPerson } from '../../support/fake-idp';
 import { ownerRows } from '../../support/media-fixtures';
@@ -19,7 +20,6 @@ const MSISDN = '+221770000001';
 describe('versement unique au prestataire (modèle PLATFORM)', () => {
   let x: PlatformWorld;
   let operatorB: TestPerson;
-  let organizer2: TestPerson;
   let operator2: TestPerson;
   let platform2: TestPerson;
   let fundSeq = 0;
@@ -30,38 +30,20 @@ describe('versement unique au prestataire (modèle PLATFORM)', () => {
     ledger = x.p.ledgerId;
     const { w } = x;
     await withOwner(async (db) => {
-      const person = (
-        operatorId: string,
-        role: 'OPERATOR_ADMIN' | 'ORGANIZER_ADMIN',
-        scopeId: string,
-      ) =>
+      const person = (operatorId: string) =>
         w.idp.createPerson(db, {
           operatorId,
-          roles: [
-            { role, scopeType: role === 'OPERATOR_ADMIN' ? 'OPERATOR' : 'ORGANIZER', scopeId },
-          ],
+          roles: [{ role: 'OPERATOR_ADMIN', scopeType: 'OPERATOR', scopeId: operatorId }],
         });
-      operator2 = await person(w.ops.a, 'OPERATOR_ADMIN', w.ops.a);
-      operatorB = await person(w.ops.b, 'OPERATOR_ADMIN', w.ops.b);
-      organizer2 = await person(w.ops.a, 'ORGANIZER_ADMIN', w.ids.organizerA);
+      operator2 = await person(w.ops.a);
+      operatorB = await person(w.ops.b);
       platform2 = await w.idp.createPerson(db, {
         operatorId: null,
         roles: [{ role: 'PLATFORM_ADMIN', scopeType: 'PLATFORM' }],
       });
       await db.query(`SELECT set_config('app.operator_id', $1, false)`, [w.ops.a]);
-      // Comptes d'argent de sortie du moyen Wave (autorisés à passer en négatif : amorçage), sur chaque grand livre.
-      for (const [lg, owner] of [
-        [x.p.ledgerId, x.p.platformPartyId],
-        [w.ids.ledgerA, null],
-      ] as const) {
-        await db.query(
-          `INSERT INTO account (operator_id, ledger_id, code, family, purpose, owner_party_id, normal_side,
-                                allow_negative)
-           SELECT $1, $2, 'A-PSP-WAVE', 'ASSET', 'PSP', $3, 'D', true
-            WHERE NOT EXISTS (SELECT 1 FROM account WHERE ledger_id = $2 AND code = 'A-PSP-WAVE')`,
-          [w.ops.a, lg, owner],
-        );
-      }
+      // Compte d'argent de sortie du moyen Wave, tenu par la plateforme.
+      await addPspAccount(db, ledger, 'WAVE');
     });
     await settleEvent(w.ops.a, x.p.eventId, w.operatorAdminA.userId);
     await fund('A-BANQUE', -100_000);
@@ -144,17 +126,10 @@ describe('versement unique au prestataire (modèle PLATFORM)', () => {
     msisdn: MSISDN,
   });
 
-  const request = (lines: unknown[], who = x.w.operatorAdminA, lg = ledger) =>
-    bo('POST', `/ledgers/${lg}/payout-batches/approval-requests`, who, { lines });
-
-  /** Demande puis approbation par une autre personne. */
-  async function batch(lines: unknown[], author: TestPerson, approver: TestPerson, lg = ledger) {
-    const asked = await request(lines, author, lg);
-    if (asked.status !== 202) throw new Error(`demande refusée : ${asked.status} ${asked.text}`);
-    const id = String(asked.body.approval_request_id);
-    const approved = await bo('POST', `/approval-requests/${id}/approve`, approver, {});
-    return { id, approved };
-  }
+  const request = (lines: unknown[]) =>
+    bo('POST', `/ledgers/${ledger}/payout-batches/approval-requests`, x.w.operatorAdminA, {
+      lines,
+    });
 
   const entitlements = async (lg = ledger) => {
     const res = await bo('GET', `/ledgers/${lg}/payout-entitlements`, x.w.operatorAdminA);
@@ -339,82 +314,28 @@ describe('versement unique au prestataire (modèle PLATFORM)', () => {
     expect(await prepare()).toBeUndefined();
   });
 
-  it('5. LEGACY : un versement à un commerçant fonctionne comme avant', async () => {
-    const lg = x.w.ids.ledgerA;
-    const m = await merchant(x.w.ids.eventA, lg, 4_000);
-    const rights = await entitlements(lg);
-    expect(rights.find((r) => r.party_id === m.partyId)).toMatchObject({
-      party_kind: 'MERCHANT',
-      available: 4_000,
-    });
-    const { id, approved } = await batch(
-      [line(m.partyId, 4_000)],
-      x.w.organizerAdminA,
-      organizer2,
-      lg,
-    );
-    expect(approved.body.status).toBe('EXECUTED');
-    const [payout] = await payoutOf(id);
-    expect(payout).toMatchObject({
-      status: 'INITIATED',
-      amount: '4000',
-      beneficiary_id: m.partyId,
-    });
-    // En LEGACY, la plateforme ne saisit aucun résultat (inchangé).
-    const platform = await bo('POST', `/payouts/${payout!.id}/confirm`, x.w.platformAdmin, {
-      outcome: 'CONFIRMED',
-      external_reference: 'PLT-LEGACY',
-    });
-    expect(platform.status).toBe(403);
-    // Les cinq écritures de la plateforme : refusées avant toute transaction du prestataire.
-    for (const [path, body] of [
-      ['validation', {}],
-      ['block', { reason: 'Motif' }],
-      ['unblock', {}],
-      ['result-validation', { result_entry_no: 1 }],
-      ['result/reject', { result_entry_no: 1, reason: 'Motif' }],
-    ] as const) {
-      const res = await bo('POST', `/payouts/${payout!.id}/${path}`, x.w.platformAdmin, body);
-      expect([path, res.status]).toEqual([path, 403]);
-    }
-    const listed = await bo('GET', `/ledgers/${lg}/payouts`, x.w.organizerAdminA);
-    expect(listed.status).toBe(200);
-    // Compte légal en LEGACY : la base l'admettrait ; une charge falsifiée échoue à l'exécution.
-    await withOwner(async (db) => {
-      await db.query(`SELECT set_config('app.operator_id', $1, false)`, [x.w.ops.a]);
-      await db.query(
-        `INSERT INTO account (operator_id, ledger_id, code, family, purpose, normal_side,
-                              allow_negative)
-         SELECT $1, $2, 'L-LEGAL-CASSE', 'CLAIM', 'LEGAL_BREAKAGE', 'C', false
-          WHERE NOT EXISTS (SELECT 1 FROM account
-            WHERE ledger_id = $2 AND code = 'L-LEGAL-CASSE')`,
-        [x.w.ops.a, lg],
-      );
-    });
-    await fund('L-LEGAL-CASSE', 50, lg);
-    await fund('L-OPE-FRAIS', 50, lg);
-    const asked = await request([line(x.w.ops.a, 50)], x.w.operatorAdminA, lg);
+  it('5. charge falsifiée (bénéficiaire prestataire) : demande FAILED, aucun versement', async () => {
+    await fund('L-PLT-REDEV', 50);
+    const asked = await request([line(x.p.platformPartyId, 50)]);
     expect(asked.status).toBe(202);
     const forged = String(asked.body.approval_request_id);
     await withOwner(async (db) => {
       await db.query('SET session_replication_role = replica');
       await db.query(
         `UPDATE approval_request
-            SET payload = jsonb_set(payload, '{lines,0,beneficiary_kind}', '"LEGAL"')
+            SET payload = jsonb_set(jsonb_set(payload, '{lines,0,beneficiary_kind}', '"OPERATOR"'),
+                                    '{lines,0,beneficiary_party_id}', to_jsonb($2::text))
           WHERE id = $1`,
-        [forged],
+        [forged, x.w.ops.a],
       );
       await db.query('SET session_replication_role = DEFAULT');
     });
     const refused = await bo('POST', `/approval-requests/${forged}/approve`, operator2, {});
     expect(refused.body.status).toBe('FAILED');
-    expect(await payoutOf(forged)).toHaveLength(0);
-    // Pas de justificatif en LEGACY : la vue est vide, 404.
-    const res = await bo(
-      'GET',
-      `/ledgers/${lg}/operator-payout-justification?payout_id=${payout!.id}`,
-      x.w.operatorAdminA,
+    // Le motif, pas seulement l'état : c'est le versement unique qui ne se demande pas (CL098).
+    expect(refused.body.failure_reason).toBe(
+      'Versement unique : préparé par le système, jamais demandé par un lot.',
     );
-    expect(res.status).toBe(404);
+    expect(await payoutOf(forged)).toHaveLength(0);
   });
 });

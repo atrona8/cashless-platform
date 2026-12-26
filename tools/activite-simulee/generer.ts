@@ -1,5 +1,5 @@
 // Générateur d'activité simulée (mission AS, décision du porteur du 11/12/2026) : six mois de vie du système écrits
-// dans la base DÉDIÉE `cashless_demo` (conteneur `cashless-activite-pg`, horloge libfaketime), à l'heure simulée.
+// dans la base DÉDIÉE `cashless_demo` (conteneur à horloge libfaketime créé par `generer.sh`), à l'heure simulée.
 //
 // Règles : toute opération passe par les ROUTES de l'API (lancée dans ce processus, comme `seed-backoffice-demo.ts`)
 // ou par les fonctions de la base ; aucun INSERT dans le grand livre, aucune date corrigée après coup, aucune garde
@@ -7,6 +7,8 @@
 // pour ce qui n'a pas de route : personnes du faux fournisseur d'identité, lots de bracelets, bracelets personnalisés
 // et leurs portefeuilles, terminaux enrôlés, vendeurs, articles de catalogue (fonctions de la base), festivaliers
 // payant en ligne (partie CUSTOMER). PSP SIMULÉS seulement (chemin de réception des paiements, aucun appel réseau).
+// Les sessions du personnel au terminal (`idp.staffToken`, faux fournisseur d'identité) sont elles aussi écrites
+// directement dans `staff_session`, sans passer par une route.
 //
 // Lancement : `bash tools/activite-simulee/generer.sh` (conteneur, schéma, scripts de démo de base, générateur).
 // Refusé en production (NODE_ENV, configuration, base hors liste : `seed-guard.ts`).
@@ -16,7 +18,6 @@ import { loadConfig } from '../../apps/api/src/config/config';
 import { FakeDeviceCa } from '../../apps/api/src/device-ca/fake-device-ca';
 import { DeviceTokenService } from '../../apps/api/src/device-tokens/device-token.service';
 import { TenantTx } from '../../apps/api/src/db/tenant-tx';
-import { LedgerEngineService } from '../../apps/api/src/ledger/ledger-engine.service';
 import { PspPaymentProcessor } from '../../apps/api/src/topups/psp/psp-payment-processor';
 import { PspTopupLookup } from '../../apps/api/src/topups/psp/psp-topup-lookup';
 import type { NormalizedNotification } from '../../apps/api/src/psp/psp.types';
@@ -34,6 +35,7 @@ import {
 import { asOperator, seedVendor } from '../../apps/api/test/integration/vendors/vendor-fixtures';
 import { demoId } from '../demo-data/seed-demo';
 import { checkSeedTarget } from '../demo-data/seed-guard';
+import { VENDOR_TO_ACTIVATE_NAME } from '../demo-data/seed-staff';
 import { avancerA, maintenant } from './horloge';
 import {
   AFFLUENCE,
@@ -63,14 +65,6 @@ const PSP = [
 
 const { withOwner } = dbSupport;
 
-/** IBAN sénégalais fictif à clé valide (ISO 13616, mod 97) : `SN` + clé + code banque `SN` + 22 chiffres. */
-function ibanFictif(chiffres: string): string {
-  const bban = `SN${chiffres.padStart(22, '0').slice(0, 22)}`;
-  const numerique = `${bban}SN00`.replace(/[A-Z]/g, (l) => String(l.charCodeAt(0) - 55));
-  let reste = 0;
-  for (const ch of numerique) reste = (reste * 10 + Number(ch)) % 97;
-  return `SN${String(98 - reste).padStart(2, '0')}${bban}`;
-}
 const rnd = aleatoire(20_260_601);
 const log = (m: string): void =>
   console.log(`[activite ${maintenant().toISOString().slice(0, 16)}] ${m}`);
@@ -121,8 +115,6 @@ interface Ctx {
   orgAdmin2: TestPerson;
   supervisor: TestPerson;
   cashier: TestPerson;
-  /** Troisième personne de l'organisateur : confirme les versements (ni demandeur ni valideur). */
-  tresorier: TestPerson;
   batchId: string;
   boutiques: Boutique[];
   desk: PayTerminal | null;
@@ -149,8 +141,13 @@ async function main(): Promise<void> {
     DATABASE_URL_APP_CONFIG: config.databaseUrl,
     DATABASE_URL_PLATFORM_CONFIG: config.platformDatabaseUrl,
   });
-  if (!/:5435$/.test(target.endpoint))
-    throw new Error(`Base dédiée attendue (port 5435), reçu ${target.endpoint}.`);
+  // Port donné par `generer.sh`, jamais supposé : sans lui, ou sur une autre base, rien ne s'écrit.
+  const port = process.env.ACTIVITE_PORT;
+  if (!port || !target.endpoint.endsWith(`:${port}`) || target.database !== 'cashless_demo')
+    throw new Error(
+      `Base dédiée attendue (cashless_demo, port ACTIVITE_PORT=${port ?? 'absent'}), ` +
+        `reçu ${target.database} (${target.endpoint}). Lancer par generer.sh.`,
+    );
   log(`base visée : ${target.database} (${target.endpoint})`);
 
   const seules = (process.env.EVENEMENTS ?? '').split(',').filter(Boolean);
@@ -165,10 +162,8 @@ async function main(): Promise<void> {
       }),
     );
   const opAdmin = await mk('OPERATOR_ADMIN', 'OPERATOR', OP, OP);
-  const opAdmin2 = await mk('OPERATOR_ADMIN', 'OPERATOR', OP, OP);
   const pltAdmin = await mk('PLATFORM_ADMIN', 'PLATFORM', null, null);
   const pltAdmin2 = await mk('PLATFORM_ADMIN', 'PLATFORM', null, null);
-  const opTresorier = await mk('OPERATOR_ADMIN', 'OPERATOR', OP, OP);
 
   const api = await startHttpsApp(undefined, { identity: idp });
   try {
@@ -191,11 +186,10 @@ async function main(): Promise<void> {
     const tx = api.app.get(TenantTx, { strict: false });
     const processor = api.app.get(PspPaymentProcessor, { strict: false });
     const lookup = api.app.get(PspTopupLookup, { strict: false });
-    const engine = api.app.get(LedgerEngineService, { strict: false });
 
     const bearer = async (who: TestPerson) => `Bearer ${await idp.accessToken(who.subject)}`;
     const person = async (
-      method: 'GET' | 'POST' | 'PATCH',
+      method: 'GET' | 'POST' | 'PATCH' | 'PUT',
       path: string,
       who: TestPerson,
       body?: unknown,
@@ -223,7 +217,11 @@ async function main(): Promise<void> {
         api.baseUrl,
         api.tls.serverCaPem,
         { method: 'POST', path, body, idempotencyKey: t.seqKey() },
-        { headers: { 'x-staff-authorization': await bearer(who) } },
+        {
+          headers: {
+            'x-staff-authorization': `Bearer ${await idp.staffToken(who, t.deviceId)}`,
+          },
+        },
       ) as Promise<Res>;
 
     const platformId = (await q<{ id: string }>(`SELECT id FROM party WHERE kind = 'PLATFORM'`))[0]!
@@ -290,13 +288,14 @@ async function main(): Promise<void> {
       return id;
     };
     /**
-     * Configurations PSP au titulaire plateforme (modèle PLATFORM, ADR-313).
+     * Configurations PSP au titulaire plateforme (modèle unique, ADR-313, ADR-407).
      *
      * DÉROGATION CONSIGNÉE (choix du porteur du 11/12/2026, démo seulement, comme `seed-platform-demo.ts`) : aucune
      * suite de routes ne peut activer une configuration au titulaire plateforme (la route exige OPERATOR_ADMIN, la
-     * validation PLATFORM_ADMIN, et la base interdit le cumul des deux rôles). La configuration est donc posée ACTIVE
-     * par le rôle propriétaire (créée et validée par deux personnes distinctes de la plateforme), avec le choix de
-     * l'événement ; sa règle de frais passe par la route. Tout l'argent passe ensuite par le chemin réel de réception
+     * validation PLATFORM_ADMIN, et la base interdit le cumul des deux rôles ; OP-N237, mission HE). La configuration
+     * est donc posée ACTIVE par le rôle propriétaire (créée et validée par deux personnes distinctes de la
+     * plateforme) ; sa règle de frais et le choix de l'événement passent par les routes.
+     * Tout l'argent passe ensuite par le chemin réel de réception
      * des paiements (`PspPaymentProcessor`). Refusé en production comme tout ce script.
      */
     const pspPlateforme = new Map<string, Map<string, string>>();
@@ -347,13 +346,15 @@ async function main(): Promise<void> {
       );
       return parMethode;
     };
-    /** Choix des configurations plateforme pour l'événement (même dérogation, comme `seed-platform-demo.ts`). */
+    /** Choix des configurations plateforme pour l'événement, par la route de l'organisateur. */
     const choisirPsp = async (eventId: string, org: string, auteur: TestPerson) => {
       for (const [method, id] of await configurationsPlateforme(org))
-        await q(
-          `INSERT INTO event_psp_selection (event_id, method, psp_configuration_id, selected_by, operator_id)
-           VALUES ($1, $2, $3, $4, $5) ON CONFLICT DO NOTHING`,
-          [eventId, method, id, auteur.userId, OP],
+        must(
+          await person('PUT', `/events/${eventId}/psp-selections/${method}`, auteur, {
+            psp_config_id: id,
+          }),
+          200,
+          `choix du PSP ${method}`,
         );
     };
 
@@ -411,7 +412,6 @@ async function main(): Promise<void> {
       const orgAdmin2 = await mk('ORGANIZER_ADMIN', 'ORGANIZER', organizerId, OP);
       const supervisor = await mk('SUPERVISOR', 'EVENT', eventId, OP);
       const cashier = await mk('CASHIER', 'EVENT', eventId, OP);
-      const tresorier = await mk('ORGANIZER_ADMIN', 'ORGANIZER', organizerId, OP);
       if (prevu.cle !== 'A') await choisirPsp(eventId, organizerId, orgAdmin);
       if (prevu.cle === 'A') {
         // Dates de l'événement de démo (non posées par seed-demo.ts), par la route des réglages de l'organisateur.
@@ -522,8 +522,10 @@ async function main(): Promise<void> {
           const vendorId =
             (
               await q<{ id: string }>(
-                `SELECT id FROM vendor WHERE merchant_id = $1 AND status = 'ACTIVE' ORDER BY created_at LIMIT 1`,
-                [r.merchant_id],
+                // Jamais le vendeur « à activer » de seed-staff : il n'a pas le PIN de démo.
+                `SELECT id FROM vendor WHERE merchant_id = $1 AND status = 'ACTIVE' AND display_name <> $2
+                  ORDER BY created_at LIMIT 1`,
+                [r.merchant_id, VENDOR_TO_ACTIVATE_NAME],
               )
             )[0]?.id ??
             (await withOwner((db) =>
@@ -566,7 +568,6 @@ async function main(): Promise<void> {
         orgAdmin2,
         supervisor,
         cashier,
-        tresorier,
         batchId,
         boutiques,
         desk: null,
@@ -667,13 +668,7 @@ async function main(): Promise<void> {
           ]);
         });
       }
-      // Carte seulement sur l'événement de démo (LEGACY) : en modèle PLATFORM, l'argent d'une carte ne peut être
-      // reversé (versements : banque, Wave ou Orange Money ; aucune route n'écrit le virement PSP → banque).
-      const choix =
-        c.prevu.cle === 'A'
-          ? [PSP[0], PSP[0], PSP[0], PSP[1], PSP[1], PSP[2]]
-          : [PSP[0], PSP[0], PSP[0], PSP[1], PSP[1]];
-      const { method } = rnd.choisir(choix);
+      const { method } = rnd.choisir([PSP[0], PSP[0], PSP[0], PSP[1], PSP[1], PSP[2]]);
       const topupId = randomUUID();
       await tx.run(OP, (client) =>
         client.query('SELECT * FROM create_psp_topup($1,$2,$3,$4,$5,$6,$7,$8,$9)', [
@@ -904,32 +899,44 @@ async function main(): Promise<void> {
       }
     };
     /**
-     * Virement net de chaque PSP vers la banque (`PSP_SETTLEMENT`, §5.4), écrit au passage en rapprochement.
-     * Aucune route ne l'écrit (trou du produit, signalé au porteur) : il passe par le moteur d'écritures du système,
-     * comme la réception des paiements PSP ; la base applique toutes ses règles (statut, comptes, sens).
+     * Virement de chaque PSP vers la banque (ADR-429) : le solde entier du compte, demandé par un administrateur de la
+     * plateforme et approuvé par un autre, sous une référence lisible par PSP et par événement.
      */
     const virementsPsp = async (c: Ctx) => {
       const soldes = await q<{ code: string; v: string }>(
         `SELECT a.code, coalesce(sum(p.amount), 0)::text AS v FROM account a JOIN posting p ON p.account_id = a.id
-          WHERE a.ledger_id = $1 AND a.purpose = 'PSP' GROUP BY a.code`,
+          WHERE a.ledger_id = $1 AND a.purpose = 'PSP' GROUP BY a.code ORDER BY a.code`,
         [c.ledgerId],
       );
       for (const s of soldes) {
-        const net = BigInt(s.v);
-        if (net <= 0n) continue;
-        await tx.run(OP, (client) =>
-          engine.execute(client, {
-            type: 'PSP_SETTLEMENT',
-            ledgerId: c.ledgerId,
-            eventId: c.eventId,
-            currency: 'XOF',
-            idempotencyKey: `psp-settlement:${c.prevu.cle}:${s.code}`,
-            occurredAt: new Date(),
-            source: 'BATCH',
-            payload: { channel: s.code.replace('A-PSP-', ''), net },
-          } as never),
+        const net = Number(s.v);
+        if (net <= 0) continue;
+        const channel = s.code.replace('A-PSP-', '');
+        const reference = `VIR-${channel}-${c.prevu.cle.toUpperCase()}-${maintenant().toISOString().slice(0, 10)}`;
+        const demande = must(
+          await person(
+            'POST',
+            `/ledgers/${c.ledgerId}/psp-settlements/approval-requests`,
+            pltAdmin,
+            { channel, amount: net, bank_reference: reference },
+          ),
+          202,
+          `demande de virement ${s.code}`,
         );
-        log(`virement ${s.code} → banque : ${net} XOF`);
+        const decision = must(
+          await person(
+            'POST',
+            `/approval-requests/${String(demande.body.approval_request_id)}/approve`,
+            pltAdmin2,
+            {},
+          ),
+          200,
+          `approbation du virement ${s.code}`,
+        );
+        if (decision.body.status !== 'EXECUTED')
+          throw new Error(`virement ${s.code} non exécuté : ${decision.text.slice(0, 600)}`);
+        compter(c, 'virements PSP');
+        log(`virement ${s.code} → banque : ${net} XOF (${reference})`);
       }
     };
     const rapprocherPsp = async (c: Ctx) => {
@@ -1056,129 +1063,52 @@ async function main(): Promise<void> {
       }
       if (classees > 0) log(`${classees} anomalie(s) classée(s)`);
     };
-    const verser = async (c: Ctx) => {
-      const droits = must(
-        await person('GET', `/ledgers/${c.ledgerId}/payout-entitlements`, opAdmin),
+    /** Résultat d'un versement payé hors système : saisi par un administrateur de la plateforme, validé par un autre. */
+    const resultat = async (payoutId: string, reference: string) => {
+      must(
+        await person('POST', `/payouts/${payoutId}/confirm`, pltAdmin, {
+          outcome: 'CONFIRMED',
+          external_reference: reference,
+        }),
         200,
-        'droits au versement',
+        `saisie du résultat ${reference}`,
       );
-      // Chaque droit est versé depuis l'argent réellement disponible : banque (virement), compte Wave, compte Orange
-      // Money (le moyen fixe le compte débité, `request_payout_batch`). Commerçants d'abord par mobile.
-      const fonds = new Map<string, number>();
-      for (const r of await q<{ code: string; v: string }>(
-        `SELECT a.code, coalesce(sum(p.amount), 0)::text AS v FROM account a LEFT JOIN posting p ON p.account_id = a.id
-          WHERE a.ledger_id = $1 AND a.code IN ('A-BANQUE', 'A-PSP-WAVE', 'A-PSP-OM') GROUP BY a.code`,
-        [c.ledgerId],
-      ))
-        fonds.set(r.code, Number(r.v));
-      const msisdn = () => `+22177${String(rnd.entre(1_000_000, 9_999_999))}`;
-      const iban = () => ibanFictif(`01001${String(rnd.entre(10 ** 11, 10 ** 12 - 1))}00`);
-      type Ligne = {
-        beneficiary_party_id: string;
-        amount: number;
-        currency: string;
-        method: string;
-        msisdn?: string;
-        iban?: string;
-      };
-      const lignes: Ligne[] = [];
-      for (const r of droits.body.data as Array<{
-        party_kind: string;
-        party_id: string;
-        available: number;
-      }>) {
-        let reste = Number(r.available);
-        const ordre =
-          r.party_kind === 'MERCHANT'
-            ? ['A-PSP-WAVE', 'A-PSP-OM', 'A-BANQUE']
-            : ['A-BANQUE', 'A-PSP-WAVE', 'A-PSP-OM'];
-        for (const code of ordre) {
-          if (reste <= 0) break;
-          const part = Math.min(reste, fonds.get(code) ?? 0);
-          if (part <= 0) continue;
-          fonds.set(code, (fonds.get(code) ?? 0) - part);
-          reste -= part;
-          lignes.push({
-            beneficiary_party_id: r.party_id,
-            amount: part,
-            currency: 'XOF',
-            ...(code === 'A-BANQUE'
-              ? { method: 'BANK_TRANSFER', iban: iban() }
-              : { method: code === 'A-PSP-WAVE' ? 'WAVE' : 'ORANGE_MONEY', msisdn: msisdn() }),
-          });
-        }
-        if (reste > 0)
-          log(`droit de ${r.party_kind} non couvert par l'argent disponible : ${reste} XOF`);
-      }
-      // Deux lots : bénéficiaires de l'organisateur (commerçants, organisateur) par ses administrateurs ; prestataire
-      // et plateforme par ceux du prestataire. Chaque lot est approuvé par une seconde personne.
-      const lots: Array<{ qui: TestPerson; valideur: TestPerson; kinds: string[] }> = [
-        { qui: c.orgAdmin, valideur: c.orgAdmin2, kinds: ['MERCHANT', 'ORGANIZER'] },
-        { qui: opAdmin, valideur: opAdmin2, kinds: ['OPERATOR', 'PLATFORM'] },
-      ];
-      const parKind = new Map(
-        (droits.body.data as Array<{ party_kind: string; party_id: string }>).map((r) => [
-          r.party_id,
-          r.party_kind,
-        ]),
+      must(
+        await person('POST', `/payouts/${payoutId}/result-validation`, pltAdmin2, {
+          result_entry_no: 1,
+        }),
+        200,
+        `validation du résultat ${reference}`,
       );
-      for (const lot of lots) {
-        const part = lignes.filter((l) =>
-          lot.kinds.includes(parKind.get(l.beneficiary_party_id) ?? ''),
-        );
-        // Un seul versement par bénéficiaire dans un lot : la n-ième ligne de chacun va dans le n-ième lot.
-        const rangs = new Map<string, number>();
-        const parLot: Ligne[][] = [];
-        for (const l of part) {
-          const rang = rangs.get(l.beneficiary_party_id) ?? 0;
-          rangs.set(l.beneficiary_party_id, rang + 1);
-          (parLot[rang] ??= []).push(l);
-        }
-        for (const lignesDuLot of parLot) {
-          const demande = must(
-            await person(
-              'POST',
-              `/ledgers/${c.ledgerId}/payout-batches/approval-requests`,
-              lot.qui,
-              { lines: lignesDuLot },
-            ),
-            202,
-            `demande de versements (${lot.kinds.join(', ')})`,
-          );
-          must(
-            await person(
-              'POST',
-              `/approval-requests/${String(demande.body.approval_request_id)}/approve`,
-              lot.valideur,
-              {},
-            ),
-            200,
-            `approbation des versements (${lot.kinds.join(', ')})`,
-          );
-          log(`${lignesDuLot.length} versement(s) lancé(s) : ${lot.kinds.join(', ')}`);
-        }
-      }
-      aller(plus(maintenant(), J));
-      const lances = await q<{ id: string; kind: string }>(
-        `SELECT po.id, pa.kind FROM payout po JOIN party pa ON pa.id = po.beneficiary_id
-          WHERE po.ledger_id = $1 AND po.status = 'INITIATED' ORDER BY po.initiated_at`,
-        [c.ledgerId],
-      );
-      for (const [i, p] of lances.entries())
-        must(
-          await person(
-            'POST',
-            `/payouts/${p.id}/confirm`,
-            ['MERCHANT', 'ORGANIZER'].includes(p.kind) ? c.tresorier : opTresorier,
-            {
-              outcome: 'CONFIRMED',
-              external_reference: `VIR-${c.prevu.cle.toUpperCase()}-${i + 1}`,
-            },
-          ),
-          200,
-          'confirmation de versement',
-        );
-      if (lances.length > 0) log(`${lances.length} versement(s) confirmé(s)`);
+    };
+    /**
+     * Versement unique au prestataire (ADR-413) : à son échéance, préparé par la fonction du travail planifié (elle
+     * prépare tous les versements dus de la base, sans écriture au grand livre).
+     */
+    const preparerVersement = async (c: Ctx): Promise<string> => {
+      const echeance = (
+        await q<{ d: string | null }>(`SELECT to_char(payout_due_date($1), 'YYYY-MM-DD') AS d`, [
+          c.eventId,
+        ])
+      )[0]!.d;
+      if (!echeance) throw new Error(`« ${c.prevu.nom} » : pas d'échéance de versement`);
+      aller(at(echeance, 10));
+      await q('SELECT ops_prepare_due_payouts(clock_timestamp())');
+      const prepare = (
+        await q<{ id: string; amount: string }>(
+          `SELECT id, amount::text FROM payout WHERE ledger_id = $1 AND prepared_by_system AND status = 'PREPARED'`,
+          [c.ledgerId],
+        )
+      )[0];
+      if (!prepare) throw new Error(`« ${c.prevu.nom} » : aucun versement préparé`);
+      log(`versement au prestataire préparé : ${prepare.amount} XOF (échéance ${echeance})`);
+      return prepare.id;
+    };
+    // Aucun contrat de plateforme dans ces données : aucune redevance n'est due ni versée ici.
+    const verser = async (c: Ctx) => {
+      const unique = await preparerVersement(c);
+      must(await person('POST', `/payouts/${unique}/validation`, pltAdmin), 200, 'validation');
+      await resultat(unique, `VIR-OPE-${c.prevu.cle.toUpperCase()}`);
     };
     const cloturer = async (c: Ctx) => {
       const fin = plus(at(c.prevu.debut, 1), c.prevu.jours * J);
@@ -1212,7 +1142,11 @@ async function main(): Promise<void> {
         must(r, [200, 409], `étape ${step}`);
       }
       log(`« ${c.prevu.nom} » : six étapes de clôture faites`);
-      if (c.prevu.fin === 'SETTLING') return;
+      // Reste en règlement : le versement préparé attend la validation de la plateforme.
+      if (c.prevu.fin === 'SETTLING') {
+        await preparerVersement(c);
+        return;
+      }
       aller(plus(fin, 5 * J + 10 * H));
       await verser(c);
       aller(plus(fin, 7 * J + 10 * H));

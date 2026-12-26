@@ -53,6 +53,7 @@ import {
   type RunningEdge,
 } from '../../../support/edge-fixtures';
 import type { Loose } from '../../../support/loose';
+import { fundWallet } from '../../../support/conforming-ledger';
 
 export interface Signer {
   spki: Buffer;
@@ -214,13 +215,16 @@ export async function addWallet(
       Buffer.from(signature),
     ],
   );
-  if (paid > 0)
-    await owner.query(
-      `SELECT post_transaction($1, 'TOPUP', $2, now(), 'BATCH', jsonb_build_array(
-         jsonb_build_object('account_id', (SELECT id FROM account WHERE ledger_id = $1 AND code = $3), 'amount', -$4::bigint),
-         jsonb_build_object('account_id', (SELECT id FROM account WHERE ledger_id = $1 AND code = 'A-BANQUE'), 'amount', $4::bigint)))`,
-      [site.ledgerId, `fund-${walletId}`, `L-WAL-${n}-P`, paid],
+  if (paid > 0) {
+    const { rows } = await owner.query<{ id: string }>(
+      'SELECT id FROM account WHERE ledger_id = $1 AND code = $2',
+      [site.ledgerId, `L-WAL-${n}-P`],
     );
+    await fundWallet(owner, site.ledgerId, rows[0]!.id, paid, {
+      source: 'BATCH',
+      idempotencyKey: `fund-${walletId}`,
+    });
+  }
   const wallet = { n, walletId, tokenHash, nfcUid, signature, counter: 0 };
   site.wallets.set(n, wallet);
   return wallet;
