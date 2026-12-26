@@ -1,4 +1,16 @@
 {
+  "acceptance_history": [
+    {
+      "acceptance_mode": "local",
+      "accepted_at": "2026-12-26T00:10:51.055321+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "ab85ec3c374ea8beb235f4ec8c09fafbbfc2afa2"
+    }
+  ],
+  "acceptance_mode": "local",
+  "accepted_at": "2026-12-26T00:10:51.055321+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "ab85ec3c374ea8beb235f4ec8c09fafbbfc2afa2",
   "coordination_branch": "kitty/mission-modele-unique-01MAMQCC",
   "created_at": "2026-12-24T19:10:25.627120+00:00",
   "flattened": false,
