@@ -26,6 +26,7 @@
   "purpose_context": "Le code porte deux modeles d'argent, dont un, LEGACY, qu'aucun evenement reel n'a utilise. Chaque regle s'ecrit et se teste deux fois, et le scenario de reference joue encore l'ancien modele. La mission ne garde que le modele PLATFORM, avant tout evenement reel (ADR-407, ADR-400).",
   "purpose_tldr": "Retirer l'ancien modele d'argent LEGACY : une seule facon de detenir et de compter les fonds.",
   "slug": "modele-unique-01MAMQCC",
+  "status_phase": "1",
   "target_branch": "feat/modele-unique",
   "topology": "coord",
   "vcs": "git",
