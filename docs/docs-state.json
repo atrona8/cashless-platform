@@ -270,10 +270,10 @@
       "revue_post_fusion": "kitty-specs/rattrapage-spec20-01MACG2E/mission-review-report.md"
     },
     "modele-unique-01MAMQCC": {
-      "statut": "planifiée (plan du 24/12/2026, rien n'est codé)",
-      "verifie_le": "2026-12-24T19:50:47Z",
+      "statut": "implémentée, revue terminée le 26/12/2026 (16 lots approuvés) ; ni acceptée ni fusionnée ; ADR-428 à ADR-432, OP-N387 à OP-N404",
+      "verifie_le": "2026-12-26T00:20:00Z",
       "addendum_plan_applique": true,
-      "addendum_review_applique": false,
+      "addendum_review_applique": true,
       "spec_index_a_jour": true
     }
   },

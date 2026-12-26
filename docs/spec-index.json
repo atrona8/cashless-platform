@@ -3279,7 +3279,7 @@
   {
     "mission": "modele-unique-01MAMQCC",
     "titre_cas_usage": "Modèle d'argent unique et virement d'un PSP vers la banque",
-    "statut": "planifiée (plan du 24/12/2026, rien n'est codé)",
+    "statut": "implémentée, revue terminée (16 lots approuvés le 26/12/2026) ; ni acceptée ni fusionnée",
     "user_stories": [
       {
         "titre": "Un seul modèle d'argent",
@@ -3318,7 +3318,7 @@
       "Les deux personnes du virement PSP sont des administrateurs de la plateforme, puisque l'argent est à elle. Même forme que le dépôt d'espèces : demande, puis approbation.",
       "Le virement PSP s'enregistre dans les statuts où le grand livre l'admet déjà ; cette liste ne change pas.",
       "Un virement regroupant plusieurs événements se saisit événement par événement ; aucune répartition automatique.",
-      "Le sort de la colonne interne qui porte le modèle (retirée ou figée) est un choix de réalisation, fait au plan.",
+      "La colonne interne qui portait le modèle est supprimée (choix du plan, migration 0149).",
       "Le champ `funds_holder` reste au contrat : il désigne le détenteur du guichet. Seul son texte change.",
       "Les notes aux équipes déjà en attente (missions C et RS) restent en attente ; celle de MU s'y ajoute."
     ],
@@ -3360,7 +3360,8 @@
       "FR-016 Schéma consolidé",
       "FR-017 Schéma périmé refusé",
       "FR-018 Démonstration régénérée",
-      "FR-019 Documents à jour"
+      "FR-019 Documents à jour",
+      "Ajout du porteur (ADR-431) : justificatif détaillé d'un versement refait après un échec"
     ],
     "non_fonctionnel": [
       "Équilibre : 100 % des transactions du scénario ont une somme nulle, et l'écart entre UV émises et argent converti vaut 0.",
