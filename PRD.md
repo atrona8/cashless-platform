@@ -814,7 +814,7 @@ OP-N46, OP-N50 et OP-N54 proposées par l'agent et confirmées par le porteur le
   l'inventaire de RS (49 lignes, lots `L0` à `L20`), dont vendeurs habilités par point de vente, QR à 60 s, partage de la casse du
   prestataire, règles de frais non appliquées refusées, destruction programmée des clés, écritures manuelles à deux personnes.
   Après MU et avant PE, les changements du collaborateur venant ensuite (ordre du porteur du 24/12/2026) ; bornes et alignements qui affaiblissent la sécurité soumis au porteur avant le code.
-- MU. Modèle d'argent unique (**implémentée le 25/12/2026, non fusionnée**) : ancien modèle retiré, scénario de référence réécrit, schéma consolidé (ADR-407, ADR-400). Décisions
+- MU. Modèle d'argent unique (**acceptée et consolidée le 26/12/2026, non fusionnée dans `main`**) : ancien modèle retiré, scénario de référence réécrit, schéma consolidé (ADR-407, ADR-400). Décisions
   du 24/12/2026 : le champ du modèle de fonds retiré du contrat d'API dans la mission (ADR-428) ; **virement d'un PSP vers la banque de la
   plateforme** enregistré par deux administrateurs de la plateforme, avec montant net et référence bancaire, jamais au-delà du
   solde du PSP (ADR-429, ADR-430, OP-N387) : sans lui, l'argent d'une carte ne pouvait pas être versé au prestataire.

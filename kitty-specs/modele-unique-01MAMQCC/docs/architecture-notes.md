@@ -1,6 +1,6 @@
 # Notes d'architecture : mission modele-unique-01MAMQCC
 
-> État : **codée, relue** (16 lots approuvés le 26/12/2026 ; ni acceptée ni fusionnée). Détail des choix : [plan.md](../plan.md), [research.md](../research.md).
+> État : **codée, relue** (16 lots approuvés le 26/12/2026 ; acceptée et consolidée le même jour, squash `32a1fdfd7` ; non fusionnée dans `main`). Détail des choix : [plan.md](../plan.md), [research.md](../research.md).
 
 ## Composants modifiés
 

@@ -29,7 +29,7 @@ Détail : `audit-spec/18_D17_synthese/ordre_de_travail.md`. Elle remplace celle 
 | 1 | Phase 3 de l'audit (documents) ; démarches du porteur : juriste, comptable, auditeur, accès Wave, Orange Money et SMS | — |
 | 1 bis | **14o** Graphes de l'événement au back-office (décision du porteur du 21/12/2026 : avant MU ; lectures seulement) | Étape 1 |
 | 1 ter | **RS** Rattrapage de la SPEC 2.0 : C, D, F, G et alignement des tests sur la SPEC (décision du porteur du 21/12/2026, ADR-411, ADR-412 : avant MU) | Après 14o |
-| 2 | **MU** Modèle unique (implémentée le 25/12/2026 ; acceptation, fusion et relecture par une personne à faire) | Étape 1 ; après RS |
+| 2 | **MU** Modèle unique (acceptée et consolidée le 26/12/2026 ; relecture par une personne et fusion dans `main` à faire) | Étape 1 ; après RS |
 | 2 bis | **AL** Alignement du code sur la SPEC, puis **PE** Pertes « Autre » (ordre fixé par le porteur le 23/12/2026 ; avant le premier événement réel) | MU |
 | 2 ter | Changements du collaborateur, adaptés au modèle unique (décision du porteur du 24/12/2026, qui remplace celle du 23/12 : après MU, AL et PE) | PE |
 | 3 | **RV** Revue v3 ; **HE** Hébergement (peut avancer en même temps) | MU ; région confirmée pour HE |
@@ -2688,7 +2688,7 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 >
 > **Fichiers d'argent à faire relire par une personne** : `post_transaction`, vues de position et de versement, générateurs.
 
-> **État au 25/12/2026** : code écrit et prouvé (`docs/passation-MU/preuves.md`) ; acceptation, fusion et relecture par une personne à
+> **État au 26/12/2026** : acceptée et consolidée (preuves : `docs/passation-MU/preuves.md`) ; fusion dans `main` et relecture par une personne à
 > faire (`docs/passation-MU/relecture-humaine.md`, OP-N388). **Reportés** : à HE, création, activation et suspension d'une configuration
 > PSP de la plateforme (OP-N237, ADR-432) ; à AL et PE, aucune règle, mais migrations après `0149` et un seul modèle ; à RV, le grand
 > livre créé à l'acceptation s'ouvre au nom de la plateforme (garde de `0146`), et `funds_model` a déjà quitté le contrat. **Mission à choisir par le porteur, avant le premier événement réel** : OP-N393 (identités
@@ -2699,9 +2699,9 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 - [x] /spec-kitty.plan Migration au premier numéro libre ; `.sql` générés jamais modifiés à la main (`gen_tests.py`, `gen_golden.py`, `scenario_reference.json`) ; prouver d'abord que le nouveau scénario échoue sur l'ancien ordre ; colonne `funds_model` : la retirer ou la figer à une valeur, à décider au plan ; aucune reprise de données (aucun événement réel).
 - [x] /spec-kitty.tasks (16 lots, 24/12/2026)
 - [x] spec-kitty next --agent claude --mission modele-unique-01MAMQCC
-- [ ] /spec-kitty.review --mission modele-unique-01MAMQCC
-- [ ] /spec-kitty.accept --mission modele-unique-01MAMQCC
-- [ ] spec-kitty merge --mission modele-unique-01MAMQCC
+- [x] /spec-kitty.review --mission modele-unique-01MAMQCC
+- [x] /spec-kitty.accept --mission modele-unique-01MAMQCC
+- [x] spec-kitty merge --mission modele-unique-01MAMQCC (`consolidate`, squash `32a1fdfd7`)
 
 ## Mission RV — Revue v3 : contrat négocié, publication, hors ligne par événement (audit, D-006, D-030 ; écrite le 21/12/2026)
 
