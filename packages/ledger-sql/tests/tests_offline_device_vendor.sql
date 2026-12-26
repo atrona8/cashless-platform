@@ -42,9 +42,10 @@ INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, juri
 SELECT pg_temp.id(e), pg_temp.id(o), pg_temp.id(g), 'Événement ' || e, 'XOF', 'Africa/Dakar',
        pg_temp.id('48c001'), 'ORGANIZER'
   FROM (VALUES ('48d001','48a001','48b001'), ('48d011','48a002','48b011')) AS v(e, o, g);
+\ir _platform_party.sql
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id) VALUES
- (pg_temp.id('48f001'), pg_temp.id('48a001'), 'EVENT', pg_temp.id('48d001'), 'XOF', pg_temp.id('48b001'), pg_temp.id('48b001')),
- (pg_temp.id('48f011'), pg_temp.id('48a002'), 'EVENT', pg_temp.id('48d011'), 'XOF', pg_temp.id('48b011'), pg_temp.id('48b011'));
+ (pg_temp.id('48f001'), pg_temp.id('48a001'), 'EVENT', pg_temp.id('48d001'), 'XOF', pg_temp.plt(), pg_temp.plt()),
+ (pg_temp.id('48f011'), pg_temp.id('48a002'), 'EVENT', pg_temp.id('48d011'), 'XOF', pg_temp.plt(), pg_temp.plt());
 -- Terminaux de A : aa01, aa02, aa03 (révoqué), aa05 (exposition) ; B : ab01
 INSERT INTO device (id, operator_id, kind, event_id, serial, status)
 SELECT pg_temp.id('48' || n), pg_temp.id('48a001'), 'POS', pg_temp.id('48d001'), 'D48-' || n, s

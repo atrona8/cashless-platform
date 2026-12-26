@@ -65,12 +65,13 @@ INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, juri
   'Africa/Dakar', pg_temp.id('96f001'), 'ORGANIZER', 'LIVE'),
  (pg_temp.id('96d011'), pg_temp.id('96a002'), pg_temp.id('96b011'), 'Événement B', 'XOF',
   'Africa/Dakar', pg_temp.id('96f001'), 'ORGANIZER', 'LIVE');
+\ir _platform_party.sql
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id)
 VALUES
  (pg_temp.id('96cc01'), pg_temp.id('96a001'), 'EVENT', pg_temp.id('96d001'), 'XOF',
-  pg_temp.id('96b001'), pg_temp.id('96b001')),
+  pg_temp.plt(), pg_temp.plt()),
  (pg_temp.id('96cc11'), pg_temp.id('96a002'), 'EVENT', pg_temp.id('96d011'), 'XOF',
-  pg_temp.id('96b011'), pg_temp.id('96b011'));
+  pg_temp.plt(), pg_temp.plt());
 INSERT INTO wallet (id, operator_id, ledger_id, customer_id) VALUES
  (pg_temp.id('96cb01'), pg_temp.id('96a001'), pg_temp.id('96cc01'), pg_temp.id('96c001')),
  (pg_temp.id('96cb02'), pg_temp.id('96a001'), pg_temp.id('96cc01'), pg_temp.id('96c001')),

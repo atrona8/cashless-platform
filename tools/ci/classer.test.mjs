@@ -127,3 +127,30 @@ test('failles connues des dépendances de production : contrôlées dans les deu
     assert.match(job ?? '', /^ +run: npm audit --omit=dev --audit-level=high$/m, nom);
   }
 });
+
+// Schéma consolidé (ADR-400) : le fichier produit et ses sources déclenchent la CI complète,
+// seule à le contrôler.
+test('schéma consolidé : un changement du fichier ou d’une source lance son contrôle', () => {
+  for (const f of [
+    'packages/ledger-sql/schema_consolide.sql',
+    'packages/ledger-sql/migrations/0999_x.sql',
+    'packages/ledger-sql/roles.sql',
+    'packages/ledger-sql/post-roles.sql',
+    'packages/ledger-sql/scripts/check-schema.sh',
+  ])
+    assert.equal(complet({ evenement: 'pull_request', ref: '', fichiers: [f] }), true, f);
+  const workflow = readFileSync(
+    new URL('../../.github/workflows/ledger-tests.yml', import.meta.url),
+    'utf8',
+  );
+  const job = workflow.split(/^ {2}(?=[a-z-]+:$)/m).find((j) => j.startsWith('ledger:'));
+  // Après les migrations, sans condition ni tolérance d'échec ; jamais l'option qui réécrit.
+  const etape = [
+    '      - name: Schéma consolidé à jour',
+    '        run: npm run check:schema -w @cashless/ledger-sql',
+    '',
+    '',
+  ].join('\n');
+  const migrations = (job ?? '').indexOf('- name: Base par les migrations');
+  assert.ok(migrations >= 0 && (job ?? '').indexOf(etape) > migrations, job);
+});

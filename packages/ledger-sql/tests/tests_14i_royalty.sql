@@ -5,8 +5,8 @@
 -- Les rôles de session (session_user) sont simulés par SET SESSION AUTHORIZATION d'un rôle membre de cashless_app ou
 -- de cashless_platform : platform_session() lit session_user.
 -- A FAIRE RELIRE PAR UNE PERSONNE : les listes de droits attendues sont la source de vérité de la mission.
--- 0140 (ADR-411, ADR-413) : en modèle PLATFORM, PAID exige le versement lié (CL101) ; ces événements sont LEGACY
--- (inchangés). Les cas PLATFORM sont dans tests_payout_schedule.sql.
+-- 0140 (ADR-411, ADR-413, ADR-407) : PAID exige le versement lié (CL101). Le paiement nominal pose ce versement
+-- directement ; son cycle et ses refus sont dans tests_payout_schedule.sql.
 -- Lancer : pg_prove -d <base> tests/tests_14i_royalty.sql (base migrée, roles.sql et post-roles.sql rejoués).
 \set ON_ERROR_STOP 1
 \set QUIET 1
@@ -202,8 +202,23 @@ SELECT is(pg_temp.code($$SELECT royalty_line_transition(pg_temp.id('1f909'), 'CO
 SELECT is(pg_temp.code($$SELECT royalty_line_transition(pg_temp.id('1f90a'), 'CONFIRM_PAYMENT', pg_temp.id('1b00a01'), NULL, NULL, 'REF-1')$$), 'CL001', 'date de paiement absente : CL001');
 SELECT is(pg_temp.code($$SELECT royalty_line_transition(pg_temp.id('1f90a'), 'CONFIRM_PAYMENT', pg_temp.id('1b00a01'), NULL, current_date, '  ')$$), 'CL001', 'référence vide : CL001');
 SELECT is(pg_temp.code($$SELECT royalty_line_transition(pg_temp.id('1f90a'), 'CONFIRM_PAYMENT', pg_temp.id('1b00a01'), NULL, current_date, repeat('r', 65))$$), 'CL001', 'référence de plus de 64 caractères : CL001');
+SELECT is(pg_temp.code($$SELECT royalty_line_transition(pg_temp.id('1f90a'), 'CONFIRM_PAYMENT', pg_temp.id('1b00a01'), NULL, current_date, 'REF-9')$$),
+          'CL101', 'CONFIRM_PAYMENT sans versement : refusé (CL101)');
+-- Versement confirmé à la plateforme (même événement, même montant), posé par le propriétaire.
+RESET SESSION AUTHORIZATION;
+SELECT set_config('app.operator_id', pg_temp.id('1a01')::text, true);
+SELECT open_event_ledger(pg_temp.id('1e90a'));
+SET LOCAL session_replication_role = replica;
+INSERT INTO payout (id, operator_id, ledger_id, beneficiary_id, amount, method, status, initiated_by, approved_by,
+  confirmed_by, confirmed_at, external_ref, prepared_by_system, initiated_tx_id, settled_tx_id)
+SELECT pg_temp.id('1aa90a'), pg_temp.id('1a01'), l.id, (SELECT id FROM party WHERE kind = 'PLATFORM' ORDER BY created_at, id LIMIT 1),
+       118, 'BANK_TRANSFER', 'CONFIRMED', pg_temp.id('1ca01'), pg_temp.id('1ca02'),
+       pg_temp.id('1ca02'), now(), 'REF-V', true, gen_random_uuid(), gen_random_uuid()
+  FROM ledger l WHERE l.scope_id = pg_temp.id('1e90a');
+SET LOCAL session_replication_role = DEFAULT;
+SET LOCAL SESSION AUTHORIZATION t14i_app;
 SELECT is((SELECT status || '|' || payment_reference || '|' || paid_by::text || '|' || paid_on::text
-             FROM royalty_line_transition(pg_temp.id('1f90a'), 'CONFIRM_PAYMENT', pg_temp.id('1b00a01'), NULL, current_date, ' REF-9 ')),
+             FROM royalty_line_transition(pg_temp.id('1f90a'), 'CONFIRM_PAYMENT', pg_temp.id('1b00a01'), NULL, current_date, ' REF-9 ', pg_temp.id('1aa90a'))),
           'PAID|REF-9|' || pg_temp.id('1b00a01') || '|' || current_date::text, 'CONFIRM_PAYMENT depuis TO_PAY : PAID, auteur et référence');
 SELECT is(pg_temp.code($$SELECT royalty_line_transition(pg_temp.id('1f90a'), 'CONFIRM_PAYMENT', pg_temp.id('1b00a01'), NULL, current_date, 'REF-9')$$), 'CL029', 'paiement confirmé deux fois : CL029');
 SELECT is(pg_temp.code($$SELECT royalty_line_transition(pg_temp.id('1f90a'), 'ARCHIVE', pg_temp.id('1b00a01'), NULL, NULL, NULL)$$), 'CL001', 'action inconnue : CL001');

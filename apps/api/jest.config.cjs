@@ -71,6 +71,8 @@ module.exports = {
           'media/partial-cash-refund-concurrency',
           // Mission routes-backoffice (WP10) : ≈ 1 300 appels, base partagée.
           'end-to-end/x-roles-matrix',
+          // Mission modele-unique (WP10, NFR-004) : 20 approbations simultanées, seule, en série.
+          'psp-settlements/psp-settlement-concurrency',
         ]
       : []),
   ],

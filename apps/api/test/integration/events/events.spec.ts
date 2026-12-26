@@ -176,7 +176,6 @@ describe('événements', () => {
         status: 'DRAFT',
         funds_holder: 'ORGANIZER',
         funds_holder_party_id: null,
-        funds_model: 'PLATFORM',
         contract_id: ids.contract,
         jurisdiction_id: ids.free,
         identity_mode: 'ANONYMOUS_ALLOWED',
@@ -278,16 +277,17 @@ describe('événements', () => {
       const event = await newEvent({
         funds_holder: 'THIRD_PARTY',
         funds_holder_party_id: ids.third,
-        // E7 : `issuer` n'existe plus dans l'API (ignoré comme toute clé inconnue), `funds_model`
-        // non plus.
+        // E7 : `issuer` n'existe plus dans l'API, `funds_model` non plus (ADR-428) : clés ignorées
+        // comme toute clé inconnue.
         issuer: 'OPERATOR',
         funds_model: 'LEGACY',
       });
+      expect(event).not.toHaveProperty('funds_model');
       // ADR-313 : la plateforme émet et détient l'argent ; la partie tierce est le détenteur du
       // guichet.
       expect(
         await rows(
-          `SELECT l.issuer_id, l.funds_holder_id, l.funds_model, t.owner_party_id AS desk
+          `SELECT l.issuer_id, l.funds_holder_id, t.owner_party_id AS desk
              FROM ledger l JOIN account t ON t.ledger_id = l.id AND t.code = 'A-TRANSIT'
             WHERE l.id = $1`,
           [event.ledger_id],
@@ -296,7 +296,6 @@ describe('événements', () => {
         {
           issuer_id: platformId,
           funds_holder_id: platformId,
-          funds_model: 'PLATFORM',
           desk: ids.third,
         },
       ]);

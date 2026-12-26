@@ -1,11 +1,12 @@
-// Jeu d'essai des versements (mission 9b, lot WP08) : deux prestataires, l'événement A et son grand
-// livre, des
-// personnes de chaque rôle, des commerçants neufs à chaque appel (droit net amorcé par le
-// propriétaire : amorçage
-// seulement). Toute demande, approbation, lecture, export et résultat passe par la ROUTE.
+// Jeu d'essai des versements (mission 9b, lot WP08 ; modèle unique, mission MU) : deux prestataires,
+// l'événement A et son grand livre conforme, des personnes de chaque rôle. Un lot ne paie que la
+// plateforme (redevance) et le compte légal : `payee` pose le droit de l'un ou de l'autre (amorçage
+// par le propriétaire seulement). Le résultat est saisi puis validé par deux personnes de la
+// plateforme. Toute demande, approbation, lecture, export et résultat passe par la ROUTE.
 import { randomUUID } from 'node:crypto';
 import { Client } from 'pg';
 import { startHttpsApp, type HttpsTestApp } from '../../support/app';
+import { addPspAccount } from '../../support/conforming-ledger';
 import { withOwner } from '../../support/db';
 import type { TestPerson } from '../../support/fake-idp';
 import { createMediaWorld, ownerRows, type MediaWorld } from '../../support/media-fixtures';
@@ -20,6 +21,13 @@ export interface Merchant {
   name: string;
 }
 
+/** Bénéficiaire qu'un lot peut payer : la plateforme (redevance) ou le compte légal (ADR-420). */
+export interface Payee {
+  kind: 'PLATFORM' | 'LEGAL';
+  /** Partie portée par la ligne en base : la plateforme, ou le prestataire pour le compte légal. */
+  partyId: string;
+}
+
 export class PayoutWorld {
   w!: MediaWorld;
   api!: HttpsTestApp;
@@ -31,6 +39,8 @@ export class PayoutWorld {
   organizerAdmin3!: TestPerson;
   operatorAdminB!: TestPerson;
   organizerAdminB!: TestPerson;
+  /** Seconde personne de la plateforme : valide le résultat saisi par `w.platformAdmin`. */
+  platformAdmin2!: TestPerson;
   platformPartyId = '';
   private fundSeq = 0;
 
@@ -57,18 +67,27 @@ export class PayoutWorld {
       world.organizerAdmin3 = await person(w.ops.a, 'ORGANIZER_ADMIN', w.ids.organizerA);
       world.operatorAdminB = await person(w.ops.b, 'OPERATOR_ADMIN', w.ops.b);
       world.organizerAdminB = await person(w.ops.b, 'ORGANIZER_ADMIN', w.ids.organizerB);
+      world.platformAdmin2 = await w.idp.createPerson(db, {
+        operatorId: null,
+        roles: [{ role: 'PLATFORM_ADMIN', scopeType: 'PLATFORM' }],
+      });
       await db.query(`SELECT set_config('app.operator_id', $1, false)`, [w.ops.a]);
-      // Comptes d'argent de sortie (créés par les missions de paiement ; ici à la main) et argent
-      // en banque.
+      // Comptes des PSP, tenus par la plateforme (A-BANQUE est ouvert avec le grand livre).
+      for (const channel of ['WAVE', 'OM']) await addPspAccount(db, w.ids.ledgerA, channel);
+      // Compte légal : ouvert par le produit seulement si le profil y envoie la casse.
       await db.query(
-        `INSERT INTO account (operator_id, ledger_id, code, family, purpose, normal_side, allow_negative)
-         SELECT $1, $2, c, 'ASSET', 'PSP', 'D', true FROM unnest(ARRAY['A-PSP-WAVE', 'A-PSP-OM', 'A-BANQUE']) c
-          WHERE NOT EXISTS (SELECT 1 FROM account WHERE ledger_id = $2 AND code = c)`,
+        `INSERT INTO account (operator_id, ledger_id, code, family, purpose, normal_side,
+                              allow_negative)
+         SELECT $1, $2, 'L-LEGAL-CASSE', 'CLAIM', 'LEGAL_BREAKAGE', 'C', false
+          WHERE NOT EXISTS (SELECT 1 FROM account
+            WHERE ledger_id = $2 AND code = 'L-LEGAL-CASSE')`,
         [w.ops.a, w.ids.ledgerA],
       );
     });
     world.platformPartyId = (
-      await ownerRows<{ id: string }>(`SELECT id FROM party WHERE kind = 'PLATFORM' LIMIT 1`)
+      await ownerRows<{ id: string }>('SELECT funds_holder_id AS id FROM ledger WHERE id = $1', [
+        world.w.ids.ledgerA,
+      ])
     )[0]!.id;
     return world;
   }
@@ -135,6 +154,29 @@ export class PayoutWorld {
     return Number(rows[0]!.n);
   }
 
+  /** Droit courant du bénéficiaire : position de la plateforme, ou solde du compte légal. */
+  async balance(payee: Payee): Promise<number> {
+    if (payee.kind === 'PLATFORM') return this.net(payee.partyId);
+    const rows = await ownerRows<{ n: string }>(
+      `SELECT coalesce(-sum(p.amount), 0)::text AS n FROM account a
+         LEFT JOIN posting p ON p.account_id = a.id
+        WHERE a.ledger_id = $1 AND a.code = 'L-LEGAL-CASSE'`,
+      [this.ledger],
+    );
+    return Number(rows[0]!.n);
+  }
+
+  /** Porte le droit du bénéficiaire à exactement `claim` (le droit est partagé par la suite). */
+  async payee(kind: Payee['kind'], claim: number): Promise<Payee> {
+    const payee: Payee = {
+      kind,
+      partyId: kind === 'PLATFORM' ? this.platformPartyId : this.w.ops.a,
+    };
+    const delta = claim - (await this.balance(payee));
+    if (delta !== 0) await this.fund(kind === 'PLATFORM' ? 'L-PLT-VERS' : 'L-LEGAL-CASSE', delta);
+    return payee;
+  }
+
   bo(
     method: 'GET' | 'POST',
     path: string,
@@ -159,9 +201,12 @@ export class PayoutWorld {
     );
   }
 
-  line(m: Merchant, amount: number, over: Record<string, unknown> = {}) {
+  line(payee: Payee | Merchant, amount: number, over: Record<string, unknown> = {}) {
+    // Une ligne de commerçant reste écrivable : elle doit être refusée (ADR-418).
     return {
-      beneficiary_party_id: m.partyId,
+      ...('kind' in payee && payee.kind === 'LEGAL'
+        ? { beneficiary_kind: 'LEGAL' }
+        : { beneficiary_party_id: payee.partyId }),
       amount,
       currency: 'XOF',
       method: 'WAVE',
@@ -170,12 +215,7 @@ export class PayoutWorld {
     };
   }
 
-  request(
-    lines: unknown[],
-    who = this.w.organizerAdminA,
-    key = randomUUID(),
-    ledger = this.ledger,
-  ) {
+  request(lines: unknown[], who = this.w.operatorAdminA, key = randomUUID(), ledger = this.ledger) {
     return this.bo(
       'POST',
       `/ledgers/${ledger}/payout-batches/approval-requests`,
@@ -185,14 +225,40 @@ export class PayoutWorld {
     );
   }
 
-  approve(id: unknown, who = this.organizerAdmin2) {
+  approve(id: unknown, who = this.operatorAdmin2) {
     return this.bo('POST', `/approval-requests/${String(id)}/approve`, who, {});
+  }
+
+  /** Résultat saisi par la plateforme (aucune écriture au grand livre). */
+  enter(payoutId: string, body: unknown, who = this.w.platformAdmin, key: string = randomUUID()) {
+    return this.bo('POST', `/payouts/${payoutId}/confirm`, who, body, key);
+  }
+
+  /** Validation de la saisie par une autre personne de la plateforme. */
+  validate(payoutId: string, entryNo = 1, who = this.platformAdmin2) {
+    return this.bo('POST', `/payouts/${payoutId}/result-validation`, who, {
+      result_entry_no: entryNo,
+    });
+  }
+
+  /** Saisie puis validation d'un résultat ; rend la réponse de la validation. */
+  async settle(payoutId: string, outcome: 'CONFIRMED' | 'FAILED', text = 'REF-1') {
+    const entered = await this.enter(
+      payoutId,
+      outcome === 'CONFIRMED'
+        ? { outcome, external_reference: text }
+        : { outcome, failure_reason: text },
+    );
+    if (entered.status !== 200) throw new Error(`saisie : ${entered.status} ${entered.text}`);
+    const done = await this.validate(payoutId, Number(entered.body.result_entry_no));
+    if (done.status !== 200) throw new Error(`validation : ${done.status} ${done.text}`);
+    return done;
   }
 
   /**
    * Demande puis approbation par une autre personne ; rend la réponse de l'approbation et
    * l'identifiant du lot. */
-  async batch(lines: unknown[], author = this.w.organizerAdminA, approver = this.organizerAdmin2) {
+  async batch(lines: unknown[], author = this.w.operatorAdminA, approver = this.operatorAdmin2) {
     const asked = await this.request(lines, author);
     if (asked.status !== 202) throw new Error(`demande refusée : ${asked.status} ${asked.text}`);
     const id = String(asked.body.approval_request_id);
@@ -217,6 +283,45 @@ export class PayoutWorld {
       proto.query = original;
     }
     return n;
+  }
+
+  /**
+   * Lignes ajoutées à un lot exécuté par une écriture du propriétaire, triggers coupés : une par
+   * bénéficiaire donné (partie existante), ou par nom de commerçant neuf (aucun lot réel n'en paie,
+   * il n'est plus payable). Sert au volume, aux noms à neutraliser et au refus de l'export.
+   */
+  async forgeLines(
+    batchId: string,
+    beneficiaries: { ids?: string[]; merchants?: string[] },
+  ): Promise<void> {
+    await withOwner(async (db) => {
+      await db.query('BEGIN');
+      await db.query("SET LOCAL session_replication_role = 'replica'");
+      const ids = [...(beneficiaries.ids ?? [])];
+      for (const name of beneficiaries.merchants ?? []) {
+        const { rows } = await db.query<{ id: string }>(
+          `INSERT INTO party (id, kind, operator_id, legal_name, parent_id)
+           VALUES (gen_random_uuid(), 'MERCHANT', $1, $2, $3) RETURNING id`,
+          [this.w.ops.a, name, this.w.ids.organizerA],
+        );
+        ids.push(rows[0]!.id);
+      }
+      await db.query(
+        `WITH model AS (
+           -- La ligne de redevance (une ligne sur le compte légal resterait « légale »).
+           SELECT po.* FROM payout po JOIN account a ON a.id = po.origin_account_id
+            WHERE po.approval_request_id = $1 AND a.code = 'L-PLT-VERS' LIMIT 1)
+         INSERT INTO payout (operator_id, ledger_id, beneficiary_id, amount, method, status, msisdn,
+                             iban, initiated_by, approved_by, initiated_tx_id, approval_request_id,
+                             origin_account_id)
+         SELECT po.operator_id, po.ledger_id, np.id, po.amount, po.method, po.status, po.msisdn,
+                po.iban, po.initiated_by, po.approved_by, po.initiated_tx_id, po.approval_request_id,
+                po.origin_account_id
+           FROM model po, unnest($2::uuid[]) np(id)`,
+        [batchId, ids],
+      );
+      await db.query('COMMIT');
+    });
   }
 
   /** Personne qui tient les deux rôles (organisateur A et prestataire A). */

@@ -14,7 +14,7 @@ interface World {
   centralLedger: string;
   gatewayId: string;
   revokedGatewayId: string;
-  accounts: Record<string, { bank: string; wallet: string }>;
+  accounts: Record<string, { bank: string; wallet: string; conversion: string }>;
 }
 
 describe('garde EDGE_SYNC et droits de la passerelle (connexions réelles)', () => {
@@ -31,7 +31,10 @@ describe('garde EDGE_SYNC et droits de la passerelle (connexions réelles)', () 
   let edge: Client;
   let seq = 0;
 
+  // Recharge complète : argent reçu, converti par `C-CONVERSION` (soldé), crédité en UV.
   const lines = (ledger: string) => [
+    { account_id: w.accounts[ledger]!.conversion, amount: -1000 },
+    { account_id: w.accounts[ledger]!.conversion, amount: 1000 },
     { account_id: w.accounts[ledger]!.wallet, amount: -1000 },
     { account_id: w.accounts[ledger]!.bank, amount: 1000 },
   ];
@@ -104,7 +107,15 @@ describe('garde EDGE_SYNC et droits de la passerelle (connexions réelles)', () 
         `SELECT id FROM account WHERE ledger_id = $1 AND code = 'A-BANQUE'`,
         [ledger],
       );
-      w.accounts[ledger] = { bank: bank.rows[0]!.id, wallet: acc.rows[0]!.id };
+      const conversion = await owner.query<{ id: string }>(
+        `SELECT id FROM account WHERE ledger_id = $1 AND code = 'C-CONVERSION'`,
+        [ledger],
+      );
+      w.accounts[ledger] = {
+        bank: bank.rows[0]!.id,
+        wallet: acc.rows[0]!.id,
+        conversion: conversion.rows[0]!.id,
+      };
       return ledger;
     };
     w.centralLedger = await eventOf();

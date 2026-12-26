@@ -15,6 +15,7 @@ import {
 import type { Client } from 'pg';
 import { FakeKms, KIT_VECTOR_HMAC_KEY_REF, TEST_WRAPPING_KEY_REF } from '../../src/kms/fake-kms';
 import { createOperators, type Operators } from '../integration/transverse/fixtures';
+import { ensurePlatformParty, fundWallet, openConformingLedger } from './conforming-ledger';
 import { withOwner } from './db';
 import { FakeIdp, type TestPerson } from './fake-idp';
 
@@ -63,9 +64,7 @@ export async function createMediaWorld(): Promise<MediaWorld> {
     | 'cashierB'
   >;
   await withOwner(async (db) => {
-    await db.query(
-      `INSERT INTO party (kind, legal_name) SELECT 'PLATFORM', 'Plateforme (test)' WHERE NOT EXISTS (SELECT 1 FROM party WHERE kind = 'PLATFORM')`,
-    );
+    await ensurePlatformParty(db);
     await db.query(
       `INSERT INTO party (id, kind, operator_id, legal_name, country_code) VALUES ($1, 'ORGANIZER', $3, 'Organisateur A', 'SN'), ($2, 'ORGANIZER', $4, 'Organisateur B', 'SN')`,
       [ids.organizerA, ids.organizerB, ops.a, ops.b],
@@ -80,9 +79,7 @@ export async function createMediaWorld(): Promise<MediaWorld> {
       [ids.eventA, ops.a, ids.organizerA, profile],
     );
     await db.query(`SELECT set_config('app.operator_id', $1, false)`, [ops.a]);
-    ids.ledgerA = (
-      await db.query<{ ledger: string }>('SELECT open_event_ledger($1) AS ledger', [ids.eventA])
-    ).rows[0]!.ledger;
+    ids.ledgerA = (await openConformingLedger(db, ids.eventA)).ledgerId;
     await db.query('INSERT INTO wallet (id, operator_id, ledger_id) VALUES ($1, $2, $3)', [
       ids.walletA,
       ops.a,
@@ -388,13 +385,11 @@ export async function creditWallet(
   db: Client,
   input: { operatorId: string; ledgerId: string; walletId: string; amount: number },
 ): Promise<void> {
-  await db.query(`SELECT set_config('app.operator_id', $1, false)`, [input.operatorId]);
-  await db.query(
-    `SELECT post_transaction($1, 'TOPUP', $2, now(), 'PSP_WEBHOOK', jsonb_build_array(
-       jsonb_build_object('account_id', (SELECT id FROM account WHERE ledger_id = $1 AND purpose = 'BANK'), 'amount', $4::bigint),
-       jsonb_build_object('account_id', (SELECT id FROM account WHERE wallet_id = $3 AND purpose = 'WALLET_PAID'), 'amount', -$4::bigint)))`,
-    [input.ledgerId, `test-topup:${randomUUID()}`, input.walletId, input.amount],
+  const { rows } = await db.query<{ id: string }>(
+    `SELECT id FROM account WHERE wallet_id = $1 AND purpose = 'WALLET_PAID'`,
+    [input.walletId],
   );
+  await fundWallet(db, input.ledgerId, rows[0]!.id, input.amount);
 }
 
 /** Le grand livre est-il équilibré, et ses soldes en cache égaux au recalcul ? */

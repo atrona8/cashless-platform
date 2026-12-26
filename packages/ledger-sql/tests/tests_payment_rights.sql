@@ -98,10 +98,11 @@ INSERT INTO device (id, operator_id, kind, app_mode, event_id, pos_id, serial, s
   pg_temp.id('52f111'), 'P52-AB01', 'ACTIVE'),
  (pg_temp.id('52ab02'), pg_temp.id('52a002'), 'POS', 'CATALOG_POS', pg_temp.id('52d011'),
   pg_temp.id('52f111'), 'P52-AB02', 'ACTIVE');
+\ir _platform_party.sql
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id,
                     funds_holder_id) VALUES
  (pg_temp.id('52cc011'), pg_temp.id('52a002'), 'EVENT', pg_temp.id('52d011'), 'XOF',
-  pg_temp.id('52b011'), pg_temp.id('52b011'));
+  pg_temp.plt(), pg_temp.plt());
 INSERT INTO wallet (id, operator_id, ledger_id, customer_id, status) VALUES
  (pg_temp.id('52cb011'), pg_temp.id('52a002'), pg_temp.id('52cc011'), pg_temp.id('52c211'),
   'ACTIVE');
@@ -236,7 +237,9 @@ SELECT is((SELECT array_agg(viewname::text ORDER BY viewname) FROM pg_views
               AND viewname IN ('vendor_public', 'sale_overview', 'anomaly_overview',
                                -- Mission J (0108) : vues de lecture du modèle PLATFORM.
                                'platform_cash_position', 'desk_debt', 'issuance_coverage',
-                               'operator_payout_justification')), NULL::text[],
+                               'operator_payout_justification',
+                               -- Mission MU (0147, ADR-431).
+                               'operator_payout_justification_detail')), NULL::text[],
   'vues de la mission : aucune modifiable par cashless_app');
 -- Vues des extensions (pgTAP : pg_all_foreign_keys, tap_funky) écartées : elles ne sont pas au
 -- schéma de l'application.
@@ -251,12 +254,14 @@ SELECT is((SELECT array_agg(viewname::text ORDER BY viewname) FROM pg_views v
               'balance_drift', 'counter_time_inversion', 'batch_inventory', 'ledgers_to_seal',
               'offline_snapshot_rows')),
   ARRAY['anomaly_overview', 'desk_debt', 'edge_device_seq_acked', 'issuance_coverage',
-        'operator_payout_justification', 'other_payment_gap', 'platform_cash_position',
+        'operator_payout_justification', 'operator_payout_justification_detail',
+        'other_payment_gap', 'platform_cash_position',
         'sale_overview', 'vendor_public'],
   'vues : vendor_public, edge_device_seq_acked (0063, passerelle), sale_overview et anomaly_overview (0102, mission '
   || '11b), platform_cash_position, desk_debt, issuance_coverage et operator_payout_justification '
   || '(0108, mission J), other_payment_gap (0138, mission RS ; fermée en écriture par '
-  || 'tests_receipts_gaps_loss.sql) sont les seules vues ajoutées depuis la mission 5a (une vue '
+  || 'tests_receipts_gaps_loss.sql), operator_payout_justification_detail (0147, mission MU) '
+  || 'sont les seules vues ajoutées depuis la mission 5a (une vue '
   || 'nouvelle doit être fermée en écriture ici)');
 -- edge_device_seq_acked (0063) : lecture étroite des terminaux de l'événement de la passerelle appelante. Ni PUBLIC ni
 -- aucun rôle cashless_* autre que cashless_app n'y écrit. cashless_app : roles.sql lui redonne arw sur toutes les vues

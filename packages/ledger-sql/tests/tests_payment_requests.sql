@@ -169,16 +169,17 @@ INSERT INTO catalog_version_item (operator_id, pos_id, version, item_id, categor
  (pg_temp.id('34a001'), pg_temp.id('34f101'), 1, pg_temp.id('349001'), pg_temp.id('348001'),
   'Eau', 'Water', 'Boissons', 'Drinks', 0, 500, 1800);
 -- Grands livres : A l001 (EVENT d001), l002 (ORGANIZER b001), l003 (EVENT d002) ; B l011.
+\ir _platform_party.sql
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id,
                     funds_holder_id) VALUES
  (pg_temp.id('34cc001'), pg_temp.id('34a001'), 'EVENT', pg_temp.id('34d001'), 'XOF',
-  pg_temp.id('34b001'), pg_temp.id('34b001')),
+  pg_temp.plt(), pg_temp.plt()),
  (pg_temp.id('34cc002'), pg_temp.id('34a001'), 'ORGANIZER', pg_temp.id('34b001'), 'XOF',
-  pg_temp.id('34b001'), pg_temp.id('34b001')),
+  pg_temp.plt(), pg_temp.plt()),
  (pg_temp.id('34cc003'), pg_temp.id('34a001'), 'EVENT', pg_temp.id('34d002'), 'XOF',
-  pg_temp.id('34b001'), pg_temp.id('34b001')),
+  pg_temp.plt(), pg_temp.plt()),
  (pg_temp.id('34cc011'), pg_temp.id('34a002'), 'EVENT', pg_temp.id('34d011'), 'XOF',
-  pg_temp.id('34b011'), pg_temp.id('34b011'));
+  pg_temp.plt(), pg_temp.plt());
 -- Portefeuilles : w001 (c201, l001) ; w002 (c201, l001, BLOCKED) ; w003 (c202, l001) ; w004 (c201,
 -- l002 ORGANIZER) ; w005 (c201, l003, événement d002) ; w006 (c201, l001, bloqué plus tard) ;
 -- w011 (c211, B).
@@ -485,7 +486,7 @@ SELECT is((SELECT wallet_id FROM payment_request WHERE id = pg_temp.req('tok-m2'
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id,
                     funds_holder_id) VALUES
  (pg_temp.id('34cc004'), pg_temp.id('34a001'), 'EVENT', pg_temp.id('34d001'), 'EUR',
-  pg_temp.id('34b001'), pg_temp.id('34b001'));
+  pg_temp.plt(), pg_temp.plt());
 INSERT INTO wallet (id, operator_id, ledger_id, customer_id, status) VALUES
  (pg_temp.id('34cb007'), pg_temp.id('34a001'), pg_temp.id('34cc004'), pg_temp.id('34c201'),
   'ACTIVE');

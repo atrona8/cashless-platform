@@ -135,7 +135,9 @@ BEGIN
   IF p_paid > 0 THEN
     tx := post_transaction(lg, 'TOPUP', 'fund-p-' || p_n, now(), 'BATCH',
       jsonb_build_array(jsonb_build_object('account_id', pg_temp.acc(lg, 'L-WAL-' || p_n || '-P'), 'amount', -p_paid),
-                        jsonb_build_object('account_id', pg_temp.acc(lg, 'A-BANQUE'), 'amount', p_paid)));
+                        jsonb_build_object('account_id', pg_temp.acc(lg, 'A-BANQUE'), 'amount', p_paid),
+        jsonb_build_object('account_id', pg_temp.acc(lg, 'C-CONVERSION'), 'amount', -p_paid),
+        jsonb_build_object('account_id', pg_temp.acc(lg, 'C-CONVERSION'), 'amount', p_paid)));
   END IF;
   IF p_promo > 0 THEN
     tx := post_transaction(lg, 'PROMO_CREDIT', 'fund-x-' || p_n, now(), 'BATCH',
@@ -416,7 +418,9 @@ CREATE TEMP TABLE pc AS SELECT pg_temp.page('63a001', '63e001', 0, 0, 200) AS p;
 SELECT pg_temp.ctx('63a001');
 SELECT post_transaction(pg_temp.ledger_of('63d001'), 'TOPUP', 'late-1', now(), 'BATCH',
   jsonb_build_array(jsonb_build_object('account_id', pg_temp.acc(pg_temp.ledger_of('63d001'), 'L-WAL-2-P'), 'amount', -777),
-                    jsonb_build_object('account_id', pg_temp.acc(pg_temp.ledger_of('63d001'), 'A-BANQUE'), 'amount', 777)));
+                    jsonb_build_object('account_id', pg_temp.acc(pg_temp.ledger_of('63d001'), 'A-BANQUE'), 'amount', 777),
+        jsonb_build_object('account_id', pg_temp.acc(pg_temp.ledger_of('63d001'), 'C-CONVERSION'), 'amount', -777),
+        jsonb_build_object('account_id', pg_temp.acc(pg_temp.ledger_of('63d001'), 'C-CONVERSION'), 'amount', 777)));
 CREATE TEMP TABLE pd AS SELECT pg_temp.page('63a001', '63e001', (SELECT (p ->> 'to_posting_id')::bigint FROM pc), 0, 200) AS p;
 SELECT is((SELECT (w ->> 'paid')::bigint FROM pd, jsonb_array_elements(p -> 'wallets') w WHERE w ->> 'wallet_id' = pg_temp.id('6a0002')::text),
   5777::bigint, 'écriture tardive livrée à la page suivante');
@@ -436,7 +440,9 @@ SELECT is((SELECT horizon FROM edge_replication_horizon WHERE ledger_id = pg_tem
 CREATE TEMP TABLE h0 AS SELECT horizon AS h FROM edge_replication_horizon WHERE ledger_id = pg_temp.ledger_of('63d001');
 SELECT post_transaction(pg_temp.ledger_of('63d001'), 'TOPUP', 'late-2', now(), 'BATCH',
   jsonb_build_array(jsonb_build_object('account_id', pg_temp.acc(pg_temp.ledger_of('63d001'), 'L-WAL-2-P'), 'amount', -111),
-                    jsonb_build_object('account_id', pg_temp.acc(pg_temp.ledger_of('63d001'), 'A-BANQUE'), 'amount', 111)));
+                    jsonb_build_object('account_id', pg_temp.acc(pg_temp.ledger_of('63d001'), 'A-BANQUE'), 'amount', 111),
+        jsonb_build_object('account_id', pg_temp.acc(pg_temp.ledger_of('63d001'), 'C-CONVERSION'), 'amount', -111),
+        jsonb_build_object('account_id', pg_temp.acc(pg_temp.ledger_of('63d001'), 'C-CONVERSION'), 'amount', 111)));
 SELECT dblink_connect('wp08', 'dbname=' || current_database());
 SELECT dblink_exec('wp08', 'BEGIN');
 SELECT * FROM dblink('wp08', 'SELECT pg_advisory_xact_lock_shared(hashtextextended(''debit-authority:' || pg_temp.ledger_of('63d001')::text || ''', 0))::text') AS t(x text);

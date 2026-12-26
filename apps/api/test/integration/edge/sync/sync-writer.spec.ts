@@ -21,6 +21,7 @@ import {
   type SyncEdge,
 } from './sync-support';
 import type { Loose } from '../../../support/loose';
+import { fundWallet } from '../../../support/conforming-ledger';
 
 jest.setTimeout(120_000);
 
@@ -166,12 +167,14 @@ describe('réception des lots EDGE_SYNC : écrivain', () => {
   it('clé d’origine déjà connue en ligne : DUPLICATE avec la transaction d’origine, rien de plus écrit', async () => {
     const site = await seedSite(owner, world, [[1, 10_000]]);
     const wallet = site.wallets.get(1)!;
-    await owner.query(
-      `SELECT post_transaction($1, 'TOPUP', $2, now(), 'ONLINE', jsonb_build_array(
-         jsonb_build_object('account_id', (SELECT id FROM account WHERE ledger_id = $1 AND code = 'L-WAL-1-P'), 'amount', -1::bigint),
-         jsonb_build_object('account_id', (SELECT id FROM account WHERE ledger_id = $1 AND code = 'A-BANQUE'), 'amount', 1::bigint)))`,
-      [site.ledgerId, `${site.deviceSerial}:0001`],
+    const paid = await owner.query<{ id: string }>(
+      `SELECT id FROM account WHERE ledger_id = $1 AND code = 'L-WAL-1-P'`,
+      [site.ledgerId],
     );
+    await fundWallet(owner, site.ledgerId, paid.rows[0]!.id, 1, {
+      source: 'ONLINE',
+      idempotencyKey: `${site.deviceSerial}:0001`,
+    });
     void wallet;
     const reply = await post(site, makeBatch(site, [makeOp(site, { patch: { seq: 1 } })]));
     expect(reply.json?.results[0]).toMatchObject({ status: 'DUPLICATE', effect: 'LEDGER_WRITTEN' });

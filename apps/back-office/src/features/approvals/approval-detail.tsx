@@ -16,6 +16,7 @@ import { useStaff } from '@/lib/staff/staff-context';
 import { STATUS_TONES } from './approvals-screen';
 import { DecisionPanel } from './decision-panel';
 import { effectText } from './effects';
+import { needsRecentAuth, ReauthRead } from './reauth-read';
 import { PayloadSummary } from './payload-summary';
 import { APPROVALS_MESSAGES, enumLabel } from './messages';
 import { ObjectLabel } from '@/components/object-label';
@@ -57,6 +58,8 @@ function Detail({ approvalRequestId }: { approvalRequestId: string }) {
       }),
   });
   if (q.isPending) return <p className="text-sm text-ink2">{tc('loading')}</p>;
+  // ADR-430 : la demande d'un prestataire ne se lit, pour la plateforme, qu'avec une connexion récente.
+  if (needsRecentAuth(q.error)) return <ReauthRead onDone={() => void q.refetch()} />;
   if (q.error) return <ErrorBanner error={q.error} onRetry={() => void q.refetch()} />;
   const a = q.data;
   const none = t('none');

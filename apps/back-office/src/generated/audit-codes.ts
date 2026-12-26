@@ -139,6 +139,7 @@ export const AUDIT_ACTIONS = [
   { code: 'PSP_CONFIGURATION_STATUS_CHANGED', source: 'union' },
   { code: 'PSP_EVENT_BODY_READ', source: 'migration' },
   { code: 'PSP_SECRET_STORED', source: 'union' },
+  { code: 'PSP_SETTLEMENT_REQUESTED', source: 'union' },
   { code: 'PSP_TOPUP_CANCELLED', source: 'union' },
   { code: 'PSP_TOPUP_CREDITED', source: 'union' },
   { code: 'PSP_TOPUP_NOT_CREDITED', source: 'union' },

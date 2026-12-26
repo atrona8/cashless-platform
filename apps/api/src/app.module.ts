@@ -53,6 +53,7 @@ import { PspTopupsModule } from './topups/psp/psp-topups.module';
 import { ChargebacksModule } from './chargebacks/chargebacks.module';
 import { ClosingModule } from './closing/closing.module';
 import { PayoutsModule } from './payouts/payouts.module';
+import { PspSettlementsModule } from './psp-settlements/psp-settlements.module';
 import { SaleReversalRequestsModule } from './sale-reversal-requests/sale-reversal-requests.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { StandCallsModule } from './stand-calls/stand-calls.module';
@@ -140,6 +141,7 @@ import { WorkerRegistry } from './processes/worker';
     WhatsAppWebhookModule,
     ChargebacksModule,
     PayoutsModule,
+    PspSettlementsModule,
     // Mission 14i (lot WP04) : redevance de la plateforme.
     RoyaltyModule,
     // Mission 7 (lot WP18) : réception des lots hors ligne.

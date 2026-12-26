@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Statut | Normatif. Ce document dit ce que l'agent DOIT implémenter. Il ne contient ni historique ni justification : les raisons sont dans `DECISIONS_ADR.md`, les questions non tranchées dans `POINTS_OUVERTS.md`. |
-| Version | 1.4 — 21 décembre 2026 |
+| Version | 1.5 — 25 décembre 2026 |
 | Langue du code | Identifiants, tables, types et codes d'erreur en anglais ; textes d'interface en cinq langues (§15). |
 
 **Journal des modifications.**
@@ -21,6 +21,7 @@
 | 1.3 | 21 décembre 2026 (phase 3 de l'audit) | Décisions D-001 à D-046 reportées dans tout le document. Principaux changements : modèle de fonds et création du grand livre (§4.4), actions à deux personnes (§3.4), casse et remise à zéro annuelle (§12.1), caution (§7.9), conservation (§13.5), exigences chiffrées (§15), critères d'acceptation (§16), glossaire (annexe A). Les règles décidées et pas encore codées portent la mention « à coder ». ADR-397 à ADR-408. |
 | 1.4 | 21 décembre 2026 (décision du porteur) | Règle de priorité (§0.3) : ce document passe au premier rang, au-dessus des tests, du schéma et du contrat (ADR-411, R1 d'ADR-305). Mission RS : restes de C, D, F et G de la SPEC 2.0, avant MU (ADR-412). |
 | 1.4 | 21 décembre 2026 (suite, mission RS) | 1.4 (suite) : règles de la mission RS (C, D, F, G), écrites avant le code (ADR-351, ADR-352, ADR-411, ADR-412, ADR-413). Guichet « Autre » : `createDeskTopup`, `TOPUP_OTHER`, comptes `A-AUTRE-<moyen>`, seuils de preuve et de superviseur, photo chiffrée, déclaration et fermeture par moyen, dette du guichet, perte à deux (§3.4, §4.2, §5.2, §5.3, §5.7, §8.1, §8.5, §11.2, §11.3, §13.2). Caution et casse : `confirmed_breakage` vérifié par le serveur, mode C jamais rendu, caution figée après la publication (§7.9). Versement unique préparé par le système, validé par une personne de la plateforme, résultat à deux, jours fermés du prestataire, redevance liée (§3.2, §3.4, §4.3, §11.4). Rappels de clôture, alertes du tableau de bord, limites d'enrôlement (§4.2, §8.2, §12.1, §12.2, §17.1). |
+| 1.5 | 25 décembre 2026 (mission MU) | Modèle d'argent unique : l'ancien modèle et ses cas sont retirés (§3.2, §3.4, §4.4, §5.4, §11.4, §12.1, annexe A ; ADR-407, ADR-428). Virement d'un PSP vers la banque, à deux personnes de la plateforme (§3.4, §5.4, §5.8, §11.3 ; ADR-429, ADR-430). Résultat à deux personnes pour tout versement (ADR-397) ; justificatif d'un versement refait (ADR-431). Schéma consolidé (§0.2, §0.3, §14 ; ADR-400). |
 
 ## 0. Comment utiliser ce document
 
@@ -39,6 +40,7 @@ L'agent DOIT traiter les fichiers normatifs comme faisant partie de la spécific
 | Fichier | Emplacement dans le kit | Rôle | Statut |
 |---|---|---|---|
 | `schema_grand_livre_cashless.sql` | `packages/ledger-sql/` | Schéma PostgreSQL de référence : tables, contraintes, déclencheurs, fonctions, vues, RLS | **Historique**, plus normatif (ADR-400) : point de départ des migrations. Le schéma réel est le résultat de toutes les migrations ; toute évolution passe par une migration et garde les tests verts |
+| `schema_consolide.sql` | `packages/ledger-sql/` | Schéma réel complet d'une base neuve, droits compris, produit depuis les migrations (`npm run check:schema -w @cashless/ledger-sql -- --write`) | Lecture seule (ADR-400). La CI échoue s'il est périmé ; en cas d'écart, les migrations font foi |
 | `roles.sql` | `packages/ledger-sql/` | Rôle applicatif `cashless_app` : droits (écriture du grand livre et des registres seulement par les fonctions, colonnes protégées), durées de transaction | Normatif. Exécuté après le schéma, en CI comme en production |
 | `tests_grand_livre_cashless.sql` | `packages/ledger-sql/` | Assertions pgTAP sur les règles du schéma | Normatif. DOIT passer en CI à chaque commit |
 | `scenario_reference.json` | `packages/ledger-sql/` | Scénario de bout en bout : soldes attendus en fin de festival et en fin de clôture, puis passage de l'événement en `CLOSED` et du grand livre en `LOCKED` | Normatif. **Source** du scénario |
@@ -50,7 +52,7 @@ L'agent DOIT traiter les fichiers normatifs comme faisant partie de la spécific
 | `vecteurs_test_bracelet.py` | `packages/tag-format/` | Vecteurs du format de bracelet, de la dérivation et du chiffrement | Normatif. Les implémentations TypeScript et Dart DOIVENT les reproduire |
 | `ledger-tests.yml` | `.github/workflows/` | CI : charge le schéma et lance `pg_prove` sur les deux suites | Outil |
 | `nfc-bench/` | `tools/` | Banc de mesure NFC (Kotlin, Flutter) et protocole de test terrain | Prototype, non testé sur appareil |
-| `modele_comptable_cashless.xlsx` | `reference/` | Tableur illustratif ; `gen_golden.py --from-xlsx` peut en régénérer le JSON | Non normatif |
+| `modele_comptable_cashless.xlsx` | `reference/` | Tableur illustratif, sans lien avec le scénario | Non normatif |
 
 Les nombres d'assertions, de transactions et de cas ne sont pas écrits ici : la sortie de la CI fait foi (audit, D-005).
 
@@ -58,7 +60,7 @@ Les nombres d'assertions, de transactions et de cas ne sont pas écrits ici : la
 
 1. Ce document fait foi (ADR-411, R1 d'ADR-305).
 2. Puis les tests exécutables (pgTAP, cas du moteur, vecteurs).
-3. Puis le **schéma réel** (résultat des migrations de `packages/ledger-sql/migrations/`, et non `schema_grand_livre_cashless.sql`, ADR-400), `openapi.yaml` et `sync_protocol.md`.
+3. Puis le **schéma réel** (résultat des migrations de `packages/ledger-sql/migrations/`, lisible dans `schema_consolide.sql`, et non `schema_grand_livre_cashless.sql`, ADR-400), `openapi.yaml` et `sync_protocol.md`.
 4. Puis `PRD.md`.
 
 Un test, une migration ou un contrat qui contredit ce document est en défaut : il est aligné sur lui par une modification qui cite l'ADR de la règle et ADR-411. Une règle marquée « à coder » reste un écart connu jusqu'à la mission qui la porte. Un alignement qui affaiblit la sécurité reste soumis au porteur avant d'être codé.
@@ -200,9 +202,9 @@ Les personnes sont dans `app_user`, leurs rôles dans `role_assignment` (rôle, 
 
 | Rôle | Portée | Peut |
 |---|---|---|
-| `PLATFORM_ADMIN` | Plateforme | Gérer les prestataires, les contrats plateforme–prestataire, la redevance, la supervision globale ; valider, bloquer et débloquer le versement unique préparé par le système, saisir et valider son résultat, lire son justificatif (§11.4, ADR-413) ; écrire les profils de législation (ADR-81) ; configurer le serveur d'identité (ADR-289) et le choix du compte SMS (`sms_operator_choice`, ADR-288) |
-| `OPERATOR_ADMIN` | Prestataire | Gérer ses organisateurs ; accepter ou refuser les événements que ses organisateurs publient (motif obligatoire au refus) ; définir, proposer et supprimer des contrats et des modèles de contrat ; ne crée aucun événement ; les index de clés, les plafonds maximaux ; lire les profils de législation ; lire ses versements, leur date et leur motif de blocage, et tenir ses jours fermés (modèle `PLATFORM`, §11.4 : il ne les prépare, valide, bloque ni règle plus) ; demander et valider les versements des grands livres `LEGACY` dont il est le rôle (tableau ci-dessous) ; enregistrer le compte d'envoi des e-mails (ADR-287) et le mode SMS du prestataire (ADR-288). Ne crée ni code d'enrôlement (ADR-285), ni commerçant (ADR-284), ni vendeur (ADR-277), ni caissier (ADR-286), et n'attribue ni `SUPERVISOR`, ni `CASHIER`, ni `MERCHANT_ADMIN` (ADR-280) : `403 FORBIDDEN` (ADR-291, décision Q1 du 24/11/2026, `CHANGEMENTS_2.0.md` §12) |
-| `ORGANIZER_ADMIN` | Organisateur | Créer et gérer ses événements, les publier ou retirer leur publication ; lire le contrat que le prestataire lui soumet pour un événement et l'accepter ou le refuser, sans en modifier les termes ; gérer ses commerçants (création, invitation du premier `MERCHANT_ADMIN` d'un commerçant externe, ADR-284), les catalogues, les terminaux et leurs codes d'enrôlement (seul à les créer, ADR-285), la politique hors ligne ; gérer les vendeurs d'un commerçant interne (ADR-277) ; créer, modifier, habiliter, réactiver et retirer les caissiers, et lui seul (ADR-286) ; donner le rôle `SUPERVISOR` sur ses événements (ADR-280) ; débloquer vendeurs et caissiers ; valider les versements ; consulter les relevés |
+| `PLATFORM_ADMIN` | Plateforme | Gérer les prestataires, les contrats plateforme–prestataire, la redevance, la supervision globale ; valider, bloquer et débloquer le versement unique préparé par le système, saisir et valider le résultat de tout versement, lire le justificatif du versement unique (§11.4, ADR-413) ; demander et valider, à deux, l'enregistrement d'un virement d'un PSP vers la banque (§11.3, ADR-429) ; écrire les profils de législation (ADR-81) ; configurer le serveur d'identité (ADR-289) et le choix du compte SMS (`sms_operator_choice`, ADR-288) |
+| `OPERATOR_ADMIN` | Prestataire | Gérer ses organisateurs ; accepter ou refuser les événements que ses organisateurs publient (motif obligatoire au refus) ; définir, proposer et supprimer des contrats et des modèles de contrat ; ne crée aucun événement ; les index de clés, les plafonds maximaux ; lire les profils de législation ; lire ses versements, leur date et leur motif de blocage, et tenir ses jours fermés (modèle `PLATFORM`, §11.4 : il ne les prépare, valide, bloque ni règle plus) ; demander et valider, à deux personnes, le versement de la redevance (`PLATFORM`) et de la casse due au compte légal (`LEGAL`) (tableau ci-dessous, ADR-418) ; enregistrer le compte d'envoi des e-mails (ADR-287) et le mode SMS du prestataire (ADR-288). Ne crée ni code d'enrôlement (ADR-285), ni commerçant (ADR-284), ni vendeur (ADR-277), ni caissier (ADR-286), et n'attribue ni `SUPERVISOR`, ni `CASHIER`, ni `MERCHANT_ADMIN` (ADR-280) : `403 FORBIDDEN` (ADR-291, décision Q1 du 24/11/2026, `CHANGEMENTS_2.0.md` §12) |
+| `ORGANIZER_ADMIN` | Organisateur | Créer et gérer ses événements, les publier ou retirer leur publication ; lire le contrat que le prestataire lui soumet pour un événement et l'accepter ou le refuser, sans en modifier les termes ; gérer ses commerçants (création, invitation du premier `MERCHANT_ADMIN` d'un commerçant externe, ADR-284), les catalogues, les terminaux et leurs codes d'enrôlement (seul à les créer, ADR-285), la politique hors ligne ; gérer les vendeurs d'un commerçant interne (ADR-277) ; créer, modifier, habiliter, réactiver et retirer les caissiers, et lui seul (ADR-286) ; donner le rôle `SUPERVISOR` sur ses événements (ADR-280) ; débloquer vendeurs et caissiers ; consulter les relevés ; aucun accès aux versements (§11.4) |
 | `SUPERVISOR` | Événement (un ou plusieurs événements d'un même organisateur), jusqu'au passage en `CLOSED` ou un retrait plus tôt (ADR-280) | Sur tous les stands et guichets de son événement, jamais ailleurs. Valider sur place, par jeton d'approbation : annulation hors délai, caution rendue en espèces au-delà du plafond, achat « Autre » au-delà du plafond, sortie de liste noire, fermeture d'une session de caisse, déblocage d'un vendeur ou d'un caissier. Au back-office : lever un trou de séquence, importer le journal d'un terminal révoqué, sortir un bracelet de la liste noire (avec un second valideur), demander une annulation (`SALE_REVERSAL`, ADR-122), fermer une session de caisse (`closeCashSession`), consulter et débloquer vendeurs (`unlockVendor`, ADR-279) et caissiers (`unlockCashier`, ADR-286), prendre en charge les appels des stands (ADR-281). Ne gère ni vendeurs, ni caissiers, ni catalogues, ni commerçants, ni réglages, ni versements. Sur un terminal, il n'agit que par jeton d'approbation |
 | `CASHIER` | Événement, jusqu'au passage en `CLOSED` (ADR-286) | Au guichet (`TOPUP_DESK`) : achats d'UV en espèces et en « Autre », cautions, restitutions, remplacements, identification d'un festivalier (KYC, §6.3), déclaration de perte (`reportMediaLost`, ADR-269), remise en stock d'un bracelet `POOL` (`reassignPoolMedia`, ADR-270). Compte du serveur d'identité sans accès au back-office. Une personne NE DOIT PAS être `CASHIER` et `SUPERVISOR` sur le même événement (contrainte en base, `409 CONFLICT_STATE`) |
 | `MERCHANT_ADMIN` | Commerçant | Consulter ses ventes et relevés ; gérer ses vendeurs (création, habilitation par point de vente, réinitialisation, retrait, déblocage ; ADR-277, ADR-279) ; inviter d'autres administrateurs du commerçant (ADR-284) ; si l'organisateur l'autorise, gérer son catalogue ; régler `vendor_pin_mode` pour sa participation (ADR-277, ADR-291, décision Q2 du 24/11/2026) |
@@ -236,7 +238,8 @@ Les personnes sont dans `app_user`, leurs rôles dans `role_assignment` (rôle, 
 
 **Double validation.** Les actions suivantes DOIVENT être validées par une seconde personne, distincte de l'auteur, et journalisées (auteur, valideur, date, avant, après) :
 
-- versement (initiation), et résultat d'un versement, payé comme en échec (§11.4, ADR-397). Exception du modèle `PLATFORM` : l'initiation est validée par une seule personne de la plateforme (écart accepté, ADR-413, OP-N378) ; le résultat reste à deux. En `LEGACY`, le résultat reste à une seule personne : écart connu de l'ADR-397, levé par le retrait de `LEGACY` (mission MU, ADR-412) ;
+- versement (initiation), et résultat d'un versement, payé comme en échec (§11.4, ADR-397). Exception du versement unique au prestataire : l'initiation est validée par une seule personne de la plateforme (écart accepté, ADR-413, OP-N378) ; le résultat reste à deux, pour tout versement ;
+- enregistrement d'un virement d'un PSP vers la banque (`PSP_SETTLEMENT`, §11.3, ADR-429), par deux `PLATFORM_ADMIN` ;
 - écriture manuelle (`source = BACKOFFICE` : `ADJUSTMENT`, `ANOMALY_RESOLUTION`, indemnisation d'un commerçant) ; la base exige `approved_by` différent de `created_by` ;
 - changement de plafond hors ligne ou réglementaire ;
 - création, rotation ou retrait d'une clé ;
@@ -265,7 +268,7 @@ Les personnes sont dans `app_user`, leurs rôles dans `role_assignment` (rôle, 
 
 | Action | Opération | Rôle exigé (auteur et valideur, deux personnes distinctes) |
 |---|---|---|
-| `PAYOUT` | Versement : initiation et résultat (`confirmPayout`, ADR-397) | Selon le bénéficiaire (ADR-204) : `ORGANIZER_ADMIN` pour les commerçants et l'organisateur, `OPERATOR_ADMIN` pour le prestataire et la plateforme ; un lot mixte exige les deux rôles chez l'auteur et chez le valideur |
+| `PAYOUT` | Demande d’un lot de versements (`requestPayoutBatch`), pour la redevance de la plateforme et la casse due au compte légal (ADR-418, ADR-420) | `OPERATOR_ADMIN` |
 | `ADJUSTMENT`, `ANOMALY_RESOLUTION` | Écriture manuelle (`source = BACKOFFICE`), indemnisation d'un commerçant | Rôle de l'opération (back-office, à ajouter au contrat) |
 | `PSP_CONFIGURATION` | Activation ou suspension d'une configuration PSP (`requestPspConfigurationChange`, S26). Si le titulaire est la plateforme, un administrateur du prestataire ne peut ni la créer ni demander son activation (ADR-313, précision E5 ; OP-N237) | `OPERATOR_ADMIN` |
 | `EVENT_PSP_SELECTION` | Changement de configuration PSP d'un événement pendant `LIVE` (`setEventPspSelection`, S26b) | `ORGANIZER_ADMIN` |
@@ -279,6 +282,7 @@ Les personnes sont dans `app_user`, leurs rôles dans `role_assignment` (rôle, 
 | `WALLET_UNBLOCK` | Déblocage d'un portefeuille (`requestWalletUnblock`) | `OPERATOR_ADMIN` |
 | `CASH_DEPOSIT` | Dépôt d'espèces en banque (`requestCashDeposit`) | `OPERATOR_ADMIN` ou `ORGANIZER_ADMIN` |
 | `DESK_DEBT_WRITEOFF` | Passage en créance de la dette du guichet (`requestDeskDebtWriteoff`, ADR-313) | `PLATFORM_ADMIN` |
+| `PSP_SETTLEMENT` | Virement d'un PSP vers la banque (`requestPspSettlement`, ADR-429) | `PLATFORM_ADMIN` |
 | `OTHER_PAYMENT_LOSS` | Perte confirmée sur un achat « Autre » (`requestOtherPaymentLoss`, §11.3, ADR-351) | `ORGANIZER_ADMIN` ou `OPERATOR_ADMIN` |
 | `EVENT_GO_LIVE`, `EVENT_SETTLE`, `EVENT_CLOSE` | Passage de l'événement à `LIVE`, `SETTLING`, `CLOSED` (`transitionEventStatus`, ADR-373) | `ORGANIZER_ADMIN` |
 | `EVENT_SETTINGS_CHANGE` | Réglages de l'organisateur, événement `LIVE` (`updateEvent`) | `ORGANIZER_ADMIN` |
@@ -293,7 +297,7 @@ Les personnes sont dans `app_user`, leurs rôles dans `role_assignment` (rôle, 
 
 La liste fermée est `ApprovalAction` du contrat ; une action nouvelle s'y ajoute avec la migration de `approval_request.action` et une ligne ici.
 
-**Versement du modèle `PLATFORM` (ADR-413, OP-N378).** La ligne `PAYOUT` vaut pour les grands livres `LEGACY`. En `PLATFORM`, le système prépare le versement ; l'initiation et le résultat passent par `validatePayout`, `confirmPayout` et `validatePayoutResult` (§11.4), sans demande d'approbation : une seule personne de la plateforme valide l'initiation (écart accepté), deux personnes distinctes de la plateforme font le résultat.
+**Versements et demandes d’approbation (ADR-397, ADR-413, ADR-418, ADR-420).** La ligne `PAYOUT` ne couvre que la demande d’un lot : bénéficiaires `PLATFORM` (redevance) et `LEGAL` (casse) ; le prestataire est refusé (`409 PAYOUT_TRANSITION_REFUSED`), son versement unique étant préparé par le système (ADR-413). Ce versement unique est validé par `validatePayout`, sans demande d’approbation : une seule personne de la plateforme engage l’argent (écart accepté, ADR-413, OP-N378). Le résultat de tout versement, payé ou en échec, est saisi par un `PLATFORM_ADMIN` (`confirmPayout`) et validé par un autre (`validatePayoutResult`), sans demande d’approbation (ADR-397, ADR-418 ; §11.4).
 
 **Un seul administrateur (ADR-398, OP-N372).** Ces actions supposent deux comptes actifs du même rôle. Un organisateur ou un prestataire qui n'a qu'un administrateur actif voit un avertissement au back-office ; rien n'est bloqué avant `LIVE`. Le second compte NE DOIT PAS être fictif : il désigne une autre personne.
 
@@ -414,7 +418,7 @@ Ces règles ne visent pas le contrat `PLATFORM_OPERATOR`, qui n'est pas négoci�
 
 ### 4.4 Détenteur des fonds
 
-**Modèle `PLATFORM` (ADR-313, ADR-385, audit D-013), seul modèle des événements nouveaux.**
+**Modèle `PLATFORM` (ADR-313, ADR-385, audit D-013), seul modèle.**
 
 | Argent ou droit | Titulaire |
 |---|---|
@@ -428,9 +432,9 @@ Ces règles ne visent pas le contrat `PLATFORM_OPERATOR`, qui n'est pas négoci�
 
 **Création du grand livre (audit, D-014, ex OP-N354).** Le grand livre d'un événement est créé à l'acceptation de son contrat (`ACCEPTED`), pas à la création de l'événement. À ce moment, `funds_holder` et `funds_holder_party_id` sont recopiés dans l'événement, où ils font foi pour le grand livre, et les comptes `A-*` reçoivent leur titulaire. Avant, l'événement n'a pas de grand livre (`ledger_id` nul) et aucune écriture n'est possible (ADR-390). Avec `wallet_scope = ORGANIZER`, le premier contrat accepté crée le grand livre commun ; les suivants s'y rattachent si le pays et le détenteur du guichet sont les mêmes, sinon l'acceptation est refusée (§4.2). **À coder par la mission v3** : aujourd'hui `createEvent` crée encore le grand livre.
 
-`event.funds_model` et `ledger.funds_model` sont immuables après l'ouverture du grand livre. Le champ `issuer` est retiré (ADR-307). Concentration des fonds chez la plateforme : écart accepté (OP-N236) ; production fermée (OP-B3).
+La base vérifie les titulaires à l'ouverture et à tout changement : un grand livre ou un compte `A-BANQUE` ou `A-PSP-*` qui n'est pas au nom de la plateforme est refusé (`CL001`). Le champ `issuer` est retiré (ADR-307). Concentration des fonds chez la plateforme : écart accepté (OP-N236) ; production fermée (OP-B3).
 
-**Modèle `LEGACY`.** Les grands livres ouverts avant la migration `0106` ont le détenteur des fonds pour titulaire de tous les comptes `A-*`, et des versements par bénéficiaire. Aucun événement réel ne l'a utilisé ; son retrait est décidé (audit, D-043) et porté par la mission « modèle unique ». Aucune règle nouvelle ne s'écrit pour lui.
+**Historique.** Un premier modèle, `LEGACY`, donnait tous les comptes `A-*` au détenteur des fonds et versait par bénéficiaire. Aucun événement réel ne l'a utilisé ; la mission MU l'a retiré, avec la colonne `funds_model` qui les distinguait (ADR-407, ADR-428). Une base qui en contient un grand livre refuse la migration.
 
 ## 5. Grand livre et moteur d'écritures
 
@@ -462,7 +466,7 @@ Chaque compte est une ligne `account` : `code`, `family`, `purpose`, `owner_part
 | `A-PSP-<canal>` | ASSET | `PSP` | Plateforme | Un par canal (Wave, Orange Money, carte) | D | Non | Oui |
 | `A-CAISSE-<n>` | ASSET | `CASH_DESK` | Détenteur du guichet | Un par caisse de recharge | D | Non | Non |
 | `A-TRANSIT` | ASSET | `CASH_TRANSIT` | Détenteur du guichet | Espèces comptées et totaux « Autre » déclarés, non déposés | D | Non | Non |
-| `A-AUTRE-<moyen>` | ASSET | `OTHER_PAYMENT` | Détenteur du guichet | Un par détail de moyen « Autre » et par événement : `WAVE`, `OM`, `TPE`, `VIREMENT`, `DIVERS` ; créé à la demande, modèle `PLATFORM` seul (`CL093` sinon) ; rapproché avec le relevé du compte de réception (§11.3, ADR-351). Jamais créé directement par l'application | D | Non | Non |
+| `A-AUTRE-<moyen>` | ASSET | `OTHER_PAYMENT` | Détenteur du guichet | Un par détail de moyen « Autre » et par événement : `WAVE`, `OM`, `TPE`, `VIREMENT`, `DIVERS` ; créé à la demande ; rapproché avec le relevé du compte de réception (§11.3, ADR-351). Jamais créé directement par l'application | D | Non | Non |
 | `A-BANQUE` | ASSET | `BANK` | Plateforme | Compte bancaire du pool | D | Non | Non |
 | `C-CONVERSION` | SUSPENSE | `CONVERSION` | Aucun | Compte de passage du modèle `PLATFORM` : l'argent reçu y entre, les UV en sortent ; solde nul à la fin de chaque transaction (ADR-313) | D | Non | Non |
 | `L-WAL-<id>-P` | CLAIM | `WALLET_PAID` | Festivalier, via `wallet_id` (`owner_party_id` reste NULL) | Un par portefeuille : crédits payés | C | Non | **Jamais** |
@@ -507,7 +511,7 @@ Chaque compte est une ligne `account` : `code`, `family`, `purpose`, `owner_part
 |---|---|---|---|---|
 | `TOPUP` | Recharge mobile money ou carte confirmée par le PSP | `A-PSP-<canal>` (brut) | `L-WAL-P` | Source `PSP_WEBHOOK`. Même transaction : ligne de frais PSP, débit du payeur (`L-ORG-FPSP` ou `L-OPE-FPSP`), crédit `A-PSP-<canal>`. Si `psp_fee_bearer = CUSTOMER` : crédit `L-WAL-P` du net, crédit `L-ORG-FFEST` + `L-ORG-TVA` des frais |
 | `TOPUP_CASH` | Recharge en espèces | `A-CAISSE-<n>` | `L-WAL-P` ; **interdite dans un lot hors ligne** (`OFFLINE_NOT_ALLOWED`, ADR-137, ADR-307) ; au-delà d'un plafond : refusée (`CL008`, `422 WALLET_LIMIT_EXCEEDED`), sans découpage ni reste (ADR-302, ADR-309) | Rattachée à une session de caisse. **Marge de recharge** = `wallet_topup_headroom(portefeuille, occurred_at)` : montant qu'une recharge peut encore créditer au regard du plafond de solde et du plafond mensuel (NULL = aucun plafond). `occurred_at` est obligatoire (V2, passerelle : date corrigée). La fonction verrouille le solde du portefeuille jusqu'à la fin de la transaction : elle DOIT être appelée dans la même transaction que l'écriture, qui est refusée en entier au-delà de la marge |
-| `TOPUP_OTHER` | Achat d'UV au guichet payé hors du système, moyen « Autre » (Wave, Orange Money, carte sur TPE, virement, divers ; ADR-351, §8.5) | `A-AUTRE-<moyen>` | `L-WAL-P`, via `C-CONVERSION` | Modèle `PLATFORM` et source `ONLINE` seuls : refusée sinon (`CL093`, `409 OTHER_PAYMENT_NOT_ALLOWED`), donc jamais hors ligne ni au rejeu de la passerelle. Rattachée à la session de caisse ouverte de l'auteur. Plafonds de §6.3 comme `TOPUP_CASH`, sans découpage (`CL008`). Au-dessus de `event.other_payment_proof_threshold`, une preuve (`CL094`, `422 OTHER_PAYMENT_PROOF_REQUIRED`) ; au-dessus de `event.other_payment_supervisor_threshold`, l'approbation d'un superviseur distinct de l'auteur (`CL095`, `403 APPROVAL_REQUIRED`). Refusée dès `CLOSING`, comme `TOPUP_CASH`. Entre dans l'assiette `TOPUP_AMOUNT` (§5.6) et dans la couverture de l'émission |
+| `TOPUP_OTHER` | Achat d'UV au guichet payé hors du système, moyen « Autre » (Wave, Orange Money, carte sur TPE, virement, divers ; ADR-351, §8.5) | `A-AUTRE-<moyen>` | `L-WAL-P`, via `C-CONVERSION` | Source `ONLINE` seule : refusée sinon (`CL093`, `409 OTHER_PAYMENT_NOT_ALLOWED`), donc jamais hors ligne ni au rejeu de la passerelle. Rattachée à la session de caisse ouverte de l'auteur. Plafonds de §6.3 comme `TOPUP_CASH`, sans découpage (`CL008`). Au-dessus de `event.other_payment_proof_threshold`, une preuve (`CL094`, `422 OTHER_PAYMENT_PROOF_REQUIRED`) ; au-dessus de `event.other_payment_supervisor_threshold`, l'approbation d'un superviseur distinct de l'auteur (`CL095`, `403 APPROVAL_REQUIRED`). Refusée dès `CLOSING`, comme `TOPUP_CASH`. Entre dans l'assiette `TOPUP_AMOUNT` (§5.6) et dans la couverture de l'émission |
 | `PROMO_CREDIT` | Crédits offerts (staff, invités, lot préchargé) | `L-ORG-PROMO` | `L-WAL-X` | Financés dès l'émission. Préchargement d'un lot : une transaction par bracelet, à son activation, clé `preload:<bracelet>:<n° de rattachement>` (§7.7) |
 | `PROMO_EXPIRY` | Crédits offerts non utilisés à l'échéance | `L-WAL-X` | `L-ORG-PROMO` | Solde intégral du compte offert |
 | `ACTIVATION_FEE` | Activation d'un support, si l'événement a un frais | `L-WAL-P` | `L-ORG-FFEST` (HT) + `L-ORG-TVA` | Une caution n'est pas un frais (voir `DEPOSIT_*`) |
@@ -523,8 +527,8 @@ Chaque compte est une ligne `account` : `code`, `family`, `purpose`, `owner_part
 | `ANOMALY_RESOLUTION` | Décision sur une anomalie | `L-ORG-PERTES` ou `L-OPE-PERTES`, selon `offline_loss_bearer` | `S-ATTENTE` | Source `BACKOFFICE` obligatoire (contrainte), deux personnes |
 | `CASH_CLOSE` | Fermeture d'une session de caisse | `A-TRANSIT` (espèces comptées + totaux « Autre » déclarés) + `L-ORG-PERTES` ou `L-OPE-PERTES` si manque | `A-CAISSE-<n>` (théorique), `A-AUTRE-<moyen>` (total attendu de la session, pour chaque moyen) | Surplus : sens inverse. Payeur selon `cash_diff_bearer`. L'écart est la somme des théoriques moins la somme des comptés et déclarés (§11.2) |
 | `CASH_DEPOSIT` | Dépôt des espèces en banque | `A-BANQUE` | `A-TRANSIT` | |
-| `DESK_DEBT_TO_OPERATOR` | Passage en créance d'une dette du guichet non versée, modèle `PLATFORM` (ADR-313) | `L-OPE-PERTES` | `A-TRANSIT` | Source `BACKOFFICE`, demande `DESK_DEBT_WRITEOFF` approuvée par deux `PLATFORM_ADMIN` ; refusée avant `ends_at` + `desk_debt_writeoff_delay_days` (15 jours, provisoire, §17.2) (`CL019`) et hors modèle `PLATFORM` (`CL001`) ; montant = reste dû (`desk_debt.outstanding`) |
-| `PSP_SETTLEMENT` | Versement net d'un PSP sur le compte bancaire | `A-BANQUE` | `A-PSP-<canal>` | Rapproché avec le relevé du PSP |
+| `DESK_DEBT_TO_OPERATOR` | Passage en créance d'une dette du guichet non versée (ADR-313) | `L-OPE-PERTES` | `A-TRANSIT` | Source `BACKOFFICE`, demande `DESK_DEBT_WRITEOFF` approuvée par deux `PLATFORM_ADMIN` ; refusée avant `ends_at` + `desk_debt_writeoff_delay_days` (15 jours, provisoire, §17.2) (`CL019`) ; montant = reste dû (`desk_debt.outstanding`) |
+| `PSP_SETTLEMENT` | Virement net d'un PSP sur le compte bancaire de la plateforme | `A-BANQUE` | `A-PSP-<canal>` | Source `BACKOFFICE`, demande `PSP_SETTLEMENT` approuvée par deux `PLATFORM_ADMIN` (ADR-429) ; jamais au-delà du solde du PSP (`CL007`) ; `LIVE` et `RECONCILING` seulement (§12.1) ; rapproché avec le relevé de la banque et celui du PSP (§11.3) |
 | `CHARGEBACK` | Contestation d'une recharge par carte | `L-WAL-P` (jusqu'au solde) + compte de pertes de la partie désignée par `contract.chargeback_bearer` (`L-ORG-PERTES` par défaut, ou `L-OPE-PERTES`) pour le reste | `A-PSP-<canal>` | Portefeuille bloqué si le solde ne suffit pas (ADR-77). Une contestation reçue après le verrouillage n'est écrite nulle part : refus `CL003`, webhook gardé (OP-N222, mission H) |
 | `BREAKAGE` | Première étape du règlement (`SETTLING`), ou restitution d'un bracelet au guichet de retour (§7.9) | `L-WAL-P` | `L-ORG-CASSE` + `L-OPE-CASSE`, ou `L-LEGAL-CASSE` | Casse définitive, jamais annulée (ADR-302) ; partage selon `breakage_organizer_bps` (§5.5) ; destination bornée par la loi ; un portefeuille à zéro n'écrit rien. Clés : `closing:<événement>:breakage…` (règlement), `breakage:<portefeuille>:<n° de rattachement>` (guichet) |
 | `PAYOUT_INITIATED` | Ordre de versement | `L-MCH`, `L-*-VERS` ou `L-LEGAL-CASSE` | `L-VERS-ENCOURS` | Montant ≤ droit net ; le droit est gelé |
@@ -543,7 +547,7 @@ touche `C-CONVERSION` ; (4) un `TOPUP`, `TOPUP_CASH` ou `TOPUP_OTHER` qui ne fai
 d'un compte `ASSET` de la même transaction (« UV sans argent reçu »). Un solde net non nul de
 `C-CONVERSION` est refusé plus tôt par le contrôle de solde par compte (`CL007`). Un `CASH_DEPOSIT`
 ne crée jamais d'UV. Le contrôle de couverture de l'émission (`issuance_coverage`) compte `TOPUP_OTHER` avec `TOPUP` et
-`TOPUP_CASH`. En `LEGACY`, les lignes sont inchangées et `TOPUP_OTHER` est refusé (`CL093`).
+`TOPUP_CASH`.
 
 Sources (`journal_transaction.source`) : `ONLINE`, `OFFLINE_SYNC`, `EDGE_SYNC`, `PSP_WEBHOOK`, `BATCH`, `BACKOFFICE`. Une écriture `BACKOFFICE` DOIT avoir un auteur `created_by` non nul et un valideur `approved_by` non nul et différent de l'auteur (contrainte). `ANOMALY_RESOLUTION` et `ADJUSTMENT` sont toujours de source `BACKOFFICE` (contrainte).
 
@@ -695,7 +699,7 @@ Chaque refus de la base a un SQLSTATE propre. L'API DOIT traduire le SQLSTATE (j
 | Délai d'annulation du terminal dépassé (`reversal_window_minutes`, §9.8) | aucun (contrôle de l'API) | `REVERSAL_WINDOW_EXPIRED` (409) | Refus |
 | Jeton de QR client inconnu, expiré, déjà utilisé, annulé ou d'un autre événement | aucun | `QR_TOKEN_INVALID` (422) | Refus ; réponse unique, sans dire lequel des cas |
 | Vente ou annulation reçue en synchronisation alors que l'événement est en `SETTLING` ou au-delà (ADR-49) | aucun | `SYNC_DEADLINE_PASSED` | Raison de rejet de l'opération du lot, anomalie `LATE_OFFLINE_SYNC` ; le commerçant reste garanti par une écriture du back-office (`sync_protocol.md` §7.2) |
-| Achat « Autre » hors modèle `PLATFORM` ou de source autre que `ONLINE` (hors ligne, passerelle) | `CL093` | `OTHER_PAYMENT_NOT_ALLOWED` (409) | Refus |
+| Achat « Autre » de source autre que `ONLINE` (hors ligne, passerelle) | `CL093` | `OTHER_PAYMENT_NOT_ALLOWED` (409) | Refus |
 | Achat « Autre » au-dessus du seuil de preuve, sans preuve | `CL094` | `OTHER_PAYMENT_PROOF_REQUIRED` (422) | Refus |
 | Achat « Autre » au-dessus du seuil du superviseur, sans approbation, ou approuvé par son auteur | `CL095` | `APPROVAL_REQUIRED` (403) | Refus |
 | Comptage ou fermeture sans total déclaré pour un moyen « Autre » utilisé | `CL096` | `OTHER_COUNT_MISSING` (409) | Refus |
@@ -708,6 +712,8 @@ Chaque refus de la base a un SQLSTATE propre. L'API DOIT traduire le SQLSTATE (j
 | Résultat de versement validé par la personne qui l'a saisi | `CL099` | `PAYOUT_SAME_PERSON` (409) | Refus |
 | Retrait d'un jour fermé passé ou qui a servi à dater un versement préparé | `CL100` | `CLOSED_DAY_LOCKED` (409) | Refus |
 | Redevance payée sans versement `PLATFORM` confirmé du même événement et du même montant, ou déjà liée | `CL101` | `ROYALTY_PAYOUT_MISMATCH` (409) | Refus |
+| Virement d'un PSP dont la référence est déjà enregistrée pour ce grand livre et ce PSP (§11.3) | `CL103` | `CONFLICT_STATE` (409) | Refus, rien n'est écrit |
+| Virement d'un PSP sans demande approuvée correspondante, ou dont l'écriture ne correspond pas à la demande | `CL104` | `CONFLICT_STATE` (409) | Refus, rien n'est écrit |
 | Objet d'un autre prestataire, ou inexistant | `P0002` (`no_data_found`) | `NOT_FOUND` | Même réponse dans les deux cas, sans détail |
 | Écriture manuelle sans seconde personne, type inconnu, contre-passation sans original | `23514` (`check_violation`) | `FORBIDDEN` ou `VALIDATION_FAILED` selon la contrainte | Refus |
 
@@ -717,7 +723,7 @@ Un lot hors ligne dont la chaîne est rompue n'est pas une erreur SQL : `open_of
 
 ### 5.8 Scénario de référence
 
-`scenario_reference.json` décrit un événement complet (recharges Wave, Orange Money et carte, espèces, crédits offerts, frais d'activation, ventes, annulation, vente hors ligne avec dépassement, cautions en mode C et D, clôture de caisse, résolution d'anomalie, dépôts, versements PSP, droits de place, frais, redevance, versements dont un échec, casse partagée, expiration des crédits offerts, versements finaux). Il donne les soldes attendus de chaque compte à la fin du festival et après la dernière transaction (fin de clôture). Le rejeu pgTAP mène ensuite l'événement jusqu'à `CLOSED` et le grand livre jusqu'à `LOCKED` : des comptes d'une même partie restent non nuls (par exemple `L-ORG-COM` à −4 745 et `L-ORG-VERS` à +49 825), mais le droit net de chaque partie vaut 0 (§12.1).
+`scenario_reference.json` décrit un événement complet (recharges Wave, Orange Money et carte, espèces, crédits offerts, frais d'activation, ventes, annulation, vente hors ligne avec dépassement, cautions en mode C et D, clôture de caisse, résolution d'anomalie, dépôts, versements PSP, droits de place, frais, redevance, versements dont un échec, casse partagée, expiration des crédits offerts, versements finaux). Il donne les soldes attendus de chaque compte à la fin du festival et après la dernière transaction (fin de clôture). Le rejeu pgTAP mène ensuite l'événement jusqu'à `CLOSED` et le grand livre jusqu'à `LOCKED` : des comptes d'une même partie restent non nuls (`L-PLT-REDEV` à −862, `L-PLT-TVA` à −155 et `L-PLT-VERS` à +1 017), mais le droit net de chaque partie vaut 0 (§12.1).
 
 L'API DOIT le rejouer par ses propres endpoints ou constructeurs, dans un test d'intégration, et obtenir exactement ces soldes. Le rejouer une seconde fois NE DOIT créer aucune transaction.
 
@@ -1354,7 +1360,7 @@ Les opérations du back-office (organisateurs, événements, participations, cat
 - **Mobile money en direct** : un adaptateur Wave (API Wave Business : encaissement, webhooks signés, relevés) et un adaptateur Orange Money, sans agrégateur.
 - **Carte bancaire, configurée par organisateur** : le prestataire choisit pour chaque organisateur aucun PSP carte, un **agrégateur local** (adaptateur V1 : PayDunya) ou un **PSP international** (adaptateur V1 : Stripe). La configuration est versionnée (`psp_configuration`, §14.2, S26) ; le festivalier choisit seulement « carte ». Un autre agrégateur ou PSP s'ajoute par un nouvel adaptateur, sans changement du reste.
 - **Protection contre les contestations carte** (ADR-77) : authentification 3-D Secure obligatoire (une recharge carte sans 3-D Secure réussi est refusée) ; au plus `event.card_topup_daily_max_per_card` (100 000 par défaut) rechargés par une même carte et par jour (empreinte de carte fournie par le PSP ; au-delà, `422 CARD_DAILY_LIMIT`) ; anomalie `CARD_VELOCITY` dès que `event.card_alert_cards_per_wallet` cartes différentes (3 par défaut) ont rechargé un même portefeuille.
-- **Rattachement (ADR-72, Q1)** : les configurations appartiennent à l'organisateur ; un organisateur peut en avoir plusieurs par moyen (par exemple une à son nom et une au nom du prestataire). Chaque événement choisit, pour chaque moyen, l'une des configurations de son organisateur (`event_psp_selection`, S26b). Sans choix, l'événement prend la configuration **par défaut** de l'organisateur pour ce moyen. Le titulaire de la configuration DOIT être celui des comptes `A-PSP-*` du grand livre (`ledger.funds_holder_id` : la plateforme en modèle `PLATFORM`) : sinon la sélection est refusée, et une configuration par défaut qui ne convient pas oblige à choisir explicitement.
+- **Rattachement (ADR-72, Q1)** : les configurations appartiennent à l'organisateur ; un organisateur peut en avoir plusieurs par moyen (par exemple chez deux fournisseurs). Chaque événement choisit, pour chaque moyen, l'une des configurations de son organisateur (`event_psp_selection`, S26b). Sans choix, l'événement prend la configuration **par défaut** de l'organisateur pour ce moyen. Le titulaire de la configuration DOIT être celui des comptes `A-PSP-*` du grand livre (`ledger.funds_holder_id` : la plateforme en modèle `PLATFORM`) : sinon la sélection est refusée, et une configuration par défaut qui ne convient pas oblige à choisir explicitement.
 
 Règles communes :
 
@@ -1386,13 +1392,20 @@ Chaque relevé PSP ou bancaire est importé dans `external_statement_line` et ra
 
 **Comptes « Autre » (ADR-351).** Le détenteur du guichet fournit, pour la durée de l'événement, le relevé du compte de réception de chaque moyen « Autre » ; la plateforme n'accède à aucun compte d'un détenteur et ne suit pas ses autres mouvements. Chaque ligne importée est unique par compte, source et référence externe. Le rapprochement se fait achat par achat : une ligne du relevé se rapproche d'un achat « Autre » de même montant et de même sens, même après la fermeture de la session. Un achat déjà passé en perte ne se rapproche plus : le rapprochement est refusé (`409 CONFLICT_STATE`) et la ligne reste visible comme non rapprochée (ADR-420, OP-N384). Un achat sans ligne au relevé est un écart à expliquer, que la personne qui rapproche lit (`listOtherPaymentGaps`, `ORGANIZER_ADMIN` et `OPERATOR_ADMIN`). Une **perte confirmée** sur un achat s'écrit par l'action à deux `OTHER_PAYMENT_LOSS` (§3.4) : `ADJUSTMENT`, source `BACKOFFICE`, avec motif, au débit du payeur de `contract.cash_diff_bearer` et au crédit de `A-TRANSIT`, ce qui réduit la dette du guichet ; elle est refusée au-delà de cette dette, et pour un achat déjà rapproché, contre-passé ou déjà perdu (`CL082`). **Jamais deux fois le payeur (ADR-426).** Une perte exige la session de l'achat fermée. La fermeture a déjà imputé au payeur ce que le caissier n'a pas déclaré (§11.2) : pour une session et un moyen, la somme des pertes ne dépasse pas le total déclaré au dernier comptage (au plus l'attendu), moins les achats déjà rapprochés ; au-delà, la perte est refusée (`409 CONFLICT_STATE`, `CL082`). Si la caisse a fermé avec un manque sur ce moyen, la perte est refusée tant que les autres achats de la session et du moyen ne sont pas rapprochés (ADR-427). **À coder par la mission PE.**
 
+**Virement d'un PSP vers la banque (ADR-429).** Quand un PSP vire à la plateforme l'argent encaissé, deux `PLATFORM_ADMIN` l'enregistrent. Le premier le demande (`requestPspSettlement` : PSP, montant net, référence bancaire) : `202`, demande `PENDING`, rien n'est écrit. Un autre l'approuve ; l'auteur qui tente de l'approuver reçoit `403` et la demande reste `PENDING`. Les deux sont réauthentifiés depuis moins de 300 s. L'approbation écrit `PSP_SETTLEMENT` (§5.4) et une ligne `psp_settlement`, que personne ne modifie ni ne supprime.
+
+- **Refus sans écriture**, demande `FAILED` avec son motif : montant supérieur au solde du PSP dans ce grand livre (`CL007`), événement hors `LIVE` et `RECONCILING`.
+- **Référence** : 1 à 200 caractères visibles, mise en forme Unicode NFC par l'API, unique par grand livre et par PSP, sans tenir compte de la casse ni des espaces de bord (`CL103`). Déjà enregistrée au moment de la demande : `409 CONFLICT_STATE`. Enregistrée entre la demande et l'approbation : demande `FAILED`, rien n'est écrit.
+- **Accès** : ni le prestataire ni l'organisateur ne demande, n'approuve ou ne lit un virement (`listPspSettlements`, `PLATFORM_ADMIN` seul). Un `PLATFORM_ADMIN` atteint par son identifiant la demande rattachée à un prestataire pour cette seule action (écart accepté, ADR-430, OP-N388).
+- **Limites connues** : un virement qui regroupe plusieurs événements se saisit événement par événement ; un virement mal saisi (OP-N395) ou reçu après `RECONCILING` (OP-N397) n'a pas encore de procédure.
+
 ### 11.4 Versements (manuels en V1)
 
 1. Le système calcule le droit net de chaque bénéficiaire (vue `party_position`).
 2. Une personne prépare un lot de versements ; une seconde le valide. `PAYOUT_INITIATED` gèle le montant dans `L-VERS-ENCOURS`. Le montant NE DOIT PAS dépasser le droit net.
 3. Le système exporte le lot (CSV : bénéficiaire, moyen, numéro ou IBAN, montant, référence).
 4. Le paiement est fait hors système.
-5. Le résultat de chaque ligne est enregistré à deux personnes, payé comme en échec : `PAYOUT_CONFIRMED` (l'argent sort du pool) ou `PAYOUT_FAILED` (le droit est recrédité ; un nouvel ordre suivra). L'une saisit, l'autre valide (ADR-397, qui remplace sur ce point l'ADR-214). Pour un `PAYOUT_FAILED`, le valideur est aussi distinct de celui qui a préparé le lot et de celui qui l'a validé (ADR-214, inchangé). En modèle `PLATFORM`, cette règle s'applique par `validatePayoutResult` (ci-dessous, mission RS). En `LEGACY`, `PAYOUT_CONFIRMED` reste à une seule personne : écart connu de l'ADR-397, levé par le retrait de `LEGACY` (mission MU, ADR-412), RS n'écrivant rien pour `LEGACY`.
+5. Le résultat de chaque ligne est enregistré à deux personnes, payé comme en échec : `PAYOUT_CONFIRMED` (l'argent sort du pool) ou `PAYOUT_FAILED` (le droit est recrédité ; un nouvel ordre suivra). L'une saisit, l'autre valide (ADR-397, qui remplace sur ce point l'ADR-214). Pour un `PAYOUT_FAILED`, le valideur est aussi distinct de celui qui a préparé le lot et de celui qui l'a validé (ADR-214, inchangé). Cette règle vaut pour tout versement, par `confirmPayout` puis `validatePayoutResult` (ci-dessous) ; la base refuse de régler un versement en une seule étape (`CL098`).
 
 Table `payout` : bénéficiaire, montant, moyen (`method`, dont `ORANGE_MONEY`), date d'initiation (`initiated_at`), auteur (`initiated_by`) et valideur (`approved_by`, distinct de l'auteur), statut (`PREPARED`, `BLOCKED`, `INITIATED`, `CONFIRMED`, `FAILED`), date due, motif de blocage, saisisseur du résultat, référence externe, transactions d'initiation et de règlement. Un versement préparé (`prepared_at`) ou initié (`initiated_at`) depuis plus de 48 h sans résultat DOIT déclencher une alerte (§12.2).
 
@@ -1404,8 +1417,10 @@ créance restante comprise (retenue) ; il est refusé (`CL055`) s'il est nul ou 
 `PAYOUT_INITIATED` soldent chaque droit (débit s'il est positif, crédit s'il est négatif) contre
 `L-VERS-ENCOURS`. En `PLATFORM`, les bénéficiaires admis par la base sont `OPERATOR`, `PLATFORM` et
 `LEGAL` (casse due au compte légal) ; un versement à un commerçant ou à l'organisateur est refusé
-(`CL001`). Le justificatif, ligne par ligne, est la vue `operator_payout_justification`
-(`getOperatorPayoutJustification`). Date, préparation, validation, blocage et résultat : ci-dessous. En `LEGACY` : inchangé.
+(`CL001`). Le justificatif, ligne par ligne, se lit par `getOperatorPayoutJustification` (vue
+`operator_payout_justification_detail`) ; la validation relit le montant dans la vue `operator_payout_justification`. Date, préparation, validation, blocage et résultat : ci-dessous.
+**Versement refait après un échec (ADR-431).** Son justificatif reprend le détail par partie du versement échoué, au lieu
+d'une seule ligne pour la part recréditée ; le total reste égal au montant du versement.
 
 **Versement préparé par le système (modèle `PLATFORM`, ADR-295, ADR-296, ADR-413 ; mission RS).** Il remplace, pour un grand livre `PLATFORM`, les points 1 et 2 ci-dessus pour le bénéficiaire `OPERATOR` : `requestPayoutBatch` y est refusé pour lui (`409 PAYOUT_TRANSITION_REFUSED`). La redevance (`PLATFORM`) et la casse due au compte légal (`LEGAL`) restent demandées par `requestPayoutBatch`, à deux personnes (ADR-418).
 
@@ -1416,7 +1431,7 @@ créance restante comprise (retenue) ; il est refusé (`CL055`) s'il est nul ou 
 - **Blocage** (`blockPayout`, `unblockPayout`). Un `PLATFORM_ADMIN` bloque un versement `PREPARED` avec un motif obligatoire (1 à 500 caractères), visible du prestataire, et le débloque ; un versement bloqué ne se valide pas.
 - **Résultat à deux personnes** (ADR-397). Pour un versement `INITIATED`, un `PLATFORM_ADMIN` saisit le résultat, payé (`CONFIRMED`) comme en échec (`FAILED`) (`confirmPayout`), et un autre le valide (`validatePayoutResult`) ; la personne qui a saisi ne valide jamais (`CL099`). Pour un échec, le valideur est aussi distinct de celui qui a validé le versement (ADR-214). Un `PLATFORM_ADMIN` peut refuser un résultat saisi et pas encore validé (`rejectPayoutResult`, motif obligatoire, tracé) : le versement reste `INITIATED` et un résultat se ressaisit (ADR-418). La validation et le refus portent le numéro de la saisie lue : si une autre saisie l'a remplacée, ils sont refusés.
 - **Le prestataire lit seulement** : son versement, sa date due, son statut et le motif de blocage. Il ne le prépare, ne le valide, ne le bloque et n'en enregistre pas le résultat (réduction de droits, ADR-413) ; l'`ORGANIZER_ADMIN` n'y a aucun accès.
-- **Justificatif** (`operator_payout_justification`, `getOperatorPayoutJustification`) : lisible par le `PLATFORM_ADMIN` (OP-N237 levé) et par le `OPERATOR_ADMIN` du prestataire concerné, jamais par un autre prestataire.
+- **Justificatif** (`getOperatorPayoutJustification`, vue `operator_payout_justification_detail`) : lisible par le `PLATFORM_ADMIN` (OP-N237 levé) et par le `OPERATOR_ADMIN` du prestataire concerné, jamais par un autre prestataire.
 - **Jours fermés du prestataire.** Un `OPERATOR_ADMIN` ajoute et retire les jours fermés de son prestataire et lit ceux du pays et les siens, jamais ceux d'un autre prestataire ; la plateforme tient ceux du pays. Un jour fermé passé, ou qui a servi à dater un versement `PREPARED`, ne se retire pas (`CL100`).
 - **Redevance liée.** `confirmRoyaltyPayment` exige `payout_id` : un versement `CONFIRMED` de bénéficiaire `PLATFORM`, du même événement et du même montant que la ligne de redevance (`CL101`). Un versement ne se lie qu'à une ligne, et une ligne qu'à un versement : un second paiement est refusé. La redevance reste à part du versement unique.
 
@@ -1498,7 +1513,7 @@ Les autres conditions (caisses comptées, PSP rapprochés, terminaux remontés) 
 (`CL019`, 409 `CLOSING_CONDITION_NOT_MET`, motif : montant dû en XOF) tant que `A-TRANSIT`, toute
 `A-CAISSE-*` et tout `A-AUTRE-*` du grand livre ne sont pas soldés. Avant ce passage, le serveur appelle
 `check_issuance_coverage` : un écart de couverture (`converti − émis ≠ 0`) ouvre l'anomalie
-`ISSUANCE_COVERAGE_GAP` et refuse le passage. En `LEGACY` : sans effet.
+`ISSUANCE_COVERAGE_GAP` et refuse le passage.
 
 | Statut de l'événement | Grand livre | Types acceptés | Condition pour passer au suivant |
 |---|---|---|---|
@@ -1522,7 +1537,7 @@ Si `wallet_scope = ORGANIZER`, un grand livre couvre plusieurs événements : il
 
 | Mode | À la clôture |
 |---|---|
-| `DEDUCT_OR_DEBT` (défaut) | `PITCH_FEE` du montant total. Si le commerçant passe en négatif, `MERCHANT_DEBT_TRANSFER` le ramène à 0 : la dette devient une créance de l'organisateur (`L-ORG-CREANCES`), déduite de son versement final, et un relevé « reste dû » est envoyé au commerçant |
+| `DEDUCT_OR_DEBT` (défaut) | `PITCH_FEE` du montant total. Si le commerçant passe en négatif, `MERCHANT_DEBT_TRANSFER` le ramène à 0 : la dette devient une créance de l'organisateur (`L-ORG-CREANCES`), retenue sur le versement unique au prestataire (§11.4), et un relevé « reste dû » est envoyé au commerçant |
 | `DEDUCT_CAPPED` | `PITCH_FEE` du minimum entre le droit de place et le solde du commerçant ; le reste est abandonné |
 | `PREPAID` | Aucune écriture : le droit de place a été payé d'avance, hors système. Le back-office enregistre la référence du paiement |
 
@@ -1538,7 +1553,7 @@ Si `wallet_scope = ORGANIZER`, un grand livre couvre plusieurs événements : il
 
 Le passage d'un statut au suivant DOIT être refusé tant que ses conditions ne sont pas vérifiées ; le back-office affiche la liste des conditions et leur état.
 
-**Ordre de clôture (ADR-309), seul valable** : fermeture des caisses, résolution des anomalies, dépôt des espèces, versements PSP ; puis, en `SETTLING`, six étapes : `BREAKAGE`, `DEPOSIT_FORFEIT`, `PROMO_EXPIRY`, `PITCH_FEES`, `OPERATOR_FEE`, `PLATFORM_FEE` ; puis les versements, le passage en `CLOSED` et le verrouillage (`LOCKED`). La casse passe avant les frais. Le scénario de référence suit encore l'ancien ordre, casse après les versements : il sera réécrit par la mission « modèle unique » (audit, D-043).
+**Ordre de clôture (ADR-309), seul valable** : fermeture des caisses, résolution des anomalies, dépôt des espèces, versements PSP ; puis, en `SETTLING`, six étapes : `BREAKAGE`, `DEPOSIT_FORFEIT`, `PROMO_EXPIRY`, `PITCH_FEES`, `OPERATOR_FEE`, `PLATFORM_FEE` ; puis les versements, le passage en `CLOSED` et le verrouillage (`LOCKED`). La casse passe avant les frais. Le scénario de référence suit cet ordre.
 
 ### 12.2 Contrôles permanents
 
@@ -1708,7 +1723,7 @@ Le scellement n'intervient pas dans l'écriture des transactions et ne ralentit 
 
 ## 14. Compléments de schéma
 
-Cette section sert d'index vers les tables principales. Le schéma réel se lit dans les migrations, puis dans le schéma consolidé quand il existera (ADR-400).
+Cette section sert d'index vers les tables principales. Le schéma réel est le résultat des migrations ; il se lit dans `packages/ledger-sql/schema_consolide.sql`, produit depuis elles et jamais modifié à la main (ADR-400).
 
 ### 14.1 Déjà dans le schéma de référence
 
@@ -1804,9 +1819,9 @@ La V1 est acceptée quand chaque critère a sa preuve. Les nombres d'assertions 
 
 | # | Critère | Preuve |
 |---|---|---|
-| 1 | Les suites pgTAP passent sous PostgreSQL 17 ; le scénario va jusqu'à `CLOSED` et `LOCKED` **en modèle `PLATFORM`** | CI ; scénario à réécrire (ADR-407) |
+| 1 | Les suites pgTAP passent sous PostgreSQL 17 ; le scénario va jusqu'à `CLOSED` et `LOCKED` **en modèle `PLATFORM`** | CI ; scénario réécrit (ADR-407) |
 | 2 | Les cas du moteur (§5.5) passent en tests unitaires TypeScript | CI |
-| 3 | Le scénario de référence rejoué par l'API donne exactement les soldes attendus ; un second rejeu ne crée rien | CI ; même réserve que le critère 1 |
+| 3 | Le scénario de référence rejoué par l'API donne exactement les soldes attendus ; un second rejeu ne crée rien | CI |
 | 4 | Les apps Flutter et le serveur produisent et vérifient les vecteurs du format B, de la dérivation et du chiffrement | Tests des apps, non commencées (§2.1) |
 | 5 | Test de charge (§15), trois événements simultanés | Rapport de mesure, sur la production avant ouverture |
 | 6 | Coupure : 10 terminaux hors ligne pendant 30 minutes, puis synchronisation ; zéro doublon, anomalies ouvertes, `S-ATTENTE` = somme des dépassements | Test automatisé, puis essai avec de vrais terminaux |
@@ -1886,7 +1901,8 @@ Deux tables : les valeurs **décidées** (une fiche ADR les fixe ; l'agent les c
 | Émetteur | Partie qui doit les UV aux festivaliers : toujours la plateforme |
 | Détenteur du guichet | Titulaire des espèces du guichet, désigné par le contrat (`funds_holder`, §4.4). Ancien nom : détenteur des fonds |
 | Dette du guichet | Espèces encaissées et pas encore déposées à la banque de la plateforme (§11.2) |
-| Modèle `PLATFORM`, modèle `LEGACY` | Plateforme émettrice et titulaire de l'argent (en service) ; ancien modèle, à retirer (§4.4) |
+| Modèle `PLATFORM` | Plateforme émettrice des UV et titulaire de l'argent en banque et chez les PSP ; seul modèle (§4.4) |
+| Virement d'un PSP | Argent encaissé par un PSP et viré à la banque de la plateforme, enregistré à deux personnes (`PSP_SETTLEMENT`, §11.3) |
 | Contrat | Accord entre le prestataire et l'organisateur pour un événement ; statuts `PROPOSED`, `ACCEPTED`, `REFUSED` (§4.3) |
 | Modèle de contrat | Valeurs réutilisables, par pays, pour préparer un contrat ; n'engage personne (§4.3) |
 | Profil de législation | Règles légales d'un pays, par versions (`jurisdiction_profile`, §4.1) ; appelé « juridiction » dans les traductions du back-office |

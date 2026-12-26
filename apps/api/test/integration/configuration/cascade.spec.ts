@@ -177,9 +177,8 @@ describe('cœur de la configuration', () => {
         'refund_new_number_hold_hours',
         'cash_partial_refund_enabled',
       );
-      // Mission J : `funds_model` est posé par le serveur à la création (E7, ADR-313), immuable après
-      // l'ouverture du grand livre, jamais réglable ; `issuer` n'est plus un réglage (WP08) : l'émetteur
-      // découle du modèle des fonds. Colonnes de structure, hors catalogue.
+      // Colonnes de structure, hors catalogue : `issuer` n'est plus un réglage (mission J, WP08) et
+      // la colonne du modèle des fonds, à valeur unique, n'est ni réglable ni lue (mission MU).
       structural.push('issuer', 'funds_model');
       expect(
         defaults

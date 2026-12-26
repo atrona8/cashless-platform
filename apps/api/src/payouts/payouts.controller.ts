@@ -1,7 +1,6 @@
-// Résultat et cycle de vie d'un versement. `confirmPayout` (mission 9b, lot WP08) : résultat d'un
-// versement payé hors système ; en `LEGACY`, sans règle de deux personnes (FR-012) et au rôle de la
-// nature du bénéficiaire. Modèle `PLATFORM` (ADR-397, ADR-413, ADR-418) : la plateforme seule
-// valide, bloque, saisit le résultat, et une AUTRE personne le valide ou le refuse.
+// Résultat et cycle de vie d'un versement (ADR-397, ADR-413, ADR-418) : la plateforme seule valide,
+// bloque, saisit le résultat d'un versement payé hors système (`confirmPayout`), et une AUTRE
+// personne le valide ou le refuse.
 import { Body, Controller, HttpCode, Param, Post, Req, UseGuards } from '@nestjs/common';
 import type { Request } from 'express';
 import {
@@ -10,7 +9,6 @@ import {
   type IdempotentTx,
 } from '../idempotency/idempotent.decorator';
 import { TenantAccess, type TenantActor } from '../organization/tenant/tenant-access';
-import { PAYOUT_ROLES } from './payout-action';
 import { PayoutConfirmGuard, PlatformPayoutGuard } from './payout-target';
 import {
   parseBlockBody,
@@ -37,7 +35,7 @@ export class PayoutsController {
     @Body() body: unknown,
     @IdempotentTransaction() tx: IdempotentTx,
   ) {
-    const actor = this.access.actor(req, ['PLATFORM_ADMIN', ...PAYOUT_ROLES]);
+    const actor = this.platformActor(req);
     const input = parseConfirmBody(body);
     return tx.run((client) => this.payouts.confirm(client, actor, id, input));
   }

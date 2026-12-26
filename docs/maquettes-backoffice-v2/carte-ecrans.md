@@ -11,12 +11,12 @@
 | Profil | Servis | Partiels | Manquants | Total |
 | --- | ---: | ---: | ---: | ---: |
 | COM Communs | 5 | 3 | 0 | 8 |
-| PLT Plateforme | 12 | 0 | 0 | 12 |
+| PLT Plateforme | 13 | 0 | 0 | 13 |
 | OPE Prestataire | 16 | 1 | 0 | 17 |
-| ORG Organisateur | 23 | 1 | 0 | 24 |
+| ORG Organisateur | 22 | 1 | 1 | 24 |
 | SUP Superviseur | 8 | 1 | 0 | 9 |
 | MCH Commerçant | 8 | 0 | 0 | 8 |
-| **Total maquettes** | 72 | 6 | 0 | 78 |
+| **Total maquettes** | 72 | 6 | 1 | 79 |
 
 Entrées hors maquette (pages servies sans écran équivalent) : 18.
 
@@ -49,6 +49,7 @@ Entrées hors maquette (pages servies sans écran équivalent) : 18.
 | PLT-10 | Administrateurs de la plateforme | servi | Personnes | `/[locale]/platform/admins` | `listPlatformAdmins`, `createPlatformAdmin`, `revokePlatformAdmin` | — |
 | PLT-11 | Dette du guichet | servi | Argent | `/[locale]/platform/desk-debt` | `getDeskDebt`, `getOperatorDeskDebt`, `requestDeskDebtWriteoff` | — |
 | PLT-12 | Règles de redevance d’un prestataire | servi | Argent | `/[locale]/platform/fee-rules` | `listPlatformFeeRules`, `createPlatformFeeRule`, `replaceFeeRule` | — |
+| PLT-13 | Virements des PSP vers la banque | servi | Argent | `/[locale]/platform/psp-settlements` | `listPspSettlements`, `requestPspSettlement`, `getPlatformCashPosition`, `listOperators`, `listEvents`, `getApprovalRequest`, `approveApprovalRequest`, `rejectApprovalRequest` | — |
 
 ## OPE Prestataire
 
@@ -62,7 +63,7 @@ Entrées hors maquette (pages servies sans écran équivalent) : 18.
 | OPE-06 | App festivalier : mode et moyens de paiement | servi | Réglages | `/[locale]/app-mode` | `listOperatorConfigVersions`, `createOperatorConfigVersion` | — |
 | OPE-07 | Réglages du prestataire | servi | Réglages | `/[locale]/operator-settings` | `listOperatorConfigVersions`, `createOperatorConfigVersion`, `setOfflineCeiling` | — |
 | OPE-08 | Clés des bracelets | servi | Réglages | `/[locale]/tag-keys` | `listTagKeys`, `getTagKey`, `requestTagKey`, `requestDekRotation`, `requestTagKeyRetirement`, `listTagKeyJobs`, `retryTagKeyJob`, `listTagKeyCheckRuns` | — |
-| OPE-09 | Versements du prestataire | servi | Argent | `/[locale]/payouts` | `listPayouts`, `listPayoutEntitlements`, `confirmPayout`, `requestPayoutBatch`, `exportPayoutBatch`, `getOperatorPayoutJustification` | — |
+| OPE-09 | Versements du prestataire | servi | Argent | `/[locale]/payouts` | `listPayouts`, `listPayoutEntitlements`, `requestPayoutBatch`, `exportPayoutBatch`, `getOperatorPayoutJustification` | — |
 | OPE-12 | Grand livre de l’app | partiel | Argent | `/[locale]/app-ledger` | `getOperatorAppLedger` | attend la mission H : liaisons et remboursements de l’app ; aucune action sur cet écran |
 | OPE-11 | Préférences du prestataire | servi | Réglages | `/[locale]/preferences` | `getOperatorEmailSettings`, `setOperatorEmailSettings`, `sendOperatorTestEmail` | — |
 | OPE-13 | Administrateurs et postes de personnalisation | servi | Personnes | `/[locale]/operator/admins` | `listUsers`, `grantRole`, `revokeRole` | — |
@@ -94,7 +95,7 @@ Entrées hors maquette (pages servies sans écran équivalent) : 18.
 | ORG-15 | Anomalies | servi | Terrain | `/[locale]/anomalies` | `listAnomalies`, `classifyAnomaly` | — |
 | ORG-16 | Détail d’une anomalie et résolution | servi | — | `/[locale]/anomalies/[anomalyId]` | `listAnomalies`, `classifyAnomaly` | — |
 | ORG-17 | Clôture de l’événement | servi | Événement | `/[locale]/events/[eventId]/closing` | `listEventClosingSteps`, `getEventStatusConditions`, `previewEventClosingStep`, `executeEventClosingStep`, `transitionEventStatus` | — |
-| ORG-18 | Versements de l’organisateur | servi | Argent | — | `listPayoutEntitlements`, `listPayouts`, `requestPayoutBatch`, `exportPayoutBatch` | — |
+| ORG-18 | Versements de l’organisateur | manquant | — | — | — | retiré par la mission MU : la plateforme et le prestataire suivent les versements (BO-18, OPE-09), l’organisateur n’y a aucun accès |
 | ORG-19 | Relevés et exports | servi | Argent | — | `getPartyStatement`, `exportAccounting` | — |
 | ORG-21 | Identifications des clients de l'événement | servi | Terrain | — | `listKycVerifications`, `revokeKycVerification` | — |
 | ORG-22 | Rapprochement des relevés | servi | Argent | — | `importAccountStatement`, `listStatementLines`, `matchStatementLine`, `getLedgerReconciliation`, `getEventRemainingBalances`, `listOtherPaymentGaps`, `getOtherPaymentReceipt`, `requestOtherPaymentLoss` | — |
@@ -158,6 +159,7 @@ Liste dédoublonnée des manques, avec les écrans concernés.
 - attend la mission H : liaisons et remboursements de l’app ; aucune action sur cet écran (OPE-12)
 - le bouton « Nouvel événement » (ORG-02) n'est visible que de l'organisateur (ORG-01)
 - rendu par le sélecteur d'espace de la coque, pas par une page dédiée (COM-03)
+- retiré par la mission MU : la plateforme et le prestataire suivent les versements (BO-18, OPE-09), l’organisateur n’y a aucun accès (ORG-18)
 - servi par la recherche (BO-02) et la fiche bracelet (BO-04) ; pas d'écran dédié du superviseur (SUP-06)
 - servi par le serveur d'identité (thème Keycloak, lot 10) (COM-01, COM-02)
 

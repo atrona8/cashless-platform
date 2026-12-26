@@ -104,13 +104,8 @@ export interface WalletBalances {
   paid: bigint;
 }
 
-/** Modèle des fonds du grand livre (`ledger.funds_model`, migration 0106). */
-export type FundsModel = 'LEGACY' | 'PLATFORM';
-
 export interface BuildContext {
   config: ResolvedConfig;
-  /** `PLATFORM` : les achats d'UV passent par `C-CONVERSION` (ADR-313) ; `LEGACY` : lignes inchangées. */
-  fundsModel: FundsModel;
   balances?: WalletBalances;
   /** Lignes de la transaction contre-passée (REVERSAL). */
   original?: readonly Line[];

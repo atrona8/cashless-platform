@@ -24,6 +24,7 @@ import {
   problemBody,
   resolveProblem,
 } from '../errors/problem.filter';
+import type { PlatformTargetRequest } from '../identity/identity-tenant-context';
 import { TENANT_CONTEXT, type TenantContextProvider } from '../tenancy/tenant-context';
 import { VendorPinHasher } from '../vendor-pin/vendor-pin.hasher';
 import { requestDevice, type DeviceRequest } from '../device-identity/device-identity.port';
@@ -93,8 +94,13 @@ export class IdempotencyInterceptor implements NestInterceptor {
     )
       (req as DeviceSeqRequest).deviceSeq = parseDeviceKey(key, requestDevice(req));
     // Niveau de la clé : décidé par l'option de la route ; le prestataire n'est pas résolu au niveau plateforme.
+    // Une garde a désigné le prestataire de l'objet visé (ADR-430) : clé et travail vivent chez
+    // lui, la clé gardant sa portée `plt:`.
     const platform =
-      options.platform === true || (options.platform === 'principal' && isPlatformPerson(req));
+      options.platform === true ||
+      (options.platform === 'principal' &&
+        isPlatformPerson(req) &&
+        (req as PlatformTargetRequest).platformTargetOperatorId === undefined);
     if (platform) assertPlatformAdmin(req);
     const operatorId = platform ? null : this.tenant().current(req).operatorId;
     const scope = typeof options.scope === 'function' ? options.scope(req) : options.scope;

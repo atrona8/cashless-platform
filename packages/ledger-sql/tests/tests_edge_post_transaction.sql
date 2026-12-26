@@ -112,7 +112,9 @@ BEGIN
   IF p_paid > 0 THEN
     tx := post_transaction(lg, 'TOPUP', 'fund-p-' || p_n, now(), 'BATCH',
       jsonb_build_array(jsonb_build_object('account_id', pg_temp.acc(lg, 'L-WAL-' || p_n || '-P'), 'amount', -p_paid),
-                        jsonb_build_object('account_id', pg_temp.acc(lg, 'A-BANQUE'), 'amount', p_paid)));
+                        jsonb_build_object('account_id', pg_temp.acc(lg, 'A-BANQUE'), 'amount', p_paid),
+        jsonb_build_object('account_id', pg_temp.acc(lg, 'C-CONVERSION'), 'amount', -p_paid),
+        jsonb_build_object('account_id', pg_temp.acc(lg, 'C-CONVERSION'), 'amount', p_paid)));
   END IF;
   IF p_promo > 0 THEN
     tx := post_transaction(lg, 'PROMO_CREDIT', 'fund-x-' || p_n, now(), 'BATCH',

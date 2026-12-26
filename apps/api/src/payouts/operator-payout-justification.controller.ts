@@ -36,13 +36,13 @@ export class OperatorPayoutJustificationController {
     );
   }
 
-  /** Grand livre `PLATFORM` d'un événement seulement ; `LEGACY` reste refusé à la plateforme. */
+  /** La plateforme ne lit que le grand livre d'un événement. */
   private async forPlatform(req: Request, ledgerId: string, payoutId: string | undefined) {
     const target = await this.targets.ofLedger(req, ledgerId);
     if (!isUuid(payoutId)) throw invalid('payout_id : identifiant de versement attendu.');
     if (!target) throw notFound();
-    const { operatorId, eventId, fundsModel } = target;
-    if (fundsModel !== 'PLATFORM' || !eventId) throw new ProblemException('FORBIDDEN');
+    const { operatorId, eventId } = target;
+    if (!eventId) throw new ProblemException('FORBIDDEN');
     // Lecture sous le rôle de la plateforme, journal dans la chaîne du prestataire : la réponse
     // n'est rendue qu'une fois la ligne écrite (ADR-420).
     const read = this.platform.platform(req);

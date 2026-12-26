@@ -29,7 +29,7 @@ Détail : `audit-spec/18_D17_synthese/ordre_de_travail.md`. Elle remplace celle 
 | 1 | Phase 3 de l'audit (documents) ; démarches du porteur : juriste, comptable, auditeur, accès Wave, Orange Money et SMS | — |
 | 1 bis | **14o** Graphes de l'événement au back-office (décision du porteur du 21/12/2026 : avant MU ; lectures seulement) | Étape 1 |
 | 1 ter | **RS** Rattrapage de la SPEC 2.0 : C, D, F, G et alignement des tests sur la SPEC (décision du porteur du 21/12/2026, ADR-411, ADR-412 : avant MU) | Après 14o |
-| 2 | **MU** Modèle unique (en cours depuis le 24/12/2026) | Étape 1 ; après RS |
+| 2 | **MU** Modèle unique (implémentée le 25/12/2026 ; acceptation, fusion et relecture par une personne à faire) | Étape 1 ; après RS |
 | 2 bis | **AL** Alignement du code sur la SPEC, puis **PE** Pertes « Autre » (ordre fixé par le porteur le 23/12/2026 ; avant le premier événement réel) | MU |
 | 2 ter | Changements du collaborateur, adaptés au modèle unique (décision du porteur du 24/12/2026, qui remplace celle du 23/12 : après MU, AL et PE) | PE |
 | 3 | **RV** Revue v3 ; **HE** Hébergement (peut avancer en même temps) | MU ; région confirmée pour HE |
@@ -2653,7 +2653,7 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 > **À faire relire par une personne** : droits de la base (`L2`, `L13`, `L19`), clés (`L14`), grand livre (`L5`, `L7`, `L20`).
 
 - [ ] /spec-kitty.specify Alignement du code sur la SPECIFICATION (ADR-411) : revérifier d'abord les 49 lignes de l'inventaire dans le code actuel et noter pour chacune faite, à faire ou sans objet ; puis couvrir les lots `L0` à `L20` : identification, vendeurs habilités par point de vente, frais et version de configuration, profil de législation et comptes PSP, casse du prestataire, durée du QR, réglages et contraintes, preuves, relevé par article, vues en `security_invoker`, destruction programmée des clés, alignements qui affaiblissent la sécurité, écritures manuelles à deux personnes.
-- [ ] /spec-kitty.plan Partir d'`alignment-plan.md` ; migrations au premier numéro libre (après `0145`) ; chaque règle entre par un test qui échoue ; `PLATFORM` seul, `LEGACY` étant retiré par MU ; un seul lot à la fois sur `post-roles.sql` et sur le contrat ; `L0` avant `L15` à `L20`.
+- [ ] /spec-kitty.plan Partir d'`alignment-plan.md` ; migrations au premier numéro libre (après `0149`) ; chaque règle entre par un test qui échoue ; un seul modèle de fonds (MU) ; un seul lot à la fois sur `post-roles.sql` et sur le contrat ; `L0` avant `L15` à `L20`.
 - [ ] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission [slug réel : alignement-spec-…]
 - [ ] /spec-kitty.review --mission [slug réel]
@@ -2668,7 +2668,7 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 > **Fichiers d'argent à faire relire par une personne** : `other_payment_loss_room`, action `OTHER_PAYMENT_LOSS`, migration.
 
 - [ ] /spec-kitty.specify Pertes « Autre » (SPECIFICATION §3.4, §11.3 ; ADR-420, ADR-426, ADR-427 ; OP-N384, OP-N386) : dans une caisse fermée avec un manque, une perte est refusée en base tant que les autres achats de la même session et du même moyen ne sont pas rapprochés ; issue pour plusieurs achats jamais reçus dans la même caisse, qui ne doivent pas se bloquer l'un l'autre, soumise au porteur ; annulation d'une perte confirmée, à deux personnes et avec motif, quand l'argent arrive ensuite, suivie du rapprochement normal.
-- [ ] /spec-kitty.plan Chaque règle entre par un test qui échoue ; migration au premier numéro libre (après `0145`) ; plafond d'ADR-426 conservé ; `.sql` générés jamais modifiés à la main ; écrans du back-office en cinq langues.
+- [ ] /spec-kitty.plan Chaque règle entre par un test qui échoue ; migration au premier numéro libre (après `0149`) ; plafond d'ADR-426 conservé ; `.sql` générés jamais modifiés à la main ; écrans du back-office en cinq langues.
 - [ ] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission [slug réel : pertes-autre-…]
 - [ ] /spec-kitty.review --mission [slug réel]
@@ -2688,13 +2688,20 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 >
 > **Fichiers d'argent à faire relire par une personne** : `post_transaction`, vues de position et de versement, générateurs.
 
+> **État au 25/12/2026** : code écrit et prouvé (`docs/passation-MU/preuves.md`) ; acceptation, fusion et relecture par une personne à
+> faire (`docs/passation-MU/relecture-humaine.md`, OP-N388). **Reportés** : à HE, création, activation et suspension d'une configuration
+> PSP de la plateforme (OP-N237, ADR-432) ; à AL et PE, aucune règle, mais migrations après `0149` et un seul modèle ; à RV, le grand
+> livre créé à l'acceptation s'ouvre au nom de la plateforme (garde de `0146`), et `funds_model` a déjà quitté le contrat. **Mission à choisir par le porteur, avant le premier événement réel** : OP-N393 (identités
+> données par l'API), OP-N395 et OP-N397 (virement mal saisi ou tardif), OP-N398 (plusieurs devises). **Sans urgence** : OP-N390, OP-N394,
+> OP-N396, OP-N399 à OP-N402, OP-N404. **Avant tout envoi à la démonstration en ligne** : OP-N403.
+
 - [x] /spec-kitty.specify Retrait du modèle `LEGACY` et virement PSP → banque (ADR-407, ADR-428, ADR-429 ; SPECIFICATION §4.4, §5.2, §5.3, §5.8, §11.4, §12.1, §16) : un seul modèle de fonds, `PLATFORM` ; `scenario_reference.json` réécrit dans ce modèle et dans l'ordre de clôture d'ADR-309 ; `L-ESP-A-RENDRE` et autres restes retirés ; schéma consolidé produit depuis les migrations, en lecture seule, avec une étape de CI qui échoue s'il est périmé (ADR-400) ; base de démo régénérée.
 - [x] /spec-kitty.plan Migration au premier numéro libre ; `.sql` générés jamais modifiés à la main (`gen_tests.py`, `gen_golden.py`, `scenario_reference.json`) ; prouver d'abord que le nouveau scénario échoue sur l'ancien ordre ; colonne `funds_model` : la retirer ou la figer à une valeur, à décider au plan ; aucune reprise de données (aucun événement réel).
 - [x] /spec-kitty.tasks (16 lots, 24/12/2026)
-- [ ] spec-kitty next --agent claude --mission modele-unique-01MAMQCC
-- [ ] /spec-kitty.review --mission [slug réel]
-- [ ] /spec-kitty.accept --mission [slug réel]
-- [ ] spec-kitty merge --mission [slug réel]
+- [x] spec-kitty next --agent claude --mission modele-unique-01MAMQCC
+- [ ] /spec-kitty.review --mission modele-unique-01MAMQCC
+- [ ] /spec-kitty.accept --mission modele-unique-01MAMQCC
+- [ ] spec-kitty merge --mission modele-unique-01MAMQCC
 
 ## Mission RV — Revue v3 : contrat négocié, publication, hors ligne par événement (audit, D-006, D-030 ; écrite le 21/12/2026)
 

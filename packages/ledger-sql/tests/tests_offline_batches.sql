@@ -57,10 +57,11 @@ INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, juri
 SELECT pg_temp.id(e), pg_temp.id(o), pg_temp.id(g), 'Événement ' || e, 'XOF', 'Africa/Dakar',
        pg_temp.id('46c001'), 'ORGANIZER'
   FROM (VALUES ('46d001','46a001','46b001'), ('46d002','46a001','46b001'), ('46d011','46a002','46b011')) AS v(e, o, g);
+\ir _platform_party.sql
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id) VALUES
- (pg_temp.id('46f001'), pg_temp.id('46a001'), 'EVENT', pg_temp.id('46d001'), 'XOF', pg_temp.id('46b001'), pg_temp.id('46b001')),
- (pg_temp.id('46f002'), pg_temp.id('46a001'), 'EVENT', pg_temp.id('46d002'), 'XOF', pg_temp.id('46b001'), pg_temp.id('46b001')),
- (pg_temp.id('46f011'), pg_temp.id('46a002'), 'EVENT', pg_temp.id('46d011'), 'XOF', pg_temp.id('46b011'), pg_temp.id('46b011'));
+ (pg_temp.id('46f001'), pg_temp.id('46a001'), 'EVENT', pg_temp.id('46d001'), 'XOF', pg_temp.plt(), pg_temp.plt()),
+ (pg_temp.id('46f002'), pg_temp.id('46a001'), 'EVENT', pg_temp.id('46d002'), 'XOF', pg_temp.plt(), pg_temp.plt()),
+ (pg_temp.id('46f011'), pg_temp.id('46a002'), 'EVENT', pg_temp.id('46d011'), 'XOF', pg_temp.plt(), pg_temp.plt());
 -- Terminaux : aa01 (lots ordinaires), aa02 (surcharges), aa03 (trous), aa04 sans événement, aa05 (lot en vol puis
 -- révoqué), aa06 (révoqué, import), aa07 (révoqué, import du prestataire B vu par A), aa08 (lot rejeté), ab01 (B)
 INSERT INTO device (id, operator_id, kind, event_id, serial)

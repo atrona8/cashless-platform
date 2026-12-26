@@ -64,17 +64,20 @@ describe('recharge en espèces au guichet', () => {
     expect(journal!.delta).toBeLessThan(60);
     expect(journal!.meta.cash_session_id).toBe(c.session.sessionId);
     expect(journal!.meta.device_occurred_at).toBe((body as { occurred_at: string }).occurred_at);
-    // Deux lignes : caisse de la session (+) et portefeuille payé (-), rien vers L-ESP-A-RENDRE.
+    // Caisse de la session (+), portefeuille payé (-) et les deux lignes de conversion (ADR-407),
+    // rien vers L-ESP-A-RENDRE.
     const lines = await rows<{ code: string; purpose: string; amount: string }>(
       `SELECT a.code, a.purpose, p.amount::text FROM posting p JOIN account a ON a.id = p.account_id
-        WHERE p.transaction_id = $1 ORDER BY p.amount`,
+        WHERE p.transaction_id = $1 ORDER BY p.amount, a.purpose`,
       [tx],
     );
     expect(lines.map((l) => [l.purpose, l.amount])).toEqual([
+      ['CONVERSION', '-5000'],
       ['WALLET_PAID', '-5000'],
       ['CASH_DESK', '5000'],
+      ['CONVERSION', '5000'],
     ]);
-    expect(lines[1]!.code).toBe(c.session.code);
+    expect(lines[2]!.code).toBe(c.session.code);
     expect(await c.balance(c.session.code)).toBe(cashBefore + 5000);
     expect(
       await rows(`SELECT 1 FROM anomaly WHERE ledger_id = $1 AND media_id = $2`, [

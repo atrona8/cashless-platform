@@ -254,10 +254,9 @@ export const PAYOUT_COLUMNS = `po.id, po.ledger_id, po.approval_request_id, po.b
   ${IS_LEGAL} AS legal`;
 
 /**
- * `Payout` du contrat : jamais l'IBAN ni le numéro. Une saisie pas encore validée (modèle
- * `PLATFORM`) est rendue dans `external_reference` ou `failure_reason` : la personne qui valide
- * lit ce qu'elle valide (ADR-418). Les champs du versement unique sont omis quand ils sont vides :
- * la réponse d'un grand livre `LEGACY` ne change pas.
+ * `Payout` du contrat : jamais l'IBAN ni le numéro. Une saisie pas encore validée est rendue dans
+ * `external_reference` ou `failure_reason` : la personne qui valide lit ce qu'elle valide
+ * (ADR-418). Les champs du versement unique sont omis quand ils sont vides.
  */
 export function payoutDto(row: PayoutRow) {
   const pending = row.status === 'INITIATED' ? row.result_kind : null;

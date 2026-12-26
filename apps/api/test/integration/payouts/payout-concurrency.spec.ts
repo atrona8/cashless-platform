@@ -19,9 +19,9 @@ describe('versements et concurrence', () => {
   });
 
   it('NFR-001 : 50 approbations concurrentes du même lot : une transaction PAYOUT_INITIATED, un jeu de lignes', async () => {
-    const m1 = await p.merchant(20_000);
-    const m2 = await p.merchant(20_000);
-    const asked = await p.request([p.line(m1, 5_000), p.line(m2, 7_000)]);
+    const royalty = await p.payee('PLATFORM', 20_000);
+    const legal = await p.payee('LEGAL', 20_000);
+    const asked = await p.request([p.line(royalty, 5_000), p.line(legal, 7_000)]);
     const id = String(asked.body.approval_request_id);
     const before = await p.txCount('PAYOUT_INITIATED');
     const all = await Promise.all(Array.from({ length: 50 }, () => p.approve(id)));
@@ -29,59 +29,61 @@ describe('versements et concurrence', () => {
     expect(all.every((r) => r.status >= 200 && r.status < 500)).toBe(true);
     expect(await p.txCount('PAYOUT_INITIATED')).toBe(before + 1);
     expect(await p.payoutsOf(id)).toHaveLength(2);
-    expect(await p.net(m1.partyId)).toBe(15_000);
-    expect(await p.net(m2.partyId)).toBe(13_000);
+    expect(await p.balance(royalty)).toBe(15_000);
+    expect(await p.balance(legal)).toBe(13_000);
   });
 
-  it('NFR-001 : 50 résultats concurrents d’une ligne (clés distinctes) : un seul PAYOUT_CONFIRMED', async () => {
-    const m = await p.merchant(10_000);
+  const audits = async (action: string, payout: string) =>
+    (
+      await ownerRows<{ n: number }>(
+        'SELECT count(*)::int AS n FROM audit_log WHERE action = $1 AND object_id = $2',
+        [action, payout],
+      )
+    )[0]!.n;
+
+  it('NFR-001 : 50 saisies puis 50 validations concurrentes d’une ligne (clés distinctes) : un seul PAYOUT_CONFIRMED', async () => {
+    const m = await p.payee('PLATFORM', 10_000);
     const { id } = await p.batch([p.line(m, 4_000)]);
     const payout = (await p.payoutsOf(id))[0]!.id;
     const before = await p.txCount('PAYOUT_CONFIRMED');
-    const all = await Promise.all(
+    const entered = await Promise.all(
       Array.from({ length: 50 }, () =>
-        p.bo('POST', `/payouts/${payout}/confirm`, p.w.organizerAdminA, {
-          outcome: 'CONFIRMED',
-          external_reference: 'REF-1',
-        }),
+        p.enter(payout, { outcome: 'CONFIRMED', external_reference: 'REF-1' }),
       ),
     );
-    expect(all.every((r) => r.status === 200)).toBe(true);
+    expect(entered.every((r) => r.status === 200 && r.body.result_entry_no === 1)).toBe(true);
+    expect(await audits('PAYOUT_RESULT_ENTERED', payout)).toBe(1);
+    const validated = await Promise.all(Array.from({ length: 50 }, () => p.validate(payout)));
+    expect(validated.filter((r) => r.status === 200)).toHaveLength(1);
+    expect(validated.filter((r) => r.status === 409)).toHaveLength(49);
     expect(await p.txCount('PAYOUT_CONFIRMED')).toBe(before + 1);
-    const audits = await ownerRows<{ n: number }>(
-      `SELECT count(*)::int AS n FROM audit_log WHERE action = 'PAYOUT_CONFIRMED' AND object_id = $1`,
-      [payout],
-    );
-    expect(audits[0]!.n).toBe(1);
+    expect(await audits('PAYOUT_CONFIRMED', payout)).toBe(1);
   });
 
   it('résultats contradictoires en parallèle : un seul passe, l’autre 409, un seul recrédit au plus', async () => {
-    const m = await p.merchant(10_000);
+    const m = await p.payee('PLATFORM', 10_000);
     const { id } = await p.batch([p.line(m, 10_000)]);
     const payout = (await p.payoutsOf(id))[0]!.id;
     const [a, b] = await Promise.all([
-      p.bo('POST', `/payouts/${payout}/confirm`, p.organizerAdmin3, {
-        outcome: 'FAILED',
-        failure_reason: 'échec réseau',
-      }),
-      p.bo('POST', `/payouts/${payout}/confirm`, p.organizerAdmin2, {
-        outcome: 'CONFIRMED',
-        external_reference: 'R',
-      }),
+      p.enter(payout, { outcome: 'FAILED', failure_reason: 'échec réseau' }),
+      p.enter(payout, { outcome: 'CONFIRMED', external_reference: 'R' }, p.platformAdmin2),
     ]);
     expect([a.status, b.status].sort()).toEqual([200, 409]);
+    // La personne qui n'a pas saisi valide la saisie restée.
+    const other = a.status === 200 ? p.platformAdmin2 : p.w.platformAdmin;
+    expect((await p.validate(payout, 1, other)).status).toBe(200);
     const [row] = await p.payoutsOf(id);
-    expect(['CONFIRMED', 'FAILED']).toContain(row!.status);
-    expect(await p.net(m.partyId)).toBe(row!.status === 'FAILED' ? 10_000 : 0);
+    expect(row!.status).toBe(a.status === 200 ? 'FAILED' : 'CONFIRMED');
+    expect(await p.balance(m)).toBe(row!.status === 'FAILED' ? 10_000 : 0);
   });
 
   it('FR-010 : la base refuse auteur = valideur et une charge modifiée ; aucune écriture', async () => {
-    const m = await p.merchant(10_000);
+    const m = await p.payee('PLATFORM', 10_000);
     const before = await p.txCount('PAYOUT_INITIATED');
     const req = randomUUID();
     const line = JSON.stringify([
       {
-        beneficiary: { participation_id: m.participationId },
+        beneficiary: 'PLATFORM',
         beneficiary_id: m.partyId,
         amount: 100,
         method: 'WAVE',
@@ -99,7 +101,7 @@ describe('versements et concurrence', () => {
           approver,
         ]);
       });
-    const same = p.w.organizerAdminA.userId;
+    const same = p.w.operatorAdminA.userId;
     await expect(call(same, same)).rejects.toMatchObject({ code: 'CL001' });
     expect(await p.txCount('PAYOUT_INITIATED')).toBe(before);
 

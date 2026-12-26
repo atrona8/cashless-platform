@@ -47,6 +47,7 @@ export const NAV_ICONS: Readonly<Record<string, IconName>> = {
   'PLT-10': 'users',
   'PLT-11': 'banknote',
   'PLT-12': 'banknote',
+  'PLT-13': 'banknote',
   'OPE-01': 'layout-dashboard',
   'OPE-02': 'building',
   'OPE-06': 'credit-card',
@@ -71,7 +72,6 @@ export const NAV_ICONS: Readonly<Record<string, IconName>> = {
   'ORG-13': 'nfc',
   'ORG-15': 'triangle-alert',
   'ORG-17': 'flag',
-  'ORG-18': 'banknote',
   'ORG-19': 'file-text',
   'ORG-21': 'shield-check',
   'ORG-22': 'scroll-text',
@@ -124,7 +124,6 @@ export const NAV_LABEL_KEYS: Readonly<Record<string, string>> = {
  * de l'onglet décide de l'état `forbidden`. Les autres entrées sans route restent `soon`.
  */
 export const TAB_SERVED: Readonly<Record<string, { route: string; tab: FinanceTab }>> = {
-  'ORG-18': { route: '/[locale]/finance/[eventId]', tab: 'payouts' },
   'ORG-19': { route: '/[locale]/finance/[eventId]', tab: 'statement' },
   'SUP-09': { route: '/[locale]/finance/[eventId]', tab: 'cash' },
 };

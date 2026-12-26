@@ -33,8 +33,9 @@ SELECT pg_temp.id('54f00' || n), pg_temp.id('54a001'), pg_temp.lg(), CASE WHEN n
 INSERT INTO account (operator_id, ledger_id, code, family, purpose, wallet_id, normal_side)
 SELECT pg_temp.id('54a001'), pg_temp.lg(), 'L-WAL-54-' || n, 'CLAIM', 'WALLET_PAID', pg_temp.id('54f00' || n), 'C'
   FROM generate_series(1, 6) n;
-INSERT INTO account (operator_id, ledger_id, code, family, purpose, normal_side)
-VALUES (pg_temp.id('54a001'), pg_temp.lg(), 'A-BANK-54', 'ASSET', 'BANK', 'D');
+\ir _platform_party.sql
+INSERT INTO account (operator_id, ledger_id, code, family, purpose, normal_side, owner_party_id)
+VALUES (pg_temp.id('54a001'), pg_temp.lg(), 'A-BANK-54', 'ASSET', 'BANK', 'D', pg_temp.plt());
 INSERT INTO tag_key (operator_id, key_index, kms_key_ref, status) VALUES (pg_temp.id('54a001'), 1, 'test:hmac-54', 'ACTIVE');
 INSERT INTO tag_data_key (id, operator_id, key_index, version, wrapping_kms_key_ref, encrypted_dek)
 VALUES (pg_temp.id('54d0d0'), pg_temp.id('54a001'), 1, 1, 'test:wrap-54', '\x01');
@@ -165,7 +166,11 @@ SELECT is(pg_temp.n(clock_timestamp() - interval '1 minute'), 6, 'historique de 
 SELECT post_transaction(pg_temp.lg(), 'TOPUP_CASH', 'T54-1', clock_timestamp(), 'ONLINE',
   jsonb_build_array(
     jsonb_build_object('account_id', (SELECT id FROM account WHERE code = 'A-BANK-54'), 'amount', 300),
-    jsonb_build_object('account_id', (SELECT id FROM account WHERE code = 'L-WAL-54-3'), 'amount', -300)));
+    jsonb_build_object('account_id', (SELECT id FROM account WHERE code = 'L-WAL-54-3'), 'amount', -300),
+    jsonb_build_object('account_id', (SELECT id FROM account WHERE ledger_id = pg_temp.lg()
+                                       AND code = 'C-CONVERSION'), 'amount', -300),
+    jsonb_build_object('account_id', (SELECT id FROM account WHERE ledger_id = pg_temp.lg()
+                                       AND code = 'C-CONVERSION'), 'amount', 300)));
 SELECT pg_temp.same(clock_timestamp() - interval '1 minute', 'équivalence : solde modifié');
 SELECT is(pg_temp.n(clock_timestamp() - interval '1 minute'), 7, 'solde : m3 repris');
 

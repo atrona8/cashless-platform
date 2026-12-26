@@ -267,16 +267,20 @@ SELECT throws_ok($$SELECT edge_sync_batch_result(pg_temp.id('600b06'), 7, 'VOID'
   'P0002', NULL, 'lot d''une autre passerelle du même prestataire : no_data_found');
 
 -- 6. Garde EDGE_SYNC de post_transaction -----------------------------------------------------------------------
+\ir _platform_party.sql
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id)
-VALUES (pg_temp.id('60aa01'), pg_temp.id('60a001'), 'EVENT', gen_random_uuid(), 'XOF', pg_temp.id('60b001'),
-        pg_temp.id('60b001'));
+VALUES (pg_temp.id('60aa01'), pg_temp.id('60a001'), 'EVENT', gen_random_uuid(), 'XOF', pg_temp.plt(),
+        pg_temp.plt());
 INSERT INTO account (id, operator_id, ledger_id, code, family, purpose, owner_party_id, normal_side, allow_negative)
-VALUES (pg_temp.id('60ab01'), pg_temp.id('60a001'), pg_temp.id('60aa01'), 'A-PSP-G', 'ASSET', 'PSP', NULL, 'D', false),
-       (pg_temp.id('60ab02'), pg_temp.id('60a001'), pg_temp.id('60aa01'), 'L-WAL-G-P', 'CLAIM', 'WALLET_PAID', NULL, 'C', false);
+VALUES (pg_temp.id('60ab01'), pg_temp.id('60a001'), pg_temp.id('60aa01'), 'A-PSP-G', 'ASSET', 'PSP', pg_temp.plt(), 'D', false),
+       (pg_temp.id('60ab02'), pg_temp.id('60a001'), pg_temp.id('60aa01'), 'L-WAL-G-P', 'CLAIM', 'WALLET_PAID', NULL, 'C', false),
+       (pg_temp.id('60ab03'), pg_temp.id('60a001'), pg_temp.id('60aa01'), 'C-CONVERSION', 'SUSPENSE', 'CONVERSION', NULL, 'D', false);
 CREATE FUNCTION pg_temp.post(p_src text, p_key text) RETURNS uuid LANGUAGE sql AS $$
   SELECT post_transaction(pg_temp.id('60aa01'), 'TOPUP', p_key, clock_timestamp(), p_src,
     jsonb_build_array(jsonb_build_object('account_id', pg_temp.id('60ab01'), 'amount', 100),
-                      jsonb_build_object('account_id', pg_temp.id('60ab02'), 'amount', -100)),
+                      jsonb_build_object('account_id', pg_temp.id('60ab02'), 'amount', -100),
+                      jsonb_build_object('account_id', pg_temp.id('60ab03'), 'amount', -100),
+                      jsonb_build_object('account_id', pg_temp.id('60ab03'), 'amount', 100)),
     NULL, NULL, pg_temp.id('60f001'), pg_temp.id('60f002')) $$;
 SELECT lives_ok($$SELECT pg_temp.post('EDGE_SYNC', 'g:owner:edge')$$,
   'EDGE_SYNC sous le propriétaire : passe encore (le test du kit tests_grand_livre_cashless.sql:118 reste vert)');
@@ -289,9 +293,9 @@ SELECT ok((SELECT prosrc FROM pg_proc WHERE proname = 'post_transaction') LIKE '
 SET SESSION AUTHORIZATION cashless_app;
 SELECT set_config('app.operator_id', '00000000-0000-0000-0000-00000060a001', true);
 SELECT is(session_user::text, 'cashless_app', 'connexion simulée : session_user = cashless_app');
-SELECT throws_ok($Q$SELECT post_transaction('00000000-0000-0000-0000-00000060aa01','TOPUP','g:app:edge',now(),'EDGE_SYNC','[{"account_id":"00000000-0000-0000-0000-00000060ab01","amount":100},{"account_id":"00000000-0000-0000-0000-00000060ab02","amount":-100}]')$Q$, '42501', NULL,
+SELECT throws_ok($Q$SELECT post_transaction('00000000-0000-0000-0000-00000060aa01','TOPUP','g:app:edge',now(),'EDGE_SYNC','[{"account_id":"00000000-0000-0000-0000-00000060ab01","amount":100},{"account_id":"00000000-0000-0000-0000-00000060ab02","amount":-100},{"account_id":"00000000-0000-0000-0000-00000060ab03","amount":-100},{"account_id":"00000000-0000-0000-0000-00000060ab03","amount":100}]')$Q$, '42501', NULL,
   'EDGE_SYNC sous cashless_app : refusée (42501)');
-SELECT lives_ok($Q$SELECT post_transaction('00000000-0000-0000-0000-00000060aa01','TOPUP','g:app:online',now(),'ONLINE','[{"account_id":"00000000-0000-0000-0000-00000060ab01","amount":100},{"account_id":"00000000-0000-0000-0000-00000060ab02","amount":-100}]')$Q$,
+SELECT lives_ok($Q$SELECT post_transaction('00000000-0000-0000-0000-00000060aa01','TOPUP','g:app:online',now(),'ONLINE','[{"account_id":"00000000-0000-0000-0000-00000060ab01","amount":100},{"account_id":"00000000-0000-0000-0000-00000060ab02","amount":-100},{"account_id":"00000000-0000-0000-0000-00000060ab03","amount":-100},{"account_id":"00000000-0000-0000-0000-00000060ab03","amount":100}]')$Q$,
   'la même écriture en ONLINE sous cashless_app : passe');
 RESET SESSION AUTHORIZATION;
 SELECT is((SELECT count(*)::int FROM journal_transaction WHERE idempotency_key = 'g:app:edge'), 0,

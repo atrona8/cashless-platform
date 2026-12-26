@@ -19,7 +19,6 @@ export interface DeskDebtLedger {
   id: string;
   eventId: string;
   currency: string;
-  fundsModel: 'LEGACY' | 'PLATFORM';
 }
 
 export interface DeskDebtState {
@@ -44,20 +43,14 @@ export class DeskDebtService {
       id: string;
       scope_id: string;
       currency: string;
-      funds_model: 'LEGACY' | 'PLATFORM';
     }>(
-      `SELECT id, scope_id, trim(currency) AS currency, funds_model
+      `SELECT id, scope_id, trim(currency) AS currency
          FROM ledger WHERE id = $1 AND scope_type = 'EVENT'`,
       [ledgerId],
     );
     const row = rows[0];
     if (!row) throw notFound();
-    return {
-      id: row.id,
-      eventId: row.scope_id,
-      currency: row.currency,
-      fundsModel: row.funds_model,
-    };
+    return { id: row.id, eventId: row.scope_id, currency: row.currency };
   }
 
   /** 403 si la personne ne tient aucun des rôles de lecture sur l'événement du grand livre (ou ses englobants). */
@@ -71,21 +64,8 @@ export class DeskDebtService {
       throw new ProblemException('FORBIDDEN');
   }
 
-  /** Lecture du grand livre ; `LEGACY` : aucune dette au sens de J, compteurs à 0 et date `null` (contrat). */
+  /** Dette du guichet du grand livre, lue dans `desk_debt`. */
   async state(client: TxClient, ledger: DeskDebtLedger): Promise<DeskDebtState> {
-    if (ledger.fundsModel !== 'PLATFORM')
-      return {
-        ledger_id: ledger.id,
-        event_id: ledger.eventId,
-        desk_holder_id: null,
-        in_cash_desks: 0,
-        in_transit: 0,
-        deposited: 0,
-        written_off: 0,
-        outstanding: 0,
-        currency: ledger.currency,
-        writeoff_opens_at: null,
-      };
     const { rows } = await client.query<{
       desk_holder_id: string | null;
       in_cash_desks: string;

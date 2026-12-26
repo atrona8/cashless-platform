@@ -24,7 +24,6 @@ const PLATFORM_PARTY = '44444444-4444-4444-8444-444444444444';
 const EV = {
   ...EVENT,
   operator_id: DEMO_OPERATOR_ID,
-  funds_model: 'PLATFORM',
 } as unknown as FinanceEvent;
 
 const PLT = { roles: ['PLATFORM_ADMIN'], operatorId: null } as const;
@@ -279,7 +278,8 @@ test.each([
 
 test('organisateur : ni versements ni droits, aucun appel', () => {
   renderWithShell(<PayoutsTab event={EV} />, { roles: ['ORGANIZER_ADMIN'] });
-  expect(screen.getByText(/suivis par le prestataire et la plateforme/)).toBeInTheDocument();
+  expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  expect(screen.queryByRole('table')).not.toBeInTheDocument();
   expect(get).not.toHaveBeenCalled();
 });
 
@@ -326,7 +326,8 @@ test('demande du prestataire : ligne du compte légal sans bénéficiaire, jamai
         {
           beneficiary_party_id: DEMO_OPERATOR_ID,
           beneficiary_kind: 'LEGAL',
-          amount: 1200,
+          // Différent de la saisie (1200) : le bandeau lit la réponse, jamais le formulaire.
+          amount: 1150,
           currency: 'XOF',
         },
       ],
@@ -371,7 +372,12 @@ test('demande du prestataire : ligne du compte légal sans bénéficiaire, jamai
     ),
   );
   expect(await screen.findByText(/en attente d'approbation/)).toBeInTheDocument();
-  expect(screen.getByRole('listitem')).toHaveTextContent(/^Compte légal : 1\s200\sFCFA$/);
+  expect(screen.getByRole('listitem')).toHaveTextContent(/^Compte légal : 1\s150\sFCFA$/);
+  // c. le lien du bandeau mène à la demande créée.
+  expect(screen.getByRole('link', { name: 'Voir la demande' })).toHaveAttribute(
+    'href',
+    '/fr/approvals/ar-9',
+  );
 });
 
 test('filtre : les cinq états', async () => {
@@ -389,17 +395,16 @@ test('filtre : les cinq états', async () => {
   );
 });
 
-test('écran de la plateforme : prestataire, puis événement encaissé par la plateforme seulement', async () => {
+test('écran de la plateforme : prestataire, puis un de ses événements', async () => {
   routeGet(get, {
     listOperators: page([{ operator_id: DEMO_OPERATOR_ID, legal_name: 'Presta SA' }]),
-    listEvents: page([EV, { ...EV, event_id: 'old', name: 'Ancien', funds_model: 'LEGACY' }]),
+    listEvents: page([EV]),
     listPayouts: page([payout({})]),
   });
   renderWithShell(<PlatformPayouts />, PLT);
   await userEvent.click(await screen.findByRole('combobox', { name: 'Prestataire' }));
   await userEvent.click(await screen.findByRole('option', { name: 'Presta SA' }));
   await userEvent.click(await screen.findByRole('combobox', { name: 'Événement' }));
-  expect(screen.queryByRole('option', { name: 'Ancien' })).not.toBeInTheDocument();
   await userEvent.click(await screen.findByRole('option', { name: EVENT.name }));
   expect(await screen.findByRole('button', { name: 'Valider' })).toBeInTheDocument();
   expect(button('Justificatif')).toBeInTheDocument();
@@ -409,4 +414,98 @@ test('écran de la plateforme : refusé au prestataire, aucun appel', () => {
   renderWithShell(<PlatformPayouts />, OPE);
   expect(screen.queryByRole('combobox', { name: 'Prestataire' })).not.toBeInTheDocument();
   expect(get).not.toHaveBeenCalled();
+});
+
+test('saisir un échec : le corps porte le motif seul', async () => {
+  serve([payout({ status: 'INITIATED', approved_by: OTHER })]);
+  post.mockResolvedValue(payout({ status: 'INITIATED', result_entry_no: 1 }));
+  renderWithShell(<PayoutsTab event={EV} />, PLT);
+  await userEvent.click(await screen.findByRole('button', { name: 'Saisir le résultat' }));
+  const dialog = screen.getByRole('dialog');
+  await userEvent.click(within(dialog).getByRole('combobox', { name: 'Résultat' }));
+  await userEvent.click(
+    await within(within(dialog).getByRole('listbox')).findByRole('option', { name: 'Échoué' }),
+  );
+  await userEvent.type(within(dialog).getByLabelText(/Motif d'échec/), 'Numéro invalide');
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Enregistrer' }));
+  await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+  expect(post.mock.calls[0]![2]).toEqual({
+    outcome: 'FAILED',
+    failure_reason: 'Numéro invalide',
+  });
+});
+
+test('export du lot : un seul fetch, du lot demandé', async () => {
+  serve([payout({ status: 'INITIATED', approval_request_id: 'ar-1', approved_by: OTHER })]);
+  const blob = new Blob(['a,b\n'], { type: 'text/csv' });
+  const fetchMock = jest.fn().mockResolvedValue({
+    ok: true,
+    blob: async () => blob,
+    headers: new Headers({ 'Content-Disposition': 'attachment; filename="lot.csv"' }),
+  });
+  (globalThis as { fetch: unknown }).fetch = fetchMock;
+  Object.assign(URL, { createObjectURL: jest.fn(() => 'blob:x'), revokeObjectURL: jest.fn() });
+  renderWithShell(<PayoutsTab event={EV} />, OPE);
+  await userEvent.click(await screen.findByRole('button', { name: 'Exporter le lot' }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+  const url = String(fetchMock.mock.calls[0]![0]);
+  expect(url).toContain('/api/bff/exportPayoutBatch');
+  expect(url).toContain('approval_request_id=ar-1');
+  expect(await screen.findByText(/lot\.csv/)).toBeInTheDocument();
+});
+
+test('saisir un résultat déjà saisi (409) : fenêtre fermée, message, liste relue', async () => {
+  serve([payout({ status: 'INITIATED', approved_by: OTHER })]);
+  post.mockRejectedValue(new ApiFailure({ status: 409, code: 'CONFLICT_STATE' }));
+  renderWithShell(<PayoutsTab event={EV} />, PLT);
+  await userEvent.click(await screen.findByRole('button', { name: 'Saisir le résultat' }));
+  const reads = () => get.mock.calls.filter((c) => c[0] === 'listPayouts').length;
+  const before = reads();
+  const dialog = screen.getByRole('dialog');
+  await userEvent.type(within(dialog).getByLabelText(/Référence/), 'R-1');
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Enregistrer' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  expect(await screen.findByRole('alert')).toBeInTheDocument();
+  await waitFor(() => expect(reads()).toBeGreaterThan(before));
+});
+
+test('aucun style en ligne dans l’onglet et la fenêtre de résultat (CSP)', async () => {
+  serve([payout({ status: 'INITIATED', approved_by: OTHER })]);
+  const view = renderWithShell(<PayoutsTab event={EV} />, PLT);
+  await userEvent.click(await screen.findByRole('button', { name: 'Saisir le résultat' }));
+  expect(view.baseElement.querySelectorAll('[style]')).toHaveLength(0);
+});
+
+test('bénéficiaires nommés dans la liste, jamais par leur identifiant', async () => {
+  serve(
+    [payout({}), payout({ payout_id: 'po-2', beneficiary_party_id: PLATFORM_PARTY, amount: 5000 })],
+    { getOperator: { operator_id: DEMO_OPERATOR_ID, legal_name: 'Presta SA' } },
+  );
+  renderWithShell(<PayoutsTab event={EV} />, PLT);
+  const table = await screen.findByRole('table');
+  expect(await within(table).findByText('Presta SA')).toBeInTheDocument();
+  expect(within(table).getByText('Plateforme')).toBeInTheDocument();
+  expect(table.textContent).not.toContain(PLATFORM_PARTY);
+  expect(table.textContent).not.toContain(DEMO_OPERATOR_ID);
+});
+
+test('aucun style en ligne dans la fenêtre de demande de lot (CSP)', async () => {
+  serve([], {
+    listPayoutEntitlements: page([
+      {
+        party_id: PLATFORM_PARTY,
+        party_kind: 'PLATFORM',
+        currency: 'XOF',
+        net_claim: 5000,
+        pending_payouts: 0,
+        available: 5000,
+      },
+    ]),
+  });
+  const view = renderWithShell(<PayoutsTab event={EV} />, OPE);
+  const open = await screen.findByRole('button', { name: 'Demander un lot' });
+  await waitFor(() => expect(open).toBeEnabled());
+  await userEvent.click(open);
+  screen.getByRole('dialog');
+  expect(view.baseElement.querySelectorAll('[style]')).toHaveLength(0);
 });

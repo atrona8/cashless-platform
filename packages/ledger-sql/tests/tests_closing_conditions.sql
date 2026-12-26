@@ -61,8 +61,9 @@ CREATE TEMP TABLE ev AS SELECT
   pg_temp.mkev('00c', now() - interval '1 day', 0) AS rec;
 GRANT SELECT ON ev TO PUBLIC;
 -- Un grand livre à portée ORGANIZER pour l'événement « ok » : ne compte pas comme grand livre de l'événement.
+\ir _platform_party.sql
 INSERT INTO ledger (operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id)
-VALUES (pg_temp.id('84a001'), 'ORGANIZER', pg_temp.id('84b001'), 'XOF', pg_temp.id('84b001'), pg_temp.id('84b001'));
+VALUES (pg_temp.id('84a001'), 'ORGANIZER', pg_temp.id('84b001'), 'XOF', pg_temp.plt(), pg_temp.plt());
 -- Sessions de caisse (fixtures : clés étrangères ignorées)
 SET LOCAL session_replication_role = replica;
 INSERT INTO cash_session (operator_id, ledger_id, event_id, device_id, cash_account_id, opened_by, status, counted_amount,

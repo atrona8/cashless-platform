@@ -48,11 +48,12 @@ VALUES (pg_temp.id('102f101'), pg_temp.id('102a001'), pg_temp.id('102f001'), 'Ba
 INSERT INTO device (id, operator_id, kind, app_mode, event_id, pos_id, serial, status) VALUES
  (pg_temp.id('102aa01'), pg_temp.id('102a001'), 'POS', 'CATALOG_POS', pg_temp.id('102d001'), pg_temp.id('102f101'),
   'P102-AA01', 'ACTIVE');
+\ir _platform_party.sql
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id) VALUES
- (pg_temp.id('102cc01'), pg_temp.id('102a001'), 'EVENT', pg_temp.id('102d001'), 'XOF', pg_temp.id('102b001'),
-  pg_temp.id('102b001')),
- (pg_temp.id('102cc11'), pg_temp.id('102a002'), 'EVENT', pg_temp.id('102d011'), 'XOF', pg_temp.id('102b011'),
-  pg_temp.id('102b011'));
+ (pg_temp.id('102cc01'), pg_temp.id('102a001'), 'EVENT', pg_temp.id('102d001'), 'XOF', pg_temp.plt(),
+  pg_temp.plt()),
+ (pg_temp.id('102cc11'), pg_temp.id('102a002'), 'EVENT', pg_temp.id('102d011'), 'XOF', pg_temp.plt(),
+  pg_temp.plt());
 INSERT INTO wallet (id, operator_id, ledger_id, customer_id, status)
 VALUES (pg_temp.id('102cb01'), pg_temp.id('102a001'), pg_temp.id('102cc01'), pg_temp.id('102c001'), 'ACTIVE');
 INSERT INTO account (id, operator_id, ledger_id, code, family, purpose, wallet_id, participation_id, normal_side) VALUES

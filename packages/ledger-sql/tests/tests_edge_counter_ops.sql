@@ -149,9 +149,11 @@ BEGIN
           decode('0462' || lpad(p_n::text, 10, '0'), 'hex'), w, 'ACTIVE',
           CASE WHEN p_batch IS NULL THEN NULL ELSE pg_temp.id(p_batch) END, 1);
   IF p_paid > 0 THEN
-    tx := post_transaction(lg, 'PSP_SETTLEMENT', 'fund-' || p_n, now(), 'BATCH',
+    tx := post_transaction(lg, 'TOPUP', 'fund-' || p_n, now(), 'BATCH',
       jsonb_build_array(jsonb_build_object('account_id', pg_temp.acc(lg, 'L-WAL-' || p_n || '-P'), 'amount', -p_paid),
-                        jsonb_build_object('account_id', pg_temp.acc(lg, 'A-BANQUE'), 'amount', p_paid)));
+                        jsonb_build_object('account_id', pg_temp.acc(lg, 'A-BANQUE'), 'amount', p_paid),
+        jsonb_build_object('account_id', pg_temp.acc(lg, 'C-CONVERSION'), 'amount', -p_paid),
+        jsonb_build_object('account_id', pg_temp.acc(lg, 'C-CONVERSION'), 'amount', p_paid)));
   END IF;
 END $$;
 -- 20-23 : caution à part (BD) ; 24 : caution sur le solde (BB) ; 25 : caution déjà HELD ; 26 : fermée (T2) ; 27 : montant
@@ -160,9 +162,9 @@ SELECT pg_temp.mk_wallet(24, '62d001', 0, '62c904'), pg_temp.mk_wallet(25, '62d0
        pg_temp.mk_wallet(26, '62d001', 0, '62c903'), pg_temp.mk_wallet(27, '62d001', 0, '62c903'),
        pg_temp.mk_wallet(28, '62d001', 0, '62c903'), pg_temp.mk_wallet(29, '62d001', 0, '62c903');
 UPDATE media SET deposit_status = 'HELD', deposit_held = 3000 WHERE id = pg_temp.m(25);
--- Recharges : 30 (vide), 31 (90 000 : marge 10 000), 32 (120 000 : marge 0), 33-35 (ordres), 36-38 (divers), 39 (d004).
+-- Recharges : 30 (vide), 31 (90 000 : marge 10 000), 32 (100 000 : au plafond, marge 0), 33-35 (ordres), 36-38 (divers), 39 (d004).
 SELECT pg_temp.mk_wallet(30, '62d001', 0, NULL), pg_temp.mk_wallet(31, '62d001', 90000, NULL),
-       pg_temp.mk_wallet(32, '62d001', 120000, NULL), pg_temp.mk_wallet(33, '62d001', 0, NULL),
+       pg_temp.mk_wallet(32, '62d001', 100000, NULL), pg_temp.mk_wallet(33, '62d001', 0, NULL),
        pg_temp.mk_wallet(34, '62d001', 0, NULL), pg_temp.mk_wallet(35, '62d001', 0, NULL),
        pg_temp.mk_wallet(36, '62d001', 0, NULL), pg_temp.mk_wallet(37, '62d001', 0, NULL),
        pg_temp.mk_wallet(38, '62d001', 0, NULL), pg_temp.mk_wallet(39, '62d004', 0, NULL);
@@ -485,7 +487,9 @@ SELECT is(pg_temp.res('t7', 'reason') || '/' || pg_temp.res('t7', 'detail'), 'MA
 -- doublon de clé d'origine déjà au journal
 SELECT post_transaction(pg_temp.ledger_of('62d001'), 'TOPUP_CASH', 'T7:' || lpad(pg_temp.nx('62e001')::text, 4, '0'), now(), 'EDGE_SYNC',
   jsonb_build_array(jsonb_build_object('account_id', pg_temp.caisse('62aa07'), 'amount', 4000),
-                    jsonb_build_object('account_id', pg_temp.acc(pg_temp.ledger_of('62d001'), 'L-WAL-37-P'), 'amount', -4000)),
+                    jsonb_build_object('account_id', pg_temp.acc(pg_temp.ledger_of('62d001'), 'L-WAL-37-P'), 'amount', -4000),
+                    jsonb_build_object('account_id', pg_temp.acc(pg_temp.ledger_of('62d001'), 'C-CONVERSION'), 'amount', -4000),
+                    jsonb_build_object('account_id', pg_temp.acc(pg_temp.ledger_of('62d001'), 'C-CONVERSION'), 'amount', 4000)),
   NULL, NULL, NULL, NULL, NULL, pg_temp.id('62aa07'), pg_temp.m(37));
 SELECT pg_temp.run('t8', '62e001', 1, pg_temp.top(pg_temp.nx('62e001'), 'T7', 37, 4000));
 SELECT is(pg_temp.res('t8', 'outcome') || '/' || pg_temp.res('t8', 'charged'), 'DUPLICATE/4000', 'recharge rejouée avec la même clé : DUPLICATE (charged repris des lignes)');

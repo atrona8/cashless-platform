@@ -66,7 +66,7 @@ export interface OtherPaymentWorld {
 }
 
 export async function createOtherPaymentWorld(): Promise<OtherPaymentWorld> {
-  const c = await createCashWorld({ fundsModel: 'PLATFORM' });
+  const c = await createCashWorld({ eventStaff: true });
   const { w } = c;
   const engine = c.app.get(LedgerEngineService, { strict: false });
   const tx = c.app.get(TenantTx, { strict: false });

@@ -90,9 +90,11 @@ BEGIN
   VALUES (pg_temp.id('64c1' || lpad(p_n::text, 8, '0')), pg_temp.id('64a001'), 'NFC_TAG',
           sha256(convert_to('m64-' || p_n, 'UTF8')), decode('0464' || lpad(p_n::text, 10, '0'), 'hex'), w, 'ACTIVE');
   IF p_paid > 0 THEN
-    PERFORM post_transaction(lg, 'PSP_SETTLEMENT', 'fund-' || p_n, now(), 'BATCH',
+    PERFORM post_transaction(lg, 'TOPUP', 'fund-' || p_n, now(), 'BATCH',
       jsonb_build_array(jsonb_build_object('account_id', pg_temp.acc(lg, 'L-WAL-' || p_n || '-P'), 'amount', -p_paid),
-                        jsonb_build_object('account_id', pg_temp.acc(lg, 'A-BANQUE'), 'amount', p_paid)));
+                        jsonb_build_object('account_id', pg_temp.acc(lg, 'A-BANQUE'), 'amount', p_paid),
+        jsonb_build_object('account_id', pg_temp.acc(lg, 'C-CONVERSION'), 'amount', -p_paid),
+        jsonb_build_object('account_id', pg_temp.acc(lg, 'C-CONVERSION'), 'amount', p_paid)));
   END IF;
 END $$;
 SELECT pg_temp.mk_wallet(1, '64d001', 5000000), pg_temp.mk_wallet(2, '64d001', 5000000),

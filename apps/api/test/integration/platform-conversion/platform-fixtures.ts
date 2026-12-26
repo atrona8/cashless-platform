@@ -1,8 +1,8 @@
-// Jeu d'essai de la mission J (conversion en UV, ADR-313), partagé par WP05 à WP08 : s'appuie sur le monde des
-// recharges PSP (événement A, modèle LEGACY) et ajoute un événement P du même prestataire, de modèle `PLATFORM`
-// (`funds_model` posé avant l'ouverture du grand livre par `open_event_ledger`), en service, avec : une
-// configuration PSP dont le titulaire est la plateforme (choisie pour P par `event_psp_selection`), un terminal
-// `TOPUP_DESK` et sa caisse ouverte. Écritures directes en base : amorçage et lectures seulement.
+// Jeu d'essai de la mission J (conversion en UV, ADR-313), partagé par WP05 à WP08 : s'appuie sur
+// le monde des recharges PSP (événement A) et ajoute un événement P du même prestataire (grand livre
+// ouvert par `open_event_ledger`), en service, avec : une configuration PSP dont le titulaire est la
+// plateforme (choisie pour P par `event_psp_selection`), un terminal `TOPUP_DESK` et sa caisse
+// ouverte. Écritures directes en base : amorçage et lectures seulement.
 import { randomUUID } from 'node:crypto';
 import type { LedgerEngineService } from '../../../src/ledger/ledger-engine.service';
 import { withOwner } from '../../support/db';
@@ -88,20 +88,20 @@ export class PlatformWorld {
     const { w } = this;
     return withOwner(async (db) => {
       const eventId = randomUUID();
-      // Copie de l'événement A (même organisateur, juridiction et contrat), modèle PLATFORM.
+      // Copie de l'événement A (même organisateur, juridiction et contrat).
       await db.query(
         `INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,
-                            funds_holder, contract_id, funds_model)
+                            funds_holder, contract_id)
          SELECT $2::uuid, operator_id, organizer_id, 'Événement plateforme', currency, timezone,
-                jurisdiction_id, funds_holder, contract_id, 'PLATFORM' FROM event WHERE id = $1`,
+                jurisdiction_id, funds_holder, contract_id FROM event WHERE id = $1`,
         [w.ids.eventA, eventId],
       );
       await db.query(`SELECT set_config('app.operator_id', $1, false)`, [w.ops.a]);
       const ledgerId = (
         await db.query<{ ledger: string }>('SELECT open_event_ledger($1) AS ledger', [eventId])
       ).rows[0]!.ledger;
-      const { rows: ledger } = await db.query<{ funds_holder_id: string; funds_model: string }>(
-        'SELECT funds_holder_id, funds_model FROM ledger WHERE id = $1',
+      const { rows: ledger } = await db.query<{ funds_holder_id: string }>(
+        'SELECT funds_holder_id FROM ledger WHERE id = $1',
         [ledgerId],
       );
       const platformPartyId = ledger[0]!.funds_holder_id;
@@ -167,11 +167,9 @@ export class PlatformWorld {
     });
   }
 
-  /** Portefeuille d'un festivalier neuf sur le grand livre PLATFORM (`legacy: true` : sur celui de l'événement A). */
-  wallet(options: { legacy?: boolean } = {}) {
-    return this.pw.wallet({
-      ledgerId: options.legacy ? this.pw.ev.ledgerId : this.p.ledgerId,
-    });
+  /** Portefeuille d'un festivalier neuf sur le grand livre de l'événement P. */
+  wallet() {
+    return this.pw.wallet({ ledgerId: this.p.ledgerId });
   }
 
   /** Lignes d'une transaction : code du compte, fonction, titulaire, montant (débit positif). */

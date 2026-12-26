@@ -99,7 +99,7 @@ describe('chemins de débit refusés sous EDGE (WP11, T050)', () => {
 
   describe('dernier recours SQL (CL006) pour les débits que la route ne passe pas à un test HTTP', () => {
     let app: Client;
-    let owner: { wallet: string; bank: string };
+    let owner: { wallet: string; bank: string; conversion: string };
     beforeAll(async () => {
       app = await connect(APP_URL);
     });
@@ -108,9 +108,11 @@ describe('chemins de débit refusés sous EDGE (WP11, T050)', () => {
     });
 
     const post = async (source: string, type: string, debit: 'WALLET' | 'BANK') => {
-      const [accounts] = await ownerRows<{ wallet: string; bank: string }>(
+      const [accounts] = await ownerRows<{ wallet: string; bank: string; conversion: string }>(
         `SELECT (SELECT id FROM account WHERE ledger_id = $1 AND purpose = 'WALLET_PAID' LIMIT 1) AS wallet,
-                (SELECT id FROM account WHERE ledger_id = $1 AND code = 'A-BANQUE') AS bank`,
+                (SELECT id FROM account WHERE ledger_id = $1 AND code = 'A-BANQUE') AS bank,
+                (SELECT id FROM account
+                  WHERE ledger_id = $1 AND code = 'C-CONVERSION') AS conversion`,
         [dw.ledger],
       );
       owner = accounts!;
@@ -119,6 +121,12 @@ describe('chemins de débit refusés sous EDGE (WP11, T050)', () => {
         { account_id: debit === 'WALLET' ? owner.wallet : owner.bank, amount: 1000 },
         { account_id: debit === 'WALLET' ? owner.bank : owner.wallet, amount: -1000 },
       ];
+      // Une recharge complète passe par `C-CONVERSION` (soldé) : la seule garde jouée reste CL006.
+      if (type === 'TOPUP')
+        lines.push(
+          { account_id: owner.conversion, amount: -1000 },
+          { account_id: owner.conversion, amount: 1000 },
+        );
       try {
         await app.query(
           `SELECT post_transaction($1, $2, $3, now(), $4, $5::jsonb, NULL, NULL, $6, $7)`,
@@ -145,7 +153,7 @@ describe('chemins de débit refusés sous EDGE (WP11, T050)', () => {
       expect(await post('PSP_WEBHOOK', 'CHARGEBACK', 'WALLET')).toBe('CL006');
       expect(await post('BACKOFFICE', 'CHARGEBACK', 'WALLET')).toBe('CL006');
       // Le crédit du portefeuille (ligne créditrice) n'est pas refusé par cette garde.
-      expect(await post('PSP_WEBHOOK', 'TOPUP', 'BANK')).not.toBe('CL006');
+      expect(await post('PSP_WEBHOOK', 'TOPUP', 'BANK')).toBe('OK');
     });
   });
 

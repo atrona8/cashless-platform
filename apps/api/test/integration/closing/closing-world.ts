@@ -5,11 +5,11 @@ import type { INestApplication } from '@nestjs/common';
 import type { QueryResultRow } from 'pg';
 import request from 'supertest';
 import { TenantTx } from '../../../src/db/tenant-tx';
-import type { LedgerCommand } from '../../../src/ledger/types';
 import { LedgerEngineService } from '../../../src/ledger/ledger-engine.service';
 import type { EventStatus } from '../../../src/ledger/status-matrix';
 import { createApiConfigFixture, type ApiConfigFixture } from '../../scenario/api-config-fixture';
 import { STEPS, type ScenarioStep } from '../../scenario/commands';
+import { playPayouts } from '../../scenario/payouts';
 import { createTestApp } from '../../support/app';
 import { withOwner } from '../../support/db';
 import { FakeIdp } from '../../support/fake-idp';
@@ -33,12 +33,13 @@ export interface ClosingWorld {
   runSteps(): Promise<void>;
   /** Désactive les déclencheurs utilisateur de `table` le temps de `sql` (propriétaire, réglage de fixture). */
   tamper(table: string, sql: string, values?: unknown[]): Promise<void>;
-  /** Verse et confirme les droits nets restants de l'organisateur et du prestataire (comme T44 à T46). */
-  payOutRemaining(): Promise<void>;
   /** Jeton d'un OPERATOR_ADMIN d'un autre prestataire. */
   foreignOperator(): Promise<string>;
-  /** Versements T33 à T40 (droits soldés) : à faire après les six étapes. */
-  payOutMerchants(): Promise<void>;
+  /**
+   * Versements T36 à T41 (versement unique et redevance, comme en production) : à faire après les
+   * six étapes.
+   */
+  payOuts(): Promise<void>;
   /** Nombre de transactions écrites par les étapes (clés `closing:*`) et de transactions en tout. */
   counts(): Promise<{ closing: number; total: number }>;
   /** Passage de statut par l'organisateur, approuvé par une seconde personne s'il est à deux (ADR-373). */
@@ -205,40 +206,14 @@ export async function createClosingWorld(): Promise<ClosingWorld> {
         }
       });
     },
-    async payOutRemaining() {
-      const claims = await owner<{ owner_party_id: string; net_claim: string }>(
-        'SELECT owner_party_id, net_claim::text FROM party_position WHERE ledger_id = $1',
-        [fx.ledgerId],
-      );
-      const due = (party: string) =>
-        BigInt(claims.find((c) => c.owner_party_id === party)?.net_claim ?? '0');
-      const payouts = [
-        { beneficiary: 'ORGANIZER', amount: due(fx.parties.ORG) },
-        { beneficiary: 'OPERATOR', amount: due(fx.parties.OPE) },
-      ].filter((p) => p.amount > 0n);
-      const base = { currency: 'XOF', ledgerId: fx.ledgerId, eventId: fx.eventId };
-      const run = (command: LedgerCommand) =>
-        tx.run(fx.parties.OPE, (client) => engine.execute(client, command));
-      await run({
-        ...base,
-        type: 'PAYOUT_INITIATED',
-        idempotencyKey: 'payout-batch:test',
-        occurredAt: new Date(),
-        source: 'BATCH',
-        payload: { payouts },
-      });
-      for (const [i, p] of payouts.entries())
-        await run({
-          ...base,
-          type: 'PAYOUT_CONFIRMED',
-          idempotencyKey: `bank:TEST-${i}`,
-          occurredAt: new Date(),
-          source: 'PSP_WEBHOOK',
-          payload: { amount: p.amount, moneyAccount: 'A-BANQUE' },
-        });
-    },
     runSteps,
-    payOutMerchants: () => replay(33, 40),
+    async payOuts() {
+      await playPayouts(fx, tx, {
+        admins: fx.admins,
+        requester: fx.people.operatorAdmin.userId,
+        approver: fx.people.organizerAdmin.userId,
+      });
+    },
     async foreignOperator() {
       const person = await withOwner(async (db) => {
         const { rows } = await db.query<{ id: string }>(

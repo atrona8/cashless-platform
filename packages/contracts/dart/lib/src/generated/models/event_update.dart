@@ -17,7 +17,7 @@ part 'event_update.g.dart';
 /// `other_payment_proof_threshold`, `other_payment_supervisor_threshold`,.
 /// `reversal_window_minutes`. Clés de l'`OPERATOR_ADMIN` : toutes les autres.
 /// Devise, fuseau et organisateur ne changent pas ; `funds_holder` seulement en `DRAFT`. Le champ `issuer` est retiré (ADR-307, ADR-313) : la plateforme est.
-/// l'émettrice des UV, et `funds_model` n'est pas modifiable par l'API.
+/// l'émettrice des UV.
 ///
 @JsonSerializable()
 class EventUpdate {

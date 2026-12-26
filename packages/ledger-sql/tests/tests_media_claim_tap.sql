@@ -41,9 +41,10 @@ INSERT INTO media_tap (id, operator_id, media_id, counter, nfc_uid, occurred_at,
  (9016005, '00000000-0000-0000-0000-00000016a001', '00000000-0000-0000-0000-00000016d001', 4, '\x04160000000001', now(), '00000000-0000-0000-0000-00000016e001', 'ONLINE', NULL, clock_timestamp());
 -- Écriture comptable EN LIGNE du bracelet 1 (sans lignes : seul `consume_tap` la lit ici), sur un grand livre de A.
 -- Sert au refus OP-N50 ci-dessous : `consume_tap` exige une écriture existante du même prestataire.
+\ir _platform_party.sql
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id) VALUES
  ('00000000-0000-0000-0000-00000016f071','00000000-0000-0000-0000-00000016a001','ORGANIZER','00000000-0000-0000-0000-00000016a011','XOF',
-  '00000000-0000-0000-0000-00000016a011','00000000-0000-0000-0000-00000016a011');
+  pg_temp.plt(),pg_temp.plt());
 INSERT INTO journal_transaction (id, operator_id, ledger_id, type, idempotency_key, request_hash, occurred_at, source, device_id, media_id) VALUES
  ('00000000-0000-0000-0000-00000016f081','00000000-0000-0000-0000-00000016a001','00000000-0000-0000-0000-00000016f071','PURCHASE',
   'tap-0016:1', 'empreinte 0016', now(), 'ONLINE', '00000000-0000-0000-0000-00000016e001', '00000000-0000-0000-0000-00000016d001');

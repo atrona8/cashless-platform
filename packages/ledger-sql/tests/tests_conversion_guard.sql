@@ -3,7 +3,7 @@
 -- Lancer : PGDATABASE=<base> bash docs/passation-J/scripts/pgtap.sh tests/tests_conversion_guard.sql
 -- Exécuté en propriétaire (les droits des fonctions nouvelles sont posés par WP03).
 -- Couvre : TOPUP et TOPUP_CASH en PLATFORM (deux paires, une paire, non soldé, argent non reçu),
--- types interdits sur C-CONVERSION, REVERSAL, LEGACY inchangé, forme de TOPUP_CASH de la passerelle (E6),
+-- types interdits sur C-CONVERSION, REVERSAL, forme de TOPUP_CASH de la passerelle (E6),
 -- DESK_DEBT_TO_OPERATOR (modèle, délai, deux personnes), condition DESK_DEBT_OPEN, listes fermées, réglage.
 \set ON_ERROR_STOP 1
 \set QUIET 1
@@ -30,18 +30,16 @@ INSERT INTO party (id, kind, operator_id, legal_name, country_code)
 VALUES (pg_temp.id('107b01'), 'ORGANIZER', pg_temp.id('107a01'), 'Organisateur 0107', 'SN');
 INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination)
 VALUES (pg_temp.id('107c01'), 'SN', 107001, '2026-01-01', 'LEGAL_ACCOUNT');
--- Événements : d01 PLATFORM (guichet, recharges), d02 LEGACY, d03 PLATFORM terminé il y a 16 jours,
--- d04 PLATFORM (passage en SETTLING), d05 LEGACY (passage en SETTLING).
+-- Événements : d01 (guichet, recharges), d03 terminé il y a 16 jours, d04 (passage en SETTLING).
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,
-                   funds_holder, issuer, status, funds_model, ends_at)
+                   funds_holder, issuer, status, ends_at)
 SELECT pg_temp.id(e), pg_temp.id('107a01'), pg_temp.id('107b01'), 'Événement ' || e, 'XOF',
-       'Africa/Dakar', pg_temp.id('107c01'), 'ORGANIZER', 'ORGANIZER', 'LIVE', m, clock_timestamp() + d
-  FROM (VALUES ('107d01', 'PLATFORM', interval '0'), ('107d02', 'LEGACY', interval '-20 days'),
-               ('107d03', 'PLATFORM', interval '-16 days'), ('107d04', 'PLATFORM', interval '0'),
-               ('107d05', 'LEGACY', interval '0')) AS v(e, m, d);
+       'Africa/Dakar', pg_temp.id('107c01'), 'ORGANIZER', 'ORGANIZER', 'LIVE', clock_timestamp() + d
+  FROM (VALUES ('107d01', interval '0'), ('107d03', interval '-16 days'),
+               ('107d04', interval '0')) AS v(e, d);
 SELECT pg_temp.op();
 SELECT open_event_ledger(pg_temp.id(e))
-  FROM unnest(ARRAY['107d01', '107d02', '107d03', '107d04', '107d05']) e;
+  FROM unnest(ARRAY['107d01', '107d03', '107d04']) e;
 
 CREATE FUNCTION pg_temp.lg(p_event text) RETURNS uuid LANGUAGE sql AS
   $$ SELECT id FROM ledger WHERE scope_type = 'EVENT' AND scope_id = pg_temp.id(p_event) $$;
@@ -74,8 +72,8 @@ EXCEPTION WHEN OTHERS THEN RETURN SQLSTATE || ' ' || SQLERRM;
 END $$;
 
 -- Portefeuilles (un par événement de recharge), comptes PSP, caisse du guichet de d01.
-SELECT open_event_wallet(pg_temp.id(e)) FROM unnest(ARRAY['107d01', '107d02']) e;
-SELECT open_psp_accounts(pg_temp.lg(e)) FROM unnest(ARRAY['107d01', '107d02']) e;
+SELECT open_event_wallet(pg_temp.id(e)) FROM unnest(ARRAY['107d01']) e;
+SELECT open_psp_accounts(pg_temp.lg(e)) FROM unnest(ARRAY['107d01']) e;
 INSERT INTO app_user (id, operator_id, issuer, subject, email, display_name)
 VALUES (pg_temp.id('107e01'), pg_temp.id('107a01'), 'https://idp.test', 's0107e01', 'e@test', 'Caissier');
 INSERT INTO role_assignment (user_id, role, scope_type, scope_id, granted_by)
@@ -160,27 +158,17 @@ SELECT lives_ok(format($f$SELECT post_transaction(%L, 'REVERSAL', 'rv-ok', clock
 SELECT is(pg_temp.bal('107d01', 'C-CONVERSION'), 0::bigint, 'REVERSAL : C-CONVERSION reste à 0');
 SELECT is(pg_temp.bal('107d01', 'A-PSP-WAVE'), 0::bigint, 'REVERSAL : l''argent est ressorti');
 
--- ===== 4. LEGACY inchangé ===========================================================================
-SELECT is(pg_temp.try_post('107d02', 'TOPUP', 'lg-tp', jsonb_build_array(
-    pg_temp.ln('107d02', 'A-PSP-WAVE', 1000), pg_temp.lw('107d02', -1000))), 'OK',
-  'LEGACY : TOPUP à une paire accepté (aucun changement)');
-SELECT is((SELECT count(*)::int FROM account WHERE ledger_id = pg_temp.lg('107d02')
-            AND code = 'C-CONVERSION'), 0, 'LEGACY : pas de C-CONVERSION');
-
 -- ===== 5. DESK_DEBT_TO_OPERATOR =====================================================================
--- Dette du guichet : A-TRANSIT débité par un ajustement (fixture), sur d01, d02, d03, d04 et d05.
+-- Dette du guichet : A-TRANSIT débité par un ajustement (fixture), sur d01, d03 et d04.
 SELECT pg_temp.post(e, 'ADJUSTMENT', 'dette-' || e, jsonb_build_array(
          pg_temp.ln(e, 'A-TRANSIT', 1000), pg_temp.ln(e, 'L-OPE-FRAIS', -1000)),
          'BACKOFFICE', NULL, pg_temp.id('107e01'), pg_temp.id('107e02'))
-  FROM unnest(ARRAY['107d01', '107d02', '107d03', '107d04', '107d05']) e;
+  FROM unnest(ARRAY['107d01', '107d03', '107d04']) e;
 CREATE FUNCTION pg_temp.wo(p_event text, p_key text, p_source text, p_by uuid, p_appr uuid) RETURNS text
 LANGUAGE sql AS $$
   SELECT pg_temp.try_post(p_event, 'DESK_DEBT_TO_OPERATOR', p_key, jsonb_build_array(
            pg_temp.ln(p_event, 'L-OPE-PERTES', 400), pg_temp.ln(p_event, 'A-TRANSIT', -400)),
            p_source, p_by, p_appr) $$;
-SELECT is(pg_temp.wo('107d02', 'wo-legacy', 'BACKOFFICE', pg_temp.id('107e01'), pg_temp.id('107e02')),
-  'CL001 Passage en créance : grand livre hors modèle plateforme',
-  'LEGACY : passage en créance refusé');
 SELECT ok(pg_temp.wo('107d01', 'wo-avant', 'BACKOFFICE', pg_temp.id('107e01'), pg_temp.id('107e02'))
   LIKE 'CL019 Passage en créance ouvert le %', 'avant le délai : refusé (CL019, date dans le message)');
 SELECT is(desk_debt_writeoff_open_at(pg_temp.lg('107d01')) - (SELECT ends_at FROM event
@@ -199,7 +187,7 @@ SELECT is(pg_temp.bal('107d03', 'A-TRANSIT'), 600::bigint, 'le passage en créan
 -- ===== 6. Condition DESK_DEBT_OPEN =============================================================
 SET CONSTRAINTS ALL IMMEDIATE;
 ALTER TABLE event DISABLE TRIGGER event_status_guard;   -- fixtures : statuts posés directement
-UPDATE event SET status = 'RECONCILING' WHERE id IN (pg_temp.id('107d04'), pg_temp.id('107d05'));
+UPDATE event SET status = 'RECONCILING' WHERE id IN (pg_temp.id('107d04'));
 CREATE FUNCTION pg_temp.try_status(p_event text, p_to event_status) RETURNS text LANGUAGE plpgsql AS $$
 BEGIN
   BEGIN
@@ -228,10 +216,6 @@ SELECT is((SELECT count(*)::int FROM posting p JOIN account a ON a.id = p.accoun
 SELECT is(pg_temp.try_status('107d04', 'SETTLING'), 'OK', 'PLATFORM : SETTLING accepté une fois la dette soldée');
 SELECT is((SELECT c.met FROM closing_new_conditions(pg_temp.id('107d04'), 'SETTLING') c
             WHERE c.code = 'DESK_DEBT_OPEN'), true, 'DESK_DEBT_OPEN remplie après le dépôt');
-SELECT is(pg_temp.try_status('107d05', 'SETTLING'), 'OK',
-  'LEGACY avec A-TRANSIT non nul : la condition ne s''applique pas');
-SELECT is((SELECT count(*)::int FROM closing_new_conditions(pg_temp.id('107d05'), 'SETTLING') c
-            WHERE c.code = 'DESK_DEBT_OPEN'), 0, 'LEGACY : aucune ligne DESK_DEBT_OPEN');
 SELECT is((SELECT count(*)::int FROM closing_new_conditions(pg_temp.id('107d04'), 'RECONCILING') c
             WHERE c.code = 'DESK_DEBT_OPEN'), 0, 'DESK_DEBT_OPEN ne vaut que pour SETTLING');
 ALTER TABLE event ENABLE TRIGGER event_status_guard;

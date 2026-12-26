@@ -51,8 +51,8 @@ export class PayoutBatchesController {
     @Body() body: unknown,
     @IdempotentTransaction() tx: IdempotentTx,
   ) {
-    // Rôle tenu quelque part (403 sinon) ; le rôle de chaque classe de bénéficiaire est contrôlé
-    // par la demande.
+    // Rôle tenu quelque part (403 sinon, avant la lecture du corps) ; la portée et la nature de
+    // chaque bénéficiaire sont contrôlées par la demande.
     const actor = this.access.actor(req, PAYOUT_ROLES);
     const lines = parseBatchBody(body);
     return tx.run(async (client) =>
@@ -77,7 +77,7 @@ export class PayoutBatchesController {
     @Query('cursor') cursor?: string,
     @Query('limit') limit?: string,
   ) {
-    // Plateforme (ADR-413) : le prestataire est celui du grand livre ; `LEGACY` reste refusé.
+    // Plateforme (ADR-413) : le prestataire est celui du grand livre.
     if (isPlatformPerson(req)) {
       const target = await this.targets.ofLedger(req, ledgerId);
       if (!target) throw notFound();

@@ -27,6 +27,8 @@ export interface ScenarioFixture {
   media: { W04: string; W05: string };
   /** Auteur et valideur distincts des écritures BACKOFFICE et des passages de statut. */
   users: { author: string; approver: string };
+  /** Deux administrateurs de la plateforme (versements). */
+  admins: [string, string];
   /** Session de caisse ouverte sur `A-CAISSE-C1` : la caution SEPARATE passe par elle (WP14 cycle 2). */
   cashSessionId: string;
 }
@@ -47,6 +49,7 @@ export async function createScenarioFixture(): Promise<ScenarioFixture> {
     participations: fresh(MERCHANTS),
     media: { W04: randomUUID(), W05: randomUUID() },
     users: { author: randomUUID(), approver: randomUUID() },
+    admins: [randomUUID(), randomUUID()],
     cashSessionId: '',
   };
   const jurisdictionId = randomUUID();
@@ -68,6 +71,22 @@ export async function createScenarioFixture(): Promise<ScenarioFixture> {
         [parties[key], party.kind, tenant, party.name, parent],
       );
     }
+    for (const [id, operator] of [
+      [fx.users.author, op],
+      [fx.users.approver, op],
+      [fx.admins[0], null],
+      [fx.admins[1], null],
+    ] as const)
+      await q(
+        `INSERT INTO app_user (id, operator_id, issuer, subject, email, display_name)
+         VALUES ($1, $2, 'https://idp.test', $3, $4, 'P')`,
+        [id, operator, id, `${id}@test`],
+      );
+    for (const id of fx.admins)
+      await q(
+        `INSERT INTO role_assignment (user_id, role, scope_type) VALUES ($1, 'PLATFORM_ADMIN', 'PLATFORM')`,
+        [id],
+      );
     await q(
       `INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination)
        VALUES ($1, 'SN', $2, '2026-01-01', 'ORGANIZER')`,
@@ -82,7 +101,8 @@ export async function createScenarioFixture(): Promise<ScenarioFixture> {
     await q(
       `INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id)
        VALUES ($1, $2, 'EVENT', $3, 'XOF', $4, $4)`,
-      [fx.ledgerId, op, fx.eventId, parties.ORG],
+      // Modèle unique (ADR-313) : la plateforme émet les UV et tient l'argent.
+      [fx.ledgerId, op, fx.eventId, parties.PLT],
     );
     // Le bar appartient à l'organisateur (participation interne, versée à l'organisateur) ; les autres sont externes.
     for (const key of MERCHANTS) {

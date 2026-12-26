@@ -24,7 +24,6 @@ export interface GapListRequest {
 
 export interface EventLedger {
   eventId: string;
-  fundsModel: string;
 }
 
 /**
@@ -38,10 +37,9 @@ export async function loadOtherPaymentLedger(
 ): Promise<EventLedger> {
   const { rows } = await client.query<{
     event_id: string;
-    funds_model: string;
     organizer_id: string;
   }>(
-    `SELECT e.id AS event_id, l.funds_model, e.organizer_id
+    `SELECT e.id AS event_id, e.organizer_id
        FROM ledger l JOIN event e ON e.id = l.scope_id AND e.operator_id = l.operator_id
       WHERE l.id = $1 AND l.scope_type = 'EVENT' AND l.operator_id = $2`,
     [ledgerId, actor.operatorId],
@@ -57,7 +55,7 @@ export async function loadOtherPaymentLedger(
     !scopesHeld(actor.principal, 'ORGANIZER_ADMIN', 'ORGANIZER').includes(found.organizer_id)
   )
     throw notFound();
-  return { eventId: found.event_id, fundsModel: found.funds_model };
+  return { eventId: found.event_id };
 }
 
 /** `limit` 1 à 200 (400 sinon), curseur opaque (422). */

@@ -270,6 +270,7 @@
   "action.PAYOUT_VALIDATED": "Payout validated",
   "action.PAYOUT_VIEWED": "Payout viewed by the platform",
   "action.PSP_SECRET_STORED": "PSP secret stored in the vault",
+  "action.PSP_SETTLEMENT_REQUESTED": "PSP transfer requested",
   "action.PROFILE_VIEWED": "Profile viewed",
   "action.PROFILE_PHOTO_VIEWED": "Profile photo viewed",
   "action.RECEIPT_VIEWED": "Receipt photo viewed"

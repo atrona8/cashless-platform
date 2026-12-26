@@ -17,9 +17,10 @@ INSERT INTO party (id, kind, operator_id, legal_name, country_code) VALUES
  ('00000000-0000-0000-0000-0000101ba011','ORGANIZER','00000000-0000-0000-0000-0000101ba001','Organisateur A','SN');
 INSERT INTO app_user (id, operator_id, issuer, subject, email, display_name) VALUES
  ('00000000-0000-0000-0000-0000101bb001','00000000-0000-0000-0000-0000101ba001','iss','u1','a@x.test','Admin A');
+\ir _platform_party.sql
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id) VALUES
  ('00000000-0000-0000-0000-0000101bc001','00000000-0000-0000-0000-0000101ba001','EVENT', gen_random_uuid(),'XOF',
-  '00000000-0000-0000-0000-0000101ba011','00000000-0000-0000-0000-0000101ba011');
+  pg_temp.plt(),pg_temp.plt());
 
 -- Une anomalie ouverte de chacun des 21 types du schéma depuis 0104 (LATE_CHARGEBACK et CASH_TOPUP_OVER_LIMIT retirés
 -- de la liste fermée ; PSP_TOPUP_NOT_CREDITED exige un montant : on le crée plus bas ; ici les 20 autres, montant 0).

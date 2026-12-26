@@ -141,6 +141,19 @@ describe('PSP_CONFIGURATION : deux personnes', () => {
     );
   });
 
+  // OP-N392 (ADR-432) : personne ne suspend encore une configuration de la plateforme. La mission HE
+  // ouvrira le droit ; d'ici là ce test échoue si l'un des deux rôles l'obtient.
+  it('configuration au titulaire plateforme : suspension refusée aux deux rôles (403)', async () => {
+    const id = await w.platformConfig();
+    for (const who of [w.op1, w.fx.people.platformAdmin]) {
+      const res = await w.api(who, 'post', `/psp-configurations/${id}/approval-requests`, {
+        status: 'SUSPENDED',
+      });
+      expect([res.status, res.body.code]).toEqual([403, 'FORBIDDEN']);
+    }
+    expect((await state(id)).status).toBe('ACTIVE');
+  });
+
   it('deux demandes concurrentes : une seule s’exécute, l’autre FAILED', async () => {
     const id = await w.createConfig(w.op1);
     await w.addFeeRule(w.op1, id);

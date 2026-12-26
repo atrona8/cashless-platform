@@ -21,6 +21,7 @@ import {
   MISSION_E_STAFF_OPERATIONS,
 } from '../../support/mission-11b-operations';
 import { MISSION_14O_OPERATIONS } from '../../support/mission-14o-operations';
+import { MISSION_MU_OPERATIONS } from '../../support/mission-mu-operations';
 import { MISSION_RS_OPERATIONS } from '../../support/mission-rs-operations';
 import { MISSION_AU_MERCHANT_ADMINS_OPERATIONS } from '../../support/mission-au-merchant-admins-operations';
 import { MISSION_14H_OPERATIONS } from '../../support/mission-14h-operations';
@@ -138,6 +139,8 @@ describe('balayage d’isolement des routes du back-office (mission 11b)', () =>
     ...MISSION_14O_OPERATIONS,
     // Mission RS (ADR-351, ADR-413) : achats « Autre » et versements de la plateforme.
     ...MISSION_RS_OPERATIONS,
+    // Mission MU (WP10, ADR-429) : virement PSP, plateforme seule.
+    ...MISSION_MU_OPERATIONS,
   ];
   const servedOperations = () => swept.filter(isServed);
 
@@ -230,7 +233,9 @@ describe('balayage d’isolement des routes du back-office (mission 11b)', () =>
     expect(MISSION_14O_OPERATIONS).toHaveLength(4);
     expect(MISSION_14O_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
     expect(MISSION_RS_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
-    expect(new Set(swept).size).toBe(82);
+    expect(MISSION_MU_OPERATIONS).toHaveLength(2);
+    expect(MISSION_MU_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
+    expect(new Set(swept).size).toBe(84);
     expect(MISSION_14I_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
     expect(MISSION_14H_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
     expect(Object.keys(registry.cases).filter((id) => !swept.includes(id))).toEqual([]);

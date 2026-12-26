@@ -31,6 +31,7 @@ CREATE FUNCTION pg_temp.none() RETURNS void LANGUAGE sql AS
 -- B : organisateur b011, événement d011 (LIVE).
 INSERT INTO party (kind, legal_name) SELECT 'PLATFORM', 'Plateforme (test)'
  WHERE NOT EXISTS (SELECT 1 FROM party WHERE kind = 'PLATFORM');
+\ir _platform_party.sql
 INSERT INTO party (id, kind, legal_name, country_code) VALUES
  (pg_temp.id('36a001'), 'OPERATOR', 'Prestataire A', 'SN'),
  (pg_temp.id('36a002'), 'OPERATOR', 'Prestataire B', 'CI');
@@ -136,7 +137,9 @@ CREATE FUNCTION pg_temp.topup(n text, p_amount bigint, p_key text,
     jsonb_build_array(
       jsonb_build_object('account_id', pg_temp.caisse(n), 'amount', p_amount),
       jsonb_build_object('account_id', pg_temp.acc(pg_temp.lg('36d001'), 'L-WAL-36-P'),
-                         'amount', -p_amount)),
+                         'amount', -p_amount),
+      jsonb_build_object('account_id', pg_temp.acc(pg_temp.lg('36d001'), 'C-CONVERSION'), 'amount', -p_amount),
+      jsonb_build_object('account_id', pg_temp.acc(pg_temp.lg('36d001'), 'C-CONVERSION'), 'amount', p_amount)),
     NULL, NULL, NULL, NULL, NULL, p_device) $$;
 -- Écriture CASH_CLOSE (comme le moteur) : caisse -théorique, transit +compté, écart sur les pertes
 -- de l'organisateur.
@@ -231,8 +234,8 @@ SELECT is((SELECT count(*)::int FROM journal_transaction), 0, 'aucune transactio
 SELECT lives_ok($$SELECT pg_temp.open('01')$$, 'ouverture nominale (CASHIER)');
 SELECT is((SELECT count(*)::int FROM account WHERE code = 'A-CAISSE-C36-AA01' AND purpose = 'CASH_DESK'
              AND family = 'ASSET' AND normal_side = 'D' AND NOT allow_negative AND NOT hot
-             AND owner_party_id = (SELECT funds_holder_id FROM ledger WHERE id = pg_temp.lg('36d001'))),
-          1, 'compte A-CAISSE-<série> créé (ASSET, CASH_DESK, titulaire = détenteur des fonds)');
+             AND owner_party_id = (SELECT organizer_id FROM event WHERE id = pg_temp.id('36d001'))),
+          1, 'compte A-CAISSE-<série> créé (ASSET, CASH_DESK, titulaire = détenteur du guichet)');
 SELECT is((SELECT count(*)::int FROM cash_desk WHERE account_id = pg_temp.caisse('01')
              AND device_id = pg_temp.dev('01')), 1, 'cash_desk rempli');
 SELECT is(pg_temp.st('01'), 'OPEN', 'session OPEN');
@@ -538,7 +541,9 @@ SELECT is((SELECT count(*)::int FROM cash_session_tx x JOIN journal_transaction 
 SELECT post_transaction(pg_temp.lg('36d001'), 'TOPUP_CASH', 'D36-1', clock_timestamp(), 'ONLINE',
   jsonb_build_array(
     jsonb_build_object('account_id', pg_temp.caisse('06'), 'amount', 1000),
-    jsonb_build_object('account_id', pg_temp.acc(pg_temp.lg('36d001'), 'L-WAL-36-P'), 'amount', -1000)),
+    jsonb_build_object('account_id', pg_temp.acc(pg_temp.lg('36d001'), 'L-WAL-36-P'), 'amount', -1000),
+    jsonb_build_object('account_id', pg_temp.acc(pg_temp.lg('36d001'), 'C-CONVERSION'), 'amount', -1000),
+    jsonb_build_object('account_id', pg_temp.acc(pg_temp.lg('36d001'), 'C-CONVERSION'), 'amount', 1000)),
   NULL, NULL, NULL, NULL, NULL, pg_temp.dev('06'));
 SELECT attach_cash_tx(pg_temp.sess('06'), (SELECT id FROM journal_transaction WHERE idempotency_key = 'D36-1'));
 SELECT is(pg_temp.bal('06'), 1000::bigint, 'caisse : 1000 reçus');
@@ -588,8 +593,11 @@ SET LOCAL ROLE cashless_app;
 SELECT throws_ok($$INSERT INTO account (operator_id, ledger_id, code, family, purpose, normal_side)
   VALUES (pg_temp.id('36a001'), pg_temp.lg('36d001'), 'X-CD', 'ASSET', 'CASH_DESK', 'D')$$,
   '42501', NULL, 'cashless_app : INSERT d''un compte CASH_DESK refusé');
-SELECT throws_ok($$INSERT INTO account (operator_id, ledger_id, code, family, purpose, normal_side)
-  VALUES (pg_temp.id('36a001'), pg_temp.lg('36d001'), 'X-PSP', 'ASSET', 'PSP', 'D')$$,
+-- Titulaire : la plateforme, pour que le refus vienne bien de la garde de rôle et non du modèle
+-- unique (0146).
+SELECT throws_ok($$INSERT INTO account (operator_id, ledger_id, code, family, purpose, normal_side,
+    owner_party_id)
+  VALUES (pg_temp.id('36a001'), pg_temp.lg('36d001'), 'X-PSP', 'ASSET', 'PSP', 'D', pg_temp.plt())$$,
   '42501', NULL, 'cashless_app : INSERT d''un compte PSP refusé');
 SELECT lives_ok($$INSERT INTO account (operator_id, ledger_id, code, family, purpose, normal_side)
   VALUES (pg_temp.id('36a001'), pg_temp.lg('36d001'), 'X-TR', 'ASSET', 'CASH_TRANSIT', 'D')$$,

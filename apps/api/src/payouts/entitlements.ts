@@ -4,10 +4,11 @@
 // versements `INITIATED` non réglés, `net_claim = party_position + in_progress` (droit avant versements en cours).
 // Ainsi `available = net_claim - in_progress` sans double déduction. Une seule requête par page.
 //
-// Mission J (ADR-313, WP07) : dans un grand livre `PLATFORM`, les droits des commerçants, de l'organisateur et du
-// prestataire forment UN droit du prestataire (somme SIGNEE des droits nets de ces parties : une créance restante
-// s'y retient), payable en un seul versement ; la plateforme garde le sien, à part. Aucun droit `MERCHANT` ni
-// `ORGANIZER` n'est payable : le détail par partie est celui du justificatif (`operator_payout_justification`).
+// Mission J (ADR-313, WP07) : les droits des commerçants, de l'organisateur et du prestataire forment UN
+// droit du prestataire (somme SIGNEE des droits nets de ces parties : une créance restante s'y retient),
+// payable en un seul versement ; la plateforme garde le sien, à part. Aucun droit `MERCHANT` ni
+// `ORGANIZER` n'est payable : le détail par partie est celui du justificatif
+// (`operator_payout_justification_detail`).
 import { Injectable } from '@nestjs/common';
 import type { TxClient } from '../db/tenant-tx';
 
@@ -69,7 +70,6 @@ const SELECT = `
    WHERE pp.ledger_id = $1 AND p.kind::text = ANY($2::text[])`;
 
 interface LedgerInfo {
-  funds_model: 'LEGACY' | 'PLATFORM';
   operator_id: string;
   operator_name: string;
 }
@@ -82,19 +82,10 @@ export class EntitlementService {
     ledgerId: string,
     page: { after: string | null; limit: number },
   ): Promise<PartyEntitlement[]> {
-    const info = await this.ledgerInfo(client, ledgerId);
-    if (info?.funds_model === 'PLATFORM') {
-      const all = [...(await this.platformRights(client, ledgerId, info)).values()].sort((a, b) =>
-        a.partyId < b.partyId ? -1 : a.partyId > b.partyId ? 1 : 0,
-      );
-      return all.filter((r) => page.after === null || r.partyId > page.after).slice(0, page.limit);
-    }
-    const { rows } = await client.query<Row>(
-      `${SELECT} AND ($3::uuid IS NULL OR pp.owner_party_id > $3::uuid)
-        ORDER BY pp.owner_party_id LIMIT $4`,
-      [ledgerId, [...PAYEE_KINDS], page.after, page.limit],
+    const all = [...(await this.rights(client, ledgerId)).values()].sort((a, b) =>
+      a.partyId < b.partyId ? -1 : a.partyId > b.partyId ? 1 : 0,
     );
-    return rows.map(toEntitlement);
+    return all.filter((r) => page.after === null || r.partyId > page.after).slice(0, page.limit);
   }
 
   /** Droits des parties demandées (précontrôle d'un lot), en une requête. */
@@ -103,17 +94,8 @@ export class EntitlementService {
     ledgerId: string,
     partyIds: readonly string[],
   ): Promise<Map<string, PartyEntitlement>> {
-    const info = await this.ledgerInfo(client, ledgerId);
-    if (info?.funds_model === 'PLATFORM') {
-      const rights = await this.platformRights(client, ledgerId, info);
-      return new Map(partyIds.flatMap((id) => (rights.has(id) ? [[id, rights.get(id)!]] : [])));
-    }
-    const { rows } = await client.query<Row>(`${SELECT} AND pp.owner_party_id = ANY($3::uuid[])`, [
-      ledgerId,
-      [...PAYEE_KINDS],
-      [...partyIds],
-    ]);
-    return new Map(rows.map((row) => [row.party_id, toEntitlement(row)]));
+    const rights = await this.rights(client, ledgerId);
+    return new Map(partyIds.flatMap((id) => (rights.has(id) ? [[id, rights.get(id)!]] : [])));
   }
 
   /** Solde du compte légal du grand livre (ADR-420) ; 0 sans compte. */
@@ -127,21 +109,15 @@ export class EntitlementService {
     return BigInt(rows[0]!.balance);
   }
 
-  private async ledgerInfo(client: TxClient, ledgerId: string): Promise<LedgerInfo | undefined> {
-    const { rows } = await client.query<LedgerInfo>(
-      `SELECT l.funds_model, l.operator_id, o.legal_name AS operator_name
+  /** Droits d'un grand livre : le prestataire (droit unique) et la plateforme, par identifiant. */
+  private async rights(client: TxClient, ledgerId: string): Promise<Map<string, PartyEntitlement>> {
+    const found = await client.query<LedgerInfo>(
+      `SELECT l.operator_id, o.legal_name AS operator_name
          FROM ledger l JOIN party o ON o.id = l.operator_id WHERE l.id = $1`,
       [ledgerId],
     );
-    return rows[0];
-  }
-
-  /** Droits d'un grand livre `PLATFORM` : le prestataire (droit unique) et la plateforme, par identifiant. */
-  private async platformRights(
-    client: TxClient,
-    ledgerId: string,
-    info: LedgerInfo,
-  ): Promise<Map<string, PartyEntitlement>> {
+    const info = found.rows[0];
+    if (!info) return new Map();
     const { rows } = await client.query<Row>(SELECT, [ledgerId, [...PAYEE_KINDS]]);
     const rights = new Map<string, PartyEntitlement>();
     let position = 0n;

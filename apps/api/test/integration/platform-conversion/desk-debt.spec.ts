@@ -503,35 +503,4 @@ describe('dette du guichet en modèle PLATFORM (WP06)', () => {
     expect((await via(x.w.ops.a, x.w.cashierA)).status).toBe(403);
     expect((await via(x.w.ops.a, strangerOrganizer)).status).toBe(403);
   });
-
-  it('LEGACY : getDeskDebt à zéro (contrat), passage en créance refusé, conditions de SETTLING inchangées', async () => {
-    const ledgerId = x.pw.ev.ledgerId;
-    const res = await bo('GET', `/ledgers/${ledgerId}/desk-debt`, operatorAdmin());
-    expect(res.status).toBe(200);
-    expect(contractViolations('DeskDebt', res.body)).toEqual([]);
-    expect(res.body).toMatchObject({
-      ledger_id: ledgerId,
-      desk_holder_id: null,
-      in_cash_desks: 0,
-      in_transit: 0,
-      outstanding: 0,
-      writeoff_opens_at: null,
-    });
-    const legacy = await refusal(
-      request({ ...x.p, ledgerId, eventId: x.pw.ev.eventId }, asPa(pa1)),
-    );
-    expect(legacy.status).toBe(409);
-    expect(legacy.detail).toMatch(/modèle plateforme/);
-    const conditions = await bo(
-      'GET',
-      `/operators/${x.w.ops.a}/events/${x.pw.ev.eventId}/status-conditions?to=SETTLING`,
-      operatorAdmin(),
-    );
-    const codes = (conditions.body as unknown as Array<{ code: string }>).map((c) => c.code);
-    expect(codes).not.toContain('DESK_DEBT_OPEN');
-    expect(codes).not.toContain('ISSUANCE_COVERAGE');
-    expect(
-      await ownerRows('SELECT 1 FROM approval_request WHERE target_id = $1', [ledgerId]),
-    ).toHaveLength(0);
-  });
 });

@@ -33,6 +33,10 @@ import 'package:json_annotation/json_annotation.dart';
 /// Achats « Autre » (ADR-351) : `OTHER_PAYMENT_LOSS` → `requestOtherPaymentLoss` (charge.
 /// `{other_payment_id, amount, reason}` ; deux personnes distinctes, `ORGANIZER_ADMIN` ou `OPERATOR_ADMIN` ;.
 /// écrit `ADJUSTMENT`).
+/// Virement d'un PSP vers la banque (ADR-429) : `PSP_SETTLEMENT` → `requestPspSettlement` (charge.
+/// `{ledger_id, channel, amount, bank_reference}` ; demandeur et valideur `PLATFORM_ADMIN`, distincts : l'auteur.
+/// reçoit `403 FORBIDDEN` et la demande reste `PENDING` ; réauthentification récente exigée,.
+/// `401 REAUTH_REQUIRED` ; écrit `PSP_SETTLEMENT`).
 /// Cible 2.0 (ADR-303, ADR-305 ; opérations à ajouter au contrat, SPECIFICATION 2.0 §3.4) : `APP_PSP_SELECTION` →.
 /// `setAppPspSelection` (moyen de l'app du prestataire ; remplacera `EVENT_PSP_SELECTION`) ; `EVENT_SETTLE` et.
 /// `EVENT_CLOSE` → `transitionEventStatus` (vers `SETTLING`, puis `CLOSED`) ; `OFFLINE_LIMITS_CHANGE` →.
@@ -99,7 +103,9 @@ enum ApprovalAction {
   @JsonValue('OFFLINE_LIMITS_CHANGE')
   offlineLimitsChange('OFFLINE_LIMITS_CHANGE'),
   @JsonValue('OTHER_PAYMENT_LOSS')
-  otherPaymentLoss('OTHER_PAYMENT_LOSS');
+  otherPaymentLoss('OTHER_PAYMENT_LOSS'),
+  @JsonValue('PSP_SETTLEMENT')
+  pspSettlement('PSP_SETTLEMENT');
 
   const ApprovalAction(this.json);
 

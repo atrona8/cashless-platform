@@ -241,14 +241,22 @@ describe('achat passé en perte : jamais rapproché (ADR-420 point 3)', () => {
   });
 });
 
-describe('grand livre LEGACY', () => {
-  it('liste vide', async () => {
-    const [legacy] = await rows<{ id: string }>(
-      `SELECT l.id FROM ledger l JOIN event e ON e.id = l.scope_id
-        WHERE l.scope_type = 'EVENT' AND l.operator_id = $1 AND l.funds_model = 'LEGACY' LIMIT 1`,
-      [x.c.w.ops.a],
-    );
-    const res = await x.get(`/ledgers/${legacy!.id}/other-payments/gaps`, x.c.w.operatorAdminA);
+describe('autre grand livre du même prestataire', () => {
+  it('liste vide : les achats d’un événement ne sortent pas chez un autre', async () => {
+    const event = randomUUID();
+    const ledger = await withOwner(async (db) => {
+      await db.query(
+        `INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone,
+                            jurisdiction_id, funds_holder)
+         SELECT $1, operator_id, organizer_id, 'Événement sans achat', currency, timezone,
+                jurisdiction_id, funds_holder FROM event WHERE id = $2`,
+        [event, x.c.w.ids.eventA],
+      );
+      await db.query(`SELECT set_config('app.operator_id', $1, false)`, [x.c.w.ops.a]);
+      const opened = await db.query<{ id: string }>('SELECT open_event_ledger($1) AS id', [event]);
+      return opened.rows[0]!.id;
+    });
+    const res = await x.get(`/ledgers/${ledger}/other-payments/gaps`, x.c.w.operatorAdminA);
     expect([res.status, res.body.data]).toEqual([200, []]);
   });
 });

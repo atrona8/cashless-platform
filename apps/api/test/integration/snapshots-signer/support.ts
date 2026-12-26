@@ -10,6 +10,7 @@ import { SeqGapAgeWorker } from '../../../src/snapshots-signer/seq-gap-age.worke
 import { SnapshotSignerRepository } from '../../../src/snapshots-signer/snapshot-signer.repository';
 import { SnapshotSignerWorker } from '../../../src/snapshots-signer/snapshot-signer.worker';
 import { OWNER_URL } from '../../support/db';
+import { ensurePlatformParty } from '../../support/conforming-ledger';
 
 // Isolation (batterie complète en parallèle, base partagée) : chaque test crée SON prestataire, SA clé de signature
 // (clé propre du prestataire, choisie avant celle de la plateforme) et SON grand livre ; le processus testé ne voit
@@ -110,10 +111,11 @@ export async function newWorld(owner: Pool, kms?: FakeKms, ref?: string): Promis
      VALUES ($1, $2, $3, 'Événement WP13', 'XOF', 'Africa/Dakar', $4, 'ORGANIZER', 'LIVE')`,
     [eventId, operatorId, organizerId, JURISDICTION],
   );
+  // Grand livre nu (aucun compte) : la signature ne lit que son identité ; titulaire plateforme.
   await owner.query(
     `INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id)
      VALUES ($1, $2, 'EVENT', $3, 'XOF', $4, $4)`,
-    [ledgerId, operatorId, eventId, organizerId],
+    [ledgerId, operatorId, eventId, await ensurePlatformParty(owner)],
   );
   OWN_LEDGERS.add(ledgerId);
   const world: World = { operatorId, eventId, ledgerId, keyId: null };

@@ -55,7 +55,7 @@ class DeskDebt {
   final int outstanding;
   final Currency currency;
 
-  /// Date d'ouverture du passage en créance ; `null` si l'événement n'est pas clos ou le grand livre `LEGACY`.
+  /// Date d'ouverture du passage en créance ; `null` si l'événement n'est pas clos.
   @JsonKey(name: 'writeoff_opens_at')
   final DateTime? writeoffOpensAt;
 

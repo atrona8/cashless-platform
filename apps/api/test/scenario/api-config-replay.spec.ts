@@ -18,10 +18,12 @@ import { createApiConfigFixture, type ApiConfigFixture } from './api-config-fixt
 import { closingPrep } from './closing-prep';
 import { FINAL_STATUS, STEPS, type ScenarioStep } from './commands';
 import { MERCHANTS } from './fixture';
+import { byAccount, expectedPayoutLines, PAYOUT_TXS, playPayouts } from './payouts';
 import { scenarioResolvedConfig } from './scenario-config';
 
 interface Expected {
   after_festival: { after_tx: number; balances: Record<string, number> };
+  before_payouts: { after_tx: number; balances: Record<string, number> };
   after_closing: { after_tx: number; balances: Record<string, number> };
 }
 const expected = (scenario as unknown as { expected: Expected }).expected;
@@ -39,7 +41,7 @@ describe('scénario de référence rejoué sur une configuration construite par 
   beforeAll(async () => {
     const idp = await FakeIdp.create();
     app = await createTestApp({ identity: idp });
-    fx = await createApiConfigFixture(app, idp, { fundsModel: 'LEGACY' });
+    fx = await createApiConfigFixture(app, idp);
     engine = app.get(LedgerEngineService);
     tx = app.get(TenantTx);
     prep = closingPrep(fx, tx);
@@ -62,7 +64,6 @@ describe('scénario de référence rejoué sur une configuration construite par 
   const setStatus = async (status: EventStatus, before: string): Promise<void> => {
     // Conditions réelles de la mission versements-rapprochements-cloture (voir `closing-prep.ts`).
     await prep.beforeStatus(status);
-    if (status === FINAL_STATUS) await prep.beforeClosed();
     try {
       await tx.run(fx.parties.OPE, (client) =>
         client.query('SELECT set_event_status($1, $2, $3)', [fx.eventId, status, fx.users.author]),
@@ -225,8 +226,21 @@ describe('scénario de référence rejoué sur une configuration construite par 
     await expectBalances(expected.after_festival.balances);
   });
 
-  it(`T${expected.after_festival.after_tx + 1}-T${expected.after_closing.after_tx} : soldes de clôture exacts, CLOSED, LOCKED`, async () => {
-    await replay(expected.after_festival.after_tx + 1, expected.after_closing.after_tx);
+  it(`T${expected.after_festival.after_tx + 1}-T${expected.before_payouts.after_tx} : clôture dans l'ordre, soldes avant versements`, async () => {
+    await replay(expected.after_festival.after_tx + 1, expected.before_payouts.after_tx);
+    await expectBalances(expected.before_payouts.balances);
+  });
+
+  it(`T${expected.before_payouts.after_tx + 1}-T${expected.after_closing.after_tx} : versements écrits par la base, soldes de clôture exacts, CLOSED, LOCKED`, async () => {
+    const payouts = await playPayouts(fx, tx, {
+      admins: fx.admins,
+      requester: fx.people.operatorAdmin.userId,
+      approver: fx.people.organizerAdmin.userId,
+    });
+    for (const t of PAYOUT_TXS) {
+      const lines = byAccount(await postedLines(payouts.get(t.no)!));
+      expect({ no: t.no, lines }).toEqual({ no: t.no, lines: expectedPayoutLines(t) });
+    }
     await expectBalances(expected.after_closing.balances);
     await setStatus(FINAL_STATUS, 'après la dernière transaction');
     const [state] = await owner<{
@@ -255,14 +269,22 @@ describe('scénario de référence rejoué sur une configuration construite par 
          FROM journal_transaction t WHERE t.ledger_id = $1 GROUP BY t.type ORDER BY t.type`,
       [fx.ledgerId],
     );
-    // Les cautions sont écrites par les fonctions de la base (take_deposit…), qui n'ont pas de version à poser.
-    const delegated = ['DEPOSIT_TAKEN', 'DEPOSIT_REFUNDED', 'DEPOSIT_FORFEITED'];
+    // Cautions et versements sont écrits par les fonctions de la base (take_deposit,
+    // validate_payout…), qui n'ont pas de version de configuration à poser.
+    const delegated = [
+      'DEPOSIT_TAKEN',
+      'DEPOSIT_REFUNDED',
+      'DEPOSIT_FORFEITED',
+      'PAYOUT_INITIATED',
+      'PAYOUT_CONFIRMED',
+      'PAYOUT_FAILED',
+    ];
     expect(
       rows.filter((row) => !delegated.includes(row.type) && row.versioned !== row.total),
     ).toEqual([]);
     expect(
       rows.filter((row) => !delegated.includes(row.type)).reduce((sum, row) => sum + row.total, 0),
-    ).toBeGreaterThan(40);
+    ).toBe(31); // 35 écritures du moteur, moins quatre écritures de caution
     expect(
       await owner(
         `SELECT DISTINCT c.scope_type, c.scope_id::text FROM journal_transaction t JOIN config_version c ON c.id = t.config_version_id WHERE t.ledger_id = $1`,
@@ -283,6 +305,8 @@ describe('scénario de référence rejoué sur une configuration construite par 
          FROM posting p JOIN account a ON a.id = p.account_id JOIN journal_transaction t ON t.id = p.transaction_id
          LEFT JOIN fee_rule f ON f.id = p.fee_rule_id
         WHERE p.ledger_id = $1 AND t.type <> 'REVERSAL'
+          -- Un versement solde des comptes de frais sans être un frais.
+          AND t.type NOT LIKE 'PAYOUT_%'
           AND ((a.purpose = 'ORG_COM') OR (a.purpose = 'ORG_FPSP') OR (a.purpose = 'ORG_FPREST' AND p.amount > 0)
             OR (a.purpose IN ('OPE_REDEV', 'PLT_REDEV', 'PLT_TAX')) OR (a.purpose = 'ORG_FFEST'))
         GROUP BY a.purpose ORDER BY a.purpose`,
@@ -323,9 +347,9 @@ describe('scénario de référence rejoué sur une configuration construite par 
     ).toEqual([]);
   });
 
-  it('second rejeu des 48 commandes, grand livre verrouillé : 0 transaction et 0 ligne créées', async () => {
+  it('second rejeu des 35 commandes du moteur, grand livre verrouillé : 0 transaction et 0 ligne créées', async () => {
     const before = await counts();
-    expect(before.transactions).toBe(STEPS.length);
+    expect(before.transactions).toBe(STEPS.length + PAYOUT_TXS.length);
     for (const s of STEPS) {
       const result = await execute(s);
       if (result.replayed)

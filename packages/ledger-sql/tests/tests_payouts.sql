@@ -2,6 +2,10 @@
 -- Propriétaire seulement : aucun droit n'est accordé ici (post-roles.sql, section 12, lot WP06).
 -- Couvre FR-009, FR-010, FR-012, NFR-001, SC-002 (borne CL055), transitions, écritures, rejeu, isolation.
 -- Lancer : pg_prove -d <base> tests/tests_payouts.sql
+-- Modèle unique (ADR-407, ADR-313) : un lot ne paie que la plateforme (L-PLT-VERS) et la casse
+-- légale (L-LEGAL-CASSE) ; organisateur, commerçants et prestataire sont refusés (le
+-- prestataire est payé par le versement unique, tests_platform_views_payout.sql et
+-- tests_payout_schedule.sql). Événements d'A : d001 et d002 à casse légale, d004 sans.
 \set ON_ERROR_STOP 1
 \set QUIET 1
 BEGIN;
@@ -28,17 +32,20 @@ INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakag
  (pg_temp.id('85d002'), 'SN', 850086, '2026-01-01', 'LEGAL_ACCOUNT');
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id, funds_holder) VALUES
  (pg_temp.id('85e001'), pg_temp.id('85a001'), pg_temp.id('85b001'), 'Événement A', 'XOF', 'Africa/Dakar',
-  pg_temp.id('85d001'), 'ORGANIZER'),
+  pg_temp.id('85d002'), 'ORGANIZER'),
  (pg_temp.id('85e002'), pg_temp.id('85a002'), pg_temp.id('85b002'), 'Événement B', 'XOF', 'Africa/Dakar',
   pg_temp.id('85d001'), 'ORGANIZER'),
  (pg_temp.id('85e003'), pg_temp.id('85a001'), pg_temp.id('85b003'), 'Événement A2 (légal)', 'XOF', 'Africa/Dakar',
-  pg_temp.id('85d002'), 'ORGANIZER');
+  pg_temp.id('85d002'), 'ORGANIZER'),
+ (pg_temp.id('85e004'), pg_temp.id('85a001'), pg_temp.id('85b001'), 'Événement A3', 'XOF', 'Africa/Dakar',
+  pg_temp.id('85d001'), 'ORGANIZER');
 INSERT INTO merchant_participation (id, operator_id, event_id, merchant_id, link_type, payout_to) VALUES
  (pg_temp.id('85f001'), pg_temp.id('85a001'), pg_temp.id('85e001'), pg_temp.id('85c001'), 'EXTERNAL', pg_temp.id('85c001')),
  (pg_temp.id('85f002'), pg_temp.id('85a001'), pg_temp.id('85e001'), pg_temp.id('85c002'), 'EXTERNAL', pg_temp.id('85c002'));
 SELECT set_config('app.operator_id', pg_temp.id('85a001')::text, true);
 SELECT open_event_ledger(pg_temp.id('85e001'));
 SELECT open_event_ledger(pg_temp.id('85e003'));
+SELECT open_event_ledger(pg_temp.id('85e004'));
 SELECT open_participation_account(pg_temp.id('85f001'));
 SELECT open_participation_account(pg_temp.id('85f002'));
 SELECT set_config('app.operator_id', pg_temp.id('85a002')::text, true);
@@ -48,7 +55,8 @@ SELECT set_config('app.operator_id', pg_temp.id('85a001')::text, true);
 CREATE TEMP TABLE fx AS
 SELECT (SELECT id FROM ledger WHERE scope_id = pg_temp.id('85e001')) AS la,
        (SELECT id FROM ledger WHERE scope_id = pg_temp.id('85e002')) AS lb,
-       (SELECT id FROM ledger WHERE scope_id = pg_temp.id('85e003')) AS ll;
+       (SELECT id FROM ledger WHERE scope_id = pg_temp.id('85e003')) AS ll,
+       (SELECT id FROM ledger WHERE scope_id = pg_temp.id('85e004')) AS lx;
 CREATE FUNCTION pg_temp.acc(p_ledger uuid, p_code text) RETURNS uuid LANGUAGE sql AS
   $$ SELECT id FROM account WHERE ledger_id = p_ledger AND code = p_code $$;
 -- Solde signé d'un compte (débit positif)
@@ -57,8 +65,10 @@ CREATE FUNCTION pg_temp.bal(p_ledger uuid, p_code text) RETURNS bigint LANGUAGE 
 CREATE FUNCTION pg_temp.net(p_ledger uuid, p_party uuid) RETURNS bigint LANGUAGE sql AS
   $$ SELECT coalesce((SELECT net_claim FROM party_position WHERE ledger_id = p_ledger AND owner_party_id = p_party), 0)::bigint $$;
 -- Comptes d'argent de sortie (créés par les missions de paiement ; ici à la main)
-INSERT INTO account (operator_id, ledger_id, code, family, purpose, normal_side, allow_negative)
-SELECT pg_temp.id('85a001'), l, c, 'ASSET', 'PSP', 'D', true
+INSERT INTO account (operator_id, ledger_id, code, family, purpose, normal_side, allow_negative,
+                     owner_party_id)
+SELECT pg_temp.id('85a001'), l, c, 'ASSET', 'PSP', 'D', true,
+       (SELECT id FROM party WHERE kind = 'PLATFORM' ORDER BY created_at, id LIMIT 1)
   FROM (SELECT la AS l FROM fx UNION ALL SELECT ll FROM fx) x, (VALUES ('A-PSP-WAVE'), ('A-PSP-OM')) v(c);
 -- Demandes d'approbation (lots)
 -- Les demandes naissent PENDING (déclencheur de 0017) ; on les amène à l'état voulu par UPDATE (propriétaire).
@@ -80,17 +90,14 @@ UPDATE approval_request SET status = 'APPROVED', decided_by = pg_temp.id('85aaa5
  WHERE id = pg_temp.id('85abc4');
 UPDATE approval_request SET status = 'EXECUTED' WHERE id = pg_temp.id('85abc5');
 
--- Droits : organisateur 39 225 ; prestataire 4 000 ; plateforme 1 017 ; commerçants 11 400 et 8 000 ; légal 600.
+-- Droits : plateforme 39 225 ; casse légale 11 400 (et 600 sur le second grand livre légal).
 CREATE FUNCTION pg_temp.fund(p_ledger uuid, p_code text, p_amount bigint, p_key text) RETURNS void LANGUAGE sql AS $$
   SELECT post_transaction(p_ledger, 'ADJUSTMENT', p_key, clock_timestamp(), 'BACKOFFICE',
     jsonb_build_array(jsonb_build_object('account_id', pg_temp.acc(p_ledger, 'S-ATTENTE'), 'amount', p_amount),
                       jsonb_build_object('account_id', pg_temp.acc(p_ledger, p_code), 'amount', -p_amount)),
     NULL, NULL, pg_temp.id('85aaa1'), pg_temp.id('85aaa2')) $$;
-SELECT pg_temp.fund((SELECT la FROM fx), 'L-ORG-PLACE', 39225, 'f:org');
-SELECT pg_temp.fund((SELECT la FROM fx), 'L-OPE-CASSE', 4000, 'f:ope');
-SELECT pg_temp.fund((SELECT la FROM fx), 'L-PLT-REDEV', 1017, 'f:plt');
-SELECT pg_temp.fund((SELECT la FROM fx), 'L-MCH-' || pg_temp.id('85f001'), 11400, 'f:m1');
-SELECT pg_temp.fund((SELECT la FROM fx), 'L-MCH-' || pg_temp.id('85f002'), 8000, 'f:m2');
+SELECT pg_temp.fund((SELECT la FROM fx), 'L-PLT-REDEV', 39225, 'f:plt');
+SELECT pg_temp.fund((SELECT la FROM fx), 'L-LEGAL-CASSE', 11400, 'f:legal-a');
 SELECT pg_temp.fund((SELECT ll FROM fx), 'L-LEGAL-CASSE', 600, 'f:legal');
 -- Argent en banque pour les confirmations
 SELECT post_transaction((SELECT la FROM fx), 'ADJUSTMENT', 'f:bank', clock_timestamp(), 'BACKOFFICE',
@@ -107,6 +114,14 @@ RETURNS jsonb LANGUAGE sql AS $$
 CREATE FUNCTION pg_temp.batch(p_req text, p_lines jsonb) RETURNS jsonb LANGUAGE sql AS $$
   SELECT create_payout_batch((SELECT la FROM fx), pg_temp.id(p_req), p_lines, pg_temp.id('85aaa1'), pg_temp.id('85aaa2')) $$;
 
+CREATE FUNCTION pg_temp.plt_id() RETURNS uuid LANGUAGE sql AS
+  $$ SELECT id FROM party WHERE kind = 'PLATFORM' ORDER BY created_at, id LIMIT 1 $$;
+-- Droit restant de la casse légale (compte sans titulaire : absent de party_position).
+CREATE FUNCTION pg_temp.legal() RETURNS bigint LANGUAGE sql AS
+  $$ SELECT -pg_temp.bal((SELECT la FROM fx), 'L-LEGAL-CASSE') $$;
+-- Lignes d'un lot : la plateforme (ex-organisateur) et la casse légale (ex-commerçant).
+CREATE FUNCTION pg_temp.lp(p_amount bigint, p_method text DEFAULT 'BANK_TRANSFER') RETURNS jsonb
+LANGUAGE sql AS $$ SELECT pg_temp.ln('"PLATFORM"', pg_temp.plt_id(), p_amount, p_method) $$;
 -- ===== Colonnes, CHECK, index
 SELECT has_column('payout', c, 'colonne ' || c) FROM unnest(ARRAY['approval_request_id', 'origin_account_id', 'msisdn',
   'iban', 'failure_reason', 'confirmed_by', 'confirmed_at']) c;
@@ -149,64 +164,72 @@ SELECT throws_ok($$INSERT INTO payout (operator_id, ledger_id, beneficiary_id, a
   'garde d''insertion : grand livre d''un autre prestataire refusé');
 
 -- ===== Borne du droit net (SC-002)
-SELECT is(pg_temp.net((SELECT la FROM fx), pg_temp.id('85b001')), 39225::bigint, 'droit net de l''organisateur : 39 225');
-SELECT throws_ok($$SELECT pg_temp.batch('85ab01', jsonb_build_array(
-  pg_temp.ln('"ORGANIZER"', pg_temp.id('85b001'), 40000)))$$, 'CL055', NULL, '40 000 pour un droit de 39 225 : refusé');
+SELECT is(pg_temp.net((SELECT la FROM fx), pg_temp.plt_id()), 39225::bigint, 'droit net de la plateforme : 39 225');
+SELECT throws_ok($$SELECT pg_temp.batch('85ab01', jsonb_build_array(pg_temp.lp(40000)))$$, 'CL055', NULL,
+  '40 000 pour un droit de 39 225 : refusé');
 SELECT is((SELECT count(*) FROM payout WHERE approval_request_id = pg_temp.id('85ab01'))::int, 0, 'refus : aucune ligne écrite');
 SELECT is((SELECT count(*) FROM journal_transaction WHERE idempotency_key = 'payout-batch:' || pg_temp.id('85ab01'))::int, 0,
   'refus : aucune transaction');
 SELECT throws_ok($$SELECT pg_temp.batch('85ab01', jsonb_build_array(
-  pg_temp.ln('"ORGANIZER"', pg_temp.id('85b001'), 30000),
-  pg_temp.ln('"OPERATOR"', pg_temp.id('85a001'), 4001, 'WAVE')))$$, 'CL055', NULL,
+  pg_temp.lp(30000), pg_temp.ln('"LEGAL"', pg_temp.id('85a001'), 11401, 'WAVE')))$$, 'CL055', NULL,
   'lot dont une seule ligne dépasse : refusé en entier');
 SELECT is((SELECT count(*) FROM payout)::int, 0, 'lot refusé : aucune ligne payout (même celle qui passait)');
 SELECT is(pg_temp.bal((SELECT la FROM fx), 'L-VERS-ENCOURS'), 0::bigint, 'lot refusé : versements en cours à 0');
+-- ADR-313 : ni l'organisateur, ni un commerçant, ni le prestataire ne sont payés par un lot
+SELECT throws_ok($$SELECT pg_temp.batch('85ab01', jsonb_build_array(
+  pg_temp.ln('"ORGANIZER"', pg_temp.id('85b001'), 1)))$$, 'CL001', NULL, 'lot : organisateur refusé');
+SELECT throws_ok($$SELECT pg_temp.batch('85ab01', jsonb_build_array(
+  pg_temp.ln(jsonb_build_object('participation_id', pg_temp.id('85f001')), pg_temp.id('85c001'), 1)))$$, 'CL001', NULL,
+  'lot : commerçant refusé');
+SELECT throws_ok($$SELECT pg_temp.batch('85ab01', jsonb_build_array(
+  pg_temp.ln('"OPERATOR"', pg_temp.id('85a001'), 1, 'WAVE')))$$, 'CL098', NULL, 'lot : prestataire refusé (versement unique)');
 
 CREATE TEMP TABLE r1 AS SELECT pg_temp.batch('85ab02', jsonb_build_array(
-  pg_temp.ln('"ORGANIZER"', pg_temp.id('85b001'), 30000),
-  pg_temp.ln('"OPERATOR"', pg_temp.id('85a001'), 4000, 'WAVE'),
-  pg_temp.ln('"PLATFORM"', (SELECT id FROM party WHERE kind = 'PLATFORM' ORDER BY created_at, id LIMIT 1), 1017, 'ORANGE_MONEY'),
-  pg_temp.ln(jsonb_build_object('participation_id', pg_temp.id('85f001')), pg_temp.id('85c001'), 11400))) AS j;
-SELECT is((SELECT jsonb_array_length(j -> 'payout_ids') FROM r1), 4, 'lot multi-bénéficiaires : quatre lignes');
+  pg_temp.lp(30000), pg_temp.ln('"LEGAL"', pg_temp.id('85a001'), 11400, 'WAVE'))) AS j;
+SELECT is((SELECT jsonb_array_length(j -> 'payout_ids') FROM r1), 2, 'lot multi-bénéficiaires : deux lignes');
 SELECT is((SELECT count(*) FROM payout WHERE initiated_tx_id = (SELECT (j ->> 'transaction_id')::uuid FROM r1)
-            AND status = 'INITIATED')::int, 4, 'toutes INITIATED, rattachées à la transaction');
+            AND status = 'INITIATED')::int, 2, 'toutes INITIATED, rattachées à la transaction');
 SELECT is((SELECT array_agg(x.amount ORDER BY u.o) FROM r1, jsonb_array_elements_text(j -> 'payout_ids')
-            WITH ORDINALITY u(pid, o) JOIN payout x ON x.id = u.pid::uuid), ARRAY[30000, 4000, 1017, 11400]::bigint[],
+            WITH ORDINALITY u(pid, o) JOIN payout x ON x.id = u.pid::uuid), ARRAY[30000, 11400]::bigint[],
   'payout_ids dans l''ordre des lignes demandées');
 SELECT is((SELECT array_agg(p.amount ORDER BY p.line_no) FROM posting p
             WHERE p.transaction_id = (SELECT (j ->> 'transaction_id')::uuid FROM r1)),
-  ARRAY[30000, 4000, 1017, 11400, -46417]::bigint[], 'PAYOUT_INITIATED : un débit par bénéficiaire, un crédit du total');
+  ARRAY[30000, 11400, -41400]::bigint[], 'PAYOUT_INITIATED : un débit par bénéficiaire, un crédit du total');
 SELECT is((SELECT array_agg(a.code ORDER BY p.line_no) FROM posting p JOIN account a ON a.id = p.account_id
             WHERE p.transaction_id = (SELECT (j ->> 'transaction_id')::uuid FROM r1)),
-  ARRAY['L-ORG-VERS', 'L-OPE-VERS', 'L-PLT-VERS', 'L-MCH-' || pg_temp.id('85f001'), 'L-VERS-ENCOURS'],
-  'mêmes comptes que buildPayoutInitiated');
+  ARRAY['L-PLT-VERS', 'L-LEGAL-CASSE', 'L-VERS-ENCOURS'], 'mêmes comptes que buildPayoutInitiated');
 SELECT is((SELECT sum(p.amount) FROM posting p WHERE p.transaction_id = (SELECT (j ->> 'transaction_id')::uuid FROM r1))::int, 0,
   'transaction équilibrée');
 SELECT is((SELECT created_by::text || '/' || approved_by::text FROM journal_transaction
             WHERE id = (SELECT (j ->> 'transaction_id')::uuid FROM r1)),
   pg_temp.id('85aaa1')::text || '/' || pg_temp.id('85aaa2')::text, 'auteur et valideur portés par la transaction');
-SELECT is(pg_temp.net((SELECT la FROM fx), pg_temp.id('85b001')), 9225::bigint, 'droit net diminué des 30 000 initiés');
+SELECT is(pg_temp.net((SELECT la FROM fx), pg_temp.plt_id()), 9225::bigint, 'droit net diminué des 30 000 initiés');
 -- deuxième lot qui cumulerait au-delà
-SELECT throws_ok($$SELECT pg_temp.batch('85ab03', jsonb_build_array(
-  pg_temp.ln('"ORGANIZER"', pg_temp.id('85b001'), 9226)))$$, 'CL055', NULL, 'deux lots cumulant au-delà du droit : le second refusé');
-SELECT lives_ok($$SELECT pg_temp.batch('85ab03', jsonb_build_array(
-  pg_temp.ln('"ORGANIZER"', pg_temp.id('85b001'), 9225)))$$, 'montant égal au droit net restant : admis');
-SELECT is(pg_temp.net((SELECT la FROM fx), pg_temp.id('85b001')), 0::bigint, 'droit net épuisé');
-SELECT throws_ok($$SELECT pg_temp.batch('85ab04', jsonb_build_array(
-  pg_temp.ln('"ORGANIZER"', pg_temp.id('85b001'), 1)))$$, 'CL055', NULL, 'droit net nul : tout versement refusé');
+SELECT throws_ok($$SELECT pg_temp.batch('85ab03', jsonb_build_array(pg_temp.lp(9226)))$$, 'CL055', NULL,
+  'deux lots cumulant au-delà du droit : le second refusé');
+SELECT lives_ok($$SELECT pg_temp.batch('85ab03', jsonb_build_array(pg_temp.lp(9225)))$$,
+  'montant égal au droit net restant : admis');
+SELECT is(pg_temp.net((SELECT la FROM fx), pg_temp.plt_id()), 0::bigint, 'droit net épuisé');
+SELECT throws_ok($$SELECT pg_temp.batch('85ab04', jsonb_build_array(pg_temp.lp(1)))$$, 'CL055', NULL,
+  'droit net nul : tout versement refusé');
 -- droit net négatif
-SELECT pg_temp.fund((SELECT la FROM fx), 'L-ORG-PLACE', -500, 'f:neg');
-SELECT throws_ok($$SELECT pg_temp.batch('85ab04', jsonb_build_array(
-  pg_temp.ln('"ORGANIZER"', pg_temp.id('85b001'), 1)))$$, 'CL055', NULL, 'droit net négatif : refusé');
-SELECT pg_temp.fund((SELECT la FROM fx), 'L-ORG-PLACE', 500, 'f:neg2');
+SELECT pg_temp.fund((SELECT la FROM fx), 'L-PLT-REDEV', -500, 'f:neg');
+SELECT throws_ok($$SELECT pg_temp.batch('85ab04', jsonb_build_array(pg_temp.lp(1)))$$, 'CL055', NULL,
+  'droit net négatif : refusé');
+SELECT pg_temp.fund((SELECT la FROM fx), 'L-PLT-REDEV', 500, 'f:neg2');
 
 -- ===== Règlement : échec recrédite, confirmation solde
 CREATE TEMP TABLE ids AS
 SELECT u.pid::uuid AS pid, u.o::int AS o FROM r1, jsonb_array_elements_text(j -> 'payout_ids') WITH ORDINALITY u(pid, o);
+INSERT INTO ids SELECT id, 3 FROM payout WHERE approval_request_id = pg_temp.id('85ab03');
 CREATE FUNCTION pg_temp.pid(p_o int) RETURNS uuid LANGUAGE sql AS $$ SELECT pid FROM ids WHERE o = p_o $$;
 CREATE FUNCTION pg_temp.settle(p_o int, p_out text, p_ref text, p_reason text, p_actor text DEFAULT '85aaa3')
-RETURNS payout LANGUAGE sql AS $$ SELECT settle_payout(pg_temp.pid(p_o), p_out, p_ref, p_reason, pg_temp.id(p_actor)) $$;
+RETURNS payout LANGUAGE sql AS $$ SELECT settle_payout_core(pg_temp.pid(p_o), p_out, p_ref, p_reason, pg_temp.id(p_actor)) $$;
 
+-- Le règlement direct est refusé : saisie puis validation (tests_payout_schedule.sql). Les règles
+-- d'écriture, de transition et de séparation se vérifient sur le noyau, settle_payout_core.
+SELECT throws_ok($$SELECT settle_payout(pg_temp.pid(1), 'CONFIRMED', 'X', NULL, pg_temp.id('85aaa3'))$$, 'CL098', NULL,
+  'règlement direct refusé en modèle plateforme');
 -- Entrées invalides
 SELECT throws_ok($$SELECT pg_temp.settle(1, 'CONFIRMED', ' ', NULL)$$, 'CL001', NULL, 'confirmation sans référence refusée');
 SELECT throws_ok($$SELECT pg_temp.settle(1, 'FAILED', NULL, '  ')$$, 'CL001', NULL, 'échec sans motif refusé');
@@ -241,54 +264,45 @@ SELECT is((SELECT created_by::text || '/' || approved_by::text FROM journal_tran
 SELECT is((SELECT a.code FROM posting p JOIN account a ON a.id = p.account_id
             WHERE p.transaction_id = (SELECT settled_tx_id FROM payout WHERE id = pg_temp.pid(2)) AND p.amount < 0),
   'A-PSP-WAVE', 'moyen WAVE : compte A-PSP-WAVE crédité');
-SELECT lives_ok($$SELECT pg_temp.settle(3, 'CONFIRMED', 'OM-3', NULL)$$, 'confirmation Orange Money');
-SELECT is((SELECT a.code FROM posting p JOIN account a ON a.id = p.account_id
-            WHERE p.transaction_id = (SELECT settled_tx_id FROM payout WHERE id = pg_temp.pid(3)) AND p.amount < 0),
-  'A-PSP-OM', 'moyen ORANGE_MONEY : compte A-PSP-OM crédité');
 
 -- Échec : le droit est recrédité (buildPayoutFailed) et redevient disponible
-SELECT is(pg_temp.net((SELECT la FROM fx), pg_temp.id('85c001')), 0::bigint, 'commerçant : droit net à 0 avant l''échec');
+SELECT is(pg_temp.net((SELECT la FROM fx), pg_temp.plt_id()), 0::bigint, 'plateforme : droit net à 0 avant l''échec');
 -- Décision 18 : un échec (qui recrédite) n'est écrit ni par le préparateur (85aaa1) ni par le valideur (85aaa2) du lot
-SELECT throws_ok($$SELECT pg_temp.settle(4, 'FAILED', NULL, 'numéro invalide', '85aaa1')$$, 'CL041', NULL,
+SELECT throws_ok($$SELECT pg_temp.settle(3, 'FAILED', NULL, 'numéro invalide', '85aaa1')$$, 'CL041', NULL,
   'échec saisi par le préparateur du lot : refusé');
-SELECT throws_ok($$SELECT pg_temp.settle(4, 'FAILED', NULL, 'numéro invalide', '85aaa2')$$, 'CL041', NULL,
+SELECT throws_ok($$SELECT pg_temp.settle(3, 'FAILED', NULL, 'numéro invalide', '85aaa2')$$, 'CL041', NULL,
   'échec saisi par le valideur du lot : refusé');
-SELECT is((SELECT status FROM payout WHERE id = pg_temp.pid(4)), 'INITIATED', 'refus : la ligne reste INITIATED');
-SELECT is((SELECT count(*) FROM journal_transaction WHERE idempotency_key = 'payout:' || pg_temp.pid(4)::text || ':settle')::int, 0,
+SELECT is((SELECT status FROM payout WHERE id = pg_temp.pid(3)), 'INITIATED', 'refus : la ligne reste INITIATED');
+SELECT is((SELECT count(*) FROM journal_transaction WHERE idempotency_key = 'payout:' || pg_temp.pid(3)::text || ':settle')::int, 0,
   'refus : aucune écriture');
-SELECT lives_ok($$SELECT pg_temp.settle(4, 'FAILED', NULL, 'numéro invalide')$$, 'échec de la ligne 4');
+SELECT lives_ok($$SELECT pg_temp.settle(3, 'FAILED', NULL, 'numéro invalide')$$, 'échec de la ligne 3');
 SELECT is((SELECT created_by::text || '/' || approved_by::text FROM journal_transaction
-            WHERE id = (SELECT settled_tx_id FROM payout WHERE id = pg_temp.pid(4))),
+            WHERE id = (SELECT settled_tx_id FROM payout WHERE id = pg_temp.pid(3))),
   pg_temp.id('85aaa1')::text || '/' || pg_temp.id('85aaa3')::text,
   'échec par une troisième personne : elle est le valideur réel, le préparateur est l''auteur');
-SELECT is((SELECT confirmed_by FROM payout WHERE id = pg_temp.pid(4)), pg_temp.id('85aaa3'), 'ligne échouée : confirmed_by = tiers');
-SELECT is((SELECT status || ':' || failure_reason FROM payout WHERE id = pg_temp.pid(4)), 'FAILED:numéro invalide',
+SELECT is((SELECT confirmed_by FROM payout WHERE id = pg_temp.pid(3)), pg_temp.id('85aaa3'), 'ligne échouée : confirmed_by = tiers');
+SELECT is((SELECT status || ':' || failure_reason FROM payout WHERE id = pg_temp.pid(3)), 'FAILED:numéro invalide',
   'ligne échouée : motif porté');
 SELECT is((SELECT array_agg(a.code || ':' || p.amount ORDER BY p.line_no) FROM posting p JOIN account a ON a.id = p.account_id
-            WHERE p.transaction_id = (SELECT settled_tx_id FROM payout WHERE id = pg_temp.pid(4))),
-  ARRAY['L-VERS-ENCOURS:11400', 'L-MCH-' || pg_temp.id('85f001') || ':-11400'], 'PAYOUT_FAILED : en cours -> droit d''origine');
-SELECT is(pg_temp.net((SELECT la FROM fx), pg_temp.id('85c001')), 11400::bigint, 'droit net recrédité de 11 400');
-SELECT lives_ok($$SELECT pg_temp.batch('85ab05', jsonb_build_array(
-  pg_temp.ln(jsonb_build_object('participation_id', pg_temp.id('85f001')), pg_temp.id('85c001'), 11400)))$$,
+            WHERE p.transaction_id = (SELECT settled_tx_id FROM payout WHERE id = pg_temp.pid(3))),
+  ARRAY['L-VERS-ENCOURS:9225', 'L-PLT-VERS:-9225'], 'PAYOUT_FAILED : en cours -> droit d''origine');
+SELECT is(pg_temp.net((SELECT la FROM fx), pg_temp.plt_id()), 9225::bigint, 'droit net recrédité de 9 225');
+SELECT lives_ok($$SELECT pg_temp.batch('85ab05', jsonb_build_array(pg_temp.lp(9225, 'ORANGE_MONEY')))$$,
   'après l''échec, un nouveau lot du même montant passe');
-SELECT lives_ok($$SELECT pg_temp.settle(4, 'FAILED', NULL, 'numéro invalide')$$, 'rejeu de l''échec accepté');
-SELECT is((SELECT count(*) FROM journal_transaction WHERE idempotency_key = 'payout:' || pg_temp.pid(4)::text || ':settle')::int, 1,
+SELECT lives_ok($$SELECT pg_temp.settle(3, 'FAILED', NULL, 'numéro invalide')$$, 'rejeu de l''échec accepté');
+SELECT is((SELECT count(*) FROM journal_transaction WHERE idempotency_key = 'payout:' || pg_temp.pid(3)::text || ':settle')::int, 1,
   'rejeu de l''échec : une seule écriture');
-SELECT is(pg_temp.bal((SELECT la FROM fx), 'L-VERS-ENCOURS'), (-20625)::bigint, 'en cours : le lot de 9 225 et le nouveau lot de 11 400');
+SELECT is(pg_temp.bal((SELECT la FROM fx), 'L-VERS-ENCOURS'), (-9225)::bigint, 'en cours : le nouveau lot de 9 225');
 SELECT is((SELECT sum(amount) FROM posting WHERE ledger_id = (SELECT la FROM fx))::int, 0, 'grand livre équilibré');
 
 -- Rejeu de la création de lot (NFR-001)
 CREATE TEMP TABLE r2 AS SELECT pg_temp.batch('85ab02', jsonb_build_array(
-  pg_temp.ln('"ORGANIZER"', pg_temp.id('85b001'), 30000),
-  pg_temp.ln('"OPERATOR"', pg_temp.id('85a001'), 4000, 'WAVE'),
-  pg_temp.ln('"PLATFORM"', (SELECT id FROM party WHERE kind = 'PLATFORM' ORDER BY created_at, id LIMIT 1), 1017, 'ORANGE_MONEY'),
-  pg_temp.ln(jsonb_build_object('participation_id', pg_temp.id('85f001')), pg_temp.id('85c001'), 11400))) AS j;
+  pg_temp.lp(30000), pg_temp.ln('"LEGAL"', pg_temp.id('85a001'), 11400, 'WAVE'))) AS j;
 SELECT is((SELECT j FROM r2), (SELECT j FROM r1), 'rejeu du lot : même résultat (droit net épuisé, aucun refus)');
 SELECT is((SELECT count(*) FROM journal_transaction WHERE idempotency_key = 'payout-batch:' || pg_temp.id('85ab02'))::int, 1,
   'rejeu du lot : une seule transaction');
-SELECT is((SELECT count(*) FROM payout WHERE approval_request_id = pg_temp.id('85ab02'))::int, 4, 'rejeu du lot : quatre lignes');
-SELECT throws_ok($$SELECT pg_temp.batch('85ab02', jsonb_build_array(
-  pg_temp.ln('"ORGANIZER"', pg_temp.id('85b001'), 29999)))$$, 'CL002', NULL, 'lot rejoué avec un autre contenu : CL002');
+SELECT is((SELECT count(*) FROM payout WHERE approval_request_id = pg_temp.id('85ab02'))::int, 2, 'rejeu du lot : deux lignes');
+SELECT throws_ok($$SELECT pg_temp.batch('85ab02', jsonb_build_array(pg_temp.lp(29999)))$$, 'CL002', NULL, 'lot rejoué avec un autre contenu : CL002');
 
 -- ===== Transitions et immuabilité (déclencheurs)
 SELECT throws_ok($$UPDATE payout SET status = 'INITIATED' WHERE id = pg_temp.pid(1)$$, 'CL029', NULL, 'retour à INITIATED refusé');
@@ -298,7 +312,7 @@ SELECT throws_ok($$UPDATE payout SET amount = amount + 1 WHERE id = pg_temp.pid(
 SELECT throws_ok($$UPDATE payout SET external_ref = 'autre' WHERE id = pg_temp.pid(1)$$, 'CL029', NULL, 'résultat figé après règlement');
 SELECT throws_ok($$DELETE FROM payout WHERE id = pg_temp.pid(1)$$, 'CL029', NULL, 'DELETE refusé');
 SELECT lives_ok($$SELECT pg_temp.batch('85ab06', jsonb_build_array(
-  pg_temp.ln('"ORGANIZER"', pg_temp.id('85b001'), 100)))$$, 'ligne INITIATED pour les essais de colonnes') WHERE false;
+  pg_temp.lp(100)))$$, 'ligne INITIATED pour les essais de colonnes') WHERE false;
 -- ligne 5 (lot 85ab05) encore INITIATED
 CREATE TEMP TABLE open_line AS SELECT id FROM payout WHERE approval_request_id = pg_temp.id('85ab05');
 SELECT throws_ok($$UPDATE payout SET amount = amount + 1 WHERE id = (SELECT id FROM open_line)$$, 'CL001', NULL,
@@ -314,45 +328,42 @@ SELECT throws_ok($$UPDATE payout SET status = 'INITIATED' WHERE id = (SELECT id 
   'INITIATED -> INITIATED : pas une transition');
 
 -- ===== Cas refusés à la création
-SELECT throws_ok($$SELECT pg_temp.batch('85ab06', jsonb_build_array(
-  pg_temp.ln('"ORGANIZER"', pg_temp.id('85b001'), 1, 'CASH')))$$, 'CL047', NULL, 'moyen CASH refusé');
+SELECT throws_ok($$SELECT pg_temp.batch('85ab06', jsonb_build_array(pg_temp.lp(1, 'CASH')))$$, 'CL047', NULL,
+  'moyen CASH refusé');
 SELECT throws_ok($$SELECT pg_temp.batch('85ab06', '[]'::jsonb)$$, 'CL001', NULL, 'lot vide refusé');
-SELECT throws_ok($$SELECT pg_temp.batch('85ab06', jsonb_build_array(
-  pg_temp.ln('"ORGANIZER"', pg_temp.id('85b001'), 0)))$$, 'CL001', NULL, 'montant nul refusé');
-SELECT throws_ok($$SELECT pg_temp.batch('85ab06', jsonb_build_array(
-  pg_temp.ln('"ORGANIZER"', pg_temp.id('85b001'), -5)))$$, 'CL001', NULL, 'montant négatif refusé');
-SELECT throws_ok($$SELECT pg_temp.batch('85ab06', jsonb_build_array(
-  pg_temp.ln('"ORGANIZER"', pg_temp.id('85b001'), 1), pg_temp.ln('"ORGANIZER"', pg_temp.id('85b001'), 2)))$$, 'CL001', NULL,
+SELECT throws_ok($$SELECT pg_temp.batch('85ab06', jsonb_build_array(pg_temp.lp(0)))$$, 'CL001', NULL, 'montant nul refusé');
+SELECT throws_ok($$SELECT pg_temp.batch('85ab06', jsonb_build_array(pg_temp.lp(-5)))$$, 'CL001', NULL,
+  'montant négatif refusé');
+SELECT throws_ok($$SELECT pg_temp.batch('85ab06', jsonb_build_array(pg_temp.lp(1), pg_temp.lp(2)))$$, 'CL001', NULL,
   'deux lignes pour un même bénéficiaire refusées');
 SELECT throws_ok($$SELECT create_payout_batch((SELECT la FROM fx), pg_temp.id('85ab06'),
-  jsonb_build_array(pg_temp.ln('"ORGANIZER"', pg_temp.id('85b001'), 1)), pg_temp.id('85aaa1'), pg_temp.id('85aaa1'))$$,
+  jsonb_build_array(pg_temp.lp(1)), pg_temp.id('85aaa1'), pg_temp.id('85aaa1'))$$,
   'CL001', NULL, 'valideur égal à l''auteur refusé');
 SELECT throws_ok($$SELECT create_payout_batch((SELECT la FROM fx), pg_temp.id('85ab06'),
-  jsonb_build_array(pg_temp.ln('"ORGANIZER"', pg_temp.id('85b001'), 1)), NULL, pg_temp.id('85aaa2'))$$,
+  jsonb_build_array(pg_temp.lp(1)), NULL, pg_temp.id('85aaa2'))$$,
   'CL001', NULL, 'auteur absent refusé');
+SELECT throws_ok($$SELECT pg_temp.batch('85ab06', jsonb_build_array(pg_temp.lp(1) - 'iban'))$$, 'CL001', NULL,
+  'virement sans IBAN refusé');
+SELECT throws_ok($$SELECT pg_temp.batch('85ab06', jsonb_build_array(pg_temp.lp(1, 'WAVE') - 'msisdn'))$$, 'CL001', NULL,
+  'Wave sans numéro refusé');
 SELECT throws_ok($$SELECT pg_temp.batch('85ab06', jsonb_build_array(
-  pg_temp.ln('"ORGANIZER"', pg_temp.id('85b001'), 1) - 'iban'))$$, 'CL001', NULL, 'virement sans IBAN refusé');
+  pg_temp.lp(1) || '{"msisdn":"+221770000001"}'))$$, 'CL001', NULL, 'virement avec numéro refusé');
 SELECT throws_ok($$SELECT pg_temp.batch('85ab06', jsonb_build_array(
-  pg_temp.ln('"ORGANIZER"', pg_temp.id('85b001'), 1, 'WAVE') - 'msisdn'))$$, 'CL001', NULL, 'Wave sans numéro refusé');
+  pg_temp.ln('"LEGAL"', pg_temp.id('85a002'), 1)))$$, 'CL001', NULL, 'bénéficiaire d''un autre prestataire refusé');
+SELECT throws_ok($$SELECT create_payout_batch((SELECT lx FROM fx), pg_temp.id('85ab06'), jsonb_build_array(
+  pg_temp.ln('"LEGAL"', pg_temp.id('85a001'), 1, 'WAVE')), pg_temp.id('85aaa1'), pg_temp.id('85aaa2'))$$,
+  'CL001', NULL, 'LEGAL sans compte légal dans ce grand livre refusé');
 SELECT throws_ok($$SELECT pg_temp.batch('85ab06', jsonb_build_array(
-  pg_temp.ln('"ORGANIZER"', pg_temp.id('85b001'), 1) || '{"msisdn":"+221770000001"}'))$$, 'CL001', NULL,
-  'virement avec numéro refusé');
+  pg_temp.ln('"INCONNU"', pg_temp.id('85a001'), 1)))$$, 'CL001', NULL, 'bénéficiaire inconnu refusé');
 SELECT throws_ok($$SELECT pg_temp.batch('85ab06', jsonb_build_array(
-  pg_temp.ln('"ORGANIZER"', pg_temp.id('85b002'), 1)))$$, 'CL001', NULL, 'organisateur d''un autre prestataire refusé');
-SELECT throws_ok($$SELECT pg_temp.batch('85ab06', jsonb_build_array(
-  pg_temp.ln('"LEGAL"', pg_temp.id('85a001'), 1)))$$, 'CL001', NULL, 'LEGAL sans compte légal dans ce grand livre refusé');
-SELECT throws_ok($$SELECT pg_temp.batch('85ab06', jsonb_build_array(
-  pg_temp.ln(jsonb_build_object('participation_id', pg_temp.id('85f009')), pg_temp.id('85c001'), 1)))$$, 'CL001', NULL,
-  'bénéficiaire sans compte de droits refusé');
-SELECT throws_ok($$SELECT pg_temp.batch('85ab06', jsonb_build_array(
-  pg_temp.ln(jsonb_build_object('participation_id', pg_temp.id('85f001')), pg_temp.id('85c002'), 1)))$$, 'CL001', NULL,
-  'participation d''un autre commerçant refusée');
-SELECT throws_ok($$SELECT pg_temp.batch('85abee', jsonb_build_array(
-  pg_temp.ln('"ORGANIZER"', pg_temp.id('85b001'), 1)))$$, 'P0002', NULL, 'lot (demande d''approbation) inconnu refusé');
+  pg_temp.ln('"PLATFORM"', pg_temp.id('85c002'), 1)))$$, 'CL001', NULL,
+  'compte qui ne correspond pas au bénéficiaire refusé');
+SELECT throws_ok($$SELECT pg_temp.batch('85abee', jsonb_build_array(pg_temp.lp(1)))$$, 'P0002', NULL,
+  'lot (demande d''approbation) inconnu refusé');
 -- L'IBAN ne figure dans aucun message d'erreur
 DO $$ BEGIN
   PERFORM create_payout_batch((SELECT la FROM fx), pg_temp.id('85ab06'),
-    jsonb_build_array(pg_temp.ln('"ORGANIZER"', pg_temp.id('85b001'), 99999999)), pg_temp.id('85aaa1'), pg_temp.id('85aaa2'));
+    jsonb_build_array(pg_temp.lp(99999999)), pg_temp.id('85aaa1'), pg_temp.id('85aaa2'));
 EXCEPTION WHEN OTHERS THEN
   CREATE TEMP TABLE errmsg AS SELECT SQLERRM AS m;
 END $$;
@@ -370,23 +381,30 @@ SELECT is((SELECT beneficiary_id FROM payout WHERE approval_request_id = pg_temp
   'LEGAL : la ligne porte la partie du prestataire');
 SELECT throws_ok($$SELECT pg_temp.batch_l('85ab08', jsonb_build_array(
   pg_temp.ln('"LEGAL"', pg_temp.id('85a001'), 1, 'WAVE'), pg_temp.ln('"OPERATOR"', pg_temp.id('85a001'), 1, 'WAVE')))$$,
-  'CL001', NULL, 'OPERATOR et LEGAL dans un même lot : refusé (même bénéficiaire)');
+  'CL098', NULL, 'OPERATOR et LEGAL dans un même lot : refusé (prestataire payé par le versement unique)');
 
 -- ===== Isolation : le prestataire B ne crée ni ne règle rien chez A
 SELECT set_config('app.operator_id', pg_temp.id('85a002')::text, true);
 SELECT throws_ok($$SELECT pg_temp.batch('85ab01', jsonb_build_array(
-  pg_temp.ln('"ORGANIZER"', pg_temp.id('85b001'), 1)))$$, 'P0002', NULL, 'B ne crée pas de lot sur le grand livre de A');
+  pg_temp.lp(1)))$$, 'P0002', NULL, 'B ne crée pas de lot sur le grand livre de A');
 SELECT throws_ok($$SELECT pg_temp.settle(1, 'CONFIRMED', 'X', NULL)$$, 'P0002', NULL, 'B ne règle pas une ligne de A (ligne réglée)');
-SELECT throws_ok($$SELECT settle_payout((SELECT id FROM open_line), 'CONFIRMED', 'X', NULL, pg_temp.id('85aaa3'))$$, 'P0002', NULL,
+SELECT throws_ok($$SELECT settle_payout_core((SELECT id FROM open_line), 'CONFIRMED', 'X', NULL, pg_temp.id('85aaa3'))$$, 'P0002', NULL,
   'B ne règle pas une ligne de A (ligne ouverte)');
 SELECT set_config('app.operator_id', pg_temp.id('85a001')::text, true);
 SELECT is((SELECT status FROM payout WHERE id = (SELECT id FROM open_line)), 'INITIATED', 'la ligne de A est intacte');
-SELECT throws_ok($$SELECT settle_payout(pg_temp.id('85ffff'), 'CONFIRMED', 'X', NULL, pg_temp.id('85aaa3'))$$, 'P0002', NULL,
+SELECT throws_ok($$SELECT settle_payout_core(pg_temp.id('85ffff'), 'CONFIRMED', 'X', NULL, pg_temp.id('85aaa3'))$$, 'P0002', NULL,
   'ligne inconnue : objet introuvable');
+
+-- Confirmation Orange Money de la ligne restée ouverte
+SELECT lives_ok($$SELECT settle_payout_core((SELECT id FROM open_line), 'CONFIRMED', 'OM-3', NULL, pg_temp.id('85aaa3'))$$,
+  'confirmation Orange Money');
+SELECT is((SELECT a.code FROM posting p JOIN account a ON a.id = p.account_id
+            WHERE p.transaction_id = (SELECT settled_tx_id FROM payout WHERE id = (SELECT id FROM open_line))
+              AND p.amount < 0), 'A-PSP-OM', 'moyen ORANGE_MONEY : compte A-PSP-OM crédité');
 
 -- ===== Fonctions DEFINER à chemin figé (EXECUTE de PUBLIC : prouvé par tests_execute_grants, lot WP06)
 SELECT ok((SELECT bool_and(p.prosecdef AND p.proconfig::text LIKE '%search_path=public, pg_temp%')
-             FROM pg_proc p WHERE p.proname IN ('create_payout_batch', 'settle_payout', 'payout_scope_guard')),
+             FROM pg_proc p WHERE p.proname IN ('create_payout_batch', 'settle_payout', 'settle_payout_core', 'payout_scope_guard')),
   'fonctions DEFINER : search_path figé');
 
 -- ===== Renforcements du porteur (17/11/2026) : demande d'approbation et lien aux transactions

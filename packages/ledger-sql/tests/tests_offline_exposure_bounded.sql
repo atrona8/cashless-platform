@@ -46,8 +46,9 @@ VALUES (pg_temp.id('52c001'), 'SN', 520052, '2026-01-01', 'ORGANIZER');
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id, funds_holder)
 VALUES (pg_temp.id('52d001'), pg_temp.id('52a001'), pg_temp.id('52b001'), 'Événement', 'XOF', 'Africa/Dakar',
         pg_temp.id('52c001'), 'ORGANIZER');
+\ir _platform_party.sql
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id)
-VALUES (pg_temp.id('52f001'), pg_temp.id('52a001'), 'EVENT', pg_temp.id('52d001'), 'XOF', pg_temp.id('52b001'), pg_temp.id('52b001'));
+VALUES (pg_temp.id('52f001'), pg_temp.id('52a001'), 'EVENT', pg_temp.id('52d001'), 'XOF', pg_temp.plt(), pg_temp.plt());
 INSERT INTO device (id, operator_id, kind, event_id, serial) VALUES
  (pg_temp.id('52aa01'), pg_temp.id('52a001'), 'POS', pg_temp.id('52d001'), 'D52-01'),
  (pg_temp.id('52aa02'), pg_temp.id('52a001'), 'POS', pg_temp.id('52d001'), 'D52-02');

@@ -6,7 +6,7 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { createTestApp } from '../../support/app';
 import { withOwner } from '../../support/db';
-import { closeEventWithRoyalty } from './royalty-fixtures';
+import { closeEventWithRoyalty, confirmedRoyaltyPayout } from './royalty-fixtures';
 import type { TestPerson } from '../../support/fake-idp';
 import { createMediaWorld, ownerRows, type MediaWorld } from '../../support/media-fixtures';
 
@@ -194,6 +194,7 @@ describe('redevance de la plateforme (listRoyaltyLines … setRoyaltyContestDela
   describe('transitions', () => {
     it('valider (plateforme), rejeu idempotent, confirmer le paiement (prestataire) ; aucune écriture au grand livre', async () => {
       const a = await lineA();
+      const payout = await confirmedRoyaltyPayout(w, a);
       const counts = await ledgerCounts();
       const key = randomUUID();
       const validated = await post(w.platformAdmin, `/royalty-lines/${a}/validate`, {}, key);
@@ -204,9 +205,13 @@ describe('redevance de la plateforme (listRoyaltyLines … setRoyaltyContestDela
       expect(replay.body).toEqual(validated.body);
       expect((await audits('ROYALTY_LINE_VALIDATED', a)).length).toBe(1);
 
+      const payment = { paid_on: '2026-12-05', reference: 'VIR-2026-0001' };
+      // ADR-413 : sans le versement confirmé qui la paie, la ligne ne passe pas PAID.
+      const bare = await post(w.operatorAdminA, `/royalty-lines/${a}/confirm-payment`, payment);
+      expect([bare.status, bare.body.code]).toEqual([409, 'ROYALTY_PAYOUT_MISMATCH']);
       const paid = await post(w.operatorAdminA, `/royalty-lines/${a}/confirm-payment`, {
-        paid_on: '2026-12-05',
-        reference: 'VIR-2026-0001',
+        ...payment,
+        payout_id: payout,
       });
       expect(paid.status).toBe(200);
       expect(paid.body).toMatchObject({
@@ -353,6 +358,7 @@ describe('redevance de la plateforme (listRoyaltyLines … setRoyaltyContestDela
     it('les six écritures (valider, bloquer, débloquer, confirmer, contester, délai) laissent posting et journal_transaction inchangés (NFR-002)', async () => {
       const a = await lineA();
       const b = await lineA();
+      const payout = await confirmedRoyaltyPayout(w, a);
       const counts = await ledgerCounts();
       const steps: Array<[string, () => Promise<{ status: number }>]> = [
         ['valider', () => post(w.platformAdmin, `/royalty-lines/${a}/validate`, {})],
@@ -364,6 +370,7 @@ describe('redevance de la plateforme (listRoyaltyLines … setRoyaltyContestDela
             post(w.operatorAdminA, `/royalty-lines/${a}/confirm-payment`, {
               paid_on: '2026-12-05',
               reference: 'VIR-NFR002',
+              payout_id: payout,
             }),
         ],
         [

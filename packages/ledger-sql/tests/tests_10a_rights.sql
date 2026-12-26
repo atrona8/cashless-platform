@@ -37,9 +37,10 @@ VALUES (pg_temp.id('10f001'), 'SN', 100010, '2026-01-01', 'ORGANIZER');
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id, funds_holder, status)
 VALUES (pg_temp.id('10d001'), pg_temp.id('10a001'), pg_temp.id('10b001'), 'Événement A', 'XOF', 'Africa/Dakar',
         pg_temp.id('10f001'), 'ORGANIZER', 'LIVE');
+\ir _platform_party.sql
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id)
-VALUES (pg_temp.id('10cc01'), pg_temp.id('10a001'), 'EVENT', pg_temp.id('10d001'), 'XOF', pg_temp.id('10b001'),
-        pg_temp.id('10b001'));
+VALUES (pg_temp.id('10cc01'), pg_temp.id('10a001'), 'EVENT', pg_temp.id('10d001'), 'XOF', pg_temp.plt(),
+        pg_temp.plt());
 INSERT INTO wallet (id, operator_id, ledger_id, customer_id)
 VALUES (pg_temp.id('10cb01'), pg_temp.id('10a001'), pg_temp.id('10cc01'), pg_temp.id('10c001'));
 -- 10e001 : agent d'un autre numéro (appelle create_kyc_verification) ; 10e002 : agent titulaire (CL061).

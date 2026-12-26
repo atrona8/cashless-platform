@@ -4895,6 +4895,74 @@
   }
  },
  {
+  "id": "PLT-13",
+  "profil": "PLT",
+  "profil_nom": "Administrateur de la plateforme",
+  "role": "PLATFORM_ADMIN",
+  "titre": "Virements des PSP vers la banque",
+  "statut_v2": "nouveau",
+  "objectif": "Demander, suivre et approuver à deux l’enregistrement du virement net d’un PSP sur le compte bancaire de la plateforme (ADR-429).",
+  "vient_de": [
+   "Barre latérale"
+  ],
+  "mene_a": [
+   "COM-05"
+  ],
+  "regles": [
+   "Demande et approbation par deux PLATFORM_ADMIN différents ; l’auteur ne voit pas le bouton d’approbation et le serveur le refuse.",
+   "Le montant est le montant net reçu ; il est répété avant l’envoi et avant l’approbation.",
+   "Le solde de chaque PSP est celui de l’API (getPlatformCashPosition), jamais calculé à l’écran.",
+   "Événement ni En cours ni en Rapprochement : avertissement, l’exécution échouera."
+  ],
+  "changements_spec2": [
+   "Mission MU (WP11, 25/12/2026) : écran ajouté ; l’écran est servi par le code sans maquette."
+  ],
+  "url": "/[locale]/platform/psp-settlements",
+  "acces": "PLATFORM_ADMIN.",
+  "etats": [
+   "Choix du prestataire et de l’événement",
+   "Vide : aucun virement",
+   "Chargement ; erreur avec « Réessayer »",
+   "En attente, Exécuté, Échoué (motif), Refusé, Expiré",
+   "Reconnexion demandée"
+  ],
+  "actions": [
+   {
+    "action": "Demander un virement",
+    "cible": "En attente",
+    "condition": "compte PSP du grand livre"
+   },
+   {
+    "action": "Approuver",
+    "cible": "Exécuté ou Échoué",
+    "condition": "autre administrateur"
+   },
+   {
+    "action": "Refuser",
+    "cible": "Refusé",
+    "condition": "autre administrateur, note obligatoire"
+   }
+  ],
+  "erreurs": [
+   {
+    "code": "409 CONFLICT_STATE",
+    "cas": "Référence déjà enregistrée",
+    "message": "Refusé"
+   },
+   {
+    "code": "422 VALIDATION_FAILED",
+    "cas": "Format refusé",
+    "message": "Champ en erreur"
+   }
+  ],
+  "fichiers": {
+   "svg": null,
+   "png": null,
+   "html": null,
+   "note": "écran servi par le code sans maquette ; décrit par cette fiche seule (mission MU, WP11)"
+  }
+ },
+ {
   "id": "OPE-19",
   "profil": "OPE",
   "profil_nom": "Administrateur du prestataire",

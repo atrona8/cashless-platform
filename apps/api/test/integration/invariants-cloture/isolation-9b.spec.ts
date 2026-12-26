@@ -72,11 +72,10 @@ describe('balayage d’isolation des opérations de la mission 9b', () => {
         [a.op, a.ledger, account, marker],
       )
     )[0]!.id;
-    const m = await p.merchant(20_000);
-    const done = await p.batch([p.line(m, 5_000)]);
+    const done = await p.batch([p.line(await p.payee('PLATFORM', 20_000), 5_000)]);
     batch = done.id;
     payout = (await p.payoutsOf(batch))[0]!.id;
-    const open = await p.request([p.line(await p.merchant(9_000), 1_000)]);
+    const open = await p.request([p.line(await p.payee('LEGAL', 9_000), 1_000)]);
     pending = String(open.body.approval_request_id);
     stranger = await withOwner(async (db) =>
       createTestCustomer(db, p.w.ops.b).then((c) => ({

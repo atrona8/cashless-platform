@@ -1,5 +1,5 @@
 // Intégration : achat « Autre » au guichet (`createDeskTopup`, mission RS, WP08 ; FR-101 à FR-109, NFR-001 à
-// NFR-003 ; ADR-351, ADR-352, ADR-417). Événement `PLATFORM` ; le stockage des photos est le faux local, espionné.
+// NFR-003 ; ADR-351, ADR-352, ADR-417). Le stockage des photos est le faux local, espionné.
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import { Logger } from '@nestjs/common';
@@ -32,7 +32,7 @@ beforeAll(async () => {
     jest.spyOn(Logger.prototype, level).mockImplementation((...args: unknown[]) => {
       logged.push(JSON.stringify(args));
     });
-  c = await createCashWorld({ fundsModel: 'PLATFORM' });
+  c = await createCashWorld({ eventStaff: true });
   store = c.app.get<PhotoAccess>(PHOTO_ACCESS, { strict: false });
   put = jest.spyOn(store, 'put');
 }, 240_000);
@@ -427,24 +427,6 @@ describe('plafonds du prestataire sur les seuils', () => {
         .send({ [key]: over });
       expect(res.status).toBe(422);
       expect(JSON.stringify(res.body)).toContain(`operator.${key}_cap`);
-    }
-  });
-});
-
-describe('grand livre LEGACY', () => {
-  it('« Autre » : 409, rien d’écrit ni envoyé ; espèces inchangées', async () => {
-    const legacy = await createCashWorld();
-    try {
-      const spy = jest.spyOn(legacy.app.get<PhotoAccess>(PHOTO_ACCESS, { strict: false }), 'put');
-      const media = await legacy.fresh(legacy.batches.plain);
-      await legacy.activate(media);
-      const before = await legacy.counts();
-      const res = await legacy.topup(legacy.otherBody(media, 20000, { proof: photo() }));
-      expect([res.status, res.body.code]).toEqual([409, 'OTHER_PAYMENT_NOT_ALLOWED']);
-      expect(await legacy.counts()).toEqual(before);
-      expect(spy).not.toHaveBeenCalled();
-    } finally {
-      await legacy.close();
     }
   });
 });

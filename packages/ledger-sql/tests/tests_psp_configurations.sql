@@ -86,7 +86,10 @@ SELECT pg_temp.id(u), 'ORGANIZER_ADMIN', 'ORGANIZER', pg_temp.id(o), NULL
 CREATE TEMP TABLE k (name text PRIMARY KEY, id uuid NOT NULL);
 CREATE FUNCTION pg_temp.k(p text) RETURNS uuid LANGUAGE sql AS
   $$ SELECT id FROM k WHERE name = p $$;
--- Création sous la session d'un prestataire (a : A/e001 ; b : B/e011).
+-- Création sous la session d'un prestataire (a : A/e001 ; b : B/e011). Titulaire 'PLT' : la
+-- plateforme, seule à détenir les comptes PSP (ADR-407) ; create_psp_configuration ne le permet
+-- pas encore (OP-N237, mission HE) : insertion en préparation, comme platform-fixtures.ts.
+\ir _platform_party.sql
 CREATE FUNCTION pg_temp.mk(p_name text, p_org text, p_method text, p_provider text,
                            p_holder text, p_default boolean,
                            p_from timestamptz DEFAULT clock_timestamp() - interval '2 days',
@@ -94,6 +97,18 @@ CREATE FUNCTION pg_temp.mk(p_name text, p_org text, p_method text, p_provider te
                            p_actor text DEFAULT '37e001') RETURNS void LANGUAGE plpgsql AS $$
 DECLARE v_id uuid;
 BEGIN
+  IF p_holder = 'PLT' THEN
+    INSERT INTO psp_configuration (operator_id, organizer_id, method, provider, holder_party_id,
+      secret_ref, is_default, valid_from, valid_until, version, created_by, supersedes_id)
+    VALUES (current_setting('app.operator_id')::uuid, pg_temp.id(p_org), p_method, p_provider,
+      pg_temp.plt(), 'psp/' || pg_temp.plt() || '/' || p_name, p_default, p_from, p_until,
+      coalesce((SELECT version + 1 FROM psp_configuration
+                 WHERE psp_configuration_id = pg_temp.k(p_super)), 1),
+      pg_temp.id(p_actor), pg_temp.k(p_super))
+    RETURNING psp_configuration_id INTO v_id;
+    INSERT INTO k VALUES (p_name, v_id);
+    RETURN;
+  END IF;
   v_id := create_psp_configuration(pg_temp.id(p_org), p_method, p_provider, pg_temp.id(p_holder),
             'psp/' || pg_temp.id(p_holder) || '/' || p_name, p_default, p_from, p_until,
             pg_temp.id(p_actor), CASE WHEN p_super IS NULL THEN NULL ELSE pg_temp.k(p_super) END);
@@ -194,10 +209,10 @@ SELECT is((SELECT count(*)::int FROM pg_proc WHERE proname = 'fee_rule_guard' AN
   'fee_rule_guard reste SECURITY DEFINER avec search_path fixé');
 
 -- open_event_ledger : corps de 0008 sans la ligne L-ESP-A-RENDRE (0105, mission B) ; empreinte du
--- corps de 0106 (mission J, WP01 : branche PLATFORM) ;
+-- corps de 0147 (mission MU, WP07 : modèle unique) ;
 -- mode de sécurité inchangé : aucun compte A-PSP-*.
 SELECT is((SELECT md5(prosrc) FROM pg_proc WHERE proname = 'open_event_ledger'),
-  '01611d7533cd61d2fe427ea9376685b6', 'open_event_ledger : corps de 0106 (modèle des fonds PLATFORM)');
+  '9eb702043b5ee8dec8f0101d5547963f', 'open_event_ledger : corps de 0147 (modèle unique)');
 SELECT ok((SELECT NOT prosecdef AND proconfig = ARRAY['search_path=public'] FROM pg_proc
             WHERE proname = 'open_event_ledger'), 'open_event_ledger : toujours SECURITY INVOKER');
 SELECT is((SELECT count(*)::int FROM account a JOIN ledger l ON l.id = a.ledger_id
@@ -238,20 +253,20 @@ SELECT throws_ok(format($$INSERT INTO psp_configuration (operator_id, organizer_
 
 -- 3. Création, activation, suspension, réactivation, versions ---------------------------------------
 SELECT pg_temp.sa();
-SELECT pg_temp.mk('wave1', '37b001', 'WAVE', 'WAVE', '37b001', true);
+SELECT pg_temp.mk('wave1', '37b001', 'WAVE', 'WAVE', 'PLT', true);
 SELECT pg_temp.mk('wave_h2', '37b001', 'WAVE', 'WAVE', '37a001', false);
-SELECT pg_temp.mk('om1', '37b001', 'ORANGE_MONEY', 'ORANGE_MONEY', '37b001', true);
-SELECT pg_temp.mk('card1', '37b001', 'CARD', 'PAYDUNYA', '37b001', true);
-SELECT pg_temp.mk('card2', '37b001', 'CARD', 'STRIPE', '37b001', false);
-SELECT pg_temp.mk('draft1', '37b001', 'WAVE', 'WAVE', '37b001', false);
-SELECT pg_temp.mk('oth', '37b002', 'WAVE', 'WAVE', '37b001', false);
-SELECT pg_temp.mk('bwave', '37b002', 'WAVE', 'WAVE', '37b002', true,
+SELECT pg_temp.mk('om1', '37b001', 'ORANGE_MONEY', 'ORANGE_MONEY', 'PLT', true);
+SELECT pg_temp.mk('card1', '37b001', 'CARD', 'PAYDUNYA', 'PLT', true);
+SELECT pg_temp.mk('card2', '37b001', 'CARD', 'STRIPE', 'PLT', false);
+SELECT pg_temp.mk('draft1', '37b001', 'WAVE', 'WAVE', 'PLT', false);
+SELECT pg_temp.mk('oth', '37b002', 'WAVE', 'WAVE', 'PLT', false);
+SELECT pg_temp.mk('bwave', '37b002', 'WAVE', 'WAVE', 'PLT', true,
                   clock_timestamp() - interval '2 days', clock_timestamp() + interval '2 seconds');
-SELECT pg_temp.mk('exp', '37b001', 'ORANGE_MONEY', 'ORANGE_MONEY', '37b001', false,
+SELECT pg_temp.mk('exp', '37b001', 'ORANGE_MONEY', 'ORANGE_MONEY', 'PLT', false,
                   clock_timestamp() - interval '2 days', clock_timestamp() + interval '2 seconds');
-SELECT is((SELECT status || ':' || version FROM psp_configuration WHERE psp_configuration_id = pg_temp.k('wave1')),
+SELECT is((SELECT status || ':' || version FROM psp_configuration WHERE psp_configuration_id = pg_temp.k('wave_h2')),
   'DRAFT:1', 'création : brouillon, version 1');
-SELECT is((SELECT created_by FROM psp_configuration WHERE psp_configuration_id = pg_temp.k('wave1')),
+SELECT is((SELECT created_by FROM psp_configuration WHERE psp_configuration_id = pg_temp.k('wave_h2')),
   pg_temp.id('37e001'), 'création : created_by = l''auteur');
 
 -- Création : refus.
@@ -347,7 +362,7 @@ SELECT is((SELECT status || '|' || compliance_ref FROM psp_configuration
   'réactivation : la référence de conformité est conservée');
 
 -- Défaut unique.
-SELECT pg_temp.mk('wave_dup', '37b001', 'WAVE', 'WAVE', '37b001', true);
+SELECT pg_temp.mk('wave_dup', '37b001', 'WAVE', 'WAVE', 'PLT', true);
 SELECT pg_temp.fee('wave_dup');
 SELECT pg_temp.preq('3a0030', 'wave_dup');
 SELECT is(pg_temp.act('wave_dup', '3a0030'), 'CL029', 'deuxième défaut actif pour (organisateur, moyen) : CL029');
@@ -360,7 +375,7 @@ SELECT throws_ok(format($$INSERT INTO psp_configuration (operator_id, organizer_
   '23505', NULL, 'index unique : deux défauts ACTIVE en écriture directe refusés');
 
 -- Versions : la nouvelle suspend l'ancienne.
-SELECT pg_temp.mk('wave2', '37b001', 'WAVE', 'WAVE', '37b001', true,
+SELECT pg_temp.mk('wave2', '37b001', 'WAVE', 'WAVE', 'PLT', true,
                   clock_timestamp() - interval '2 days', NULL, 'wave1');
 SELECT is((SELECT version FROM psp_configuration WHERE psp_configuration_id = pg_temp.k('wave2')), 2,
   'nouvelle version : numéro = ancienne + 1');
@@ -383,6 +398,12 @@ SELECT is(pg_temp.st('wave1') || '/' || pg_temp.st('wave2'), 'SUSPENDED/ACTIVE',
   'ancienne version SUSPENDED, nouvelle ACTIVE');
 SELECT pg_temp.preq('3a0042', 'wave1');
 SELECT is(pg_temp.act('wave1', '3a0042'), 'CL029', 'réactivation d''une version remplacée : refusée');
+
+-- La fonction numérote elle aussi la version suivante.
+SELECT pg_temp.mk('wave_h3', '37b001', 'WAVE', 'WAVE', '37a001', false,
+                  clock_timestamp() - interval '2 days', NULL, 'wave_h2');
+SELECT is((SELECT version FROM psp_configuration WHERE psp_configuration_id = pg_temp.k('wave_h3')), 2,
+  'create_psp_configuration : version suivante = ancienne + 1');
 
 -- Immuabilité et suppression (propriétaire).
 SELECT is(pg_temp.code(format('UPDATE psp_configuration SET secret_ref = %L WHERE psp_configuration_id = %L',
@@ -432,7 +453,7 @@ SELECT is(pg_temp.code(format($$INSERT INTO event_psp_selection (event_id, metho
     selected_by, operator_id) VALUES (%L, 'WAVE', %L, %L, %L)$$, pg_temp.id('37d001'), pg_temp.k('om1'),
     pg_temp.id('37f101'), pg_temp.id('37a001'))), 'CL001', 'déclencheur : configuration d''un autre moyen');
 SELECT is(pg_temp.code(format($$INSERT INTO event_psp_selection (event_id, method, psp_configuration_id,
-    selected_by, operator_id) VALUES (%L, 'WAVE', %L, %L, %L)$$, pg_temp.id('37d002'), pg_temp.k('wave2'),
+    selected_by, operator_id) VALUES (%L, 'WAVE', %L, %L, %L)$$, pg_temp.id('37d002'), pg_temp.k('wave_h2'),
     pg_temp.id('37f101'), pg_temp.id('37a001'))), 'CL001',
   'déclencheur : titulaire différent du détenteur des fonds du grand livre');
 SELECT is(pg_temp.code(format($$INSERT INTO event_psp_selection (event_id, method, psp_configuration_id,
@@ -527,17 +548,17 @@ BEGIN
 EXCEPTION WHEN OTHERS THEN RETURN SQLSTATE; END $$;
 -- 1. choix valide
 SELECT is(pg_temp.res('37d001', 'WAVE'),
-  pg_temp.k('wave2') || '|WAVE|' || pg_temp.id('37b001') || '|true', 'résolution : choix valide');
+  pg_temp.k('wave2') || '|WAVE|' || pg_temp.plt() || '|true', 'résolution : choix valide');
 -- 2. défaut valide
 SELECT is(pg_temp.res('37d001', 'ORANGE_MONEY'),
-  pg_temp.k('om1') || '|ORANGE_MONEY|' || pg_temp.id('37b001') || '|false', 'résolution : défaut valide');
+  pg_temp.k('om1') || '|ORANGE_MONEY|' || pg_temp.plt() || '|false', 'résolution : défaut valide');
 SELECT is(pg_temp.res('37d001', 'CARD'),
-  pg_temp.k('card1') || '|PAYDUNYA|' || pg_temp.id('37b001') || '|false', 'résolution : défaut CARD');
+  pg_temp.k('card1') || '|PAYDUNYA|' || pg_temp.plt() || '|false', 'résolution : défaut CARD');
 -- 3. choix suspendu : refus, pas de repli sur le défaut CARD (card1, actif et valide)
 SELECT lives_ok(format($$SELECT set_event_psp_selection(%L, 'CARD', %L, %L)$$, pg_temp.id('37d001'),
     pg_temp.k('card2'), pg_temp.id('37f101')), 'choix CARD (STRIPE) sur l''événement 1');
 SELECT is(pg_temp.res('37d001', 'CARD'),
-  pg_temp.k('card2') || '|STRIPE|' || pg_temp.id('37b001') || '|true', 'résolution : le choix prime sur le défaut');
+  pg_temp.k('card2') || '|STRIPE|' || pg_temp.plt() || '|true', 'résolution : le choix prime sur le défaut');
 SELECT pg_temp.preq('3a0060', 'card2', 1, 'SUSPENDED', NULL);
 SELECT pg_temp.sa();
 SELECT lives_ok(format('SELECT activate_psp_configuration(%L, %L)', pg_temp.k('card2'), pg_temp.id('3a0060')),
@@ -546,8 +567,15 @@ SELECT is(pg_temp.res('37d001', 'CARD'), 'CL042', 'choix suspendu : refus CL042,
 SELECT is(pg_temp.st('card1'), 'ACTIVE', 'le défaut CARD est pourtant actif et valide');
 -- 4. défaut expiré
 SELECT is(pg_temp.res('37d005', 'WAVE'), 'CL042', 'défaut expiré (valid_until passé) : CL042');
--- 5. titulaire différent du détenteur des fonds (événement 2 : détenteur = prestataire)
-SELECT is(pg_temp.res('37d002', 'WAVE'), 'CL042',
+-- 5. titulaire différent du détenteur des fonds (la plateforme) : défaut ORANGE_MONEY de
+-- l'organisateur, à la place du défaut de la plateforme suspendu.
+SELECT pg_temp.preq('3a0070', 'om1', 1, 'SUSPENDED', NULL);
+SELECT pg_temp.sa();
+SELECT activate_psp_configuration(pg_temp.k('om1'), pg_temp.id('3a0070'));
+SELECT pg_temp.mk('om_org', '37b001', 'ORANGE_MONEY', 'ORANGE_MONEY', '37b001', true);
+SELECT pg_temp.quick('om_org', '3a0071');
+SELECT pg_temp.sa();
+SELECT is(pg_temp.res('37d001', 'ORANGE_MONEY'), 'CL042',
   'titulaire du défaut différent du détenteur des fonds : CL042');
 -- 6. configuration d'un autre organisateur (événement 5 est de b002 ; défaut CARD est de b001)
 SELECT is(pg_temp.res('37d005', 'CARD'), 'CL042', 'défaut d''un autre organisateur : non utilisé, CL042');
@@ -555,13 +583,12 @@ SELECT is(pg_temp.res('37d005', 'CARD'), 'CL042', 'défaut d''un autre organisat
 SELECT is(pg_temp.res('37d005', 'ORANGE_MONEY'), 'CL042', 'moyen sans choix ni défaut : CL042');
 SELECT is(pg_temp.res('37d006', 'WAVE'), 'CL042', 'événement sans grand livre : CL042');
 SELECT is(pg_temp.res('37d001', 'BITCOIN'), 'CL001', 'moyen inconnu : CL001');
--- Choix dont le titulaire a changé depuis : le grand livre ne change pas, mais la résolution refuse
--- tout titulaire différent (simulé en changeant le détenteur des fonds du grand livre).
-UPDATE ledger SET funds_holder_id = pg_temp.id('37b002') WHERE scope_id = pg_temp.id('37d004');
-SELECT is(pg_temp.res('37d004', 'WAVE'), 'CL042', 'choix valide dont le titulaire ne correspond plus : CL042');
-UPDATE ledger SET funds_holder_id = pg_temp.id('37b001') WHERE scope_id = pg_temp.id('37d004');
+-- Le titulaire d'un choix ne peut plus diverger après coup : le détenteur des fonds du grand livre
+-- ne change pas (0146), la résolution reste valide.
+SELECT is(pg_temp.code(format('UPDATE ledger SET funds_holder_id = %L WHERE scope_id = %L',
+    pg_temp.id('37b002'), pg_temp.id('37d004'))), 'CL001', 'détenteur des fonds du grand livre : non modifiable');
 SELECT is(pg_temp.res('37d004', 'WAVE'),
-  pg_temp.k('wave2') || '|WAVE|' || pg_temp.id('37b001') || '|true', 'titulaire rétabli : résolution à nouveau valide');
+  pg_temp.k('wave2') || '|WAVE|' || pg_temp.plt() || '|true', 'choix toujours résolu');
 -- La résolution ne rend pas secret_ref.
 SELECT is((SELECT array_agg(a.attname ORDER BY a.attnum) FROM pg_proc p, unnest(p.proargnames, p.proargmodes) WITH ORDINALITY u(attname, m, attnum)
             CROSS JOIN LATERAL (SELECT u.attname, u.attnum) a
@@ -575,7 +602,7 @@ SELECT is((SELECT count(*)::int FROM psp_webhook_context(pg_temp.id('3f0000'))),
   'psp_webhook_context : identifiant inconnu -> zéro ligne');
 SELECT is((SELECT status || '|' || currently_valid || '|' || secret_ref || '|' || operator_id
              FROM psp_webhook_context(pg_temp.k('wave1'))),
-  'SUSPENDED|true|psp/' || pg_temp.id('37b001') || '/wave1|' || pg_temp.id('37a001'),
+  'SUSPENDED|true|psp/' || pg_temp.plt() || '/wave1|' || pg_temp.id('37a001'),
   'psp_webhook_context : suspendue -> SUSPENDED, secret_ref et prestataire rendus');
 SELECT is((SELECT currently_valid FROM psp_webhook_context(pg_temp.k('bwave'))), false,
   'psp_webhook_context : hors dates -> currently_valid faux');
@@ -583,9 +610,9 @@ SELECT is((SELECT provider || '|' || method FROM psp_webhook_context(pg_temp.k('
   'psp_webhook_context : fournisseur et moyen');
 -- psp_configuration_secret_ref.
 SELECT pg_temp.sa();
-SELECT is(psp_configuration_secret_ref(pg_temp.k('wave2')), 'psp/' || pg_temp.id('37b001') || '/wave2',
+SELECT is(psp_configuration_secret_ref(pg_temp.k('wave2')), 'psp/' || pg_temp.plt() || '/wave2',
   'secret_ref d''une configuration active');
-SELECT is(psp_configuration_secret_ref(pg_temp.k('wave1')), 'psp/' || pg_temp.id('37b001') || '/wave1',
+SELECT is(psp_configuration_secret_ref(pg_temp.k('wave1')), 'psp/' || pg_temp.plt() || '/wave1',
   'secret_ref d''une configuration suspendue (recharges PENDING)');
 SELECT is(pg_temp.code(format('SELECT psp_configuration_secret_ref(%L)', pg_temp.k('draft1'))), 'P0002',
   'secret_ref d''un brouillon : P0002');
@@ -608,8 +635,8 @@ SELECT is((SELECT bool_and(a.family = 'ASSET' AND a.normal_side = 'D' AND a.hot 
             WHERE l.scope_id = pg_temp.id('37d003') AND a.purpose = 'PSP'), true,
   'comptes A-PSP-* : ASSET, côté D, chaud, négatif permis, titulaire = détenteur des fonds');
 SELECT is((SELECT count(*)::int FROM account a JOIN ledger l ON l.id = a.ledger_id
-            WHERE l.scope_id = pg_temp.id('37d003') AND a.purpose <> 'PSP'), 27,
-  'open_psp_accounts ne crée aucun autre compte (les 27 de open_event_ledger restent)');
+            WHERE l.scope_id = pg_temp.id('37d003') AND a.purpose <> 'PSP'), 28,
+  'open_psp_accounts ne crée aucun autre compte (les 28 de open_event_ledger restent)');
 SELECT is(pg_temp.code(format('SELECT open_psp_accounts(%L)', (SELECT id FROM ledger WHERE scope_id = pg_temp.id('37d011')))),
   'P0002', 'open_psp_accounts : grand livre d''un autre prestataire -> P0002');
 SELECT is(pg_temp.code(format('SELECT open_psp_accounts(%L)', pg_temp.id('3f0000'))), 'P0002',

@@ -1,10 +1,9 @@
-// Préparation de la clôture pour les rejeux du scénario par le moteur (`replay.spec.ts`, `api-config-replay.spec.ts`) :
-// depuis la mission versements-rapprochements-cloture, les passages de statut exigent des conditions réelles (aucune
-// session de caisse ouverte vers RECONCILING, comptes PSP rapprochés vers SETTLING, étapes de clôture faites vers
-// CLOSED). Le moteur écrit déjà les transactions de T30 à T32 et T41 à T43, dans l'ordre du scénario (frais, puis
-// casse) ; la base exige l'ordre des étapes (casse d'abord) : on garde les transactions écrites et, juste avant CLOSED,
-// on enregistre les six étapes dans l'ordre par `record_closing_step` (la fonction de la base, aucune condition n'est
-// contournée ni affaiblie), chacune avec sa transaction.
+// Préparation de la clôture pour les rejeux du scénario par le moteur (`replay.spec.ts`,
+// `api-config-replay.spec.ts`) : les passages de statut exigent des conditions réelles (aucune
+// session de caisse ouverte vers RECONCILING, comptes PSP rapprochés vers SETTLING, étapes de
+// clôture faites vers CLOSED). Chaque étape est enregistrée par `record_closing_step` juste après
+// son écriture, dans l'ordre du scénario, qui est l'ordre de clôture (ADR-309) : la base refuserait
+// tout autre ordre.
 import type { TenantTx } from '../../src/db/tenant-tx';
 import type { EventStatus } from '../../src/ledger/status-matrix';
 import { withOwner } from '../support/db';
@@ -12,37 +11,16 @@ import type { ScenarioFixture } from './fixture';
 
 /** Étape de clôture enregistrée après la transaction n° du scénario. */
 const STEP_AFTER: Record<number, string> = {
-  30: 'PITCH_FEES',
-  31: 'OPERATOR_FEE',
-  32: 'PLATFORM_FEE',
-  41: 'BREAKAGE',
-  42: 'DEPOSIT_FORFEIT',
-  43: 'PROMO_EXPIRY',
+  30: 'BREAKAGE',
+  31: 'DEPOSIT_FORFEIT',
+  32: 'PROMO_EXPIRY',
+  33: 'PITCH_FEES',
+  34: 'OPERATOR_FEE',
+  35: 'PLATFORM_FEE',
 };
-/** Ordre de clôture (migration 0104) : la casse d'abord. */
-const ORDER = [
-  'BREAKAGE',
-  'DEPOSIT_FORFEIT',
-  'PROMO_EXPIRY',
-  'PITCH_FEES',
-  'OPERATOR_FEE',
-  'PLATFORM_FEE',
-] as const;
 
 export function closingPrep(fx: ScenarioFixture, tx: TenantTx) {
-  const written = new Map<string, string>();
   const operator = fx.parties.OPE;
-  const record = (step: string, status: 'DONE' | 'NOT_APPLICABLE', txIds: string[]) =>
-    tx.run(operator, (client) =>
-      client.query('SELECT record_closing_step($1, $2, $3, $4::uuid[], $5::jsonb, $6)', [
-        fx.eventId,
-        step,
-        status,
-        txIds,
-        '{}',
-        fx.users.author,
-      ]),
-    );
   return {
     /** À appeler avant un passage de statut (mission 6 : sessions fermées ; relevés PSP en accord). */
     async beforeStatus(status: EventStatus): Promise<void> {
@@ -77,14 +55,20 @@ export function closingPrep(fx: ScenarioFixture, tx: TenantTx) {
           ),
         );
     },
-    /** À appeler après l'écriture de la transaction n° `no` (T30 à T32 et T41 à T43) : la garde pour `beforeClosed`. */
+    /** À appeler après l'écriture de la transaction n° `no` : enregistre son étape de clôture. */
     async afterStep(no: number, transactionId: string): Promise<void> {
       const step = STEP_AFTER[no];
-      if (step) written.set(step, transactionId);
-    },
-    /** Avant CLOSED : les six étapes, dans l'ordre, chacune avec la transaction du scénario. */
-    async beforeClosed(): Promise<void> {
-      for (const step of ORDER) await record(step, 'DONE', [written.get(step)!]);
+      if (!step) return;
+      await tx.run(operator, (client) =>
+        client.query('SELECT record_closing_step($1, $2, $3, $4::uuid[], $5::jsonb, $6)', [
+          fx.eventId,
+          step,
+          'DONE',
+          [transactionId],
+          '{}',
+          fx.users.author,
+        ]),
+      );
     },
   };
 }

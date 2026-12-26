@@ -270,6 +270,7 @@
   "action.PAYOUT_VALIDATED": "Pago validado",
   "action.PAYOUT_VIEWED": "Pago consultado por la plataforma",
   "action.PSP_SECRET_STORED": "Secreto de PSP guardado en la caja fuerte",
+  "action.PSP_SETTLEMENT_REQUESTED": "Transferencia de PSP solicitada",
   "action.PROFILE_VIEWED": "Perfil consultado",
   "action.PROFILE_PHOTO_VIEWED": "Foto de perfil consultada",
   "action.RECEIPT_VIEWED": "Foto del recibo consultada"

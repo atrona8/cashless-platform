@@ -110,6 +110,9 @@ const TABLE: [string, ProblemCode, number][] = [
   ['CL100', 'CLOSED_DAY_LOCKED', 409],
   ['CL101', 'ROYALTY_PAYOUT_MISMATCH', 409],
   ['CL102', 'CONFLICT_STATE', 409],
+  // Mission MU (0148) : virement PSP.
+  ['CL103', 'CONFLICT_STATE', 409],
+  ['CL104', 'CONFLICT_STATE', 409],
   ['P0002', 'NOT_FOUND', 404],
   ['42501', 'DEVICE_REVOKED', 403],
   ['P0001', 'INTERNAL_ERROR', 500],

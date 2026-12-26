@@ -56,10 +56,10 @@ const payout = (over: object) => ({
   ...over,
 });
 
-const serve = (rows: object[], model = 'PLATFORM') =>
+const serve = (rows: object[]) =>
   routeGet(get, {
     listRoyaltyLines: page([line]),
-    getEvent: { ...EVENT, funds_model: model },
+    getEvent: EVENT,
     listPayouts: page(rows),
   });
 
@@ -135,15 +135,4 @@ test('lecture de l’événement en échec : rien ne part sans savoir', async ()
   const dialog = await openAndFill();
   await waitFor(() => expect(within(dialog).getByRole('alert')).toBeInTheDocument());
   expect(send(dialog)).toBeDisabled();
-});
-
-test('événement ancien : aucun versement demandé ni envoyé', async () => {
-  serve([], 'LEGACY');
-  post.mockResolvedValue({ ...line, status: 'PAID' });
-  const dialog = await openAndFill();
-  await waitFor(() => expect(send(dialog)).toBeEnabled());
-  expect(within(dialog).queryByRole('combobox')).not.toBeInTheDocument();
-  await userEvent.click(send(dialog));
-  expect(post.mock.calls[0]![2]).toEqual({ paid_on: '2026-12-07', reference: 'VIR-1' });
-  expect(get.mock.calls.some((c) => c[0] === 'listPayouts')).toBe(false);
 });

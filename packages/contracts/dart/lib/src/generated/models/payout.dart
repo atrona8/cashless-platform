@@ -69,7 +69,7 @@ class Payout {
   @JsonKey(name: 'blocked_reason')
   final String? blockedReason;
 
-  /// Numéro de la dernière saisie du résultat (modèle `PLATFORM`, ADR-418), absent avant toute saisie. Tant que.
+  /// Numéro de la dernière saisie du résultat (ADR-418), absent avant toute saisie. Tant que.
   /// la saisie n'est pas validée (`INITIATED`), `external_reference` (payé) ou `failure_reason` (échec) la porte.
   /// `validatePayoutResult` et `rejectPayoutResult` le renvoient.
   ///

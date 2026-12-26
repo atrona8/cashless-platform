@@ -104,9 +104,6 @@ export function eventDto(
   for (const key of READ_ONLY)
     dto[key] = typeof row[key] === 'string' ? (row[key] as string).trim() : row[key];
   for (const key of UPDATE_KEYS) dto[key] = jsonValue(row[key]);
-  // Modèle des fonds (ADR-313) : lu seulement, jamais accepté par l'API ; tout événement créé par
-  // l'API est PLATFORM.
-  if (typeof row.funds_model === 'string') dto.funds_model = row.funds_model;
   dto.ledger_id = ledgerId;
   dto.config_version_id = configVersionId;
   return dto;

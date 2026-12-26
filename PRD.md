@@ -814,12 +814,14 @@ OP-N46, OP-N50 et OP-N54 proposées par l'agent et confirmées par le porteur le
   l'inventaire de RS (49 lignes, lots `L0` à `L20`), dont vendeurs habilités par point de vente, QR à 60 s, partage de la casse du
   prestataire, règles de frais non appliquées refusées, destruction programmée des clés, écritures manuelles à deux personnes.
   Après MU et avant PE, les changements du collaborateur venant ensuite (ordre du porteur du 24/12/2026) ; bornes et alignements qui affaiblissent la sécurité soumis au porteur avant le code.
-- MU. Modèle d'argent unique : retrait de `LEGACY`, scénario de référence réécrit, schéma consolidé (ADR-407, ADR-400). Décisions
-  du 24/12/2026 : `funds_model` retiré du contrat d'API dans la mission (ADR-428) ; **virement d'un PSP vers la banque de la
+- MU. Modèle d'argent unique (**implémentée le 25/12/2026, non fusionnée**) : ancien modèle retiré, scénario de référence réécrit, schéma consolidé (ADR-407, ADR-400). Décisions
+  du 24/12/2026 : le champ du modèle de fonds retiré du contrat d'API dans la mission (ADR-428) ; **virement d'un PSP vers la banque de la
   plateforme** enregistré par deux administrateurs de la plateforme, avec montant net et référence bancaire, jamais au-delà du
-  solde du PSP (ADR-429, ADR-430, OP-N387) : sans lui, l'argent d'une carte ne peut pas être versé au prestataire.
+  solde du PSP (ADR-429, ADR-430, OP-N387) : sans lui, l'argent d'une carte ne pouvait pas être versé au prestataire.
   Le justificatif d'un versement refait après un échec garde son détail par partie (ADR-431). La suspension d'une
   configuration PSP de la plateforme, impossible aujourd'hui par l'API, est portée par la mission HE (ADR-432, OP-N392).
+  À décider avant le premier événement réel : correction d'un virement mal saisi ou reçu trop tard (OP-N395, OP-N397), identités
+  données par l'API à la base (OP-N393), solde du PSP en plusieurs devises (OP-N398).
 - RV. Revue v3 : publication et contrat négocié, hors ligne par événement, et tous les changements du contrat d'API de l'audit.
 - HE. Hébergement et production : dettes de sécurité levées, second facteur, reprise en 1 heure, alertes, guide d'exploitation.
   Obligatoire avant tout argent réel.
@@ -859,7 +861,7 @@ ADR des patchs renumérotés 243 à 306. Puis :
   organisateurs et commerçants hors système (question au juriste : le prestataire redevient intermédiaire) ;
 - C. Guichet sans PSP (`createDeskTopup`, moyen « Autre ») ; **cadrage du porteur du 11/12/2026** (mission
   `guichet-deux-detenteurs-01M9K9KD`) : deux détenteurs, `A-DETENTEUR`, G9 et compensation retirés (remplacés par ADR-313,
-  modèle `PLATFORM` seul, `LEGACY` inchangé) ; moyen « Autre » en ligne seulement, preuve au-delà de 10 000 (photo du reçu
+  modèle `PLATFORM` seul) ; moyen « Autre » en ligne seulement, preuve au-delà de 10 000 (photo du reçu
   chiffrée effacée 90 jours après le rapprochement, ou 4 derniers caractères), superviseur au-delà de 50 000 ; fermeture
   de caisse par moyen, totaux « Autre » dans la dette du guichet avec les espèces, soldée par le dépôt élargi à tout
   moyen ; rapprochement des relevés « Autre » achat par achat, perte confirmée à deux ; `createCashTopup` retirée du

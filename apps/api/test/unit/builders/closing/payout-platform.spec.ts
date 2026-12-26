@@ -7,7 +7,7 @@ import { BuildError, type BuildContext } from '../../../../src/ledger/types';
 import { coded, command, scenarioConfig } from '../support/scenario-lines';
 
 const PAYOUT_BATCH_NO = 1;
-const ctx: BuildContext = { config: scenarioConfig(), fundsModel: 'PLATFORM' };
+const ctx: BuildContext = { config: scenarioConfig() };
 
 describe('PAYOUT_INITIATED en modèle PLATFORM', () => {
   it('une ligne de débit par droit soldé, crédit du total sur L-VERS-ENCOURS', () => {

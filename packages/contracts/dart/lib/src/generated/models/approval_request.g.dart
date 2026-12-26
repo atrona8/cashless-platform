@@ -80,6 +80,7 @@ const _$ApprovalActionEnumMap = {
   ApprovalAction.eventClose: 'EVENT_CLOSE',
   ApprovalAction.offlineLimitsChange: 'OFFLINE_LIMITS_CHANGE',
   ApprovalAction.otherPaymentLoss: 'OTHER_PAYMENT_LOSS',
+  ApprovalAction.pspSettlement: 'PSP_SETTLEMENT',
 };
 
 const _$ApprovalRequestStatusEnumMap = {

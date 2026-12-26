@@ -270,6 +270,7 @@
   "action.PAYOUT_VALIDATED": "Versement validé",
   "action.PAYOUT_VIEWED": "Versement consulté par la plateforme",
   "action.PSP_SECRET_STORED": "Secret PSP déposé dans le coffre",
+  "action.PSP_SETTLEMENT_REQUESTED": "Virement PSP demandé",
   "action.PROFILE_VIEWED": "Profil consulté",
   "action.PROFILE_PHOTO_VIEWED": "Photo de profil consultée",
   "action.RECEIPT_VIEWED": "Photo du reçu consultée"

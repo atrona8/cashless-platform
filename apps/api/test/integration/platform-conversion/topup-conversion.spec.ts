@@ -1,5 +1,5 @@
 // Intégration (mission J, WP05 ; FR-002, FR-003, FR-004, NFR-003, SC-001) : en modèle PLATFORM, les achats d'UV
-// passent par `C-CONVERSION` dans la même transaction ; en LEGACY, les lignes sont celles d'avant.
+// passent par `C-CONVERSION` dans la même transaction.
 import { randomUUID } from 'node:crypto';
 import { MyWalletStatementService } from '../../../src/statements/my-wallet-statement.service';
 import type { LedgerCommand } from '../../../src/ledger/types';
@@ -152,25 +152,6 @@ describe('achats d’UV par C-CONVERSION (modèle PLATFORM)', () => {
       ]),
     ).toBe(1);
     expect(await x.balance(x.p.ledgerId, 'C-CONVERSION')).toBe(0n);
-  });
-
-  it('même parcours sur un grand livre LEGACY : lignes d’avant, aucun C-CONVERSION', async () => {
-    const wallet = await x.wallet({ legacy: true });
-    const topup = await x.pw.topup({ method: 'WAVE', amount: 20_000, wallet });
-    await x.pw.pay(topup.row, { paymentRef: 'pay-legacy-1' });
-    const tx = only(await x.pw.transactions(topup.row.topupId));
-    const lines = await x.lines(tx.id);
-    expect(lines.some((l) => l.code === 'C-CONVERSION')).toBe(false);
-    expect(lines.some((l) => l.purpose === 'WALLET_PAID' && BigInt(l.amount) < 0n)).toBe(true);
-    expect(lines.find((l) => l.code === 'A-PSP-WAVE' && BigInt(l.amount) > 0n)!.amount).toBe(
-      '20000',
-    );
-    // Aucun compte C-CONVERSION dans un grand livre LEGACY.
-    expect(
-      await x.pw.count(`SELECT 1 FROM account WHERE ledger_id = $1 AND code = 'C-CONVERSION'`, [
-        x.pw.ev.ledgerId,
-      ]),
-    ).toBe(0);
   });
 
   it('la base refuse un TOPUP PLATFORM sans conversion ou dont C-CONVERSION n’est pas soldé', async () => {

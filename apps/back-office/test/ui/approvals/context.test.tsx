@@ -73,9 +73,9 @@ describe('contexte avant la décision', () => {
 });
 
 describe('textes d effet', () => {
-  it('30 actions, chacune avec un texte fr et en d une phrase courte', () => {
+  it('31 actions, chacune avec un texte fr et en d une phrase courte', () => {
     const keys = Object.values(EFFECT_KEYS);
-    expect(keys).toHaveLength(30);
+    expect(keys).toHaveLength(31);
     for (const k of keys) {
       for (const m of [fr, en] as Record<string, string>[]) {
         const text = m[k] ?? '';

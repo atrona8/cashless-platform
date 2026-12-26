@@ -63,3 +63,29 @@ export async function closeEventWithRoyalty(
   ]);
   return { eventId, eventName, lineId: rows[0]?.id ?? null };
 }
+
+/**
+ * Versement de la redevance confirmé à la plateforme pour l'événement de la ligne (ADR-413) : posé
+ * par le propriétaire, triggers coupés, sans écriture au grand livre. Le parcours réel (lot, saisie,
+ * validation) est prouvé dans `payouts/payout-schedule.spec.ts`. Rend l'identifiant du versement.
+ */
+export async function confirmedRoyaltyPayout(w: MediaWorld, lineId: string): Promise<string> {
+  return withOwner(async (db) => {
+    await db.query('BEGIN');
+    await db.query("SET LOCAL session_replication_role = 'replica'");
+    const { rows } = await db.query<{ id: string }>(
+      `INSERT INTO payout (operator_id, ledger_id, beneficiary_id, amount, method, status, msisdn,
+                           external_ref, initiated_by, approved_by, initiated_tx_id, settled_tx_id,
+                           settled_at, confirmed_by, confirmed_at)
+       SELECT r.operator_id, l.id, l.funds_holder_id, r.amount_ttc, 'WAVE', 'CONFIRMED',
+              '+221770000001', 'RED-TEST', $2, $3, gen_random_uuid(), gen_random_uuid(), now(),
+              $4, now()
+         FROM royalty_line r JOIN ledger l ON l.scope_type = 'EVENT' AND l.scope_id = r.event_id
+        WHERE r.id = $1
+       RETURNING id`,
+      [lineId, w.operatorAdminA.userId, w.organizerAdminA.userId, w.platformAdmin.userId],
+    );
+    await db.query('COMMIT');
+    return rows[0]!.id;
+  });
+}

@@ -1,5 +1,5 @@
 // FR-022, FR-024, C-007 : relevés des parties (route 16). Le festival de référence est rejoué en entier par le moteur
-// (T1 à T48) ; les relevés de l'organisateur, du prestataire et de la plateforme égalent, ligne à ligne, les soldes
+// (T1 à T41) ; les relevés de l'organisateur, du prestataire et de la plateforme égalent, ligne à ligne, les soldes
 // `L-ORG-*`, `L-OPE-*` et `L-PLT-*` de `scenario_reference.json` (`expected.after_closing`).
 import { Csv, type CsvColumn } from '../../../src/common/csv';
 import {

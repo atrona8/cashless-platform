@@ -9,6 +9,7 @@
     "reset-db": "bash scripts/reset-db.sh",
     "test:pgtap": "bash scripts/test-pgtap.sh",
     "check:generated": "bash scripts/check-generated.sh",
+    "check:schema": "bash scripts/check-schema.sh",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {

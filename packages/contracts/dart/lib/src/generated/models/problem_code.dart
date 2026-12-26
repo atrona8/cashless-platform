@@ -166,8 +166,8 @@ import 'package:json_annotation/json_annotation.dart';
 ///   (code faux, expiré, annulé, épuisé, inconnu ou compte non activable) (mission E).
 /// - `USER_HAS_OTHER_MANAGERS` (403) : désactivation refusée, la personne a des rôles hors de la gestion de.
 ///   l'appelant ; ces rôles ne sont pas listés (mission E).
-/// - `OTHER_PAYMENT_NOT_ALLOWED` (409, `CL093`) : paiement « Autre » refusé (grand livre `LEGACY`, source hors.
-///   ligne ou passerelle) (mission C, ADR-351).
+/// - `OTHER_PAYMENT_NOT_ALLOWED` (409, `CL093`) : paiement « Autre » refusé (source hors ligne ou.
+///   passerelle) (mission C, ADR-351).
 /// - `OTHER_PAYMENT_PROOF_REQUIRED` (422, `CL094`) : preuve du paiement « Autre » exigée au-delà du seuil de.
 ///   preuve (mission C).
 /// - `OTHER_COUNT_MISSING` (409, `CL096`) : fermeture refusée, un moyen « Autre » utilisé n'a pas de total.

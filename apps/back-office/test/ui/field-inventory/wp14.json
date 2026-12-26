@@ -459,15 +459,6 @@
     "justification": null
   },
   {
-    "screen": "finance.payouts",
-    "file": "src/features/finance/payouts-tab.tsx",
-    "field": "status",
-    "nature": "énumération",
-    "control": "liste",
-    "source": "listPayouts",
-    "justification": null
-  },
-  {
     "screen": "finance.cash",
     "file": "src/features/finance/cash-tab.tsx",
     "field": "status",

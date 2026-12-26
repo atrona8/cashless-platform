@@ -182,16 +182,14 @@ export function RoyaltyPaymentDialog({
     queryFn: () =>
       bffGet<Ok<'getEvent'>>('getEvent', { operator_id: operatorId, event_id: line.event_id }),
   });
-  const linked = event.data?.funds_model === 'PLATFORM';
-  // Tant que le modèle de l'événement n'est pas lu, rien ne part.
-  const valid =
-    paidOn !== '' && ref.length >= 1 && event.data !== undefined && (!linked || payoutId !== '');
+  // La redevance se paie toujours par un versement à la plateforme : sans lui, rien ne part.
+  const valid = paidOn !== '' && ref.length >= 1 && payoutId !== '';
   const { state, submit, reauthenticate } = useWrite(
     (key) =>
       bffPost(
         'confirmRoyaltyPayment',
         { line_id: line.line_id },
-        { paid_on: paidOn, reference: ref, ...(linked ? { payout_id: payoutId } : {}) },
+        { paid_on: paidOn, reference: ref, payout_id: payoutId },
         { idempotencyKey: key },
       ),
     { onSuccess: () => onDone() },
@@ -240,9 +238,9 @@ export function RoyaltyPaymentDialog({
         {event.error ? (
           <ErrorBanner error={event.error} onRetry={() => void event.refetch()} />
         ) : null}
-        {linked ? (
+        {event.data ? (
           <PlatformPayoutChoice
-            ledgerId={event.data!.ledger_id}
+            ledgerId={event.data.ledger_id}
             line={line}
             value={payoutId}
             onChange={setPayoutId}

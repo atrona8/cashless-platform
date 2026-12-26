@@ -4,7 +4,6 @@
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
-import type { Client } from 'pg';
 import request from 'supertest';
 import { actHash } from '../../src/approval/onsite/act-hash';
 import { seedPaymentConfiguration } from '../integration/payments/payments-fixtures';
@@ -77,37 +76,10 @@ export interface CashWorld {
   close(): Promise<void>;
 }
 
-/**
- * Le modèle des fonds est immuable après l'ouverture du grand livre : un second événement `PLATFORM` prend la place
- * d'`eventA` (grand livre, caissier, superviseur de l'événement : seul admis pour un jeton, OP-N336) dans le monde rendu.
- */
-async function usePlatformEvent(db: Client, w: MediaWorld): Promise<void> {
-  const eventId = randomUUID();
-  await db.query(
-    `INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id, funds_holder,
-                        issuer, funds_model, ends_at)
-     SELECT $1, operator_id, organizer_id, 'Événement guichet', currency, timezone, jurisdiction_id, 'ORGANIZER',
-            'ORGANIZER', 'PLATFORM', clock_timestamp() + interval '1 day'
-       FROM event WHERE id = $2`,
-    [eventId, w.ids.eventA],
-  );
-  await db.query(`SELECT set_config('app.operator_id', $1, false)`, [w.ops.a]);
-  const ledger = await db.query<{ id: string }>('SELECT open_event_ledger($1) AS id', [eventId]);
-  await db.query('SELECT open_event_wallet($1)', [eventId]);
-  w.ids.eventA = eventId;
-  w.ids.ledgerA = ledger.rows[0]!.id;
-  w.cashierA = await w.idp.createPerson(db, {
-    operatorId: w.ops.a,
-    roles: [{ role: 'CASHIER', scopeType: 'EVENT', scopeId: eventId }],
-  });
-  w.supervisorA = await w.idp.createPerson(db, {
-    operatorId: w.ops.a,
-    roles: [{ role: 'SUPERVISOR', scopeType: 'EVENT', scopeId: eventId }],
-  });
-}
-
 export async function createCashWorld(
-  options: { fundsModel?: 'PLATFORM' } = {},
+  // `eventStaff` : caissier et superviseur attribués à l'événement (et non à tout l'organisateur) ;
+  // un jeton d'approbation exige un tel superviseur.
+  options: { eventStaff?: true } = {},
 ): Promise<CashWorld> {
   const w = await createMediaWorld();
   let device!: TestDevice;
@@ -117,7 +89,15 @@ export async function createCashWorld(
   let otherSession!: CashSession;
   const batches = { plain: '', fromBalance: '', separate: '' };
   await withOwner(async (db) => {
-    if (options.fundsModel) await usePlatformEvent(db, w);
+    if (options.eventStaff) {
+      const staffOf = (role: 'CASHIER' | 'SUPERVISOR') =>
+        w.idp.createPerson(db, {
+          operatorId: w.ops.a,
+          roles: [{ role, scopeType: 'EVENT', scopeId: w.ids.eventA }],
+        });
+      w.cashierA = await staffOf('CASHIER');
+      w.supervisorA = await staffOf('SUPERVISOR');
+    }
     await seedPaymentConfiguration(db, w);
     await goLive(db, w.ops.a, w.ids.eventA, w.operatorAdminA.userId);
     const desk = () =>

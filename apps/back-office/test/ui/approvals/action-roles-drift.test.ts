@@ -1,10 +1,9 @@
 // WP14 (reste m5 de la revue 14k) : les règles de rôle recopiées par le back-office suivent celles de l'API.
-// Les quinze lignes `API` de `approvals/action-roles.ts` et `payouts/payout-roles.ts` sont comparées au code de
-// l'API (définitions d'actions : `requiredRole`) et au contrat (`x-roles` des décisions). Toute dérive échoue.
+// La table de `approvals/action-roles.ts` est comparée au code de l'API (définitions d'actions : `requiredRole`) et au
+// contrat (`x-roles` des décisions). Toute dérive échoue.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { APPROVAL_ACTION_ROLES } from '@/features/approvals/action-roles';
-import { PAYOUT_ROLE_BY_KIND } from '@/features/payouts/payout-roles';
 
 const API_SRC = resolve(__dirname, '../../../../api/src');
 const OPENAPI = resolve(__dirname, '../../../../../packages/contracts/openapi.yaml');
@@ -107,16 +106,5 @@ describe('dérive des règles de rôle recopiées (API -> back-office)', () => {
             allowed: true,
           });
     }
-  });
-
-  it('les rôles de versement par nature de bénéficiaire sont ceux de l’API', () => {
-    const text = readFileSync(join(API_SRC, 'payouts/payout-action.ts'), 'utf8');
-    const block = /PAYOUT_ROLES_BY_BENEFICIARY[^=]*=\s*Object\.freeze\(\{([^}]*)\}/.exec(text);
-    expect(block).not.toBeNull();
-    const api = Object.fromEntries(
-      [...block![1]!.matchAll(/([A-Z]+):\s*'([A-Z_]+)'/g)].map((m) => [m[1]!, m[2]!]),
-    );
-    expect(Object.keys(api).length).toBeGreaterThanOrEqual(4);
-    expect(PAYOUT_ROLE_BY_KIND).toEqual(api);
   });
 });

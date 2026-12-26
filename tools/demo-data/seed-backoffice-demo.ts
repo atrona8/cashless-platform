@@ -150,8 +150,6 @@ async function main(): Promise<void> {
     return {
       operatorAdmin: await make('OPERATOR_ADMIN', 'OPERATOR', OP),
       operatorAdmin2: await make('OPERATOR_ADMIN', 'OPERATOR', OP),
-      organizerAdmin: await make('ORGANIZER_ADMIN', 'ORGANIZER', ORG),
-      organizerAdmin2: await make('ORGANIZER_ADMIN', 'ORGANIZER', ORG),
       supervisor: await make('SUPERVISOR', 'EVENT', EVENT),
       cashier: await make('CASHIER', 'EVENT', EVENT),
       platformAdmin: await idp.createPerson(db, {
@@ -454,47 +452,6 @@ async function main(): Promise<void> {
       log(
         `caisse 1 fermée (théorique ${deskTotal}, compté ${counted}), caisse 2 ouverte (${session2})`,
       );
-
-      // ----- versement : droits des commerçants issus des ventes ; une demande approuvée par une autre personne
-      try {
-        const rights = await q<{ pid: string; net: string }>(
-          `SELECT pp.owner_party_id AS pid, pp.net_claim::text AS net FROM party_position pp
-          WHERE pp.ledger_id = $1 AND pp.net_claim > 0 AND pp.owner_party_id = $2`,
-          [ledgerId, demoId('merchant:Bar Démo')],
-        );
-        if (rights.length === 0)
-          throw new Error('aucun droit net pour le commerçant Le Comptoir du Baobab');
-        const amount = Math.min(Number(rights[0]!.net), 5_000);
-        const asked = await person(
-          'POST',
-          `/ledgers/${ledgerId}/payout-batches/approval-requests`,
-          people.organizerAdmin,
-          {
-            lines: [
-              {
-                beneficiary_party_id: rights[0]!.pid,
-                amount,
-                currency: 'XOF',
-                method: 'BANK_TRANSFER',
-                iban: 'SN08SN0100152000048500003035',
-              },
-            ],
-          },
-        );
-        must(asked, 202, 'demande de versement');
-        const approved = await person(
-          'POST',
-          `/approval-requests/${String(asked.body.approval_request_id)}/approve`,
-          people.organizerAdmin2,
-          {},
-        );
-        must(approved, 200, 'approbation du versement');
-        if (approved.body.status !== 'EXECUTED')
-          throw new Error(`demande de versement ${String(approved.body.status)}`);
-        log(`versement de ${amount} XOF demandé puis approuvé`);
-      } catch (error) {
-        log(`versement NON créé (hors enchaînement simple) : ${String(error)}`);
-      }
     }
     await fillGaps();
   } finally {

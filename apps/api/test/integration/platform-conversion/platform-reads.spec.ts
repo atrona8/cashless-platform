@@ -1,6 +1,5 @@
 // Intégration (mission J, WP08 ; FR-001, FR-003, FR-008, FR-010 ; E5, E7) : événement créé par
-// l'API en modèle
-// PLATFORM, configurations PSP au titulaire plateforme réservées à la plateforme, lectures de la
+// l'API (la plateforme émet et tient les fonds), configurations PSP au titulaire plateforme réservées à la plateforme, lectures de la
 // plateforme
 // (position d'argent, couverture de l'émission), export comptable.
 import { randomUUID } from 'node:crypto';
@@ -19,7 +18,7 @@ import { PlatformWorld } from './platform-fixtures';
  */
 const READS_TIMEOUT = 120_000;
 
-describe('API de la plateforme : événement PLATFORM, configurations PSP, lectures', () => {
+describe('API de la plateforme : événement, configurations PSP, lectures', () => {
   let x: PlatformWorld;
   // L'application de ce monde écoute en HTTPS (mTLS des terminaux) : l'autorité du serveur est
   // fournie.
@@ -58,31 +57,25 @@ describe('API de la plateforme : événement PLATFORM, configurations PSP, lectu
       };
     };
     const ledgerOf = (ledgerId: string) =>
-      ownerRows<{ funds_model: string; issuer_id: string; funds_holder_id: string }>(
-        'SELECT funds_model, issuer_id, funds_holder_id FROM ledger WHERE id = $1',
+      ownerRows<{ issuer_id: string; funds_holder_id: string }>(
+        'SELECT issuer_id, funds_holder_id FROM ledger WHERE id = $1',
         [ledgerId],
       );
 
-    it('le grand livre naît PLATFORM, la plateforme émet ; funds_model et issuer ne se règlent pas', async () => {
+    it('la plateforme émet ; funds_model et issuer ne se règlent pas, ni ne se lisent', async () => {
       const res = await post(
         x.w.organizerAdminA,
         `/operators/${x.w.ops.a}/events`,
         await body({ issuer: 'ORGANIZER', funds_model: 'LEGACY' }),
       );
       expect(res.status).toBe(201);
-      expect(res.body.funds_model).toBe('PLATFORM');
+      expect(res.body).not.toHaveProperty('funds_model');
       expect(res.body).not.toHaveProperty('issuer');
       const [ledger] = await ledgerOf(res.body.ledger_id);
       expect(ledger).toEqual({
-        funds_model: 'PLATFORM',
         issuer_id: x.p.platformPartyId,
         funds_holder_id: x.p.platformPartyId,
       });
-      const [event] = await ownerRows<{ funds_model: string }>(
-        'SELECT funds_model FROM event WHERE id = $1',
-        [res.body.event_id],
-      );
-      expect(event!.funds_model).toBe('PLATFORM');
     });
   });
 
@@ -170,19 +163,24 @@ describe('API de la plateforme : événement PLATFORM, configurations PSP, lectu
   });
 
   describe('lectures de la plateforme', () => {
-    /** Devises, autres que celle de ce monde, d'autres grands livres PLATFORM de la base partagée. */
+    /**
+     * Devises, autres que celle de ce monde, des autres grands livres de la base partagée qui ont un
+     * compte d'actif de l'émetteur : le périmètre de `platform_cash_position` (0147).
+     */
     const foreignCurrencies = async (): Promise<string[]> =>
       (
         await ownerRows<{ currency: string }>(
-          `SELECT DISTINCT currency::text AS currency FROM ledger
-            WHERE funds_model = 'PLATFORM' AND currency <> 'XOF'`,
+          `SELECT DISTINCT l.currency::text AS currency FROM ledger l
+             JOIN account a ON a.ledger_id = l.id AND a.family = 'ASSET'
+              AND a.owner_party_id = l.issuer_id
+            WHERE l.scope_type IN ('EVENT', 'ORGANIZER') AND l.currency <> 'XOF'`,
         )
       ).map((row) => row.currency);
 
     it(
       'un PLATFORM_ADMIN lit la position et la couverture ; un prestataire reçoit 403',
       async () => {
-        // La position décrit une seule devise : un autre événement PLATFORM non XOF, créé par une
+        // La position décrit une seule devise : un autre événement non XOF, créé par une
         // autre suite sur cette base partagée, la rend refusée (409), la couverture reste lue.
         const mixed = (await foreignCurrencies()).length > 0;
         for (const path of ['/platform/cash-position', '/platform/issuance-coverage']) {

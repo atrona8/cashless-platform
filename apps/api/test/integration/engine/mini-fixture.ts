@@ -7,6 +7,7 @@ import type { ConfigResolver } from '../../../src/ledger/ports/config-resolver';
 import type { ResolvedConfig } from '../../../src/ledger/types';
 import { withOwner } from '../../support/db';
 import { seedOpenCashSession } from '../../support/seed-cash-session';
+import { addPspAccount, openConformingLedger } from '../../support/conforming-ledger';
 
 export interface MiniFixture {
   /** Session de caisse ouverte sur `A-CAISSE-C1` (cautions SEPARATE). */
@@ -41,13 +42,13 @@ export async function createMiniFixture(): Promise<MiniFixture> {
     organizerId: randomUUID(),
     merchantId: randomUUID(),
     eventId: randomUUID(),
-    ledgerId: randomUUID(),
+    ledgerId: '',
     participationId: randomUUID(),
     wallet1: randomUUID(),
     wallet2: randomUUID(),
     mediaId: randomUUID(),
     draftEventId: randomUUID(),
-    draftLedgerId: randomUUID(),
+    draftLedgerId: '',
   };
   const jurisdictionId = randomUUID();
   const batchId = randomUUID();
@@ -70,21 +71,20 @@ export async function createMiniFixture(): Promise<MiniFixture> {
        VALUES ($1, 'SN', $2, '2026-01-01', 'ORGANIZER')`,
       [jurisdictionId, randomInt(1_000_000, 2_000_000_000)],
     );
-    for (const [eventId, ledgerId, status] of [
-      [f.eventId, f.ledgerId, 'LIVE'],
-      [f.draftEventId, f.draftLedgerId, 'DRAFT'],
+    for (const [eventId, status] of [
+      [f.eventId, 'LIVE'],
+      [f.draftEventId, 'DRAFT'],
     ] as const) {
       await q(
         `INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id, funds_holder, status)
          VALUES ($1, $2, $3, 'Festival (moteur)', 'XOF', 'Africa/Dakar', $4, 'ORGANIZER', $5)`,
         [eventId, f.operatorId, f.organizerId, jurisdictionId, status],
       );
-      await q(
-        `INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id)
-         VALUES ($1, $2, 'EVENT', $3, 'XOF', $4, $4)`,
-        [ledgerId, f.operatorId, eventId, f.organizerId],
-      );
     }
+    // `open_event_ledger`, comme le produit : banque, C-CONVERSION et droits de l'organisateur.
+    await q(`SELECT set_config('app.operator_id', $1, false)`, [f.operatorId]);
+    f.ledgerId = (await openConformingLedger(db, f.eventId)).ledgerId;
+    f.draftLedgerId = (await openConformingLedger(db, f.draftEventId)).ledgerId;
     await q(
       `INSERT INTO merchant_participation (id, operator_id, event_id, merchant_id, link_type, payout_to)
        VALUES ($1, $2, $3, $4, 'EXTERNAL', $4)`,
@@ -98,19 +98,12 @@ export async function createMiniFixture(): Promise<MiniFixture> {
     ]);
 
     const accounts: AccountSpec[] = [
-      ['A-PSP-WAVE', 'ASSET', 'PSP', 'D', 'org'],
       ['A-CAISSE-C1', 'ASSET', 'CASH_DESK', 'D', 'org'],
       ['L-WAL-W1-P', 'CLAIM', 'WALLET_PAID', 'C', null, { wallet: f.wallet1 }],
       ['L-WAL-W1-X', 'CLAIM', 'WALLET_PROMO', 'C', null, { wallet: f.wallet1 }],
       ['L-WAL-W2-P', 'CLAIM', 'WALLET_PAID', 'C', null, { wallet: f.wallet2 }],
       ['L-WAL-W2-X', 'CLAIM', 'WALLET_PROMO', 'C', null, { wallet: f.wallet2 }],
       ['L-MCH-FOOD', 'CLAIM', 'MERCHANT', 'C', 'merchant', { participation: true }],
-      ['L-ORG-COM', 'CLAIM', 'ORG_COM', 'C', 'org'],
-      ['L-ORG-TVA', 'CLAIM', 'ORG_TAX', 'C', 'org'],
-      ['L-ORG-FPSP', 'CLAIM', 'ORG_FPSP', 'D', 'org'],
-      ['L-ORG-PROMO', 'CLAIM', 'ORG_PROMO', 'D', 'org'],
-      ['L-ORG-CAUTION', 'CLAIM', 'ORG_DEPOSIT', 'C', 'org'],
-      ['S-ATTENTE', 'SUSPENSE', 'SUSPENSE', 'D', null],
     ];
     for (const [code, family, purpose, side, owner, extra] of accounts) {
       await q(
@@ -131,10 +124,7 @@ export async function createMiniFixture(): Promise<MiniFixture> {
         ],
       );
     }
-    await q(
-      `UPDATE account SET hot = true WHERE ledger_id = $1 AND code IN ('L-ORG-COM', 'L-ORG-TVA', 'A-PSP-WAVE')`,
-      [f.ledgerId],
-    );
+    await addPspAccount(db, f.ledgerId, 'WAVE');
 
     await q(
       `INSERT INTO tag_key (operator_id, key_index, kms_key_ref) VALUES ($1, 1, 'arn:test:moteur')`,

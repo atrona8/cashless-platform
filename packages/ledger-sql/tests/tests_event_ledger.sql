@@ -61,11 +61,12 @@ CREATE FUNCTION pg_temp.unmet(p_to event_status) RETURNS text LANGUAGE sql AS
 CREATE FUNCTION pg_temp.go(p_to event_status) RETURNS event_status LANGUAGE sql AS
   $$ SELECT set_event_status('00000000-0000-0000-0000-00000008a061', p_to, '00000000-0000-0000-0000-00000008a0ff') $$;
 
--- Plan de comptes attendu (SPECIFICATION §5.2), titulaires de l'événement « détenteur organisateur ».
+-- Plan de comptes attendu (SPECIFICATION §5.2, ADR-407) : banque à la plateforme, guichet à l'organisateur.
 CREATE TEMP TABLE expected_account (code text, family text, purpose text, owner uuid, side text, neg boolean, hot boolean);
 INSERT INTO expected_account VALUES
  ('A-TRANSIT','ASSET','CASH_TRANSIT','00000000-0000-0000-0000-00000008a011','D',false,false),
- ('A-BANQUE','ASSET','BANK','00000000-0000-0000-0000-00000008a011','D',false,false),
+ ('A-BANQUE','ASSET','BANK','00000000-0000-0000-0000-00000008a000','D',false,false),
+ ('C-CONVERSION','SUSPENSE','CONVERSION',NULL,'D',false,false),
  ('L-ORG-COM','CLAIM','ORG_COM','00000000-0000-0000-0000-00000008a011','C',false,true),
  ('L-ORG-PLACE','CLAIM','ORG_PLACE','00000000-0000-0000-0000-00000008a011','C',false,false),
  ('L-ORG-FFEST','CLAIM','ORG_FFEST','00000000-0000-0000-0000-00000008a011','C',false,false),
@@ -116,11 +117,11 @@ SELECT lives_ok($$SELECT open_event_ledger('00000000-0000-0000-0000-00000008a061
 SELECT results_eq(
   $$SELECT operator_id, currency::text, issuer_id, funds_holder_id, status, debit_authority FROM ledger
      WHERE scope_type = 'EVENT' AND scope_id = '00000000-0000-0000-0000-00000008a061'$$,
-  $$VALUES ('00000000-0000-0000-0000-00000008a001'::uuid, 'XOF', '00000000-0000-0000-0000-00000008a011'::uuid,
-            '00000000-0000-0000-0000-00000008a011'::uuid, 'OPEN', 'CENTRAL')$$,
-  'grand livre : devise de l''événement, émetteur et détenteur = organisateur');
-SELECT is((SELECT count(*)::int FROM account WHERE ledger_id = pg_temp.lg('00000000-0000-0000-0000-00000008a061')), 27,
-  '27 comptes fixes (L-ESP-A-RENDRE retiré par 0105)');
+  $$VALUES ('00000000-0000-0000-0000-00000008a001'::uuid, 'XOF', '00000000-0000-0000-0000-00000008a000'::uuid,
+            '00000000-0000-0000-0000-00000008a000'::uuid, 'OPEN', 'CENTRAL')$$,
+  'grand livre : devise de l''événement, émetteur et détenteur = la plateforme');
+SELECT is((SELECT count(*)::int FROM account WHERE ledger_id = pg_temp.lg('00000000-0000-0000-0000-00000008a061')), 28,
+  '28 comptes fixes (L-ESP-A-RENDRE retiré par 0105, C-CONVERSION ajouté par 0106)');
 SELECT results_eq(
   $$SELECT code, family::text, purpose, owner_party_id, normal_side::text, allow_negative, hot FROM account
      WHERE ledger_id = pg_temp.lg('00000000-0000-0000-0000-00000008a061') ORDER BY code$$,
@@ -132,13 +133,14 @@ SELECT is((SELECT count(*)::int FROM account WHERE ledger_id = pg_temp.lg('00000
 -- Comptes communs avec le scénario de référence : mêmes attributs. allow_negative des comptes de casse est posé par
 -- le déclencheur account_merchant_hot (le scénario demande false, la base pose true) : hors comparaison.
 SELECT is((SELECT count(*)::int FROM jsonb_array_elements(:'scenario'::jsonb -> 'accounts') s
-            JOIN account a ON a.code = s->>'code' AND a.ledger_id = pg_temp.lg('00000000-0000-0000-0000-00000008a061')), 24,
-  '24 comptes communs avec scenario_reference.json');
+            JOIN account a ON a.code = s->>'code' AND a.ledger_id = pg_temp.lg('00000000-0000-0000-0000-00000008a061')), 25,
+  '25 comptes communs avec scenario_reference.json');
 SELECT is((SELECT coalesce(string_agg(a.code, ','), '') FROM jsonb_array_elements(:'scenario'::jsonb -> 'accounts') s
             JOIN account a ON a.code = s->>'code' AND a.ledger_id = pg_temp.lg('00000000-0000-0000-0000-00000008a061')
            WHERE a.family::text <> s->>'family' OR a.purpose <> s->>'purpose' OR a.normal_side <> s->>'normal_side'
               OR (a.purpose NOT IN ('ORG_CASSE','OPE_CASSE') AND a.allow_negative <> (s->>'allow_negative')::boolean)
-              OR a.owner_party_id IS DISTINCT FROM CASE s->>'owner'
+              OR a.owner_party_id IS DISTINCT FROM CASE
+                   CASE WHEN a.purpose IN ('BANK','PSP') THEN 'PLT' ELSE s->>'owner' END
                    WHEN 'ORG' THEN '00000000-0000-0000-0000-00000008a011'::uuid
                    WHEN 'OPE' THEN '00000000-0000-0000-0000-00000008a001'::uuid
                    WHEN 'PLT' THEN '00000000-0000-0000-0000-00000008a000'::uuid END), '',
@@ -150,15 +152,15 @@ SELECT throws_ok($$SELECT open_event_ledger('00000000-0000-0000-0000-00000008a06
 SELECT lives_ok($$SELECT open_event_ledger('00000000-0000-0000-0000-00000008a062')$$, 'grand livre ouvert (détenteur prestataire)');
 SELECT results_eq(
   $$SELECT currency::text, issuer_id, funds_holder_id FROM ledger WHERE id = pg_temp.lg('00000000-0000-0000-0000-00000008a062')$$,
-  $$VALUES ('EUR', '00000000-0000-0000-0000-00000008a001'::uuid, '00000000-0000-0000-0000-00000008a001'::uuid)$$,
-  'détenteur OPERATOR et émetteur OPERATOR : le prestataire');
+  $$VALUES ('EUR', '00000000-0000-0000-0000-00000008a000'::uuid, '00000000-0000-0000-0000-00000008a000'::uuid)$$,
+  'détenteur OPERATOR et émetteur OPERATOR : émetteur et détenteur restent la plateforme');
 SELECT results_eq(
   $$SELECT code, owner_party_id FROM account WHERE ledger_id = pg_temp.lg('00000000-0000-0000-0000-00000008a062')
      AND family = 'ASSET' ORDER BY code$$,
-  $$VALUES ('A-BANQUE', '00000000-0000-0000-0000-00000008a001'::uuid), ('A-TRANSIT', '00000000-0000-0000-0000-00000008a001'::uuid)$$,
-  'comptes d''argent au nom du prestataire');
-SELECT is((SELECT count(*)::int FROM account WHERE ledger_id = pg_temp.lg('00000000-0000-0000-0000-00000008a062')), 28,
-  '28 comptes avec le compte légal');
+  $$VALUES ('A-BANQUE', '00000000-0000-0000-0000-00000008a000'::uuid), ('A-TRANSIT', '00000000-0000-0000-0000-00000008a001'::uuid)$$,
+  'banque à la plateforme, guichet au prestataire');
+SELECT is((SELECT count(*)::int FROM account WHERE ledger_id = pg_temp.lg('00000000-0000-0000-0000-00000008a062')), 29,
+  '29 comptes avec le compte légal');
 SELECT results_eq(
   $$SELECT family::text, purpose, owner_party_id, normal_side::text, allow_negative, hot FROM account
      WHERE ledger_id = pg_temp.lg('00000000-0000-0000-0000-00000008a062') AND code = 'L-LEGAL-CASSE'$$,
@@ -171,10 +173,10 @@ SELECT is((SELECT count(*)::int FROM account WHERE ledger_id = pg_temp.lg('00000
 SELECT lives_ok($$SELECT open_event_ledger('00000000-0000-0000-0000-00000008a063')$$, 'grand livre ouvert (détenteur tiers)');
 SELECT results_eq(
   $$SELECT l.issuer_id, l.funds_holder_id, (SELECT count(*)::int FROM account a WHERE a.ledger_id = l.id AND a.family = 'ASSET'
-      AND a.owner_party_id = '00000000-0000-0000-0000-00000008a031')
+      AND a.code = 'A-TRANSIT' AND a.owner_party_id = '00000000-0000-0000-0000-00000008a031')
       FROM ledger l WHERE l.id = pg_temp.lg('00000000-0000-0000-0000-00000008a063')$$,
-  $$VALUES ('00000000-0000-0000-0000-00000008a011'::uuid, '00000000-0000-0000-0000-00000008a031'::uuid, 2)$$,
-  'détenteur THIRD_PARTY : la partie désignée, titulaire des comptes d''argent');
+  $$VALUES ('00000000-0000-0000-0000-00000008a000'::uuid, '00000000-0000-0000-0000-00000008a000'::uuid, 1)$$,
+  'détenteur THIRD_PARTY : la partie désignée tient le guichet, la plateforme les fonds');
 
 -- Isolation : l'événement de B est invisible de A, et son grand livre aussi.
 SELECT throws_ok($$SELECT open_event_ledger('00000000-0000-0000-0000-00000008a064')$$,
@@ -184,7 +186,7 @@ SELECT throws_ok($$SELECT open_event_ledger('00000000-0000-0000-0000-00000008aff
 SELECT set_config('app.operator_id', '00000000-0000-0000-0000-00000008a002', true);
 SELECT lives_ok($$SELECT open_event_ledger('00000000-0000-0000-0000-00000008a064')$$, 'B ouvre le grand livre de son événement');
 SELECT is((SELECT count(*)::int FROM ledger), 1, 'B ne voit que son grand livre');
-SELECT is((SELECT count(*)::int FROM account), 27, 'B ne voit que ses comptes');
+SELECT is((SELECT count(*)::int FROM account), 28, 'B ne voit que ses comptes');
 SELECT throws_ok($$SELECT open_participation_account('00000000-0000-0000-0000-00000008a071')$$,
   'P0002', 'Objet introuvable', 'participation d''un autre prestataire : introuvable');
 SELECT throws_ok($$SELECT * FROM event_transition_conditions('00000000-0000-0000-0000-00000008a061', 'LIVE')$$,
@@ -215,7 +217,7 @@ SELECT is(pg_temp.codes('LIVE'), 'TRANSITION_ALLOWED', 'vers LIVE : passage seul
 SELECT is(pg_temp.codes('CLOSING'), 'TRANSITION_ALLOWED', 'vers CLOSING : passage seul');
 SELECT is(pg_temp.codes('RECONCILING'), 'TRANSITION_ALLOWED,DEBIT_AUTHORITY_CENTRAL,NO_OPEN_CASH_SESSION',
   'vers RECONCILING : autorité de débit et sessions de caisse (0084)');
-SELECT is(pg_temp.codes('SETTLING'), 'TRANSITION_ALLOWED,DEVICES_CAUGHT_UP,DEBIT_AUTHORITY_CENTRAL,SUSPENSE_ZERO,PSP_RECONCILED',
+SELECT is(pg_temp.codes('SETTLING'), 'TRANSITION_ALLOWED,DEVICES_CAUGHT_UP,DEBIT_AUTHORITY_CENTRAL,SUSPENSE_ZERO,PSP_RECONCILED,DESK_DEBT_OPEN',
   'vers SETTLING : terminaux, autorité de débit, compte d''attente, comptes PSP rapprochés (0084)');
 SELECT is(pg_temp.codes('REFUND_WINDOW'), 'TRANSITION_ALLOWED', 'vers REFUND_WINDOW : passage seul (transition retirée, 0104)');
 SELECT is(pg_temp.codes('CLOSED'),

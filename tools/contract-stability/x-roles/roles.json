@@ -783,27 +783,27 @@
       "note": "DeviceAuth"
     },
     "listPayoutEntitlements": {
-      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
+      "roles": ["OPERATOR_ADMIN"],
       "source": "apps/api/src/payouts/payout-batches.controller.ts:32",
       "note": "PAYOUT_ROLES (payout-action.ts:54)"
     },
     "requestPayoutBatch": {
-      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
+      "roles": ["OPERATOR_ADMIN"],
       "source": "apps/api/src/payouts/payout-batches.controller.ts:51",
       "note": "PAYOUT_ROLES (payout-action.ts:54)"
     },
     "listPayouts": {
-      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
+      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN"],
       "source": "apps/api/src/payouts/payout-batches.controller.ts:75",
       "note": "PAYOUT_ROLES (payout-action.ts:54)"
     },
     "exportPayoutBatch": {
-      "roles": ["OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
+      "roles": ["OPERATOR_ADMIN"],
       "source": "apps/api/src/payouts/payout-batches.controller.ts:94",
       "note": "PAYOUT_ROLES (payout-action.ts:54)"
     },
     "confirmPayout": {
-      "roles": ["PLATFORM_ADMIN", "OPERATOR_ADMIN", "ORGANIZER_ADMIN"],
+      "roles": ["PLATFORM_ADMIN"],
       "source": "apps/api/src/payouts/payouts.controller.ts:33",
       "note": "PAYOUT_ROLES (payout-action.ts:54)"
     },
@@ -1713,6 +1713,16 @@
       "roles": ["ORGANIZER_ADMIN", "SUPERVISOR", "DEVICE"],
       "source": "apps/api/src/identity/cashier-access/cashier-access.controller.ts:1",
       "note": "mission E, WP07 ; personne, ou terminal avec X-Approval-Token (act = unlockCashier)"
+    },
+    "requestPspSettlement": {
+      "roles": ["PLATFORM_ADMIN"],
+      "source": "kitty-specs/modele-unique-01MAMQCC/interfaces.md:41",
+      "note": "Route servie par WP10 (mission MU, ADR-429)"
+    },
+    "listPspSettlements": {
+      "roles": ["PLATFORM_ADMIN"],
+      "source": "kitty-specs/modele-unique-01MAMQCC/interfaces.md:41",
+      "note": "Route servie par WP10 (mission MU, ADR-429)"
     }
   }
 }

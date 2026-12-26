@@ -8,6 +8,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import type { Client } from 'pg';
 import { APP_URL, connect, withOwner } from '../../support/db';
 import { ownerRows } from '../../support/media-fixtures';
+import { ensurePlatformParty } from '../../support/conforming-ledger';
 
 interface World {
   operator: string;
@@ -67,11 +68,12 @@ async function createWorld(): Promise<World> {
         [operator, media, uid, device],
       )
     ).rows.map((r) => r.id) as [string, string];
+    // Grand livre sans compte, écrit à la main (aucun événement) ; titulaire plateforme.
     await db.query(
       `INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id,
                            funds_holder_id)
-       VALUES ($1, $2, 'ORGANIZER', $3, 'XOF', $3, $3)`,
-      [ledger, operator, organizer],
+       VALUES ($1, $2, 'ORGANIZER', $3, 'XOF', $4, $4)`,
+      [ledger, operator, organizer, await ensurePlatformParty(db)],
     );
     // Écritures sans lignes : seul `consume_tap` les lit ici.
     await db.query(

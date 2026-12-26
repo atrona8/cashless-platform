@@ -22,7 +22,7 @@ let put: jest.SpyInstance;
 let cashierTwo: TestPerson;
 
 beforeAll(async () => {
-  c = await createCashWorld({ fundsModel: 'PLATFORM' });
+  c = await createCashWorld({ eventStaff: true });
   put = jest.spyOn(c.app.get<PhotoAccess>(PHOTO_ACCESS, { strict: false }), 'put');
   await withOwner(async (db) => {
     cashierTwo = await c.w.idp.createPerson(db, {

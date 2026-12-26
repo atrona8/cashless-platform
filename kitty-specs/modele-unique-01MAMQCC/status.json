@@ -1,0 +1,563 @@
+{
+  "event_count": 137,
+  "last_event_id": "01MAQVCDSYY6F8XW935H6NSEYT",
+  "materialized_at": "2026-12-26T00:18:04.223036+00:00",
+  "mission_number": "30",
+  "mission_slug": "modele-unique-01MAMQCC",
+  "mission_type": "software-dev",
+  "schema_version": 2,
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 16,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVAXMKP0XKDDBXW0F300FT",
+      "last_transition_at": "2026-12-26T00:17:14.899327+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "R1-R5, A1-A4 (commit aa81cf5ce). Ecart avec main identique a contract-delta.md, liste dans docs/passation-MU/protection/WP01.md (hors carte, demandee par la fiche). Verts : contracts check, stabilite, node --test 79, Jest contrats 93, tsc API, eslint. Rouge attendu : routes PSP (WP10), typecheck back-office (WP09, WP11).",
+        "Relecture independante d'aa81cf5ce : diff openapi conforme a contract-delta.md (R1-R5, A1-A4). check, stabilite (672/0), tests node 63/63, Jest contrats 93/93, tsc, eslint a 0 ; 10 mutations toutes refusees. Mineurs non bloquants (WP10 ou porteur) : approveApprovalRequest et ProblemCode disent 409 pour l'auteur, PSP_SETTLEMENT dit 403 ; ADR-430 (connexion recente en lecture et refus) non decrit sur get/reject ; statut de grand livre non admis non decrit."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP01-contrat/review-cycle-1.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP01-contrat/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 41866,
+      "shell_pid_created_at": "1798144351.234639",
+      "subtasks": {
+        "T001": "done",
+        "T002": "done",
+        "T003": "done",
+        "T004": "done",
+        "T005": "done"
+      }
+    },
+    "WP02": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVB0TEVMYW20J85QFHCPJ3",
+      "last_transition_at": "2026-12-26T00:17:18.158493+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "48ada6788. 0146 + 2 suites pgTAP (61 et 10), mutations vérifiées. Arrêt LEGACY : base arrêtée à 0145 avec un grand livre LEGACY puis npm run migrate -w @cashless/ledger-sql (PGDATABASE de cette base) : échec, lignes et journal intacts. Suites existantes rouges attendues (56 sur 122 avec les 4 déjà rouges avant) : détail au compte rendu, pour WP03 et WP06. Renforcements : code A-BANQUE/A-PSP-* contrôlé, ledger_id et scope_type surveillés, RLS forcée levée le temps du contrôle de l'existant. A faire relire par une personne : titulaires de l'argent.",
+        "Relecture 48ada6788 : approuve. Mise a jour 0145 reelle (LEGACY : arret, rien modifie ; PLATFORM : passe), 61+10 pgTAP verts, rouges dues a 0146 (memes suites vertes sans elle, hors echecs connus), 6 mutations detectees. Mineurs : toute partie PLATFORM est admise (pas seulement celle du grand livre) ; definer_search_path ne s'execute plus avant WP03 (verte avec montage adapte : 14/14). A faire relire par une personne : 0146 (titulaires, levee de FORCE RLS)."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP02-base-garde/review-cycle-1.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP02-base-garde/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 38388,
+      "shell_pid_created_at": "1798144153.823328",
+      "subtasks": {
+        "T006": "done",
+        "T007": "done",
+        "T008": "done",
+        "T009": "done",
+        "T010": "done"
+      }
+    },
+    "WP03": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVB40VRFT67AXZ7XAS3ADB",
+      "last_transition_at": "2026-12-26T00:17:21.435429+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Suites de la base dans le modele unique ; 122 suites, 118 vertes (3 echecs connus + scenario WP06). Table de protection dans docs/passation-MU/protection/WP03.md.",
+        "Relecture WP03 approuvee. 122 suites : 118 vertes, rouges refund_drops 44, 14k_rights 5, 9b_rights 3 (connus) et scenario (WP06). Sur base temoin sans 0146, seules les 9 suites annoncees changent de nombre (-55). 7 mutations detectees. Aucun code de production touche. Non bloquant : payouts 'beneficiaire d un autre prestataire' utiliserait mieux LEGAL+85a002 (sonde : CL001)."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP03-tests-base/review-cycle-1.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP03-tests-base/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 78889,
+      "shell_pid_created_at": "1798147212.181249",
+      "subtasks": {
+        "T011": "done",
+        "T012": "done",
+        "T013": "done",
+        "T014": "done",
+        "T015": "done"
+      }
+    },
+    "WP04": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVB77DWR99SSDPRH70MBPP",
+      "last_transition_at": "2026-12-26T00:17:24.717374+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Aide commune et montages ; lot vert hors echecs connus et instabilites sous charge. createCashWorld garde fundsModel (a retirer par WP05). Suites WP05/WP16 encore rouges.",
+        "Relecture WP04 approuvee : mutations M1-M6 detectees, suites du lot vertes (A-I, parcours, passerelle rejouee). idempotency.spec : echec reproduit, cause = recul de l'horloge de la VM Docker + garde valid_from de config_version (0007), anterieur a WP04."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP04-tests-api-1/review-cycle-1.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP04-tests-api-1/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 95349,
+      "shell_pid_created_at": "1798150871.818652",
+      "subtasks": {
+        "T016": "done",
+        "T017": "done",
+        "T018": "done",
+        "T019": "done",
+        "T020": "done"
+      }
+    },
+    "WP05": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVBDP5JY93FPHC60XZFA1X",
+      "last_transition_at": "2026-12-26T00:17:31.333426+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Tests sur le modele unique, commit 261e83242 ; table protection WP05.md ; invariants-cloture/concurrency laisse a WP16",
+        "Relecture independante : approuve. Intitules compares a main, aucune protection de regle vivante perdue sans remplacant. Lot vert (payouts, caisses, recharges, cloture, redevance, PSP, concurrence 13/13) ; 4 rouges invariants-cloture/concurrency = lignes de commercant (ancien modele), WP16. 9 mutations detectees. Mineurs : controle de role de l'export (payouts.service.ts) plus teste seul ; replica inutile dans suspendPlatformConfig. POUR LE PORTEUR (anterieurs au lot, a consigner) : (a) ORGANIZER_ADMIN lit 200 la demande d'un lot redevance/legal, contraire a SPEC 11.4 ; (b) personne ne peut suspendre par l'API une configuration PSP plateforme (cumul de roles refuse en base)."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP05-tests-api-2/review-cycle-1.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP05-tests-api-2/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 8984,
+      "shell_pid_created_at": "1798154869.652544",
+      "subtasks": {
+        "T021": "done",
+        "T022": "done",
+        "T023": "done",
+        "T024": "done",
+        "T025": "done"
+      }
+    },
+    "WP06": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVBACVK8JH6W4VQTXAP6KV",
+      "last_transition_at": "2026-12-26T00:17:27.963542+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Scenario 41 tx / 84 assertions vert ; scenario API vert. Retouches hors carte : 3 specs test/unit/builders (renumerotation). Restent rouges : tests_event_ledger 15 (WP03), statements (WP16), closing-order (WP05).",
+        "Relecture independante de 9a6981767 : montants recalcules (102000, 1175, 200, 99608, 1017, reste 0), pgTAP 84/84, preuve rouge a 0145, 4 mutations detectees. Aucun defaut bloquant. A consigner : justificatif d'une seule ligne L-OPE-VERS apres PAYOUT_FAILED (anterieur, 0108/0140) ; 2 lignes a ajouter a la table de protection (controle CL041 retire du parcours, versements non rejoues hors parcours HTTP) ; approbateur ORGANIZER_ADMIN de la redevance dans api-config-replay ; rouges hors lot : accounting-export FR-023, event-selection, selection-action, refund-reversal-matrix."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP06-scenario/review-cycle-1.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP06-scenario/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 69234,
+      "shell_pid_created_at": "1798146320.454353",
+      "subtasks": {
+        "T026": "done",
+        "T027": "done",
+        "T028": "done",
+        "T029": "done",
+        "T030": "done",
+        "T031": "done"
+      }
+    },
+    "WP07": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVBM1ZMDW35FGGE64B918F",
+      "last_transition_at": "2026-12-26T00:17:37.855423+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "0147 (15 fonctions, 4 vues, puis vue de detail T083 choisie par le porteur). pgTAP 124 suites : seuls les 3 rouges connus. Jest argent vert. L'API lira la vue de detail en WP09.",
+        "Relecture : diff catalogue 0146/0147 conforme (seul ajout de droit : SELECT sur la vue de detail), pgTAP 124 suites (3 rouges connus, role cashless_bo_app en trop), Jest argent vert, latence inchangee, 7 mutations rouges. Retouches non bloquantes : ligne manquante dans protection/WP07.md (empreinte open_event_ledger) ; ajouter a la suite de reprise le cas 'p1 inchange apres l echec de p2' et deux grands livres. Relecture humaine toujours requise."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP07-base-fonctions/review-cycle-1.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP07-base-fonctions/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 30156,
+      "shell_pid_created_at": "1798215940.44323",
+      "subtasks": {
+        "T032": "done",
+        "T033": "done",
+        "T034": "done",
+        "T035": "done",
+        "T036": "done",
+        "T037": "done",
+        "T083": "done"
+      }
+    },
+    "WP08": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVBQD5T0X6AE4N20ZKY3NN",
+      "last_transition_at": "2026-12-26T00:17:41.285575+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "0148 + post-roles §31 ; 90 tests, mutations et concurrence verifiees ; batterie pgTAP : 3 echecs connus seuls ; a faire relire par une personne : 0148, post-roles §31",
+        "Relecture WP08 (5b75d3ee7) : approuvé, aucun défaut bloquant ni écart de sécurité. ACL : seuls SELECT et EXECUTE à cashless_app ; post-roles rejoué 2 fois ; concurrence en sessions réelles OK ; mutations borne, lignes, nombre de lignes, statut, verrou (banque chaude), vue f.seq rougissent ; pgTAP 125 suites, 3 rouges admis. Pour WP10 : tests versionnés de concurrence (même référence, solde dépassé), refus de statut hors LIVE/RECONCILING (non porté par la base)."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP08-base-virement/review-cycle-1.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP08-base-virement/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 48261,
+      "shell_pid_created_at": "1798217782.567657",
+      "subtasks": {
+        "T038": "done",
+        "T039": "done",
+        "T040": "done",
+        "T041": "done",
+        "T042": "done"
+      }
+    },
+    "WP09": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVBTK4NA6AE8AYETBAYPHD",
+      "last_transition_at": "2026-12-26T00:17:44.549072+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Serveur sans double cas (ff6bf7d6f). x-roles verte hors listPspSettlements et requestPspSettlement (WP10). Table docs/passation-MU/protection/WP09.md. A relire par une personne : payouts.service.ts, payout-target.ts, payout-action.ts.",
+        "Retour cycle 1 traité : scenario et invariants-cloture entiers verts, demandes PAYOUT sous organisateur jouées",
+        "Cycle 2 verifie par l'orchestrateur (regle du porteur : pas de 2e relecture) : difference relue, 58 suites, 779 tests verts, 1 ignore. Seule difference des fichiers relus par une personne : un commentaire. Restent media-isolation et x-roles-matrix pour WP10."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP09-serveur/review-cycle-2.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP09-serveur/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 71331,
+      "shell_pid_created_at": "1798221154.388711",
+      "subtasks": {
+        "T043": "done",
+        "T044": "done",
+        "T045": "done",
+        "T046": "done",
+        "T047": "done",
+        "T048": "done"
+      }
+    },
+    "WP10": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVBXR5P42KMDNVH9BT5NJ9",
+      "last_transition_at": "2026-12-26T00:17:47.781912+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Virement PSP, accès P10 borne (ADR-430), liste ; suites psp-settlements, scenario, invariants-cloture, approval, payouts, isolement, x-roles et unitaires vertes ; a faire relire : approval-target.ts, approval.controller.ts, idempotency.interceptor.ts, psp-settlement-action.ts, psp-settlement-target.ts",
+        "Cycle 2 : 3 corrections de la relecture et NFC (renforcement). 18 tests et 5 de concurrence verts, 3 mutations rouges, tsc, eslint, prettier a 0. A relire par une personne : psp-settlement-action.ts (difference NFC)",
+        "Cycle 2 approuve : 3 corrections et NFC conformes (37830ddd5). psp-settlements 18/18, concurrence seule 5/5, mutations liste/role/NFC rouges chacune sur son seul test, tsc/eslint/prettier 0, ci-workflow 34/34, tools/ci 9/9. Aucun ecart de securite nouveau."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP10-serveur-virement/review-cycle-2.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP10-serveur-virement/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 1283,
+      "shell_pid_created_at": "1798225114.8665",
+      "subtasks": {
+        "T049": "done",
+        "T050": "done",
+        "T051": "done",
+        "T052": "done",
+        "T053": "done",
+        "T054": "done"
+      }
+    },
+    "WP11": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVC0YZ4X4QFKVDA5GMAR1A",
+      "last_transition_at": "2026-12-26T00:17:51.071592+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Back-office au modele unique et ecran PLT-13. Jest back-office 3806 passes (17 ignores), tsc, eslint, prettier, i18n:status 0. Essai Chrome fait avec un fournisseur OIDC jetable.",
+        "Cycle 1 corrige : reconnexion, SPEC 3.4, protections, 409, filtre. Jest 3814 passes, tsc, eslint, prettier, i18n 0.",
+        "Cycle 2 verifie par l'orchestrateur (regle du porteur : pas de 2e relecture) : 4438a9357 relu ; Jest 237 suites, 3814 tests verts, 17 ignores ; tsc, eslint, i18n a 0 ; 4 mutations rouges (abandon, note, Modifier, 409)."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP11-back-office/review-cycle-2.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP11-back-office/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 71871,
+      "shell_pid_created_at": "1798228717.028763",
+      "subtasks": {
+        "T055": "done",
+        "T056": "done",
+        "T057": "done",
+        "T058": "done",
+        "T059": "done",
+        "T060": "done"
+      }
+    },
+    "WP12": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVC45NVFZHEYA2A6QYP9TV",
+      "last_transition_at": "2026-12-26T00:17:54.358148+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Générée deux fois depuis zéro (678 s, 786 s), 11 contrôles verts, vérifiés par mutation. Écran platform/payouts vide dans la lane-l tant que WP11 n'est pas intégré.",
+        "Cycle 1 corrigé : README (4 bases), semis back-office sans versement commerçant, generer.sh refuse 5433-5435 sans conteneur nommé.",
+        "Cycle 2 verifie par l'orchestrateur (regle du porteur : pas de 2e relecture) : edf05866d relu ; ports 5433, 5434, 5435 refuses sans conteneur nomme (fausse commande docker, 0 appel) ; eslint, prettier a 0 ; plus de versement commercant ni de refus avale."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP12-demonstration/review-cycle-2.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP12-demonstration/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 99847,
+      "shell_pid_created_at": "1798229934.588999",
+      "subtasks": {
+        "T061": "done",
+        "T062": "done",
+        "T063": "done",
+        "T064": "done"
+      }
+    },
+    "WP13": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVC7C6B9XNV5A1SSQ88M2T",
+      "last_transition_at": "2026-12-26T00:17:57.638347+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "0149 (retrait funds_model), schema_consolide.sql + check:schema (CI), mutations verifiees ; pgTAP 125 suites (3 echecs connus)",
+        "Relecture WP13 approuvee. pgTAP 125 suites : 3 echecs connus seulement ; check:schema, check:generated, node tools/ci verts ; mutations 0149 et schema rouges. Limites a consigner (WP15) : proprietaires, droits de base et attributs de roles hors du schema consolide."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP13-colonne-schema/review-cycle-1.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP13-colonne-schema/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 14684,
+      "shell_pid_created_at": "1798231153.950164",
+      "subtasks": {
+        "T065": "done",
+        "T066": "done",
+        "T067": "done",
+        "T068": "done",
+        "T069": "done"
+      }
+    },
+    "WP14": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVCAMAFVJKVY4NHC1MEYHC",
+      "last_transition_at": "2026-12-26T00:18:00.970266+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Parcours HTTP 10/10, refus SC-001/SC-004, table de protection, latence sans regression, ecrans 90/96 identiques et 6 ecarts annonces, demonstration regeneree apres WP13. Reserve : offline-latency 63,2 s pour 60 s sur ce poste, a lire en CI.",
+        "Cycle 2 : refus rejoues sous cashless_app avec controle positif, 4 mutations rouges ; statuts exacts dans le parcours ; table WP14 ; latences des releves et ventes jouees.",
+        "Cycle 2 : les six points sont levés (ae0f14ac6). Rejoué sur cashless_murv14 : tests_psp_settlement 98, tests_single_funds_model 65, parcours 10/10 ; mutation droit UPDATE : 3 rouges visés. Mineur, pour WP15 : preuves.md « et eux seuls » ne vaut que parmi les essais cashless_app (mut.py filtre les autres)."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP14-preuves/review-cycle-2.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP14-preuves/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 29346,
+      "shell_pid_created_at": "1798241571.879614",
+      "subtasks": {
+        "T070": "done",
+        "T071": "done",
+        "T072": "done",
+        "T073": "done",
+        "T074": "done"
+      }
+    },
+    "WP15": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVCDSYY6F8XW935H6NSEYT",
+      "last_transition_at": "2026-12-26T00:18:04.223036+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Documents au modèle unique ; 29 suites API et 80 tests d'outils qui lisent la doc verts",
+        "Cycle 2 approuve (relecteur distinct) : 3 phrases fausses de la SPEC corrigees, test instable borne ; tsc, 27 suites Jest et 80 tests d outils verts"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP15-documents/review-cycle-1.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP15-documents/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 47524,
+      "shell_pid_created_at": "1798243327.56148",
+      "subtasks": {
+        "T075": "done",
+        "T076": "done",
+        "T077": "done",
+        "T078": "done",
+        "T079": "done"
+      }
+    },
+    "WP16": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MAQVBGWY3M4GRKMRXQVDKSMM",
+      "last_transition_at": "2026-12-26T00:17:34.622232+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Batterie API 553 suites, 7135 tests, rouge attendu x-roles-matrix seul (WP01/WP09/WP10) ; latences egales au depart ; passerelle verte. Detail : protection/WP16.md",
+        "Relecture OK : attentes changées toutes tracées, 492+14 tests rejoués (seul rouge x-roles-matrix, 3 refus venant du contrat WP01 absent de la lane, vérifié avec ce contrat), aucun code de production, mutations CL055 et auteur différent du valideur rouges puis base remise à zéro"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/modele-unique-01MAMQCC-coord/kitty-specs/modele-unique-01MAMQCC/tasks/WP16-tests-api-3/review-cycle-1.md",
+        "reference": "review-cycle://modele-unique-01MAMQCC/WP16-tests-api-3/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 10707,
+      "shell_pid_created_at": "1798213256.697618",
+      "subtasks": {
+        "T080": "done",
+        "T081": "done",
+        "T082": "done"
+      }
+    }
+  }
+}

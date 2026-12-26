@@ -1,5 +1,4 @@
-// Rôle selon le bénéficiaire (mission 9b, lot WP08 ; décision du porteur, contradiction 1 ; FR-010)
-// : liste figée.
+// Rôle des versements (mission 9b, lot WP08 ; mission MU : `OPERATOR_ADMIN` seul) : liste figée.
 import {
   PAYOUT_ROLES,
   PAYOUT_ROLES_BY_BENEFICIARY,
@@ -18,43 +17,49 @@ const chain = [
 describe('rôles des versements', () => {
   it('liste figée : tout ajout ou retrait fait échouer ce test', () => {
     expect(PAYOUT_ROLES_BY_BENEFICIARY).toEqual({
-      MERCHANT: 'ORGANIZER_ADMIN',
-      ORGANIZER: 'ORGANIZER_ADMIN',
       OPERATOR: 'OPERATOR_ADMIN',
       PLATFORM: 'OPERATOR_ADMIN',
-      // ADR-420 : compte légal, modèle PLATFORM seulement.
+      // ADR-420 : compte légal.
       LEGAL: 'OPERATOR_ADMIN',
     });
     expect(Object.isFrozen(PAYOUT_ROLES_BY_BENEFICIARY)).toBe(true);
-    expect([...PAYOUT_ROLES].sort()).toEqual(['OPERATOR_ADMIN', 'ORGANIZER_ADMIN']);
+    expect([...PAYOUT_ROLES]).toEqual(['OPERATOR_ADMIN']);
   });
 
-  it('un lot mixte exige les deux rôles ; chaque classe seule exige le sien', () => {
-    const org = {
-      assignments: [
-        { role: 'ORGANIZER_ADMIN' as const, scopeType: 'ORGANIZER' as const, scopeId: id(1) },
-      ],
-    };
-    const ope = {
-      assignments: [
-        { role: 'OPERATOR_ADMIN' as const, scopeType: 'OPERATOR' as const, scopeId: id(2) },
-      ],
-    };
-    const both = { assignments: [...org.assignments, ...ope.assignments] };
-    expect(missingRole(org, ['MERCHANT', 'ORGANIZER'], chain)).toBeUndefined();
-    expect(missingRole(org, ['OPERATOR'], chain)).toBe('OPERATOR_ADMIN');
-    expect(missingRole(ope, ['MERCHANT'], chain)).toBe('ORGANIZER_ADMIN');
-    expect(missingRole(org, ['MERCHANT', 'PLATFORM'], chain)).toBe('OPERATOR_ADMIN');
-    expect(missingRole(both, ['MERCHANT', 'PLATFORM'], chain)).toBeUndefined();
+  const org = {
+    assignments: [
+      { role: 'ORGANIZER_ADMIN' as const, scopeType: 'ORGANIZER' as const, scopeId: id(1) },
+    ],
+  };
+  const ope = {
+    assignments: [
+      { role: 'OPERATOR_ADMIN' as const, scopeType: 'OPERATOR' as const, scopeId: id(2) },
+    ],
+  };
+  const both = { assignments: [...org.assignments, ...ope.assignments] };
+
+  it('OPERATOR_ADMIN seul ; l’organisateur ne tient aucune classe', () => {
+    for (const kind of ['OPERATOR', 'PLATFORM', 'LEGAL']) {
+      expect(missingRole(ope, [kind], chain)).toBeUndefined();
+      expect(missingRole(org, [kind], chain)).toBe('OPERATOR_ADMIN');
+    }
+  });
+
+  it('commerçant ou organisateur : plus payable, refusé à tout détenteur (403)', () => {
+    for (const who of [org, ope, both])
+      for (const kinds of [['MERCHANT'], ['ORGANIZER'], ['PLATFORM', 'MERCHANT'], ['toString']])
+        expect(() => missingRole(who, kinds, chain)).toThrow(
+          expect.objectContaining({ code: 'FORBIDDEN' }),
+        );
   });
 
   it('un rôle tenu sur une autre portée ne vaut pas', () => {
     const other = {
       assignments: [
-        { role: 'ORGANIZER_ADMIN' as const, scopeType: 'ORGANIZER' as const, scopeId: id(9) },
+        { role: 'OPERATOR_ADMIN' as const, scopeType: 'OPERATOR' as const, scopeId: id(9) },
       ],
     };
-    expect(missingRole(other, ['MERCHANT'], chain)).toBe('ORGANIZER_ADMIN');
+    expect(missingRole(other, ['PLATFORM'], chain)).toBe('OPERATOR_ADMIN');
   });
 });
 
@@ -70,6 +75,10 @@ describe('charge figée', () => {
 
   it('refuse montant nul, négatif, décimal, au-delà de 2^53, IBAN faux, doublon et champ étranger', () => {
     expect(() => validatePayload(payload)).not.toThrow();
+    for (const beneficiary_kind of ['MERCHANT', 'ORGANIZER'])
+      expect(() =>
+        validatePayload({ ...payload, lines: [{ ...line, beneficiary_kind }] }),
+      ).toThrow();
     for (const amount of [0, -5, 1.5, 2 ** 53])
       expect(() => validatePayload({ ...payload, lines: [{ ...line, amount }] })).toThrow();
     expect(() =>

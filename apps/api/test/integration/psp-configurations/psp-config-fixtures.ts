@@ -1,14 +1,16 @@
 // Jeu d'essai des configurations PSP (mission 6, lot WP10, T053) : le prestataire A construit par les routes de
-// l'API (organisateur, événement et grand livre, titulaire des fonds = l'organisateur), ses personnes (deux
+// l'API (organisateur, événement et grand livre), ses personnes (deux
 // OPERATOR_ADMIN de plus, un second ORGANIZER_ADMIN de l'organisateur, un ORGANIZER_ADMIN d'un autre organisateur),
 // et le prestataire B (OPERATOR_ADMIN, ORGANIZER_ADMIN, une configuration). Écritures directes en base :
-// amorçage seulement (personnes, organisateur de B, passage d'un événement en direct).
+// amorçage seulement (personnes, organisateur de B, configuration au nom de la plateforme, qu'aucune
+// route ne crée : OP-N237).
 import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { TenantTx } from '../../../src/db/tenant-tx';
 import { createApiConfigFixture, type ApiConfigFixture } from '../../scenario/api-config-fixture';
 import { createTestApp } from '../../support/app';
+import { ensurePlatformParty } from '../../support/conforming-ledger';
 import { withOwner } from '../../support/db';
 import { FakeIdp, type TestPerson } from '../../support/fake-idp';
 import { createOperators } from '../transverse/fixtures';
@@ -54,7 +56,20 @@ export interface PspWorld {
   approve(who: TestPerson, requestId: string): request.Test;
   /** Création, règle de frais, demande par `op1`, approbation par `op2` : configuration ACTIVE. */
   activeConfig(over?: Record<string, unknown>, organizerId?: string): Promise<string>;
-  /** Événement du prestataire A (brouillon), créé par l'API. */
+  /**
+   * Configuration au titulaire plateforme, la seule qu'un événement puisse choisir ; posée en base.
+   */
+  platformConfig(options?: {
+    method?: 'WAVE' | 'CARD';
+    status?: 'DRAFT' | 'ACTIVE';
+    organizerId?: string;
+  }): Promise<string>;
+  /**
+   * Suspension d'une configuration au titulaire plateforme, posée en base : la route demande à la
+   * fois OPERATOR_ADMIN et PLATFORM_ADMIN à la même personne.
+   */
+  suspendPlatformConfig(configId: string): Promise<void>;
+  /** Événement du prestataire A (brouillon), grand livre ouvert. */
   createEvent(): Promise<string>;
   setLive(eventId: string): Promise<void>;
   owner<T>(sql: string, values?: unknown[]): Promise<T[]>;
@@ -166,12 +181,43 @@ export async function createPspWorld(): Promise<PspWorld> {
         throw new Error(`activation : ${res.status} ${res.text}`);
       return id;
     },
+    async platformConfig(options = {}) {
+      const { method = 'WAVE', status = 'ACTIVE', organizerId = org } = options;
+      const active = status === 'ACTIVE';
+      return withOwner(async (db) => {
+        const holder = await ensurePlatformParty(db);
+        const { rows } = await db.query<{ id: string }>(
+          `INSERT INTO psp_configuration (operator_id, organizer_id, method, provider,
+                  holder_party_id, secret_ref, compliance_ref, status, is_default, valid_from,
+                  created_by, approved_by, activated_at)
+           VALUES ($1, $2, $3, $4, $5, $6, 'KYB-TEST', $7, false, '2026-01-01', $8, $9,
+                   CASE WHEN $10 THEN now() END)
+           RETURNING psp_configuration_id AS id`,
+          [
+            op,
+            organizerId,
+            method,
+            method === 'CARD' ? 'STRIPE' : 'WAVE',
+            holder,
+            `psp/${holder}/ref-${randomUUID().slice(0, 8)}`,
+            status,
+            op1.userId,
+            active ? op2.userId : null,
+            active,
+          ],
+        );
+        return rows[0]!.id;
+      });
+    },
+    async suspendPlatformConfig(configId) {
+      await withOwner((db) =>
+        db.query(
+          `UPDATE psp_configuration SET status = 'SUSPENDED' WHERE psp_configuration_id = $1`,
+          [configId],
+        ),
+      );
+    },
     async createEvent() {
-      // Ces suites éprouvent les configurations PSP du modèle LEGACY (titulaire = détenteur des
-      // fonds, ici
-      // l'organisateur) : l'événement est inséré en base (`funds_model` par défaut LEGACY). Celui
-      // qu'ouvre
-      // l'API est PLATFORM depuis la mission J (E7) ; `platform-reads.spec.ts` couvre ce cas.
       const eventId = randomUUID();
       await withOwner(async (db) => {
         await db.query(

@@ -22,7 +22,7 @@ describe('lot de versements', () => {
   });
 
   it('FR-009, SC-002 : 40 000 pour un droit net de 39 225 : 409 PAYOUT_EXCEEDS_ENTITLEMENT, rien demandé', async () => {
-    const m = await p.merchant(39_225);
+    const m = await p.payee('PLATFORM', 39_225);
     const res = await p.request([p.line(m, 40_000)]);
     expect(res.status).toBe(409);
     expect(res.body.code).toBe('PAYOUT_EXCEEDS_ENTITLEMENT');
@@ -32,12 +32,16 @@ describe('lot de versements', () => {
   });
 
   it('FR-010 : un lot écrit une transaction PAYOUT_INITIATED et une ligne par bénéficiaire, charge sans IBAN', async () => {
-    const m1 = await p.merchant(10_000);
-    const m2 = await p.merchant(8_000);
+    const royalty = await p.payee('PLATFORM', 10_000);
+    const legal = await p.payee('LEGAL', 8_000);
     const before = await p.txCount('PAYOUT_INITIATED');
     const { id, asked, approved } = await p.batch([
-      p.line(m1, 6_000),
-      p.line(m2, 8_000, { method: 'BANK_TRANSFER', msisdn: undefined, iban: IBAN.toLowerCase() }),
+      p.line(royalty, 6_000),
+      p.line(legal, 8_000, {
+        method: 'BANK_TRANSFER',
+        msisdn: undefined,
+        iban: IBAN.toLowerCase(),
+      }),
     ]);
     expect(approved.status).toBe(200);
     expect(approved.body.status).toBe('EXECUTED');
@@ -63,7 +67,7 @@ describe('lot de versements', () => {
     const bank = stored[0]!.payload.lines.find((l) => l.iban)!;
     expect(bank.iban).toMatch(/^enc:v1:/);
     expect(bank.iban_mask).toBe(maskIban(IBAN));
-    const shown = await p.bo('GET', `/approval-requests/${id}`, p.w.organizerAdminA);
+    const shown = await p.bo('GET', `/approval-requests/${id}`, p.w.operatorAdminA);
     expect(shown.text).not.toContain(IBAN);
     expect(shown.text).not.toContain(String(bank.iban));
     for (const text of [asked.text, approved.text]) {
@@ -75,27 +79,28 @@ describe('lot de versements', () => {
       [id],
     );
     expect(row).toEqual({
-      initiated_by: p.w.organizerAdminA.userId,
-      approved_by: p.organizerAdmin2.userId,
+      initiated_by: p.w.operatorAdminA.userId,
+      approved_by: p.operatorAdmin2.userId,
     });
-    expect(await p.net(m1.partyId)).toBe(4_000);
+    expect(await p.balance(royalty)).toBe(4_000);
+    expect(await p.balance(legal)).toBe(0);
   });
 
-  it('FR-010 : auteur = valideur refusé, aucune écriture ; SUPERVISOR et CASHIER : 403', async () => {
-    const m = await p.merchant(5_000);
+  it('FR-010 : auteur = valideur refusé, aucune écriture ; organisateur, SUPERVISOR et CASHIER : 403', async () => {
+    const m = await p.payee('PLATFORM', 5_000);
     const before = await p.txCount('PAYOUT_INITIATED');
     const asked = await p.request([p.line(m, 1_000)]);
-    const self = await p.approve(asked.body.approval_request_id, p.w.organizerAdminA);
+    const self = await p.approve(asked.body.approval_request_id, p.w.operatorAdminA);
     // FR-016 amendé : exactement 409 APPROVAL_INVALID (CL023), demande encore PENDING.
     expect(self.status).toBe(409);
     expect(self.body.code).toBe('APPROVAL_INVALID');
     const still = await p.bo(
       'GET',
       `/approval-requests/${asked.body.approval_request_id}`,
-      p.w.organizerAdminA,
+      p.w.operatorAdminA,
     );
     expect(still.body.status).toBe('PENDING');
-    for (const who of [p.w.supervisorA, p.w.cashierA]) {
+    for (const who of [p.w.organizerAdminA, p.w.supervisorA, p.w.cashierA]) {
       expect((await p.request([p.line(m, 1_000)], who)).status).toBe(403);
       expect((await p.approve(asked.body.approval_request_id, who)).status).toBe(403);
     }
@@ -103,50 +108,42 @@ describe('lot de versements', () => {
     expect(await p.payoutsOf(String(asked.body.approval_request_id))).toHaveLength(0);
   });
 
-  it('rôle selon le bénéficiaire : ORGANIZER_ADMIN ne prépare pas un versement du prestataire, et inversement', async () => {
-    await p.fund('L-OPE-CASSE', 4_000);
-    const m = await p.merchant(5_000);
-    const operator = {
-      beneficiary_party_id: p.w.ops.a,
-      amount: 1_000,
-      currency: 'XOF',
-      method: 'WAVE',
-      msisdn: '+221770000009',
-    };
-    expect((await p.request([operator], p.w.organizerAdminA)).status).toBe(403);
-    expect((await p.request([p.line(m, 1_000)], p.w.operatorAdminA)).status).toBe(403);
-    // Lot du prestataire par le prestataire : accepté, validé par un autre OPERATOR_ADMIN.
-    const ok = await p.batch([operator], p.w.operatorAdminA, p.operatorAdmin2);
-    expect(ok.approved.body.status).toBe('EXECUTED');
+  it('un lot ne paie que la plateforme et le compte légal : commerçant et organisateur 422, prestataire 409 ; rien demandé', async () => {
+    const merchant = await p.merchant(5_000);
+    const requests = () =>
+      ownerRows<{ n: number }>(
+        `SELECT count(*)::int AS n FROM approval_request WHERE action = 'PAYOUT' AND target_id = $1`,
+        [p.ledger],
+      ).then((r) => r[0]!.n);
+    const before = await requests();
+    const royalty = await p.payee('PLATFORM', 5_000);
+    for (const [beneficiary, status] of [
+      [merchant.partyId, 422],
+      [p.w.ids.organizerA, 422],
+      [p.w.ops.a, 409],
+    ] as const) {
+      const line = { ...p.line(royalty, 1_000), beneficiary_party_id: beneficiary };
+      expect((await p.request([line])).status).toBe(status);
+    }
+    expect(await requests()).toBe(before);
   });
 
-  it('lot mixte : les deux rôles à la demande ; valideur du mauvais rôle : 403 avant la décision, demande PENDING (FR-013)', async () => {
-    await p.fund('L-OPE-CASSE', 4_000);
-    const m = await p.merchant(5_000);
-    const operator = {
-      beneficiary_party_id: p.w.ops.a,
-      amount: 1_000,
-      currency: 'XOF',
-      method: 'WAVE',
-      msisdn: '+221770000009',
-    };
-    const mixed = [p.line(m, 1_000), operator];
-    // Un seul rôle chez l'auteur : refusé.
-    expect((await p.request(mixed, p.w.organizerAdminA)).status).toBe(403);
-    expect((await p.request(mixed, p.w.operatorAdminA)).status).toBe(403);
-    // Une personne qui tient les deux rôles demande ; un valideur qui n'en tient qu'un échoue à
-    // l'exécution.
-    const both = await p.holdingBoth();
-    const asked = await p.request(mixed, both);
+  it('valideur sans le rôle du lot (organisateur) : 403 avant la décision, demande PENDING (FR-013)', async () => {
+    const m = await p.payee('PLATFORM', 5_000);
+    const legal = await p.payee('LEGAL', 1_000);
+    const asked = await p.request([p.line(m, 1_000), p.line(legal, 1_000)]);
     expect(asked.status).toBe(202);
     const before = await p.txCount('PAYOUT_INITIATED');
     const wrong = await p.approve(asked.body.approval_request_id, p.organizerAdmin2);
     expect(wrong.status).toBe(403);
     expect(await p.txCount('PAYOUT_INITIATED')).toBe(before);
-    const pending = await p.bo('GET', `/approval-requests/${asked.body.approval_request_id}`, both);
+    const pending = await p.bo(
+      'GET',
+      `/approval-requests/${asked.body.approval_request_id}`,
+      p.w.operatorAdminA,
+    );
     expect(pending.body.status).toBe('PENDING');
-    const again = await p.request(mixed, both);
-    const right = await p.approve(again.body.approval_request_id, await p.holdingBoth());
+    const right = await p.approve(asked.body.approval_request_id);
     expect(right.body.status).toBe('EXECUTED');
   });
 
@@ -154,7 +151,7 @@ describe('lot de versements', () => {
     const [legal] = await ownerRows<{ id: string }>(
       `SELECT id FROM party WHERE kind::text NOT IN ('MERCHANT', 'ORGANIZER', 'OPERATOR', 'PLATFORM') LIMIT 1`,
     );
-    const m = await p.merchant(1_000);
+    const m = await p.payee('PLATFORM', 1_000);
     for (const id of [legal?.id ?? randomUUID(), randomUUID()]) {
       const res = await p.request([{ ...p.line(m, 100), beneficiary_party_id: id }]);
       expect(res.status).toBe(422);
@@ -162,7 +159,7 @@ describe('lot de versements', () => {
   });
 
   it('FR-009 : droit baissé entre la demande et la validation : demande FAILED PAYOUT_EXCEEDS_ENTITLEMENT, rien écrit', async () => {
-    const m = await p.merchant(10_000);
+    const m = await p.payee('PLATFORM', 10_000);
     const asked = await p.request([p.line(m, 9_000)]);
     const other = await p.batch([p.line(m, 5_000)]);
     expect(other.approved.body.status).toBe('EXECUTED');
@@ -177,19 +174,19 @@ describe('lot de versements', () => {
   });
 
   it('FR-009 : deux lots de 30 000 pour 39 225 approuvés en parallèle : un seul passe', async () => {
-    const m = await p.merchant(39_225);
+    const m = await p.payee('PLATFORM', 39_225);
     const a = await p.request([p.line(m, 30_000)]);
     const b = await p.request([p.line(m, 30_000)]);
     const [ra, rb] = await Promise.all([
-      p.approve(a.body.approval_request_id, p.organizerAdmin2),
-      p.approve(b.body.approval_request_id, p.organizerAdmin2),
+      p.approve(a.body.approval_request_id),
+      p.approve(b.body.approval_request_id),
     ]);
     expect([ra.body.status, rb.body.status].sort()).toEqual(['EXECUTED', 'FAILED']);
-    expect(await p.net(m.partyId)).toBe(9_225);
+    expect(await p.balance(m)).toBe(9_225);
   });
 
   it('OP-N140 : un IBAN en clair dans la charge reçue à l’exécution est refusé ; la base refuse le clair', async () => {
-    const m = await p.merchant(5_000);
+    const m = await p.payee('PLATFORM', 5_000);
     const asked = await p.request([
       p.line(m, 100, { method: 'BANK_TRANSFER', msisdn: undefined, iban: IBAN }),
     ]);
@@ -247,7 +244,7 @@ describe('lot de versements', () => {
       ['masque falsifié', 'iban_mask', () => maskIban('FR7630006000011234567890189')],
     ];
     for (const [label, field, forge] of forgeries) {
-      const m = await p.merchant(5_000);
+      const m = await p.payee('PLATFORM', 5_000);
       const asked = await p.request([
         p.line(m, 100, { method: 'BANK_TRANSFER', msisdn: undefined, iban: IBAN }),
       ]);
@@ -291,7 +288,7 @@ describe('lot de versements', () => {
   });
 
   it('entrée refusée : montant nul, négatif, décimal, énorme, IBAN faux, doublon, champ étranger, CASH', async () => {
-    const m = await p.merchant(1_000);
+    const m = await p.payee('PLATFORM', 1_000);
     for (const amount of [0, -1, 1.5, 2 ** 53])
       expect((await p.request([p.line(m, amount)])).status).toBe(422);
     const bad = { method: 'BANK_TRANSFER', msisdn: undefined };
@@ -306,7 +303,7 @@ describe('lot de versements', () => {
   });
 
   it('grand livre LOCKED : refusé, rien écrit ; grand livre d’un autre prestataire : 404', async () => {
-    const m = await p.merchant(1_000);
+    const m = await p.payee('PLATFORM', 1_000);
     await ownerRows(
       `UPDATE ledger SET status = 'LOCKED', locked_until = clock_timestamp() - interval '1 hour' WHERE id = $1`,
       [p.ledger],
@@ -322,19 +319,21 @@ describe('lot de versements', () => {
   });
 
   it('NFR-001 : 50 rejeux de la clé de demande : une seule demande', async () => {
-    const m = await p.merchant(5_000);
+    const m = await p.payee('PLATFORM', 5_000);
     const key = randomUUID();
-    const lines = [p.line(m, 100)];
+    // Montant propre à ce test : la demande se retrouve parmi celles du même bénéficiaire.
+    const lines = [p.line(m, 137)];
     const all = await Promise.all(
-      Array.from({ length: 50 }, () => p.request(lines, p.w.organizerAdminA, key)),
+      Array.from({ length: 50 }, () => p.request(lines, p.w.operatorAdminA, key)),
     );
     const accepted = all.filter((r) => r.status === 202 || r.status === 200);
     expect(accepted.length).toBeGreaterThan(0);
     expect(new Set(accepted.map((r) => String(r.body.approval_request_id))).size).toBe(1);
     expect(all.every((r) => [200, 202, 409].includes(r.status))).toBe(true);
     const rows = await ownerRows<{ n: number }>(
-      `SELECT count(*)::int AS n FROM approval_request WHERE action = 'PAYOUT' AND payload @> $1::jsonb`,
-      [JSON.stringify({ lines: [{ beneficiary_party_id: m.partyId }] })],
+      `SELECT count(*)::int AS n FROM approval_request
+        WHERE action = 'PAYOUT' AND target_id = $2 AND payload @> $1::jsonb`,
+      [JSON.stringify({ lines: [{ beneficiary_party_id: m.partyId, amount: 137 }] }), p.ledger],
     );
     expect(rows[0]!.n).toBe(1);
   });

@@ -31,7 +31,7 @@ describe('EVENT_PSP_SELECTION : événement en direct', () => {
 
   it('LIVE : 202, table inchangée avant approbation ; une autre personne approuve, la base écrit', async () => {
     const id = await live();
-    const cfg = await w.activeConfig();
+    const cfg = await w.platformConfig();
     const res = await put(w.org1, id, cfg);
     expect(res.status).toBe(202);
     expect(res.body).toMatchObject({
@@ -54,7 +54,7 @@ describe('EVENT_PSP_SELECTION : événement en direct', () => {
 
   it('auteur = valideur refusé ; un OPERATOR_ADMIN ni demande ni approuve', async () => {
     const id = await live();
-    const cfg = await w.activeConfig();
+    const cfg = await w.platformConfig();
     const res = await put(w.org1, id, cfg);
     expect((await w.approve(w.org1, res.body.approval_request_id)).status).toBeGreaterThanOrEqual(
       400,
@@ -66,10 +66,9 @@ describe('EVENT_PSP_SELECTION : événement en direct', () => {
 
   it('configuration suspendue entre la demande et l’approbation : FAILED, rien d’écrit', async () => {
     const id = await live();
-    const cfg = await w.activeConfig();
+    const cfg = await w.platformConfig();
     const res = await put(w.org1, id, cfg);
-    const s = await w.requestChange(w.op1, cfg, { status: 'SUSPENDED' });
-    await w.approve(w.op2, s.approval_request_id);
+    await w.suspendPlatformConfig(cfg);
     const done = await w.approve(w.org2, res.body.approval_request_id);
     expect(done.body.status).toBe('FAILED');
     expect(await selections(id)).toEqual([]);
@@ -77,7 +76,7 @@ describe('EVENT_PSP_SELECTION : événement en direct', () => {
 
   it('autre organisateur : 404 ; configuration inconnue : 422', async () => {
     const id = await live();
-    const cfg = await w.activeConfig();
+    const cfg = await w.platformConfig();
     expect((await put(w.org2Other, id, cfg)).status).toBe(404);
     expect((await put(w.org1, id, '00000000-0000-4000-8000-000000000000')).status).toBe(422);
   });

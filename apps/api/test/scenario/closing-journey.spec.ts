@@ -1,14 +1,19 @@
-// Mission 9b, WP14 (T062 ; SC-001, NFR-002) : le festival de référence mené de CLOSING à LOCKED par les SEULES routes du
-// back-office, avec deux administrateurs distincts là où deux personnes sont requises.
+// Mission 9b, WP14 (T062 ; SC-001, NFR-002), modèle unique (mission MU, ADR-309, ADR-313, ADR-413) :
+// le festival de référence mené de CLOSING à LOCKED par les routes du back-office, avec deux
+// personnes distinctes là où elles sont requises.
 //
-// Préparation (fixture, pas de route de la mission) : configuration par les routes (`createApiConfigFixture`), ventes et
-// recharges T1 à T23 rejouées par le moteur, fermeture de la session de caisse (mission 6), écritures de caisse, de
-// banque et de règlement PSP T24 à T29 (missions antérieures). Tout le reste passe
-// par HTTP : passages de statut, relevés (import, rapprochement automatique puis manuel), étapes de clôture (aperçu puis
-// exécution), lots de versements (demande, validation par une autre personne, export, résultat), CLOSED, LOCKED.
-// Contrôles : après chaque étape, chaque transaction est à somme nulle, `ledger_invariant.must_be_zero = 0`, argent
-// détenu = droits ; à la fin, soldes = `expected.after_closing.balances` ; un rejeu complet des écritures HTTP, mêmes
-// clés, ne crée ni transaction ni ligne.
+// Préparation (fixture, pas de route de la mission) : configuration par les routes
+// (`createApiConfigFixture`), ventes et recharges T1 à T23 rejouées par le moteur, fermeture de la
+// session de caisse (mission 6), écritures de caisse, de banque et de règlement PSP T24 à T29
+// (missions antérieures) ; la préparation du versement unique est celle du travail planifié
+// (`ops_prepare_due_payouts`). Tout le reste passe par HTTP : passages de statut, relevés (import,
+// rapprochement automatique puis manuel), six étapes de clôture (aperçu puis exécution),
+// validation du versement unique par la plateforme, demande de la redevance à deux, résultats
+// saisis puis validés, CLOSED, LOCKED.
+// Contrôles : après chaque étape, chaque transaction est à somme nulle,
+// `ledger_invariant.must_be_zero = 0`, argent détenu = droits ; soldes avant versements et en fin
+// de clôture = `expected` du scénario ; lignes de chaque versement = scénario ; un rejeu complet
+// des écritures HTTP, mêmes clés, ne crée ni transaction ni ligne.
 import { randomBytes, randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import type { QueryResultRow } from 'pg';
@@ -24,9 +29,17 @@ import { scenario } from '../unit/builders/support/scenario-lines';
 import { createApiConfigFixture, type ApiConfigFixture } from './api-config-fixture';
 import { STEPS } from './commands';
 import { MERCHANTS } from './fixture';
+import {
+  byAccount,
+  expectedPayoutLines,
+  makePayoutDue,
+  PAYOUT_TXS,
+  prepareDuePayouts,
+} from './payouts';
 
 interface Expected {
   after_festival: { after_tx: number; balances: Record<string, number> };
+  before_payouts: { after_tx: number; balances: Record<string, number> };
   after_closing: { after_tx: number; balances: Record<string, number> };
 }
 const expected = (scenario as unknown as { expected: Expected }).expected;
@@ -44,8 +57,6 @@ describe('SC-001 : de CLOSING à LOCKED par les routes du back-office', () => {
   let tx: TenantTx;
   let operatorAdmin2: TestPerson;
   let organizerAdmin2: TestPerson;
-  /** Troisième personne : déclare l'échec d'un versement (décision 18). */
-  let organizerAdmin3: TestPerson;
   const op = () => fx.parties.OPE;
   const orgAdmin = () => fx.people.organizerAdmin;
   const opAdmin = () => fx.people.operatorAdmin;
@@ -140,6 +151,13 @@ describe('SC-001 : de CLOSING à LOCKED par les routes du back-office', () => {
         )
       ).map((row) => [scenarioCode(row.code), BigInt(row.b)]),
     );
+  /** Soldes du scénario ; les comptes fixes qu'il n'utilise pas sont à zéro. */
+  const expectBalances = async (table: Record<string, number>) => {
+    const actual = await balances();
+    const want = Object.fromEntries(Object.entries(table).map(([c, v]) => [c, BigInt(v)]));
+    expect(Object.fromEntries(Object.keys(want).map((c) => [c, actual[c]]))).toEqual(want);
+    expect(Object.entries(actual).filter(([c, v]) => !(c in want) && v !== 0n)).toEqual([]);
+  };
   const counts = async () =>
     (
       await owner<{ transactions: number; postings: number }>(
@@ -274,73 +292,10 @@ describe('SC-001 : de CLOSING à LOCKED par les routes du back-office', () => {
     await invariants(`étape ${step}`);
   };
 
-  /** Lot de versements : demandé par `author`, validé par `approver` ; rend les versements créés. */
-  const batch = async (
-    lines: unknown[],
-    author: TestPerson,
-    approver: TestPerson,
-    label: string,
-  ) => {
-    const asked = must(
-      await http('post', `/ledgers/${fx.ledgerId}/payout-batches/approval-requests`, author, {
-        body: { lines },
-      }),
-      202,
-      `demande ${label}`,
-    );
-    const id = String(asked.body.approval_request_id);
-    const self = await http('post', `/approval-requests/${id}/approve`, author);
-    expect([403, 409]).toContain(self.status);
-    const approved = must(
-      await http('post', `/approval-requests/${id}/approve`, approver),
-      200,
-      `validation ${label}`,
-    );
-    expect(approved.body.status).toBe('EXECUTED');
-    const list = must(
-      await http('get', `/ledgers/${fx.ledgerId}/payouts`, author, {
-        query: `approval_request_id=${id}&limit=100`,
-      }),
-      200,
-      `liste ${label}`,
-    );
-    const exported = must(
-      await http('get', `/ledgers/${fx.ledgerId}/payout-batches/${id}/export`, author),
-      200,
-      `export ${label}`,
-    );
-    expect(exported.headers['content-type']).toContain('text/csv');
-    await invariants(`lot ${label}`);
-    return {
-      id,
-      payouts: list.body.data as {
-        payout_id: string;
-        beneficiary_party_id: string;
-        amount: number;
-      }[],
-      csv: exported.text,
-    };
-  };
-  const result = async (
-    payoutId: string,
-    who: TestPerson,
-    body:
-      | { outcome: 'CONFIRMED'; external_reference: string }
-      | { outcome: 'FAILED'; failure_reason: string },
-    label: string,
-  ) => {
-    must(
-      await http('post', `/payouts/${payoutId}/confirm`, who, { body }),
-      200,
-      `résultat ${label}`,
-    );
-    await invariants(`résultat ${label}`);
-  };
-
   beforeAll(async () => {
     idp = await FakeIdp.create();
     app = await createTestApp({ identity: idp });
-    fx = await createApiConfigFixture(app, idp, { fundsModel: 'LEGACY' });
+    fx = await createApiConfigFixture(app, idp);
     engine = app.get(LedgerEngineService);
     tx = app.get(TenantTx);
     await withOwner(async (db) => {
@@ -359,10 +314,6 @@ describe('SC-001 : de CLOSING à LOCKED par les routes du back-office', () => {
         roles: [{ role: 'OPERATOR_ADMIN', scopeType: 'OPERATOR', scopeId: op() }],
       });
       organizerAdmin2 = await idp.createPerson(db, {
-        operatorId: op(),
-        roles: [{ role: 'ORGANIZER_ADMIN', scopeType: 'ORGANIZER', scopeId: fx.parties.ORG }],
-      });
-      organizerAdmin3 = await idp.createPerson(db, {
         operatorId: op(),
         roles: [{ role: 'ORGANIZER_ADMIN', scopeType: 'ORGANIZER', scopeId: fx.parties.ORG }],
       });
@@ -444,156 +395,198 @@ describe('SC-001 : de CLOSING à LOCKED par les routes du back-office', () => {
     const done = must(await http('get', `${base()}/closing-steps`, opAdmin()), 200, 'liste');
     expect(done.body.data.map((s: { status: string }) => s.status)).toEqual(Array(6).fill('DONE'));
     expect(await eventStatus()).toBe('SETTLING');
+    await expectBalances(expected.before_payouts.balances);
   });
 
-  it('versements T33 à T40 : lots à deux personnes, export, résultats (un échec recrédité puis repris)', async () => {
-    const entitlements = must(
-      await http('get', `/ledgers/${fx.ledgerId}/payout-entitlements`, orgAdmin(), {
-        query: 'limit=200',
+  /** Lignes de la transaction d'un versement, comparées à la transaction n° `no` du scénario. */
+  const expectPayoutLines = async (no: number, payoutId: string) => {
+    const t = PAYOUT_TXS.find((x) => x.no === no)!;
+    const column = t.type === 'PAYOUT_INITIATED' ? 'initiated_tx_id' : 'settled_tx_id';
+    const rows = await owner<{ type: string; code: string; amount: string }>(
+      `SELECT j.type::text, a.code, p.amount::text FROM payout po
+         JOIN journal_transaction j ON j.id = po.${column}
+         JOIN posting p ON p.transaction_id = j.id JOIN account a ON a.id = p.account_id
+        WHERE po.id = $1`,
+      [payoutId],
+    );
+    expect({
+      no,
+      types: [...new Set(rows.map((r) => r.type))],
+      lines: byAccount(
+        rows.map((r) => ({ account: scenarioCode(r.code), amount: BigInt(r.amount) })),
+      ),
+    }).toEqual({ no, types: [t.type], lines: expectedPayoutLines(t) });
+  };
+
+  const platformAdmin = () => fx.people.platformAdmin;
+  const platformAdmin2 = () => fx.people.platformAdmin2;
+  const payoutList = async (query: string) =>
+    must(
+      await http('get', `/ledgers/${fx.ledgerId}/payouts`, platformAdmin(), { query }),
+      200,
+      'versements',
+    ).body.data as { payout_id: string; amount: number; status: string }[];
+  /** Résultat saisi par un administrateur, validé par un autre (ADR-397). */
+  const result = async (
+    payoutId: string,
+    body:
+      | { outcome: 'CONFIRMED'; external_reference: string }
+      | { outcome: 'FAILED'; failure_reason: string },
+    label: string,
+  ) => {
+    must(
+      await http('post', `/payouts/${payoutId}/confirm`, platformAdmin(), { body }),
+      200,
+      `saisie ${label}`,
+    );
+    const self = await http('post', `/payouts/${payoutId}/result-validation`, platformAdmin(), {
+      body: { result_entry_no: 1 },
+    });
+    expect([self.status, self.body.code]).toEqual([409, 'PAYOUT_SAME_PERSON']);
+    must(
+      await http('post', `/payouts/${payoutId}/result-validation`, platformAdmin2(), {
+        body: { result_entry_no: 1 },
       }),
       200,
-      'droits',
+      `validation ${label}`,
     );
-    const claim = (party: string) =>
-      (entitlements.body.data as { party_id: string; available: number }[]).find(
-        (e) => e.party_id === party,
-      )?.available;
-    expect([claim(fx.parties.FOOD), claim(fx.parties.TEE), claim(fx.parties.BAR)]).toEqual([
-      11_400, 8000, 18_500,
-    ]);
-    // Tous les versements du scénario sortent de A-BANQUE : virement bancaire (un versement Wave sortirait de A-PSP-WAVE).
-    const line = (party: string, amount: number, method = 'BANK_TRANSFER') => ({
-      beneficiary_party_id: party,
-      amount,
-      currency: 'XOF',
-      method,
-      ...(method === 'BANK_TRANSFER' ? { iban: IBAN } : { msisdn: '+221770000001' }),
-    });
-    const merchants = await batch(
-      [line(fx.parties.FOOD, 11_400), line(fx.parties.TEE, 8000), line(fx.parties.BAR, 18_500)],
-      orgAdmin(),
-      organizerAdmin2,
-      'commerçants',
-    );
-    expect(merchants.payouts).toHaveLength(3);
-    // L'export porte la destination ; le corps de la demande exposé n'en porte pas.
-    expect(merchants.csv).toContain(IBAN);
-    const operators = await batch(
-      [line(fx.parties.OPE, 4983), line(fx.parties.PLT, 1017)],
-      opAdmin(),
-      operatorAdmin2,
-      'prestataire et plateforme',
-    );
-    const of = (b: typeof merchants, party: string) =>
-      b.payouts.find((p) => p.beneficiary_party_id === party)!.payout_id;
-    await result(
-      of(merchants, fx.parties.FOOD),
-      orgAdmin(),
-      { outcome: 'CONFIRMED', external_reference: 'WV-FOOD-1' },
-      'FOOD',
-    );
-    await result(
-      of(merchants, fx.parties.TEE),
-      organizerAdmin3,
-      { outcome: 'FAILED', failure_reason: 'numéro refusé par l’opérateur' },
-      'TEE (échec)',
-    );
-    await result(
-      of(merchants, fx.parties.BAR),
-      orgAdmin(),
-      { outcome: 'CONFIRMED', external_reference: 'VIR-BAR-1' },
-      'BAR',
-    );
-    await result(
-      of(operators, fx.parties.OPE),
-      opAdmin(),
-      { outcome: 'CONFIRMED', external_reference: 'VIR-OPE-1' },
-      'prestataire',
-    );
-    await result(
-      of(operators, fx.parties.PLT),
-      opAdmin(),
-      { outcome: 'CONFIRMED', external_reference: 'VIR-PLT-1' },
-      'plateforme',
-    );
-    // Le droit de TEE est recrédité par l'échec ; second lot (T39 et T40).
-    const again = await batch(
-      [line(fx.parties.TEE, 8000)],
-      orgAdmin(),
-      organizerAdmin2,
-      'TEE (reprise)',
-    );
-    await result(
-      again.payouts[0]!.payout_id,
-      orgAdmin(),
-      { outcome: 'CONFIRMED', external_reference: 'WV-TEE-2' },
-      'TEE (reprise)',
-    );
-  });
-
-  it('versements T44 à T46 : droits restants de l’organisateur et du prestataire, relevé bancaire, CLOSED puis LOCKED', async () => {
-    const rest = must(
-      await http('get', `${base()}/remaining-balances`, opAdmin()),
+    await invariants(`résultat ${label}`);
+  };
+  /**
+   * Justificatif attendu : le détail par compte et par partie de la transaction 36, pour le premier
+   * versement comme pour le versement refait après son échec (ADR-431).
+   */
+  const expectedJustification = () => {
+    const { accounts, parties } = scenario as unknown as {
+      accounts: { code: string; owner: string }[];
+      parties: Record<string, { kind: string }>;
+    };
+    return expectedPayoutLines(PAYOUT_TXS.find((x) => x.no === 36)!)
+      .filter((l) => l.account !== 'L-VERS-ENCOURS')
+      .map((l) => {
+        const owner = accounts.find((a) => a.code === l.account)!.owner;
+        return {
+          ...l,
+          party_id: fx.parties[owner as keyof typeof fx.parties],
+          party_kind: parties[owner]!.kind,
+        };
+      });
+  };
+  /** Versement unique préparé par le travail planifié, justificatif relu, puis validé (ADR-413). */
+  const uniquePayout = async (no: number, label: string) => {
+    await prepareDuePayouts();
+    const prepared = await payoutList('status=PREPARED');
+    expect(prepared).toHaveLength(1);
+    expect(prepared[0]!.amount).toBe(99_608);
+    const id = prepared[0]!.payout_id;
+    const justification = must(
+      await http('get', `/ledgers/${fx.ledgerId}/operator-payout-justification`, opAdmin(), {
+        query: `payout_id=${id}`,
+      }),
       200,
-      'soldes restants',
-    );
-    expect(rest.status).toBe(200);
+      `justificatif ${label}`,
+    ).body as {
+      total: number;
+      lines: { account_code: string; amount: number; party_id: string; party_kind: string }[];
+    };
+    expect(justification.total).toBe(prepared[0]!.amount);
+    expect(
+      byAccount(
+        justification.lines.map((l) => ({
+          account: scenarioCode(l.account_code),
+          amount: BigInt(l.amount),
+          party_id: l.party_id,
+          party_kind: l.party_kind,
+        })),
+      ),
+    ).toEqual(expectedJustification());
+    must(await http('post', `/payouts/${id}/validation`, platformAdmin()), 200, `valider ${label}`);
+    await expectPayoutLines(no, id);
+    await invariants(`versement ${label}`);
+    return id;
+  };
+  let uniqueId = '';
+  let royaltyId = '';
+
+  it('T36 et T37 : un seul versement au prestataire (99 608) ; redevance (1 017) à deux', async () => {
     const entitlements = must(
       await http('get', `/ledgers/${fx.ledgerId}/payout-entitlements`, opAdmin(), {
         query: 'limit=200',
       }),
       200,
       'droits',
-    );
-    const claim = (party: string) =>
-      (entitlements.body.data as { party_id: string; available: number }[]).find(
-        (e) => e.party_id === party,
-      )?.available;
-    expect([claim(fx.parties.ORG), claim(fx.parties.OPE)]).toEqual([49_825, 6900]);
-    const org = await batch(
-      [
-        {
-          beneficiary_party_id: fx.parties.ORG,
-          amount: 49_825,
-          currency: 'XOF',
-          method: 'BANK_TRANSFER',
-          iban: IBAN,
-        },
-      ],
+    ).body.data as { party_id: string; available: number }[];
+    expect(Object.fromEntries(entitlements.map((e) => [e.party_id, e.available]))).toEqual({
+      [fx.parties.OPE]: 99_608,
+      [fx.parties.PLT]: 1017,
+    });
+    const organizerRead = await http(
+      'get',
+      `/ledgers/${fx.ledgerId}/payout-entitlements`,
       orgAdmin(),
-      organizerAdmin2,
-      'organisateur',
     );
-    const ope = await batch(
-      [
-        {
-          beneficiary_party_id: fx.parties.OPE,
-          amount: 6900,
-          currency: 'XOF',
-          method: 'BANK_TRANSFER',
-          iban: IBAN,
-        },
-      ],
+    expect(organizerRead.status).toBe(403);
+    const line = (party: string, amount: number) => ({
+      beneficiary_party_id: party,
+      amount,
+      currency: 'XOF',
+      method: 'BANK_TRANSFER',
+      iban: IBAN,
+    });
+    const refused = await http(
+      'post',
+      `/ledgers/${fx.ledgerId}/payout-batches/approval-requests`,
       opAdmin(),
-      operatorAdmin2,
-      'prestataire (solde)',
+      { body: { lines: [line(fx.parties.OPE, 99_608)] } },
     );
-    await result(
-      org.payouts[0]!.payout_id,
-      orgAdmin(),
-      { outcome: 'CONFIRMED', external_reference: 'VIR-ORG-1' },
-      'organisateur',
-    );
-    await result(
-      ope.payouts[0]!.payout_id,
-      opAdmin(),
-      { outcome: 'CONFIRMED', external_reference: 'VIR-OPE-2' },
-      'prestataire (solde)',
-    );
+    expect([refused.status, refused.body.code]).toEqual([409, 'PAYOUT_TRANSITION_REFUSED']);
 
-    // Relevé bancaire : les versements confirmés se rapprochent seuls (référence et montant), le reste à la main.
+    await makePayoutDue(fx.eventId);
+    uniqueId = await uniquePayout(36, 'unique');
+
+    const asked = must(
+      await http('post', `/ledgers/${fx.ledgerId}/payout-batches/approval-requests`, opAdmin(), {
+        body: { lines: [line(fx.parties.PLT, 1017)] },
+      }),
+      202,
+      'demande de redevance',
+    );
+    const request = String(asked.body.approval_request_id);
+    const self = await http('post', `/approval-requests/${request}/approve`, opAdmin());
+    expect([403, 409]).toContain(self.status);
+    const approved = must(
+      await http('post', `/approval-requests/${request}/approve`, operatorAdmin2),
+      200,
+      'validation de la redevance',
+    );
+    expect(approved.body.status).toBe('EXECUTED');
+    const exported = must(
+      await http('get', `/ledgers/${fx.ledgerId}/payout-batches/${request}/export`, opAdmin()),
+      200,
+      'export de la redevance',
+    );
+    expect(exported.text).toContain(IBAN);
+    const listed = await payoutList(`approval_request_id=${request}`);
+    expect(listed).toHaveLength(1);
+    royaltyId = listed[0]!.payout_id;
+    await expectPayoutLines(37, royaltyId);
+    await invariants('redevance demandée');
+  });
+
+  it('T38 à T41 : redevance payée, versement unique échoué puis refait et payé', async () => {
+    await result(royaltyId, { outcome: 'CONFIRMED', external_reference: 'VIR-PLT-1' }, 'redevance');
+    await expectPayoutLines(38, royaltyId);
+    await result(uniqueId, { outcome: 'FAILED', failure_reason: 'compte fermé' }, 'échec');
+    await expectPayoutLines(39, uniqueId);
+    const redone = await uniquePayout(40, 'refait');
+    expect(redone).not.toBe(uniqueId);
+    await result(redone, { outcome: 'CONFIRMED', external_reference: 'VIR-OPE-2' }, 'refait');
+    await expectPayoutLines(41, redone);
+  });
+
+  it('relevé bancaire rapproché, CLOSED puis LOCKED', async () => {
     const bank = await statementFor('A-BANQUE', 'banque');
-    expect(bank.auto).toBe(7); // les sept versements confirmés (référence et montant)
+    expect(bank.auto).toBe(2); // les deux versements confirmés (référence et montant)
     expect(bank.created).toBe(bank.auto + bank.manual);
     expect((await reconciliation())[await accountId('A-BANQUE')]).toBe(true);
 
@@ -602,32 +595,24 @@ describe('SC-001 : de CLOSING à LOCKED par les routes du back-office', () => {
     await invariants('CLOSED');
   });
 
-  it('soldes de clôture exacts, grand livre LOCKED, nombre de transactions justifié', async () => {
+  it('soldes de clôture exacts, grand livre LOCKED, autant de transactions que le scénario', async () => {
     const [state] = await owner<{ ledger_status: string; event_status: string }>(
-      `SELECT l.status AS ledger_status, e.status::text AS event_status FROM ledger l JOIN event e ON e.id = l.scope_id WHERE l.id = $1`,
+      `SELECT l.status AS ledger_status, e.status::text AS event_status
+         FROM ledger l JOIN event e ON e.id = l.scope_id WHERE l.id = $1`,
       [fx.ledgerId],
     );
     expect(state).toEqual({ ledger_status: 'LOCKED', event_status: 'CLOSED' });
-    const want = Object.fromEntries(
-      Object.entries(expected.after_closing.balances).map(([code, v]) => [code, BigInt(v)]),
-    );
-    const actual = await balances();
-    expect(Object.fromEntries(Object.keys(want).map((code) => [code, actual[code]]))).toEqual(want);
-    expect(Object.entries(actual).filter(([code, v]) => !(code in want) && v !== 0n)).toEqual([]);
-    // Transactions : le scénario compte `after_tx` transactions ; la mission écrit un lot par demande (au lieu d'une
-    // transaction de versement par bénéficiaire d'un lot) et sépare les étapes de clôture : l'écart est consigné.
+    await expectBalances(expected.after_closing.balances);
     const types = await owner<{ type: string; n: number }>(
-      `SELECT type::text, count(*)::int AS n FROM journal_transaction WHERE ledger_id = $1 GROUP BY type ORDER BY type`,
+      `SELECT type::text, count(*)::int AS n FROM journal_transaction WHERE ledger_id = $1
+        GROUP BY type ORDER BY type`,
       [fx.ledgerId],
     );
     const n = (type: string) => types.find((t) => t.type === type)?.n ?? 0;
-    expect(n('PAYOUT_INITIATED')).toBe(5); // un par lot : commerçants, prestataire et plateforme, reprise de TEE, organisateur, solde du prestataire
-    expect(n('PAYOUT_CONFIRMED')).toBe(7);
+    expect(n('PAYOUT_INITIATED')).toBe(3); // versement unique, redevance, versement unique refait
+    expect(n('PAYOUT_CONFIRMED')).toBe(2);
     expect(n('PAYOUT_FAILED')).toBe(1);
-    // 48 au lieu de 46 : le scénario écrit un seul PAYOUT_INITIATED pour T33 (commerçants, prestataire et plateforme) et
-    // un pour T46 (organisateur et prestataire) ; la mission exige un lot par rôle (SPECIFICATION §3.2 amendée) : un
-    // PAYOUT_INITIATED de plus pour chacun. Les soldes, eux, sont ceux du scénario.
-    expect((await counts()).transactions).toBe(48);
+    expect((await counts()).transactions).toBe(scenario.transactions.length);
     expect(checks.length).toBeGreaterThan(15);
   });
 

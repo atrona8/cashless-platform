@@ -129,14 +129,22 @@ describe('SC-001 à SC-005 : parcours complet des recharges, caisses et PSP, tou
     const author = cw().w.operatorAdminA;
     const other = cw().operatorAdmin2;
     const organizer = cw().w.ids.organizerA;
-    const ref = `psp/${p().holderId}/journey-${randomUUID().slice(0, 8)}`;
-    p().store.put(ref, { current: `journey-${randomUUID()}`, adapter: 'journey-adapter' });
-    const created = await cw().bo('POST', `/organizers/${organizer}/psp-configurations`, author, {
-      method: 'WAVE',
-      provider: 'WAVE',
-      holder_party_id: p().holderId,
-      secret_ref: ref,
-    });
+    const create = (holder: string) => {
+      const ref = `psp/${holder}/journey-${randomUUID().slice(0, 8)}`;
+      p().store.put(ref, { current: `journey-${randomUUID()}`, adapter: 'journey-adapter' });
+      return cw().bo('POST', `/organizers/${organizer}/psp-configurations`, author, {
+        method: 'WAVE',
+        provider: 'WAVE',
+        holder_party_id: holder,
+        secret_ref: ref,
+      });
+    };
+    // Modèle unique (ADR-313, E5) : aucune route ne crée une configuration au nom de la plateforme
+    // pour un administrateur de prestataire (OP-N237) ; celle de l'événement est posée en amorçage
+    // (`p().configs`). Le parcours par les routes (création, règle de frais, activation à deux) se
+    // joue sur une configuration au nom de l'organisateur.
+    expect((await create(p().holderId)).status).toBe(403);
+    const created = await create(organizer);
     expect(created.status).toBe(201);
     const id = created.body.psp_config_id as string;
     // Activation d'une configuration sans règle de frais : refusée (rien ne devient ACTIVE).
@@ -192,23 +200,25 @@ describe('SC-001 à SC-005 : parcours complet des recharges, caisses et PSP, tou
       {},
     );
     expect(done.body.status).toBe('EXECUTED');
-    // Choix de l'événement (LIVE) : demande à deux, 202.
-    const choice = await send(
-      {
-        url: new URL(`${cw().api.baseUrl}/events/${p().ev.eventId}/psp-selections/WAVE`),
-        method: 'PUT',
-        headers: {
-          authorization: `Bearer ${cw().w.organizerAdminA.token}`,
-          'content-type': 'application/json',
-          'idempotency-key': randomUUID(),
+    // Choix de l'événement (LIVE) : demande à deux, 202, sur la configuration de la plateforme, la
+    // seule qu'un événement puisse retenir (le refus des autres : psp-configurations/).
+    const choose = (configId: string) =>
+      send(
+        {
+          url: new URL(`${cw().api.baseUrl}/events/${p().ev.eventId}/psp-selections/WAVE`),
+          method: 'PUT',
+          headers: {
+            authorization: `Bearer ${cw().w.organizerAdminA.token}`,
+            'content-type': 'application/json',
+            'idempotency-key': randomUUID(),
+          },
+          body: JSON.stringify({ psp_config_id: configId }),
+          cert: null,
+          key: null,
         },
-        body: JSON.stringify({ psp_config_id: id }),
-        cert: null,
-        key: null,
-      },
-      cw().api.tls.serverCaPem,
-    );
-    expect(choice.status).toBe(202);
+        cw().api.tls.serverCaPem,
+      );
+    expect((await choose(p().configs.WAVE!)).status).toBe(202);
     expect(
       (await cw().bo('GET', `/events/${p().ev.eventId}/psp-selections`, cw().w.organizerAdminA))
         .status,

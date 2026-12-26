@@ -185,6 +185,8 @@ export type BffOperationId = Extract<
   | 'listKycVerifications'
   | 'listCashDeposits'
   | 'requestCashDeposit'
+  | 'listPspSettlements'
+  | 'requestPspSettlement'
   | 'getDeviceJournalImport'
   | 'updateMediaBatch'
   | 'issueClaimCodeOrder'

@@ -222,7 +222,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N228 | `ledger/builders/closing/fees.ts` : variante `regularization` sans appelant (code mort gardé, mission B) | Non | Non | Mission qui retire `NET_OF_REFUNDS` du contrat (OP-N229) |
 | OP-N229 | Restes du contrat non listés dans `api-changes.md` : étiquette « App client », texte de `personal_phone`, règle `PER_REFUND`, valeur `NET_OF_REFUNDS`, commentaires `REFUND_WINDOW` de `shared-rules` (mission B) | Non | Non | Porteur ; mission D pour `personal_phone` et « App client » |
 | OP-N236 | Mission J : la plateforme détient l'argent de tous les événements, de tous les prestataires (concentration) ; séparation par grand livre d'événement et contrôle de couverture seulement, pas de compte cantonné (ADR-313) | Non | **Oui** (avec OP-B3 : avis écrit du juriste, compte cantonné à étudier) | Porteur, avec le juriste et la banque |
-| OP-N237 | Mission J : aucun accès HTTP d'un `PLATFORM_ADMIN` aux prestataires (passage en créance, justificatif de versement, configuration PSP plateforme) : droit prévu, non servi (ADR-315). **Lecture de la dette du guichet ouverte le 11/12/2026 (ADR-350, `getOperatorDeskDebt`)** ; **versement et justificatif ouverts le 22/12/2026** par la mission RS (WP15, ADR-413 ; `payout-schedule.spec.ts`, `operator-payout.spec.ts`). **Reste** : passage en créance (`requestDeskDebtWriteoff`, 403) et configuration PSP au titulaire plateforme | Non | **Oui** (avec OP-B3, pour exploiter le modèle `PLATFORM`) ; décision du porteur du 04/12/2026 | Porteur ; mission d'accès de la plateforme aux prestataires |
+| OP-N237 | Mission J : aucun accès HTTP d'un `PLATFORM_ADMIN` aux prestataires (passage en créance, justificatif de versement, configuration PSP plateforme) : droit prévu, non servi (ADR-315). **Lecture de la dette du guichet ouverte le 11/12/2026 (ADR-350, `getOperatorDeskDebt`)** ; **versement et justificatif ouverts le 22/12/2026** par la mission RS (WP15, ADR-413 ; `payout-schedule.spec.ts`, `operator-payout.spec.ts`). **virement PSP → banque ouvert le 25/12/2026** par la mission MU (ADR-429 ; `psp-settlement.spec.ts`). **Reste** : passage en créance (`requestDeskDebtWriteoff`, 403) et configuration PSP au titulaire plateforme | Non | **Oui** (avec OP-B3, pour exploiter le modèle `PLATFORM`) ; décision du porteur du 04/12/2026 | Porteur ; mission d'accès de la plateforme aux prestataires |
 | OP-N238 | Mission J : `/platform/cash-position` renvoie 409 s'il y a plusieurs devises, contre « une position par devise, aucun refus » (spec J) | Non | Non | Porteur (décision à demander) |
 | OP-N239 | Mission J : l'export comptable ne traite pas la plateforme comme entité exportable (404) | Non | Non | Porteur ; mission des exports |
 | OP-N240 | Mission J : le relevé CSV du festivalier ne montre qu'une ligne par recharge (les deux temps de la conversion sont dans les lignes du grand livre) | Non | Non | Porteur (décision à demander) |
@@ -372,8 +372,8 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N384 | Mission RS (WP10, ADR-420) : **argent reçu après une perte confirmée** : le rapprochement est refusé et signalé, mais la perte reste écrite, à la charge du payeur, faute d'annulation de perte | Non | Oui | Mission PE (annulation d'une perte à deux personnes), avant le premier événement `PLATFORM` réel |
 | OP-N385 | Mission RS (WP19, ADR-422) : **comptage d'une caisse sans les preuves du terminal**, au back-office, quand le terminal est révoqué : seule la connexion du superviseur prouve la saisie. Bornes testées : terminal révoqué seulement, `SUPERVISOR` de l'événement, un autre superviseur ferme, montant attendu jamais montré, audit `terminal_revoked` ; accepté le 22/12/2026. Écran livré le 22/12/2026 (page de la session de caisse) | Non | Oui | Mission **HE**, à revoir après le premier événement réel (nombre de comptages de ce type au journal d'audit) |
 | OP-N386 | Mission RS (ADR-426) : **perte confirmée avant le rapprochement des autres achats** de la même session et du même moyen, quand la fermeture avait un manque : le plafond ne connaît que les rapprochements déjà faits, le payeur peut être chargé en trop. **Tranché par le porteur le 23/12/2026 (ADR-427) : ces achats sont d'abord rapprochés ; à coder.** À régler à la spécification : deux achats jamais reçus dans la même caisse ne doivent pas se bloquer l'un l'autre. Borne testée : jamais plus que le total déclaré (`tests_cash_close_by_method.sql`) | Non | Oui | Mission PE (avec OP-N384), avant le premier événement `PLATFORM` réel |
-| OP-N387 | Constat du 24/12/2026 (mission MU) : **aucune opération n'enregistre le virement d'un PSP vers la banque** (`PSP_SETTLEMENT`, SPEC §5.4). Seul l'outil d'activité simulée l'écrit, par accès direct au moteur. L'argent reçu par carte reste compté chez le PSP et ne peut pas être versé | Non | Oui | Mission **MU** (ADR-429), avant le premier événement réel |
-| OP-N388 | Écart accepté le 24/12/2026 (mission MU, ADR-430) : un `PLATFORM_ADMIN` atteint une demande d'approbation rattachée à un prestataire, **pour la seule action `PSP_SETTLEMENT`**, avec connexion récente. Risque : un défaut du filtre ouvrirait d'autres demandes. Un test de refus par autre action borne l'écart | Non | Oui | Mission **MU**, lot WP10. Levée : tests de refus verts et relecture par une personne |
+| OP-N387 | **Levé le 25/12/2026** (mission MU, WP08, WP10, WP11, WP14 ; `tests_psp_settlement.sql`, `psp-settlement.spec.ts`, `psp-settlement-journey.spec.ts`). Constat du 24/12/2026 (mission MU) : **aucune opération n'enregistre le virement d'un PSP vers la banque** (`PSP_SETTLEMENT`, SPEC §5.4). Seul l'outil d'activité simulée l'écrit, par accès direct au moteur. L'argent reçu par carte reste compté chez le PSP et ne peut pas être versé | Non | Non | Suites : OP-N395, OP-N397, OP-N398 |
+| OP-N388 | Écart accepté le 24/12/2026 (mission MU, ADR-430) : un `PLATFORM_ADMIN` atteint une demande d'approbation rattachée à un prestataire, **pour la seule action `PSP_SETTLEMENT`**, avec connexion récente. Risque : un défaut du filtre ouvrirait d'autres demandes. Un test de refus par autre action borne l'écart | Non | Oui | Mission **MU**, lot WP10. Levée : tests de refus verts et relecture par une personne. **Au 25/12/2026** : tests verts (`psp-settlement-access.spec.ts`), relecture par une personne non faite, donc **ouvert** |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -4451,6 +4451,10 @@ valide, le bloque et en saisit le résultat ; chaque lecture chez un prestataire
 `payout-schedule.spec.ts`, `operator-payout.spec.ts`. **Restent** les effets (1), passage en créance (403), et (3), configuration PSP
 au titulaire plateforme : la production reste bloquée par ce point.
 
+**Mission MU (25/12/2026).** Le virement d'un PSP vers la banque est servi à la plateforme (ADR-429, ADR-430 ;
+`psp-settlement.spec.ts`), pour cette seule action. Les effets (1) et (3) restent ouverts ; la suspension d'une configuration PSP de
+la plateforme les rejoint (OP-N392, ADR-432, mission HE).
+
 ### OP-N238 — `/platform/cash-position` : 409 s'il y a plusieurs devises (4 décembre 2026)
 
 Mission J, relecture de WP08. Le contrat ne décrit qu'une devise par réponse ; le serveur refuse
@@ -5231,7 +5235,8 @@ au §5.7, vocabulaire du remboursement retiré de `sync_protocol.md`. Restent à
 
 ### Mission MU : constat du scénario de référence (24/12/2026)
 
-- **OP-N389, justificatif d'un versement refait après un échec.** **Tranché par le porteur le
+- **OP-N389, justificatif d'un versement refait après un échec.** **Levé le 25/12/2026** (WP07, WP09 ;
+  `payout-justification-retry.spec.ts`). **Tranché par le porteur le
   24/12/2026 (ADR-431), précisé le 25/12 : nouvelle vue de lecture, dans MU, lots WP07 et WP09.** Quand le versement
   unique au prestataire échoue (`PAYOUT_FAILED`), `settle_payout` recrédite tout le montant sur `L-OPE-VERS`. Le versement
   refait a le bon montant, mais son justificatif tient en une ligne : le détail par partie (§11.4) ne se lit plus que sur
@@ -5243,7 +5248,8 @@ au §5.7, vocabulaire du remboursement retiré de `sync_protocol.md`. Restent à
   écritures (0,1 à 0,2 s mesurées), `config_version_assign` refuse la seconde en `CL001` (422). Établi par le relecteur de
   WP04, antérieur à MU. La production n'est pas touchée : `cascade.service.ts` prend au plus tôt la date de la version
   précédente, et la date d'un contrat est saisie. À faire hors de MU : dater la route de test de la même façon.
-- **OP-N391, l'organisateur lit la demande d'approbation d'un versement.** À corriger dans MU (WP09). Un `ORGANIZER_ADMIN`
+- **OP-N391, l'organisateur lit la demande d'approbation d'un versement.** **Levé le 25/12/2026** (WP09 ;
+  `payout-mixed-visibility.spec.ts` : 404, absente de sa liste). Constat d'origine : Un `ORGANIZER_ADMIN`
   reçoit 200 sur `GET /approval-requests/{id}` et dans la liste pour un lot vers la redevance ou le compte légal : montants,
   moyens, bénéficiaires, IBAN et numéro masqués. Il ne peut pas décider. SPEC §11.4 l'écarte des versements. Cause :
   `PAYOUT_ROLES` (`payout-action.ts`) admet encore son rôle, et `canSee` (`approval.service.ts`) ne regarde que ce rôle.

@@ -336,6 +336,10 @@ jobs:
           createdb cashless_test
           npm run migrate -w @cashless/ledger-sql
 
+      # Schéma consolidé (ADR-400) : sa propre base neuve ; pg_dump 17 du conteneur qui publie PGPORT.
+      - name: Schéma consolidé à jour
+        run: npm run check:schema -w @cashless/ledger-sql
+
       # Passerelle locale (WP25, T117) : rôle et base locale `edge_app`, migrations `edge-NNNN`, puis les suites
       # d'intégration de `apps/gateway` hors e2e, en série. Le rôle `edge_app` est celui du site (propriétaire de
       # sa base locale) ; mot de passe de test, public.
@@ -389,6 +393,7 @@ jobs:
           npm test -w @cashless/api -- --runInBand
           end-to-end/psp-concurrency end-to-end/cash-concurrency topups/psp-concurrency
           chargebacks/chargeback-concurrency cash-sessions/close-concurrency
+          psp-settlements/psp-settlement-concurrency
 
       # Travailleurs psp-poller (interrogation, reprise, purge) : ils voient les recharges de tous les prestataires
       # (OP-N86) ; suites écartées de la passe parallèle, lancées seules, en série.
