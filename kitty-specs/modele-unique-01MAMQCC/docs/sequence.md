@@ -1,6 +1,6 @@
 # Séquences : mission modele-unique-01MAMQCC
 
-> État : **codée, relue** (16 lots approuvés le 26/12/2026 ; acceptée et consolidée le même jour, squash `32a1fdfd7` ; non fusionnée dans `main`). Diagramme `/illustre`, police sans empattement, produit par `diagrams/generate.py` et relu en image.
+> État : **codée, relue** (16 lots approuvés le 26/12/2026 ; acceptée et consolidée le même jour, squash `32a1fdfd7` ; fusionnée dans `main` par la PR #87, `5dd92410b`). Diagramme `/illustre`, police sans empattement, produit par `diagrams/generate.py` et relu en image.
 
 ## Virement d'un PSP vers la banque
 

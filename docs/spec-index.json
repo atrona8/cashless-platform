@@ -3279,7 +3279,7 @@
   {
     "mission": "modele-unique-01MAMQCC",
     "titre_cas_usage": "Modèle d'argent unique et virement d'un PSP vers la banque",
-    "statut": "implémentée, revue terminée (16 lots approuvés le 26/12/2026), acceptée et consolidée sur feat/modele-unique (squash 32a1fdfd7) ; non fusionnée dans main",
+    "statut": "implémentée, revue terminée (16 lots approuvés le 26/12/2026), acceptée et consolidée sur feat/modele-unique (squash 32a1fdfd7), fusionnée dans main (PR #87, 5dd92410b)",
     "user_stories": [
       {
         "titre": "Un seul modèle d'argent",

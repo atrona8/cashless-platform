@@ -1,6 +1,6 @@
 # Cas d'usage : mission modele-unique-01MAMQCC
 
-> État : **codée, relue** (16 lots approuvés le 26/12/2026 ; acceptée et consolidée le même jour, squash `32a1fdfd7` ; non fusionnée dans `main`). Mission MU : un seul modèle d'argent, la plateforme détient les fonds (ADR-407, ADR-400, ADR-428, ADR-429). Un seul cas d'usage est nouveau : le virement d'un PSP vers la banque.
+> État : **codée, relue** (16 lots approuvés le 26/12/2026 ; acceptée et consolidée le même jour, squash `32a1fdfd7` ; fusionnée dans `main` par la PR #87, `5dd92410b`). Mission MU : un seul modèle d'argent, la plateforme détient les fonds (ADR-407, ADR-400, ADR-428, ADR-429). Un seul cas d'usage est nouveau : le virement d'un PSP vers la banque.
 
 ## Cas d'usage propres à cette mission
 

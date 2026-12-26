@@ -1396,7 +1396,7 @@ Chaque relevé PSP ou bancaire est importé dans `external_statement_line` et ra
 
 - **Refus sans écriture**, demande `FAILED` avec son motif : montant supérieur au solde du PSP dans ce grand livre (`CL007`), événement hors `LIVE` et `RECONCILING`.
 - **Référence** : 1 à 200 caractères visibles, mise en forme Unicode NFC par l'API, unique par grand livre et par PSP, sans tenir compte de la casse ni des espaces de bord (`CL103`). Déjà enregistrée au moment de la demande : `409 CONFLICT_STATE`. Enregistrée entre la demande et l'approbation : demande `FAILED`, rien n'est écrit.
-- **Accès** : ni le prestataire ni l'organisateur ne demande, n'approuve ou ne lit un virement (`listPspSettlements`, `PLATFORM_ADMIN` seul). Un `PLATFORM_ADMIN` atteint par son identifiant la demande rattachée à un prestataire pour cette seule action (écart accepté, ADR-430, OP-N388).
+- **Accès** : ni le prestataire ni l'organisateur ne demande, n'approuve ou ne lit un virement (`listPspSettlements`, `PLATFORM_ADMIN` seul). Un `PLATFORM_ADMIN` atteint par son identifiant la demande rattachée à un prestataire pour cette seule action (écart accepté, ADR-430).
 - **Limites connues** : un virement qui regroupe plusieurs événements se saisit événement par événement ; un virement mal saisi (OP-N395) ou reçu après `RECONCILING` (OP-N397) n'a pas encore de procédure.
 
 ### 11.4 Versements (manuels en V1)

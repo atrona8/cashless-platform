@@ -1,6 +1,6 @@
 # Notes d'architecture : mission modele-unique-01MAMQCC
 
-> État : **codée, relue** (16 lots approuvés le 26/12/2026 ; acceptée et consolidée le même jour, squash `32a1fdfd7` ; non fusionnée dans `main`). Détail des choix : [plan.md](../plan.md), [research.md](../research.md).
+> État : **codée, relue** (16 lots approuvés le 26/12/2026 ; acceptée et consolidée le même jour, squash `32a1fdfd7` ; fusionnée dans `main` par la PR #87, `5dd92410b`). Détail des choix : [plan.md](../plan.md), [research.md](../research.md).
 
 ## Composants modifiés
 
@@ -24,7 +24,7 @@ Aucun conteneur, service externe ni dépendance nouveaux.
 
 ## Sécurité
 
-Un écart accepté par le porteur, OP-N388 (ADR-430) : la plateforme atteint une demande d'un prestataire, pour la seule action `PSP_SETTLEMENT` ; borne : `psp-settlement-access.spec.ts`, un refus par autre action. Il reste ouvert jusqu'à la relecture par une personne. Renforcements : titulaire vérifié en base, rôles retirés des versements, tout résultat de versement à deux personnes. Limite antérieure, ouverte : la base croit les identités données par l'API (OP-N393). Fichiers à relire par une personne et commits : `docs/passation-MU/relecture-humaine.md`.
+Un écart accepté par le porteur, OP-N388 (ADR-430) : la plateforme atteint une demande d'un prestataire, pour la seule action `PSP_SETTLEMENT` ; borne : `psp-settlement-access.spec.ts`, un refus par autre action. Levé le 26/12/2026, après la relecture par une personne ; le test de limite reste obligatoire. Renforcements : titulaire vérifié en base, rôles retirés des versements, tout résultat de versement à deux personnes. Limite antérieure, ouverte : la base croit les identités données par l'API (OP-N393). Fichiers à relire par une personne et commits : `docs/passation-MU/relecture-humaine.md`.
 
 ## Écarts entre le plan et le code
 
