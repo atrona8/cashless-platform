@@ -29,7 +29,7 @@ Détail : `audit-spec/18_D17_synthese/ordre_de_travail.md`. Elle remplace celle 
 | 1 | Phase 3 de l'audit (documents) ; démarches du porteur : juriste, comptable, auditeur, accès Wave, Orange Money et SMS | — |
 | 1 bis | **14o** Graphes de l'événement au back-office (décision du porteur du 21/12/2026 : avant MU ; lectures seulement) | Étape 1 |
 | 1 ter | **RS** Rattrapage de la SPEC 2.0 : C, D, F, G et alignement des tests sur la SPEC (décision du porteur du 21/12/2026, ADR-411, ADR-412 : avant MU) | Après 14o |
-| 2 | **MU** Modèle unique (acceptée et consolidée le 26/12/2026 ; relecture par une personne et fusion dans `main` à faire) | Étape 1 ; après RS |
+| 2 | **MU** Modèle unique (**fusionnée le 26/12/2026**, PR #87) | Étape 1 ; après RS |
 | 2 bis | **AL** Alignement du code sur la SPEC, puis **PE** Pertes « Autre » (ordre fixé par le porteur le 23/12/2026 ; avant le premier événement réel) | MU |
 | 2 ter | Changements du collaborateur, adaptés au modèle unique (décision du porteur du 24/12/2026, qui remplace celle du 23/12 : après MU, AL et PE) | PE |
 | 3 | **RV** Revue v3 ; **HE** Hébergement (peut avancer en même temps) | MU ; région confirmée pour HE |
@@ -2688,12 +2688,12 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 >
 > **Fichiers d'argent à faire relire par une personne** : `post_transaction`, vues de position et de versement, générateurs.
 
-> **État au 26/12/2026** : acceptée et consolidée (preuves : `docs/passation-MU/preuves.md`) ; fusion dans `main` et relecture par une personne à
-> faire (`docs/passation-MU/relecture-humaine.md`, OP-N388). **Reportés** : à HE, création, activation et suspension d'une configuration
+> **État au 26/12/2026** : fusionnée dans `main` (PR #87, `5dd92410b`), relue par une personne (`docs/passation-MU/relecture-humaine.md`) ;
+> preuves : `docs/passation-MU/preuves.md`. **Reportés** : à HE, création, activation et suspension d'une configuration
 > PSP de la plateforme (OP-N237, ADR-432) ; à AL et PE, aucune règle, mais migrations après `0149` et un seul modèle ; à RV, le grand
 > livre créé à l'acceptation s'ouvre au nom de la plateforme (garde de `0146`), et `funds_model` a déjà quitté le contrat. **Mission à choisir par le porteur, avant le premier événement réel** : OP-N393 (identités
 > données par l'API), OP-N395 et OP-N397 (virement mal saisi ou tardif), OP-N398 (plusieurs devises). **Sans urgence** : OP-N390, OP-N394,
-> OP-N396, OP-N399 à OP-N402, OP-N404. **Avant tout envoi à la démonstration en ligne** : OP-N403.
+> OP-N396, OP-N399 à OP-N402, OP-N404, OP-N405, OP-N406. **Avant tout envoi à la démonstration en ligne** : OP-N403.
 
 - [x] /spec-kitty.specify Retrait du modèle `LEGACY` et virement PSP → banque (ADR-407, ADR-428, ADR-429 ; SPECIFICATION §4.4, §5.2, §5.3, §5.8, §11.4, §12.1, §16) : un seul modèle de fonds, `PLATFORM` ; `scenario_reference.json` réécrit dans ce modèle et dans l'ordre de clôture d'ADR-309 ; `L-ESP-A-RENDRE` et autres restes retirés ; schéma consolidé produit depuis les migrations, en lecture seule, avec une étape de CI qui échoue s'il est périmé (ADR-400) ; base de démo régénérée.
 - [x] /spec-kitty.plan Migration au premier numéro libre ; `.sql` générés jamais modifiés à la main (`gen_tests.py`, `gen_golden.py`, `scenario_reference.json`) ; prouver d'abord que le nouveau scénario échoue sur l'ancien ordre ; colonne `funds_model` : la retirer ou la figer à une valeur, à décider au plan ; aucune reprise de données (aucun événement réel).

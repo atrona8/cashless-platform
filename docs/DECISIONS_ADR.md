@@ -399,7 +399,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-427 | Une perte « Autre » attend le rapprochement des autres achats d'une caisse en manque | Acceptée, décision du porteur du 23/12/2026 ; à coder (mission PE) |
 | ADR-428 | `funds_model` quitte le contrat d'API avec le modèle `LEGACY` | Acceptée, décision du porteur du 24/12/2026 ; codée par la mission MU |
 | ADR-429 | Virement d'un PSP vers la banque, enregistré à deux personnes de la plateforme | Acceptée, décision du porteur du 24/12/2026 ; codée par la mission MU |
-| ADR-430 | La plateforme atteint une demande de virement PSP rattachée à un prestataire, pour cette seule action | Acceptée, décision du porteur du 24/12/2026 ; codée par la mission MU ; relecture par une personne attendue |
+| ADR-430 | La plateforme atteint une demande de virement PSP rattachée à un prestataire, pour cette seule action | Acceptée, décision du porteur du 24/12/2026 ; codée par la mission MU, relue par une personne |
 | ADR-431 | Le justificatif d'un versement refait après un échec garde le détail par partie | Acceptée, décision du porteur du 24/12/2026 ; codée par la mission MU |
 | ADR-432 | Suspension d'une configuration PSP de la plateforme : ouverte par la mission HE | Acceptée, décision du porteur du 24/12/2026 ; à coder (mission HE) |
 
@@ -7926,7 +7926,7 @@ admise par la base (ADR-419, OP-N379) ; argent reçu après une perte (OP-N384) 
 
 ## ADR-430 — La plateforme atteint une demande de virement PSP rattachée à un prestataire, pour cette seule action
 
-- **Statut** : Acceptée, décision du porteur du 24/12/2026 (mission MU, plan P10). **Codée par MU (25/12/2026)** ; test de limite : `psp-settlement-access.spec.ts`. Relecture par une personne encore attendue (OP-N388). Complète ADR-429 ; même procédé qu'ADR-413.
+- **Statut** : Acceptée, décision du porteur du 24/12/2026 (mission MU, plan P10). **Codée par MU (25/12/2026)** ; test de limite : `psp-settlement-access.spec.ts`. Relecture par une personne déclarée par le porteur le 26/12/2026 (OP-N388 levé). Complète ADR-429 ; même procédé qu'ADR-413.
 - **Contexte.** `/approval-requests` ne sert à une personne de la plateforme que les demandes de la plateforme (OP-N237). Une demande `PSP_SETTLEMENT` est rattachée au prestataire du grand livre : sans accès, le second `PLATFORM_ADMIN` ne pourrait pas l'approuver.
 - **Décision.** Pour lire, approuver ou refuser une demande par son identifiant, le serveur retrouve le prestataire en base, seulement si l'action est `PSP_SETTLEMENT`. `PLATFORM_ADMIN` seul, connexion récente exigée. La liste `/approval-requests` et toutes les autres actions ne changent pas.
 - **Option écartée.** Ne pas ouvrir l'accès : le virement resterait impossible par l'API.
