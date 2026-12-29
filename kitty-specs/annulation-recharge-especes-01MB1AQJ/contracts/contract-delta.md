@@ -1,4 +1,4 @@
-# Ajouts au contrat — à accepter par le porteur avant le code
+# Ajouts au contrat — acceptés par le porteur le 29/12/2026
 
 Rien n'est retiré ni modifié. Un terminal ou une application qui ignore ces ajouts continue de marcher.
 

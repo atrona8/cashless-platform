@@ -139,6 +139,26 @@
       "status": "resolved",
       "step_id": null,
       "summary_json": null
+    },
+    {
+      "created_at": "2026-12-29T16:53:45.138948Z",
+      "decision_id": "01MB1BHQHJ8SNVDK5GSCPW5TTD",
+      "final_answer": "Oui, les trois ajouts. Porteur, 29/12/2026.",
+      "input_key": "contract_delta",
+      "mission_id": "01MB1AQJH03H83RCWDXE5ZTJE6",
+      "mission_slug": "annulation-recharge-especes-01MB1AQJ",
+      "opened_by": "cli",
+      "options": [],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "Le porteur accepte-t-il les trois ajouts au contrat (contract-delta.md) ?",
+      "rationale": null,
+      "resolved_at": "2026-12-29T16:53:52.579839Z",
+      "resolved_by": null,
+      "slot_key": "plan.contract.delta",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
     }
   ],
   "mission_id": "01MB1AQJH03H83RCWDXE5ZTJE6",
