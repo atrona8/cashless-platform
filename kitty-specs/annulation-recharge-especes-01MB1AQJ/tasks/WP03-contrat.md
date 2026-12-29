@@ -11,6 +11,9 @@ requirement_refs:
 planning_base_branch: feat/annulation-recharge-especes
 merge_target_branch: feat/annulation-recharge-especes
 branch_strategy: Planning artifacts for this mission were generated on feat/annulation-recharge-especes. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/annulation-recharge-especes unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-annulation-recharge-especes-01MB1AQJ
+base_commit: 4381090f2967c715deb89ea6f25a84966895cb4d
+created_at: '2026-12-29T17:11:15.232065+00:00'
 subtasks:
 - T009
 - T010
