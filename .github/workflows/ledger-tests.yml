@@ -447,6 +447,11 @@ jobs:
       - name: Matrice des rôles autorisés, x-roles (suite seule, en série)
         run: npm test -w @cashless/api -- --runInBand end-to-end/x-roles-matrix
 
+      # Retrait des administrateurs de la plateforme : la suite compte ceux de toute la base et en retire ; les suites
+      # voisines en créent (CI de la PR #89). Écartée de la passe parallèle (SKIP_LATENCY=1), lancée seule, en série.
+      - name: Administrateurs de la plateforme (suite seule, en série)
+        run: npm test -w @cashless/api -- --runInBand identity/platform-admins-14k
+
       - name: Latence des routes de configuration (suite seule, sans nouvel essai)
         run: npm test -w @cashless/api -- configuration-latency
 

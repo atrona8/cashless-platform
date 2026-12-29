@@ -72,6 +72,8 @@ module.exports = {
           'media/claim-rotation',
           'cli/reissue-claim-codes',
           'media/partial-cash-refund-concurrency',
+          // Compte les PLATFORM_ADMIN de toute la base ; `createMediaWorld` des suites voisines en crée.
+          'identity/platform-admins-14k',
           // Mission routes-backoffice (WP10) : ≈ 1 300 appels, base partagée.
           'end-to-end/x-roles-matrix',
           // Mission modele-unique (WP10, NFR-004) : 20 approbations simultanées, seule, en série.
