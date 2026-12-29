@@ -31,7 +31,7 @@
 > Complément du 23/11/2026 (mission 10a relue, 11 lots approuvés, non fusionnée) : section 4 decies réalisée sur les migrations `0096` à `0099` (lane `k`) ; `printed_number` est en `0097` (et non `0098` comme prévu au plan) ; section 5 : `otp_channel_attempt`, 114 tables au total.
 >
 > Complément du 15/12/2026 (mission AU `corrections-audit-01M9XGQ7`, implémentée, revue, consolidée sur feat le 16/12/2026 (ae4b3bdf9) ; recalé le 16/12/2026) : `app_user.kc_sync_pending` (marque « à synchroniser dans le royaume `cashless` », migration `0134_audit_corrections`, posée à la réactivation, effacée par le travailleur) ; fonctions DEFINER de pose, lecture, effacement et `staff_mirror_register_missing` ; aucune table ajoutée. Vue globale non redessinée.
-> Complément du 29/12/2026 (mission AL, consolidée le 29/12/2026, pas encore dans `main`) : section 4 duodecies, migrations `0150` à `0164`.
+> Complément du 29/12/2026 (mission AL, dans `main` par la PR #89 le 29/12/2026 (`10684d361`)) : section 4 duodecies, migrations `0150` à `0164`.
 
 ## 1. Organisation, événements et identité
 
@@ -745,9 +745,9 @@ classDiagram
   operator_email_settings --> operator : operator_id
 ```
 
-## 4 duodecies. Alignement sur la SPEC (mission AL `alignement-spec-01MAR4RK`, 🔍 consolidée le 29/12/2026, pas encore dans `main`)
+## 4 duodecies. Alignement sur la SPEC (mission AL `alignement-spec-01MAR4RK`, 🔍 dans `main` par la PR #89 le 29/12/2026 (`10684d361`))
 
-> **Réalisé, pas encore dans `main`.** Source : migrations `0150` à `0164` de `packages/ledger-sql/migrations/` et
+> **Réalisé, dans `main` par la PR #89 le 29/12/2026 (`10684d361`).** Source : migrations `0150` à `0164` de `packages/ledger-sql/migrations/` et
 > `schema_consolide.sql`. Huit tables nouvelles (150 au schéma consolidé, contre 142 au départ). Le SQL fait foi.
 
 Une anomalie résolue a une seule résolution, demandée et validée par deux personnes ; après le versement unique, elle
@@ -1024,7 +1024,7 @@ Les migrations `0084` à `0087` ajoutent aussi des fonctions sans table : condit
 | `audit_seal` | Scellement périodique de la tête de chaîne du journal d'audit. | 0004 |
 | `api_idempotency` | Registre d'idempotence de l'API : clé, empreinte de la requête, réponse enregistrée et rejouée. | 0002 |
 
-### Alignement sur la SPEC (mission AL, pas encore dans `main`)
+### Alignement sur la SPEC (mission AL, dans `main` par la PR #89 le 29/12/2026 (`10684d361`))
 
 | Table | Rôle | Origine |
 |---|---|---|

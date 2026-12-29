@@ -11,7 +11,7 @@
 > « Identité et enrôlement des terminaux », mergée le 21/10/2026).
 > Complément du 27/11/2026 (mission 12b-1, review du 27/11/2026, 13 lots approuvés, recalé sur le code, non fusionnée) : aucun système externe nouveau ; Wave, PayDunya, Stripe, AWS Secrets Manager, AWS KMS et S3 Object Lock passent de « faux » à « adaptateur conforme à sa documentation, jamais essayé en réel » ; **`PRODUCTION_ENABLED_SERVICES` est vide** : en production, PSP et coffre sont indisponibles (démarrage permis), KMS et copie des scellements refusent de démarrer, tant qu'aucun essai réel n'a levé la garde, service par service. Vue non redessinée. Orange Money reste « documentation non publique, portail Sonatel par compte » (hors périmètre).
 
-> Complément du 29/12/2026 (mission AL, consolidée le 29/12/2026, pas encore dans `main`) : aucun système externe nouveau. L'envoi
+> Complément du 29/12/2026 (mission AL, dans `main` par la PR #89 le 29/12/2026 (`10684d361`)) : aucun système externe nouveau. L'envoi
 > des SMS peut passer par le compte d'un prestataire, si la plateforme l'autorise (aucun adaptateur SMS réel à ce jour) ;
 > AWS KMS sert aussi à programmer la destruction des clés de bracelets. Jamais essayé sur un vrai service.
 
