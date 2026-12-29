@@ -227,8 +227,9 @@ describe('consignation de la mission 12b-1', () => {
     // OP-N412 (ADR-440), OP-N413 (ADR-441), OP-N414 (ADR-443).
     // OP-N415 (ADR-441), OP-N416, OP-N417 (ADR-447), OP-N418, OP-N419 (ADR-444, ADR-433), OP-N420 (ADR-448), OP-N421 (ADR-449) ;
     // OP-N422 à OP-N435 : limites consignées à la clôture de la mission (WP19).
+    // Reprise de la PR #86 : OP-N436 à OP-N450 (ADR-456 à ADR-470), OP-N451 (ADR-457), OP-N452 (ADR-460), OP-N453 (ADR-462).
     expect(rows.filter((r) => Number(r.slice(4)) > 388)).toEqual(
-      Array.from({ length: 435 - 407 + 1 }, (_, i) => `OP-N${407 + i}`),
+      Array.from({ length: 453 - 407 + 1 }, (_, i) => `OP-N${407 + i}`),
     );
   });
 
