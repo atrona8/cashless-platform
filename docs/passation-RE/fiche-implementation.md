@@ -82,6 +82,6 @@ Gardes selon le diff : `tests_execute_grants.sql`, `tests_definer_search_path.sq
 ## Consignes ajoutées en cours de mission
 
 - 29/12/2026 (relecture de WP01) :
-  - WP04 : `take_deposit` prend une ancienne caution `DUE` après tout `TOPUP_CASH` (SPEC §7.9). La bonne recharge d'une correction ne doit
-    pas la déclencher : test exigé.
+  - WP04 : aucune exception à la SPEC §7.9 (`take_deposit` après un `TOPUP_CASH` sur une ancienne caution `DUE`). La recharge erronée l'a
+    déjà prise si elle suffisait ; la bonne recharge, plus petite, ne suffirait pas non plus. Test : aucune caution prise deux fois.
   - WP08 : SPEC §18.11 (actions à deux personnes) à compléter ; OP-N456 à reporter dans `PRD.md` et `PROMPTS-A-ENVOYER.md`.
