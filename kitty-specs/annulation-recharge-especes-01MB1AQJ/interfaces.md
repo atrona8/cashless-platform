@@ -53,5 +53,6 @@ terminal → session → bracelet → jeton consommé → `begin` → bonne rech
 - Décision du 29/12/2026 (ADR-476) : liste et alerte dans l'application, en plus. Migration `0167_customer_notification.sql` (liste, jetons),
   `post-roles.sql` section 43. La ligne de la liste s'écrit dans la même fonction que la mise en file.
 
-- `enqueue_cash_correction_message(p_correction uuid) RETURNS void` : sans effet si le portefeuille n'a pas de compte au téléphone vérifié.
+- `enqueue_cash_correction_message(p_correction uuid) RETURNS void` : sans effet si le portefeuille n'a pas de compte. Avec un compte :
+  ligne de la liste et alertes ; WhatsApp ou SMS seulement si le téléphone est vérifié.
 - WP04 l'appelle en dernier si elle existe ; tant que WP06 n'est pas fusionné, l'appel est ajouté par WP06.
