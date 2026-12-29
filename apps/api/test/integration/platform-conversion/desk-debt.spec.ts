@@ -173,7 +173,7 @@ describe('dette du guichet en modèle PLATFORM (WP06)', () => {
     } as LedgerCommand);
     // Fermeture de caisse comme la route la fait : session CLOSING, écriture `cash-close:<session>` (fixture).
     const sessionId = await withOwner(async (db) => {
-      await db.query('ALTER TABLE cash_session DISABLE TRIGGER USER');
+      await db.query('SET session_replication_role = replica');
       try {
         const { rows } = await db.query<{ id: string }>(
           `UPDATE cash_session SET status = 'CLOSING', counted_amount = $2, expected_amount = $2,
@@ -182,7 +182,7 @@ describe('dette du guichet en modèle PLATFORM (WP06)', () => {
         );
         return rows[0]!.id;
       } finally {
-        await db.query('ALTER TABLE cash_session ENABLE TRIGGER USER');
+        await db.query('SET session_replication_role = origin');
       }
     });
     await run({
@@ -207,7 +207,7 @@ describe('dette du guichet en modèle PLATFORM (WP06)', () => {
   /** Événement porté à RECONCILING (sessions de caisse fermées en fixture, comme `closing-world`). */
   async function toReconciling(ev: PlatformEvent): Promise<void> {
     await withOwner(async (db) => {
-      await db.query('ALTER TABLE cash_session DISABLE TRIGGER USER');
+      await db.query('SET session_replication_role = replica');
       try {
         await db.query(
           `UPDATE cash_session SET status = 'CLOSED', closed_at = now(), counted_amount = 0,
@@ -218,7 +218,7 @@ describe('dette du guichet en modèle PLATFORM (WP06)', () => {
           [ev.ledgerId, ev.eventId],
         );
       } finally {
-        await db.query('ALTER TABLE cash_session ENABLE TRIGGER USER');
+        await db.query('SET session_replication_role = origin');
       }
     });
     for (const to of ['CLOSING', 'RECONCILING']) {
@@ -423,7 +423,7 @@ describe('dette du guichet en modèle PLATFORM (WP06)', () => {
     await endedDaysAgo(ev, 20);
     // Écart provoqué en SQL (propriétaire) : 500 UV de plus créditées que d'argent converti.
     await withOwner(async (db) => {
-      await db.query('ALTER TABLE posting DISABLE TRIGGER USER');
+      await db.query('SET session_replication_role = replica');
       try {
         await db.query(
           `UPDATE posting p SET amount = -1500 FROM account a
@@ -431,7 +431,7 @@ describe('dette du guichet en modèle PLATFORM (WP06)', () => {
           [topupTx],
         );
       } finally {
-        await db.query('ALTER TABLE posting ENABLE TRIGGER USER');
+        await db.query('SET session_replication_role = origin');
       }
     });
     expect((await debtOf(ev, operatorAdmin())).body.outstanding).toBe(0);

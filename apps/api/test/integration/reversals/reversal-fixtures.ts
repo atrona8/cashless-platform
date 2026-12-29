@@ -312,7 +312,7 @@ export class ReversalWorld {
   /** Recule `recorded_at` d'une vente (propriétaire) : la fenêtre se mesure sur l'heure de la base. */
   async ageSale(transactionId: string, minutes: number): Promise<void> {
     await withOwner(async (db) => {
-      await db.query('ALTER TABLE journal_transaction DISABLE TRIGGER USER');
+      await db.query('SET session_replication_role = replica');
       try {
         await db.query(
           `UPDATE journal_transaction SET recorded_at = recorded_at - make_interval(mins => $2)
@@ -320,7 +320,7 @@ export class ReversalWorld {
           [transactionId, minutes],
         );
       } finally {
-        await db.query('ALTER TABLE journal_transaction ENABLE TRIGGER USER');
+        await db.query('SET session_replication_role = origin');
       }
     });
   }

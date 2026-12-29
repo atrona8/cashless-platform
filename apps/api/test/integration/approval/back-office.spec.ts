@@ -217,14 +217,14 @@ describe('demandes d’approbation au back-office', () => {
   it('demande expirée : 409 APPROVAL_INVALID et EXPIRED validé en base ; présentée EXPIRED avant décision', async () => {
     const id = await demand(author, { organizer_id: org.a1, note: `exp-${randomUUID()}` });
     await withOwner(async (db) => {
-      await db.query('ALTER TABLE approval_request DISABLE TRIGGER approval_request_guard');
+      await db.query('SET session_replication_role = replica');
       try {
         await db.query(
           `UPDATE approval_request SET requested_at = now() - interval '2 days', expires_at = now() - interval '1 day' WHERE id = $1`,
           [id],
         );
       } finally {
-        await db.query('ALTER TABLE approval_request ENABLE TRIGGER approval_request_guard');
+        await db.query('SET session_replication_role = origin');
       }
     });
     const shown = await get(approver, `/v1/approval-requests/${id}`);

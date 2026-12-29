@@ -26,7 +26,7 @@ export function closingPrep(fx: ScenarioFixture, tx: TenantTx) {
     async beforeStatus(status: EventStatus): Promise<void> {
       if (status === 'RECONCILING')
         await withOwner(async (db) => {
-          await db.query('ALTER TABLE cash_session DISABLE TRIGGER USER');
+          await db.query('SET session_replication_role = replica');
           try {
             await db.query(
               `UPDATE cash_session SET status = 'CLOSED', closed_at = now(), counted_amount = 0, expected_amount = 0,
@@ -36,7 +36,7 @@ export function closingPrep(fx: ScenarioFixture, tx: TenantTx) {
               [fx.ledgerId, fx.eventId],
             );
           } finally {
-            await db.query('ALTER TABLE cash_session ENABLE TRIGGER USER');
+            await db.query('SET session_replication_role = origin');
           }
         });
       if (status === 'SETTLING')

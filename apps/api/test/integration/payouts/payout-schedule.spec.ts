@@ -599,11 +599,11 @@ describe('versement unique : préparation, validation, résultat à deux (PLATFO
       });
       await fund('L-LEGAL-CASSE', 90);
       await withOwner(async (db) => {
-        await db.query('ALTER TABLE event DISABLE TRIGGER event_status_guard');
+        await db.query('SET session_replication_role = replica');
         try {
           await db.query(`UPDATE event SET status = 'CLOSED' WHERE id = $1`, [x.p.eventId]);
         } finally {
-          await db.query('ALTER TABLE event ENABLE TRIGGER event_status_guard');
+          await db.query('SET session_replication_role = origin');
         }
         await db.query(`UPDATE ledger SET status = 'CLOSING' WHERE id = $1`, [ledger]);
       });

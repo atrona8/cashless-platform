@@ -303,7 +303,7 @@ describe('purge des profils échus (processus maintenance, rôle cashless_maint)
     async () => {
       const extra = 3;
       const total = await withOwner(async (db) => {
-        await db.query('ALTER TABLE customer_profile DISABLE TRIGGER USER');
+        await db.query('SET session_replication_role = replica');
         try {
           await db.query(
             `INSERT INTO party (id, kind, operator_id, legal_name)
@@ -325,7 +325,7 @@ describe('purge des profils échus (processus maintenance, rôle cashless_maint)
             [opA],
           );
         } finally {
-          await db.query('ALTER TABLE customer_profile ENABLE TRIGGER USER');
+          await db.query('SET session_replication_role = origin');
         }
         return PROFILE_PURGE_BATCH + extra;
       });

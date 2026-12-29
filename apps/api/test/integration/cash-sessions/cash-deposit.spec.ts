@@ -261,7 +261,7 @@ describe('dépôt en banque CASH_DEPOSIT (WP08)', () => {
       (await request(author(), { amount: 100, bank_reference: 'EXP' })).body.approval_request_id,
     );
     await withOwner(async (db) => {
-      await db.query('ALTER TABLE approval_request DISABLE TRIGGER approval_request_guard');
+      await db.query('SET session_replication_role = replica');
       try {
         await db.query(
           `UPDATE approval_request SET requested_at = now() - interval '3 days',
@@ -269,7 +269,7 @@ describe('dépôt en banque CASH_DEPOSIT (WP08)', () => {
           [expired],
         );
       } finally {
-        await db.query('ALTER TABLE approval_request ENABLE TRIGGER approval_request_guard');
+        await db.query('SET session_replication_role = origin');
       }
     });
     expect((await approve(expired)).status).toBeGreaterThanOrEqual(400);

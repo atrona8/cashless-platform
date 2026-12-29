@@ -36,7 +36,7 @@ describe('relevé CSV du portefeuille du festivalier', () => {
     await withOwner(async (db) => {
       awa = await createTestCustomer(db, w.fx.parties.OPE);
       moussa = await createTestCustomer(db, w.fx.parties.OPE);
-      await db.query('ALTER TABLE wallet DISABLE TRIGGER USER');
+      await db.query('SET session_replication_role = replica');
       try {
         await db.query('UPDATE wallet SET customer_id = $2 WHERE id = $1', [
           w.fx.wallets.W01,
@@ -47,7 +47,7 @@ describe('relevé CSV du portefeuille du festivalier', () => {
           moussa.customerId,
         ]);
       } finally {
-        await db.query('ALTER TABLE wallet ENABLE TRIGGER USER');
+        await db.query('SET session_replication_role = origin');
       }
     });
   });

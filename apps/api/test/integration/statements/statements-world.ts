@@ -113,7 +113,7 @@ export async function createStatementsWorld(): Promise<StatementsWorld> {
   };
   const closeCashSessions = () =>
     withOwner(async (db) => {
-      await db.query('ALTER TABLE cash_session DISABLE TRIGGER USER');
+      await db.query('SET session_replication_role = replica');
       try {
         await db.query(
           `UPDATE cash_session SET status = 'CLOSED', closed_at = now(), counted_amount = 0,
@@ -123,7 +123,7 @@ export async function createStatementsWorld(): Promise<StatementsWorld> {
           [fx.ledgerId, fx.eventId],
         );
       } finally {
-        await db.query('ALTER TABLE cash_session ENABLE TRIGGER USER');
+        await db.query('SET session_replication_role = origin');
       }
     });
   const reconcilePsp = () =>

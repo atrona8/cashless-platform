@@ -533,14 +533,14 @@ describe('Annulation hors délai : demandes du terminal, décision du superviseu
     await refuse(supervisor, id);
     // Recul de la décision (amorçage : la garde de la table est coupée le temps de la mise à jour).
     await withOwner(async (db) => {
-      await db.query('ALTER TABLE sale_reversal_request DISABLE TRIGGER USER');
+      await db.query('SET session_replication_role = replica');
       try {
         await db.query(
           `UPDATE sale_reversal_request SET decided_at = decided_at - interval '25 hours' WHERE id = $1`,
           [id],
         );
       } finally {
-        await db.query('ALTER TABLE sale_reversal_request ENABLE TRIGGER USER');
+        await db.query('SET session_replication_role = origin');
       }
     });
     const after = (await listDevice(t, '?limit=200')).body.data as Array<Record<string, unknown>>;

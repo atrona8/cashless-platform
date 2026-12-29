@@ -187,14 +187,14 @@ describe('audit toléré, ordres locaux, lot abandonné', () => {
     expect((await post(site, first)).status).toBe(500);
     disarm();
     // Le traitement est interrompu depuis plus de 15 minutes.
-    await owner.query('ALTER TABLE edge_sync_batch DISABLE TRIGGER USER');
+    await owner.query('SET session_replication_role = replica');
     try {
       await owner.query(
         `UPDATE edge_sync_batch SET received_at = now() - interval '20 minutes' WHERE batch_id = $1`,
         [batchId],
       );
     } finally {
-      await owner.query('ALTER TABLE edge_sync_batch ENABLE TRIGGER USER');
+      await owner.query('SET session_replication_role = origin');
     }
     // Reste renvoyé sous un nouveau batch_id, premier numéro non enregistré = 2.
     const prev = chainStep(edgeChainGenesis(site.gatewayId), edgeContentSha256(ops[0] as never));
