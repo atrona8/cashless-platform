@@ -208,7 +208,7 @@ describe('reprise forcée FORCE_CENTRAL_AUTHORITY (WP11, T048)', () => {
     const { gateway } = await dw.edgeActive();
     const res = await requestForce();
     await withOwner(async (db) => {
-      await db.query('ALTER TABLE approval_request DISABLE TRIGGER approval_request_guard');
+      await db.query('SET session_replication_role = replica');
       try {
         await db.query(
           `UPDATE approval_request SET requested_at = now() - interval '3 days',
@@ -216,7 +216,7 @@ describe('reprise forcée FORCE_CENTRAL_AUTHORITY (WP11, T048)', () => {
           [res.body.approval_request_id],
         );
       } finally {
-        await db.query('ALTER TABLE approval_request ENABLE TRIGGER approval_request_guard');
+        await db.query('SET session_replication_role = origin');
       }
     });
     const done = await approve(res.body.approval_request_id);

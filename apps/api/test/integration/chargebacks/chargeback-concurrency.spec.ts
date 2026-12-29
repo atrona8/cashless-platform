@@ -3,6 +3,7 @@
 import { commitWhileWaiting } from '../../support/db';
 import { ownerRows } from '../../support/media-fixtures';
 import { ChargebackWorld } from './chargeback-fixtures';
+import { MANUAL_GUARD_OFF, MANUAL_GUARD_ON } from '../../support/manual-entry';
 
 jest.setTimeout(180_000);
 
@@ -49,6 +50,7 @@ describe('contestations concurrentes', () => {
   });
 
   it('contestation pendant que le portefeuille dépense son solde payé : pas d’interblocage, blocage cohérent avec l’ordre', async () => {
+    const merchant = await c.merchant();
     for (let round = 0; round < 12; round += 1) {
       const t = await c.credited({ amount: 10_000 });
       const dispute = c.disputeId();
@@ -57,7 +59,7 @@ describe('contestations concurrentes', () => {
       // refuse (pas de découvert). C'est le seul refus admis pour la dépense.
       const [out, spent] = await Promise.all([
         c.handle(t.row, c.notification(t.row, dispute, amount)),
-        c.spend(t.walletId, 5_000).then(
+        c.purchase(t.walletId, merchant, 5_000).then(
           () => true,
           (e: Error) => {
             if (!/Solde interdit/.test(e.message)) throw e;
@@ -94,6 +96,8 @@ describe('contestations concurrentes', () => {
       // contestation répartirait sur l'ancien solde et la base refuserait « Solde interdit ».
       const out = await commitWhileWaiting(
         {
+          before: MANUAL_GUARD_OFF,
+          after: MANUAL_GUARD_ON,
           sql: `WITH s AS (SELECT set_config('app.operator_id', $1, false))
                 SELECT post_transaction($2, 'ADJUSTMENT', $3, clock_timestamp(), 'BACKOFFICE', jsonb_build_array(
                   jsonb_build_object('account_id', (SELECT id FROM account WHERE wallet_id = $4 AND purpose = 'WALLET_PAID'), 'amount', $5::bigint),

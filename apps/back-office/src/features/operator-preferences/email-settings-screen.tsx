@@ -1,11 +1,13 @@
 'use client';
-// OPE-11 : préférences du prestataire, onglet E-mails seul (les autres onglets de la maquette ne
+// OPE-11 : préférences du prestataire, onglets E-mails et SMS (les autres onglets de la maquette ne
 // sont pas créés). Le mot de passe SMTP ne passe jamais ici : le relais ne le rend pas, la lecture
 // n'en porte aucun champ.
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ErrorBanner } from '@/components/error-banner';
 import { PageHeader } from '@/components/page-header';
+import { Tabs } from '@/components/ui/tabs';
+import { OwnSmsAccountSection } from '@/features/sms-account/sms-account-section';
 import { RequireOperation } from '@/components/require-operation';
 import { Banner } from '@/components/ui/banner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -48,6 +50,7 @@ function Body() {
     },
   });
   const [saved, setSaved] = useState(false);
+  const [tab, setTab] = useState<'email' | 'sms'>('email');
   // Un nouveau formulaire (donc une nouvelle clé d'idempotence) après chaque enregistrement.
   const [version, setVersion] = useState(0);
   const store = (next: EmailSettings): void => {
@@ -56,18 +59,23 @@ function Body() {
   return (
     <>
       <PageHeader title={t('title')} />
-      <div role="tablist" className="mb-4 border-b border-line">
-        <span
-          role="tab"
-          aria-selected="true"
-          className="inline-block border-b-2 border-ink px-3 py-2 text-sm font-medium"
-        >
-          {t('tab.email')}
-        </span>
+      <div className="mb-4">
+        <Tabs
+          label={t('title')}
+          current={tab}
+          onSelect={(k) => setTab(k as 'email' | 'sms')}
+          items={[
+            { key: 'email', label: t('tab.email') },
+            { key: 'sms', label: t('tab.sms') },
+          ]}
+        />
       </div>
-      {q.isPending ? <p className="text-sm text-ink2">{tc('loading')}</p> : null}
-      {q.error ? <ErrorBanner error={q.error} onRetry={() => void q.refetch()} /> : null}
-      {q.data !== undefined ? (
+      {tab === 'sms' ? <OwnSmsAccountSection /> : null}
+      {tab === 'email' && q.isPending ? <p className="text-sm text-ink2">{tc('loading')}</p> : null}
+      {tab === 'email' && q.error ? (
+        <ErrorBanner error={q.error} onRetry={() => void q.refetch()} />
+      ) : null}
+      {tab === 'email' && q.data !== undefined ? (
         <div className="flex flex-col gap-6">
           <Card>
             <CardHeader>

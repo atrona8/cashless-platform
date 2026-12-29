@@ -5,8 +5,8 @@
 import { randomUUID } from 'node:crypto';
 import { TenantTx } from '../../../src/db/tenant-tx';
 import { AccountingExportService } from '../../../src/statements/accounting-export.service';
-import { withOwner } from '../../support/db';
 import { createStatementsWorld, type StatementsWorld } from '../statements/statements-world';
+import { withoutManualGuard } from '../../support/manual-entry';
 
 jest.setTimeout(240_000);
 
@@ -26,8 +26,7 @@ describe('export comptable : bornes de période en UTC (décision 17)', () => {
     // T1 met l'événement en service (LIVE) ; les écritures de ce test sont postées à des dates qui lui sont étrangères.
     await w.replayTo(1);
     const post = (key: string, at: string) =>
-      withOwner(async (db) => {
-        await db.query(`SELECT set_config('app.operator_id', $1, false)`, [w.fx.parties.OPE]);
+      withoutManualGuard(w.fx.parties.OPE, async (db) => {
         const { rows } = await db.query<{ id: string }>(
           `SELECT post_transaction($1, 'ADJUSTMENT', $2, $3::timestamptz, 'BACKOFFICE', jsonb_build_array(
              jsonb_build_object('account_id', (SELECT id FROM account WHERE ledger_id = $1 AND code = 'S-ATTENTE'), 'amount', 700::bigint),

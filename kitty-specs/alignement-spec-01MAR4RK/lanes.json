@@ -1,0 +1,462 @@
+{
+  "version": 1,
+  "mission_slug": "alignement-spec-01MAR4RK",
+  "mission_id": "01MAR4RK0B1EXTB1QYT5JMEXFD",
+  "mission_branch": "kitty/mission-alignement-spec-01MAR4RK",
+  "target_branch": "feat/alignement-spec",
+  "lanes": [
+    {
+      "lane_id": "lane-a",
+      "wp_ids": [
+        "WP02"
+      ],
+      "write_scope": [
+        "apps/api/src/payment-requests/**",
+        "apps/api/test/support/mission-al-operations.ts",
+        "docs/notes/**",
+        "packages/contracts/**",
+        "tools/contract-stability/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-d",
+      "wp_ids": [
+        "WP05"
+      ],
+      "write_scope": [
+        "apps/api/src/configuration/sql-config-resolver.ts",
+        "apps/api/src/events/participations/participation-approval-actions.ts",
+        "apps/api/src/ledger/db/**",
+        "apps/api/src/organization/platform/operators.service.ts",
+        "apps/api/src/organization/platform/platform.dto.ts",
+        "apps/api/src/organization/tenant/**",
+        "apps/api/test/integration/organization/**",
+        "packages/ledger-sql/migrations/0152_fee_and_config_version.sql",
+        "packages/ledger-sql/tests/tests_al_config_version.sql"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-k",
+      "wp_ids": [
+        "WP12"
+      ],
+      "write_scope": [
+        "apps/api/src/config/config.ts",
+        "apps/api/src/kms/**",
+        "apps/api/src/media/keys/**",
+        "apps/api/src/psp/psp.providers.ts",
+        "apps/api/src/sealing/sealing.module.ts",
+        "apps/api/test/unit/config.spec.ts",
+        "apps/api/test/unit/kms/**"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "docs/DECISIONS_ADR.md",
+        "docs/POINTS_OUVERTS.md",
+        "docs/SPECIFICATION.md",
+        "docs/sync_protocol.md"
+      ],
+      "predicted_surfaces": [
+        "planning"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-b",
+      "wp_ids": [
+        "WP03"
+      ],
+      "write_scope": [
+        "apps/api/src/kyc/**",
+        "apps/api/test/integration/kyc/**",
+        "packages/ledger-sql/migrations/0150_identity_and_party_guards.sql",
+        "packages/ledger-sql/post-roles.sql",
+        "packages/ledger-sql/tests/tests_al_identity_guards.sql",
+        "packages/ledger-sql/tests/tests_execute_grants.sql"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-planning"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-e",
+      "wp_ids": [
+        "WP06"
+      ],
+      "write_scope": [
+        "apps/api/src/closing/**",
+        "apps/api/src/configuration/jurisdiction.service.ts",
+        "apps/api/src/ledger/builders/closing/**",
+        "apps/api/src/ledger/status-matrix.ts",
+        "apps/api/test/unit/ledger/**",
+        "packages/ledger-sql/migrations/0153_jurisdiction_and_psp_side.sql",
+        "packages/ledger-sql/tests/tests_al_jurisdiction_psp.sql"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-d"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-p",
+      "wp_ids": [
+        "WP17"
+      ],
+      "write_scope": [
+        "apps/api/src/media/lifecycle/**",
+        "apps/api/src/topups/**",
+        "apps/api/test/integration/topups/**"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-t",
+      "wp_ids": [
+        "WP21"
+      ],
+      "write_scope": [
+        "packages/ledger-sql/migrations/0161_tag_key_single_operator.sql",
+        "packages/ledger-sql/tests/tests_al_key_single_operator.sql"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [
+        "lane-k"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-c",
+      "wp_ids": [
+        "WP04"
+      ],
+      "write_scope": [
+        "packages/ledger-sql/migrations/0151_views_security_invoker.sql",
+        "packages/ledger-sql/tests/tests_al_security_invoker.sql"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [
+        "lane-b"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-s",
+      "wp_ids": [
+        "WP20"
+      ],
+      "write_scope": [
+        "apps/api/src/activation-fee/**",
+        "apps/api/test/integration/activation-fee/**",
+        "packages/ledger-sql/migrations/0160_activation_fee.sql",
+        "packages/ledger-sql/tests/tests_al_activation_fee.sql"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-d",
+        "lane-p"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-f",
+      "wp_ids": [
+        "WP07"
+      ],
+      "write_scope": [
+        "apps/api/src/offline/anomalies/**",
+        "apps/api/src/offline/processing/offline-operation.processor.ts",
+        "apps/api/test/integration/offline/anomaly-resolution.spec.ts",
+        "packages/ledger-sql/migrations/0154_anomaly_resolution.sql",
+        "packages/ledger-sql/tests/tests_al_anomaly_resolution.sql"
+      ],
+      "predicted_surfaces": [
+        "tracker-integration"
+      ],
+      "depends_on_lanes": [
+        "lane-c",
+        "lane-e"
+      ],
+      "parallel_group": 3
+    },
+    {
+      "lane_id": "lane-g",
+      "wp_ids": [
+        "WP08"
+      ],
+      "write_scope": [
+        "apps/api/src/anomalies/**",
+        "apps/api/src/app.module.ts",
+        "apps/api/src/audit/audit.service.ts",
+        "apps/api/src/errors/sqlstate-map.ts",
+        "apps/api/src/ledger/types.ts",
+        "apps/api/test/integration/anomalies/**",
+        "apps/api/test/integration/end-to-end/backoffice-isolation-cases/mission-al.cases.ts",
+        "apps/api/test/integration/end-to-end/x-roles-cases/mission-al.cases.ts"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-f"
+      ],
+      "parallel_group": 4
+    },
+    {
+      "lane_id": "lane-i",
+      "wp_ids": [
+        "WP10"
+      ],
+      "write_scope": [
+        "apps/api/src/vendors/**",
+        "apps/api/test/integration/vendors/**",
+        "packages/ledger-sql/migrations/0155_vendor_pos_access.sql",
+        "packages/ledger-sql/tests/tests_al_vendor_pos_access.sql"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-f"
+      ],
+      "parallel_group": 4
+    },
+    {
+      "lane_id": "lane-h",
+      "wp_ids": [
+        "WP09"
+      ],
+      "write_scope": [
+        "apps/back-office/src/features/anomalies/**",
+        "apps/back-office/src/features/approvals/**",
+        "apps/back-office/src/features/suspense-balance/**",
+        "apps/back-office/src/server/bff/operations.ts"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-g"
+      ],
+      "parallel_group": 5
+    },
+    {
+      "lane_id": "lane-q",
+      "wp_ids": [
+        "WP18"
+      ],
+      "write_scope": [
+        "apps/api/test/integration/offline-outage/**"
+      ],
+      "predicted_surfaces": [
+        "tracker-integration"
+      ],
+      "depends_on_lanes": [
+        "lane-g"
+      ],
+      "parallel_group": 5
+    },
+    {
+      "lane_id": "lane-j",
+      "wp_ids": [
+        "WP11"
+      ],
+      "write_scope": [
+        "apps/back-office/src/features/merchant-space/**",
+        "apps/back-office/src/features/vendors/**"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [
+        "lane-h",
+        "lane-i"
+      ],
+      "parallel_group": 6
+    },
+    {
+      "lane_id": "lane-l",
+      "wp_ids": [
+        "WP13"
+      ],
+      "write_scope": [
+        "apps/api/src/operator-settings/**",
+        "apps/api/src/organization/platform/identity-settings.service.ts",
+        "apps/api/test/integration/operator-settings/**",
+        "apps/back-office/src/features/platform-identity/**",
+        "apps/back-office/src/features/sms-account/**",
+        "packages/ledger-sql/migrations/0156_operator_sms_policy.sql",
+        "packages/ledger-sql/tests/tests_al_sms_policy.sql"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [
+        "lane-i",
+        "lane-j",
+        "lane-planning"
+      ],
+      "parallel_group": 7
+    },
+    {
+      "lane_id": "lane-m",
+      "wp_ids": [
+        "WP14"
+      ],
+      "write_scope": [
+        "apps/api/src/processes/maintenance.module.ts",
+        "apps/api/src/webhooks/**",
+        "apps/api/test/integration/webhooks/**",
+        "packages/ledger-sql/migrations/0157_rejected_webhook_body.sql",
+        "packages/ledger-sql/tests/tests_al_rejected_body.sql"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-l",
+        "lane-planning"
+      ],
+      "parallel_group": 8
+    },
+    {
+      "lane_id": "lane-o",
+      "wp_ids": [
+        "WP16"
+      ],
+      "write_scope": [
+        "apps/api/src/statements/**",
+        "apps/api/test/integration/statements/**",
+        "apps/back-office/src/features/merchant-payouts/**"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-l"
+      ],
+      "parallel_group": 8
+    },
+    {
+      "lane_id": "lane-n",
+      "wp_ids": [
+        "WP15"
+      ],
+      "write_scope": [
+        "apps/api/src/processes/controls/**",
+        "apps/api/test/integration/controls/**",
+        "packages/ledger-sql/migrations/0158_terminate_long_transactions.sql",
+        "packages/ledger-sql/tests/tests_al_terminate.sql"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [
+        "lane-m",
+        "lane-planning"
+      ],
+      "parallel_group": 9
+    },
+    {
+      "lane_id": "lane-u",
+      "wp_ids": [
+        "WP22"
+      ],
+      "write_scope": [
+        "packages/ledger-sql/migrations/0163_reversal_exact_mirror.sql",
+        "packages/ledger-sql/tests/tests_al_reversal_mirror.sql"
+      ],
+      "predicted_surfaces": [
+        "api",
+        "tracker-integration"
+      ],
+      "depends_on_lanes": [
+        "lane-n",
+        "lane-s"
+      ],
+      "parallel_group": 10
+    },
+    {
+      "lane_id": "lane-v",
+      "wp_ids": [
+        "WP23"
+      ],
+      "write_scope": [
+        "packages/ledger-sql/migrations/0164_payout_entry_guard.sql",
+        "packages/ledger-sql/tests/tests_al_payout_entry.sql"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-u"
+      ],
+      "parallel_group": 11
+    },
+    {
+      "lane_id": "lane-r",
+      "wp_ids": [
+        "WP19"
+      ],
+      "write_scope": [
+        "PRD.md",
+        "PROMPTS-A-ENVOYER.md",
+        "docs/07-api-reference.md",
+        "docs/passation-AL/**",
+        "docs/registre-regles-tests.md",
+        "packages/ledger-sql/schema_consolide.sql",
+        "tools/demo-data/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-b",
+        "lane-c",
+        "lane-d",
+        "lane-e",
+        "lane-h",
+        "lane-j",
+        "lane-k",
+        "lane-n",
+        "lane-o",
+        "lane-p",
+        "lane-q",
+        "lane-s",
+        "lane-t",
+        "lane-u",
+        "lane-v"
+      ],
+      "parallel_group": 12
+    }
+  ],
+  "computed_at": "2026-12-28T17:04:13.579689+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [
+    "WP01"
+  ],
+  "planning_commit_sha": "5d0b4a69d6187922581e26e36441d44ba1ea4d11"
+}

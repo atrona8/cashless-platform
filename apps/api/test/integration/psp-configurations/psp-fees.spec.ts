@@ -49,7 +49,8 @@ describe('frais PSP par configuration', () => {
     expect(Object.keys((await resolve(card)).pspFees)).toEqual(['CARTE']);
   });
 
-  it('une règle EVENT + PSP:WAVE n’a plus aucun effet', async () => {
+  // FR-007 (SPECIFICATION §5.6) : une règle que le système n'appliquerait pas est refusée.
+  it('une règle EVENT + PSP:WAVE, sans effet, est refusée (422)', async () => {
     const res = await w.api(w.org1, 'post', `/operators/${w.fx.parties.OPE}/fee-rules`, {
       scope_type: 'EVENT',
       scope_id: w.fx.eventId,
@@ -60,7 +61,7 @@ describe('frais PSP par configuration', () => {
       trigger: 'REALTIME',
       valid_from: '2026-01-01T00:00:00Z',
     });
-    expect(res.status).toBe(201);
+    expect(res.status).toBe(422);
     const bare = await w.createConfig(w.op1);
     expect((await resolve(bare)).pspFees).toEqual({});
     expect((await resolve()).pspFees).toEqual({});

@@ -36,9 +36,9 @@ VALUES (pg_temp.id('148c04'), 'OPERATOR_ADMIN', 'OPERATOR', pg_temp.id('148a01')
 UPDATE role_assignment SET revoked_at = clock_timestamp(), revoked_by = pg_temp.id('148c01')
  WHERE user_id = pg_temp.id('148c06');
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,
-                   funds_holder, issuer)
+                   funds_holder)
 SELECT pg_temp.id(e), pg_temp.id(o), pg_temp.id(g), 'Événement ' || e, 'XOF', 'Africa/Dakar',
-       pg_temp.id('148d01'), 'ORGANIZER', 'ORGANIZER'
+       pg_temp.id('148d01'), 'ORGANIZER'
   FROM (VALUES ('148e01', '148a01', '148b01'), ('148e02', '148a01', '148b01'),
                ('148e03', '148a02', '148b02')) v(e, o, g);
 

@@ -400,3 +400,67 @@ describe('références nommées (UX-056)', () => {
     expect(body()).toEqual({ jurisdiction_id: OTHER });
   });
 });
+
+describe('refus du serveur sans champ désigné (ADR-441, précision 8)', () => {
+  const OTHER = '99999999-9999-4999-8999-888888888888';
+  const TWO_ROLES = /Les réglages de deux rôles ne se modifient pas ensemble/;
+  const PROFILE = /plafond du portefeuille anonyme.*frais d'activation et la caution/;
+  const refusal = (violations: ApiFailure['violations'] = []) =>
+    new ApiFailure({ status: 422, code: 'VALIDATION_FAILED', violations });
+
+  async function changeProfile() {
+    const profile = (profile_id: string, version: number) => ({
+      profile_id,
+      country_code: 'SN',
+      version,
+      valid_from: '2026-01-01T00:00:00Z',
+    });
+    get.mockImplementation((op: string) => {
+      if (op === 'getEvent') return Promise.resolve(baseEvent);
+      if (op === 'listJurisdictionProfiles')
+        return Promise.resolve({ data: [profile(JUR, 1), profile(OTHER, 2)] });
+      return Promise.resolve(op === 'getResolvedEventConfig' ? resolved : { data: [] });
+    });
+    await open();
+    await userEvent.click(await screen.findByRole('combobox', { name: /législation/i }));
+    await userEvent.click(await screen.findByRole('option', { name: /version 2/ }));
+    await userEvent.click(screen.getByRole('button', { name: SAVE }));
+  }
+
+  it('profil changé et refusé : le plafond, les frais et la caution sont cités', async () => {
+    post.mockRejectedValue(refusal());
+    await changeProfile();
+    expect(await screen.findByText(PROFILE)).toBeInTheDocument();
+    expect(screen.queryByText(TWO_ROLES)).toBeNull();
+    expect(body()).toEqual({ jurisdiction_id: OTHER });
+  });
+
+  it('deux rôles mêlés (violation du serveur) : message « deux rôles »', async () => {
+    post.mockRejectedValue(
+      refusal([
+        {
+          field: 'jurisdiction_id, heartbeat_seconds',
+          rule: 'catalog.mixed_roles',
+          requested: ['jurisdiction_id', 'heartbeat_seconds'],
+          limit: 'OPERATOR_ADMIN, ORGANIZER_ADMIN',
+          source: 'catalogue',
+        },
+      ]),
+    );
+    await changeProfile();
+    expect(await screen.findByText(TWO_ROLES)).toBeInTheDocument();
+    expect(screen.queryByText(PROFILE)).toBeNull();
+  });
+
+  it('autre refus, profil inchangé : ni « deux rôles » ni le plafond', async () => {
+    post.mockRejectedValue(refusal());
+    await open();
+    const name = screen.getByLabelText('Nom');
+    await userEvent.clear(name);
+    await userEvent.type(name, 'Autre');
+    await userEvent.click(screen.getByRole('button', { name: SAVE }));
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.queryByText(TWO_ROLES)).toBeNull();
+    expect(screen.queryByText(PROFILE)).toBeNull();
+  });
+});

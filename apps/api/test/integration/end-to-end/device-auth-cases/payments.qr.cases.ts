@@ -39,7 +39,7 @@ export function cases(_ctx: CaseContext): Record<string, RouteCase> {
       const res = await terminal.request(api.baseUrl, api.tls.serverCaPem, {
         method: 'POST',
         path: '/payment-requests',
-        body: { amount: 1000, currency: 'XOF', vendor_session_id: sessionId, ttl_seconds: 300 },
+        body: { amount: 1000, currency: 'XOF', vendor_session_id: sessionId, ttl_seconds: 60 },
         idempotencyKey: ctx.seqKey(terminal),
       });
       if (res.status !== 201)

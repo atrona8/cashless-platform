@@ -186,7 +186,8 @@ async function handle(request: NextRequest, ctx: Ctx, method: 'GET' | 'POST'): P
     if (upstream.status === 401) {
       // `REAUTH_REQUIRED` de l'API (garde de `auth_time` côté API, 14f WP05) : ce n'est pas une session morte. La
       // session reste, la réponse est celle de la garde du relais, et `useWrite` rouvre la réauthentification.
-      if (op.write && (await isUpstreamReauth(upstream))) {
+      // Lecture déclarée `recentAuthRead` (ADR-434) : même traitement.
+      if ((op.write || op.recentAuthRead) && (await isUpstreamReauth(upstream))) {
         return finish(problem(401, requestId, request, undefined, { code: 'REAUTH_REQUIRED' }));
       }
       void upstream.body?.cancel();

@@ -109,6 +109,9 @@ SELECT is(pg_temp.fns('cashless_app'), pg_temp.sigs(ARRAY[
   -- Mission 5b, lot WP07 : vendeurs (0031)
   -- mission 11a, WP03 (OP-N76 levée) : begin_vendor_pin_check et open_vendor_session retirées (cashless_pin seul)
   'assert_vendor_session(uuid,uuid)',
+  -- mission AL (WP10, 0155) : habilitation par point de vente
+  'vendor_allowed_at_pos(uuid,uuid,timestamptz)',
+  'set_vendor_pos_access(uuid,text,uuid[],uuid)',
   'close_vendor_session(uuid)', 'create_vendor(uuid,text,text,uuid)',
   'set_vendor_pin(uuid,text,uuid)',
   'set_vendor_status(uuid,text,uuid)',
@@ -151,6 +154,8 @@ SELECT is(pg_temp.fns('cashless_app'), pg_temp.sigs(ARRAY[
   'read_psp_event_body(uuid,uuid)', 'complete_psp_topup(uuid,uuid,bigint,text)',
   'complete_card_topup(uuid,uuid,bigint,text,text,text)',
   'fail_psp_topup(uuid,text,boolean,text,text,text)', 'record_webhook_rejection(uuid,text)', 'record_whatsapp_webhook(bytea)',
+  -- mission AL, WP14 (§36) : écriture seule du contenu refusé, jamais de lecture
+  'keep_rejected_webhook_body(uuid,text,bytea)', 'record_rejected_body_drops(uuid,integer)',
   -- mission K, WP03 (§24) : profil du personnel, défis du numéro, statistiques d'audience
   'staff_profile_get(uuid,uuid)', 'staff_profile_put(uuid,uuid,date,text,text,text)',
   'staff_photo_put(uuid,uuid,text,bytea,text)', 'staff_photo_get(uuid,uuid)',
@@ -230,7 +235,7 @@ SELECT is(pg_temp.fns('cashless_app'), pg_temp.sigs(ARRAY[
   -- mission 10a, WP04 (post-roles.sql §14c) : exactement quatre EXECUTE ajoutés (identification, avis d'attente hors
   -- ligne, version du secret des codes) ; jamais reissue_claim_codes, reissuable_media ni claim_media_reissuable
   'create_kyc_verification(uuid,uuid,text,text,text,date,uuid)',
-  'revoke_kyc_verification(uuid,uuid,text)', 'wallet_pending_offline_notice(uuid)',
+  'revoke_kyc_verification(uuid,uuid)', 'wallet_pending_offline_notice(uuid)',
   'claim_key_version_max()',
   -- 0103 : mission A, WP01 (lecture de l'interrupteur de la passerelle, ADR-308)
   'gateway_v2_enabled(uuid)',
@@ -260,7 +265,15 @@ SELECT is(pg_temp.fns('cashless_app'), pg_temp.sigs(ARRAY[
   'reject_payout_result(uuid,text,integer,uuid,text,uuid)',
   'royalty_line_transition(uuid,text,uuid,text,date,text,uuid)',
   -- 0148 : mission MU, WP08 (post-roles.sql §31, ADR-429) : virement d'un PSP vers la banque
-  'record_psp_settlement(uuid,text,bigint,text,uuid,uuid)'
+  'record_psp_settlement(uuid,text,bigint,text,uuid,uuid)',
+  -- 0154 : mission AL, WP07 (post-roles.sql §32, ADR-433) : résolution d'une anomalie
+  'anomaly_resolution_plan(uuid,boolean,boolean)',
+  'record_anomaly_resolution(uuid,uuid,uuid)',
+  'record_offline_operation_fact(uuid,bigint,bigint,bytea,bytea,bigint,timestamptz,bytea)',
+  -- 0156 : mission AL, WP13 (post-roles.sql §35, ADR-434) : autorisation des comptes SMS des prestataires
+  'operator_sms_choice_open()', 'operator_sms_choice_lock()', 'operator_sms_secret_for_test()',
+  -- 0160 : mission AL, WP20 (post-roles.sql §38, ADR-441) : frais d'activation
+  'lock_activation(uuid)', 'activation_pending(uuid)', 'settle_activation(uuid,uuid[])'
 ]::text[]::regprocedure[]),
   'cashless_app : liste exacte des fonctions exécutables');
 SELECT ok(NOT has_function_privilege('cashless_app', f, 'EXECUTE'),
@@ -373,7 +386,11 @@ SELECT ok(NOT has_function_privilege('cashless_app', f, 'EXECUTE'),
                     'payout_closing_done(uuid)',
                     'ops_ledger_controls(text)', 'ops_overdue_payouts(interval)',
                     'ops_unmatched_statements(interval)', 'ops_new_open_anomalies(timestamptz)',
-                    'ops_raise_alert(integer,jsonb)', 'ops_long_transactions(interval)']) f;
+                    'ops_raise_alert(integer,jsonb)', 'ops_long_transactions(interval)',
+                    -- mission AL, WP15 (§37) : coupure (cashless_maint) et ses fonctions internes
+                    'ops_terminate_long_transactions()', 'long_transaction_cut_roles()',
+                    'long_transaction_candidates()',
+                    'cut_long_transaction(integer,timestamptz,timestamptz)']) f;
 SELECT is(pg_temp.fns('cashless_platform'), pg_temp.sigs(ARRAY[
   'decide_approval_request(uuid,uuid,boolean,text)', 'platform_session()',
   -- mission 11b, WP01 (0101, post-roles.sql §15) : écriture des modèles de téléphone, rôle de plateforme seul
@@ -384,7 +401,9 @@ SELECT is(pg_temp.fns('cashless_platform'), pg_temp.sigs(ARRAY[
   -- mission 14k, WP03 (post-roles.sql § 21, ADR-330) : retrait d'un administrateur de la plateforme
   'revoke_platform_admin(uuid,uuid,text,uuid)',
   -- mission RS (F), WP14 (§29, ADR-413) : lecture étroite du justificatif
-  'operator_payout_justification_for_platform(uuid,uuid)'
+  'operator_payout_justification_for_platform(uuid,uuid)',
+  -- mission AL, WP13 (§35, ADR-434) : la plateforme tient le réglage avant d'écrire un compte SMS
+  'operator_sms_choice_open()', 'operator_sms_choice_lock()'
 ]::text[]::regprocedure[]),
   'cashless_platform : liste exacte des fonctions exécutables');
 SELECT is(pg_temp.fns('cashless_tagkeys'), pg_temp.sigs(ARRAY[
@@ -445,6 +464,8 @@ SELECT is(pg_temp.fns('cashless_maint'), pg_temp.sigs(ARRAY[
   'ops_verify_ledger_seals(uuid,integer)', 'ops_verify_audit_chain(uuid,timestamptz)',
   'ops_ledger_controls(text)', 'ops_overdue_payouts(interval)', 'ops_unmatched_statements(interval)',
   'ops_new_open_anomalies(timestamptz)', 'ops_raise_alert(integer,jsonb)', 'ops_long_transactions(interval)',
+  -- mission AL, WP15 (§37) : la coupure des transactions de plus de 60 s
+  'ops_terminate_long_transactions()',
   -- mission 14m, WP02 (§22) : la tâche des rappels de clôture, rien d'autre
   'ops_issue_closing_reminders(timestamptz)',
   -- mission K, WP03 (§24) : la purge des profils échus, rien d'autre
@@ -460,7 +481,9 @@ SELECT is(pg_temp.fns('cashless_maint'), pg_temp.sigs(ARRAY[
   -- mission RS (F), WP14 (§29) : préparation des versements dus, rien d'autre
   'ops_prepare_due_payouts(timestamp with time zone)',
   -- mission RS (G), WP17 (§30) : alerte d'enrôlement (identifiants et compteurs), rien d'autre
-  'ops_enrollment_failure_alerts(timestamp with time zone)'
+  'ops_enrollment_failure_alerts(timestamp with time zone)',
+  -- mission AL, WP14 (§36) : purge à 30 jours du contenu des notifications refusées
+  'purge_rejected_webhook_bodies(integer)'
 ]::text[]::regprocedure[]),
   'cashless_maint : les deux purges (OP-N75), les trois fonctions de la passerelle, la promotion des demandes de '
   'remboursement, les quatorze ops_* (mission 9b), les rappels de clôture (mission 14m) et '

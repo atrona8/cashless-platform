@@ -84,6 +84,15 @@ function dto(row: ProfileRow): JurisdictionProfileDto {
   };
 }
 
+/** Aucune règle légale ne change le passé (SPEC §4.1) : date d'effet au plus tôt le jour UTC. */
+function assertNotRetroactive(validFrom: string): void {
+  if (validFrom >= new Date().toISOString().slice(0, 10)) return;
+  throw new ProblemException('VALIDATION_FAILED', {
+    status: 422,
+    detail: "La date d'effet ne peut pas précéder le jour de création de la version.",
+  });
+}
+
 const conflict = (detail: string): ProblemException =>
   new ProblemException('CONFLICT_STATE', { status: 409, detail });
 const same = (a: unknown, b: unknown): boolean =>
@@ -154,6 +163,8 @@ export class JurisdictionService {
       ...input,
       country_code: previous.country_code,
     });
+    // Refus avant toute demande d'approbation ; revérifié à l'écriture, le jour ayant pu changer.
+    assertNotRetroactive(completed.valid_from);
     if (completed.valid_from < previous.valid_from) {
       throw new ProblemException('VALIDATION_FAILED', {
         status: 422,
@@ -209,6 +220,7 @@ export class JurisdictionService {
     actor: AuditContext,
     approverId?: string,
   ): Promise<JurisdictionProfileDto> {
+    assertNotRetroactive(profile.valid_from);
     let row: ProfileRow;
     try {
       const { rows } = await client.query<ProfileRow>(

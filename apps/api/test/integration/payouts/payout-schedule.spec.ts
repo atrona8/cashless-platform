@@ -10,12 +10,13 @@ import { AuditService } from '../../../src/audit/audit.service';
 import { PayoutDueWorker } from '../../../src/processes/controls/payout-due.worker';
 import { addPspAccount } from '../../support/conforming-ledger';
 import { contractViolations } from '../../support/contract-schema';
-import { withOwner } from '../../support/db';
+import { APP_URL, connect, withOwner } from '../../support/db';
 import type { TestPerson } from '../../support/fake-idp';
 import { ownerRows } from '../../support/media-fixtures';
 import { send, type TerminalResponse } from '../../support/test-terminal';
 import { startMaintenance, useMaintenanceEnv } from '../controls/ops-harness';
 import { PlatformWorld, settleEvent } from '../platform-conversion/platform-fixtures';
+import { withoutManualGuard } from '../../support/manual-entry';
 
 jest.setTimeout(280_000);
 
@@ -81,8 +82,7 @@ describe('versement unique : préparation, validation, résultat à deux (PLATFO
 
   /** Droit amorcé par un ajustement à deux personnes (négatif : débit). */
   async function fund(code: string, amount: number): Promise<void> {
-    await withOwner(async (db) => {
-      await db.query(`SELECT set_config('app.operator_id', $1, false)`, [x.w.ops.a]);
+    await withoutManualGuard(x.w.ops.a, async (db) => {
       await db.query(
         `SELECT post_transaction($1, 'ADJUSTMENT', $2, clock_timestamp(), 'BACKOFFICE',
            jsonb_build_array(
@@ -344,6 +344,26 @@ describe('versement unique : préparation, validation, résultat à deux (PLATFO
     }
   });
 
+  it('ADR-448 : la clé de validation n’est pas prise par une vente sous cashless_app', async () => {
+    const db = await connect(APP_URL);
+    try {
+      await db.query(`SELECT set_config('app.operator_id', $1, false)`, [x.w.ops.a]);
+      await expect(
+        db.query(
+          `SELECT post_transaction($1, 'PURCHASE', $2, clock_timestamp(), 'ONLINE',
+             jsonb_build_array(
+               jsonb_build_object('account_id', (SELECT id FROM account
+                  WHERE ledger_id = $1 AND code = 'S-ATTENTE'), 'amount', 1),
+               jsonb_build_object('account_id', (SELECT id FROM account
+                  WHERE ledger_id = $1 AND code = 'L-OPE-CASSE'), 'amount', -1)))`,
+          [ledger, `payout:${payoutId}:validate`],
+        ),
+      ).rejects.toMatchObject({ code: 'CL001' });
+    } finally {
+      await db.end();
+    }
+  });
+
   it('OP-N378 : une personne valide ; PAYOUT_INITIATED écrit une fois', async () => {
     const res = await post('/validation', admin1);
     expect(res.status).toBe(200);
@@ -579,11 +599,11 @@ describe('versement unique : préparation, validation, résultat à deux (PLATFO
       });
       await fund('L-LEGAL-CASSE', 90);
       await withOwner(async (db) => {
-        await db.query('ALTER TABLE event DISABLE TRIGGER event_status_guard');
+        await db.query('SET session_replication_role = replica');
         try {
           await db.query(`UPDATE event SET status = 'CLOSED' WHERE id = $1`, [x.p.eventId]);
         } finally {
-          await db.query('ALTER TABLE event ENABLE TRIGGER event_status_guard');
+          await db.query('SET session_replication_role = origin');
         }
         await db.query(`UPDATE ledger SET status = 'CLOSING' WHERE id = $1`, [ledger]);
       });
@@ -664,7 +684,8 @@ describe('versement unique : préparation, validation, résultat à deux (PLATFO
     const profile = (country: string, extra: Record<string, unknown>) =>
       call('POST', '/jurisdiction-profiles', admin1, {
         country_code: country,
-        valid_from: '2026-01-01',
+        // Jour de la création : une version ne prend pas effet avant (SPEC §4.1).
+        valid_from: new Date().toISOString().slice(0, 10),
         ...extra,
       });
     // Un profil ne se supprime pas : deux codes pays encore libres sur cette base.

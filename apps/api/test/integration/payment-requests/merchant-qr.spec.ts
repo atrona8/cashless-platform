@@ -184,19 +184,30 @@ describe('QR commerçant (WP13)', () => {
       expect((await qw.pw.registry(t.t.deviceId)).length).toBe(before);
     });
 
-    it('ttl_seconds hors de 15 à 300, montant nul, devise fausse → 4xx, rien d’écrit', async () => {
-      for (const [extra, status] of [
-        [{ ttl_seconds: 10 }, 422],
-        [{ ttl_seconds: 301 }, 422],
-        [{ ttl_seconds: 1.5 }, 400],
-      ] as const) {
-        const res = await qw.create(term, qw.keypad(term, 1000, extra));
-        expect([res.status, res.body.code]).toEqual([status, 'VALIDATION_FAILED']);
+    it('FR-022 : ttl_seconds autre que 60, montant nul, devise fausse → 4xx, rien d’écrit', async () => {
+      for (const ttl of [15, 59, 61, 300, 60.5, '60', null]) {
+        const res = await qw.create(term, qw.keypad(term, 1000, { ttl_seconds: ttl }));
+        expect([ttl, res.status, res.body.code]).toEqual([ttl, 422, 'VALIDATION_FAILED']);
       }
       expect((await qw.create(term, qw.keypad(term, 0))).status).toBeGreaterThanOrEqual(400);
       expect(
         (await qw.create(term, { ...qw.keypad(term), currency: 'EUR' })).body.code,
       ).toBeDefined();
+    });
+  });
+
+  describe('durée de vie (FR-022, SPEC : un QR dure 60 s)', () => {
+    it.each([
+      ['absent', {}],
+      ['60', { ttl_seconds: 60 }],
+    ])('ttl_seconds %s → 201, expiration 60 s après la création', async (_name, extra) => {
+      const before = Date.now();
+      const created = await qw.create(term, qw.keypad(term, 4000, extra));
+      expect(created.status).toBe(201);
+      const expiresAt = Date.parse(String(created.body.expires_at));
+      // Marge d'une seconde pour l'écart entre l'horloge de la base (Docker) et celle du test.
+      expect(expiresAt - before).toBeGreaterThanOrEqual(59_000);
+      expect(expiresAt - Date.now()).toBeLessThanOrEqual(61_000);
     });
   });
 

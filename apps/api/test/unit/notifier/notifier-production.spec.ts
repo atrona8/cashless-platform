@@ -22,8 +22,15 @@ import {
 } from '../../../src/notifications/reminder-clock.port';
 import { assertProcessIsSafe } from '../../../src/processes/bootstrap';
 import { WorkerRegistry } from '../../../src/processes/worker';
-import { FakeSmsSender } from '../../../src/operator-settings/sms/fake-sms-sender';
-import { SMS_SENDER, type SmsSender } from '../../../src/operator-settings/sms/sms-sender.port';
+import {
+  FakePlatformSmsSender,
+  FakeSmsSender,
+} from '../../../src/operator-settings/sms/fake-sms-sender';
+import {
+  PLATFORM_SMS_SENDER,
+  SMS_SENDER,
+  type SmsSender,
+} from '../../../src/operator-settings/sms/sms-sender.port';
 
 const stubFor = (production: boolean, mailSmtpReal = false) => {
   @Global()
@@ -47,6 +54,7 @@ describe('processus notifier : aucun faux en production', () => {
     try {
       expect(() => assertProcessIsSafe(module)).toThrow(FakeInProductionError);
       expect(() => assertProcessIsSafe(module)).toThrow(/l’envoi des SMS du prestataire/);
+      expect(() => assertProcessIsSafe(module)).toThrow(/l’envoi des SMS de la plateforme/);
     } finally {
       await module.close();
     }
@@ -121,6 +129,18 @@ describe('processus notifier : aucun faux en production', () => {
     try {
       expect(() => assertProcessIsSafe(module)).toThrow(FakeInProductionError);
       expect(() => assertProcessIsSafe(module)).toThrow(/l’envoi des SMS du prestataire/);
+    } finally {
+      await module.close();
+    }
+  });
+
+  it('le faux du compte SMS de la plateforme est refusé seul, nommé (mission AL, WP13)', async () => {
+    const module = await Test.createTestingModule({
+      imports: [stubFor(true)],
+      providers: [{ provide: PLATFORM_SMS_SENDER, useValue: new FakePlatformSmsSender() }],
+    }).compile();
+    try {
+      expect(() => assertProcessIsSafe(module)).toThrow(/l’envoi des SMS de la plateforme/);
     } finally {
       await module.close();
     }

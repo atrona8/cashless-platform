@@ -45,6 +45,11 @@ export interface BffOperation {
    * l'opération qui le porte ; jamais relayé pour les autres. Le motif n'est jamais journalisé (`log.ts`).
    */
   auditReason?: true;
+  /**
+   * Lecture que l'API réserve à une authentification récente : son `401 REAUTH_REQUIRED` est relayé comme celui d'une
+   * écriture, la session est gardée (sans ce drapeau, le relais la détruit comme une session morte).
+   */
+  recentAuthRead?: true;
 }
 
 const OP = '/operators/{operator_id}';
@@ -172,6 +177,9 @@ export const BFF_OPERATIONS = {
     pathParams: [],
     query: [...PAGE, 'event_id', 'kind', 'status', 'from', 'to'],
   },
+  requestAnomalyResolution: post('/anomalies/{anomaly_id}/resolution/approval-requests', [
+    'anomaly_id',
+  ]),
   classifyAnomaly: {
     method: 'POST',
     path: '/anomalies/{anomaly_id}/classification',
@@ -224,6 +232,13 @@ export const BFF_OPERATIONS = {
     pathParams: ['operator_id', 'event_id', 'party_kind'],
     enumParams: { party_kind: ['MERCHANT', 'ORGANIZER', 'OPERATOR', 'PLATFORM'] },
     query: ['party_id', 'format', ...PAGE],
+    csv: true,
+  },
+  getMerchantArticleStatement: {
+    method: 'GET',
+    path: `${OP}/events/{event_id}/statements/merchant-articles`,
+    pathParams: ['operator_id', 'event_id'],
+    query: ['party_id', 'format'],
     csv: true,
   },
   getEventRemainingBalances: {
@@ -534,6 +549,7 @@ export const BFF_OPERATIONS = {
   listVendors: get('/merchants/{merchant_id}/vendors', ['merchant_id'], ['status', ...PAGE]),
   createVendor: post('/merchants/{merchant_id}/vendors', ['merchant_id']),
   setVendorStatus: post('/vendors/{vendor_id}/status', ['vendor_id']),
+  setVendorPosAccess: postAs('PUT', '/vendors/{vendor_id}/pos-access', ['vendor_id']),
   // Mission E (ADR-307, R-28) : réinitialisation sans corps ; le PIN tiré ou le code est dans la réponse seulement.
   setVendorPin: post('/vendors/{vendor_id}/pin', ['vendor_id'], 'none'),
   getOperatorDashboard: get(`${OP}/dashboard`, ['operator_id']),
@@ -551,6 +567,9 @@ export const BFF_OPERATIONS = {
     ['from', 'to', 'actor_id', 'action', 'object_type', 'object_id', ...PAGE],
   ),
   getPlatformIdentitySettings: get('/platform/identity-settings', []),
+  // Mission AL (ADR-434) : autorisation des comptes SMS des prestataires, `PLATFORM_ADMIN` reconnecté.
+  getPlatformSmsPolicy: { ...get('/platform/sms-policy', []), recentAuthRead: true },
+  setPlatformSmsPolicy: postAs('PUT', '/platform/sms-policy', []),
   // --- Mission 14i : seize opérations du personnel (interfaces-lots.md §4) ; les trois `DEVICE` n'y entrent pas ---
   listEventStandCalls: get('/events/{event_id}/stand-calls', ['event_id'], ['status', ...PAGE]),
   getStandCall: get('/stand-calls/{call_id}', ['call_id']),

@@ -12,6 +12,7 @@ import type { TestPerson } from '../../support/fake-idp';
 import { ownerRows } from '../../support/media-fixtures';
 import { send, type TerminalResponse } from '../../support/test-terminal';
 import { PlatformWorld, settleEvent } from './platform-fixtures';
+import { withoutManualGuard } from '../../support/manual-entry';
 
 jest.setTimeout(240_000);
 
@@ -77,8 +78,7 @@ describe('versement unique au prestataire (modèle PLATFORM)', () => {
 
   /** Droit net d'un compte, amorcé par un ajustement à deux personnes (négatif : débit du compte de droits). */
   async function fund(code: string, amount: number, lg = ledger): Promise<void> {
-    await withOwner(async (db) => {
-      await db.query(`SELECT set_config('app.operator_id', $1, false)`, [x.w.ops.a]);
+    await withoutManualGuard(x.w.ops.a, async (db) => {
       await db.query(
         `SELECT post_transaction($1, 'ADJUSTMENT', $2, clock_timestamp(), 'BACKOFFICE', jsonb_build_array(
            jsonb_build_object('account_id', (SELECT id FROM account WHERE ledger_id = $1 AND code = 'S-ATTENTE'), 'amount', $4::bigint),

@@ -93,6 +93,11 @@ export const SQLSTATE_MAP: Readonly<Record<string, MappedProblem>> = {
   CL061: { code: 'FORBIDDEN', status: 403 },
   CL062: { code: 'VALIDATION_FAILED', status: 422 },
   CL063: { code: 'CONFLICT_STATE', status: 409 },
+  // Mission AL (0154) : anomalie introuvable ou déjà traitée, levées aussi à l'exécution d'une
+  // résolution (`record_anomaly_resolution`).
+  CL066: { code: 'NOT_FOUND', status: 404 },
+  CL068: { code: 'CONFLICT_STATE', status: 409 },
+  CL163: { code: 'CONFLICT_STATE', status: 409 },
   // CL070 : passerelle locale reportée en V2 (ADR-304, mission A, migration 0103).
   CL070: { code: 'GATEWAY_V2_ONLY', status: 422 },
   // Mission 14m (migration 0116, SUP-08) : CL075 délai d'annulation non dépassé (passer par l'annulation ordinaire) ;
@@ -141,6 +146,12 @@ export const SQLSTATE_MAP: Readonly<Record<string, MappedProblem>> = {
   // PSP ; CL104 demande, écriture ou montant incohérents.
   CL103: { code: 'CONFLICT_STATE', status: 409 },
   CL104: { code: 'CONFLICT_STATE', status: 409 },
+  // Mission AL (WP10, 0155) : vendeur non habilité sur le point de vente du terminal (ADR-277).
+  CL162: { code: 'VENDOR_NOT_ALLOWED', status: 403 },
+  // Au plus 100 vendeurs actifs habilités par point de vente.
+  CL170: { code: 'CONFLICT_STATE', status: 409 },
+  // Mission AL (migration 0160, ADR-441) : réglage de frais, de caution ou de plafond refusé.
+  CL160: { code: 'VALIDATION_FAILED', status: 422 },
   P0002: { code: 'NOT_FOUND', status: 404 },
   // FR-024 : seul usage prévu en V1, le terminal révoqué (`open_offline_batch`,
   // `record_device_heartbeat`, `assert_device_active`). Le SQLSTATE seul ne distingue pas un refus
@@ -171,6 +182,18 @@ export const DOUBLE_VALIDATION_CONSTRAINTS: Readonly<Record<string, string>> = {
  */
 export const UNIQUE_CONSTRAINTS: Readonly<Record<string, MappedProblem>> = {
   journal_transaction_reverses_once: { code: 'ALREADY_REVERSED', status: 409 },
+};
+
+/** Détail propre à un SQLSTATE, à la place de celui du code (jamais le texte du message SQL). */
+export const SQLSTATE_DETAILS: Readonly<Record<string, string>> = {
+  CL160:
+    'Les frais d’activation et la caution (frais du moyen de paiement compris s’ils sont au ' +
+    'festivalier) dépassent ensemble le plafond d’un portefeuille anonyme de l’événement.',
+};
+
+/** Motif stable (`reason`) d'un SQLSTATE, pour que le back-office dise pourquoi. */
+export const SQLSTATE_REASONS: Readonly<Record<string, string>> = {
+  CL160: 'FIRST_CREDIT_OVER_CAP',
 };
 
 const INTERNAL: MappedProblem = { code: 'INTERNAL_ERROR', status: 500 };

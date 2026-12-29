@@ -1,7 +1,8 @@
 // Caution d'un bracelet (SPECIFICATION §7.9, §5.3 ; FR-022, FR-023). Les écritures passent par le moteur de la
 // mission 1, qui délègue à `take_deposit` et `refund_deposit` : aucune ligne n'est construite ici.
-//   FROM_BALANCE : prélevée sur le solde payé ; s'il ne suffit pas, la caution reste DUE et se prendra après une recharge
-//                  (`takeDueDeposit`, toujours dans une transaction distincte de celle qui a crédité le portefeuille).
+//   FROM_BALANCE : prise sur le solde payé avec les frais d'activation, sur le premier crédit payé du rattachement
+//                  (`ActivationFeeService`, ADR-441). Aucune nouvelle caution DUE ; une caution déjà DUE se prend après
+//                  une recharge (`takeDueDeposit`, transaction distincte de celle qui a crédité le portefeuille).
 //   SEPARATE     : payée à part, en espèces seulement dans cette mission (C-007), au compte de caisse du terminal.
 // Mission des caisses (lot WP09) : la décision n° 10 (aucun compte de caisse) est levée. Une caution en espèces
 // passe par la SESSION de caisse ouverte du terminal (`take_deposit_for_session`, `refund_deposit_for_session`) :
@@ -13,6 +14,7 @@ import { ProblemException } from '../../errors/problem';
 import type { Language } from '../../http/language';
 import { LedgerEngineService } from '../../ledger/ledger-engine.service';
 import { conflict, notFound } from '../../organization/platform/platform.dto';
+import type { AuditSink } from './deferred-audit';
 import { counterRefusal, type DepositState, type Payment } from './lifecycle.dto';
 
 export interface DepositContext {
@@ -91,6 +93,15 @@ export class DepositService {
     };
   }
 
+  private async firstPaidCreditPending(client: TxClient, mediaId: string): Promise<boolean> {
+    const { rowCount } = await client.query(
+      `SELECT 1 FROM media_assignment
+        WHERE media_id = $1 AND released_at IS NULL AND activation_settled_at IS NULL`,
+      [mediaId],
+    );
+    return rowCount !== 0;
+  }
+
   /** Prend la caution du lot ; rend l'identifiant de l'écriture, s'il y en a eu une. Déjà détenue : rien de plus. */
   async take(
     client: TxClient,
@@ -98,6 +109,7 @@ export class DepositService {
     mediaId: string,
     payment: Payment | null,
     occurredAt: Date,
+    audit: AuditSink = this.audit,
   ): Promise<{ state: DepositState; transactionId: string | null }> {
     const row = await this.row(client, mediaId);
     if (Number(row.deposit_amount ?? 0n) === 0 || row.deposit_status === 'HELD')
@@ -107,6 +119,14 @@ export class DepositService {
     await this.ownSession(client, context, cashSessionId);
     if (row.deposit_mode === 'FROM_BALANCE' && row.debit_authority === 'EDGE')
       throw new ProblemException('DEBIT_AUTHORITY_EDGE');
+    // Mode C : prise avec les frais sur le premier crédit payé, jamais avant (ADR-441). Seule une
+    // caution déjà `DUE` suit l'ancienne règle.
+    if (
+      row.deposit_mode === 'FROM_BALANCE' &&
+      row.deposit_status !== 'DUE' &&
+      (await this.firstPaidCreditPending(client, mediaId))
+    )
+      return { state: await this.state(client, mediaId), transactionId: null };
     const result = await this.engine.execute(client, {
       type: 'DEPOSIT_TAKEN',
       idempotencyKey: `deposit:${mediaId}:${row.assignments}`,
@@ -120,7 +140,9 @@ export class DepositService {
       payload: cashSessionId ? { cashSessionId } : {},
     });
     const state = await this.state(client, mediaId);
-    await this.audit.record(client, {
+    // Solde insuffisant : rien n'est écrit ni marqué, il n'y a rien à tracer.
+    if (result.outcome === 'NONE') return { state, transactionId: null };
+    await audit.record(client, {
       ...context.audit,
       operatorId: context.operatorId,
       action: 'MEDIA_DEPOSIT_TAKEN',
@@ -204,6 +226,9 @@ export class DepositService {
     language: Language = 'fr',
   ): Promise<DepositState> {
     return this.tx.run(operatorId, async (client) => {
+      // Bracelet verrouillé AVANT les soldes, comme les recharges et les achats : sans lui, l'écriture tient les
+      // soldes en attendant le bracelet qu'une recharge simultanée tient en attendant les soldes (40P01).
+      await client.query('SELECT 1 FROM media WHERE id = $1 FOR UPDATE', [mediaId]);
       const row = await this.row(client, mediaId);
       // Seule une caution prélevée sur le solde se prend ici ; une caution `SEPARATE` reste payée en
       // espèces au guichet (R-06).

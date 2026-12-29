@@ -50,7 +50,9 @@ describe('reprises des notifications', () => {
     ).then((rows) => rows[0]!);
   const mismatches = () =>
     ownerRows<{ n: number }>(
-      `SELECT count(*)::int AS n FROM anomaly WHERE kind = 'PSP_MISMATCH' AND ledger_id IS NULL`,
+      `SELECT count(*)::int AS n FROM anomaly
+        WHERE kind = 'PSP_MISMATCH' AND ledger_id IS NULL AND operator_id = $1`,
+      [w.p.op],
     ).then((rows) => rows[0]!.n);
 
   /** Notification de succès d'une recharge qui n'existe pas (encore). */
@@ -312,7 +314,9 @@ describe('reprises des notifications', () => {
         walletId: wallet.walletId,
         mediaIds: [m!.id],
       });
-      await db.query('SELECT take_deposit($1, NULL)', [m!.id]);
+      // Caution restée due d'avant ADR-441 (précision 2) : l'ancienne règle vaut pour elle seule.
+      // Plus rien n'en crée (`take_deposit` rend NONE), elle est donc posée ici.
+      await db.query(`UPDATE media SET deposit_status = 'DUE' WHERE id = $1`, [m!.id]);
       return m!;
     });
     const state = () =>

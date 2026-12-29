@@ -24,6 +24,8 @@ DeskTopupResult _$DeskTopupResultFromJson(
       : DepositState.fromJson(json['deposit'] as Map<String, dynamic>),
   otherMethod: $enumDecodeNullable(_$OtherMethodEnumMap, json['other_method']),
   otherPaymentId: json['other_payment_id'] as String?,
+  mediaActivated: json['media_activated'] as bool?,
+  activationFee: (json['activation_fee'] as num?)?.toInt(),
 );
 
 Map<String, dynamic> _$DeskTopupResultToJson(DeskTopupResult instance) =>
@@ -41,6 +43,8 @@ Map<String, dynamic> _$DeskTopupResultToJson(DeskTopupResult instance) =>
       'method': instance.method,
       'other_method': instance.otherMethod,
       'other_payment_id': instance.otherPaymentId,
+      'media_activated': instance.mediaActivated,
+      'activation_fee': instance.activationFee,
     };
 
 const _$TopupResultTypeEnumMap = {

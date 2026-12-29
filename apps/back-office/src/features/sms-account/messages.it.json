@@ -47,5 +47,13 @@
   "deactivate": "Disattiva l'account",
   "activating": "Salvataggio…",
   "activate.hint": "L'attivazione richiede una prova riuscita con l'impostazione attuale.",
-  "error.forbidden": "Accesso riservato alla piattaforma."
+  "error.forbidden": "Accesso riservato alla piattaforma.",
+  "own.title": "Account SMS della vostra organizzazione",
+  "own.hint": "Impostate l'account da cui partono i vostri SMS. Il segreto viene salvato una sola volta e non è più mostrato.",
+  "own.closed": "La piattaforma non consente l'uso del suo account SMS.",
+  "mode.own": "Gli SMS partono da questo account.",
+  "mode.platform": "Gli SMS partono dall'account della piattaforma.",
+  "secret.required": "Inserite il segreto di questo fornitore.",
+  "mode.operator": "Gli SMS di questo operatore partono dal suo account.",
+  "withdrawn": "La piattaforma ha revocato l'autorizzazione a usare il suo account SMS. I suoi SMS non partono dall'account che aveva inserito."
 }

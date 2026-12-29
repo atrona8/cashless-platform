@@ -22,6 +22,8 @@ export interface FakeKmsKey {
   spec: 'HMAC_256' | 'SYMMETRIC_DEFAULT' | 'ECC_NIST_P256';
   usage: string;
   enabled: boolean;
+  /** Date de destruction programmée (état `PendingDeletion`). */
+  deletionDate?: Date;
   secret: Buffer;
   publicKey?: KeyObject;
   privateKey?: KeyObject;
@@ -125,6 +127,23 @@ export async function startFakeKms(): Promise<FakeKmsServer> {
     const key = lookup(body.KeyId);
     if (key === null)
       return fail(res, 'NotFoundException', `Key '${String(body.KeyId)}' does not exist`);
+    if (operation === 'DescribeKey')
+      return ok(res, {
+        KeyMetadata: {
+          KeyId: key.id,
+          Arn: key.arn,
+          KeyState: key.deletionDate ? 'PendingDeletion' : key.enabled ? 'Enabled' : 'Disabled',
+          ...(key.deletionDate ? { DeletionDate: key.deletionDate.getTime() / 1000 } : {}),
+        },
+      });
+    // Comme AWS : plus rien sur une clé en attente de destruction.
+    if (key.deletionDate)
+      return fail(res, 'KMSInvalidStateException', `${key.arn} is pending deletion`);
+    if (operation === 'ScheduleKeyDeletion') {
+      key.enabled = false;
+      key.deletionDate = new Date(Date.now() + Number(body.PendingWindowInDays) * 86_400_000);
+      return ok(res, { KeyId: key.arn, DeletionDate: key.deletionDate.getTime() / 1000 });
+    }
     if (operation === 'DisableKey') {
       key.enabled = false;
       return ok(res, {});

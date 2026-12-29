@@ -209,7 +209,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-202 | Mission 9b : rapprochement automatique par signe et montant (renforcement) | Acceptée |
 | ADR-203 | Mission 9b : recrédit d'un `FAILED` et rapprochement, verrou de `refund_request` (levée d'OP-N126) ; arbitrages de la route 15 | Acceptée |
 | ADR-204 | Mission 9b : versements (rôle selon le bénéficiaire, droit net, export) ; résultat d'approbation `WALLET_REFUND` (OP-N137, OP-N147) | Acceptée ; Modifiée par ADR-295 et ADR-296 |
-| ADR-205 | Mission 9b : étapes de clôture (régularisation `NET_OF_REFUNDS`, casse `OPERATOR`, verrous, portée) (OP-N141) | Acceptée |
+| ADR-205 | Mission 9b : étapes de clôture (régularisation `NET_OF_REFUNDS`, casse `OPERATOR`, verrous, portée) (OP-N141) | Modifiée par ADR-438 |
 | ADR-206 | Mission 9b : réclamations tardives (charge revalidée, LEGAL refusé, CASH, remboursement sans frais) (OP-N138) | Acceptée |
 | ADR-207 | Mission 9b : remboursement tardif en mobile money vers un autre numéro, sans code de vérification (OP-N139) | Acceptée |
 | ADR-208 | Mission 9b : contradictions 2, 3 et 5 de `research.md` | Acceptée |
@@ -322,6 +322,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-318 | Back-office : apparence des maquettes PC v2 (mission 14c) | Acceptée, 6 décembre 2026 (mission 14c, décisions du porteur) ; aucun écart de sécurité ; restes consignés (OP-N247 à OP-N255) |
 | ADR-319 | Back-office : écrans du prestataire et de la plateforme (mission 14d), relais étendu de 22 opérations | Acceptée, 6 décembre 2026 (mission 14d) ; aucun écart de sécurité ; restes consignés (OP-N256 à OP-N261) |
 | ADR-320 | Back-office : cycle de l'événement de l'organisateur (mission 14e), relais étendu de 14 opérations, libellé d'objet | Acceptée, 7 décembre 2026 (mission 14e) ; aucun écart qui affaiblit la sécurité ; restes consignés (OP-N263 à OP-N270) |
+| ADR-336 | Back-office 14m : compte SMS réglé par la plateforme, secret scellé par l'anneau SMTP ; modifie ADR-288 | Acceptée, 10 décembre 2026 ; modifiée par ADR-434 |
 | ADR-353 | Profil de l'utilisateur : la minimisation de §13.5 est élargie (mission K) | Acceptée, 12 décembre 2026 |
 | ADR-354 | Photo du profil chiffrée en base, clé dans la configuration du processus (mission K) | Acceptée, 12 décembre 2026 ; écart de sécurité consigné : OP-N326 |
 | ADR-355 | Lecture nominative du profil et statistiques d'audience (mission K) | Acceptée, 12 décembre 2026 |
@@ -402,6 +403,24 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-430 | La plateforme atteint une demande de virement PSP rattachée à un prestataire, pour cette seule action | Acceptée, décision du porteur du 24/12/2026 ; codée par la mission MU, relue par une personne |
 | ADR-431 | Le justificatif d'un versement refait après un échec garde le détail par partie | Acceptée, décision du porteur du 24/12/2026 ; codée par la mission MU |
 | ADR-432 | Suspension d'une configuration PSP de la plateforme : ouverte par la mission HE | Acceptée, décision du porteur du 24/12/2026 ; à coder (mission HE) |
+| ADR-433 | Écritures manuelles sur anomalie : deux `OPERATOR_ADMIN`, trois types, bornes | Acceptée, décision du porteur du 26/12/2026 ; codée (mission AL) |
+| ADR-434 | Compte SMS du prestataire si la plateforme l’autorise ; modifie ADR-336 | Acceptée, décision du porteur du 26/12/2026 ; codée (mission AL) |
+| ADR-435 | Contenu des notifications refusées : 64 Ko, 30 jours, plafonné | Acceptée, décision du porteur du 26/12/2026 ; codée (mission AL) |
+| ADR-436 | Coupure des transactions de plus de 60 s, rôles applicatifs seulement | Acceptée, décision du porteur du 26/12/2026 ; codée (mission AL) |
+| ADR-437 | Pas de guichet de recharge sur iOS ; numéro de pièce complet hors de la mission AL | Acceptée, décision du porteur du 26/12/2026 |
+| ADR-438 | Casse destinée au prestataire partagée selon le contrat ; modifie ADR-205 | Acceptée, décision du porteur du 26/12/2026 ; codée (mission AL) |
+| ADR-439 | Destruction d’une clé programmée à 30 jours ; vues en `security_invoker` | Acceptée, décisions du porteur des 21 et 26/12/2026 ; codée (mission AL) |
+| ADR-440 | Droit AWS `kms:DescribeKey` pour la seule administration des clés | Acceptée, décision du porteur du 26/12/2026 ; codée (mission AL) |
+| ADR-441 | Frais d'activation prélevés sur le premier crédit payé (reprend ADR-305, point 3) | Acceptée, décision du porteur du 26/12/2026 (mission AL, codée par WP20) |
+| ADR-442 | Une clé de bracelets du service de clés appartient à un seul prestataire | Acceptée, décision du porteur du 26/12/2026 ; codée (mission AL) |
+| ADR-443 | Garde du profil de législation : le propriétaire des tables n'est pas visé | Acceptée, décision du porteur du 26/12/2026 (mission AL) |
+| ADR-444 | Vente tardive ou indemnisation réglée après le versement unique : compensation à somme nulle | Acceptée, décision du porteur du 27/12/2026 ; codée (mission AL) |
+| ADR-445 | Relevé par article : taxe extraite par ligne de vente | Acceptée, décision du porteur du 28/12/2026 ; codée (mission AL) |
+| ADR-446 | Gros relevés : deux calculs à la fois, attente bornée, CSV par morceaux | Acceptée, décision du porteur du 28/12/2026 ; codée (mission AL) |
+| ADR-447 | La base exige l'inverse exact, et une liste fermée, pour toute annulation | Acceptée, décision du porteur du 28/12/2026 ; codée (mission AL) |
+| ADR-448 | La base lie toute écriture de versement à son ordre | Acceptée, décision du porteur du 28/12/2026 ; codée (mission AL) |
+| ADR-449 | Forme des autres écritures non contrôlée par la base : limite nommée, mission dédiée | Acceptée, décision du porteur du 28/12/2026 ; à coder (mission FE) |
+| ADR-450 | Relevés : la commission rendue par une annulation reste classée « Commissions » | Acceptée, décision du porteur du 28/12/2026 ; codée (mission AL) |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -3359,6 +3378,8 @@ Décisions du porteur n° 10 et n° 11 du 17/11/2026 ; consigné par WP14 d'apr�
 - **Décision.** (1) Régularisation `NET_OF_REFUNDS` : le constructeur `OPERATOR_FEE` accepte, pour la seule variante `REGULARIZATION`, un écart explicite (frais bruts − frais nets, même règle min/max/fixe) en une transaction inversée ; la matrice des statuts n'est pas élargie (retouche hors carte de `ledger/builders/closing/fees.ts`). (2) `breakage_destination = OPERATOR` : 100 % de la casse au prestataire, `breakage_organizer_bps` ignoré (contradiction 4 tranchée). (3) Clé de verrou `closing-step:<événement>:<étape>` (même que `record_closing_step`, migration 0084). (4) Renforcement : un grand livre à portée organisateur est refusé (`422`) sur les sept étapes.
 - **Limite résiduelle.** OP-N141 (écart borné par `requirePositive`).
 - **Tests.** `closing/closing-steps.spec.ts`, `closing-variants.spec.ts`, `closing-order.spec.ts`, `closing-replay.spec.ts`, `invariants-cloture/concurrency.spec.ts` (étapes concurrentes) ; `scenario/closing-journey.spec.ts`.
+
+> Note du 26/12/2026 : le point (2) de la décision (casse `OPERATOR` entière au prestataire) est remplacé par ADR-438. Statut : modifiée par ADR-438.
 
 ## ADR-206 — Mission 9b : réclamations tardives (charge revalidée, LEGAL refusé, CASH, remboursement sans frais) (OP-N138)
 
@@ -6374,7 +6395,7 @@ Décision du porteur, 10 décembre 2026 (DM `01M9EXABEQ3YXAM8KMXB6S9DAR`).
 
 Décision du porteur, 10 décembre 2026.
 
-- **Statut** : Acceptée. **Écart à la SPEC** (ADR-288 : compte enregistré par le prestataire) et **même dette qu'ADR-322**
+- **Statut** : Acceptée, **modifiée par ADR-434** (mission AL : le prestataire règle son propre compte quand la plateforme l'autorise ; test `sms-operator.spec.ts`). **Écart à la SPEC** (ADR-288 : compte enregistré par le prestataire) et **même dette qu'ADR-322**
   (secret scellé par un anneau, pas de KMS).
 - **Décision.** Seul `PLATFORM_ADMIN` écrit le compte SMS (fournisseur en liste fermée, URL fixe), réauthentifié ; activer
   exige un essai réussi sur la version courante ; secret scellé avec une AAD distincte de celle du SMTP.
@@ -6390,6 +6411,8 @@ Décision du porteur, 10 décembre 2026.
   ADR-340.
 - **Fichiers à faire relire** : `operator-settings/sms/sms-vault.ts`. **Report.** `PROMPTS-A-ENVOYER.md`, `PRD.md`.
   **Références.** OP-N306, OP-N307.
+
+> Note du 26/12/2026 : ADR-434 ouvre le compte au prestataire quand la plateforme l'autorise. Statut : modifiée par ADR-434.
 
 ## ADR-337 — Back-office, écrans restants (14m) : lecture de l'audit d'un prestataire par la plateforme (COM-06)
 
@@ -7956,3 +7979,273 @@ admise par la base (ADR-419, OP-N379) ; argent reçu après une perte (OP-N384) 
 - **Risque.** D'ici là, un compte PSP compromis ne se coupe que par un accès direct à la base. Aucun argent réel ne circule avant HE.
 - **Condition de levée.** Avant le premier événement réel : suspension par l'API prouvée par un test, refus au `OPERATOR_ADMIN` gardé. D'ici là, un test de refus aux deux rôles échoue si l'accès s'élargit.
 - **Portée par** : mission HE.
+
+## ADR-433 — Écritures manuelles sur anomalie : deux administrateurs du prestataire, dans des bornes tenues par la base
+
+- **Statut** : Acceptée, décision du porteur du 26/12/2026 (mission AL, `DM-01MAR4YEJVVHA37WPAWPAT9JER`, `DM-01MAR5KPXFG0S29XXYV0WD0E9T`). **Codée par la mission AL** (relue, non fusionnée dans `main`). SPEC §3.4, §5.3, §9.6, §12.1.
+- **Contexte.** La clôture exige que le compte d'attente revienne à zéro, mais aucune opération n'écrit `ANOMALY_RESOLUTION` ni `ADJUSTMENT` sur une anomalie (OP-N185) : un seul écart peut bloquer la clôture.
+- **Décision.**
+  1. Deux `OPERATOR_ADMIN` distincts du prestataire, l'un demande, l'autre valide, tous deux reconnectés depuis moins de 5 minutes, motif obligatoire.
+  2. Le serveur calcule le montant et la partie débitée depuis l'anomalie ; rien n'est saisi. Une seule écriture par anomalie.
+  3. Trois types : `OFFLINE_SHORTFALL` (`ANOMALY_RESOLUTION`), `LATE_OFFLINE_SYNC` (vente arrivée trop tard, `ADJUSTMENT`), `NON_COMPLIANT_OPERATION` (indemnisation d'un commerçant, `ADJUSTMENT`). La perte « Autre » (ADR-351) ne change pas.
+  4. Vente tardive (« on suit la SPEC sur tout », §12.1) : portefeuille de la vente débité selon `spend_order` dans la limite de son solde, reste à la partie désignée par `offline_loss_bearer` du contrat en vigueur à la date de l'opération. Elle est écrite comme une vente, avec sa commission (ADR-49, §5.3).
+  5. Indemnisation : deux lignes, sans commission (§9.6). À la charge du commerçant sans défaut du logiciel : aucune écriture, l'anomalie est close avec la décision.
+- **Précisions du porteur (27/12/2026, lot WP07).**
+  1. Vente tardive avec un bracelet bloqué avant la vente (tolérance de 120 s), ou un portefeuille bloqué ou clos : rien n'est pris au festivalier, tout va à la partie désignée par `offline_loss_bearer`. Le porteur a demandé la pratique courante : dans les paiements, le porteur d'un moyen de paiement ne supporte plus l'usage frauduleux après l'avoir signalé (directive (UE) 2015/2366, article 74, paragraphe 3). C'est aussi le tableau de la SPEC §9.6. Aucune source trouvée ne dit qui paie le commerçant dans les systèmes de festival : ce point vient de la SPEC et du contrat.
+  2. Vente annulée après la résolution de son manque : la vente et sa résolution sont contre-passées ensemble, dans la même transaction ; chacun récupère sa part. Une résolution ne se contre-passe jamais seule. Statuts, délais et personnes habilitées restent ceux d'une annulation ordinaire.
+  3. Montant d'une vente tardive ou d'une indemnisation : la base ne peut pas le recalculer, il vient de l'API. Il est donc figé au registre dès la réception de l'opération, en écriture unique ; la base n'admet que l'anomalie désignée par le résultat de cette opération, pour ce montant exact.
+  4. Plafond par règlement pour ces deux cas : 50 000 XOF, tenu par la base, réglable par le seul outil d'administration, hors de l'API (modèle `edge_platform_setting`, OP-N104). Une autre devise sans plafond réglé est refusée. Au-dessus : refus, l'anomalie reste ouverte. Le manque (`OFFLINE_SHORTFALL`), que la base recalcule, n'est pas plafonné.
+- **Risque restant des points 3 et 4.** Une API compromise peut inventer l'opération entière et la régler, plusieurs fois, dans la limite du plafond à chaque fois. Ce n'est pas un pouvoir nouveau : le même rôle peut déjà écrire une fausse vente. La borne « montant différent de l'écart réel » vaut donc, pour ces deux cas, contre le montant reçu et non contre une API compromise.
+- **Précision du porteur (27/12/2026, lot WP08).** Le point 2 ne vise que le manque. L'annulation d'une vente tardive déjà réglée est refusée et se corrige hors du système (OP-N419) ; l'écran avertit de ne régler qu'une fois le terminal entièrement synchronisé. Options écartées : bloquer la résolution avant la synchronisation complète ; annulation à deux.
+- **Risque du point 2.** Une annulation ordinaire (vendeur dans le délai, superviseur, ou deux personnes au back-office) défait une écriture validée par deux administrateurs. Elle ne crédite que ceux qui ont payé, au débit du commerçant, et reste tracée. Option écartée : refuser l'annulation (recommandée par l'agent ; le festivalier n'était pas remboursé de sa part).
+- **Options écartées.** Demande du prestataire avec accord de la plateforme ; deux `PLATFORM_ADMIN` ; pour la vente tardive, ne jamais débiter le festivalier (première réponse, remplacée).
+- **Risque.** Nouveau droit d'écriture manuelle au grand livre, dont un débit de portefeuille : deux administrateurs de mèche peuvent déplacer de l'argent dans la limite de l'écart réel. Un prestataire à un seul administrateur ne peut rien résoudre.
+- **Bornes.** La base refuse, même sans l'API : un crédit de portefeuille, un débit hors vente tardive ou au-delà du solde, un montant différent de l'écart réel, une seconde résolution, auteur égal au valideur.
+- **Test de limite.** Suite pgTAP `tests_al_anomaly_resolution` et `apps/api/test/integration/anomalies/` (à écrire avec le code) : ils échouent si une borne s'élargit.
+- **Portée par** : mission AL, lots WP07 à WP09. **Point ouvert** : OP-N407. OP-N185 levé en partie.
+- **Condition de levée.** Aucune levée du droit prévue. Avant la fusion : relecture des fichiers d'argent par une personne.
+
+## ADR-434 — Compte SMS du prestataire, si la plateforme l'autorise (modifie ADR-336)
+
+- **Statut** : Acceptée, décision du porteur du 26/12/2026 (mission AL, `DM-01MAR4ZVDAJ592E4WJ0YEED11S`). **Codée par la mission AL** (relue, non fusionnée dans `main`). **Modifie ADR-336** ; revient à ADR-288 sous condition. SPEC §3.2.
+- **Contexte.** ADR-288 confie le mode SMS à l'`OPERATOR_ADMIN` ; ADR-336 réserve le compte au `PLATFORM_ADMIN` (OP-N307).
+- **Décision.** Fermé par défaut (`PLATFORM_ONLY`). La plateforme ouvre (`OPERATOR_CHOICE`). L'`OPERATOR_ADMIN` reconnecté saisit ses identifiants, scellés, jamais réaffichés ; un SMS d'essai réussi active le compte. Retrait de l'autorisation : les envois repartent par la plateforme ; un bandeau d'avertissement s'affiche au back-office, aucun message n'est envoyé (porteur, 28/12/2026).
+- **Option écartée.** Mode choisi par le prestataire, identifiants saisis par la plateforme.
+- **Risque.** Droit plus large : un administrateur de prestataire écrit un secret de fournisseur, scellé par l'anneau SMTP et non par un KMS (dette d'ADR-336, OP-N314). Un compte d'administrateur volé détourne les SMS du prestataire.
+- **Bornes.** `403 FORBIDDEN` tant que la plateforme n'a pas ouvert ; son seul prestataire ; reconnexion ; secret absent des réponses, journaux et audit ; aucun faux fournisseur en production.
+- **Test de limite.** Suite pgTAP `tests_al_sms_policy` et `apps/api/test/integration/operator-settings/` (à écrire avec le code) : ils échouent si un autre rôle écrit ou si le réglage fermé laisse écrire.
+- **Portée par** : mission AL, lot WP13. **Point ouvert** : OP-N408 ; OP-N307 à lever par AL.
+- **Condition de levée.** Aucune levée du droit prévue. Secrets d'envoi scellés par un KMS : condition d'ADR-336, inchangée.
+- **Codé (29/12/2026).** Retrait signalé au prestataire par un bandeau du back-office (porteur, 28/12/2026), sans canal de notification ni changement de contrat. Limites restantes : OP-N428.
+
+## ADR-435 — Contenu des notifications refusées conservé 30 jours
+
+- **Statut** : Acceptée, décision du porteur du 26/12/2026 (mission AL, `DM-01MAR50AERZH8FZ8CXXZK35RYZ`), **contre la recommandation (16 Ko, 7 jours) : le porteur a retenu 64 Ko et 30 jours.** **Codée par la mission AL** (relue, non fusionnée dans `main`). SPEC §11.1, §13.5.
+- **Contexte.** La SPEC §11.1 demande de conserver un webhook invalide ; le code ne garde qu'un compteur, une empreinte et une alerte.
+- **Décision.** Corps conservé jusqu'à 64 Ko, 30 jours, avec un plafond de lignes : 1 000 par jour et par compte de paiement, les comptes inconnus partageant un seul plafond (chiffre proposé par la spécification, confirmé par le porteur le 26/12/2026). La réponse à l'appelant ne change pas.
+- **Risque.** Un appelant non authentifié fait écrire en base un contenu de son choix, qui peut porter des données personnelles : surface de stockage et donnée plus exposée.
+- **Bornes.** Table à part ; l'application écrit sans lire ; aucun service par l'API ni le back-office ; en-têtes d'authentification jamais gardés ; purge quotidienne à 30 jours.
+- **Test de limite.** Suite pgTAP `tests_al_rejected_body` (à écrire avec le code) : taille, durée, plafond et lecture ; il échoue si l'une s'élargit.
+- **Précisions du porteur (28/12/2026).** (1) Rafales : les contenus attendent dans une file de taille bornée, avec une part réservée aux
+  comptes connus, et chaque contenu abandonné est compté. (2) Un corps illisible (JSON invalide) ou trop gros est compté comme refusé, et
+  son contenu gardé dans les mêmes limites (SPEC §11.1, « jamais ignoré en silence ») : lecture brute propre à la route des
+  notifications, taille maximale stricte. Risque : mémoire bornée par la file ; entrée des notifications de paiement modifiée, donc
+  relecture par une personne.
+- **Droit accepté par le porteur (28/12/2026).** `cashless_app` exécute `record_rejected_body_drops`, qui ajoute un nombre au compteur des
+  contenus abandonnés (motif `BODY_DROPPED`) et ne lit rien. Risque : une API compromise peut gonfler ce compteur. Codé avant d'être
+  soumis, accepté avant toute fusion. Test de limite : `tests_execute_grants` et `tests_al_rejected_body`. Option écartée : compter dans
+  les journaux seulement.
+- **Portée par** : mission AL, lot WP14. **Point ouvert** : OP-N409.
+- **Condition de levée.** Aucune levée prévue ; les bornes ne s'élargissent pas sans nouvelle décision du porteur.
+- **Codé (29/12/2026).** La purge est horaire, plus stricte que « quotidienne ». Limites restantes : OP-N429.
+
+## ADR-436 — Coupure des transactions de plus de 60 s, rôles applicatifs seulement
+
+- **Statut** : Acceptée, décision du porteur du 26/12/2026 (mission AL, `DM-01MAR50S78HTHR666PMB5HRXPN`). **Codée par la mission AL** (relue, non fusionnée dans `main`). SPEC §13.7.
+- **Contexte.** La SPEC demande d'interrompre ces transactions ; la surveillance ne fait qu'alerter, en comptant sur `transaction_timeout` des rôles.
+- **Décision.** Une fonction de base à liste fixe coupe les seules sessions des rôles applicatifs qui ont déjà la limite de 60 s. Les autres sont signalées.
+- **Option écartée.** Couper toutes les sessions de la base.
+- **Risque.** Droit plus large : la surveillance peut terminer la session d'un autre rôle. Une liste trop large couperait une migration ou un scellement. Si un droit de superutilisateur est nécessaire : arrêt et question au porteur.
+- **Bornes.** Liste fixe de rôles ; durée minimale non réglable par l'appelant ; base courante seulement ; vérification refaite juste avant la coupure ; droit d'exécution au seul rôle de surveillance ; jamais le texte d'une requête dans l'alerte.
+- **Test de limite.** Suite pgTAP `tests_al_terminate` (à écrire avec le code) : il compare la liste aux rôles à `transaction_timeout = 60s` et échoue si elle s'élargit.
+- **Précision du porteur (28/12/2026), droit de couper.** Un rôle dédié, sans connexion possible, ni superutilisateur, ni `BYPASSRLS`, ni
+  `pg_signal_backend`, ne possède que les fonctions de coupure et est seul membre des rôles de la liste : PostgreSQL refuse lui-même de
+  couper une autre session. Le propriétaire du schéma n'hérite jamais de ces rôles. Remplace le réglage retenu plus tôt le même jour
+  (propriétaire du schéma membre des 14 rôles), écarté par la relecture : il subissait leurs politiques RLS, et sans `BYPASSRLS` les
+  validations à deux et des écritures d'audit étaient refusées.
+- **Compte trop puissant (porteur, 28/12/2026).** Si le rôle qui coupe est superutilisateur, a le droit général de couper ou possède des
+  tables : alerte de configuration et aucune coupure. Réglage absent ou incomplet : même réponse.
+- **Options écartées.** `pg_signal_backend` ; alerte seule ; couper malgré un compte trop puissant.
+- **Portée par** : mission AL, lot WP15. **Point ouvert** : OP-N410.
+- **Condition de levée.** Aucune levée prévue ; relecture par une personne avant la fusion.
+
+## ADR-437 — Pas de guichet de recharge sur iOS ; numéro de pièce complet hors de la mission AL
+
+- **Statut** : Acceptée, décision du porteur du 26/12/2026 (mission AL, `DM-01MAR4ZCGMK75396SPSE7Q6ZQS`, `DM-01MAR4YXF5ZQE9SDP4T87VB77V`). Revient sur le choix du 21/12/2026 pour AL-062 et AL-055. SPEC §8.1, §8.2.
+- **Contexte.** La base interdit le mode `TOPUP_DESK` sur iOS sans que la SPEC le dise (AL-062). La SPEC admet un numéro de pièce complet si le profil l'exige, sans que le code le fasse (AL-055).
+- **Décision.** L'interdiction iOS est gardée et la SPEC corrigée. AL-055 sort de la mission AL : laissé aux changements du collaborateur (PR #86, numéro complet chiffré, avis du juriste). Le serveur garde 4 caractères ; le texte du §6.3 ne change pas.
+- **Risque.** Aucun affaiblissement. AL-055 reste un écart entre la SPEC et le code.
+- **Portée par** : mission AL (texte) ; AL-055 : PR #86.
+
+## ADR-438 — Casse destinée au prestataire partagée selon le contrat (modifie ADR-205)
+
+- **Statut** : Acceptée, décision du porteur du 26/12/2026 (mission AL, `DM-01MAR5186AYYTQXHKBYPP4MN3K`). **Codée par la mission AL** (relue, non fusionnée dans `main`). **Modifie ADR-205** (point 2) ; remplace la décision consignée par OP-N227. SPEC §4.2, §5.3.
+- **Contexte.** Avec `breakage_destination = OPERATOR`, toute la casse va au prestataire et `breakage_organizer_bps` est ignoré, contre la SPEC §4.2.
+- **Décision.** La casse est partagée selon le contrat pour `OPERATOR` comme pour `ORGANIZER`, à l'arrondi en vigueur, somme conservée.
+- **Option écartée.** Tout au prestataire.
+- **Risque.** Règle d'argent : part de chacun changée. Aucun événement réel, donc aucune reprise.
+- **Portée par** : mission AL, lot WP06.
+
+## ADR-439 — Destruction d'une clé programmée à 30 jours ; vues en `security_invoker`
+
+- **Statut** : Acceptée, décisions du porteur des 21/12/2026 (AL-058, AL-089 : corriger le code) et 26/12/2026 (mission AL). **Codée par la mission AL** (relue, non fusionnée dans `main`). Précise ADR-24. SPEC §7.7, §13.1.
+- **Contexte.** Une clé dédiée retirée est désactivée, jamais détruite. `vendor_public` et `edge_device_seq_acked` sont les seules vues sans `security_invoker`.
+- **Décision.** `ScheduleKeyDeletion` à 30 jours après `DisableKey`, seulement si aucun bracelet en service ne dépend de la clé. Les deux vues passent en `security_invoker`, sans exposer `pin_hash` ; si c'est impossible, arrêt et question au porteur.
+- **Risque.** Renforcement. La destruction est irréversible après 30 jours. Les droits par colonne demandés par `vendor_public` sont à faire relire par une personne.
+- **Portée par** : mission AL, lots WP04 (vues) et WP12 (clés).
+- **Complément (WP04).** `cashless_edge` perd sa lecture directe d'`edge_device_seq_acked`, inutilisée : droit en moins. SPEC §13.1.
+
+## ADR-440 — Droit AWS `kms:DescribeKey` pour la seule administration des clés
+
+- **Statut** : Acceptée, décision du porteur du 26/12/2026 (mission AL). **Codée par la mission AL** (relue, non fusionnée dans `main`). SPEC §7.7. Complète ADR-439.
+- **Contexte.** Après une panne entre la programmation de la destruction d'une clé et son écriture en base, le travail repris doit savoir si la clé est déjà programmée. Le droit a été codé dans WP12 avant d'être soumis au porteur, contre la règle du 13/10/2026 ; il l'a accepté ensuite, avant toute fusion et sans qu'aucun droit ait été accordé dans AWS.
+- **Décision.** Le rôle `key-admin`, et lui seul, reçoit `kms:DescribeKey` en plus de `kms:ScheduleKeyDeletion`.
+- **Option écartée.** Ne rien accorder : le travail resterait en échec et une personne vérifierait la clé dans AWS.
+- **Risque.** Droit plus large : ce processus lit l'état et la description d'une clé, jamais son contenu.
+- **Bornes.** Lecture seule ; usage limité à la reprise d'une destruction ; aucun autre processus.
+- **Test de limite.** Test unitaire du port KMS (à écrire avec le code) : il échoue si un autre processus que `key-admin` peut appeler cette lecture.
+- **Portée par** : mission AL, lot WP12. **Point ouvert** : OP-N412.
+- **Condition de levée.** Aucune levée prévue ; relecture par une personne avant la fusion.
+
+## ADR-441 — Frais d'activation prélevés sur le premier crédit payé
+
+- **Statut** : Acceptée, décision du porteur du 26/12/2026 (mission AL). Codée par le lot WP20 (migration `0160`). SPEC §5.3, §5.4, §5.6, §7.9. Reprend le point 3 d'ADR-305, que la SPEC n'avait pas repris (ADR-408).
+- **Contexte.** ADR-304 (P6) et ADR-305 (R3) gardent les frais d'activation et la SPEC §5.4 en donne l'écriture, mais aucune opération du central ne la produit (OP-N413) : une règle de frais acceptée restait sans effet.
+- **Décision.**
+  1. Les frais d'activation, puis une caution de mode C, sont prélevés sur le premier crédit payé du rattachement, dans la même transaction que ce crédit. Les crédits offerts ne les paient jamais.
+  2. Ce crédit DOIT couvrir les deux ensemble. Sinon il est refusé, rien n'est écrit, et le refus donne le minimum.
+  3. Le guichet affiche ce minimum avant la saisie.
+  4. Un code d'erreur est ajouté au contrat d'API pour ce refus. Le détail des changements du contrat est soumis au porteur avant d'être codé.
+- **Précisions du porteur (26/12/2026, note de conception de WP20).**
+  1. Bracelet rattaché à un portefeuille déjà chargé : frais et caution pris au rattachement si le solde payé couvre les deux ; sinon rien n'est pris et la recharge suivante DOIT les couvrir. Complète le point 1.
+  2. Cautions de mode C déjà `DUE` à la livraison : ancienne règle gardée pour elles seules (recharge acceptée, caution prise quand le solde suffit). Aucune nouvelle caution `DUE`.
+  3. Règles de frais de portée `EVENT` enregistrées avant et jamais appliquées : toutes fermées à la livraison.
+  4. Contrat accepté : `TOPUP_BELOW_MINIMUM` (422) avec `minimum_amount`, `minimum_first_credit`, `activation_fee` ; aucun retrait.
+  5. Exception au point 1 : un crédit PSP confirmé en `CLOSING` est crédité en entier, sans frais ni caution. L'organisateur perd ces frais ; aucun droit d'écriture n'est ajouté à la SPEC §12.1.
+  6. (27/12/2026) Paiement PSP encaissé mais trop faible, notifié de nouveau alors que le minimum est atteint ou déjà payé : il est crédité et son anomalie est fermée, dans la même transaction. Risque accepté : double paiement si l'argent a été rendu à la main sans fermer l'anomalie (OP-N416). Option écartée, recommandée par l'agent : ne plus jamais créditer.
+  7. (27/12/2026) Un bracelet bloqué ou perdu, jamais crédité, ne compte pas dans le minimum ; ses frais redeviennent dus s'il est débloqué ou remplacé.
+  8. (27/12/2026) Des frais et une caution qui dépassent ensemble le plafond anonyme de l'événement sont refusés à l'enregistrement, quel que soit le réglage changé en dernier.
+- **Option écartée (point 5).** Autoriser frais et caution en `CLOSING` : droit d'écriture plus large.
+- **Option écartée.** Frais laissés dus tant que le solde ne suffit pas : ils pourraient ne jamais être payés.
+- **Portée par** : mission AL, lot WP20. **Point ouvert** : OP-N413, levé par ce lot.
+
+## ADR-442 — Une clé de bracelets appartient à un seul prestataire
+
+- **Statut** : Acceptée, décision du porteur du 26/12/2026 (mission AL). **Codée par la mission AL** (relue, non fusionnée dans `main`). SPEC §7.7. Complète ADR-439.
+- **Contexte.** Avant la destruction d'une clé, le contrôle ne regarde que les bracelets du prestataire du travail. Une même référence du service de clés portée par deux prestataires permettrait de détruire, sans retour après 30 jours, une clé encore utile au second.
+- **Décision.** La base refuse qu'une même référence de clé soit portée par deux prestataires. La migration contrôle d'abord les lignes existantes et échoue si elle trouve un partage, sans rien corriger seule.
+- **Options écartées.** Chercher les bracelets de tous les prestataires (droit de lecture de plus, et révèle l'existence d'un autre prestataire) ; consigner sans coder.
+- **Test de limite.** Suite pgTAP du lot (à écrire avec le code) : elle échoue si deux prestataires peuvent porter la même référence.
+- **Portée par** : mission AL, lot WP21.
+
+## ADR-443 — Garde du profil de législation : le propriétaire des tables n'est pas visé
+
+- **Statut** : Acceptée, décision du porteur du 26/12/2026 (mission AL). SPEC §4.1, ADR-388.
+- **Contexte.** Une version de profil ne peut pas prendre effet avant sa création. La garde a été codée dans WP06 plus étroite que la règle, avant d'être soumise au porteur ; il l'a acceptée ensuite, avant toute fusion.
+- **Décision.** L'API et la base refusent une date passée à tous les rôles applicatifs. Le propriétaire des tables (migrations, jeux d'essai) n'est pas visé.
+- **Option écartée.** Refuser à tous : environ 140 fichiers de test à reprendre, pour un rôle qui peut de toute façon retirer la garde.
+- **Risque.** Une personne connectée avec le compte propriétaire peut poser un profil rétroactif.
+- **Test de limite.** `tests_al_jurisdiction_psp` : il échoue si un rôle applicatif peut poser une date passée.
+- **Portée par** : mission AL, lot WP06. **Point ouvert** : OP-N414.
+- **Condition de levée.** Aucune levée prévue ; relecture de la migration `0153` par une personne avant la fusion.
+
+## ADR-444 — Vente tardive ou indemnisation réglée après le versement unique : compensation à somme nulle
+
+- **Statut** : Acceptée, décision du porteur du 27/12/2026 (mission AL). **Codée par la mission AL** (relue, non fusionnée dans `main`). SPEC §5.3, §11.4, §12.1. Complète ADR-313 et ADR-433.
+- **Contexte.** Le versement unique au prestataire solde les droits des commerçants, de l'organisateur et du prestataire. Une vente tardive réglée ensuite crédite le commerçant et charge le porteur de la perte : la somme signée reste nulle, aucun versement n'est préparé (`CL055`) et le droit du commerçant interdit `CLOSED` (`CL019`). Prouvé par les routes HTTP.
+- **Décision.** Après ce versement, la résolution validée à deux écrit aussi une compensation à somme nulle : les droits nés de cette résolution reviennent à zéro et l'événement peut se clore. Aucun argent ne quitte le pool. Un justificatif dit au prestataire combien payer à quel commerçant, hors du système (ADR-313).
+- **Précisions du porteur (27/12/2026).** L'indemnisation d'un commerçant (`INDEMNITY`, §9.6) réglée après le versement suit la même compensation, dans les mêmes bornes. Un événement où rien n'est à verser au prestataire n'est pas visé : il peut rester bloqué en `SETTLING` (OP-N418).
+- **Bornes.** Montants calculés par le serveur ; au plus une compensation par résolution ; seulement les droits nés de cette résolution ; jamais avant le versement ; somme des lignes nulle.
+- **Options écartées.** Refuser la résolution après le versement (commerçant non crédité) ; laisser l'événement bloqué.
+- **Risque.** Le système ne prouve pas que le prestataire a payé le commerçant ; il en est déjà ainsi pour le versement unique.
+- **Test de limite.** Suite pgTAP et test HTTP du lot (à écrire avec le code) : ils échouent si une borne s'élargit.
+- **Portée par** : mission AL, lot WP08. Avant la fusion : relecture des fichiers d'argent par une personne.
+
+## ADR-445 — Relevé par article : taxe extraite par ligne de vente
+
+- **Statut** : Acceptée, décision du porteur du 28/12/2026 (mission AL). **Codée par la mission AL** (relue, non fusionnée dans `main`). SPEC §5.5, §8.1. Complète ADR-09 et ADR-35.
+- **Contexte.** Le relevé par article donne le taux, sans la taxe ni le hors taxe. L'ADR-09 fixe l'arrondi des frais, pas celui du détail
+  par article.
+- **Décision.** `taxe = arrondi(line_total × taux / (10 000 + taux))` pour chaque `sale_line`, arrondi de la SPEC §5.5, puis somme par
+  article et par taux ; hors taxe = TTC − taxe. Une annulation retire exactement la taxe de la vente. Une vente sans détail d'article n'a
+  pas de taux : taxe et hors taxe sont nuls (`null`), jamais 0. Champs ajoutés au contrat, au CSV et à l'écran : `net_tax_amount` et
+  `net_amount_excl_tax`, sur le net seulement.
+- **Options écartées.** Une fois par vente et par taux (arrondi à répartir entre les articles) ; sur le total de l'article (écarté par
+  l'ADR-09, impossible à relier aux ventes).
+- **Risque.** Quelques unités d'écart avec une taxe calculée sur le total : à faire accepter par l'expert-comptable (ADR-09). Aucune
+  écriture au grand livre : la taxe des commerçants ne passe pas par le pool.
+- **Portée par** : mission AL, lot WP16.
+
+## ADR-446 — Gros relevés : deux calculs à la fois, attente bornée, CSV par morceaux
+
+- **Statut** : Acceptée, décision du porteur du 28/12/2026 (mission AL), après recherche et mesure. **Codée par la mission AL** (relue, non fusionnée dans `main`).
+- **Contexte.** Relevé par article (JSON et CSV) et CSV de `getPartyStatement` : 20 demandes simultanées sur 33 000 ventes donnaient des
+  500, car elles prenaient toutes les connexions de l'API. Mesuré au calme sur 66 000 lignes : 0,2 s en base, 0,2 s pour fabriquer le CSV
+  sur le fil principal. L'attente vient de l'empilement, pas d'un relevé isolé.
+- **Décision.** (1) Deux calculs lourds à la fois par processus ; attente sans connexion. (2) Attente bornée à 10 s, puis
+  `503 SERVICE_UNAVAILABLE` avec `Retry-After`, déclaré au contrat pour les deux opérations. (3) CSV fabriqué par morceaux, le fil principal
+  rendu entre deux. (4) Demandes identiques simultanées : un seul calcul, droits vérifiés et export audité pour chacune. (5) L'écran
+  réessaie seul, un nombre borné de fois, et affiche « préparation en cours ».
+- **Options écartées.** Totaux tenus à jour à chaque vente : ligne partagée par les terminaux d'un commerçant, sur le chemin du paiement ;
+  à reprendre si le banc de charge le justifie. Tâche de fond avec fichier à télécharger : stockage et routes nouvelles, pour un calcul de
+  moins d'une seconde.
+- **Risque.** En forte affluence, une demande peut être refusée ; aucune écriture n'est en jeu.
+- **Références.** AWS Builders' Library, « Using load shedding to avoid overload » ; Node.js, « Don't block the event loop » ; RFC 9110
+  §15.6.4.
+- **Portée par** : mission AL, lot WP16.
+
+## ADR-447 — La base exige l'inverse exact, et une liste fermée, pour toute annulation
+
+- **Statut** : Acceptée, décision du porteur du 28/12/2026 (mission AL). Renforcement.
+  SPEC §5.3, §5.4.
+- **Contexte.** La SPEC §5.3 définit une annulation (`REVERSAL`) comme l'inverse exact des lignes d'origine, mais le §5.4 laissait ce contrôle
+  à l'API. Une API compromise pouvait déplacer de l'argent sous le nom d'une annulation (OP-N417, prouvé sous le rôle applicatif). `0154`
+  ne l'exige que pour une vente dont le manque est soldé.
+- **Décision.** Au `COMMIT`, la base refuse toute annulation dont les lignes ne sont pas l'inverse exact de l'écriture annulée : mêmes
+  comptes, montants opposés, même nombre de lignes, même grand livre. Le contrôle vaut pour toutes les voies d'écriture.
+- **Liste fermée** (décision du porteur du 28/12/2026, renforcement ; SPEC §3.4, §5.3, §9.6). Au
+  `COMMIT`, la base n'accepte que l'annulation d'une `PURCHASE`, d'un `TOPUP_OTHER` (refus actuels
+  inchangés, `CL082`) et d'une `ANOMALY_RESOLUTION`, celle-ci seulement avec sa vente (`0154`). Tout
+  autre type est refusé (`CL001`), `REVERSAL` compris : aucune annulation d'annulation. Un type
+  futur est refusé par défaut, une origine invisible aussi.
+- **Achat « Autre » et caisse.** Un `TOPUP_OTHER` ne s'annule que tant que sa session de caisse est
+  `OPEN` (`CL029` sinon), sous verrou de la session : la fermeture et l'annulation s'attendent.
+- **Motif.** Sous le rôle applicatif, un virement de PSP, une créance du guichet ou un versement
+  s'annulaient sans seconde personne ; annuler l'annulation d'une vente en manque laissait le compte
+  d'attente non soldé, ce qui bloquait la clôture.
+- **Risque accepté.** Une erreur sur un autre type ne se corrige pas par une annulation : elle exige
+  une voie dédiée. Vaut aussi pour l'annulation des préchargements et des cautions avant retrait
+  d'un événement (SPEC §4.3, D-020, à coder) : la mission qui la porte devra la prévoir.
+- **Options écartées.** Mission séparée après AL (recommandée par l'agent) ; consigner sans bloquer la production.
+- **Risque.** Une voie légitime qui n'écrirait pas l'inverse exact serait refusée : toutes les voies sont inventoriées et testées. Coût ajouté
+  à chaque annulation, à mesurer ; aucun sur une vente.
+- **Test de limite.** Suite pgTAP `tests_al_reversal_mirror` et
+  `tests_al_reversal_other_session` ; `stale-count.spec.ts` (deux sessions réelles).
+- **Portée par** : mission AL, lot WP22. **Point ouvert** : OP-N417, levé quand le code est approuvé.
+- **Avant la fusion** : relecture par une personne.
+
+## ADR-448 — La base lie toute écriture de versement à son ordre
+
+- **Statut** : Acceptée, décision du porteur du 28/12/2026 (mission AL). **Codée par la mission AL** (relue, non fusionnée dans `main`). Renforcement. SPEC §3.4, §5.4, §11.4.
+- **Contexte.** La liste fermée des annulations (ADR-447) ferme la voie `REVERSAL`. La relecture de WP22 a prouvé, avec une connexion
+  `cashless_app` et sans seconde personne, que les lignes inverses d'un `PAYOUT_INITIATED` passent encore sous un autre type
+  (`PURCHASE`, `PAYOUT_FAILED`, `MERCHANT_DEBT_TRANSFER`).
+- **Décision.** La base refuse une écriture `PAYOUT_*` qui ne correspond pas à un ordre de versement (montant, comptes, grand livre, statut,
+  personnes), et toute écriture d'un autre type sur le compte des versements en cours.
+- **Options écartées.** Tout reporter en mission dédiée (recommandée par l'agent) ; accepter la limite.
+- **Risque restant.** La base n'authentifie pas les personnes (OP-N56) : une API compromise peut encore appeler les fonctions de versement au
+  nom d'autrui. Les autres types relèvent de l'ADR-449.
+- **Test de limite.** Suite pgTAP `tests_al_payout_entry` (à écrire avec le code).
+- **Portée par** : mission AL, lot WP23. **Point ouvert** : OP-N420, levé quand le code est approuvé.
+- **Avant la fusion** : relecture par une personne.
+
+## ADR-449 — Forme des autres écritures : limite nommée, mission dédiée
+
+- **Statut** : Acceptée, décision du porteur du 28/12/2026 (mission AL). **À coder** par la mission FE. SPEC §5.3, §5.4.
+- **Contexte.** `post_transaction` contrôle l'équilibre, les soldes et quelques types, pas les comptes admis pour chaque type (SPEC §5.4,
+  étape 5). Limite antérieure à AL, connue par morceaux (ADR-433 : « le même rôle peut déjà écrire une fausse vente »).
+- **Risque.** Une API compromise peut déplacer de l'argent, sans seconde personne, sous un type dont la forme n'est pas contrôlée.
+- **Décision.** AL ferme les seuls versements (ADR-448). Le reste va à une mission dédiée : la base contrôlera les comptes admis par type.
+- **Limite qui restera.** Une vente inventée mais bien formée ne se distingue pas d'une vraie dans la base.
+- **Test de limite.** Liste exacte des types sans contrôle de forme, écrite par WP23 : le test échoue si elle s'allonge.
+- **Condition de levée.** Chaque type de la contrainte a sa forme contrôlée en base, ou une exception écrite et acceptée par le porteur.
+- **Portée par** : mission FE (`PROMPTS-A-ENVOYER.md`). **Point ouvert** : OP-N421.
+
+## ADR-450 — Relevés : la commission rendue par une annulation reste classée « Commissions »
+
+- **Statut** : Acceptée, décision du porteur du 28/12/2026 (mission AL). **Codée par la mission AL** (relue, non fusionnée dans `main`). SPEC §11.4. Corrige un défaut antérieur à AL.
+- **Contexte.** La commission rendue par l'annulation d'une vente apparaissait hors de la catégorie « Commissions » dans les relevés.
+- **Décision.** La part de commission d'une annulation se classe comme la commission d'origine, avec le signe opposé. Aucune écriture
+  ne change.
+- **Limite.** Les pertes du prestataire (`OPE_PERTES`) restent en « Autres mouvements », faute de catégorie « Pertes » (OP-N425).
+- **Test de limite.** `reversal-commission.spec.ts`.

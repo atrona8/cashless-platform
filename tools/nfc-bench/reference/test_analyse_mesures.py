@@ -108,24 +108,22 @@ class TestAnalyse(unittest.TestCase):
         self.assertTrue(v.startswith("toléré"), v)
         self.assertIn("à confirmer", v)
 
-    def test_verdict_tolere_par_p99(self):
-        # p95 bon (120 ms) mais 2 % des taps à 600 ms → p99 > 500 → toléré
-        rows = self._series(300, lambda g: 600 if g % 50 == 0 else 120)
+    def test_p99_affiche_sans_juger(self):
+        # SPECIFICATION §15 « Lecture NFC » (ADR-411) : aucun p99 dans les niveaux. 3 % des taps à 900 ms :
+        # p99 > 800 affiché, le niveau reste celui du p95 et des échecs.
+        rows = self._series(300, lambda g: 900 if g % 33 == 0 else 120)
         s = am.summarize(rows)
         self.assertLessEqual(s["p95"], 300)
-        self.assertGreater(s["p99"], 500)
-        self.assertEqual(s["verdict"], "toléré")
+        self.assertGreater(s["p99"], 800)
+        self.assertEqual(s["verdict"], "recommandé")
+        self.assertEqual(am.phone_verdict(rows), ("recommandé", []))
+        self.assertIn(f"| {am.fmt(s['p99'], ' ms')} |", am.report(rows))
 
     def test_verdict_refuse(self):
         v = am.summarize(self._series(300, lambda g: 550))["verdict"]
         self.assertTrue(v.startswith("refusé") and "p95" in v, v)
         v = am.summarize(self._series(300, lambda g: 120, fails=18))["verdict"]  # 6 %
         self.assertTrue(v.startswith("refusé") and "échec 1er essai" in v, v)
-        # échec p99 seul : p95 = 120 ms mais 3 % des taps à 900 ms → p99 > 800 → refusé
-        rows = self._series(300, lambda g: 900 if g % 33 == 0 else 120)
-        s = am.summarize(rows)
-        self.assertLessEqual(s["p95"], 300)
-        self.assertTrue(s["verdict"].startswith("refusé") and "p99" in s["verdict"], s["verdict"])
 
     def test_phone_verdict(self):
         # C0 recommandé, C6 toléré (p95 350), C11 informatif lent (ignoré) → téléphone toléré, limité par C6
@@ -134,11 +132,6 @@ class TestAnalyse(unittest.TestCase):
                 + self._series(150, lambda g: 900, cond="C11-presence-500", start=3))
         v, lim = am.phone_verdict(rows)
         self.assertEqual((v, lim), ("toléré", ["C6"]))
-        # Par condition, le p99 n'est pas jugé ; il l'est sur l'ensemble des conditions exigées.
-        spikes = self._series(300, lambda g: 700 if g % 25 == 0 else 120, cond="C1-poignet", start=4)
-        self.assertEqual(am.summarize(spikes, check_p99=False)["verdict"], "recommandé")
-        v, lim = am.phone_verdict(self._series(300, lambda g: 120, cond="C0-table", start=5) + spikes)
-        self.assertEqual((v, lim), ("toléré", ["p99 global"]))
         txt = am.report(rows)
         self.assertIn("| P1 | toléré | C6 |", txt)
 

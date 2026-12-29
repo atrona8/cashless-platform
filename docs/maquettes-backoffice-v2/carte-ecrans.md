@@ -45,7 +45,7 @@ Entrées hors maquette (pages servies sans écran équivalent) : 18.
 | PLT-06 | Nouvelle version d’un profil de législation | servi | — | — | `createJurisdictionProfileVersion` | — |
 | PLT-07 | Redevance : versements à valider | servi | Argent | `/[locale]/platform/royalty` | `listRoyaltyLines`, `validateRoyaltyLine`, `blockRoyaltyLine`, `unblockRoyaltyLine`, `getRoyaltyContestDelay`, `setRoyaltyContestDelay`, `getRoyaltyLine` | — |
 | PLT-08 | Calendriers des jours ouvrés | servi | Réglages | `/[locale]/platform/closed-days` | `listClosedDays`, `addClosedDay`, `removeClosedDay` | — |
-| PLT-09 | Identité et SMS | servi | Réglages | `/[locale]/platform/identity` | `getPlatformIdentitySettings`, `getOperatorSmsAccount` | — |
+| PLT-09 | Identité et SMS | servi | Réglages | `/[locale]/platform/identity` | `getPlatformIdentitySettings`, `getPlatformSmsPolicy`, `setPlatformSmsPolicy`, `getOperatorSmsAccount` | — |
 | PLT-10 | Administrateurs de la plateforme | servi | Personnes | `/[locale]/platform/admins` | `listPlatformAdmins`, `createPlatformAdmin`, `revokePlatformAdmin` | — |
 | PLT-11 | Dette du guichet | servi | Argent | `/[locale]/platform/desk-debt` | `getDeskDebt`, `getOperatorDeskDebt`, `requestDeskDebtWriteoff` | — |
 | PLT-12 | Règles de redevance d’un prestataire | servi | Argent | `/[locale]/platform/fee-rules` | `listPlatformFeeRules`, `createPlatformFeeRule`, `replaceFeeRule` | — |
@@ -65,7 +65,7 @@ Entrées hors maquette (pages servies sans écran équivalent) : 18.
 | OPE-08 | Clés des bracelets | servi | Réglages | `/[locale]/tag-keys` | `listTagKeys`, `getTagKey`, `requestTagKey`, `requestDekRotation`, `requestTagKeyRetirement`, `listTagKeyJobs`, `retryTagKeyJob`, `listTagKeyCheckRuns` | — |
 | OPE-09 | Versements du prestataire | servi | Argent | `/[locale]/payouts` | `listPayouts`, `listPayoutEntitlements`, `requestPayoutBatch`, `exportPayoutBatch`, `getOperatorPayoutJustification` | — |
 | OPE-12 | Grand livre de l’app | partiel | Argent | `/[locale]/app-ledger` | `getOperatorAppLedger` | attend la mission H : liaisons et remboursements de l’app ; aucune action sur cet écran |
-| OPE-11 | Préférences du prestataire | servi | Réglages | `/[locale]/preferences` | `getOperatorEmailSettings`, `setOperatorEmailSettings`, `sendOperatorTestEmail` | — |
+| OPE-11 | Préférences du prestataire | servi | Réglages | `/[locale]/preferences` | `getOperatorEmailSettings`, `setOperatorEmailSettings`, `sendOperatorTestEmail`, `getOperatorSmsAccount`, `setOperatorSmsAccount`, `setOperatorSmsAccountState`, `testOperatorSmsAccount` | — |
 | OPE-13 | Administrateurs et postes de personnalisation | servi | Personnes | `/[locale]/operator/admins` | `listUsers`, `grantRole`, `revokeRole` | — |
 | OPE-14 | Portefeuilles de l'app bloqués | servi | Terrain | `/[locale]/operator/blocked-wallets` | `listBlockedAppWallets`, `requestWalletUnblock` | — |
 | OPE-15 | Identifications des clients | servi | Contrôle | `/[locale]/kyc` | `listKycVerifications`, `revokeKycVerification` | — |
@@ -123,7 +123,7 @@ Entrées hors maquette (pages servies sans écran équivalent) : 18.
 | MCH-01 | Tableau de bord du commerçant | servi | — | `/[locale]/merchant/events/[eventId]` | `listEventSales`, `listPointsOfSale` | — |
 | MCH-02 | Ventes | servi | — | `/[locale]/sales` | `listEventSales`, `listParticipations`, `listPointsOfSale`, `listVendors` | — |
 | MCH-03 | Détail d’une vente | servi | — | `/[locale]/sales/[transactionId]` | `getSale`, `listVendors`, `reversePayment` | — |
-| MCH-04 | Vendeurs | servi | Personnes | `/[locale]/vendors` | `listVendors`, `createVendor`, `setVendorStatus`, `setVendorPin` | — |
+| MCH-04 | Vendeurs | servi | Personnes | `/[locale]/vendors` | `listVendors`, `createVendor`, `setVendorStatus`, `setVendorPin`, `setVendorPosAccess` | — |
 | MCH-05 | Ajouter un vendeur | servi | — | — | `createVendor` | — |
 | MCH-06 | Catalogue (si autorisé) | servi | Terrain | `/[locale]/merchant/catalog` | `getCatalog`, `createCatalogCategory`, `createCatalogItem`, `updateCatalogCategory`, `updateCatalogItem` | — |
 | MCH-07 | Relevés et versements | servi | Argent | `/[locale]/merchant/payouts` | `listMerchantPayouts` | — |

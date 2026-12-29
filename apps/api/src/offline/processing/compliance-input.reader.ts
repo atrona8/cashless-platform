@@ -1,7 +1,8 @@
-// Lecture des FAITS d'une opération pour les règles pures de WP17 (contracts/compliance.md). Aucune règle ici : le
-// lecteur construit `ComplianceInput` (et les entrées de période et de conflit) par les fonctions de la base ; les
-// règles (`checkCompliance`, `checkPeriod`, `conflictOutcome`) restent pures. Un fait introuvable est rendu « absent »
-// (null, faux) : la règle REFUSE alors l'opération, jamais l'inverse.
+// Lecture des FAITS d'une opération pour les règles pures de WP17 (contracts/compliance.md). Aucune
+// règle ici : le lecteur construit `ComplianceInput` (et les entrées de période et de conflit) par
+// les fonctions de la base ; les règles (`checkCompliance`, `checkPeriod`, `conflictOutcome`)
+// restent pures. Un fait introuvable est rendu « absent » (null, faux) : la règle REFUSE alors
+// l'opération, jamais l'inverse.
 import { Injectable } from '@nestjs/common';
 import type { TxClient } from '../../db/tenant-tx';
 import { deviceKey } from '../../idempotency/device-key';
@@ -87,7 +88,8 @@ export class ComplianceInputReader {
     };
   }
 
-  /** Version citée du snapshot : `null` si inconnue de ce grand livre (SNAPSHOT_VERSION_UNKNOWN en conformité). */
+  /** Version citée du snapshot : `null` si inconnue de ce grand livre (SNAPSHOT_VERSION_UNKNOWN
+   * en conformité). */
   async snapshot(
     client: TxClient,
     ctx: BatchContext,
@@ -161,7 +163,8 @@ export class ComplianceInputReader {
       : null;
   }
 
-  /** Vente visée par une annulation : du MÊME terminal seulement (clé `<série>:<numéro>` ou identifiant). */
+  /** Vente visée par une annulation : du MÊME terminal seulement (clé `<série>:<numéro>` ou
+   * identifiant). */
   async reversalTarget(
     client: TxClient,
     ctx: BatchContext,
@@ -183,7 +186,8 @@ export class ComplianceInputReader {
     return r ? { transactionId: r.id, mediaId: r.media_id, alreadyReversed: r.reversed } : null;
   }
 
-  /** Transaction en ligne citée par un `CONFIRMED` : existe-t-elle au journal, pour CE terminal ? (R-30.1) */
+  /** Transaction en ligne citée par un `CONFIRMED` : existe-t-elle au journal, pour CE terminal
+   * ? (R-30.1) */
   async confirmedTransaction(
     client: TxClient,
     ctx: BatchContext,
@@ -198,10 +202,11 @@ export class ComplianceInputReader {
   }
 
   /**
-   * `blockTime` de la table de conflit. `p_before` = heure de l'opération + tolérance : un blocage postérieur n'est pas
-   * « en vigueur » (un 2e blocage ne masque pas le 1er, et un blocage tardif ne prive pas la vente de sa couverture).
-   * `'-infinity'` (bloqué sans date connue) devient `'UNKNOWN'` ; « pas bloqué à cette date » (NULL) devient une date
-   * postérieure à l'usage (`undefined` rendu ici, l'appelant choisit la date neutre).
+   * `blockTime` de la table de conflit. `p_before` = heure de l'opération + tolérance : un blocage
+   * postérieur n'est pas « en vigueur » (un 2e blocage ne masque pas le 1er, et un blocage tardif
+   * ne prive pas la vente de sa couverture). `'-infinity'` (bloqué sans date connue) devient
+   * `'UNKNOWN'` ; « pas bloqué à cette date » (NULL) devient une date postérieure à l'usage
+   * (`undefined` rendu ici, l'appelant choisit la date neutre).
    */
   async blockTime(
     client: TxClient,
@@ -263,7 +268,8 @@ export class ComplianceInputReader {
       revokedAt !== null && at.getTime() >= revokedAt.getTime()
         ? 'REVOKED'
         : statusRow.rows[0]!.status;
-    // Configuration en vigueur (R-30.4). Les plafonds sont lus en texte : aucun passage par un nombre JS.
+    // Configuration en vigueur (R-30.4). Les plafonds sont lus en texte : aucun passage par un
+    // nombre JS.
     const cfg = await client.query<{
       found: boolean;
       enabled: boolean | null;
@@ -311,11 +317,13 @@ export class ComplianceInputReader {
       walletUsable: false,
       batchBelongsToEvent: false,
     };
-    // Annulation sans lecture (contrat : ni `tap`, ni devise, ni montant) : le bracelet est celui de la vente visée.
+    // Annulation sans lecture (contrat : ni `tap`, ni devise, ni montant) : le bracelet est celui
+    // de la vente visée.
     const reversal = args.type === 'REVERSAL';
     const tokenHash = fields.tap?.tokenHash ?? (reversal ? (media?.tokenHash ?? null) : null);
-    // Cible introuvable et aucune lecture : rien à évaluer aux contrôles 6 à 9, et le contrôle 10 REFUSE de toute
-    // façon. Ces faits sont posés « favorables » pour que la raison rapportée soit `REVERSAL_TARGET_NOT_FOUND`.
+    // Cible introuvable et aucune lecture : rien à évaluer aux contrôles 6 à 9, et le contrôle 10
+    // REFUSE de toute façon. Ces faits sont posés « favorables » pour que la raison rapportée soit
+    // `REVERSAL_TARGET_NOT_FOUND`.
     const targetLost = reversal && args.reversal === null && fields.tap === null;
     if (targetLost) {
       mediaAtVersion = {
@@ -342,7 +350,8 @@ export class ComplianceInputReader {
         mediaAtVersion = {
           present: s.in_snapshot === true,
           mediaUsable: s.media_status === 'ACTIVE',
-          // Un bracelet sans lot n'a pas de contrainte de lot (register_tap ne contrôle le lot que s'il existe).
+          // Un bracelet sans lot n'a pas de contrainte de lot (register_tap ne contrôle le lot que
+          // s'il existe).
           batchUsable: s.batch_status === null || s.batch_status === 'ACTIVE',
           walletUsable: s.wallet_status === 'ACTIVE',
           batchBelongsToEvent: s.batch_event_id === null || s.batch_event_id === terminal.eventId,
@@ -350,7 +359,8 @@ export class ComplianceInputReader {
       }
     }
 
-    // Session de vendeur à l'heure de l'opération (CL032 devient le détail VENDOR_SESSION).
+    // Session de vendeur à l'heure de l'opération (CL032, et CL162 : vendeur non habilité à
+    // l'ouverture, deviennent le détail VENDOR_SESSION).
     let vendorSessionOpen = false;
     if (fields.vendorSessionId !== null) {
       try {
@@ -363,7 +373,7 @@ export class ComplianceInputReader {
         );
         vendorSessionOpen = true;
       } catch (error) {
-        if (!(isSqlError(error) && error.code === 'CL032')) throw error;
+        if (!(isSqlError(error) && (error.code === 'CL032' || error.code === 'CL162'))) throw error;
       }
     }
 
@@ -387,9 +397,10 @@ export class ComplianceInputReader {
       amount: fields.amount ?? 0n,
       occurredAtCorrected: corrected,
       tolMs: TOLERANCE_MS,
-      // Bracelet inconnu du serveur ou sans portefeuille : la devise annoncée par l'opération est comparée, et la table de
-      // conflit rejette ensuite (`MEDIA_NOT_IN_SNAPSHOT`) ; un portefeuille connu d'une autre devise reste refusé.
-      // Annulation sans devise annoncée : celle du grand livre (une annulation rend dans la devise de la vente).
+      // Bracelet inconnu du serveur ou sans portefeuille : la devise annoncée par l'opération est
+      // comparée, et la table de conflit rejette ensuite (`MEDIA_NOT_IN_SNAPSHOT`) ; un
+      // portefeuille connu d'une autre devise reste refusé. Annulation sans devise annoncée : celle
+      // du grand livre (une annulation rend dans la devise de la vente).
       walletCurrency: ((currency) =>
         media?.walletCurrency != null
           ? currency === media.walletCurrency
@@ -414,8 +425,8 @@ export class ComplianceInputReader {
             },
       ackFloor: BigInt(floor.rows[0]!.f),
       mediaAtVersion,
-      // Une annulation sans lecture n'a pas de pack à vérifier (la lecture n'existe pas) ; avec lecture, `pack_verified`
-      // faux reste un refus.
+      // Une annulation sans lecture n'a pas de pack à vérifier (la lecture n'existe pas) ; avec
+      // lecture, `pack_verified` faux reste un refus.
       packVerified: fields.tap === null ? (reversal ? true : null) : fields.packVerified,
       reversalTarget:
         args.type === 'REVERSAL'

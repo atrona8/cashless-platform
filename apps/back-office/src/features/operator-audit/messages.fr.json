@@ -41,6 +41,7 @@
   "action.CASHIER_UNLOCKED": "Caissier débloqué",
   "action.VENDOR_ACTIVATED": "Vendeur activé",
   "action.VENDOR_PIN_CHANGED": "PIN du vendeur modifié",
+  "action.VENDOR_POS_ACCESS_CHANGED": "Points de vente d'un vendeur modifiés",
   "action.VENDOR_UNLOCKED": "Vendeur débloqué",
   "action.APPROVAL_TOKEN_ISSUED": "Jeton d'approbation émis"
 }

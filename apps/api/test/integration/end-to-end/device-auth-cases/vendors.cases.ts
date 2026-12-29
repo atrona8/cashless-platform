@@ -18,16 +18,29 @@ export function cases(_ctx: CaseContext): Record<string, RouteCase> {
     const hasher = testPinDigester();
     const pinHash = await hasher.hash(PIN);
     vendorId = await withOwner(async (db) => {
-      const pos = await seedPos(db, { operatorId: ctx.w.ops.a, eventId: ctx.w.ids.eventA });
-      // Compte du commerçant de la participation : sans lui, une vente de ce terminal (lot WP11,
-      // `payments.cases.ts`) serait refusée par le moteur.
-      await asOperator(db, ctx.w.ops.a, () =>
-        db.query('SELECT open_participation_account($1)', [pos.participationId]),
+      // Terminal déjà affecté (`payments.cases.ts`, session ouverte) : on le laisse où il est. Le
+      // déplacer chez un autre commerçant ferait refuser son vendeur (ADR-277, mission AL).
+      const held = await db.query<{ merchant_id: string }>(
+        `SELECT mp.merchant_id FROM device d
+           JOIN point_of_sale p ON p.id = d.pos_id
+           JOIN merchant_participation mp ON mp.id = p.participation_id
+          WHERE d.id = $1`,
+        [ctx.terminal.deviceId],
       );
-      await assignPos(db, ctx.terminal.deviceId, pos.posId);
+      let merchantId = held.rows[0]?.merchant_id;
+      if (!merchantId) {
+        const pos = await seedPos(db, { operatorId: ctx.w.ops.a, eventId: ctx.w.ids.eventA });
+        // Compte du commerçant de la participation : sans lui, une vente de ce terminal (lot WP11,
+        // `payments.cases.ts`) serait refusée par le moteur.
+        await asOperator(db, ctx.w.ops.a, () =>
+          db.query('SELECT open_participation_account($1)', [pos.participationId]),
+        );
+        await assignPos(db, ctx.terminal.deviceId, pos.posId);
+        merchantId = pos.merchantId;
+      }
       return seedVendor(db, {
         operatorId: ctx.w.ops.a,
-        merchantId: pos.merchantId,
+        merchantId,
         actorId: ctx.w.operatorAdminA.userId,
         displayName: 'Vendeur de la matrice',
         pinHash,

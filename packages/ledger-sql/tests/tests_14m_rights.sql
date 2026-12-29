@@ -1,6 +1,6 @@
 -- Droits de la base de la mission 14m, lot WP02 (migrations 0116 à 0120, post-roles.sql § 22 ; ADR-333 à ADR-336) — pgTAP.
 -- Six tables nouvelles (RLS forcée), droits exacts de chaque rôle (cashless_app, cashless_maint, cashless_notifier,
--- cashless_platform), rien à PUBLIC, cashless_notifier sans aucune table ni séquence, fonctions DEFINER au chemin figé,
+-- cashless_platform ; cashless_app sur le compte SMS depuis ADR-434, bornes dans tests_al_sms_policy.sql), rien à PUBLIC, cashless_notifier sans aucune table ni séquence, fonctions DEFINER au chemin figé,
 -- refus et accès sous les rôles réels (SET LOCAL ROLE), compte SMS : essais récents, CHECK, suppression refusée.
 -- A FAIRE RELIRE PAR UNE PERSONNE : les listes attendues ci-dessous sont la source de vérité des droits de la mission.
 -- Ne jamais attendre cashless_bo_app (rôle de la base de développement, absent d'une base neuve).
@@ -36,8 +36,10 @@ SELECT is((SELECT coalesce(string_agg(a.attrelid::regclass::text || '.' || a.att
                                       ORDER BY a.attrelid::regclass::text, a.attname), '')
              FROM pg_attribute a JOIN t14m t ON t.t = a.attrelid
             CROSS JOIN LATERAL aclexplode(a.attacl) x JOIN pg_roles g ON g.oid = x.grantee
-           WHERE a.attacl IS NOT NULL AND x.privilege_type = 'UPDATE' AND g.rolname <> 'cashless_platform'), '',
-  'droits par colonne : seul cashless_platform, sur le compte SMS');
+           WHERE a.attacl IS NOT NULL AND x.privilege_type = 'UPDATE' AND g.rolname <> 'cashless_platform'
+             -- ADR-434 (mission AL) : le prestataire autorisé écrit son compte (liste exacte : tests_al_sms_policy.sql)
+             AND NOT (g.rolname = 'cashless_app' AND a.attrelid = 'operator_sms_account'::regclass)), '',
+  'droits par colonne : cashless_platform, et cashless_app sur le seul compte SMS (ADR-434)');
 SELECT is((SELECT coalesce(string_agg(a.attname, ' ' ORDER BY a.attname), '')
              FROM pg_attribute a WHERE a.attrelid = 'operator_sms_account'::regclass AND a.attnum > 0 AND NOT a.attisdropped
               AND has_column_privilege('cashless_platform', a.attrelid, a.attnum, 'UPDATE')),
@@ -63,8 +65,9 @@ SELECT is((SELECT count(*)::int FROM pg_policies WHERE tablename IN ('sale_rever
               'notification_delivery', 'cashier_activation_code') AND policyname <> 'tenant_isolation'), 0,
   'cinq tables : seule la politique tenant_isolation');
 SELECT policies_are('public', 'operator_sms_account', ARRAY['tenant_isolation', 'platform_read', 'platform_read_bound',
-  'platform_insert', 'platform_insert_bound', 'platform_update', 'platform_update_bound'],
-  'compte SMS : tenant_isolation et six politiques nominatives du rôle de la plateforme (aucune suppression)');
+  'platform_insert', 'platform_insert_bound', 'platform_update', 'platform_update_bound',
+  'app_sms_choice_read', 'app_sms_choice_insert', 'app_sms_choice_update'],
+  'compte SMS : tenant_isolation, six politiques de la plateforme et trois du rôle applicatif (ADR-434 ; aucune suppression)');
 SELECT is((SELECT count(*)::int FROM pg_policies WHERE tablename = 'operator_sms_account' AND policyname LIKE 'platform\_%'
               AND roles <> '{cashless_platform}'), 0, 'compte SMS : politiques platform_* réservées à cashless_platform');
 
@@ -163,7 +166,10 @@ SELECT is((SELECT count(*)::int FROM staff_notification), 1, 'cashless_app : lit
 SELECT is((SELECT count(*)::int FROM sale_reversal_request), 0, 'cashless_app : lit les demandes (aucune ici)');
 SELECT is(pg_temp.code($$SELECT count(*) FROM notification_delivery$$), '42501', 'cashless_app : notification_delivery refusée');
 SELECT is(pg_temp.code($$SELECT count(*) FROM event_reminder$$), '42501', 'cashless_app : event_reminder refusée');
-SELECT is(pg_temp.code($$SELECT count(*) FROM operator_sms_account$$), '42501', 'cashless_app : compte SMS refusé');
+-- ADR-434 (mission AL) : droit par colonne du rôle applicatif, sans aucune ligne tant que la plateforme n'a pas ouvert.
+SELECT is((SELECT count(operator_id)::int FROM operator_sms_account), 0,
+  'cashless_app : compte SMS invisible tant que la plateforme n''autorise pas');
+SELECT is(pg_temp.code($$SELECT secret_sealed FROM operator_sms_account$$), '42501', 'cashless_app : secret SMS refusé');
 SELECT is(pg_temp.code($$SELECT count(*) FROM cashier_activation_code$$), '42501', 'cashless_app : code du caissier refusé');
 SELECT is(pg_temp.code($$UPDATE staff_notification SET read_at = now()$$), '42501', 'cashless_app : marquage direct refusé');
 SELECT is(pg_temp.code($$DELETE FROM staff_notification$$), '42501', 'cashless_app : suppression directe refusée');

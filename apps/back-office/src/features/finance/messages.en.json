@@ -22,6 +22,7 @@
   "download.done": "File downloaded: {name}",
   "download.unmapped": "{count} unmapped line(s), listed at the top of the file.",
   "download.failed": "The download failed.",
+  "download.preparing": "Being prepared, retrying automatically…",
   "statement.party": "Party",
   "statement.party.ORGANIZER": "Organizer",
   "statement.party.OPERATOR": "Operator",

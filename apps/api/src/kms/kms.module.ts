@@ -4,7 +4,7 @@
 // le faux (`FakeInProductionError`) et refuse le réel tant que `kms` n'est pas dans `PRODUCTION_ENABLED_SERVICES`
 // (`UntriedInProductionError`). Aucun appel à KMS au démarrage : une panne se voit à l'usage, comme avec le faux.
 import { Module, type DynamicModule, type Provider } from '@nestjs/common';
-import { APP_CONFIG, type AppConfig } from '../config/config';
+import { APP_CONFIG, requireAws, type AppConfig } from '../config/config';
 import { PRODUCTION_ENABLED_SERVICES } from '../external-services/production-enabled';
 import type { ExternalService } from '../external-services/services';
 import { AwsKms } from './aws/aws-kms';
@@ -39,7 +39,7 @@ export function createKms(
     return new FakeKms();
   }
   if (config.production && !enabled.includes('kms')) throw new UntriedInProductionError('kms');
-  const aws = config.aws ?? { region: 'eu-west-3', endpoint: null };
+  const aws = requireAws(config.aws);
   const ports = new AwsKms(createAwsKmsClient({ aws })).forCapabilities(capabilities);
   // `service` et `isFake` : la garde de production lit ces deux marques ; l'objet reste un simple jeu de fermetures.
   return Object.freeze({ ...ports, isFake: false, service: 'kms' as const });
@@ -71,7 +71,7 @@ export function createDeviceSigningKms(
       publicKey: (ref: string) => fake.publicKey(ref),
     });
   }
-  const aws = config.aws ?? { region: 'eu-west-3', endpoint: null };
+  const aws = requireAws(config.aws);
   return new AwsKms(createAwsKmsClient({ aws })).forCapabilities(['sign']);
 }
 

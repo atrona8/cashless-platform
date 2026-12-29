@@ -10,6 +10,7 @@ import {
   register,
   revoke,
   rotateCert,
+  setSettlementCap,
   swapRoles,
   type Deps,
   type Io,
@@ -43,6 +44,11 @@ const SPECS = {
     out: { type: 'string' },
   },
   'swap-roles': { ...COMMON, old: { type: 'string' }, new: { type: 'string' } },
+  'set-settlement-cap': {
+    by: { type: 'string' },
+    currency: { type: 'string' },
+    amount: { type: 'string' },
+  },
 } as const;
 
 const DB_REFUSAL = /^(CL\d{3}|P0002|23\d{3}|22\d{3}|42501)$/;
@@ -109,7 +115,9 @@ export async function main(
   deps.db = () => (used.db ??= original());
   try {
     if (!command || !(command in SPECS))
-      throw new CliError('commande : register | revoke | rotate-cert | swap-roles');
+      throw new CliError(
+        'commande : register | revoke | rotate-cert | swap-roles | set-settlement-cap',
+      );
     const { values } = parseArgs({
       args: [...rest],
       options: SPECS[command as keyof typeof SPECS] as never,
@@ -143,6 +151,8 @@ export async function main(
         return await revoke(v, deps);
       case 'rotate-cert':
         return await rotateCert(v, deps);
+      case 'set-settlement-cap':
+        return await setSettlementCap(v, deps);
       default:
         return await swapRoles(v, deps);
     }

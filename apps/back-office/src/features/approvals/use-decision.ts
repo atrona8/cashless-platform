@@ -83,6 +83,9 @@ export function useDecision(approvalRequestId: string) {
         void qc.invalidateQueries({ queryKey: ['getApprovalRequest', approvalRequestId] });
       }
       void qc.invalidateQueries({ queryKey: ['listApprovalRequests'] });
+      // Une résolution validée change l'anomalie : au retour arrière, la fiche est relue.
+      void qc.invalidateQueries({ queryKey: ['anomalyDetail'] });
+      void qc.invalidateQueries({ queryKey: ['listAnomalies'] });
     },
     [qc, approvalRequestId],
   );

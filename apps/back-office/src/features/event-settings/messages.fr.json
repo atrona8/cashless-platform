@@ -58,6 +58,7 @@
   "locked": "L'événement est clôturé ou en clôture : les réglages sont en lecture seule.",
   "reload": "Recharger",
   "error.otherRole": "Ce réglage est réservé à un autre rôle. Votre saisie est conservée.",
+  "error.profileRefused": "Enregistrement refusé. Vérifiez notamment que le plafond du portefeuille anonyme du profil de législation choisi couvre ensemble les frais d'activation et la caution. Votre saisie est conservée.",
   "error.twoRoles": "Les réglages de deux rôles ne se modifient pas ensemble. Votre saisie est conservée.",
   "invalid.name": "Le nom est obligatoire (200 caractères au plus).",
   "invalid.uuid": "Identifiant invalide.",

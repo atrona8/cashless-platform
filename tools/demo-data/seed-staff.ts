@@ -37,6 +37,8 @@ interface StaffPerson {
   /** `sub` du jeton Keycloak : identifiant fixe du royaume importé. */
   subject: string;
   displayName: string;
+  /** Numéro injoignable (indicatif 999, non attribué) : un agent sans téléphone ne peut pas identifier un festivalier (SPEC §6.3). */
+  phone: string;
   /** Personne de la plateforme : aucun prestataire de rattachement (`app_user.operator_id` nul). */
   platform?: boolean;
   roles: StaffRole[];
@@ -52,6 +54,7 @@ export const STAFF: StaffPerson[] = [
     subject: '5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0001',
     email: 'aminata.diallo@baobab-productions.example',
     displayName: 'Aminata Diallo',
+    phone: '+999000000001',
     roles: [{ role: 'ORGANIZER_ADMIN', scopeType: 'ORGANIZER', scopeId: ORGANIZER }],
   },
   {
@@ -59,6 +62,7 @@ export const STAFF: StaffPerson[] = [
     subject: '5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0002',
     email: 'cheikh.mbaye@teranga-cashless.example',
     displayName: 'Cheikh Mbaye',
+    phone: '+999000000002',
     roles: [{ role: 'OPERATOR_ADMIN', scopeType: 'OPERATOR', scopeId: OPERATOR }],
   },
   {
@@ -66,6 +70,7 @@ export const STAFF: StaffPerson[] = [
     subject: '5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0003',
     email: 'mamadou.gueye@teranga-cashless.example',
     displayName: 'Mamadou Guèye',
+    phone: '+999000000003',
     roles: [{ role: 'SUPERVISOR', scopeType: 'EVENT', scopeId: EVENT }],
   },
   {
@@ -73,6 +78,7 @@ export const STAFF: StaffPerson[] = [
     subject: '5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0004',
     email: 'rokhaya.faye@teranga-cashless.example',
     displayName: 'Rokhaya Faye',
+    phone: '+999000000004',
     roles: [],
   },
   {
@@ -80,6 +86,7 @@ export const STAFF: StaffPerson[] = [
     subject: '5f0c6a3e-0b1d-4c6e-9a51-6d2f1e7a0005',
     email: 'seydou.camara@cashless-platform.example',
     displayName: 'Seydou Camara',
+    phone: '+999000000005',
     platform: true,
     roles: [{ role: 'PLATFORM_ADMIN', scopeType: 'PLATFORM', scopeId: null }],
   },
@@ -89,21 +96,27 @@ export const STAFF: StaffPerson[] = [
 async function seedPerson(db: Client, issuer: string, p: StaffPerson): Promise<string[]> {
   const changes: string[] = [];
   const email = p.email;
-  const found = await db.query<{ id: string; display_name: string; email: string | null }>(
-    `SELECT id, display_name, email FROM app_user WHERE issuer = $1 AND subject = $2`,
-    [issuer, p.subject],
-  );
+  const found = await db.query<{
+    id: string;
+    display_name: string;
+    email: string | null;
+    phone: string | null;
+  }>(`SELECT id, display_name, email, phone FROM app_user WHERE issuer = $1 AND subject = $2`, [
+    issuer,
+    p.subject,
+  ]);
   const { rows } = await db.query<{ id: string }>(
-    `INSERT INTO app_user (operator_id, issuer, subject, email, display_name)
-     VALUES ($1, $2, $3, $4, $5)
-     ON CONFLICT (issuer, subject) DO UPDATE SET display_name = EXCLUDED.display_name, email = EXCLUDED.email
+    `INSERT INTO app_user (operator_id, issuer, subject, email, display_name, phone)
+     VALUES ($1, $2, $3, $4, $5, $6)
+     ON CONFLICT (issuer, subject) DO UPDATE SET display_name = EXCLUDED.display_name, email = EXCLUDED.email,
+       phone = COALESCE(app_user.phone, EXCLUDED.phone)
      RETURNING id`,
-    [p.platform ? null : OPERATOR, issuer, p.subject, email, p.displayName],
+    [p.platform ? null : OPERATOR, issuer, p.subject, email, p.displayName, p.phone],
   );
   const userId = rows[0]!.id;
   const before = found.rows[0];
   if (!before) changes.push('personne créée');
-  else if (before.display_name !== p.displayName || before.email !== email)
+  else if (before.display_name !== p.displayName || before.email !== email || !before.phone)
     changes.push('personne mise à jour');
 
   const active = await db.query<{
@@ -163,11 +176,15 @@ async function ensureUser(
   issuer: string,
   subject: string,
   displayName: string,
+  phone: string,
 ): Promise<string> {
   const { rows } = await db.query<{ id: string }>(
-    `INSERT INTO app_user (operator_id, issuer, subject, email, display_name) VALUES ($1, $2, $3, $4, $5)
-     ON CONFLICT (issuer, subject) DO UPDATE SET display_name = EXCLUDED.display_name RETURNING id`,
-    [OPERATOR, issuer, subject, `${subject}@demo-personnel.example`, displayName],
+    `INSERT INTO app_user (operator_id, issuer, subject, email, display_name, phone)
+     VALUES ($1, $2, $3, $4, $5, $6)
+     ON CONFLICT (issuer, subject) DO UPDATE SET display_name = EXCLUDED.display_name,
+       phone = COALESCE(app_user.phone, EXCLUDED.phone)
+     RETURNING id`,
+    [OPERATOR, issuer, subject, `${subject}@demo-personnel.example`, displayName, phone],
   );
   return rows[0]!.id;
 }
@@ -221,6 +238,7 @@ export async function seedActivationDemo(
     issuer,
     CASHIER_TO_ACTIVATE.subject,
     CASHIER_TO_ACTIVATE.displayName,
+    '+999000000006',
   );
   await ensureRole(db, cashier, 'CASHIER', 'EVENT', EVENT);
   const openCashier = await db.query(
@@ -320,7 +338,13 @@ export async function seedOutOfRuleWitness(
     ])
   ).rows[0]?.id;
   if (!operatorAdmin) throw new Error('presta.demo absent : lancer seed-staff.ts.');
-  const userId = await ensureUser(db, issuer, subject, OUT_OF_RULE_WITNESS.displayName);
+  const userId = await ensureUser(
+    db,
+    issuer,
+    subject,
+    OUT_OF_RULE_WITNESS.displayName,
+    '+999000000007',
+  );
   await ensureRole(db, userId, 'CASHIER', 'ORGANIZER', ORGANIZER, operatorAdmin);
   const { rows } = await db.query<{ id: string }>(
     `SELECT id FROM role_assignment WHERE user_id = $1 AND role = 'CASHIER' AND scope_type = 'ORGANIZER'

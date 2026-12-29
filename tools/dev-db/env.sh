@@ -32,6 +32,10 @@ export TRUST_PROXY_HOPS="${TRUST_PROXY_HOPS:-0}"
 # sont permis) ; Jest garde une valeur déjà posée, sinon il pose `test`.
 export NODE_ENV="${NODE_ENV:-development}"
 
+# Région AWS : aucun défaut dans le code (SPEC §2.2, FR-020). Posée ici pour le poste local et les
+# démonstrations ; aucun compte AWS n'est utilisé (faux). Obligatoire en production.
+export AWS_REGION="${AWS_REGION:-eu-west-3}"
+
 # Chaînes de connexion utilisées par les migrations (propriétaire) et l'API (rôle applicatif, rôle de la plateforme).
 export CASHLESS_APP_PASSWORD="${CASHLESS_APP_PASSWORD:-cashless_app_local}"
 export CASHLESS_PLATFORM_PASSWORD="${CASHLESS_PLATFORM_PASSWORD:-cashless_platform_local}"

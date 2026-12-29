@@ -3,6 +3,8 @@
 // ni `detail` (jsonb libre), ni `operator_id`, ni `ledger_id`, ni `loss_bearer`, ni `batch_id`.
 import { ProblemException } from '../errors/problem';
 import { decodeCursor, encodeCursor } from '../identity/users/users.dto';
+import type { AnomalyResolutionDto } from './resolution/anomaly-resolution.view';
+import type { AnomalyResolutionInput } from './resolution/anomaly-resolution-action';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -107,6 +109,15 @@ export function parseClassification(body: unknown): { reason: string } {
   return { reason: trimmed };
 }
 
+/** Corps `{ reason, software_fault? }` ; aucun montant ni partie débitée n'est admis. */
+export function parseResolutionRequest(body: unknown): AnomalyResolutionInput {
+  if (typeof body !== 'object' || body === null || Array.isArray(body))
+    throw invalid('Corps attendu : objet { reason, software_fault }.');
+  const { software_fault: fault = false, ...rest } = body as Record<string, unknown>;
+  if (typeof fault !== 'boolean') throw invalid('software_fault : booléen attendu.');
+  return { reason: parseClassification(rest).reason, softwareFault: fault };
+}
+
 export function requireAnomalyId(raw: string): string {
   if (!UUID.test(raw)) throw new ProblemException('NOT_FOUND');
   return raw;
@@ -145,6 +156,9 @@ export interface AnomalyDto {
   transaction_id: string | null;
   classifiable: boolean;
   classification?: { reason: string; classified_by: string; classified_at: string };
+  /** Posés par `resolution/anomaly-resolution.view.ts`. */
+  resolvable?: boolean;
+  resolution?: AnomalyResolutionDto;
 }
 
 /** Colonnes lues de `anomaly_overview` (horodatages en UTC, au format du contrat). */

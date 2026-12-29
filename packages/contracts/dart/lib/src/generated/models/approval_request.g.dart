@@ -215,4 +215,5 @@ const _$ProblemCodeEnumMap = {
   ProblemCode.payoutSamePerson: 'PAYOUT_SAME_PERSON',
   ProblemCode.closedDayLocked: 'CLOSED_DAY_LOCKED',
   ProblemCode.royaltyPayoutMismatch: 'ROYALTY_PAYOUT_MISMATCH',
+  ProblemCode.topupBelowMinimum: 'TOPUP_BELOW_MINIMUM',
 };

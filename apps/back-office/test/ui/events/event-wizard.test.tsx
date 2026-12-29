@@ -181,6 +181,20 @@ describe("assistant de création d'un événement", () => {
     open.mockRestore();
   });
 
+  it('refus 422 sans champ : le plafond, les frais et la caution sont cités', async () => {
+    mockPost.mockRejectedValue(new ApiFailure({ status: 422, code: 'VALIDATION_FAILED' }));
+    renderWithShell(<EventWizard />, { profile: orgProfile() });
+    await fillRequired();
+    await userEvent.click(screen.getByRole('button', { name: 'Suivant' }));
+    await userEvent.click(screen.getByRole('button', { name: "Créer l'événement" }));
+    // Le formulaire est remonté après un refus définitif : on attend l'affichage stable.
+    await waitFor(() =>
+      expect(
+        screen.getByText(/plafond du portefeuille anonyme.*frais d'activation et la caution/),
+      ).toBeInTheDocument(),
+    );
+  });
+
   it('aucun attribut style', async () => {
     const { container } = renderWithShell(<EventWizard />, { profile: orgProfile() });
     await screen.findByLabelText('Nom');

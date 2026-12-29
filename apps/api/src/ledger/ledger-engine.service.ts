@@ -16,6 +16,7 @@ import {
   jsonWithBigint,
   linesJson,
   lockIdempotencyKey,
+  lockLedgerAuthority,
   lockWalletPaidBalance,
   postTransaction,
   preloadMedia,
@@ -30,7 +31,7 @@ import {
 import type { ReferenceMemo } from './ports/reference-memo';
 import { ACCOUNT_RESOLVER, type AccountResolver, type Queryable } from './ports/account-resolver';
 import { CONFIG_RESOLVER, type ConfigResolver } from './ports/config-resolver';
-import { isAccepted, type EventStatus } from './status-matrix';
+import { COUNTER_BREAKAGE_KEY, isAccepted, type EventStatus } from './status-matrix';
 import {
   BuildError,
   SOURCES,
@@ -131,6 +132,10 @@ export class LedgerEngineService {
       }
       return { transactionId: existing.id, replayed: true };
     }
+
+    // Casse du guichet : refusée dès `SETTLING`, même pour un passage en cours (§12.1).
+    if (command.type === 'BREAKAGE' && COUNTER_BREAKAGE_KEY.test(command.idempotencyKey))
+      await lockLedgerAuthority(client, command.ledgerId);
 
     const context = await this.ledgerContext(client, command);
     const deferPurposeCheck = command.type === 'PAYOUT_INITIATED';

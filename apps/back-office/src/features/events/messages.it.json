@@ -91,6 +91,7 @@
   "invalid.dates": "La fine deve seguire l'inizio.",
   "invalid.activation": "Scelga almeno una modalità.",
   "invalid.violation": "Valore fuori dai limiti (limite: {limit}).",
+  "error.profileRefused": "Salvataggio rifiutato. Verifichi in particolare che il massimale del portafoglio anonimo del profilo normativo scelto copra insieme le spese di attivazione e la cauzione. Il Suo inserimento è stato conservato.",
   "error.forbidden": "Il Suo ruolo non consente di creare questo evento.",
   "overview.state": "Stato dell'evento",
   "overview.manage": "Gestisci l'evento",

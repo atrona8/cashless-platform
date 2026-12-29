@@ -223,7 +223,13 @@ describe('consignation de la mission 12b-1', () => {
     // Mission 14o : OP-N377 (ADR-410). Mission RS : OP-N378 (ADR-413), OP-N379 (WP05), OP-N380 (mission AR), OP-N381 (WP14),
     // OP-N382 à OP-N384 (ADR-420), OP-N385 (ADR-422), OP-N386 (ADR-426).
     // Mission MU : OP-N387 (ADR-429), OP-N388 (ADR-430).
-    expect(rows.filter((r) => Number(r.slice(4)) > 388)).toEqual([]);
+    // Mission AL : OP-N407 (ADR-433), OP-N408 (ADR-434), OP-N409 (ADR-435), OP-N410 (ADR-436), OP-N411 (sans ADR),
+    // OP-N412 (ADR-440), OP-N413 (ADR-441), OP-N414 (ADR-443).
+    // OP-N415 (ADR-441), OP-N416, OP-N417 (ADR-447), OP-N418, OP-N419 (ADR-444, ADR-433), OP-N420 (ADR-448), OP-N421 (ADR-449) ;
+    // OP-N422 à OP-N435 : limites consignées à la clôture de la mission (WP19).
+    expect(rows.filter((r) => Number(r.slice(4)) > 388)).toEqual(
+      Array.from({ length: 435 - 407 + 1 }, (_, i) => `OP-N${407 + i}`),
+    );
   });
 
   it.each(OPS_12B1)('%s : ligne du tableau, fiche du §16 et reprise par un ADR', (op) => {
@@ -729,7 +735,16 @@ describe('consignation de la mission 14f', () => {
     const plannedAU = ['apps/api/src/merchants/merchant-admins.controller.ts'];
     // Mission RS (ADR-424, renforcement) : `exportPayoutBatch`, fichier des versements.
     const plannedRS = ['apps/api/src/payouts/payout-batches.controller.ts'];
-    const allowed = new Set([...existing, ...planned14m, ...plannedE, ...plannedAU, ...plannedRS]);
+    // Mission AL (WP13, ADR-434, contrat A7) : réglage des comptes SMS, lecture et écriture (renforcement).
+    const plannedAL = ['apps/api/src/operator-settings/sms/sms-policy.controller.ts'];
+    const allowed = new Set([
+      ...existing,
+      ...planned14m,
+      ...plannedE,
+      ...plannedAU,
+      ...plannedRS,
+      ...plannedAL,
+    ]);
     expect(using.filter((f) => !allowed.has(f))).toEqual([]);
     expect([...allowed].filter((f) => !using.includes(f))).toEqual([]);
   });
@@ -752,5 +767,27 @@ describe('consignation de la mission 14f', () => {
     const services = read('docs/SERVICES-EXTERNES.md');
     for (const word of ['mail.smtp', 'SMTP_KEYRING', 'SMTP_ACTIVE_KID', 'MAIL_SMTP_REAL'])
       expect(services).toContain(word);
+  });
+});
+
+describe('clôture de la mission AL : chaque point laissé est consigné et reporté (règle 3)', () => {
+  const ops = read('docs/POINTS_OUVERTS.md');
+  const prd = read('PRD.md');
+  const prompts = read('PROMPTS-A-ENVOYER.md');
+  const section21 = sectionOf(ops, '## 21. Mission AL');
+  const OPS_AL = Array.from({ length: 435 - 415 + 1 }, (_, i) => `OP-N${415 + i}`);
+
+  it.each(OPS_AL)('%s : ligne du tableau et fiche du §21', (op) => {
+    expect(ops).toMatch(new RegExp(`^\\| ${op} \\|`, 'm'));
+    expect(section21).toMatch(new RegExp(`^- \\*\\*${op}[ .(,]`, 'm'));
+  });
+
+  it('OP-N434 bloque la production et le dit', () => {
+    expect(ops).toMatch(/^\| OP-N434 \|.*bloque la mise en production/m);
+    for (const doc of [prd, prompts]) expect(doc).toContain('OP-N434');
+  });
+
+  it('OP-N420 reste ouvert jusqu’à la relecture humaine de 0164', () => {
+    expect(ops).toMatch(/^\| OP-N420 \|.*jusqu'à la relecture de `0164` par une personne/m);
   });
 });

@@ -5,7 +5,7 @@
 // (`UntriedInProductionError`) ; sans compartiment, `S3SealCopy` refuse aussi. Seuls les processus qui scellent
 // importent ce module : l'absence de `SEAL_COPY_BUCKET` n'empêche pas les autres de démarrer.
 import { Module } from '@nestjs/common';
-import { APP_CONFIG, type AppConfig } from '../config/config';
+import { APP_CONFIG, requireAws, type AppConfig } from '../config/config';
 import { S3Client } from '@aws-sdk/client-s3';
 import { PRODUCTION_ENABLED_SERVICES } from '../external-services/production-enabled';
 import type { ExternalService } from '../external-services/services';
@@ -35,7 +35,7 @@ export function createSealCopy(
   }
   if (config.production && !enabled.includes('seal-copy'))
     throw new UntriedInProductionError('seal-copy');
-  const aws = config.aws ?? { region: 'eu-west-3', endpoint: null };
+  const aws = requireAws(config.aws);
   return new S3SealCopy(
     client ??
       new S3Client({

@@ -242,7 +242,12 @@
     "title_en": "Identity and SMS",
     "classement": "servi",
     "route": "/[locale]/platform/identity",
-    "operations": ["getPlatformIdentitySettings", "getOperatorSmsAccount"],
+    "operations": [
+      "getPlatformIdentitySettings",
+      "getPlatformSmsPolicy",
+      "setPlatformSmsPolicy",
+      "getOperatorSmsAccount"
+    ],
     "manques": [],
     "nav": {
       "group": "settings",
@@ -496,7 +501,15 @@
     "title_en": "Operator preferences",
     "classement": "servi",
     "route": "/[locale]/preferences",
-    "operations": ["getOperatorEmailSettings", "setOperatorEmailSettings", "sendOperatorTestEmail"],
+    "operations": [
+      "getOperatorEmailSettings",
+      "setOperatorEmailSettings",
+      "sendOperatorTestEmail",
+      "getOperatorSmsAccount",
+      "setOperatorSmsAccount",
+      "setOperatorSmsAccountState",
+      "testOperatorSmsAccount"
+    ],
     "manques": [],
     "nav": {
       "group": "settings",
@@ -1159,7 +1172,13 @@
     "title_en": "Vendors",
     "classement": "servi",
     "route": "/[locale]/vendors",
-    "operations": ["listVendors", "createVendor", "setVendorStatus", "setVendorPin"],
+    "operations": [
+      "listVendors",
+      "createVendor",
+      "setVendorStatus",
+      "setVendorPin",
+      "setVendorPosAccess"
+    ],
     "manques": [],
     "nav": {
       "group": "people",

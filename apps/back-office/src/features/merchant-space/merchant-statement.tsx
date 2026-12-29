@@ -13,6 +13,7 @@ import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
 import { CsvDownloadButton } from '@/features/finance/csv-download';
 import { financeMessages } from '@/features/finance/messages';
+import { MerchantArticleStatement } from '@/features/merchant-payouts/merchant-article-statement';
 import { bffGet } from '@/lib/api/bff-client';
 import type { Ok } from '@/lib/api/types';
 import { useLocale, useT } from '@/lib/i18n';
@@ -154,6 +155,7 @@ function Loaded({
         onLoadMore={() => void q.fetchNextPage()}
         loading={q.isFetchingNextPage}
       />
+      <MerchantArticleStatement operator_id={operatorId} event_id={eventId} party_id={merchantId} />
     </>
   );
 }

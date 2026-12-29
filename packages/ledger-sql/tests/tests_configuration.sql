@@ -37,18 +37,16 @@ INSERT INTO merchant_participation (id, operator_id, event_id, merchant_id, link
   '00000000-0000-0000-0000-00000007a021','EXTERNAL');
 
 -- 1. Structure ---------------------------------------------------------------------------------------------------
-SELECT has_column('event', 'issuer', 'event.issuer');
+-- SPEC §4.4, ADR-307 (AL-040) : le champ issuer est retiré (migration 0150).
+SELECT hasnt_column('public', 'event'::name, 'issuer'::name, 'event.issuer retiré');
 SELECT has_column('event', 'funds_holder_party_id', 'event.funds_holder_party_id');
 SELECT has_column('merchant_participation', 'pitch_fee', 'merchant_participation.pitch_fee');
 SELECT has_column('merchant_participation', 'pitch_fee_reference', 'merchant_participation.pitch_fee_reference');
 SELECT has_table('currency_exponent');
 SELECT results_eq($$SELECT code::text, exponent::int FROM currency_exponent ORDER BY code$$,
   $$VALUES ('EUR',2), ('USD',2), ('XAF',0), ('XOF',0)$$, 'devises connues et leur exposant ISO 4217');
-SELECT is((SELECT issuer FROM event WHERE id = '00000000-0000-0000-0000-00000007a061'), 'ORGANIZER', 'émetteur par défaut : organisateur');
 
 -- 2. Colonnes : contraintes ---------------------------------------------------------------------------------------
-SELECT throws_ok($$UPDATE event SET issuer = 'PLATFORM' WHERE id = '00000000-0000-0000-0000-00000007a061'$$,
-  '23514', NULL, 'émetteur hors liste refusé');
 SELECT throws_ok($$UPDATE event SET funds_holder = 'THIRD_PARTY' WHERE id = '00000000-0000-0000-0000-00000007a061'$$,
   '23514', NULL, 'THIRD_PARTY sans tiers désigné refusé');
 SELECT throws_ok($$UPDATE event SET funds_holder_party_id = '00000000-0000-0000-0000-00000007a031' WHERE id = '00000000-0000-0000-0000-00000007a061'$$,

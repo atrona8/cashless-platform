@@ -133,7 +133,7 @@ describe('règles de frais d’événement', () => {
     trigger: 'REALTIME',
     ...overrides,
   });
-  /** Frais festivalier de l'événement : frais d'activation. */
+  /** Frais d'activation : portée EVENT, montant fixe par bracelet (ADR-441, §5.6). */
   const activationFee = (eventId: string, overrides: object = {}) => ({
     scope_type: 'EVENT',
     scope_id: eventId,
@@ -144,6 +144,18 @@ describe('règles de frais d’événement', () => {
     trigger: 'REALTIME',
     ...overrides,
   });
+
+  /** Règle EVENT enregistrée directement : posée par le propriétaire. */
+  const storedEventRule = async (eventId: string) => {
+    const [row] = await rows<{ fee_rule_id: string; scope_id: string }>(
+      `INSERT INTO fee_rule (operator_id, scope_type, scope_id, payer_purpose, beneficiary_purpose,
+                             basis, fixed_amount, trigger, valid_from)
+       VALUES ($1, 'EVENT', $2, 'WALLET_PAID', 'ORG_FFEST', 'PER_MEDIA', 500, 'REALTIME',
+               '2026-01-01') RETURNING id AS fee_rule_id, scope_id`,
+      [ops.a, eventId],
+    );
+    return row!;
+  };
 
   it('commission : règle de la participation, créée par l’ORGANIZER_ADMIN, taxe du profil de l’événement', async () => {
     const eventId = await newEvent();
@@ -186,6 +198,7 @@ describe('règles de frais d’événement', () => {
   it('frais d’événement ; qui règle quoi selon la portée', async () => {
     const eventId = await newEvent();
     const participationId = await join(eventId, ids.m1);
+    // ADR-441 : la portée EVENT est acceptée (avant : 422).
     expect((await post(organizerAdmin, RULES(), activationFee(eventId))).status).toBe(201);
     // Portées de l'événement : pas le prestataire, pas un autre organisateur.
     expect((await post(adminA, RULES(), commission(participationId))).status).toBe(403);
@@ -249,6 +262,7 @@ describe('règles de frais d’événement', () => {
     const eventId = await newEvent();
     const participationId = await join(eventId, ids.m1);
     const current = (await post(organizerAdmin, RULES(), commission(participationId))).body;
+    const second = await join(eventId, ids.m2);
     await setStatus(eventId, 'LIVE');
 
     const demand = await post(
@@ -293,7 +307,9 @@ describe('règles de frais d’événement', () => {
       ),
     ).toEqual([{ actor_id: organizerAdmin.userId, approver_id: organizerAdmin2.userId }]);
 
-    const creation = await post(organizerAdmin, RULES(), activationFee(eventId));
+    // ADR-441 : en service, la règle de frais d'activation se demande à deux (avant : 422).
+    expect((await post(organizerAdmin, RULES(), activationFee(eventId))).status).toBe(202);
+    const creation = await post(organizerAdmin, RULES(), commission(second));
     expect(creation.status).toBe(202);
     expect(
       (
@@ -302,7 +318,7 @@ describe('règles de frais d’événement', () => {
           `/v1/approval-requests/${creation.body.approval_request_id}/approve`,
         )
       ).body,
-    ).toMatchObject({ status: 'EXECUTED', result: { scope_type: 'EVENT', fixed_amount: 500 } });
+    ).toMatchObject({ status: 'EXECUTED', result: { scope_id: second, rate_bps: 1200 } });
     // Demande devenue caduque : la règle visée a déjà été remplacée.
     const stale = await post(
       organizerAdmin,
@@ -322,17 +338,17 @@ describe('règles de frais d’événement', () => {
 
   it('après LIVE : plus de création ni de remplacement (409)', async () => {
     const eventId = await newEvent();
-    const rule = (await post(organizerAdmin, RULES(), activationFee(eventId))).body;
+    const participationId = await join(eventId, ids.m1);
+    const second = await join(eventId, ids.m2);
+    const rule = (await post(organizerAdmin, RULES(), commission(participationId))).body;
     await setStatus(eventId, 'LIVE', 'CLOSING');
-    expect(
-      (await post(organizerAdmin, RULES(), activationFee(eventId, { basis: 'PER_REFUND' }))).status,
-    ).toBe(409);
+    expect((await post(organizerAdmin, RULES(), commission(second))).status).toBe(409);
     expect(
       (
         await post(
           organizerAdmin,
           `${RULES()}/${rule.fee_rule_id}/replacements`,
-          activationFee(eventId, { fixed_amount: 600 }),
+          commission(participationId, { rate_bps: 600 }),
         )
       ).status,
     ).toBe(409);
@@ -390,7 +406,7 @@ describe('règles de frais d’événement', () => {
       ),
     ).toEqual([{ operator_id: null, scope: 'plt:' }]);
     // Une règle d'un prestataire est invisible de la transaction de la plateforme : 404.
-    const eventRule = (await post(organizerAdmin, RULES(), activationFee(await newEvent()))).body;
+    const eventRule = await storedEventRule(await newEvent());
     expect(
       (
         await post(
@@ -414,7 +430,7 @@ describe('règles de frais d’événement', () => {
 
   it('isolation : le personnel de B ne voit ni ne touche aucune règle de A', async () => {
     const eventId = await newEvent();
-    const rule = (await post(organizerAdmin, RULES(), activationFee(eventId))).body;
+    const rule = await storedEventRule(eventId);
     expect((await get(adminB, RULES())).status).toBe(404);
     expect(
       (await post(adminB, RULES(), activationFee(eventId, { basis: 'PER_REFUND' }))).status,

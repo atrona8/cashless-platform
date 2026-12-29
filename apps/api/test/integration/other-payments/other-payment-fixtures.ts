@@ -12,6 +12,7 @@ import { withOwner } from '../../support/db';
 import { createTestDevice, FAKE_DEVICE_MARKER, type TestDevice } from '../../support/fake-device';
 import type { TestPerson } from '../../support/fake-idp';
 import { openCashSession, ownerRows as rows } from '../../support/media-fixtures';
+import { executeScenarioCommand } from '../../support/manual-entry';
 
 export interface Purchase {
   id: string;
@@ -74,20 +75,19 @@ export async function createOtherPaymentWorld(): Promise<OtherPaymentWorld> {
   const balance = (code: string) => c.balance(code);
 
   const command: OtherPaymentWorld['command'] = async (type, extra) => {
-    const written = await tx.run(w.ops.a, (client) =>
-      engine.execute(client, {
-        type,
-        source: 'BACKOFFICE',
-        idempotencyKey: `test-wp10:${randomUUID()}`,
-        occurredAt: new Date(),
-        ledgerId: w.ids.ledgerA,
-        eventId: w.ids.eventA,
-        currency: 'XOF',
-        createdBy: w.operatorAdminA.userId,
-        approvedBy: w.organizerAdminA.userId,
-        ...extra,
-      } as LedgerCommand),
-    );
+    const full = {
+      type,
+      source: 'BACKOFFICE',
+      idempotencyKey: `test-wp10:${randomUUID()}`,
+      occurredAt: new Date(),
+      ledgerId: w.ids.ledgerA,
+      eventId: w.ids.eventA,
+      currency: 'XOF',
+      createdBy: w.operatorAdminA.userId,
+      approvedBy: w.organizerAdminA.userId,
+      ...extra,
+    } as LedgerCommand;
+    const written = await executeScenarioCommand(engine, tx, w.ops.a, full);
     return written.transactionId!;
   };
   const adjust = (lines: Line[]) =>

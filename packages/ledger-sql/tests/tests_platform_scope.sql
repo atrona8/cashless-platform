@@ -126,6 +126,7 @@ SELECT results_eq(
            ('jurisdiction_profile','INSERT'), ('jurisdiction_profile','SELECT'),
            ('operator_sms_account','INSERT'), ('operator_sms_account','SELECT'),   -- mission 14m, ADR-336
            ('party','INSERT'), ('party','SELECT'),
+           ('platform_sms_policy','INSERT'), ('platform_sms_policy','SELECT'),   -- mission AL, ADR-434
            ('role_assignment','SELECT'),
            ('royalty_contest_delay','INSERT'), ('royalty_contest_delay','SELECT'), ('royalty_line','SELECT')$$,   -- mission 14i, ADR-328
   'cashless_platform : droits de table exacts');
@@ -145,6 +146,8 @@ SELECT results_eq(
            ('operator_sms_account','secret_sealed'), ('operator_sms_account','secret_set_at'), ('operator_sms_account','sender_id'),
            ('operator_sms_account','updated_at'), ('operator_sms_account','updated_by'),   -- mission 14m, ADR-336 (operator_id exclu)
            ('party','country_code'), ('party','legal_name'), ('party','tax_id'),
+           ('platform_sms_policy','sms_operator_choice'), ('platform_sms_policy','updated_at'),
+           ('platform_sms_policy','updated_by'),   -- mission AL, ADR-434
            ('royalty_contest_delay','days'), ('royalty_contest_delay','updated_at'),
            ('royalty_contest_delay','updated_by')$$,   -- mission 14i, ADR-328
   'cashless_platform : colonnes modifiables exactes');
@@ -181,8 +184,8 @@ SELECT ok(has_function_privilege('cashless_app', 'open_event_ledger(uuid)', 'exe
 -- Politiques : toutes nominatives (une politique de plateforme sans TO ouvrirait la portée au rôle applicatif).
 SELECT is((SELECT count(*)::int FROM pg_policies WHERE policyname LIKE 'platform\_%' AND roles <> '{cashless_platform}'), 0,
   'politiques platform_* : toutes réservées à cashless_platform');
-SELECT is((SELECT count(*)::int FROM pg_policies WHERE roles = '{cashless_app}' AND permissive = 'RESTRICTIVE'), 4,
-  'politiques restrictives du rôle applicatif : contrat, version de configuration, règle de frais (insertion, fermeture)');
+SELECT is((SELECT count(*)::int FROM pg_policies WHERE roles = '{cashless_app}' AND permissive = 'RESTRICTIVE'), 7,
+  'politiques restrictives du rôle applicatif : contrat, version de configuration, règle de frais (insertion, fermeture), compte SMS (lecture, insertion, modification ; ADR-434)');
 SELECT is((SELECT count(*)::int FROM pg_policies WHERE policyname LIKE 'app\_no\_%' AND roles <> '{cashless_app}'), 0,
   'politiques app_no_* : toutes réservées à cashless_app');
 SELECT is((SELECT count(*)::int FROM pg_policies WHERE roles = '{cashless_platform}'), 68,
@@ -299,8 +302,8 @@ SELECT throws_ok($$INSERT INTO fee_rule (operator_id, scope_type, scope_id, paye
   VALUES ('00000000-0000-0000-0000-00000009a001', 'EVENT', '00000000-0000-0000-0000-00000009a061', 'ORG_FPREST', 'OPE_FRAIS', 'TOPUP_AMOUNT', 300, 'CLOSING', now(), 2)$$,
   '42501', NULL, 'plateforme : règle de frais d''événement refusée');
 SELECT is((SELECT count(*)::int FROM fee_rule WHERE scope_type <> 'PLATFORM_CONTRACT'), 0, 'plateforme : règles des prestataires invisibles');
--- Profils de législation et devises.
-SELECT lives_ok($$INSERT INTO jurisdiction_profile (country_code, version, valid_from, breakage_destination) VALUES ('SN', 90002, '2026-06-01', 'LEGAL_ACCOUNT')$$,
+-- Profils de législation et devises. Date du jour : jamais rétroactif (SPEC §4.1).
+SELECT lives_ok($$INSERT INTO jurisdiction_profile (country_code, version, valid_from, breakage_destination) VALUES ('SN', 90002, (now() AT TIME ZONE 'UTC')::date, 'LEGAL_ACCOUNT')$$,
   'plateforme : nouvelle version d''un profil de législation acceptée');
 SELECT throws_ok($$INSERT INTO currency_exponent VALUES ('GBP', 2)$$, '42501', NULL, 'plateforme : devises en lecture seule');
 -- Personnes : celles de la plateforme, en lecture seule.

@@ -21,8 +21,10 @@ import {
   type HostResolver,
 } from '../operator-settings/mail/smtp-host-guard';
 import {
+  PLATFORM_SMS_SENDER,
   SMS_PROVIDERS,
   SMS_SENDER,
+  type PlatformSmsSender,
   type SmsFailureCode,
   type SmsProvider,
   type SmsSender,
@@ -75,6 +77,7 @@ export class NotificationDispatchWorker implements ProcessWorker, OnModuleInit {
     private readonly smsVault: SmsVault,
     @Inject(MAIL_SENDER) private readonly mail: MailSender,
     @Inject(SMS_SENDER) private readonly sms: SmsSender,
+    @Inject(PLATFORM_SMS_SENDER) private readonly platformSms: PlatformSmsSender,
     @Inject(WHATSAPP_NOTIFIER) private readonly whatsapp: WhatsAppNotificationSender,
     @Inject(SMTP_HOST_RESOLVER) private readonly resolver: HostResolver,
     @Inject(APP_CONFIG) config: Pick<AppConfig, 'production'>,
@@ -179,8 +182,16 @@ export class NotificationDispatchWorker implements ProcessWorker, OnModuleInit {
 
   private async sendSms(job: DeliveryJob): Promise<Outcome> {
     const account = job.sms_account;
-    if (account === null || job.recipient_phone === null)
-      return { status: 'SKIPPED', code: account === null ? 'NOT_CONFIGURED' : 'NO_RECIPIENT' };
+    if (job.recipient_phone === null) return { status: 'SKIPPED', code: 'NO_RECIPIENT' };
+    // Aucun compte du prestataire utilisable : compte de la plateforme (ADR-288, ADR-434). Un compte du
+    // prestataire en panne ne bascule jamais ici : il est rendu par la base et tenu pour le sien.
+    if (account === null) {
+      const sent = await this.platformSms.send({
+        to: job.recipient_phone,
+        text: buildMessage(job, this.base).sms,
+      });
+      return sent.ok ? { status: 'SENT' } : { status: 'FAILED', code: SMS_CODES[sent.code] };
+    }
     if (!(SMS_PROVIDERS as readonly string[]).includes(account.provider))
       return { status: 'FAILED', code: 'NOT_CONFIGURED' };
     let secret: Buffer;

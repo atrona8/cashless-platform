@@ -8,6 +8,10 @@
 \set ON_ERROR_STOP 1
 \set QUIET 1
 BEGIN;
+-- Ajustements nus de montage (section 5) : la garde de l'écriture manuelle (0154, ADR-433),
+-- éprouvée par tests_al_anomaly_resolution.sql, est désarmée pour cette transaction annulée. En
+-- tête : ALTER TABLE refuse une table qui a des événements différés en attente.
+ALTER TABLE journal_transaction DISABLE TRIGGER manual_transaction_guard;
 \ir _grants_for_tests.sql
 CREATE EXTENSION IF NOT EXISTS pgtap;
 SELECT no_plan();
@@ -32,9 +36,9 @@ INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakag
 VALUES (pg_temp.id('107c01'), 'SN', 107001, '2026-01-01', 'LEGAL_ACCOUNT');
 -- Événements : d01 (guichet, recharges), d03 terminé il y a 16 jours, d04 (passage en SETTLING).
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,
-                   funds_holder, issuer, status, ends_at)
+                   funds_holder, status, ends_at)
 SELECT pg_temp.id(e), pg_temp.id('107a01'), pg_temp.id('107b01'), 'Événement ' || e, 'XOF',
-       'Africa/Dakar', pg_temp.id('107c01'), 'ORGANIZER', 'ORGANIZER', 'LIVE', clock_timestamp() + d
+       'Africa/Dakar', pg_temp.id('107c01'), 'ORGANIZER', 'LIVE', clock_timestamp() + d
   FROM (VALUES ('107d01', interval '0'), ('107d03', interval '-16 days'),
                ('107d04', interval '0')) AS v(e, d);
 SELECT pg_temp.op();
@@ -130,7 +134,7 @@ SELECT is(pg_temp.try_post('107d01', 'TOPUP_CASH', 'edge-1', jsonb_build_array(
 
 -- ===== 3. Types autres que TOPUP, TOPUP_CASH, REVERSAL ================================================
 SELECT is(pg_temp.try_post('107d01', 'PURCHASE', 'pu-conv', jsonb_build_array(
-    pg_temp.ln('107d01', 'C-CONVERSION', 100), pg_temp.ln('107d01', 'L-ORG-COM', -100))),
+    pg_temp.ln('107d01', 'C-CONVERSION', 100), pg_temp.ln('107d01', 'L-ORG-PLACE', -100))),
   'CL001 Conversion en UV : écriture incomplète (type PURCHASE interdit sur C-CONVERSION)',
   'PURCHASE qui touche C-CONVERSION refusé');
 SELECT is(pg_temp.try_post('107d01', 'CASH_DEPOSIT', 'cd-conv', jsonb_build_array(
@@ -147,16 +151,22 @@ SELECT is(pg_temp.try_post('107d01', 'ANOMALY_RESOLUTION', 'ar-conv', jsonb_buil
     'BACKOFFICE', pg_temp.id('107e01'), pg_temp.id('107e02')),
   'CL001 Conversion en UV : écriture incomplète (type ANOMALY_RESOLUTION interdit sur C-CONVERSION)',
   'ANOMALY_RESOLUTION qui touche C-CONVERSION refusé');
--- REVERSAL de la recharge par PSP : accepté, C-CONVERSION reste à 0.
+-- REVERSAL de la recharge par PSP : la garde de conversion l'accepte et C-CONVERSION reste à 0,
+-- mais une TOPUP ne se contre-passe pas (liste fermée, ADR-447, 0163) : refusée à la validation.
+SAVEPOINT rv_topup;
 SELECT lives_ok(format($f$SELECT post_transaction(%L, 'REVERSAL', 'rv-ok', clock_timestamp(), 'ONLINE',
   %L::jsonb, %L, %L)$f$, pg_temp.lg('107d01'),
   jsonb_build_array(pg_temp.ln('107d01', 'A-PSP-WAVE', -1000), pg_temp.ln('107d01', 'C-CONVERSION', 1000),
                     pg_temp.ln('107d01', 'C-CONVERSION', -1000), pg_temp.lw('107d01', 1000))::text,
   pg_temp.id('107d01'),
   (SELECT id FROM journal_transaction WHERE idempotency_key = 'tp-ok' AND ledger_id = pg_temp.lg('107d01'))),
-  'REVERSAL de la recharge : accepté');
+  'REVERSAL de la recharge : la garde de conversion l''accepte');
 SELECT is(pg_temp.bal('107d01', 'C-CONVERSION'), 0::bigint, 'REVERSAL : C-CONVERSION reste à 0');
 SELECT is(pg_temp.bal('107d01', 'A-PSP-WAVE'), 0::bigint, 'REVERSAL : l''argent est ressorti');
+SELECT throws_ok('SET CONSTRAINTS manual_transaction_reversal_commit_guard IMMEDIATE', 'CL001',
+  'Contre-passation : cette écriture ne se contre-passe pas',
+  'mais l''annulation d''une recharge est refusée à la validation');
+ROLLBACK TO rv_topup;
 
 -- ===== 5. DESK_DEBT_TO_OPERATOR =====================================================================
 -- Dette du guichet : A-TRANSIT débité par un ajustement (fixture), sur d01, d03 et d04.

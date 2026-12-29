@@ -1,5 +1,6 @@
 'use client';
-// PLT-09 : compte SMS d'un prestataire, dans « Identité et SMS ». Le secret du fournisseur est un secret en
+// PLT-09 : compte SMS d'un prestataire, dans « Identité et SMS » (plateforme) et dans les préférences du prestataire
+// quand la plateforme l'autorise (ADR-434). Lecture en échec : aucun formulaire, aucun essai, aucune activation. Le secret du fournisseur est un secret en
 // écriture seule : jamais lu (la lecture n'en porte aucun), jamais réaffiché, jamais gardé après l'envoi.
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -19,6 +20,7 @@ import { useStaff } from '@/lib/staff/staff-context';
 import { SMS_ACCOUNT_MESSAGES } from './messages';
 import { SmsAccountForm } from './sms-account-form';
 import { SmsAccountActions } from './sms-account-actions';
+import { SmsWithdrawnNotice, useSmsAccountWithdrawn } from './sms-withdrawn-banner';
 
 export type SmsAccount = Ok<'getOperatorSmsAccount'>;
 interface OperatorRow {
@@ -31,8 +33,9 @@ const operatorOption = (o: OperatorRow): ComboboxOption => ({
 });
 
 export function SmsAccountSection() {
-  const { can } = useStaff();
-  if (!can('getOperatorSmsAccount')) return null;
+  const { can, roles } = useStaff();
+  // Plateforme seule : le prestataire a sa propre section (`OwnSmsAccountSection`).
+  if (!roles.has('PLATFORM_ADMIN') || !can('getOperatorSmsAccount')) return null;
   return <Section />;
 }
 
@@ -76,7 +79,24 @@ function Section() {
   );
 }
 
-function AccountPanel({ operatorId }: { operatorId: string }) {
+/** Le compte du prestataire connecté ; réglage fermé (`403`) : expliqué, sans champ ni bouton. */
+export function OwnSmsAccountSection() {
+  const { can, operatorId } = useStaff();
+  const t = useT(SMS_ACCOUNT_MESSAGES);
+  if (!can('getOperatorSmsAccount') || operatorId === '') return null;
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{t('own.title')}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <AccountPanel operatorId={operatorId} own />
+      </CardContent>
+    </Card>
+  );
+}
+
+function AccountPanel({ operatorId, own = false }: { operatorId: string; own?: boolean }) {
   const t = useT(SMS_ACCOUNT_MESSAGES);
   const tc = useCommonT();
   const locale = useLocale();
@@ -87,7 +107,10 @@ function AccountPanel({ operatorId }: { operatorId: string }) {
     queryKey,
     queryFn: () => bffGet<SmsAccount>('getOperatorSmsAccount', { operator_id: operatorId }),
   });
+  const withdrawn = useSmsAccountWithdrawn();
   if (q.isPending) return <p className="text-sm text-ink2">{tc('loading')}</p>;
+  if (own && q.error instanceof ApiFailure && q.error.status === 403)
+    return withdrawn ? <SmsWithdrawnNotice /> : <Banner tone="info">{t('own.closed')}</Banner>;
   if (q.error) return <ErrorBanner error={q.error} onRetry={() => void q.refetch()} />;
   const account = q.data;
   const onChanged = (next: SmsAccount): void => {
@@ -96,6 +119,12 @@ function AccountPanel({ operatorId }: { operatorId: string }) {
   const reload = (): void => void queryClient.invalidateQueries({ queryKey });
   return (
     <div className="flex flex-col gap-5">
+      {own ? <p className="text-sm text-ink2">{t('own.hint')}</p> : null}
+      {account.sms_mode ? (
+        <p className="text-sm text-ink2">
+          {account.sms_mode === 'OWN' ? t(own ? 'mode.own' : 'mode.operator') : t('mode.platform')}
+        </p>
+      ) : null}
       <p className="text-sm">
         <span className="text-ink2">{t('state')} : </span>
         {!account.configured ? (
@@ -108,6 +137,8 @@ function AccountPanel({ operatorId }: { operatorId: string }) {
       </p>
       <SmsAccountForm
         key={`form:${account.updated_at ?? 'none'}`}
+        own={own}
+        onForbidden={reload}
         operatorId={operatorId}
         account={account}
         onSaved={(next) => {
@@ -118,6 +149,8 @@ function AccountPanel({ operatorId }: { operatorId: string }) {
       />
       {saved ? <Banner tone="success">{t('saved')}</Banner> : null}
       <SmsAccountActions
+        own={own}
+        onForbidden={reload}
         operatorId={operatorId}
         account={account}
         onChanged={onChanged}

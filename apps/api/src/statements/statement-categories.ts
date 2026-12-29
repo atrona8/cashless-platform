@@ -74,7 +74,7 @@ export const STATEMENT_CATEGORIES: Readonly<Record<PartyKind, readonly Statement
 export interface CategorizedLine {
   purpose: string;
   type: string;
-  /** Le mouvement porte une règle de frais (`posting.fee_rule_id`). */
+  /** Commission : `posting.fee_rule_id`, ou celui de la ligne annulée (relevé des parties). */
   fee: boolean;
 }
 

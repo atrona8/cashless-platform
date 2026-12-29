@@ -4,7 +4,8 @@
 // qui porte un secret, chaque marqueur est cherché sous toutes ses formes (texte, hexadécimal comme `bytea`, base64)
 // dans TOUTES les tables (dont `api_idempotency`, `audit_log`, `psp_event`, `anomaly`, `psp_webhook_rejection`), dans
 // tout ce qui part au journal (Logger de Nest, console, sorties) et dans toutes les réponses, y compris d'erreur : 0.
-// Le corps d'une notification REFUSÉE n'apparaît nulle part (seule son empreinte SHA-256 est au journal). Contrôle du
+// Le corps d'une notification REFUSÉE n'apparaît ni dans les réponses ni au journal (seule son empreinte SHA-256),
+// et dans UNE seule table : `psp_rejected_body` (ADR-435, mission AL), sans aucun secret ni signature. Contrôle du
 // balayage : les empreintes attendues sont au journal, les configurations en base, les canaris dans le coffre : le
 // test échoue s'il ne cherche rien. Droit par colonne : `secret_ref` et `psp_event.body` illisibles sous cashless_app.
 // Écritures directes en base : amorçage seulement (suspension d'une configuration pour le cas « suspendue »).
@@ -247,8 +248,10 @@ describe('SC-006 : aucun secret ni signature dans les tables, les journaux, les 
     const found: string[] = [];
     for (const { tablename } of tables) {
       // `psp_event.body` porte le corps d'une notification AUTHENTIFIÉE (par conception) : on n'y cherche que les
-      // secrets et les signatures ; le corps REFUSÉ n'est cherché nulle part, y compris dans cette table.
-      const needles = [...everywhere, ...bodyMarkers];
+      // secrets et les signatures ; le corps REFUSÉ n'est permis que dans `psp_rejected_body` (ADR-435), où
+      // secrets et signatures restent cherchés.
+      const needles =
+        tablename === 'psp_rejected_body' ? everywhere : [...everywhere, ...bodyMarkers];
       const rows = await ownerRows<{ n: number }>(
         `SELECT count(*)::int AS n FROM "${tablename}" x WHERE x::text LIKE ANY ($1::text[])`,
         [needles.map((n) => `%${n}%`)],
@@ -256,6 +259,12 @@ describe('SC-006 : aucun secret ni signature dans les tables, les journaux, les 
       if (rows[0]!.n > 0) found.push(`${tablename} : ${rows[0]!.n}`);
     }
     expect(found).toEqual([]);
+    // Contrôle : le corps refusé est bien gardé là (le balayage cherche quelque chose).
+    const [refused] = await ownerRows<{ n: number }>(
+      `SELECT count(*)::int AS n FROM psp_rejected_body x WHERE x::text LIKE ANY ($1::text[])`,
+      [bodyMarkers.map((n) => `%${n}%`)],
+    );
+    expect(refused!.n).toBeGreaterThan(0);
   });
 
   it('droit par colonne : secret_ref et psp_event.body illisibles sous cashless_app (42501)', async () => {

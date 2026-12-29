@@ -181,11 +181,11 @@ describe('virement PSP vers la banque, à deux administrateurs (WP10)', () => {
   it('statut de l’événement hors LIVE et RECONCILING : FAILED, rien d’écrit', async () => {
     const setStatus = (value: string) =>
       withOwner(async (db) => {
-        await db.query('ALTER TABLE event DISABLE TRIGGER event_status_guard');
+        await db.query('SET session_replication_role = replica');
         try {
           await db.query('UPDATE event SET status = $2 WHERE id = $1', [s.w.ids.eventA, value]);
         } finally {
-          await db.query('ALTER TABLE event ENABLE TRIGGER event_status_guard');
+          await db.query('SET session_replication_role = origin');
         }
       });
     const before = await settlementCount(s);

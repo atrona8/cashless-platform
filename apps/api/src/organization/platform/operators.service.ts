@@ -21,6 +21,11 @@ import {
   type PartyRow,
   type PlatformContractInput,
 } from './platform.dto';
+import {
+  APPLIED_TAX_CODE_SQL,
+  assertFeeRuleApplied,
+  lockFeeScope,
+} from '../tenant/fee-rule-applied';
 
 const PARTY = 'id, operator_id, legal_name, country_code, tax_id, created_at';
 
@@ -249,6 +254,7 @@ export class OperatorsService {
     if (input.payer_purpose !== 'OPE_REDEV' || input.beneficiary_purpose !== 'PLT_REDEV') {
       throw unprocessable('Une redevance de plateforme débite OPE_REDEV et crédite PLT_REDEV.');
     }
+    assertFeeRuleApplied(input);
     const contract = await client.query(
       `SELECT 1 FROM contract WHERE id = $1 AND operator_id = $2 AND kind = 'PLATFORM_OPERATOR'`,
       [input.scope_id, operatorId],
@@ -264,6 +270,7 @@ export class OperatorsService {
       input.beneficiary_purpose,
       input.basis,
     ];
+    await lockFeeScope(client, input.scope_type, input.scope_id);
     const open = await client.query(
       `SELECT 1 FROM fee_rule WHERE scope_type = $1 AND scope_id = $2 AND payer_purpose = $3 AND beneficiary_purpose = $4
           AND basis = $5 AND valid_to IS NULL`,
@@ -323,12 +330,14 @@ export async function assertTaxCode(
   taxCode: string,
 ): Promise<void> {
   const { rows } = await client.query<{ known: boolean }>(
-    `SELECT coalesce(rules->'taxes', '{}'::jsonb) ? $2 AS known FROM jurisdiction_profile
+    `SELECT coalesce(rules->'taxes', '{}'::jsonb) ? $2 AND $2 = ${APPLIED_TAX_CODE_SQL} AS known
+       FROM jurisdiction_profile
       WHERE country_code = $1 ORDER BY version DESC LIMIT 1`,
     [countryCode, taxCode],
   );
   if (!rows[0]?.known)
     throw unprocessable(
-      `tax_code : ${taxCode} n'est pas une taxe du profil de législation (${countryCode ?? 'pays inconnu'}).`,
+      `tax_code : ${taxCode} n'est pas la taxe appliquée par le profil de législation ` +
+        `(${countryCode ?? 'pays inconnu'}).`,
     );
 }

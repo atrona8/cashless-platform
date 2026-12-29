@@ -6,6 +6,7 @@
   "errors.FORBIDDEN": "Non hai il diritto di eseguire questa azione.",
   "errors.APP_USE_NOT_ALLOWED": "Questa app non è autorizzata per questa operazione.",
   "errors.VALIDATION_FAILED.APP_USE_NOT_ALLOWED": "Questa app non è autorizzata per questa operazione.",
+  "errors.VALIDATION_FAILED.FIRST_CREDIT_OVER_CAP": "Le spese di attivazione e la cauzione, più le spese di pagamento se a carico del cliente, superano il massimale del portafoglio anonimo. Riduca uno di questi importi o aumenti il massimale.",
   "errors.NOT_FOUND": "Questo elemento non è stato trovato.",
   "errors.RATE_LIMITED": "Troppe richieste, riprova tra {s} s.",
   "errors.RATE_LIMITED_NO_DELAY": "Troppe richieste, riprova tra qualche istante.",
@@ -127,5 +128,6 @@
   "errors.PAYOUT_TRANSITION_REFUSED": "Questo versamento non può passare a quello stato. Ricaricate la pagina per vederne lo stato attuale.",
   "errors.PAYOUT_SAME_PERSON": "Chi ha inserito l'esito non può convalidarlo. Chiedete a un'altra persona di farlo.",
   "errors.CLOSED_DAY_LOCKED": "Questo giorno di chiusura è passato o è servito a datare un versamento: non si può più rimuovere.",
-  "errors.ROYALTY_PAYOUT_MISMATCH": "Il canone va collegato a un versamento della piattaforma confermato, dello stesso evento e importo e non ancora collegato. Scegliete quel versamento."
+  "errors.ROYALTY_PAYOUT_MISMATCH": "Il canone va collegato a un versamento della piattaforma confermato, dello stesso evento e importo e non ancora collegato. Scegliete quel versamento.",
+  "errors.TOPUP_BELOW_MINIMUM": "Questo primo accredito è troppo basso: deve coprire il costo di attivazione e la cauzione. Aumenta l'importo al minimo indicato."
 }

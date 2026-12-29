@@ -15,7 +15,7 @@ import type { Language } from '../../http/language';
 import { CommittedProblem } from '../../idempotency/committed-problem';
 import { ClaimHasher, assertClaimKeyVersion } from '../../kms/claim-hash';
 import type { CounterActor } from '../lifecycle/counter-access';
-import { DepositService } from '../lifecycle/deposit.service';
+import { ActivationFeeService } from '../../activation-fee/activation-fee.service';
 import { TapService } from '../taps/tap.service';
 import {
   claimInvalid,
@@ -61,7 +61,7 @@ export class ClaimsService implements OnModuleInit {
   constructor(
     private readonly tx: TenantTx,
     private readonly hasher: ClaimHasher,
-    private readonly deposits: DepositService,
+    private readonly fees: ActivationFeeService,
     private readonly taps: TapService,
     private readonly audit: AuditService,
   ) {}
@@ -228,6 +228,8 @@ export class ClaimsService implements OnModuleInit {
         ])
       ).rows[0]!.id;
     }
+    // Avant le rattachement : un portefeuille n'est complété que sous ses verrous (ADR-441).
+    await this.fees.lock(client, walletId);
     await client.query('SELECT media_set_actor($1, $2)', [
       customer.customerId,
       'ACTIVATION:SELF_APP',
@@ -237,14 +239,23 @@ export class ClaimsService implements OnModuleInit {
       walletId,
       target.event_id,
     ]);
-    // Caution sur le solde : due (le portefeuille neuf est vide), prise après une recharge.
-    await this.deposits.take(
-      client,
-      { operatorId: customer.operatorId, cashSessionId: null, audit: base, language },
-      mediaId,
-      null,
-      new Date(),
+    // Frais d'activation et caution sur le solde : pris maintenant si le solde payé du
+    // portefeuille couvre les deux, sinon sur la prochaine recharge (ADR-441).
+    const ledger = await client.query<{ currency: string }>(
+      'SELECT currency FROM ledger WHERE id = $1',
+      [target.ledger_id],
     );
+    await this.fees.onAttachment(client, {
+      operatorId: customer.operatorId,
+      walletId,
+      ledgerId: target.ledger_id,
+      eventId: target.event_id,
+      currency: ledger.rows[0]!.currency.trim(),
+      source: 'ONLINE',
+      occurredAt: new Date(),
+      audit: base,
+      sink: this.audit,
+    });
     await client.query('SELECT mark_claim_code_used($1)', [mediaId]);
     await this.audit.record(client, {
       ...base,

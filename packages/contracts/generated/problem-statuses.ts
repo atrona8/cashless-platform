@@ -125,4 +125,5 @@ export const PROBLEM_STATUSES: Readonly<Record<components['schemas']['ProblemCod
   PAYOUT_SAME_PERSON: [409],
   CLOSED_DAY_LOCKED: [409],
   ROYALTY_PAYOUT_MISMATCH: [409],
+  TOPUP_BELOW_MINIMUM: [422],
 };

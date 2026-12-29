@@ -57,6 +57,8 @@ interface Env {
   fields: OperationFields;
   terminal: TerminalFacts;
   approverId: string | null;
+  /** Ce qu'une résolution d'anomalie saura d'un refus (ADR-433), complété au fil du traitement. */
+  known: { occurredAt?: string; mediaId?: string; writtenTxId?: string };
 }
 
 @Injectable()
@@ -125,7 +127,7 @@ export class OfflineOperationProcessorService implements OfflineOperationProcess
 
     const terminal = await this.reader.terminal(client, ctx);
     const approverId = await this.approver(client, ctx);
-    const env: Env = { client, ctx, op, key, fields, terminal, approverId };
+    const env: Env = { client, ctx, op, key, fields, terminal, approverId, known: {} };
 
     // 3. Clé déjà au journal (en ligne, passerelle). Cette lecture DÉCIDE le doublon avant toute conformité (toute
     // ligne portant la clé suffit, quel que soit son type) ; celle du moteur, sous le verrou `engine-key`, compare
@@ -181,6 +183,9 @@ export class OfflineOperationProcessorService implements OfflineOperationProcess
       return this.reject(env, 'MALFORMED_OPERATION', [], 'NON_COMPLIANT_OPERATION');
     }
 
+    env.known.occurredAt = corrected.toISOString();
+    if (exemptTx !== null) env.known.writtenTxId = exemptTx;
+
     // Faits de bracelet et d'annulation.
     let media: MediaFacts | null = null;
     let target: ReversalTargetFacts | null = null;
@@ -197,6 +202,8 @@ export class OfflineOperationProcessorService implements OfflineOperationProcess
     } else if (fields.tap !== null) {
       media = await this.reader.media(client, fields.tap.tokenHash);
     }
+
+    if (media !== null) env.known.mediaId = media.mediaId;
 
     // 5. Conformité (sauf `CONFIRMED` dont la transaction existe).
     if (exemptTx === null) {
@@ -337,7 +344,12 @@ export class OfflineOperationProcessorService implements OfflineOperationProcess
     });
   }
 
-  /** Rejet : rien d'écrit au grand livre ; registre `REJECTED`, anomalie, résultat. Détail : des CODES seulement. */
+  /**
+   * Rejet : rien d'écrit au grand livre ; registre `REJECTED`, anomalie, résultat. Résultat : des
+   * CODES seulement. L'anomalie porte aussi la nature de l'opération, son heure corrigée et le
+   * bracelet lu en base : la base en tire le commerçant, le point de vente et le portefeuille
+   * (jamais repris du terminal, migration 0154).
+   */
   private async reject(
     env: Env,
     reason: OfflineRejectReason,
@@ -346,6 +358,7 @@ export class OfflineOperationProcessorService implements OfflineOperationProcess
     _opts: { anomalyId?: string | undefined } = {},
   ): Promise<OperationResult> {
     await this.record(env, 'REJECTED', reason, null);
+    await this.recordFacts(env, reason, anomaly);
     const anomalyId = await this.anomalies.open(env.client, {
       ledgerId: env.ctx.ledgerId,
       kind: anomaly,
@@ -356,7 +369,8 @@ export class OfflineOperationProcessorService implements OfflineOperationProcess
       ...(anomaly === 'NON_COMPLIANT_OPERATION'
         ? { lossBearer: lossBearer(env.terminal.providedBy) }
         : {}),
-      ...(detail.length > 0 ? { detail: { codes: detail } } : {}),
+      ...(env.known.mediaId ? { mediaId: env.known.mediaId } : {}),
+      detail: this.rejectionFacts(env, detail),
     });
     return this.finish(env, {
       ...this.base(env),
@@ -367,6 +381,51 @@ export class OfflineOperationProcessorService implements OfflineOperationProcess
       anomaly_id: anomalyId,
       ...(detail.length > 0 ? { detail: detail.join(',') } : {}),
     });
+  }
+
+  /**
+   * Faits d'une vente refusée, écrits une fois avec sa trace (0154) : montant figé, et pour une
+   * vente tardive la lecture du bracelet, jugée par la base. Sans eux, l'anomalie ne se règle pas.
+   */
+  private async recordFacts(
+    env: Env,
+    reason: OfflineRejectReason,
+    anomaly: OfflineAnomalyKind,
+  ): Promise<void> {
+    const amount = anomalyAmount(env.fields);
+    if (env.op.type !== 'PURCHASE' || amount <= 0n) return;
+    if (anomaly !== 'LATE_OFFLINE_SYNC' && anomaly !== 'NON_COMPLIANT_OPERATION') return;
+    const tap = reason === 'SYNC_DEADLINE_PASSED' ? env.fields.tap : null;
+    const { rows } = await env.client.query<{ media_id: string | null }>(
+      `SELECT record_offline_operation_fact($1, $2::bigint, $3::bigint, $4, $5, $6::bigint,
+                                            $7::timestamptz, $8) AS media_id`,
+      [
+        env.ctx.batchId,
+        env.op.seq.toString(),
+        amount.toString(),
+        tap?.tokenHash ?? null,
+        tap?.uid ?? null,
+        tap?.counter ?? null,
+        env.known.occurredAt ?? null,
+        tap?.signature ?? null,
+      ],
+    );
+    env.known.mediaId ??= rows[0]!.media_id ?? undefined;
+  }
+
+  private rejectionFacts(env: Env, codes: string[]): Record<string, unknown> | undefined {
+    const { fields, known, op } = env;
+    // Seules une vente et son annulation se résolvent ou bloquent une résolution (0154).
+    if (op.type !== 'PURCHASE' && op.type !== 'REVERSAL')
+      return codes.length > 0 ? { codes } : undefined;
+    return {
+      operation: op.type,
+      ...(codes.length > 0 ? { codes } : {}),
+      ...(known.occurredAt ? { occurred_at: known.occurredAt } : {}),
+      ...(fields.currency ? { currency: fields.currency } : {}),
+      ...(known.writtenTxId ? { written_tx_id: known.writtenTxId } : {}),
+      ...(fields.reversesSeq !== null ? { reverses_seq: fields.reversesSeq.toString() } : {}),
+    };
   }
 
   private async rejectReusedKey(

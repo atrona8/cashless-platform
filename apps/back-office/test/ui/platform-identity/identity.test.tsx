@@ -4,6 +4,8 @@ jest.mock('@/lib/api/bff-client', () => {
 });
 
 jest.mock('@/features/sms-account/sms-account-section', () => ({ SmsAccountSection: () => null }));
+// Le réglage des comptes SMS a ses propres tests (`sms-policy.test.tsx`).
+jest.mock('@/features/platform-identity/sms-policy-card', () => ({ SmsPolicyCard: () => null }));
 
 import { screen } from '@testing-library/react';
 import { bffGet } from '@/lib/api/bff-client';
@@ -42,7 +44,7 @@ describe('Identité et SMS', () => {
     expect(items[1]).toHaveTextContent('reel-b');
     expect(items[1]).not.toHaveTextContent('interne');
     expect(screen.getByText('Compte SMS par prestataire')).toBeInTheDocument();
-    expect(screen.getByText("n'existe pas")).toBeInTheDocument();
+    expect(screen.getByText('non autorisé')).toBeInTheDocument();
     expect(r.container.querySelector('input, button, [style]')).toBeNull();
   });
 

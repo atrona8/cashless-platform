@@ -1,6 +1,6 @@
 {
   "title": "Identité et SMS",
-  "subtitle": "Réglages d'identité et d'envoi de SMS de la plateforme, en lecture seule. Aucun secret n'est affiché.",
+  "subtitle": "Réglages d'identité et d'envoi de SMS de la plateforme. Aucun secret n'est affiché.",
   "identity.title": "Identité",
   "issuer": "Émetteur",
   "pin.attempts": "Essais avant blocage du PIN",
@@ -20,7 +20,16 @@
   "sms.empty": "Aucun fournisseur SMS configuré.",
   "sms.fake": "interne",
   "sms.perOperator": "Compte SMS par prestataire",
-  "sms.perOperator.no": "n'existe pas",
-  "sms.perOperator.yes": "existe",
-  "denied": "Accès réservé à la plateforme."
+  "sms.perOperator.no": "non autorisé",
+  "sms.perOperator.yes": "autorisé",
+  "denied": "Accès réservé à la plateforme.",
+  "policy.title": "Comptes SMS des prestataires",
+  "policy.hint": "Sans autorisation, tous les SMS partent par le compte de la plateforme.",
+  "policy.state.open": "Chaque prestataire peut régler son compte",
+  "policy.state.closed": "Compte de la plateforme seulement",
+  "policy.open": "Autoriser les prestataires",
+  "policy.withdraw": "Retirer l'autorisation",
+  "policy.withdraw.confirm": "Retirer et désactiver les comptes",
+  "policy.cancel": "Annuler",
+  "policy.withdraw.warning": "Tous les comptes SMS actifs des prestataires seront désactivés (leur contenu est gardé) et leurs SMS partiront par la plateforme. Ils ne sont pas avertis automatiquement : prévenez-les."
 }

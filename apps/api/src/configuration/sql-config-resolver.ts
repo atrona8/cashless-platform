@@ -7,7 +7,7 @@
 //
 // Correspondance règle de frais → configuration du moteur (portée, payeur → bénéficiaire, assiette) :
 //   commission d'un commerçant    PARTICIPATION       MERCHANT   → ORG_COM      SALE_AMOUNT
-//   frais d'activation            EVENT               *          → ORG_FFEST    PER_MEDIA
+//   frais d'activation            EVENT               WALLET_PAID → ORG_FFEST   PER_MEDIA
 //   frais de remboursement        EVENT               *          → ORG_FFEST    PER_REFUND
 //   frais du prestataire          OPERATOR_CONTRACT   ORG_FPREST → OPE_FRAIS    TOPUP_AMOUNT, PER_MEDIA
 //   redevance de la plateforme    PLATFORM_CONTRACT   OPE_REDEV  → PLT_REDEV    FEE_AMOUNT
@@ -106,6 +106,9 @@ export class SqlConfigResolver implements ConfigResolver {
       const [rule] = of(scope, beneficiary, basis);
       return rule ? feeRule(rule) : undefined;
     };
+    const [activation] = of('EVENT', 'ORG_FFEST', 'PER_MEDIA').filter(
+      (rule) => rule.payer_purpose === 'WALLET_PAID',
+    );
     const commissions: Record<string, FeeRule> = {};
     for (const rule of of('PARTICIPATION', 'ORG_COM', 'SALE_AMOUNT'))
       commissions[rule.scope_id] = feeRule(rule);
@@ -143,7 +146,7 @@ export class SqlConfigResolver implements ConfigResolver {
     lazyRule(
       config,
       'activationFee',
-      single('EVENT', 'ORG_FFEST', 'PER_MEDIA'),
+      activation ? feeRule(activation) : undefined,
       "frais d'activation (EVENT, ORG_FFEST, PER_MEDIA)",
     );
     lazyRule(

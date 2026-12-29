@@ -11,6 +11,7 @@ import { contractViolations } from '../../support/contract-schema';
 import { withOwner } from '../../support/db';
 import type { TestPerson } from '../../support/fake-idp';
 import { freshPhone } from '../../support/customer-auth';
+import { givePhones } from './agent-phones';
 import { ownerRows as rows } from '../../support/media-fixtures';
 import { createCashWorld, type CashWorld } from '../../support/cash-fixtures';
 import { createTestCustomer } from '../../support/fake-customer';
@@ -71,6 +72,7 @@ describe('révocation d’une identification (POST /kyc-verifications/{id}/revok
 
   beforeAll(async () => {
     lw = await LateWorld.create();
+    await givePhones(lw.w.cashierA);
   }, 240_000);
   afterAll(async () => {
     await lw.close();
@@ -164,11 +166,20 @@ describe('révocation d’une identification (POST /kyc-verifications/{id}/revok
     expect(asked.status).toBe(202);
     await withOwner(async (db) => {
       await db.query(`SELECT set_config('app.operator_id', $1, false)`, [lw.operatorId]);
-      await db.query('SELECT revoke_kyc_verification($1, $2, $3)', [
-        k.kyc,
-        lw.w.cashierA.userId,
-        REASON,
-      ]);
+      // SPEC §6.3, ADR-227 (AL-054, 0150) : la base exige une demande approuvée ; une seconde est
+      // posée par le propriétaire.
+      const { rows: other } = await db.query<{ id: string }>(
+        `INSERT INTO approval_request (operator_id, action, target_id, payload, requested_by)
+         SELECT operator_id, action, target_id, payload, requested_by
+           FROM approval_request WHERE id = $1 RETURNING id`,
+        [asked.body.approval_request_id],
+      );
+      await db.query(
+        `UPDATE approval_request SET status = 'APPROVED', decided_by = $2,
+                decided_at = clock_timestamp() WHERE id = $1`,
+        [other[0]!.id, validator().userId],
+      );
+      await db.query('SELECT revoke_kyc_verification($1, $2)', [k.kyc, other[0]!.id]);
     });
     const done = await lw.approve(asked.body.approval_request_id, validator());
     expect(done.status).toBe(200);
@@ -290,6 +301,7 @@ describe('plafonds après révocation (US2, FR-006)', () => {
   let c: CashWorld;
   beforeAll(async () => {
     c = await createCashWorld();
+    await givePhones(c.w.cashierA);
   }, 240_000);
   afterAll(async () => {
     await c.close();
@@ -316,7 +328,9 @@ describe('plafonds après révocation (US2, FR-006)', () => {
       );
       return out[0]!.id;
     });
-    const restore = await c.setCaps({ maxBalance: 1000, monthly: null });
+    // Plafond égal à la caution du lot `fromBalance` de l'organisateur (2 000) : plus bas, le
+    // réglage est refusé (ADR-441, précision 8). La recharge de 5 000 le dépasse toujours.
+    const restore = await c.setCaps({ maxBalance: 2000, monthly: null });
     try {
       const accepted = await c.topup(c.topupBody(m, 5000));
       expect(accepted.status).toBe(201);

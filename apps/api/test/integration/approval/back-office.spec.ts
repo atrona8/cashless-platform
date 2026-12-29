@@ -107,7 +107,7 @@ describe('demandes d’approbation au back-office', () => {
       `/v1/approval-requests/${created.body.approval_request_id}`,
     );
     expect(created.body).toMatchObject({
-      action: 'ANOMALY_RESOLUTION',
+      action: 'APP_PSP_SELECTION',
       status: 'PENDING',
       requested_by: author.userId,
       decided_by: null,
@@ -217,14 +217,14 @@ describe('demandes d’approbation au back-office', () => {
   it('demande expirée : 409 APPROVAL_INVALID et EXPIRED validé en base ; présentée EXPIRED avant décision', async () => {
     const id = await demand(author, { organizer_id: org.a1, note: `exp-${randomUUID()}` });
     await withOwner(async (db) => {
-      await db.query('ALTER TABLE approval_request DISABLE TRIGGER approval_request_guard');
+      await db.query('SET session_replication_role = replica');
       try {
         await db.query(
           `UPDATE approval_request SET requested_at = now() - interval '2 days', expires_at = now() - interval '1 day' WHERE id = $1`,
           [id],
         );
       } finally {
-        await db.query('ALTER TABLE approval_request ENABLE TRIGGER approval_request_guard');
+        await db.query('SET session_replication_role = origin');
       }
     });
     const shown = await get(approver, `/v1/approval-requests/${id}`);
@@ -272,7 +272,7 @@ describe('demandes d’approbation au back-office', () => {
     const seen: string[] = [];
     let cursor: string | null = null;
     do {
-      const path: string = `/v1/approval-requests?status=PENDING&action=ANOMALY_RESOLUTION&limit=1${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`;
+      const path: string = `/v1/approval-requests?status=PENDING&action=APP_PSP_SELECTION&limit=1${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`;
       const page = await get(approver, path);
       expect(page.status).toBe(200);
       expect(page.body.data.length).toBeLessThanOrEqual(1);

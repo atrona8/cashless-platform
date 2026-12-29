@@ -10,6 +10,8 @@
 // retrouve la ligne au lieu d'en créer une (`create_psp_topup` rejoue, ou refuse un autre contenu : CL029).
 // Un échec de l'adaptateur laisse la recharge `PENDING` (l'interrogation tranche) ; aucune erreur brute de
 // l'adaptateur ne sort (code normalisé seulement), aucun secret n'est journalisé.
+import { belowMinimum } from '../../activation-fee/activation-fee.service';
+import { minimumToPay, readPending, totalDue, chargeMode } from '../../activation-fee/pending';
 import { APP_CONFIG, type AppConfig } from '../../config/config';
 import { createHash } from 'node:crypto';
 import { Inject, Injectable, Logger } from '@nestjs/common';
@@ -277,10 +279,19 @@ export class PspTopupsService {
       pspConfigurationId: row.configurationId,
       client,
     });
-    const estimatedFee =
+    const methodFee =
       resolved.pspFeeBearer === 'CUSTOMER'
-        ? fee(row.amount, resolved.pspFees[FEE_CHANNEL[row.method]] ?? {})
+        ? (resolved.pspFees[FEE_CHANNEL[row.method]] ?? {})
         : null;
+    const estimatedFee = methodFee === null ? null : fee(row.amount, methodFee);
+    // Premier crédit du rattachement trop faible : refusé avant tout appel au PSP, rien d'écrit
+    // (la transaction, recharge créée comprise, est annulée). Le contrôle qui fait foi reste à la
+    // notification (ADR-441).
+    if (!replayed && (await chargeMode(client, ledgerId)) === 'CHARGE') {
+      const due = totalDue(await readPending(client, walletId, ctx.event_id, new Date()));
+      const minimum = minimumToPay(due, methodFee);
+      if (row.amount < minimum) throw belowMinimum(minimum);
+    }
     if (!replayed)
       await this.audit.record(client, {
         ...audit,

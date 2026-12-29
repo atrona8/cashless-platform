@@ -110,5 +110,6 @@
   "posd.rename.title": "Renomear o ponto de venda",
   "posd.rename.name": "Novo nome",
   "posd.rename.confirm": "Renomear",
-  "cat.edit.notice": "As vendas já feitas mantêm o preço e a taxa; a alteração vale para as vendas futuras."
+  "cat.edit.notice": "As vendas já feitas mantêm o preço e a taxa; a alteração vale para as vendas futuras.",
+  "pos.create.cap": "Não criado: este comerciante ficaria com mais de 100 vendedores ativos autorizados num ponto de venda (desative vendedores ou limite-os a alguns pontos de venda), ou o evento já não pode ser alterado."
 }

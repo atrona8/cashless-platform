@@ -62,6 +62,15 @@ function AnomaliesTable({ eventId, extra }: { eventId?: string; extra?: ReactNod
   });
   // Source unique : la même condition décide du bouton de classement et de l'état « À traiter ».
   const canClassify = (a: Anomaly) => !a.classification && a.classifiable && can('classifyAnomaly');
+  const canResolve = (a: Anomaly) =>
+    a.status === 'OPEN' &&
+    a.resolvable === true &&
+    !a.resolution &&
+    can('requestAnomalyResolution');
+  const awaiting = (a: Anomaly) =>
+    a.status === 'OPEN' && Boolean(a.resolution) && can('requestAnomalyResolution');
+  const detailHref = (a: Anomaly) =>
+    `/${locale}/anomalies/${a.anomaly_id}${a.event_id ? `?eventId=${a.event_id}` : ''}`;
   const firstLoad = list.loading && list.items.length === 0;
   const kindLabel = (k: string) => {
     const key = kindMessageKey(k, anomaliesMessages.fr);
@@ -167,7 +176,7 @@ function AnomaliesTable({ eventId, extra }: { eventId?: string; extra?: ReactNod
             {
               key: 'status',
               header: t('col.status'),
-              cell: (a) => <StatusCell a={a} toTreat={canClassify(a)} />,
+              cell: (a) => <StatusCell a={a} toTreat={canClassify(a) || canResolve(a)} />,
             },
             {
               key: 'amount',
@@ -218,12 +227,7 @@ function AnomaliesTable({ eventId, extra }: { eventId?: string; extra?: ReactNod
               key: 'detail',
               header: t('col.detail'),
               cell: (a) => (
-                <Link
-                  className="text-ink underline"
-                  href={`/${locale}/anomalies/${a.anomaly_id}${
-                    a.event_id ? `?eventId=${a.event_id}` : ''
-                  }`}
-                >
+                <Link className="text-ink underline" href={detailHref(a)}>
                   {t('detail.link')}
                 </Link>
               ),
@@ -254,6 +258,10 @@ function AnomaliesTable({ eventId, extra }: { eventId?: string; extra?: ReactNod
                   >
                     {t('classify.button')}
                   </Button>
+                ) : canResolve(a) || awaiting(a) ? (
+                  <Link className="text-ink underline" href={detailHref(a)}>
+                    {t(awaiting(a) ? 'resolve.awaiting' : 'resolve.link')}
+                  </Link>
                 ) : null,
             },
           ]}

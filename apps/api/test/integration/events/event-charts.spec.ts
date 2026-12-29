@@ -328,11 +328,11 @@ describe('graphes d’un événement', () => {
     const body = await ok(w.organizerAdminA, 'field', JUNE_1);
     expect(contractViolations('EventFieldChart', body)).toEqual([]);
     const { sold, offered, spent, other, remaining } = body.uv;
-    // Le jeu ne pose aucune écriture pour la vente annulée : ses UV restent dépensées au grand livre.
+    // L'annulation porte l'inverse exact de la vente (SPEC §5.3, ADR-447) : ses UV sont rendues.
     expect({ sold, offered, spent, other }).toEqual({
       sold: 9500,
       offered: 1000,
-      spent: amount(N),
+      spent: amount(valid),
       other: -200,
     });
     expect(remaining).toBe(sold + offered - spent + other);

@@ -94,6 +94,7 @@ afterAll(async () => {
 
 const baseEnv = (over: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv => ({
   NODE_ENV: 'test',
+  AWS_REGION: 'eu-west-3',
   WAVE_API_BASE: wave.server.url,
   PAYDUNYA_API_BASE: paydunya.base,
   STRIPE_API_BASE: stripe.url,

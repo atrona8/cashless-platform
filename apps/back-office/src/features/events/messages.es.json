@@ -91,6 +91,7 @@
   "invalid.dates": "El fin debe ser posterior al inicio.",
   "invalid.activation": "Elija al menos un modo.",
   "invalid.violation": "Valor fuera de los límites (límite: {limit}).",
+  "error.profileRefused": "No se ha guardado. Compruebe en particular que el tope de la cartera anónima del perfil legislativo elegido cubra a la vez los gastos de activación y la fianza. Se conserva lo que ha introducido.",
   "error.forbidden": "Su rol no permite crear este evento.",
   "overview.state": "Estado del evento",
   "overview.manage": "Gestionar el evento",

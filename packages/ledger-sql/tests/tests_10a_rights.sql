@@ -64,7 +64,7 @@ VALUES (pg_temp.id('10e0001'), pg_temp.id('10a001'), pg_temp.id('10d0001'), 'WHA
 CREATE TEMP TABLE m10a (sig text PRIMARY KEY);
 INSERT INTO m10a VALUES
  ('create_kyc_verification(uuid,uuid,text,text,text,date,uuid)'),
- ('revoke_kyc_verification(uuid,uuid,text)'), ('wallet_pending_offline_notice(uuid)'),
+ ('revoke_kyc_verification(uuid,uuid)'), ('wallet_pending_offline_notice(uuid)'),
  ('claim_key_version_max()'), ('claim_media_reissuable(uuid,uuid,uuid,smallint)'),
  ('reissuable_media(uuid,uuid,smallint)'), ('reissue_claim_codes(uuid,uuid,uuid[],bytea[],smallint)'),
  ('issue_claim_codes(uuid,bytea[],smallint)'), ('associate_claim_code(bytea,uuid,text,smallint)'),
@@ -85,7 +85,7 @@ SELECT set_eq(
   $q$SELECT r || ' ' || sig FROM r10a, m10a WHERE has_function_privilege(r, to_regprocedure(sig), 'EXECUTE')$q$,
   $q$VALUES
     ('cashless_app create_kyc_verification(uuid,uuid,text,text,text,date,uuid)'),
-    ('cashless_app revoke_kyc_verification(uuid,uuid,text)'),
+    ('cashless_app revoke_kyc_verification(uuid,uuid)'),
     ('cashless_app wallet_pending_offline_notice(uuid)'),
     ('cashless_app claim_key_version_max()'),
     ('cashless_app issue_claim_codes(uuid,bytea[],smallint)'),
@@ -116,7 +116,7 @@ SELECT is((SELECT count(*)::int FROM m10a m
 -- Fonctions de la mission : SECURITY DEFINER avec search_path fixé (hors wallet_pending_offline_notice : INVOKER).
 SELECT is((SELECT count(*)::int FROM pg_proc WHERE oid = ANY (ARRAY[
   to_regprocedure('create_kyc_verification(uuid,uuid,text,text,text,date,uuid)'),
-  to_regprocedure('revoke_kyc_verification(uuid,uuid,text)'), to_regprocedure('claim_key_version_max()'),
+  to_regprocedure('revoke_kyc_verification(uuid,uuid)'), to_regprocedure('claim_key_version_max()'),
   to_regprocedure('claim_media_reissuable(uuid,uuid,uuid,smallint)'),
   to_regprocedure('reissuable_media(uuid,uuid,smallint)'),
   to_regprocedure('reissue_claim_codes(uuid,uuid,uuid[],bytea[],smallint)')])
@@ -189,9 +189,18 @@ SELECT is(pg_temp.code(format($q$SELECT create_kyc_verification(%L, NULL, 'PASSP
 SELECT is((SELECT count(*)::int FROM kyc_verification WHERE operator_id = pg_temp.id('10a001')
              AND wallet_id = pg_temp.id('10cb01') AND id_last4 = 'AB1C'), 1,
   'positif : l''identification créée par la fonction est lue (SELECT conservé)');
+-- 0150 : la révocation reçoit une demande approuvée, posée ici sous cashless_app comme par l'API.
+INSERT INTO approval_request (id, operator_id, action, target_id, payload, requested_by)
+SELECT pg_temp.id('10f0001'), operator_id, 'KYC_REVOCATION', id,
+       jsonb_build_object('kyc_verification_id', id, 'reason', 'motif de révocation long'),
+       pg_temp.id('10e001')
+  FROM kyc_verification
+ WHERE operator_id = pg_temp.id('10a001') AND wallet_id = pg_temp.id('10cb01');
+SELECT is(pg_temp.code(format('SELECT decide_approval_request(%L, %L, true, NULL)',
+  pg_temp.id('10f0001'), pg_temp.id('10e002'))), NULL, 'positif : demande de révocation approuvée');
 SELECT is(pg_temp.code(format($q$SELECT revoke_kyc_verification(
-  (SELECT id FROM kyc_verification WHERE operator_id = %L AND wallet_id = %L), %L, 'motif de révocation long')$q$,
-  pg_temp.id('10a001'), pg_temp.id('10cb01'), pg_temp.id('10e001'))), NULL,
+  (SELECT id FROM kyc_verification WHERE operator_id = %L AND wallet_id = %L), %L)$q$,
+  pg_temp.id('10a001'), pg_temp.id('10cb01'), pg_temp.id('10f0001'))), NULL,
   'positif : revoke_kyc_verification exécutable (appel abouti)');
 SELECT is((SELECT claim_key_version FROM media WHERE id = pg_temp.id('10d9001')), 1::smallint,
   'positif : SELECT media.claim_key_version');
@@ -238,8 +247,14 @@ SELECT is((SELECT rolcanlogin AND NOT (rolsuper OR rolcreaterole OR rolcreatedb 
   'cashless_claimadmin : LOGIN, sans SUPERUSER, CREATEROLE, CREATEDB, BYPASSRLS, REPLICATION, INHERIT');
 SELECT is((SELECT count(*)::int FROM pg_auth_members m JOIN pg_roles r ON r.oid = m.member
             WHERE r.rolname = 'cashless_claimadmin'), 0, 'cashless_claimadmin : membre d''aucun rôle');
-SELECT is((SELECT count(*)::int FROM pg_auth_members m JOIN pg_roles r ON r.oid = m.roleid
-            WHERE r.rolname = 'cashless_claimadmin'), 0, 'cashless_claimadmin : aucun membre');
+-- ADR-436 : seul membre admis, le rôle de coupure (sans connexion, sans SET), membre des quatorze
+-- rôles que la surveillance coupe.
+SELECT is((SELECT coalesce(string_agg(g.rolname || CASE WHEN g.rolcanlogin OR m.set_option
+                                                        THEN ' !' ELSE '' END, ','), '')
+             FROM pg_auth_members m JOIN pg_roles r ON r.oid = m.roleid
+             JOIN pg_roles g ON g.oid = m.member
+            WHERE r.rolname = 'cashless_claimadmin'), 'ledger_tx_cutter',
+  'cashless_claimadmin : aucun membre hors le rôle de coupure');
 SELECT is((SELECT count(*)::int FROM pg_db_role_setting s JOIN pg_roles r ON r.oid = s.setrole
             WHERE r.rolname = 'cashless_claimadmin' AND s.setconfig @> ARRAY['statement_timeout=30s']
               AND s.setconfig @> ARRAY['lock_timeout=5s'] AND s.setconfig @> ARRAY['idle_in_transaction_session_timeout=10s']),

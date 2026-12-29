@@ -98,7 +98,10 @@ export interface BreakagePayload {
   wallets: { walletId: string; paid: bigint }[];
 }
 
-/** Casse : soldes payés des portefeuilles, partagés selon la destination légale. */
+/**
+ * Casse : soldes payés des portefeuilles. Compte légal en entier, sinon partage selon le contrat,
+ * destination `OPERATOR` comprise (SPEC §4.2, ADR-438).
+ */
 export function buildBreakage(
   command: LedgerCommand<'BREAKAGE', BreakagePayload>,
   ctx: BuildContext,
@@ -118,9 +121,6 @@ export function buildBreakage(
   );
   if (config.breakageDestination === 'LEGAL_ACCOUNT') {
     push(lines, legalBreakage(), -total);
-  } else if (config.breakageDestination === 'OPERATOR') {
-    // Décision du porteur : toute la casse au prestataire, `breakage_organizer_bps` ignoré.
-    push(lines, ope('OPE_CASSE'), -total);
   } else {
     const [organizer, operator] = splitShare(total, config.breakageOrganizerBps);
     push(lines, org('ORG_CASSE'), -organizer);

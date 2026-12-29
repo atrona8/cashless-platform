@@ -160,6 +160,8 @@ import 'package:json_annotation/json_annotation.dart';
 /// - `PROFILE_PHOTO_INVALID` (422) : photo de profil au format ou au contenu non reconnu (JPEG ou PNG, 2 Mio).
 /// - `PHONE_UNAVAILABLE` (409, `CL084`) : numéro déjà vérifié par un autre compte du même prestataire ; message.
 ///   neutre, le titulaire n'est jamais révélé.
+/// - `TOPUP_BELOW_MINIMUM` (422) : le premier crédit payé ne couvre pas les frais d'activation et la.
+///   caution de mode C ; rien n'est écrit et `minimum_amount` donne le montant minimal (ADR-441).
 /// - `STAFF_PIN_INVALID` (401) : session du caissier refusée ; réponse unique (PIN faux, inconnu, verrouillé,.
 ///   désactivé, sans rôle sur l'événement du terminal, à activer), sans distinction possible (mission E).
 /// - `ACTIVATION_CODE_INVALID` (401) : code d'activation refusé ; réponse unique pour le caissier et le vendeur.
@@ -431,7 +433,9 @@ enum ProblemCode {
   @JsonValue('CLOSED_DAY_LOCKED')
   closedDayLocked('CLOSED_DAY_LOCKED'),
   @JsonValue('ROYALTY_PAYOUT_MISMATCH')
-  royaltyPayoutMismatch('ROYALTY_PAYOUT_MISMATCH');
+  royaltyPayoutMismatch('ROYALTY_PAYOUT_MISMATCH'),
+  @JsonValue('TOPUP_BELOW_MINIMUM')
+  topupBelowMinimum('TOPUP_BELOW_MINIMUM');
 
   const ProblemCode(this.json);
 

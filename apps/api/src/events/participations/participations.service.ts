@@ -19,6 +19,7 @@ import {
   textField,
   unprocessable,
 } from '../../organization/platform/platform.dto';
+import { refuseAboveVendorCap } from '../../vendors/vendor-cap';
 
 const LINK_TYPES = ['INTERNAL', 'EXTERNAL'] as const;
 const PITCH_MODES = ['DEDUCT_OR_DEBT', 'PREPAID', 'DEDUCT_CAPPED'] as const;
@@ -298,9 +299,12 @@ export class ParticipationsService {
     name: string,
     actor: AuditContext,
   ) {
-    const { rows } = await client.query<PointOfSaleRow>(
-      'INSERT INTO point_of_sale (operator_id, participation_id, name) VALUES ($1, $2, $3) RETURNING id, operator_id, participation_id, name',
-      [participation.operator_id, participation.id, name],
+    const { rows } = await refuseAboveVendorCap(
+      client.query<PointOfSaleRow>(
+        `INSERT INTO point_of_sale (operator_id, participation_id, name) VALUES ($1, $2, $3)
+         RETURNING id, operator_id, participation_id, name`,
+        [participation.operator_id, participation.id, name],
+      ),
     );
     const created = pointOfSaleDto(rows[0]!);
     await this.audit.record(client, {

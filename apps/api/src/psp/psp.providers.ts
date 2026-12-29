@@ -10,7 +10,7 @@
 // « fichier » (`PSP_SECRET_STORE=file`) : hors production seulement, refusé de même.
 // Orange Money : jamais de réel (D1, hors périmètre). Aucun appel réseau à la construction.
 import { SecretsManagerClient } from '@aws-sdk/client-secrets-manager';
-import type { AppConfig } from '../config/config';
+import { requireAws, type AppConfig } from '../config/config';
 import { PRODUCTION_ENABLED_SERVICES } from '../external-services/production-enabled';
 import type { ExternalService } from '../external-services/services';
 import { FakeInProductionError } from '../kms/production-guard';
@@ -136,7 +136,7 @@ export function createPspSecretStore(
     );
   if (mode === 'fake') return new FakePspSecretStore();
   if (config.production && !enabled.includes('psp.secrets')) return new UnavailablePspSecretStore();
-  const aws = config.aws ?? { region: 'eu-west-3', endpoint: null };
+  const aws = requireAws(config.aws);
   return new AwsSecretsManagerStore(
     client ??
       new SecretsManagerClient({

@@ -51,7 +51,12 @@ export async function createMediaWorld(): Promise<MediaWorld> {
     ledgerA: '',
     walletA: randomUUID(),
   };
-  const keyRef = { a: KIT_VECTOR_HMAC_KEY_REF, b: `fake-kms:hmac:${randomUUID()}` };
+  // Une référence appartient à un seul prestataire (ADR-442) : chaque monde a la sienne, sur la
+  // même clé de vecteurs du kit.
+  const keyRef = {
+    a: `${KIT_VECTOR_HMAC_KEY_REF}:${randomUUID()}`,
+    b: `fake-kms:hmac:${randomUUID()}`,
+  };
   const people = {} as Pick<
     MediaWorld,
     | 'personalizerA'

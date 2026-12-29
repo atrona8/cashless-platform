@@ -53,8 +53,10 @@ export function PinDialog(props: PinDialogProps) {
   nameRef.current = name;
   const propsRef = useRef(props);
   propsRef.current = props;
+  // Après un envoi d'issue inconnue, le `409` peut dire « déjà fait » et non le plafond de vendeurs.
+  const unknownOutcome = useRef(false);
 
-  const { state, submit, reauthenticate } = useWrite(
+  const { state, submit, reauthenticate, abandon } = useWrite(
     async (idempotencyKey: string): Promise<Answer | undefined> => {
       const p = propsRef.current;
       if (p.kind === 'create') {
@@ -67,12 +69,19 @@ export function PinDialog(props: PinDialogProps) {
             fieldErrors: [{ pointer: '/display_name', message: '' }],
           });
         }
-        return bffPost<Answer>(
-          'createVendor',
-          { merchant_id: p.merchantId },
-          { display_name: label },
-          { idempotencyKey },
-        );
+        try {
+          return await bffPost<Answer>(
+            'createVendor',
+            { merchant_id: p.merchantId },
+            { display_name: label },
+            { idempotencyKey },
+          );
+        } catch (err) {
+          if (err instanceof ApiFailure && (err.status === 0 || err.status >= 500)) {
+            unknownOutcome.current = true;
+          }
+          throw err;
+        }
       }
       return bffPost<Answer>('setVendorPin', { vendor_id: p.vendorId }, undefined, {
         idempotencyKey,
@@ -97,6 +106,10 @@ export function PinDialog(props: PinDialogProps) {
     },
   );
   const { pending, failure, needsReauth } = state;
+  const conflictText = (): string => {
+    if (!creating) return t('secret.used');
+    return unknownOutcome.current ? t('create.maybeDone') : t('create.cap');
+  };
   const { onClose } = props;
 
   const root = useRef<HTMLDivElement>(null);
@@ -149,7 +162,11 @@ export function PinDialog(props: PinDialogProps) {
               maxLength={80}
               disabled={pending}
               aria-invalid={nameBad}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                // Nom changé pendant une reconnexion attendue : rien ne repart sans clic (OP-N401).
+                abandon();
+                setName(e.target.value);
+              }}
             />
             <div role={nameBad ? 'alert' : undefined} className="mt-1 min-h-4 text-xs text-red">
               {nameBad ? t('create.name.invalid') : ''}
@@ -163,7 +180,9 @@ export function PinDialog(props: PinDialogProps) {
         ) : null}
         {showBanner ? (
           <Banner tone="danger" className="mt-3">
-            {failure.status === 409 ? t('secret.used') : messageForFailure(failure, tc)}
+            {failure.status === 409 && failure.code === 'CONFLICT_STATE'
+              ? conflictText()
+              : messageForFailure(failure, tc)}
           </Banner>
         ) : null}
         <div className="mt-5 flex justify-end gap-2">

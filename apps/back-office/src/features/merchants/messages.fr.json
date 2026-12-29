@@ -110,5 +110,6 @@
   "posd.rename.title": "Renommer le point de vente",
   "posd.rename.name": "Nouveau nom",
   "posd.rename.confirm": "Renommer",
-  "cat.edit.notice": "Les ventes déjà faites gardent leur prix et leur taux ; le changement vaut pour les ventes à venir."
+  "cat.edit.notice": "Les ventes déjà faites gardent leur prix et leur taux ; le changement vaut pour les ventes à venir.",
+  "pos.create.cap": "Création refusée : ce commerçant aurait plus de 100 vendeurs actifs habilités sur un point de vente (désactivez des vendeurs ou limitez-les à certains points de vente), ou l'événement ne se modifie plus."
 }

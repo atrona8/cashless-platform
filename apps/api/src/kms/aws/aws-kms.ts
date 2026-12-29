@@ -101,7 +101,7 @@ export class AwsKms implements MacPort, DataKeyPort, DecryptPort, SignPort, KeyA
 
   async generateMac(kmsKeyRef: string, message: Uint8Array): Promise<Buffer> {
     assertMessageSize(message);
-    const out = await this.call('generateMac', () =>
+    const out = await callKms('generateMac', () =>
       this.client.send(
         new GenerateMacCommand({
           KeyId: kmsKeyRef,
@@ -120,7 +120,7 @@ export class AwsKms implements MacPort, DataKeyPort, DecryptPort, SignPort, KeyA
   }
 
   async generateDataKey(wrappingKeyRef: string): Promise<{ plaintext: Buffer; encrypted: Buffer }> {
-    const out = await this.call('generateDataKey', () =>
+    const out = await callKms('generateDataKey', () =>
       this.client.send(new GenerateDataKeyCommand({ KeyId: wrappingKeyRef, KeySpec: 'AES_256' })),
     );
     const sdkPlain = out.Plaintext;
@@ -135,7 +135,7 @@ export class AwsKms implements MacPort, DataKeyPort, DecryptPort, SignPort, KeyA
   }
 
   async decrypt(wrappingKeyRef: string, encrypted: Uint8Array): Promise<Buffer> {
-    const out = await this.call('decrypt', () =>
+    const out = await callKms('decrypt', () =>
       this.client.send(new DecryptCommand({ KeyId: wrappingKeyRef, CiphertextBlob: encrypted })),
     );
     const sdkPlain = out.Plaintext;
@@ -149,7 +149,7 @@ export class AwsKms implements MacPort, DataKeyPort, DecryptPort, SignPort, KeyA
 
   async sign(kmsKeyRef: string, message: Uint8Array): Promise<Buffer> {
     assertMessageSize(message);
-    const out = await this.call('sign', () =>
+    const out = await callKms('sign', () =>
       this.client.send(
         new SignCommand({
           KeyId: kmsKeyRef,
@@ -170,7 +170,7 @@ export class AwsKms implements MacPort, DataKeyPort, DecryptPort, SignPort, KeyA
   }
 
   async publicKey(kmsKeyRef: string): Promise<Buffer> {
-    const out = await this.call('publicKey', () =>
+    const out = await callKms('publicKey', () =>
       this.client.send(new GetPublicKeyCommand({ KeyId: kmsKeyRef })),
     );
     const sdkKey = out.PublicKey;
@@ -189,7 +189,7 @@ export class AwsKms implements MacPort, DataKeyPort, DecryptPort, SignPort, KeyA
 
   async createKey(kind: KmsKeyKind): Promise<string> {
     const spec = KEY_SPECS[kind];
-    const out = await this.call('createKey', () =>
+    const out = await callKms('createKey', () =>
       this.client.send(new CreateKeyCommand({ KeySpec: spec.KeySpec, KeyUsage: spec.KeyUsage })),
     );
     const arn = out.KeyMetadata?.Arn;
@@ -198,20 +198,20 @@ export class AwsKms implements MacPort, DataKeyPort, DecryptPort, SignPort, KeyA
   }
 
   async disableKey(kmsKeyRef: string): Promise<void> {
-    await this.call('disableKey', () =>
+    await callKms('disableKey', () =>
       this.client.send(new DisableKeyCommand({ KeyId: kmsKeyRef })),
     );
   }
+}
 
-  /** Appel au SDK : toute erreur devient une erreur du port, sans identifiant de clé ni message du SDK. */
-  private async call<T>(operation: string, fn: () => Promise<T>): Promise<T> {
-    try {
-      return await fn();
-    } catch (error) {
-      const code = awsCode(error);
-      if (KEY_ERROR_CODES.has(code)) throw new KmsKeyError(`${operation} : ${code}`);
-      throw new KmsUnavailableError(`${operation} : ${code}`);
-    }
+/** Appel au SDK : toute erreur devient une erreur du port, sans identifiant de clé ni message du SDK. */
+export async function callKms<T>(operation: string, fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (error) {
+    const code = awsCode(error);
+    if (KEY_ERROR_CODES.has(code)) throw new KmsKeyError(`${operation} : ${code}`);
+    throw new KmsUnavailableError(`${operation} : ${code}`);
   }
 }
 
@@ -222,7 +222,7 @@ function assertMessageSize(message: Uint8Array): void {
     );
 }
 
-function unexpected(operation: string): KmsUnavailableError {
+export function unexpected(operation: string): KmsUnavailableError {
   return new KmsUnavailableError(`${operation} : réponse inattendue`);
 }
 

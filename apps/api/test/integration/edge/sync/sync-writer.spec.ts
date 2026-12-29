@@ -211,6 +211,57 @@ describe('réception des lots EDGE_SYNC : écrivain', () => {
     expect(await available(site, 1)).toBe(10_000n);
   });
 
+  it('REVERSAL d’une vente au manque soldé (0154) : résolution contre-passée avec elle', async () => {
+    const site = await seedSite(owner, world, [[1, 10_000]]);
+    const sale = makeOp(site, { amount: 4000, shortfall: 1500 });
+    expect((await post(site, makeBatch(site, [sale]))).status).toBe(200);
+    const saleTx = await txOf(site, 1);
+    // Montage : l'écriture de résolution et sa ligne (bornes éprouvées par anomaly-resolution.spec).
+    await owner.query('BEGIN');
+    await owner.query(
+      `SELECT set_config('app.operator_id', operator_id::text, true)
+         FROM journal_transaction WHERE id = $1`,
+      [saleTx],
+    );
+    const { rows } = await owner.query<{ id: string }>(
+      `SELECT post_transaction(t.ledger_id, 'ANOMALY_RESOLUTION', 'montage:' || t.id, now(),
+         'BACKOFFICE',
+         jsonb_build_array(
+           jsonb_build_object('account_id', l.id, 'amount', '1500'),
+           jsonb_build_object('account_id', s.id, 'amount', '-1500')),
+         t.event_id, NULL, gen_random_uuid(), gen_random_uuid()) AS id
+         FROM journal_transaction t
+         JOIN account s ON s.ledger_id = t.ledger_id AND s.purpose = 'SUSPENSE'
+         JOIN account l ON l.ledger_id = t.ledger_id AND l.purpose = 'ORG_PERTES'
+        WHERE t.id = $1`,
+      [saleTx],
+    );
+    await owner.query('SET LOCAL session_replication_role = replica');
+    await owner.query(
+      `INSERT INTO anomaly_resolution (operator_id, ledger_id, anomaly_id, approval_request_id,
+         transaction_id, form, amount, debited_party, shortfall_tx_id, created_by, approved_by)
+       SELECT operator_id, ledger_id, gen_random_uuid(), gen_random_uuid(), $2,
+              'SHORTFALL', 1500, 'ORGANIZER', id, gen_random_uuid(), gen_random_uuid()
+         FROM journal_transaction WHERE id = $1`,
+      [saleTx, rows[0]!.id],
+    );
+    await owner.query('SET LOCAL session_replication_role = origin');
+    await owner.query('COMMIT');
+    const reversal = makeOp(site, { type: 'REVERSAL', amount: 4000, patch: { reverses_seq: 1 } });
+    const reply = await post(site, makeBatch(site, [reversal]));
+    expect(reply.status).toBe(200);
+    expect(reply.json?.results[0]).toMatchObject({ status: 'ACCEPTED' });
+    const net = await owner.query(
+      `SELECT 1 FROM posting p JOIN account a ON a.id = p.account_id
+         JOIN journal_transaction t ON t.id = p.transaction_id
+        WHERE a.purpose IN ('SUSPENSE', 'ORG_PERTES')
+          AND ARRAY[t.id, t.reverses_id] && ARRAY[$1, $2]::uuid[]
+        GROUP BY a.id HAVING sum(p.amount) <> 0`,
+      [saleTx, rows[0]!.id],
+    );
+    expect(net.rows).toEqual([]);
+  });
+
   describe('CL007, 40001 et 23505 : le vidage ne se bloque jamais', () => {
     const fail = (code: string) => Object.assign(new Error(code), { code });
 

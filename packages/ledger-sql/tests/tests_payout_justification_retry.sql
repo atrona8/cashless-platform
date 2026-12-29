@@ -37,9 +37,9 @@ INSERT INTO role_assignment (user_id, role, scope_type, scope_id, granted_by) VA
 SELECT set_config('app.operator_id', pg_temp.id('431a01')::text, true);
 ALTER TABLE event DISABLE TRIGGER event_status_guard;   -- montage (annulé par ROLLBACK)
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,
-                   funds_holder, issuer, status, ends_at)
+                   funds_holder, status, ends_at)
 VALUES (pg_temp.id('431e01'), pg_temp.id('431a01'), pg_temp.id('431b01'), 'Événement 0431', 'XOF',
-        'Africa/Dakar', pg_temp.id('431d01'), 'ORGANIZER', 'ORGANIZER', 'SETTLING',
+        'Africa/Dakar', pg_temp.id('431d01'), 'ORGANIZER', 'SETTLING',
         '2026-01-02 22:00+00');
 INSERT INTO closing_step (operator_id, event_id, step, status, done_by)
 SELECT pg_temp.id('431a01'), pg_temp.id('431e01'), x, 'NOT_APPLICABLE', pg_temp.id('431c04')
@@ -206,9 +206,9 @@ SELECT is(pg_temp.detail('p5'), 'L-ORG-PLACE 80',
 
 -- Second grand livre du même prestataire : les échecs du premier n'y paraissent pas.
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,
-                   funds_holder, issuer, status, ends_at)
+                   funds_holder, status, ends_at)
 VALUES (pg_temp.id('431e02'), pg_temp.id('431a01'), pg_temp.id('431b01'), 'Second 0431', 'XOF',
-        'Africa/Dakar', pg_temp.id('431d01'), 'ORGANIZER', 'ORGANIZER', 'SETTLING',
+        'Africa/Dakar', pg_temp.id('431d01'), 'ORGANIZER', 'SETTLING',
         '2026-01-02 22:00+00');
 INSERT INTO closing_step (operator_id, event_id, step, status, done_by)
 SELECT pg_temp.id('431a01'), pg_temp.id('431e02'), x, 'NOT_APPLICABLE', pg_temp.id('431c04')

@@ -388,6 +388,18 @@ SELECT throws_ok($$SELECT edge_replication_page(pg_temp.id('63e001'), 0, 0, 201)
 SELECT is((SELECT count(*)::int FROM edge_device_seq_acked), 1, 'vue edge_device_seq_acked : terminaux de G1 seuls');
 SELECT pg_temp.ctx('63a001');
 SELECT is((SELECT count(*)::int FROM edge_device_seq_acked), 0, 'vue sans passerelle en contexte : aucune ligne');
+-- La passerelle ne lit plus la vue (SPEC §13.1, ADR-439, 0151) : ses numéros lui viennent de la page, filtrée par
+-- app.gateway_id. La vue est lue sous le propriétaire de la fonction SECURITY DEFINER.
+CREATE FUNCTION pg_temp.acked(p_gw text) RETURNS text LANGUAGE sql AS $$
+  SELECT string_agg(x ->> 'device_id', ',' ORDER BY x ->> 'device_id')
+    FROM jsonb_array_elements(pg_temp.page('63a001', p_gw, 0, NULL, 200) -> 'device_seq_acked') x $$;
+SET LOCAL ROLE cashless_edge;
+SELECT throws_ok($$SELECT * FROM edge_device_seq_acked$$, '42501', NULL, 'cashless_edge : vue des terminaux refusée');
+SELECT is(pg_temp.acked('63e001'), pg_temp.id('63aa01')::text,
+  'cashless_edge, page de G1 : device_seq_acked limité au terminal de G1');
+SELECT is(pg_temp.acked('63e002'), pg_temp.id('63aa02')::text,
+  'cashless_edge, page de G2 : device_seq_acked limité au terminal de G2');
+RESET ROLE;
 
 -- 6. Curseurs, rejeu, preuve d'application, pagination --------------------------------------------------------------
 SELECT pg_temp.ctx('63a001', '63e001');

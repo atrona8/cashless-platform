@@ -61,7 +61,7 @@ function expectNoTrace(secret: string, queryClient: QueryClient) {
 const password = () => screen.getByLabelText('Mot de passe');
 
 describe('compte d envoi (OPE-11)', () => {
-  it('ouverture : réglages lus, mot de passe vide, en écriture seule, un seul onglet', async () => {
+  it('ouverture : réglages lus, mot de passe vide, en écriture seule, onglets E-mails et SMS', async () => {
     renderWithShell(<EmailSettingsScreen />, OPERATOR);
     expect(await screen.findByLabelText("Adresse d'expédition")).toHaveValue('noreply@festival.sn');
     expect(get).toHaveBeenCalledWith('getOperatorEmailSettings', {
@@ -74,8 +74,10 @@ describe('compte d envoi (OPE-11)', () => {
     expect(field).toHaveAttribute('type', 'password');
     expect(field).toHaveAttribute('autocomplete', 'new-password');
     expect(screen.getByText(/Mot de passe enregistré le 1 déc/)).toBeInTheDocument();
-    expect(screen.getAllByRole('tab')).toHaveLength(1);
-    expect(screen.queryByText(/SMS|Versements/)).toBeNull();
+    // ADR-434 (mission AL) : un second onglet, SMS, pour le compte du prestataire ; il n'est lu qu'à son ouverture.
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['E-mails', 'SMS']);
+    expect(screen.queryByText(/Versements/)).toBeNull();
+    expect(get).not.toHaveBeenCalledWith('getOperatorSmsAccount', expect.anything());
   });
 
   it('404 EMAIL_SETTINGS_NOT_SET : formulaire vide et message', async () => {

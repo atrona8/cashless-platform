@@ -117,15 +117,16 @@ export class EventsService {
       params,
     );
     const row = rows[0]!;
-    const ledger = await client.query<{ ledger_id: string }>(
-      'SELECT open_event_ledger($1) AS ledger_id',
-      [row.id],
-    );
+    // La version d'abord : sinon l'ouverture du grand livre en crée une (migration 0152).
     const version = await this.cascade.writeVersion(
       client,
       { level: 'EVENT', scopeId: row.id, operatorId },
       eventSnapshot(row),
       actor,
+    );
+    const ledger = await client.query<{ ledger_id: string }>(
+      'SELECT open_event_ledger($1) AS ledger_id',
+      [row.id],
     );
     const created = eventDto(row, ledger.rows[0]!.ledger_id, version.config_version_id);
     await this.audit.record(client, {

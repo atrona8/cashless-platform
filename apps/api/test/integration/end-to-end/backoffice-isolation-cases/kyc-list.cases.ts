@@ -26,6 +26,11 @@ async function prepare(fx: BackofficeFixture): Promise<void> {
         [fx.w.ops.a, fx.w.ids.ledgerA, customer.customerId],
       )
     ).rows[0]!.id;
+    // 0150 (SPEC §6.3) : un agent sans téléphone ne peut pas identifier.
+    await db.query('UPDATE app_user SET phone = $2 WHERE id = $1', [
+      fx.w.cashierA.userId,
+      freshPhone(),
+    ]);
     const { rows } = await db.query<{ id: string }>(
       `SELECT id FROM create_kyc_verification($1, NULL, 'NATIONAL_ID', 'SN', $2, '2031-05-31', $3)`,
       [wallet, last4, fx.w.cashierA.userId],

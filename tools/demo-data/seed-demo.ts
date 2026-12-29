@@ -47,6 +47,8 @@ export function demoClaimCode(name: string): string {
 }
 
 const KEY_REF = 'fake-kms:hmac:demo';
+// Une référence de clé appartient à un seul prestataire (ADR-442).
+const keyRefOf = (operatorId: string) => (operatorId === OP ? KEY_REF : `${KEY_REF}-b`);
 const OP = demoId('operator:A');
 const OP_B = demoId('operator:B');
 const ORG = demoId('organizer:A');
@@ -219,7 +221,7 @@ async function eventWorld(
   ).rows[0]!.id;
   await db.query(`INSERT INTO tag_key (operator_id, key_index, kms_key_ref) VALUES ($1, 1, $2)`, [
     input.operatorId,
-    KEY_REF,
+    keyRefOf(input.operatorId),
   ]);
   const admin = await idp.createPerson(db, {
     operatorId: input.operatorId,
@@ -390,7 +392,7 @@ async function seed(): Promise<void> {
           const [m] = await seedPersonalizedMedia(db, {
             operatorId,
             batchId: w.batchId,
-            kmsKeyRef: KEY_REF,
+            kmsKeyRef: keyRefOf(operatorId),
             count: 1,
           });
           await attachClaimCode(db, hasher, {

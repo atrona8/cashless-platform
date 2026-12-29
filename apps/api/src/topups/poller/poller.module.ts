@@ -3,6 +3,7 @@
 // ce processus n'a ni route ni garde d'identité : il déclare les seuls fournisseurs du processeur au lieu d'importer
 // PspTopupsModule (dont les gardes de terminal et de festivalier n'ont pas de sens ici).
 import { Module } from '@nestjs/common';
+import { ActivationFeeService } from '../../activation-fee/activation-fee.service';
 import { ConfigResolverModule } from '../../configuration/config-resolver.module';
 import { ConfigurationCoreModule } from '../../configuration/configuration-core.module';
 import { DepositService } from '../../media/lifecycle/deposit.service';
@@ -22,6 +23,7 @@ import { PspTopupPollerWorker } from './psp-topup-poller.worker';
     PspTopupLookup,
     CardChecks,
     DepositService,
+    ActivationFeeService,
     PspPaymentProcessor,
     PspStatusConfirmer,
     EventDispatcher,

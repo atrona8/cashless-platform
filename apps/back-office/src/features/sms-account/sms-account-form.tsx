@@ -34,11 +34,16 @@ export function SmsAccountForm({
   account,
   onSaved,
   onStart,
+  own,
+  onForbidden,
 }: {
   operatorId: string;
   account: SmsAccount;
   onSaved: (next: SmsAccount) => void;
   onStart: () => void;
+  /** Compte du prestataire connecté : un `403` dit que la plateforme ne l'autorise plus. */
+  own: boolean;
+  onForbidden: () => void;
 }) {
   const t = useT(SMS_ACCOUNT_MESSAGES);
   const tc = useCommonT();
@@ -54,6 +59,8 @@ export function SmsAccountForm({
   pending.current = secret;
   // Vrai si un secret est parti puis a été vidé sans succès : jamais renvoyé « sans ».
   const lost = useRef(false);
+  // Vrai si le dernier envoi portait un secret : un refus sur `/secret` sans secret demande de le saisir.
+  const sentSecret = useRef(false);
 
   const { state, submit, reauthenticate } = useWrite(
     async (idempotencyKey: string): Promise<SmsAccount> => {
@@ -68,6 +75,7 @@ export function SmsAccountForm({
           fieldErrors: [{ pointer: '/secret', message: '' }],
         });
       }
+      sentSecret.current = secretValue !== '';
       const body: Record<string, unknown> = { provider: v.provider, sender_id: v.sender.trim() };
       if (secretValue !== '') body.secret = secretValue;
       try {
@@ -80,6 +88,7 @@ export function SmsAccountForm({
         lost.current = false;
         return result;
       } catch (e) {
+        if (own && e instanceof ApiFailure && e.status === 403) onForbidden();
         if (secretValue !== '') lost.current = true;
         throw e;
       } finally {
@@ -98,14 +107,20 @@ export function SmsAccountForm({
     const hit = failure?.fieldErrors.find((f) => POINTERS[f.pointer] === k);
     if (!hit) return undefined;
     // Jamais le texte du serveur pour le secret : message de l'écran seulement.
-    if (k === 'secret') return reenter ? t('secret.reenter') : t('secret.invalid');
+    if (k === 'secret') {
+      if (reenter) return t('secret.reenter');
+      return sentSecret.current ? t('secret.invalid') : t('secret.required');
+    }
     if (k === 'sender') return t('sender.invalid');
     return hit.message || tc('errors.VALIDATION_FAILED');
   };
   const hasFieldError = failure?.fieldErrors.some((f) => POINTERS[f.pointer] !== undefined);
   let banner: string | undefined;
   if (failure && !needsReauth && !hasFieldError) {
-    banner = failure.status === 403 ? t('error.forbidden') : messageForFailure(failure, tc);
+    banner =
+      failure.status === 403
+        ? t(own ? 'own.closed' : 'error.forbidden')
+        : messageForFailure(failure, tc);
   }
   const err = (k: FieldKey) => (
     <div role={apiField(k) ? 'alert' : undefined} className="mt-1 min-h-4 text-xs text-red">

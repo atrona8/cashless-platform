@@ -484,6 +484,30 @@ BEGIN
 END $$;
 
 --
+-- Name: activation_pending(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.activation_pending(p_wallet uuid) RETURNS TABLE(media_id uuid, assignment_seq integer, deposit_amount bigint)
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+#variable_conflict use_column
+BEGIN
+  PERFORM assert_tenant(tenant_of_wallet(p_wallet));
+  RETURN QUERY
+    SELECT m.id,
+           (SELECT count(*)::int FROM media_assignment a WHERE a.media_id = m.id),
+           CASE WHEN b.deposit_mode = 'FROM_BALANCE' AND m.deposit_status NOT IN ('HELD', 'DUE')
+                THEN b.deposit_amount ELSE 0 END
+      FROM media_assignment ma
+      JOIN media m ON m.id = ma.media_id AND m.wallet_id = ma.wallet_id
+      LEFT JOIN media_batch b ON b.id = m.batch_id
+     WHERE ma.wallet_id = p_wallet AND ma.released_at IS NULL AND ma.activation_settled_at IS NULL
+       AND m.status = 'ACTIVE'
+     ORDER BY m.id;
+END $$;
+
+--
 -- Name: active_operator_admins(uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -605,6 +629,396 @@ CREATE FUNCTION public.anomaly_classifiable(p_kind text) RETURNS boolean
                     'COUNTER_DUPLICATE', 'COUNTER_TIME_INVERSION', 'UID_MISMATCH', 'RETIRED_IDENTITY',
                     'SIGNATURE_MISMATCH'), false)
 $$;
+
+--
+-- Name: anomaly_resolution_compute(uuid, boolean, uuid, boolean); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.anomaly_resolution_compute(p_anomaly uuid, p_software_fault boolean, p_exclude_tx uuid, p_lock boolean) RETURNS jsonb
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $_$
+DECLARE
+  v_operator uuid := nullif(current_setting('app.operator_id', true), '')::uuid;
+  a anomaly%ROWTYPE; lg ledger%ROWTYPE; ev event%ROWTYPE; ct contract%ROWTYPE;
+  dv device%ROWTYPE; reg device_seq_registry%ROWTYPE; fr fee_rule%ROWTYPE;
+  fact offline_operation_fact%ROWTYPE; v_no_debit boolean; v_cap bigint; v_wallet_status text;
+  v_form text; v_type text; v_party text; v_key text; v_at timestamptz; v_real bigint;
+  v_wallet uuid; v_pos uuid; v_part uuid; v_merchant uuid; v_owner uuid;
+  v_acc_merchant uuid; v_acc_loss uuid; v_acc_promo uuid; v_acc_paid uuid; v_acc_suspense uuid;
+  v_acc_com uuid; v_acc_tax uuid;
+  v_promo bigint := 0; v_paid bigint := 0; v_covered bigint := 0; v_from_promo bigint := 0;
+  v_fee bigint := 0; v_tax bigint := 0; v_bps int := 0; v_taxes jsonb; v_vat jsonb; v_n int;
+  v_rule uuid; v_lines jsonb := '[]'::jsonb;
+BEGIN
+  PERFORM assert_tenant(v_operator);
+  SELECT * INTO a FROM anomaly WHERE id = p_anomaly AND operator_id = v_operator;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Anomalie introuvable' USING ERRCODE = 'CL066';
+  END IF;
+  IF a.status <> 'OPEN' THEN
+    RAISE EXCEPTION 'Anomalie déjà traitée' USING ERRCODE = 'CL068';
+  END IF;
+  CASE a.kind
+    WHEN 'OFFLINE_SHORTFALL' THEN v_form := 'SHORTFALL'; v_type := 'ANOMALY_RESOLUTION';
+    WHEN 'LATE_OFFLINE_SYNC' THEN v_form := 'LATE_SALE'; v_type := 'ADJUSTMENT';
+    WHEN 'NON_COMPLIANT_OPERATION' THEN v_form := 'INDEMNITY'; v_type := 'ADJUSTMENT';
+    ELSE RAISE EXCEPTION 'Résolution : type d''anomalie non résolvable (%)', a.kind
+           USING ERRCODE = 'CL001';
+  END CASE;
+
+  SELECT * INTO lg FROM ledger WHERE id = a.ledger_id AND scope_type = 'EVENT';
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Résolution : grand livre d''événement absent' USING ERRCODE = 'CL001';
+  END IF;
+  IF lg.status = 'LOCKED' THEN
+    RAISE EXCEPTION 'Grand livre verrouillé' USING ERRCODE = 'CL003';
+  END IF;
+  SELECT * INTO ev FROM event WHERE id = lg.scope_id AND operator_id = v_operator;
+  -- Statuts de l'événement admis par SPEC §12.1 pour le type d'écriture.
+  IF NOT (ev.status::text IN ('LIVE', 'RECONCILING')
+          OR (ev.status::text = 'SETTLING' AND v_type = 'ADJUSTMENT')) THEN
+    RAISE EXCEPTION 'Résolution : % non admis, événement %', v_type, ev.status
+      USING ERRCODE = 'CL001';
+  END IF;
+  SELECT * INTO ct FROM contract
+   WHERE id = ev.contract_id AND operator_id = v_operator AND kind = 'OPERATOR_ORGANIZER';
+  IF NOT FOUND OR ct.offline_loss_bearer IS NULL THEN
+    RAISE EXCEPTION 'Résolution : contrat de l''événement absent' USING ERRCODE = 'CL001';
+  END IF;
+
+  IF v_form = 'SHORTFALL' THEN
+    -- Reste dû réel : la part de la vente au compte d'attente, annulations déduites.
+    SELECT coalesce(sum(p.amount), 0) INTO v_real
+      FROM journal_transaction t
+      JOIN posting p ON p.transaction_id = t.id
+      JOIN account s ON s.id = p.account_id AND s.purpose = 'SUSPENSE'
+     WHERE t.ledger_id = lg.id
+       AND (t.id = a.transaction_id OR t.reverses_id = a.transaction_id);
+    PERFORM 1 FROM journal_transaction t
+     WHERE t.id = a.transaction_id AND t.ledger_id = lg.id AND t.type = 'PURCHASE';
+    IF NOT FOUND OR a.amount <= 0 OR v_real <> a.amount THEN
+      RAISE EXCEPTION 'Résolution : montant différent du reste dû en attente'
+        USING ERRCODE = 'CL001';
+    END IF;
+    v_party := ct.offline_loss_bearer;
+  ELSE
+    IF a.detail ->> 'operation' IS DISTINCT FROM 'PURCHASE' THEN
+      RAISE EXCEPTION 'Résolution : seule une vente peut être écrite ou indemnisée'
+        USING ERRCODE = 'CL001';
+    END IF;
+    v_at := (a.detail ->> 'occurred_at')::timestamptz;
+    v_pos := (a.detail ->> 'pos_id')::uuid;
+    v_merchant := (a.detail ->> 'merchant_id')::uuid;
+    IF v_at IS NULL OR v_pos IS NULL OR v_merchant IS NULL OR a.amount <= 0
+       OR a.detail ->> 'currency' IS DISTINCT FROM lg.currency::text THEN
+      RAISE EXCEPTION 'Résolution : données de la vente absentes de l''anomalie'
+        USING ERRCODE = 'CL001';
+    END IF;
+    SELECT * INTO dv FROM device WHERE id = a.device_id AND operator_id = v_operator;
+    SELECT * INTO reg FROM device_seq_registry WHERE device_id = a.device_id AND seq = a.seq;
+    IF reg.device_id IS NULL OR reg.outcome <> 'REJECTED'
+       OR (v_form = 'LATE_SALE') IS DISTINCT FROM (reg.reason = 'SYNC_DEADLINE_PASSED') THEN
+      RAISE EXCEPTION 'Résolution : aucune vente refusée de ce terminal sous ce numéro'
+        USING ERRCODE = 'CL001';
+    END IF;
+    -- Seule l'anomalie désignée par le résultat écrit de l'opération se règle, pour le montant
+    -- figé à sa réception.
+    SELECT * INTO fact FROM offline_operation_fact
+     WHERE device_id = a.device_id AND seq = a.seq AND operator_id = v_operator;
+    IF NOT FOUND OR fact.amount <> a.amount THEN
+      RAISE EXCEPTION 'Résolution : montant différent de celui figé à la réception'
+        USING ERRCODE = 'CL001';
+    END IF;
+    PERFORM 1 FROM offline_op_result o
+     WHERE o.batch_id = reg.batch_id AND o.seq = a.seq
+       AND o.result ->> 'anomaly_id' = a.id::text;
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'Résolution : anomalie différente de celle de l''opération'
+        USING ERRCODE = 'CL001';
+    END IF;
+    v_key := dv.serial || ':' || CASE WHEN length(a.seq::text) < 4
+                                      THEN lpad(a.seq::text, 4, '0') ELSE a.seq::text END;
+    IF a.detail ->> 'written_tx_id' IS NOT NULL OR a.transaction_id IS NOT NULL
+       OR EXISTS (SELECT 1 FROM journal_transaction t
+                   WHERE t.ledger_id = lg.id AND t.idempotency_key = v_key) THEN
+      RAISE EXCEPTION 'Résolution : vente déjà écrite' USING ERRCODE = 'CL001';
+    END IF;
+    -- Une annulation de cette vente a été reçue et refusée : la SPEC ne dit pas comment l'écrire.
+    IF EXISTS (SELECT 1 FROM anomaly r
+                WHERE r.device_id = a.device_id AND r.operator_id = v_operator
+                  AND r.detail ->> 'operation' = 'REVERSAL'
+                  AND r.detail ->> 'reverses_seq' = a.seq::text) THEN
+      RAISE EXCEPTION 'Résolution : vente annulée par le terminal' USING ERRCODE = 'CL001';
+    END IF;
+    SELECT mp.id INTO v_part
+      FROM point_of_sale pos
+      JOIN merchant_participation mp ON mp.id = pos.participation_id
+     WHERE pos.id = v_pos AND pos.operator_id = v_operator AND mp.event_id = ev.id
+       AND mp.merchant_id = v_merchant;
+    SELECT id INTO v_acc_merchant FROM account
+     WHERE ledger_id = lg.id AND purpose = 'MERCHANT' AND participation_id = v_part;
+    IF v_part IS NULL OR v_acc_merchant IS NULL THEN
+      RAISE EXCEPTION 'Résolution : commerçant de la vente introuvable' USING ERRCODE = 'CL001';
+    END IF;
+
+    IF v_form = 'INDEMNITY' THEN
+      v_party := a.loss_bearer;
+      IF v_party IS NULL THEN
+        RAISE EXCEPTION 'Résolution : porteur de la perte absent' USING ERRCODE = 'CL001';
+      END IF;
+      -- Défaut du logiciel établi par l'enquête : la perte passe du commerçant au prestataire.
+      IF v_party = 'MERCHANT' AND coalesce(p_software_fault, false) THEN
+        v_party := 'OPERATOR';
+      END IF;
+    ELSE
+      v_party := ct.offline_loss_bearer;
+    END IF;
+  END IF;
+
+  IF v_form = 'LATE_SALE' OR (v_form = 'INDEMNITY' AND v_party <> 'MERCHANT') THEN
+    SELECT s.value INTO v_cap FROM edge_platform_setting s
+     WHERE s.key = 'anomaly_settlement_max.' || lg.currency::text;
+    IF v_cap IS NULL OR a.amount > v_cap THEN
+      -- Nom lu par l'API (WP08) pour un refus clair, sans code nouveau ni lecture du réglage.
+      RAISE EXCEPTION 'Résolution : montant au-dessus du plafond par règlement, ou sans plafond'
+        USING ERRCODE = 'CL001', CONSTRAINT = 'anomaly_settlement_cap';
+    END IF;
+  END IF;
+
+  IF v_party <> 'MERCHANT' THEN
+    v_owner := CASE v_party WHEN 'OPERATOR' THEN ev.operator_id ELSE ev.organizer_id END;
+    SELECT id INTO v_acc_loss FROM account
+     WHERE ledger_id = lg.id AND owner_party_id = v_owner
+       AND purpose = CASE v_party WHEN 'OPERATOR' THEN 'OPE_PERTES' ELSE 'ORG_PERTES' END;
+    IF v_acc_loss IS NULL THEN
+      RAISE EXCEPTION 'Résolution : compte de pertes absent' USING ERRCODE = 'CL001';
+    END IF;
+  END IF;
+
+  IF v_form = 'SHORTFALL' THEN
+    SELECT id INTO v_acc_suspense FROM account WHERE ledger_id = lg.id AND purpose = 'SUSPENSE';
+    v_lines := jsonb_build_array(
+      jsonb_build_object('account_id', v_acc_loss, 'amount', a.amount::text),
+      jsonb_build_object('account_id', v_acc_suspense, 'amount', (-a.amount)::text));
+  ELSIF v_form = 'INDEMNITY' THEN
+    IF v_party <> 'MERCHANT' THEN
+      v_lines := jsonb_build_array(
+        jsonb_build_object('account_id', v_acc_loss, 'amount', a.amount::text),
+        jsonb_build_object('account_id', v_acc_merchant, 'amount', (-a.amount)::text));
+    END IF;
+  ELSE
+    v_wallet := (a.detail ->> 'wallet_id')::uuid;
+    SELECT w.status INTO v_wallet_status FROM wallet w
+     WHERE w.id = v_wallet AND w.operator_id = v_operator AND w.ledger_id = lg.id;
+    -- Bracelet inconnu, non activé ou d'un autre événement : terminal non conforme (§9.6).
+    IF v_wallet_status IS NULL OR a.media_id IS DISTINCT FROM fact.media_id
+       OR coalesce(fact.tap_result, 'UNKNOWN') IN ('UNKNOWN', 'NOT_ACTIVATED', 'WRONG_EVENT') THEN
+      RAISE EXCEPTION 'Résolution : lecture du bracelet ou portefeuille absent'
+        USING ERRCODE = 'CL001';
+    END IF;
+    -- Tableau du §9.6 : rien n'est prélevé, tout va au porteur de la perte.
+    v_no_debit := v_wallet_status <> 'ACTIVE'
+      OR fact.tap_result IN ('CLONE_SUSPECTED', 'UID_MISMATCH', 'SIGNATURE_MISMATCH')
+      OR media_blocked_before_sale(a.media_id, v_at);
+    SELECT id INTO v_acc_promo FROM account
+     WHERE ledger_id = lg.id AND wallet_id = v_wallet AND purpose = 'WALLET_PROMO';
+    SELECT id INTO v_acc_paid FROM account
+     WHERE ledger_id = lg.id AND wallet_id = v_wallet AND purpose = 'WALLET_PAID';
+
+    -- Commission d'une vente (§5.3, §5.5, ADR-49) : règle et taxe à la date de la vente. Deux
+    -- règles en vigueur : même choix que la vente ordinaire (sql-config-resolver.ts, la version
+    -- la plus basse).
+    SELECT f.* INTO fr FROM fee_rule f
+     WHERE f.scope_type = 'PARTICIPATION' AND f.scope_id = v_part
+       AND f.beneficiary_purpose = 'ORG_COM' AND f.basis = 'SALE_AMOUNT'
+       AND f.valid_from <= v_at AND (f.valid_to IS NULL OR f.valid_to > v_at)
+     ORDER BY f.version, f.valid_from, f.id LIMIT 1;
+    IF FOUND THEN
+      v_rule := fr.id;
+      v_fee := round(a.amount::numeric * fr.rate_bps / 10000)::bigint 
+        + coalesce(fr.fixed_amount, 0);
+      IF fr.min_amount IS NOT NULL AND v_fee < fr.min_amount THEN v_fee := fr.min_amount; END IF;
+      IF fr.max_amount IS NOT NULL AND v_fee > fr.max_amount THEN v_fee := fr.max_amount; END IF;
+    END IF;
+    IF v_fee > 0 THEN
+      SELECT jp.rules -> 'taxes' INTO v_taxes FROM jurisdiction_profile jp
+       WHERE jp.id = ev.jurisdiction_id;
+      IF v_taxes IS NOT NULL AND jsonb_typeof(v_taxes) = 'object' THEN
+        SELECT count(*) INTO v_n FROM jsonb_object_keys(v_taxes);
+        IF v_n = 1 THEN SELECT e.value INTO v_vat FROM jsonb_each(v_taxes) e;
+        ELSIF v_n > 1 THEN
+          v_vat := v_taxes -> 'VAT';
+          IF v_vat IS NULL THEN
+            RAISE EXCEPTION 'Résolution : taxe du profil ambiguë' USING ERRCODE = 'CL001';
+          END IF;
+        END IF;
+      END IF;
+      IF v_vat IS NOT NULL THEN
+        IF coalesce(v_vat ->> 'rate_bps', '') !~ '^[0-9]{1,5}$' THEN
+          RAISE EXCEPTION 'Résolution : taux de taxe invalide' USING ERRCODE = 'CL001';
+        END IF;
+        v_bps := (v_vat ->> 'rate_bps')::int;
+      END IF;
+      v_tax := round(v_fee::numeric * v_bps / (10000 + v_bps))::bigint;
+      SELECT id INTO v_acc_com FROM account
+       WHERE ledger_id = lg.id AND purpose = 'ORG_COM' AND owner_party_id = ev.organizer_id;
+      SELECT id INTO v_acc_tax FROM account
+       WHERE ledger_id = lg.id AND purpose = 'ORG_TAX' AND owner_party_id = ev.organizer_id;
+    END IF;
+
+    -- Verrous dans l'ordre de post_transaction : autorité de débit (partagée), puis soldes par
+    -- account_id, relus ensuite. La part du porteur de la perte dépend du solde : son compte est
+    -- verrouillé même si elle est nulle.
+    IF p_lock THEN
+      PERFORM pg_advisory_xact_lock_shared(hashtextextended('debit-authority:' || lg.id, 0));
+      INSERT INTO account_balance (account_id, operator_id)
+        SELECT x.id, v_operator FROM account x
+         WHERE x.id IN (v_acc_promo, v_acc_paid, v_acc_loss, v_acc_merchant, v_acc_com, v_acc_tax)
+           AND NOT x.hot
+      ON CONFLICT (account_id) DO NOTHING;
+      PERFORM 1 FROM account_balance
+        WHERE account_id IN (v_acc_promo, v_acc_paid, v_acc_loss, v_acc_merchant, v_acc_com,
+                             v_acc_tax)
+        ORDER BY account_id FOR UPDATE;
+    END IF;
+    -- Convention de signe : un portefeuille crédité a un solde négatif. L'écriture de la
+    -- résolution, si elle est déjà passée, est retirée.
+    SELECT greatest(0, -(coalesce(ab.balance, 0)
+             - coalesce((SELECT sum(p.amount) FROM posting p
+                          WHERE p.transaction_id = p_exclude_tx
+                            AND p.account_id = v_acc_promo), 0)))
+      INTO v_promo FROM account_balance ab WHERE ab.account_id = v_acc_promo;
+    SELECT greatest(0, -(coalesce(ab.balance, 0)
+             - coalesce((SELECT sum(p.amount) FROM posting p
+                          WHERE p.transaction_id = p_exclude_tx AND p.account_id = v_acc_paid), 0)))
+      INTO v_paid FROM account_balance ab WHERE ab.account_id = v_acc_paid;
+    v_promo := coalesce(v_promo, 0);
+    v_paid := coalesce(v_paid, 0);
+    v_covered := CASE WHEN v_no_debit THEN 0 ELSE least(a.amount, v_promo + v_paid) END;
+    v_from_promo := CASE WHEN edge_spend_promo_first(lg.id, v_at) THEN least(v_covered, v_promo)
+                         ELSE greatest(0, v_covered - v_paid) END;
+
+    SELECT coalesce(jsonb_agg(jsonb_strip_nulls(jsonb_build_object(
+             'account_id', l.account_id, 'amount', l.amount::text, 'fee_rule_id', l.rule))
+             ORDER BY l.n), '[]'::jsonb) INTO v_lines
+      FROM (VALUES
+        (1, v_acc_promo, v_from_promo, NULL::uuid),
+        (2, v_acc_paid, v_covered - v_from_promo, NULL),
+        (3, v_acc_loss, a.amount - v_covered, NULL),
+        (4, v_acc_merchant, -a.amount, NULL),
+        (5, v_acc_merchant, v_fee, v_rule),
+        (6, v_acc_com, -(v_fee - v_tax), v_rule),
+        (7, v_acc_tax, -v_tax, v_rule)) AS l(n, account_id, amount, rule)
+     WHERE l.amount <> 0;
+  END IF;
+
+  -- Désignation de chaque compte (le moteur résout ses comptes par fonction et titulaire).
+  SELECT coalesce(jsonb_agg(l.value || jsonb_strip_nulls(jsonb_build_object(
+           'purpose', x.purpose, 'owner_party_id', x.owner_party_id, 'wallet_id', x.wallet_id,
+           'participation_id', x.participation_id)) ORDER BY l.ordinality), '[]'::jsonb)
+    INTO v_lines
+    FROM jsonb_array_elements(v_lines) WITH ORDINALITY AS l
+    JOIN account x ON x.id = (l.value ->> 'account_id')::uuid;
+
+  RETURN jsonb_build_object(
+    'form', v_form, 'type', v_type, 'action', v_type, 'debited_party', v_party,
+    'amount', a.amount::text, 'wallet_debit', v_covered::text,
+    'ledger_id', lg.id, 'event_id', ev.id, 'currency', lg.currency,
+    'idempotency_key', 'anomaly-resolution:' || a.id,
+    'occurred_at', CASE WHEN v_form = 'LATE_SALE' THEN a.detail ->> 'occurred_at' END,
+    'lines', v_lines);
+END $_$;
+
+--
+-- Name: anomaly_resolution_context(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.anomaly_resolution_context() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+  d record; v_wallet uuid; v_at timestamptz;
+BEGIN
+  IF NEW.detail IS NULL THEN RETURN NEW; END IF;
+  NEW.detail := NEW.detail - 'merchant_id' - 'pos_id' - 'wallet_id';
+  IF NEW.detail ->> 'operation' IS NULL OR NEW.device_id IS NULL THEN RETURN NEW; END IF;
+
+  SELECT dv.provided_by, pos.id AS pos_id, mp.merchant_id INTO d
+    FROM device dv
+    LEFT JOIN point_of_sale pos ON pos.id = dv.pos_id AND pos.operator_id = dv.operator_id
+    LEFT JOIN merchant_participation mp ON mp.id = pos.participation_id
+     AND mp.event_id = (SELECT l.scope_id FROM ledger l
+                         WHERE l.id = NEW.ledger_id AND l.scope_type = 'EVENT')
+   WHERE dv.id = NEW.device_id AND dv.operator_id = NEW.operator_id;
+  IF NOT FOUND THEN RETURN NEW; END IF;
+
+  IF d.merchant_id IS NOT NULL THEN
+    NEW.detail := NEW.detail
+      || jsonb_build_object('merchant_id', d.merchant_id, 'pos_id', d.pos_id);
+  END IF;
+  -- Porteur de la perte d'une opération non conforme : celui qui a fourni le terminal (ADR-58).
+  IF NEW.kind = 'NON_COMPLIANT_OPERATION' THEN
+    NEW.loss_bearer := CASE d.provided_by WHEN 'ORGANIZER' THEN 'ORGANIZER'
+                                          WHEN 'MERCHANT' THEN 'MERCHANT' ELSE 'OPERATOR' END;
+  END IF;
+  v_at := (NEW.detail ->> 'occurred_at')::timestamptz;
+  IF NEW.media_id IS NOT NULL AND v_at IS NOT NULL THEN
+    SELECT ma.wallet_id INTO v_wallet
+      FROM media_assignment ma
+      JOIN wallet w ON w.id = ma.wallet_id AND w.ledger_id = NEW.ledger_id
+     WHERE ma.media_id = NEW.media_id AND ma.operator_id = NEW.operator_id
+       -- Tolérance d'horloge de 120 s (§9.6) ; un rattachement exact passe devant.
+       AND ma.assigned_at <= v_at + interval '120 seconds'
+       AND (ma.released_at IS NULL OR ma.released_at > v_at)
+     ORDER BY (ma.assigned_at <= v_at) DESC, ma.assigned_at DESC LIMIT 1;
+    IF v_wallet IS NOT NULL THEN
+      NEW.detail := NEW.detail || jsonb_build_object('wallet_id', v_wallet);
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$;
+
+--
+-- Name: anomaly_resolution_lock(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.anomaly_resolution_lock(p_anomaly uuid) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+  v_device uuid; v_media uuid; v_ledger uuid;
+BEGIN
+  SELECT a.ledger_id INTO v_ledger FROM anomaly a
+   WHERE a.id = p_anomaly
+     AND a.operator_id = nullif(current_setting('app.operator_id', true), '')::uuid;
+  IF v_ledger IS NOT NULL THEN
+    PERFORM pg_advisory_xact_lock_shared(hashtextextended('debit-authority:' || v_ledger, 0));
+    PERFORM pg_advisory_xact_lock(hashtextextended('payout-prepare:' || v_ledger, 0));
+  END IF;
+  SELECT a.device_id, coalesce(a.media_id, t.media_id) INTO v_device, v_media
+    FROM anomaly a LEFT JOIN journal_transaction t ON t.id = a.transaction_id
+   WHERE a.id = p_anomaly
+     AND a.operator_id = nullif(current_setting('app.operator_id', true), '')::uuid;
+  PERFORM 1 FROM device WHERE id = v_device FOR SHARE;
+  PERFORM 1 FROM media WHERE id = v_media FOR SHARE;
+END $$;
+
+--
+-- Name: anomaly_resolution_plan(uuid, boolean, boolean); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.anomaly_resolution_plan(p_anomaly uuid, p_software_fault boolean DEFAULT false, p_lock boolean DEFAULT false) RETURNS jsonb
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+BEGIN
+  PERFORM assert_tenant(nullif(current_setting('app.operator_id', true), '')::uuid);
+  IF p_lock THEN PERFORM anomaly_resolution_lock(p_anomaly); END IF;
+  RETURN anomaly_resolution_compute(p_anomaly, p_software_fault, NULL, p_lock);
+END $$;
 
 --
 -- Name: api_idempotency_guard(); Type: FUNCTION; Schema: public; Owner: -
@@ -936,6 +1350,108 @@ BEGIN
 END $$;
 
 --
+-- Name: assert_first_credit_under_cap(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.assert_first_credit_under_cap(p_event uuid) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+  e record;
+  r record;
+  v_cap bigint;
+  v_deposit bigint;
+  v_at timestamptz;
+  v_due bigint;
+  v_gross bigint;
+  v_pay bigint;
+  v_fee bigint;
+  v_bearer text;
+  v_now timestamptz := clock_timestamp();
+BEGIN
+  SELECT * INTO e FROM event WHERE id = p_event;
+  IF NOT FOUND OR e.status::text NOT IN ('DRAFT', 'LIVE') THEN RETURN; END IF;
+  SELECT least(unidentified_max_balance, unidentified_monthly_limit) INTO v_cap
+    FROM jurisdiction_profile WHERE id = e.jurisdiction_id;
+  IF v_cap IS NULL THEN RETURN; END IF;
+  v_deposit := coalesce((SELECT max(deposit_amount) FROM media_batch
+                          WHERE organizer_id = e.organizer_id
+                            AND (event_id IS NULL OR event_id = p_event)
+                            AND deposit_mode = 'FROM_BALANCE' AND status::text <> 'CLOSED'), 0);
+  -- Maintenant, puis chaque date à venir où un réglage, une règle ou une configuration prend effet.
+  FOR v_at IN
+    SELECT v_now
+    UNION
+    SELECT valid_from FROM config_version
+     WHERE valid_from > v_now
+       AND ((scope_type = 'EVENT' AND scope_id = p_event)
+         OR (scope_type = 'ORGANIZER' AND scope_id = e.organizer_id)
+         OR (scope_type = 'OPERATOR' AND scope_id = e.operator_id))
+    UNION
+    SELECT valid_from FROM fee_rule
+     WHERE valid_from > v_now
+       AND ((scope_type = 'EVENT' AND scope_id = p_event)
+         OR (scope_type = 'PSP_CONFIGURATION' AND scope_id IN
+              (SELECT psp_configuration_id FROM psp_configuration
+                WHERE organizer_id = e.organizer_id)))
+    UNION
+    SELECT valid_from FROM psp_configuration
+     WHERE organizer_id = e.organizer_id AND valid_from > v_now
+  LOOP
+    v_due := v_deposit + coalesce((SELECT fixed_amount FROM fee_rule
+        WHERE scope_type = 'EVENT' AND scope_id = p_event
+          AND payer_purpose = 'WALLET_PAID' AND beneficiary_purpose = 'ORG_FFEST'
+          AND basis = 'PER_MEDIA' AND valid_from <= v_at
+          AND (valid_to IS NULL OR valid_to > v_at)
+        ORDER BY version DESC LIMIT 1), 0);
+    CONTINUE WHEN v_due = 0;
+    v_gross := v_due;
+    -- Cascade : par niveau, la dernière version en vigueur ; le niveau le plus précis qui porte la
+    -- clé l'emporte (CascadeService).
+    SELECT v.settings ->> 'psp_fee_bearer' INTO v_bearer
+      FROM (SELECT DISTINCT ON (scope_type) scope_type, settings FROM config_version
+             WHERE valid_from <= v_at
+               AND ((scope_type = 'EVENT' AND scope_id = p_event)
+                 OR (scope_type = 'ORGANIZER' AND scope_id = e.organizer_id)
+                 OR (scope_type = 'OPERATOR' AND scope_id = e.operator_id))
+             ORDER BY scope_type, valid_from DESC, version DESC) v
+     WHERE v.settings ? 'psp_fee_bearer'
+     ORDER BY array_position(ARRAY['EVENT', 'ORGANIZER', 'OPERATOR'], v.scope_type::text)
+     LIMIT 1;
+    IF v_bearer = 'CUSTOMER' THEN
+      -- Toute configuration active de l'organisateur : le choix par événement et le défaut peuvent
+      -- changer ensuite sans repasser par la garde.
+      FOR r IN
+        SELECT DISTINCT ON (c.psp_configuration_id)
+               f.rate_bps, f.fixed_amount, f.min_amount, f.max_amount
+          FROM psp_configuration c JOIN fee_rule f
+            ON f.scope_type = 'PSP_CONFIGURATION' AND f.scope_id = c.psp_configuration_id
+         WHERE c.organizer_id = e.organizer_id AND c.status::text = 'ACTIVE'
+           AND c.valid_from <= v_at AND (c.valid_until IS NULL OR c.valid_until > v_at)
+           AND f.basis = 'TOPUP_AMOUNT' AND f.valid_from <= v_at
+           AND (f.valid_to IS NULL OR f.valid_to > v_at)
+         ORDER BY c.psp_configuration_id, f.version DESC
+      LOOP
+        v_pay := v_due;
+        FOR i IN 1..64 LOOP
+          v_fee := round(v_pay * coalesce(r.rate_bps, 0) / 10000.0) + coalesce(r.fixed_amount, 0);
+          v_fee := greatest(v_fee, coalesce(r.min_amount, v_fee));
+          v_fee := least(v_fee, coalesce(r.max_amount, v_fee));
+          EXIT WHEN v_pay - v_fee >= v_due;
+          v_pay := v_pay + (v_due - (v_pay - v_fee));
+        END LOOP;
+        v_gross := greatest(v_gross, v_pay);
+      END LOOP;
+    END IF;
+    IF v_gross > v_cap THEN
+      RAISE EXCEPTION 'Frais d''activation et caution au-dessus du plafond anonyme de l''événement'
+        USING ERRCODE = 'CL160';
+    END IF;
+  END LOOP;
+END $$;
+
+--
 -- Name: assert_no_legacy_psp_fee_rules(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -1172,6 +1688,28 @@ BEGIN
 END $$;
 
 --
+-- Name: assert_vendor_cap(uuid, uuid[]); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.assert_vendor_cap(p_merchant uuid, p_added uuid[]) RETURNS void
+    LANGUAGE plpgsql
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM unnest(p_added) added(pos_id)
+     WHERE (SELECT count(*) FROM vendor v
+             WHERE v.merchant_id = p_merchant AND v.status = 'ACTIVE'
+               AND (v.pos_access = 'ALL' OR EXISTS (
+                 SELECT 1 FROM vendor_pos_authorization a
+                  WHERE a.vendor_id = v.id AND a.pos_id = added.pos_id
+                    AND a.revoked_at IS NULL))) > 100) THEN
+    RAISE EXCEPTION 'Au plus 100 vendeurs actifs habilités par point de vente'
+      USING ERRCODE = 'CL170';
+  END IF;
+END $$;
+
+--
 -- Name: assert_vendor_session(uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -1185,6 +1723,7 @@ DECLARE
   v_status text;
   v_locked timestamptz;
   s vendor_session%ROWTYPE;
+  v_pos uuid;
 BEGIN
   IF v_operator IS NULL THEN
     RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found';
@@ -1205,6 +1744,12 @@ BEGIN
      OR s.expires_at <= now() THEN
     RAISE EXCEPTION 'Session de vendeur invalide' USING ERRCODE = 'CL032';
   END IF;
+  -- 0155 : habilitation sur le point de vente actuel du terminal (ADR-277), après le verrou
+  -- du vendeur : un retrait validé est vu par la requête suivante.
+  SELECT pos_id INTO v_pos FROM device WHERE id = p_device AND operator_id = v_operator;
+  IF NOT vendor_allowed_at_pos(v_vendor, v_pos, 'infinity') THEN
+    RAISE EXCEPTION 'Vendeur non habilité sur ce point de vente' USING ERRCODE = 'CL162';
+  END IF;
   RETURN v_vendor;
 END $$;
 
@@ -1222,6 +1767,7 @@ DECLARE
   v_status text;
   v_locked timestamptz;
   s vendor_session%ROWTYPE;
+  v_pos uuid;
 BEGIN
   IF v_operator IS NULL THEN
     RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found';
@@ -1246,6 +1792,12 @@ BEGIN
      OR (v_locked IS NOT NULL AND v_locked <= p_at)
      OR (s.closed_at IS NULL AND (v_status IS DISTINCT FROM 'ACTIVE' OR v_locked IS NOT NULL)) THEN
     RAISE EXCEPTION 'Session de vendeur invalide' USING ERRCODE = 'CL032';
+  END IF;
+  -- 0155 : habilitation jugée à l'ouverture de la session (s.opened_at), sur le point de vente
+  -- actuel du terminal : un retrait postérieur ne rejette pas une vente hors ligne (ADR-277).
+  SELECT pos_id INTO v_pos FROM device WHERE id = p_device AND operator_id = v_operator;
+  IF NOT vendor_allowed_at_pos(v_vendor, v_pos, s.opened_at) THEN
+    RAISE EXCEPTION 'Vendeur non habilité sur ce point de vente' USING ERRCODE = 'CL162';
   END IF;
   RETURN v_vendor;
 END $$;
@@ -1844,7 +2396,9 @@ BEGIN
   END IF;
   SELECT * INTO v FROM vendor
    WHERE id = p_vendor AND operator_id = v_operator AND merchant_id = v_merchant FOR UPDATE;
-  IF NOT FOUND OR v.status <> 'ACTIVE' OR v.locked_at IS NOT NULL THEN
+  -- 0155 : non habilité sur ce point de vente, aucun essai compté (comme un autre commerçant).
+  IF NOT FOUND OR v.status <> 'ACTIVE' OR v.locked_at IS NOT NULL
+     OR NOT vendor_allowed_at_pos(v.id, d.pos_id, 'infinity') THEN
     RETURN;
   END IF;
   v_attempts := v.failed_attempts + 1;
@@ -3429,6 +3983,63 @@ BEGIN
 END $$;
 
 --
+-- Name: compensate_resolution(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.compensate_resolution(p_resolution uuid) RETURNS uuid
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+  v_operator uuid := nullif(current_setting('app.operator_id', true), '')::uuid;
+  r anomaly_resolution%ROWTYPE; v_payout uuid; v_sum numeric; v_lines jsonb;
+  v_merchant uuid; v_amount bigint; v_event uuid; v_tx uuid;
+BEGIN
+  PERFORM assert_tenant(v_operator);
+  SELECT * INTO r FROM anomaly_resolution WHERE id = p_resolution AND operator_id = v_operator;
+  IF NOT FOUND OR r.form NOT IN ('LATE_SALE', 'INDEMNITY') OR r.transaction_id IS NULL THEN RETURN NULL; END IF;
+  -- Verrou de validate_payout et de la préparation (déjà pris par anomaly_resolution_lock).
+  PERFORM pg_advisory_xact_lock(hashtextextended('payout-prepare:' || r.ledger_id, 0));
+  -- Jamais avant le versement : ses écritures (PAYOUT_INITIATED) ont soldé les droits.
+  SELECT po.id INTO v_payout FROM payout po
+   WHERE po.ledger_id = r.ledger_id AND po.beneficiary_id = r.operator_id
+     AND po.status IN ('INITIATED', 'CONFIRMED') AND po.initiated_tx_id IS NOT NULL
+   ORDER BY po.initiated_at DESC, po.id LIMIT 1;
+  IF v_payout IS NULL THEN RETURN NULL; END IF;
+  -- Un droit reste à verser : le versement (complémentaire, ou refait) comprendra la résolution.
+  IF payout_operator_entitlement(r.ledger_id) > 0 THEN RETURN NULL; END IF;
+  -- Miroir des seules lignes de droits des parties (un portefeuille est aussi un compte CLAIM,
+  -- sans titulaire) ; somme non nulle (part prélevée au portefeuille) : rien n'est compensé.
+  SELECT sum(p.amount),
+         jsonb_agg(jsonb_build_object('account_id', p.account_id, 'amount', (-p.amount)::text,
+                     'memo', 'Compensation après versement') ORDER BY p.line_no)
+    INTO v_sum, v_lines
+    FROM posting p JOIN account a ON a.id = p.account_id
+   WHERE p.transaction_id = r.transaction_id AND a.family = 'CLAIM'
+     AND a.owner_party_id IS NOT NULL;
+  IF v_sum IS DISTINCT FROM 0 THEN RETURN NULL; END IF;
+  SELECT mp.merchant_id, -sum(p.amount) INTO v_merchant, v_amount
+    FROM posting p
+    JOIN account a ON a.id = p.account_id AND a.purpose = 'MERCHANT'
+    JOIN merchant_participation mp ON mp.id = a.participation_id
+   WHERE p.transaction_id = r.transaction_id
+   GROUP BY mp.merchant_id;
+  SELECT t.event_id INTO v_event FROM journal_transaction t WHERE t.id = r.transaction_id;
+  v_tx := post_transaction(r.ledger_id, 'ADJUSTMENT', 'resolution-compensation:' || r.id,
+    clock_timestamp(), 'BACKOFFICE', v_lines, v_event, NULL, r.created_by, r.approved_by, NULL,
+    NULL, NULL, jsonb_build_object('anomaly_id', r.anomaly_id,
+      'compensates_tx', r.transaction_id, 'payout_id', v_payout));
+  BEGIN
+    INSERT INTO anomaly_resolution_compensation (resolution_id, operator_id, ledger_id,
+      transaction_id, payout_id, merchant_id, merchant_amount)
+    VALUES (r.id, v_operator, r.ledger_id, v_tx, v_payout, v_merchant, v_amount);
+  EXCEPTION WHEN unique_violation THEN
+    RAISE EXCEPTION 'Compensation déjà écrite pour cette résolution' USING ERRCODE = 'CL163';
+  END;
+  RETURN v_tx;
+END $$;
+
+--
 -- Name: complete_card_topup(uuid, uuid, bigint, text, text, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -4335,7 +4946,11 @@ BEGIN
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found';
   END IF;
-  IF v_agent_phone IS NOT NULL AND v_agent_phone = v_phone THEN
+  IF v_agent_phone IS NULL THEN
+    RAISE EXCEPTION 'Identification : un agent sans téléphone enregistré ne peut pas identifier'
+      USING ERRCODE = 'CL061';
+  END IF;
+  IF v_agent_phone = v_phone THEN
     RAISE EXCEPTION 'Identification : l''agent ne peut pas identifier son propre compte'
       USING ERRCODE = 'CL061';
   END IF;
@@ -4919,10 +5534,12 @@ BEGIN
   IF p_actor IS NULL OR NOT vendor_admin_allowed(v_operator, p_merchant, p_actor) THEN
     RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found';
   END IF;
+  PERFORM vendor_cap_lock(p_merchant);
   INSERT INTO vendor (operator_id, merchant_id, display_name, pin_hash, status, failed_attempts,
                       created_by, created_at, updated_at)
   VALUES (v_operator, p_merchant, v_name, p_pin_hash, 'ACTIVE', 0, p_actor, now(), now())
   RETURNING id INTO v_id;
+  PERFORM assert_vendor_cap(p_merchant, vendor_counted_pos(v_id));
   RETURN v_id;
 END $_$;
 
@@ -5003,6 +5620,24 @@ CREATE FUNCTION public.customer_refresh_operator(p_hash bytea) RETURNS uuid
     AS $$
   SELECT operator_id FROM customer_refresh_token WHERE token_hash = p_hash
 $$;
+
+--
+-- Name: cut_long_transaction(integer, timestamp with time zone, timestamp with time zone); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.cut_long_transaction(p_pid integer, p_backend_start timestamp with time zone, p_xact_start timestamp with time zone) RETURNS boolean
+    LANGUAGE plpgsql
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+BEGIN
+  PERFORM pg_stat_clear_snapshot();
+  IF NOT EXISTS (SELECT 1 FROM long_transaction_candidates() c
+                  WHERE c.pid = p_pid AND c.backend_start = p_backend_start AND c.xact_start = p_xact_start)
+  THEN
+    RETURN false;
+  END IF;
+  RETURN pg_terminate_backend(p_pid);
+END $$;
 
 --
 -- Name: approval_request; Type: TABLE; Schema: public; Owner: -
@@ -9368,7 +10003,7 @@ BEGIN
   IF p_reason IS NULL OR p_reason NOT IN (
        'THREE_DS','NO_FINGERPRINT','CARD_DAILY_LIMIT','LEDGER_STATUS','WALLET_LIMIT','MONTHLY_LIMIT',
        'WALLET_BLOCKED','PERIOD_CLOSED','DEBIT_AUTHORITY_EDGE','FEES_EXCEED_AMOUNT',
-       'ACCOUNT_INACTIVE','PSP_FAILED','EXPIRED','CANCELLED') THEN
+       'ACCOUNT_INACTIVE','PSP_FAILED','EXPIRED','CANCELLED','BELOW_MINIMUM') THEN
     RAISE EXCEPTION 'Recharge PSP : motif d''échec inconnu' USING ERRCODE = 'CL001';
   END IF;
   IF p_anomaly_kind IS NULL OR p_anomaly_kind NOT IN ('PSP_TOPUP_NOT_CREDITED','PSP_TOPUP_OVER_LIMIT') THEN
@@ -9457,6 +10092,27 @@ CREATE FUNCTION public.fee_rule_no_delete() RETURNS trigger
     AS $$
 BEGIN
   RAISE EXCEPTION 'Règle de frais : suppression interdite (fermer par valid_to)' USING ERRCODE = 'CL001';
+END $$;
+
+--
+-- Name: fee_rule_single_activation(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.fee_rule_single_activation() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended('activation-rule:' || NEW.scope_id, 0));
+  IF EXISTS (SELECT 1 FROM fee_rule f
+              WHERE f.scope_type = 'EVENT' AND f.scope_id = NEW.scope_id
+                AND f.payer_purpose = 'WALLET_PAID' AND f.beneficiary_purpose = 'ORG_FFEST'
+                AND f.basis = 'PER_MEDIA'
+                AND (f.valid_to IS NULL OR (f.valid_to > NEW.valid_from AND f.valid_to > f.valid_from))) THEN
+    RAISE EXCEPTION 'Une règle de frais d''activation est déjà en vigueur pour cet événement'
+      USING ERRCODE = 'CL001';
+  END IF;
+  RETURN NEW;
 END $$;
 
 --
@@ -9637,6 +10293,76 @@ BEGIN
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Travail introuvable ou non pris' USING ERRCODE = 'CL020';
   END IF;
+END $$;
+
+--
+-- Name: first_credit_cap_guard(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.first_credit_cap_guard() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+  v_event uuid;
+  v_only uuid;
+  v_operator uuid;
+  v_organizer uuid;
+BEGIN
+  IF TG_TABLE_NAME = 'event' THEN
+    PERFORM lock_first_credit_cap(NEW.operator_id, NEW.organizer_id);
+    PERFORM assert_first_credit_under_cap(NEW.id);
+    RETURN NULL;
+  ELSIF TG_TABLE_NAME = 'config_version' THEN
+    -- Une version qui garde le psp_fee_bearer de la précédente du niveau ne change rien.
+    IF (NEW.settings ->> 'psp_fee_bearer') IS NOT DISTINCT FROM
+       (SELECT settings ->> 'psp_fee_bearer' FROM config_version
+         WHERE scope_type = NEW.scope_type AND scope_id = NEW.scope_id AND version < NEW.version
+         ORDER BY version DESC LIMIT 1) THEN
+      RETURN NULL;
+    END IF;
+  END IF;
+  IF TG_TABLE_NAME = 'media_batch' THEN
+    v_operator := NEW.operator_id;
+    v_organizer := NEW.organizer_id;
+    v_only := NEW.event_id;
+    IF v_only IS NOT NULL THEN
+      PERFORM 1 FROM event WHERE id = v_only FOR SHARE;
+    END IF;
+  ELSIF TG_TABLE_NAME = 'psp_configuration' THEN
+    v_operator := NEW.operator_id;
+    v_organizer := NEW.organizer_id;
+  ELSIF NEW.scope_type = 'EVENT' THEN
+    v_only := NEW.scope_id;
+    SELECT operator_id, organizer_id INTO v_operator, v_organizer
+      FROM event WHERE id = v_only FOR SHARE;
+  ELSIF NEW.scope_type = 'ORGANIZER' THEN
+    v_operator := NEW.operator_id;
+    v_organizer := NEW.scope_id;
+  ELSIF NEW.scope_type = 'OPERATOR' THEN
+    v_operator := NEW.scope_id;
+  ELSE -- règle de frais PSP_CONFIGURATION ; l'organisateur d'une configuration ne change pas
+    SELECT operator_id, organizer_id INTO v_operator, v_organizer
+      FROM psp_configuration WHERE psp_configuration_id = NEW.scope_id;
+  END IF;
+  PERFORM lock_first_credit_cap(v_operator, v_organizer);
+  FOR v_event IN
+    SELECT e.id FROM event e
+     WHERE e.operator_id = v_operator
+       AND (v_organizer IS NULL OR e.organizer_id = v_organizer)
+       AND (v_only IS NULL OR e.id = v_only)
+       AND e.status::text IN ('DRAFT', 'LIVE')
+       AND (EXISTS (SELECT 1 FROM fee_rule f WHERE f.scope_type = 'EVENT' AND f.scope_id = e.id
+                       AND f.payer_purpose = 'WALLET_PAID' AND f.beneficiary_purpose = 'ORG_FFEST'
+                       AND f.basis = 'PER_MEDIA'
+                       AND (f.valid_to IS NULL OR f.valid_to > clock_timestamp()))
+         OR EXISTS (SELECT 1 FROM media_batch b WHERE b.organizer_id = e.organizer_id
+                       AND (b.event_id IS NULL OR b.event_id = e.id)
+                       AND b.deposit_mode = 'FROM_BALANCE' AND b.deposit_amount > 0
+                       AND b.status::text <> 'CLOSED'))
+     ORDER BY e.id
+  LOOP PERFORM assert_first_credit_under_cap(v_event); END LOOP;
+  RETURN NULL;
 END $$;
 
 --
@@ -10122,6 +10848,92 @@ BEGIN
 END $$;
 
 --
+-- Name: journal_transaction_config_version(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.journal_transaction_config_version() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+DECLARE ev uuid;
+BEGIN
+  SELECT e.id INTO ev FROM ledger l JOIN event e ON l.scope_type = 'EVENT' AND e.id = l.scope_id
+   WHERE l.id = NEW.ledger_id;
+  IF NOT FOUND THEN RETURN NEW; END IF;
+  IF NEW.config_version_id IS NULL THEN
+    SELECT c.id INTO NEW.config_version_id FROM config_version c
+     WHERE c.scope_type = 'EVENT' AND c.scope_id = ev
+     ORDER BY (c.valid_from <= NEW.occurred_at) DESC,
+              CASE WHEN c.valid_from <= NEW.occurred_at THEN c.version ELSE -c.version END DESC
+     LIMIT 1;
+  END IF;
+  IF NEW.config_version_id IS NULL THEN
+    RAISE EXCEPTION 'Vente ou recharge sans version de configuration' USING ERRCODE = 'CL001';
+  END IF;
+  RETURN NEW;
+END $$;
+
+--
+-- Name: jurisdiction_profile_not_retroactive(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.jurisdiction_profile_not_retroactive() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+BEGIN
+  IF current_user <> (SELECT pg_get_userbyid(relowner) FROM pg_class WHERE oid = TG_RELID)
+     AND NEW.valid_from < (now() AT TIME ZONE 'UTC')::date THEN
+    RAISE EXCEPTION 'Profil de législation : la date d''effet ne peut pas précéder le jour '
+      'de création'
+      USING ERRCODE = 'CL001';
+  END IF;
+  RETURN NEW;
+END $$;
+
+--
+-- Name: keep_rejected_webhook_body(uuid, text, bytea); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.keep_rejected_webhook_body(p_config uuid, p_reason text, p_body bytea) RETURNS boolean
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+  v_bucket uuid := '00000000-0000-0000-0000-000000000000';
+  v_cfg uuid;
+  v_now timestamptz := clock_timestamp();
+  v_day date := (v_now AT TIME ZONE 'UTC')::date;
+BEGIN
+  IF p_reason IS NULL OR p_reason NOT IN (
+       'BODY_TOO_LARGE','UNKNOWN_CONFIG','CONFIG_NOT_ACTIVE','PROVIDER_MISMATCH',
+       'SECRET_UNAVAILABLE','SIGNATURE_MISSING','SIGNATURE_MALFORMED','SIGNATURE_INVALID',
+       'TIMESTAMP_OUT_OF_TOLERANCE','BODY_MALFORMED') THEN
+    RAISE EXCEPTION 'Notification refusée : motif inconnu' USING ERRCODE = 'CL001';
+  END IF;
+  IF p_body IS NULL OR octet_length(p_body) = 0 THEN RETURN false; END IF;
+  IF p_config IS NOT NULL THEN
+    SELECT c.psp_configuration_id INTO v_cfg
+      FROM psp_configuration c WHERE c.psp_configuration_id = p_config;
+    IF v_cfg IS NOT NULL THEN v_bucket := v_cfg; END IF;
+  END IF;
+  -- Plafond atteint : ni verrou ni écriture (rafale).
+  IF EXISTS (SELECT 1 FROM psp_rejected_body_quota q
+              WHERE q.bucket = v_bucket AND q.day = v_day AND q.kept >= 1000) THEN
+    RETURN false;
+  END IF;
+  -- Sous concurrence, le verrou de la ligne du compteur départage.
+  INSERT INTO psp_rejected_body_quota AS q (bucket, day, kept) VALUES (v_bucket, v_day, 1)
+  ON CONFLICT (bucket, day) DO UPDATE SET kept = q.kept + 1 WHERE q.kept < 1000;
+  IF NOT FOUND THEN RETURN false; END IF;
+  INSERT INTO psp_rejected_body
+    (bucket, psp_configuration_id, reason, received_at, expires_at, body_size, body)
+  VALUES (v_bucket, v_cfg, p_reason, v_now, v_now + interval '30 days', octet_length(p_body),
+          substring(p_body FROM 1 FOR 65536));
+  RETURN true;
+END $$;
+
+--
 -- Name: kyc_verification_guard(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -10134,6 +10946,39 @@ BEGIN
         <> (to_jsonb(OLD) - ARRAY['status','revoked_at','revoked_by','revoked_reason']) THEN
     RAISE EXCEPTION 'Table kyc_verification en ajout seul : seule la révocation est permise';
   END IF;
+  RETURN NEW;
+END $$;
+
+--
+-- Name: ledger_config_version(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.ledger_config_version() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+BEGIN
+  INSERT INTO config_version (operator_id, scope_type, scope_id, valid_from, settings)
+  SELECT e.operator_id, 'EVENT', e.id, '1970-01-01T00:00:00Z',
+         (SELECT jsonb_object_agg(c.key,
+                   -- Au-delà de 2^53, un texte, comme `jsonValue`.
+                   CASE WHEN jsonb_typeof(c.value) <> 'number' THEN c.value
+                        WHEN abs((c.value #>> '{}')::numeric) > 9007199254740991
+                          THEN to_jsonb(c.value #>> '{}')
+                        ELSE c.value END)
+            FROM jsonb_each(to_jsonb(e)) c
+           WHERE c.key IN (
+             'identity_mode', 'activation_modes', 'lost_media_policy',
+             'deposit_cash_return_single_max', 'other_payment_proof_threshold',
+             'other_payment_supervisor_threshold', 'reversal_window_minutes',
+             'tap_replay_window_seconds', 'sync_deadline_hours', 'card_topup_daily_max_per_card',
+             'card_alert_cards_per_wallet', 'online_connect_timeout_ms', 'online_total_timeout_ms',
+             'online_retries', 'pending_sync_seconds', 'reconcile_sync_seconds',
+             'heartbeat_seconds', 'local_retention_days'))
+    FROM event e
+   WHERE e.id = NEW.scope_id
+     AND NOT EXISTS (SELECT 1 FROM config_version c WHERE c.scope_type = 'EVENT' AND c.scope_id =
+         e.id);
   RETURN NEW;
 END $$;
 
@@ -10247,6 +11092,9 @@ BEGIN
     RAISE EXCEPTION 'Modèle unique : seule la plateforme tient la banque et les comptes PSP'
       USING ERRCODE = 'CL001';
   END IF;
+  IF NOT EXISTS (SELECT 1 FROM party p WHERE p.id = NEW.issuer_id AND p.kind = 'PLATFORM') THEN
+    RAISE EXCEPTION 'Modèle unique : seule la plateforme émet les UV' USING ERRCODE = 'CL001';
+  END IF;
   RETURN NEW;
 END $$;
 
@@ -10299,6 +11147,31 @@ CREATE FUNCTION public.ledger_unsettled(p_ledger uuid, p_keep text[] DEFAULT '{}
   SELECT ((SELECT count(*) FROM b WHERE o IS NULL AND bal <> 0)
         + (SELECT count(*) FROM (SELECT o FROM b WHERE o IS NOT NULL GROUP BY o HAVING sum(bal) <> 0) x))::int
 $$;
+
+--
+-- Name: lock_activation(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.lock_activation(p_wallet uuid) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+DECLARE v_locked uuid[];
+BEGIN
+  PERFORM assert_tenant(tenant_of_wallet(p_wallet));
+  LOOP
+    BEGIN
+      v_locked := ARRAY(SELECT id FROM media WHERE wallet_id = p_wallet ORDER BY id FOR UPDATE);
+      PERFORM pg_advisory_xact_lock(hashtextextended('activation:' || p_wallet, 0));
+      IF EXISTS (SELECT 1 FROM media WHERE wallet_id = p_wallet AND id <> ALL (v_locked)) THEN
+        RAISE EXCEPTION 'bracelet rattaché pendant le verrouillage' USING ERRCODE = 'CL161';
+      END IF;
+      RETURN;
+    EXCEPTION WHEN SQLSTATE 'CL161' THEN
+      NULL;
+    END;
+  END LOOP;
+END $$;
 
 --
 -- Name: lock_customer_qr_token(bytea, uuid); Type: FUNCTION; Schema: public; Owner: -
@@ -10359,6 +11232,26 @@ BEGIN
     RAISE EXCEPTION 'Mode de verrou invalide' USING ERRCODE = 'CL001';
   END IF;
   RETURN FOUND;
+END $$;
+
+--
+-- Name: lock_first_credit_cap(uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.lock_first_credit_cap(p_operator uuid, p_organizer uuid) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+BEGIN
+  IF p_organizer IS NULL THEN
+    PERFORM pg_advisory_xact_lock(
+      hashtextextended('first-credit-cap:operator:' || p_operator, 0));
+    RETURN;
+  END IF;
+  PERFORM pg_advisory_xact_lock_shared(
+    hashtextextended('first-credit-cap:operator:' || p_operator, 0));
+  PERFORM pg_advisory_xact_lock(
+    hashtextextended('first-credit-cap:organizer:' || p_organizer, 0));
 END $$;
 
 --
@@ -10443,7 +11336,9 @@ BEGIN
      OR d.id IS NULL OR d.status <> 'ACTIVE'
      OR s.id IS NULL OR s.id <> k.vendor_session_id OR s.device_id <> d.id
      OR s.vendor_id <> v_vendor OR s.closed_at IS NOT NULL OR s.expires_at <= clock_timestamp()
-     OR v.id IS NULL OR v.status <> 'ACTIVE' OR v.locked_at IS NOT NULL THEN
+     OR v.id IS NULL OR v.status <> 'ACTIVE' OR v.locked_at IS NOT NULL
+     -- 0155 : habilitation sur le point de vente actuel du terminal, jugée au paiement.
+     OR NOT vendor_allowed_at_pos(v.id, d.pos_id, 'infinity') THEN
     RAISE EXCEPTION 'Demande de paiement indisponible' USING ERRCODE = 'CL037';
   END IF;
   UPDATE payment_request x SET wallet_id = w.id WHERE x.id = r.id AND x.operator_id = v_operator;
@@ -10548,6 +11443,153 @@ BEGIN
   INSERT INTO wallet_status_history (wallet_id, operator_id, from_status, to_status)
   VALUES (NEW.id, NEW.operator_id, CASE WHEN TG_OP = 'UPDATE' THEN OLD.status END, NEW.status);
   RETURN NULL;
+END $$;
+
+--
+-- Name: long_transaction_candidates(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.long_transaction_candidates() RETURNS TABLE(pid integer, backend_start timestamp with time zone, xact_start timestamp with time zone, usename text, application_name text, xact_seconds numeric)
+    LANGUAGE sql
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+  SELECT a.pid, a.backend_start, a.xact_start, a.usename::text, a.application_name::text,
+         round(extract(epoch FROM clock_timestamp() - a.xact_start)::numeric, 3)
+    FROM pg_stat_activity a
+   WHERE a.datname = current_database()
+     AND a.pid <> pg_backend_pid()
+     AND a.backend_type = 'client backend'
+     AND a.usename::text = ANY (long_transaction_cut_roles())
+     AND clock_timestamp() - a.xact_start > interval '60 seconds'
+   ORDER BY a.xact_start, a.pid
+$$;
+
+--
+-- Name: long_transaction_cut_roles(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.long_transaction_cut_roles() RETURNS text[]
+    LANGUAGE sql IMMUTABLE
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+  SELECT ARRAY[
+    'cashless_app', 'cashless_claimadmin', 'cashless_edge', 'cashless_edgeadmin',
+    'cashless_keyadmin', 'cashless_maint', 'cashless_notifier', 'cashless_perso', 'cashless_pin',
+    'cashless_platform', 'cashless_snapcontent', 'cashless_snapsign', 'cashless_tagcheck',
+    'cashless_tagkeys']
+$$;
+
+--
+-- Name: manual_transaction_guard(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.manual_transaction_guard() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM anomaly_resolution r WHERE r.transaction_id = NEW.id)
+     OR EXISTS (SELECT 1 FROM anomaly_resolution_compensation c WHERE c.transaction_id = NEW.id)
+     OR (NEW.type = 'ADJUSTMENT'
+         AND EXISTS (SELECT 1 FROM other_payment o
+                      WHERE o.loss_tx_id = NEW.id AND o.operator_id = NEW.operator_id)) THEN
+    RETURN NULL;
+  END IF;
+  RAISE EXCEPTION 'Écriture manuelle sans résolution d''anomalie ni perte confirmée'
+    USING ERRCODE = 'CL001';
+END $$;
+
+--
+-- Name: manual_transaction_reversal_commit(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.manual_transaction_reversal_commit() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+  v_type text; r anomaly_resolution%ROWTYPE; v_lines jsonb; v_mirror text[];
+BEGIN
+  SELECT type INTO v_type FROM journal_transaction WHERE id = NEW.reverses_id;
+  -- Liste fermée (ADR-447). IS NOT TRUE : une origine invisible est refusée.
+  IF (v_type IN ('PURCHASE', 'TOPUP_OTHER', 'ANOMALY_RESOLUTION')) IS NOT TRUE THEN
+    RAISE EXCEPTION 'Contre-passation : cette écriture ne se contre-passe pas'
+      USING ERRCODE = 'CL001';
+  END IF;
+  -- Lignes attendues : celles de l'origine, montants opposés. Une ligne par élément, triées :
+  -- deux lignes sur un même compte restent deux lignes. Mêmes comptes = même grand livre (clés
+  -- composites de posting). v_mirror NULL = origine invisible : sans ce test, NULL = NULL passe.
+  SELECT array_agg(p.account_id::text || '|' || (-p.amount) ORDER BY p.account_id, -p.amount)
+    INTO v_mirror FROM posting p WHERE p.transaction_id = NEW.reverses_id;
+  IF v_mirror IS NULL
+     OR v_mirror IS DISTINCT FROM
+        (SELECT array_agg(p.account_id::text || '|' || p.amount ORDER BY p.account_id, p.amount)
+           FROM posting p WHERE p.transaction_id = NEW.id) THEN
+    RAISE EXCEPTION 'Contre-passation : miroir exact de l''écriture annulée exigé'
+      USING ERRCODE = 'CL001';
+  END IF;
+  SELECT * INTO r FROM anomaly_resolution x
+   WHERE x.form = 'SHORTFALL'
+     AND (CASE WHEN v_type = 'PURCHASE' THEN x.shortfall_tx_id ELSE x.transaction_id END)
+         = NEW.reverses_id;
+  IF NOT FOUND THEN RETURN NULL; END IF;
+  IF v_type = 'PURCHASE' AND NOT EXISTS (SELECT 1 FROM journal_transaction t
+                                          WHERE t.reverses_id = r.transaction_id) THEN
+    SELECT jsonb_agg(jsonb_build_object('account_id', p.account_id, 'amount', (-p.amount)::text)
+                     ORDER BY p.line_no)
+      INTO v_lines FROM posting p WHERE p.transaction_id = r.transaction_id;
+    -- Ses lignes n'existent pas encore au moment de son insertion : son contrôle attend, même si
+    -- l'appelant a rendu les contraintes immédiates.
+    SET CONSTRAINTS manual_transaction_reversal_commit_guard DEFERRED;
+    PERFORM post_transaction(NEW.ledger_id, 'REVERSAL',
+      'anomaly-resolution-reversal:' || r.anomaly_id, NEW.occurred_at, NEW.source, v_lines,
+      NEW.event_id, r.transaction_id, NEW.created_by, NEW.approved_by, NULL, NEW.device_id, NULL,
+      jsonb_build_object('anomaly_id', r.anomaly_id, 'sale_reversal_tx', NEW.id));
+  END IF;
+  RETURN NULL;
+END $$;
+
+--
+-- Name: manual_transaction_reversal_guard(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.manual_transaction_reversal_guard() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+  v_type text;
+BEGIN
+  SELECT type INTO v_type FROM journal_transaction WHERE id = NEW.reverses_id;
+  IF v_type = 'ADJUSTMENT' OR (v_type = 'ANOMALY_RESOLUTION' AND NOT EXISTS (
+       SELECT 1 FROM anomaly_resolution r
+         JOIN journal_transaction s ON s.reverses_id = r.shortfall_tx_id
+        WHERE r.transaction_id = NEW.reverses_id)) THEN
+    RAISE EXCEPTION 'Une écriture manuelle ne se contre-passe pas' USING ERRCODE = 'CL001';
+  END IF;
+  -- Vente avec un manque : soldes de l'union (vente, comptes de pertes) pris d'avance dans l'ordre
+  -- d'account_id ; une résolution ne peut plus se valider entre cette écriture et son COMMIT.
+  IF v_type = 'PURCHASE' AND EXISTS (SELECT 1 FROM anomaly a
+                                      WHERE a.kind = 'OFFLINE_SHORTFALL'
+                                        AND a.transaction_id = NEW.reverses_id) THEN
+    -- Ordre d'une vente : terminal, bracelet, soldes. Les clés étrangères de l'insertion
+    -- demanderaient les deux premiers après les soldes : interblocage avec une vente en cours.
+    PERFORM 1 FROM device WHERE id = NEW.device_id FOR KEY SHARE;
+    PERFORM 1 FROM media WHERE id = NEW.media_id FOR KEY SHARE;
+    INSERT INTO account_balance (account_id, operator_id)
+      SELECT x.id, NEW.operator_id FROM account x
+       WHERE x.ledger_id = NEW.ledger_id AND x.purpose IN ('OPE_PERTES', 'ORG_PERTES')
+         AND NOT x.hot
+    ON CONFLICT (account_id) DO NOTHING;
+    PERFORM 1 FROM account_balance ab
+     WHERE ab.account_id IN (
+       SELECT p.account_id FROM posting p WHERE p.transaction_id = NEW.reverses_id
+       UNION
+       SELECT x.id FROM account x
+        WHERE x.ledger_id = NEW.ledger_id AND x.purpose IN ('OPE_PERTES', 'ORG_PERTES'))
+     ORDER BY ab.account_id FOR UPDATE;
+  END IF;
+  RETURN NEW;
 END $$;
 
 --
@@ -10831,6 +11873,29 @@ BEGIN
   END IF;
   RETURN NEW;
 END $$;
+
+--
+-- Name: media_blocked_before_sale(uuid, timestamp with time zone); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.media_blocked_before_sale(p_media uuid, p_at timestamp with time zone) RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+  WITH h AS (
+    SELECT 'M' AS src, at, to_status IN ('SUSPENDED', 'BLACKLISTED', 'REPLACED', 'RELEASED',
+                                         'RETIRED', 'DESTROYED') AS b
+      FROM media_status_history WHERE media_id = p_media
+    UNION ALL
+    SELECT 'L', s.at, s.to_status IN ('SUSPENDED', 'CLOSED')
+      FROM media_batch_status_history s JOIN media m ON m.batch_id = s.batch_id
+     WHERE m.id = p_media)
+  SELECT EXISTS (
+    SELECT 1 FROM h k
+     WHERE k.b AND k.at + interval '120 seconds' <= p_at
+       AND NOT EXISTS (SELECT 1 FROM h u
+                        WHERE u.src = k.src AND NOT u.b AND u.at > k.at AND u.at <= p_at))
+$$;
 
 --
 -- Name: media_event(uuid); Type: FUNCTION; Schema: public; Owner: -
@@ -12569,7 +13634,8 @@ BEGIN
   IF NOT FOUND THEN RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found'; END IF;
   INSERT INTO account (operator_id, ledger_id, code, family, purpose, owner_party_id, normal_side,
                        allow_negative, hot)
-  SELECT lg.operator_id, lg.id, psp_account_code(m), 'ASSET', 'PSP', lg.funds_holder_id, 'D', true, true
+  SELECT lg.operator_id, lg.id, psp_account_code(m), 'ASSET', 'PSP', lg.funds_holder_id, 'D',
+         false, true
     FROM unnest(ARRAY['WAVE','ORANGE_MONEY','CARD']) AS m
   ON CONFLICT (ledger_id, code) DO NOTHING;
 END $$;
@@ -12592,6 +13658,7 @@ DECLARE
   v_merchant uuid;
   v_session uuid;
   v_expires timestamptz;
+  v_now timestamptz;
 BEGIN
   IF v_operator IS NULL OR p_device IS NULL OR p_check IS NULL THEN
     RAISE EXCEPTION 'Ouverture de session refusée' USING ERRCODE = 'CL033';
@@ -12611,7 +13678,8 @@ BEGIN
   END IF;
   SELECT * INTO v FROM vendor x WHERE x.id = v_vendor AND x.operator_id = v_operator FOR UPDATE;
   IF NOT FOUND OR v.status <> 'ACTIVE' OR v.locked_at IS NOT NULL
-     OR v.merchant_id <> v_merchant OR v.pin_hash IS NULL THEN
+     OR v.merchant_id <> v_merchant OR v.pin_hash IS NULL
+     OR NOT vendor_allowed_at_pos(v.id, d.pos_id, 'infinity') THEN
     RAISE EXCEPTION 'Ouverture de session refusée' USING ERRCODE = 'CL033';
   END IF;
   SELECT * INTO c FROM vendor_pin_check k
@@ -12624,8 +13692,12 @@ BEGIN
   UPDATE vendor x SET failed_attempts = 0 WHERE x.id = v.id AND x.operator_id = v_operator;
   UPDATE vendor_session s SET closed_at = now(), closed_reason = 'REPLACED'
    WHERE s.device_id = d.id AND s.operator_id = v_operator AND s.closed_at IS NULL;
+  -- 0155 : heure de la transaction, sauf si une habilitation a changé après son début (ouverture
+  -- qui a attendu le verrou) : le jugement hors ligne « à l'ouverture » voit alors ce changement.
+  SELECT greatest(now(), max(greatest(a.granted_at, a.revoked_at))) INTO v_now
+    FROM vendor_pos_authorization a WHERE a.vendor_id = v.id AND a.operator_id = v_operator;
   INSERT INTO vendor_session (operator_id, vendor_id, device_id, opened_at, expires_at)
-  VALUES (v_operator, v.id, d.id, now(), now() + interval '12 hours')
+  VALUES (v_operator, v.id, d.id, v_now, v_now + interval '12 hours')
   RETURNING id, vendor_session.expires_at INTO v_session, v_expires;
   RETURN QUERY SELECT v_session, v.id, v.display_name, v_expires;
 END $$;
@@ -12671,6 +13743,43 @@ CREATE FUNCTION public.operator_payout_justification_for_platform(p_operator uui
 $$;
 
 --
+-- Name: operator_sms_account_policy_guard(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.operator_sms_account_policy_guard() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+  -- Jugé sur les droits de l'écrivain, jamais sur un réglage de session : qui ne lit pas la table du réglage n'est ni
+  -- la plateforme ni le propriétaire, donc écrit pour un prestataire.
+  v_operator boolean := NOT has_table_privilege(current_user, 'platform_sms_policy', 'SELECT');
+  v_new_secret boolean := TG_OP = 'INSERT';
+BEGIN
+  IF TG_OP = 'UPDATE' THEN v_new_secret := NEW.secret_sealed IS DISTINCT FROM OLD.secret_sealed; END IF;
+  IF v_new_secret THEN
+    NEW.secret_origin := CASE WHEN v_operator THEN 'OPERATOR' ELSE 'PLATFORM' END;
+  ELSE
+    NEW.secret_origin := OLD.secret_origin;
+  END IF;
+  IF v_operator THEN
+    IF NOT operator_sms_choice_lock() THEN
+      RAISE EXCEPTION 'Compte SMS : non autorisé par la plateforme' USING ERRCODE = 'CL041';
+    END IF;
+    IF NOT v_new_secret AND OLD.secret_sealed IS NOT NULL AND OLD.secret_origin = 'PLATFORM'
+       AND (NEW.provider, NEW.sender_id) IS DISTINCT FROM (OLD.provider, OLD.sender_id) THEN
+      RAISE EXCEPTION 'Compte SMS : un secret est exigé' USING ERRCODE = 'CL001';
+    END IF;
+  END IF;
+  IF NEW.active AND NEW.secret_origin = 'OPERATOR' THEN
+    IF (TG_OP = 'INSERT' OR NOT OLD.active) AND NOT operator_sms_choice_lock() THEN
+      RAISE EXCEPTION 'Compte SMS : non autorisé par la plateforme' USING ERRCODE = 'CL041';
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$;
+
+--
 -- Name: operator_sms_account_rate_guard(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -12686,6 +13795,47 @@ BEGIN
     END IF;
   END LOOP;
   RETURN NEW;
+END $$;
+
+--
+-- Name: operator_sms_choice_lock(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.operator_sms_choice_lock() RETURNS boolean
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+DECLARE v text;
+BEGIN
+  SELECT sms_operator_choice INTO v FROM platform_sms_policy WHERE singleton FOR SHARE;
+  RETURN coalesce(v = 'OPERATOR_CHOICE', false);
+END $$;
+
+--
+-- Name: operator_sms_choice_open(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.operator_sms_choice_open() RETURNS boolean
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+  SELECT coalesce((SELECT sms_operator_choice = 'OPERATOR_CHOICE' FROM platform_sms_policy), false)
+$$;
+
+--
+-- Name: operator_sms_secret_for_test(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.operator_sms_secret_for_test() RETURNS text
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+BEGIN
+  IF NOT operator_sms_choice_lock() THEN
+    RAISE EXCEPTION 'Compte SMS : non autorisé par la plateforme' USING ERRCODE = 'CL041';
+  END IF;
+  RETURN (SELECT secret_sealed FROM operator_sms_account
+           WHERE operator_id = nullif(current_setting('app.operator_id', true), '')::uuid);
 END $$;
 
 --
@@ -12757,13 +13907,17 @@ BEGIN
       ELSE job.recipient_phone := u.phone;
       END IF;
     ELSE
+      -- ADR-434, ADR-288 : le compte du prestataire s'il est actif (et, saisi par lui, seulement si la
+      -- plateforme l'autorise encore) ; sinon sms_account reste NULL : compte de la plateforme.
       SELECT * INTO sa FROM operator_sms_account WHERE operator_id = d.operator_id;
       IF u.phone IS NULL THEN v_skip := 'NO_RECIPIENT';
-      ELSIF NOT FOUND OR NOT sa.active OR sa.secret_sealed IS NULL THEN v_skip := 'NOT_CONFIGURED';
       ELSE
         job.recipient_phone := u.phone;
-        job.sms_account := jsonb_build_object('provider', sa.provider, 'sender_id', sa.sender_id,
-          'secret_sealed', sa.secret_sealed);
+        IF sa.operator_id IS NOT NULL AND sa.active AND sa.secret_sealed IS NOT NULL
+           AND (sa.secret_origin = 'PLATFORM' OR operator_sms_choice_open()) THEN
+          job.sms_account := jsonb_build_object('provider', sa.provider, 'sender_id', sa.sender_id,
+            'secret_sealed', sa.secret_sealed);
+        END IF;
       END IF;
     END IF;
     IF v_skip IS NOT NULL THEN
@@ -13036,7 +14190,6 @@ CREATE TABLE public.event (
     reversal_window_minutes integer DEFAULT 15 NOT NULL,
     local_retention_days integer DEFAULT 7 NOT NULL,
     contract_id uuid,
-    issuer text DEFAULT 'ORGANIZER'::text NOT NULL,
     funds_holder_party_id uuid,
     cash_partial_refund_enabled boolean DEFAULT false NOT NULL,
     other_payment_proof_threshold bigint DEFAULT 10000 NOT NULL,
@@ -13050,7 +14203,6 @@ CREATE TABLE public.event (
     CONSTRAINT event_funds_holder_party CHECK (((funds_holder = 'THIRD_PARTY'::text) = (funds_holder_party_id IS NOT NULL))),
     CONSTRAINT event_heartbeat_seconds_check CHECK (((heartbeat_seconds >= 30) AND (heartbeat_seconds <= 300))),
     CONSTRAINT event_identity_mode_check CHECK ((identity_mode = ANY (ARRAY['ANONYMOUS_ALLOWED'::text, 'ACCOUNT_REQUIRED'::text]))),
-    CONSTRAINT event_issuer CHECK ((issuer = ANY (ARRAY['ORGANIZER'::text, 'OPERATOR'::text]))),
     CONSTRAINT event_local_retention_days_check CHECK (((local_retention_days >= 7) AND (local_retention_days <= 30))),
     CONSTRAINT event_lost_media_policy_check CHECK ((lost_media_policy = ANY (ARRAY['END_OF_LIFE'::text, 'REACTIVATE'::text]))),
     CONSTRAINT event_online_connect_timeout_ms_check CHECK (((online_connect_timeout_ms >= 1000) AND (online_connect_timeout_ms <= 5000))),
@@ -13331,6 +14483,56 @@ CREATE FUNCTION public.ops_seals_since(p_window interval) RETURNS TABLE(kind tex
 $$;
 
 --
+-- Name: ops_terminate_long_transactions(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.ops_terminate_long_transactions() RETURNS TABLE(pid integer, usename text, application_name text, xact_seconds numeric, outcome text)
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+#variable_conflict use_column
+DECLARE
+  v_roles text[] := long_transaction_cut_roles();
+  v_owner text; v_missing text; v_problem text; s record;
+BEGIN
+  SELECT concat_ws(',',
+           CASE WHEN r.rolsuper THEN 'superuser' END,
+           CASE WHEN r.rolbypassrls THEN 'bypassrls' END,
+           CASE WHEN pg_has_role(current_user, 'pg_signal_backend', 'MEMBER')
+                THEN 'pg_signal_backend' END,
+           CASE WHEN EXISTS (
+             SELECT 1 FROM pg_class c
+              WHERE c.relkind IN ('r', 'p') AND c.relpersistence <> 't'
+                AND c.relnamespace NOT IN ('pg_catalog'::regnamespace,
+                                           'information_schema'::regnamespace)
+                AND pg_has_role(current_user, c.relowner, 'MEMBER')) THEN 'tables' END)
+    INTO v_owner FROM pg_roles r WHERE r.rolname = current_user;
+  SELECT string_agg(r.rolname::text, ',' ORDER BY r.rolname) INTO v_missing
+    FROM pg_roles r
+   WHERE r.rolname::text = ANY (v_roles) AND NOT pg_has_role(current_user, r.oid, 'USAGE');
+  IF cardinality(v_roles) = 0 THEN v_missing := 'long_transaction_cut_roles'; END IF;
+  v_problem := concat_ws(';', 'owner:' || nullif(v_owner, ''), 'membership:' || v_missing);
+  IF v_problem <> '' THEN
+    pid := NULL; usename := '?config'; application_name := v_problem;
+    xact_seconds := 0; outcome := 'CONFIG';
+    RETURN NEXT;
+    RETURN;
+  END IF;
+  PERFORM pg_stat_clear_snapshot();
+  FOR s IN SELECT * FROM long_transaction_candidates() LOOP
+    BEGIN
+      IF NOT cut_long_transaction(s.pid, s.backend_start, s.xact_start) THEN CONTINUE; END IF;
+      outcome := 'TERMINATED';
+    EXCEPTION WHEN insufficient_privilege THEN
+      outcome := 'REFUSED';
+    END;
+    pid := s.pid; usename := s.usename; application_name := s.application_name;
+    xact_seconds := s.xact_seconds;
+    RETURN NEXT;
+  END LOOP;
+END $$;
+
+--
 -- Name: ops_unmatched_statements(interval); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -13563,12 +14765,21 @@ CREATE FUNCTION public.other_payment_reversal_guard() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $$
-DECLARE v_loss uuid;
+DECLARE v_loss uuid; v_session uuid; v_status text;
 BEGIN
+  SELECT cash_session_id INTO v_session FROM other_payment
+   WHERE tx_id = NEW.reverses_id AND operator_id = NEW.operator_id;
+  IF NOT FOUND THEN RETURN NEW; END IF;
+  SELECT status INTO v_status FROM cash_session
+   WHERE cash_session_id = v_session AND operator_id = NEW.operator_id FOR SHARE;
   SELECT loss_tx_id INTO v_loss FROM other_payment
    WHERE tx_id = NEW.reverses_id AND operator_id = NEW.operator_id FOR UPDATE;
   IF v_loss IS NOT NULL THEN
     RAISE EXCEPTION 'Contre-passation refusée : achat déjà passé en perte' USING ERRCODE = 'CL082';
+  END IF;
+  IF v_status IS DISTINCT FROM 'OPEN' THEN
+    RAISE EXCEPTION 'Contre-passation refusée : session de caisse non ouverte'
+      USING ERRCODE = 'CL029';
   END IF;
   RETURN NEW;
 END $$;
@@ -13629,6 +14840,40 @@ CREATE FUNCTION public.party_kind_of(p uuid) RETURNS TABLE(kind public.party_kin
     AS $$ SELECT kind, operator_id FROM party WHERE id = p $$;
 
 --
+-- Name: party_parent_kind_guard(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.party_parent_kind_guard() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+BEGIN
+  IF NEW.kind = 'MERCHANT' AND NEW.parent_id IS NOT NULL THEN
+    -- FOR SHARE : une requalification concurrente du parent attend, ou est attendue puis relue.
+    -- Compatible avec lui-même : les créations simultanées ne s'attendent pas. Exige UPDATE sur
+    -- party, que cashless_app a déjà.
+    PERFORM 1 FROM party p
+     WHERE p.id = NEW.parent_id AND p.kind = 'ORGANIZER' AND p.operator_id = NEW.operator_id
+       FOR SHARE;
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'Hiérarchie : le parent doit être un organisateur du même prestataire'
+        USING ERRCODE = 'CL001';
+    END IF;
+  END IF;
+  -- Le même lien vu du parent : il ne change ni de nature ni de prestataire sous ses commerçants.
+  IF TG_OP = 'UPDATE' THEN
+    IF (NEW.kind <> OLD.kind OR NEW.operator_id IS DISTINCT FROM OLD.operator_id)
+       AND EXISTS (SELECT 1 FROM party c WHERE c.parent_id = NEW.id AND c.kind = 'MERCHANT'
+                      AND (NEW.kind <> 'ORGANIZER'
+                           OR c.operator_id IS DISTINCT FROM NEW.operator_id)) THEN
+      RAISE EXCEPTION 'Hiérarchie : des commerçants dépendent de cet organisateur'
+        USING ERRCODE = 'CL001';
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$;
+
+--
 -- Name: payment_request_for_token(uuid, bytea); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -13685,6 +14930,117 @@ CREATE FUNCTION public.payout_due_date(p_event uuid) RETURNS date
     LANGUAGE sql STABLE
     SET search_path TO 'public', 'pg_temp'
     AS $$ SELECT (payout_schedule(p_event)).due_date $$;
+
+--
+-- Name: payout_entry_commit(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.payout_entry_commit() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+  v_pending uuid; v_lines text[]; v_expected text[]; o payout%ROWTYPE;
+  v_n int; v_total bigint; v_status text; v_credit uuid; v_ok boolean;
+BEGIN
+  SELECT id INTO v_pending FROM account
+   WHERE ledger_id = NEW.ledger_id AND code = 'L-VERS-ENCOURS' AND purpose = 'PAYOUT_PENDING';
+
+  IF NEW.type = 'PAYOUT_INITIATED' THEN
+    -- Tous les ordres liés à l'écriture : un lot entier, ou le versement préparé par le système.
+    -- `bool_and` de conditions IS TRUE : une valeur absente refuse.
+    SELECT count(*), sum(x.amount), bool_and((
+             x.ledger_id = NEW.ledger_id AND x.operator_id = NEW.operator_id
+             AND x.approved_by <> x.initiated_by AND x.approved_by <> payout_system_actor()
+             AND NEW.created_by = x.initiated_by AND NEW.approved_by = x.approved_by
+             AND CASE WHEN x.prepared_by_system THEN x.initiated_by = payout_system_actor()
+                      ELSE x.initiated_by <> payout_system_actor()
+                           AND x.approval_request_id IS NOT NULL END) IS TRUE)
+      INTO v_n, v_total, v_ok
+      FROM payout x WHERE x.initiated_tx_id = NEW.id;
+    IF v_n = 0 OR v_ok IS NOT TRUE THEN
+      RAISE EXCEPTION 'Versement : écriture sans ordre concordant' USING ERRCODE = 'CL001';
+    END IF;
+    -- Lignes. Ordre d'un lot (redevance, compte légal) : une ligne exacte sur son compte d'origine.
+    -- Versement unique du prestataire (origine L-OPE-VERS) : les autres lignes, sur des comptes de
+    -- droits de parties autres que la plateforme, totalisent son montant. En cours : le total.
+    -- Lignes exactes et total du versement unique se recoupent (la somme d'une écriture est
+    -- nulle) : les deux restent écrits, l'un suffit.
+    WITH l AS (
+      SELECT p.account_id, p.amount FROM posting p WHERE p.transaction_id = NEW.id),
+    fixed AS (
+      SELECT x.origin_account_id AS account_id, x.amount FROM payout x
+        JOIN account a ON a.id = x.origin_account_id
+       WHERE x.initiated_tx_id = NEW.id AND a.code <> 'L-OPE-VERS'
+      UNION ALL SELECT v_pending, -v_total),
+    missing AS (SELECT * FROM fixed EXCEPT ALL SELECT * FROM l),
+    rest AS (SELECT * FROM l EXCEPT ALL SELECT * FROM fixed),
+    unique_part AS (
+      SELECT sum(x.amount) AS amount FROM payout x
+        JOIN account a ON a.id = x.origin_account_id
+       WHERE x.initiated_tx_id = NEW.id AND a.code = 'L-OPE-VERS')
+    SELECT NOT EXISTS (SELECT 1 FROM missing)
+       AND coalesce((SELECT sum(r.amount) FROM rest r), 0) = coalesce(u.amount, 0)
+       AND NOT EXISTS (
+             SELECT 1 FROM rest r
+              WHERE u.amount IS NULL
+                 OR NOT EXISTS (SELECT 1 FROM account a JOIN party pt ON pt.id = a.owner_party_id
+                                 WHERE a.id = r.account_id AND a.ledger_id = NEW.ledger_id
+                                   AND a.family = 'CLAIM' AND pt.kind <> 'PLATFORM'))
+      INTO v_ok FROM unique_part u;
+    IF v_ok IS NOT TRUE THEN
+      RAISE EXCEPTION 'Versement : lignes différentes de l''ordre' USING ERRCODE = 'CL001';
+    END IF;
+    RETURN NULL;
+  END IF;
+
+  -- Résultat : un seul ordre, au statut du même nom.
+  v_status := CASE NEW.type WHEN 'PAYOUT_CONFIRMED' THEN 'CONFIRMED' ELSE 'FAILED' END;
+  SELECT count(*) INTO v_n FROM payout x WHERE x.settled_tx_id = NEW.id;
+  SELECT * INTO o FROM payout x WHERE x.settled_tx_id = NEW.id LIMIT 1;
+  IF v_n <> 1 OR (
+       o.status = v_status AND o.ledger_id = NEW.ledger_id AND o.operator_id = NEW.operator_id
+       AND o.initiated_tx_id IS NOT NULL AND o.approved_by IS NOT NULL
+       AND o.result_kind = v_status AND o.confirmed_by <> o.result_entered_by
+       AND CASE v_status
+             WHEN 'CONFIRMED' THEN NEW.created_by = o.confirmed_by
+                  AND NEW.approved_by = CASE WHEN o.confirmed_by = o.approved_by
+                                             THEN o.initiated_by ELSE o.approved_by END
+             ELSE o.confirmed_by <> o.initiated_by AND o.confirmed_by <> o.approved_by
+                  AND NEW.created_by = o.initiated_by AND NEW.approved_by = o.confirmed_by
+           END) IS NOT TRUE THEN
+    RAISE EXCEPTION 'Versement : résultat sans ordre concordant' USING ERRCODE = 'CL001';
+  END IF;
+  IF v_status = 'CONFIRMED' THEN
+    SELECT id INTO v_credit FROM account
+     WHERE ledger_id = NEW.ledger_id
+       AND code = CASE o.method WHEN 'BANK_TRANSFER' THEN 'A-BANQUE' WHEN 'WAVE' THEN 'A-PSP-WAVE'
+                                WHEN 'ORANGE_MONEY' THEN 'A-PSP-OM' END;
+  ELSE
+    v_credit := o.origin_account_id;
+  END IF;
+  -- NULL (compte absent, lignes invisibles) : IS DISTINCT FROM refuse.
+  SELECT array_agg(p.account_id::text || '|' || p.amount ORDER BY p.amount)
+    INTO v_lines FROM posting p WHERE p.transaction_id = NEW.id;
+  v_expected := ARRAY[v_credit::text || '|' || (-o.amount), v_pending::text || '|' || o.amount];
+  IF v_credit IS NULL OR v_pending IS NULL OR v_lines IS DISTINCT FROM v_expected THEN
+    RAISE EXCEPTION 'Versement : lignes différentes de l''ordre' USING ERRCODE = 'CL001';
+  END IF;
+  RETURN NULL;
+END $$;
+
+--
+-- Name: payout_entry_defer(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.payout_entry_defer() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+BEGIN
+  SET CONSTRAINTS payout_entry_guard DEFERRED;
+  RETURN NEW;
+END $$;
 
 --
 -- Name: payout_no_delete(); Type: FUNCTION; Schema: public; Owner: -
@@ -13881,6 +15237,21 @@ CREATE FUNCTION public.platform_session() RETURNS boolean
 $$;
 
 --
+-- Name: platform_sms_policy_withdraw(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.platform_sms_policy_withdraw() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+BEGIN
+  PERFORM 1 FROM operator_sms_account ORDER BY operator_id FOR UPDATE;
+  UPDATE operator_sms_account SET active = false, updated_at = clock_timestamp(), updated_by = NEW.updated_by
+   WHERE active;
+  RETURN NULL;
+END $$;
+
+--
 -- Name: point_of_sale_guard(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -13897,6 +15268,27 @@ BEGIN
   END IF;
   IF length(btrim(NEW.name)) = 0 THEN
     RAISE EXCEPTION 'Point de vente : nom obligatoire' USING ERRCODE = 'CL001';
+  END IF;
+  RETURN NEW;
+END $$;
+
+--
+-- Name: point_of_sale_vendor_cap(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.point_of_sale_vendor_cap() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+  v_merchant uuid;
+BEGIN
+  SELECT merchant_id INTO v_merchant FROM merchant_participation WHERE id = NEW.participation_id;
+  PERFORM pg_advisory_xact_lock(hashtextextended('vendor_cap:' || v_merchant::text, 0));
+  IF (SELECT count(*) FROM vendor v
+       WHERE v.merchant_id = v_merchant AND v.status = 'ACTIVE' AND v.pos_access = 'ALL') > 100 THEN
+    RAISE EXCEPTION 'Au plus 100 vendeurs actifs habilités par point de vente'
+      USING ERRCODE = 'CL170';
   END IF;
   RETURN NEW;
 END $$;
@@ -13924,7 +15316,7 @@ END $$;
 CREATE FUNCTION public.post_transaction(p_ledger uuid, p_type text, p_key text, p_occurred timestamp with time zone, p_source text, p_lines jsonb, p_event uuid DEFAULT NULL::uuid, p_reverses uuid DEFAULT NULL::uuid, p_created_by uuid DEFAULT NULL::uuid, p_approved_by uuid DEFAULT NULL::uuid, p_config_version uuid DEFAULT NULL::uuid, p_device uuid DEFAULT NULL::uuid, p_media uuid DEFAULT NULL::uuid, p_metadata jsonb DEFAULT '{}'::jsonb) RETURNS uuid
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
-    AS $$
+    AS $_$
 -- Codes SQLSTATE propres (traduits un à un en ProblemCode par l'API, voir SPECIFICATION §5.7) :
 --   CL001 VALIDATION_FAILED   CL002 IDEMPOTENCY_KEY_REUSED   CL003 LEDGER_LOCKED   CL004 EVENT_CLOSING
 --   CL005 PERIOD_CLOSED       CL006 DEBIT_AUTHORITY_EDGE     CL007 INSUFFICIENT_FUNDS
@@ -13934,6 +15326,7 @@ DECLARE
   n int; s bigint; bad text; r record;
   v_conv uuid; v_net bigint; v_deb bigint; v_touch boolean; v_wal bigint; v_cash bigint;
   v_credit bigint; v_orig_type text; v_orig_net bigint; v_group_net bigint;
+  v_payout_pending boolean;                             -- 0164
 BEGIN
   PERFORM assert_tenant(tenant_of_ledger(p_ledger));   -- cloisonnement : l'objet doit appartenir au prestataire de la session
   -- Garde EDGE_SYNC (0060, liste d'autorisation sur la CONNEXION, voir l'en-tête de la migration) : échec fermé.
@@ -13944,6 +15337,16 @@ BEGIN
   -- par aucune source, à aucun statut du grand livre. Avant toute lecture de verrou et toute écriture.
   IF p_type IN ('WALLET_REFUND','BREAKAGE_REVERSAL') THEN
     RAISE EXCEPTION 'Type d''écriture retiré : % (ADR-302)', p_type USING ERRCODE = 'CL001';
+  END IF;
+  -- 0164 (ADR-448) : les clés des fonctions de versement, formes exactes, ne servent qu'au type
+  -- qu'elles écrivent. Avant toute insertion : la clé reste libre pour le vrai versement.
+  IF p_key ~ replace('^(payout-batch:U|payout:U:(validate|settle))$', 'U',
+       '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}') THEN
+    IF NOT (CASE WHEN p_key LIKE '%:settle'
+                 THEN p_type IN ('PAYOUT_CONFIRMED', 'PAYOUT_FAILED')
+                 ELSE p_type = 'PAYOUT_INITIATED' END) THEN
+      RAISE EXCEPTION 'Clé de versement réservée (type %)', p_type USING ERRCODE = 'CL001';
+    END IF;
   END IF;
   -- 1. Validation du contenu (avant tout verrou)
   SELECT count(*), coalesce(sum((l->>'amount')::bigint),0),
@@ -14012,11 +15415,20 @@ BEGIN
   END IF;
 
   -- 3b. Tous les comptes doivent appartenir au grand livre et être actifs
-  SELECT string_agg(l->>'account_id', ', ') INTO bad
+  SELECT string_agg(l->>'account_id', ', ') FILTER (WHERE a.id IS NULL),
+         coalesce(bool_or(a.purpose = 'PAYOUT_PENDING'), false)
+    INTO bad, v_payout_pending
     FROM jsonb_array_elements(p_lines) l
-    LEFT JOIN account a ON a.id = (l->>'account_id')::uuid AND a.ledger_id = p_ledger AND a.is_active
-   WHERE a.id IS NULL;
+    LEFT JOIN account a ON a.id = (l->>'account_id')::uuid AND a.ledger_id = p_ledger AND a.is_active;
   IF bad IS NOT NULL THEN RAISE EXCEPTION 'Compte inconnu, inactif ou d''un autre grand livre : %', bad USING ERRCODE = 'CL001'; END IF;
+  -- 0164 (ADR-448) : le compte des versements en cours est réservé aux écritures de versement,
+  -- quel que soit l'appelant ou la source. Même requête que le contrôle des comptes : aucune
+  -- lecture de plus pour une vente ou une recharge.
+  IF v_payout_pending
+     AND p_type NOT IN ('PAYOUT_INITIATED', 'PAYOUT_CONFIRMED', 'PAYOUT_FAILED') THEN
+    RAISE EXCEPTION 'Compte des versements en cours réservé aux écritures de versement (type %)',
+      p_type USING ERRCODE = 'CL001';
+  END IF;
 
   -- 4. Verrouillage des soldes dans un ordre stable (évite les interblocages)
   --    (les comptes "hot" sont exclus : ni cache, ni verrou)
@@ -14147,7 +15559,7 @@ BEGIN
   -- 7. Plafonds réglementaires sur les portefeuilles crédités (profil de législation du grand livre)
   PERFORM check_wallet_limits(p_ledger, tx, p_type, p_occurred);
   RETURN tx;
-END $$;
+END $_$;
 
 --
 -- Name: posting_cash_desk_guard(); Type: FUNCTION; Schema: public; Owner: -
@@ -14181,6 +15593,36 @@ BEGIN
       USING ERRCODE = 'CL029';
   END IF;
   RETURN NEW;
+END $$;
+
+--
+-- Name: posting_fee_rule_required(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.posting_fee_rule_required() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+DECLARE v_purpose text; v_type text;
+BEGIN
+  SELECT a.purpose INTO v_purpose FROM account a WHERE a.id = NEW.account_id;
+  IF v_purpose IS NULL
+     OR v_purpose NOT IN ('ORG_COM', 'ORG_FFEST', 'ORG_FPSP', 'OPE_FPSP', 'ORG_FPREST', 'PLT_REDEV')
+         THEN
+    RETURN NULL;
+  END IF;
+  SELECT t.type INTO v_type
+    FROM journal_transaction t
+    JOIN ledger l ON l.id = t.ledger_id AND l.scope_type = 'EVENT'
+    JOIN event e ON e.id = l.scope_id
+   WHERE t.id = NEW.transaction_id;
+  IF (v_type, v_purpose) IN (('PURCHASE', 'ORG_COM'), ('TOPUP', 'ORG_FFEST'), ('TOPUP', 'ORG_FPSP'),
+       ('TOPUP', 'OPE_FPSP'), ('ACTIVATION_FEE', 'ORG_FFEST'), ('OPERATOR_FEE', 'ORG_FPREST'),
+       ('PLATFORM_FEE', 'PLT_REDEV')) THEN
+    RAISE EXCEPTION 'Ligne de frais sans règle de frais (%, %)', v_type, v_purpose USING ERRCODE =
+        'CL001';
+  END IF;
+  RETURN NULL;
 END $$;
 
 --
@@ -14741,7 +16183,7 @@ CREATE TABLE public.psp_topup (
     CONSTRAINT psp_topup_customer_no_device CHECK (((requested_by_kind = 'DESK'::text) OR ((device_id IS NULL) AND (person_id IS NULL)))),
     CONSTRAINT psp_topup_desk_actor CHECK (((requested_by_kind = 'DESK'::text) = ((device_id IS NOT NULL) AND (person_id IS NOT NULL)))),
     CONSTRAINT psp_topup_expires CHECK ((expires_at > created_at)),
-    CONSTRAINT psp_topup_failure_reason CHECK (((failure_reason IS NULL) OR (failure_reason = ANY (ARRAY['THREE_DS'::text, 'NO_FINGERPRINT'::text, 'CARD_DAILY_LIMIT'::text, 'LEDGER_STATUS'::text, 'WALLET_LIMIT'::text, 'MONTHLY_LIMIT'::text, 'WALLET_BLOCKED'::text, 'PERIOD_CLOSED'::text, 'DEBIT_AUTHORITY_EDGE'::text, 'FEES_EXCEED_AMOUNT'::text, 'ACCOUNT_INACTIVE'::text, 'PSP_FAILED'::text, 'EXPIRED'::text, 'CANCELLED'::text])))),
+    CONSTRAINT psp_topup_failure_reason CHECK (((failure_reason IS NULL) OR (failure_reason = ANY (ARRAY['THREE_DS'::text, 'NO_FINGERPRINT'::text, 'CARD_DAILY_LIMIT'::text, 'LEDGER_STATUS'::text, 'WALLET_LIMIT'::text, 'MONTHLY_LIMIT'::text, 'WALLET_BLOCKED'::text, 'PERIOD_CLOSED'::text, 'DEBIT_AUTHORITY_EDGE'::text, 'FEES_EXCEED_AMOUNT'::text, 'ACCOUNT_INACTIVE'::text, 'PSP_FAILED'::text, 'EXPIRED'::text, 'CANCELLED'::text, 'BELOW_MINIMUM'::text])))),
     CONSTRAINT psp_topup_failure_reason_presence CHECK (((status = ANY (ARRAY['PENDING'::text, 'SUCCEEDED'::text])) = (failure_reason IS NULL))),
     CONSTRAINT psp_topup_fee CHECK (((fee_amount IS NULL) OR ((fee_amount >= 0) AND (fee_amount < amount)))),
     CONSTRAINT psp_topup_fee_only_credited CHECK (((status = 'SUCCEEDED'::text) OR (fee_amount IS NULL))),
@@ -15132,6 +16574,29 @@ BEGIN
 END $$;
 
 --
+-- Name: purge_rejected_webhook_bodies(integer); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.purge_rejected_webhook_bodies(p_limit integer) RETURNS integer
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+DECLARE v_count integer;
+BEGIN
+  IF p_limit IS NULL OR p_limit NOT BETWEEN 1 AND 5000 THEN
+    RAISE EXCEPTION 'Purge des notifications refusées : lot de 1 à 5000' USING ERRCODE = 'CL001';
+  END IF;
+  DELETE FROM psp_rejected_body b
+   WHERE b.id IN (SELECT o.id FROM psp_rejected_body o
+                   WHERE o.expires_at <= clock_timestamp()
+                   ORDER BY o.expires_at LIMIT p_limit FOR UPDATE SKIP LOCKED);
+  GET DIAGNOSTICS v_count = ROW_COUNT;
+  DELETE FROM psp_rejected_body_quota q
+   WHERE q.day < (clock_timestamp() AT TIME ZONE 'UTC')::date - 1;
+  RETURN v_count;
+END $$;
+
+--
 -- Name: read_psp_event_body(uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -15247,6 +16712,100 @@ BEGIN
    WHERE o.tx_id = NEW.matched_tx_id AND o.operator_id = NEW.operator_id
      AND r.other_payment_id = o.id AND r.purge_after IS NULL;
   RETURN NULL;
+END $$;
+
+--
+-- Name: record_anomaly_resolution(uuid, uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.record_anomaly_resolution(p_anomaly uuid, p_approval_request uuid, p_transaction uuid DEFAULT NULL::uuid) RETURNS uuid
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+  v_operator uuid := nullif(current_setting('app.operator_id', true), '')::uuid;
+  a anomaly%ROWTYPE; ar approval_request%ROWTYPE;
+  v_plan jsonb; v_fault boolean; v_reason text; v_expected text[]; v_written text[]; v_id uuid;
+BEGIN
+  PERFORM assert_tenant(v_operator);
+  PERFORM anomaly_resolution_lock(p_anomaly);
+  SELECT * INTO a FROM anomaly WHERE id = p_anomaly AND operator_id = v_operator FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Anomalie introuvable' USING ERRCODE = 'CL066';
+  END IF;
+  IF a.status <> 'OPEN' THEN
+    RAISE EXCEPTION 'Anomalie déjà traitée' USING ERRCODE = 'CL068';
+  END IF;
+
+  SELECT * INTO ar FROM approval_request
+   WHERE id = p_approval_request AND operator_id = v_operator FOR UPDATE;
+  v_reason := btrim(ar.payload ->> 'reason');
+  IF ar.id IS NULL OR ar.status <> 'APPROVED' OR ar.target_id IS DISTINCT FROM a.id
+     OR ar.action <> (CASE WHEN a.kind = 'OFFLINE_SHORTFALL' THEN 'ANOMALY_RESOLUTION'
+                           ELSE 'ADJUSTMENT' END)
+     OR ar.decided_by IS NULL OR ar.decided_by = ar.requested_by
+     OR jsonb_typeof(ar.payload -> 'reason') IS DISTINCT FROM 'string'
+     OR v_reason IS NULL OR char_length(v_reason) NOT BETWEEN 1 AND 500
+     OR coalesce(jsonb_typeof(ar.payload -> 'software_fault'), 'boolean') <> 'boolean' THEN
+    RAISE EXCEPTION 'Résolution : la demande ne correspond pas' USING ERRCODE = 'CL023';
+  END IF;
+  IF (SELECT count(DISTINCT u.id) FROM app_user u
+        JOIN role_assignment ra ON ra.user_id = u.id
+       WHERE u.id IN (ar.requested_by, ar.decided_by) AND u.status = 'ACTIVE'
+         AND u.operator_id = v_operator AND ra.operator_id = v_operator
+         AND ra.role = 'OPERATOR_ADMIN' AND ra.revoked_at IS NULL) <> 2 THEN
+    RAISE EXCEPTION 'Résolution : deux administrateurs du prestataire exigés'
+      USING ERRCODE = 'CL023';
+  END IF;
+
+  v_fault := coalesce((ar.payload ->> 'software_fault')::boolean, false);
+  v_plan := anomaly_resolution_compute(a.id, v_fault, p_transaction, true);
+
+  IF jsonb_array_length(v_plan -> 'lines') = 0 THEN
+    IF p_transaction IS NOT NULL THEN
+      RAISE EXCEPTION 'Résolution : perte au commerçant, aucune écriture' USING ERRCODE = 'CL001';
+    END IF;
+  ELSE
+    PERFORM 1 FROM journal_transaction t
+     WHERE t.id = p_transaction AND t.ledger_id = a.ledger_id AND t.type = v_plan ->> 'type'
+       AND t.source = 'BACKOFFICE' AND t.idempotency_key = v_plan ->> 'idempotency_key'
+       AND t.event_id = (v_plan ->> 'event_id')::uuid AND t.reverses_id IS NULL
+       AND t.created_by = ar.requested_by AND t.approved_by = ar.decided_by
+       AND t.metadata ->> 'anomaly_id' = a.id::text
+       AND t.metadata ->> 'approval_request_id' = ar.id::text;
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'Résolution : l''écriture ne correspond pas' USING ERRCODE = 'CL001';
+    END IF;
+    -- Lignes exactement celles du calcul : comptes, montants, règle de frais.
+    SELECT array_agg(k ORDER BY k) INTO v_expected FROM (
+      SELECT concat_ws('|', l ->> 'account_id', l ->> 'amount', l ->> 'fee_rule_id') AS k
+        FROM jsonb_array_elements(v_plan -> 'lines') l) x;
+    SELECT array_agg(k ORDER BY k) INTO v_written FROM (
+      SELECT concat_ws('|', p.account_id, p.amount, p.fee_rule_id) AS k
+        FROM posting p WHERE p.transaction_id = p_transaction) x;
+    IF v_written IS DISTINCT FROM v_expected THEN
+      RAISE EXCEPTION 'Résolution : lignes différentes du montant ou des comptes de l''anomalie'
+        USING ERRCODE = 'CL001';
+    END IF;
+  END IF;
+
+  BEGIN
+    INSERT INTO anomaly_resolution (operator_id, ledger_id, anomaly_id, approval_request_id,
+      transaction_id, form, amount, debited_party, wallet_debit, software_fault, device_id, seq,
+      shortfall_tx_id, created_by, approved_by)
+    VALUES (v_operator, a.ledger_id, a.id, ar.id, p_transaction, v_plan ->> 'form', a.amount,
+      v_plan ->> 'debited_party', (v_plan ->> 'wallet_debit')::bigint,
+      v_fault AND v_plan ->> 'form' = 'INDEMNITY', a.device_id, a.seq,
+      CASE WHEN v_plan ->> 'form' = 'SHORTFALL' THEN a.transaction_id END,
+      ar.requested_by, ar.decided_by)
+    RETURNING id INTO v_id;
+  EXCEPTION WHEN unique_violation THEN
+    RAISE EXCEPTION 'Résolution : anomalie, demande ou opération déjà résolue'
+      USING ERRCODE = 'CL068';
+  END;
+  UPDATE anomaly SET status = 'RESOLVED', resolution_tx_id = p_transaction WHERE id = a.id;
+  PERFORM compensate_resolution(v_id); -- ADR-444
+  RETURN v_id;
 END $$;
 
 --
@@ -15728,6 +17287,55 @@ BEGIN
 END $$;
 
 --
+-- Name: record_offline_operation_fact(uuid, bigint, bigint, bytea, bytea, bigint, timestamp with time zone, bytea); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.record_offline_operation_fact(p_batch uuid, p_seq bigint, p_amount bigint, p_token_hash bytea DEFAULT NULL::bytea, p_uid bytea DEFAULT NULL::bytea, p_counter bigint DEFAULT NULL::bigint, p_occurred timestamp with time zone DEFAULT NULL::timestamp with time zone, p_signature bytea DEFAULT NULL::bytea) RETURNS uuid
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+  b offline_batch%ROWTYPE; m media%ROWTYPE; v_result text;
+BEGIN
+  SELECT * INTO b FROM offline_batch WHERE id = p_batch;
+  PERFORM assert_tenant(b.operator_id);
+  -- Trace écrite par cette transaction : aucune opération ancienne ne reçoit un montant après coup.
+  PERFORM 1 FROM device_seq_registry r
+   WHERE r.device_id = b.device_id AND r.seq = p_seq AND r.batch_id = b.id
+     AND r.channel = 'BATCH' AND r.outcome = 'REJECTED'
+     AND r.recorded_xid = pg_current_xact_id()
+     -- Jamais après le résultat écrit de l'opération (écrit après les faits).
+     AND NOT EXISTS (SELECT 1 FROM offline_op_result o WHERE o.batch_id = b.id AND o.seq = p_seq);
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Faits d''opération : aucune vente refusée à l''instant sous ce numéro'
+      USING ERRCODE = 'CL001';
+  END IF;
+  IF p_token_hash IS NOT NULL THEN
+    SELECT t.result INTO v_result FROM register_tap(b.operator_id, p_token_hash, p_uid, p_counter,
+      p_occurred, b.device_id, 'OFFLINE', NULL, NULL, p_signature) t;
+    SELECT * INTO m FROM media WHERE operator_id = b.operator_id AND token_hash = p_token_hash;
+    IF NOT FOUND THEN
+      SELECT m2.* INTO m FROM media_identity_history h JOIN media m2 ON m2.id = h.media_id
+       WHERE h.operator_id = b.operator_id AND h.token_hash = p_token_hash LIMIT 1;
+    END IF;
+    -- register_tap répond sans comparer l'UID ni la signature pour un bracelet remplacé ou
+    -- retiré : comparés ici.
+    IF m.id IS NOT NULL AND v_result NOT IN ('CLONE_SUSPECTED', 'UID_MISMATCH',
+                                             'SIGNATURE_MISMATCH') THEN
+      IF m.nfc_uid IS NOT NULL AND m.nfc_uid IS DISTINCT FROM p_uid THEN
+        v_result := 'UID_MISMATCH';
+      ELSIF p_signature IS NOT NULL AND m.originality_sig_sha256 IS NOT NULL
+            AND sha256(p_signature) <> m.originality_sig_sha256 THEN
+        v_result := 'SIGNATURE_MISMATCH';
+      END IF;
+    END IF;
+  END IF;
+  INSERT INTO offline_operation_fact (device_id, seq, operator_id, amount, media_id, tap_result)
+  VALUES (b.device_id, p_seq, b.operator_id, p_amount, m.id, v_result);
+  RETURN m.id;
+END $$;
+
+--
 -- Name: record_offline_retry(uuid, bigint, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -16046,6 +17654,34 @@ BEGIN
     RAISE EXCEPTION 'Virement PSP : demande ou écriture déjà enregistrée' USING ERRCODE = 'CL104';
   END;
   RETURN v_id;
+END $$;
+
+--
+-- Name: record_rejected_body_drops(uuid, integer); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.record_rejected_body_drops(p_config uuid, p_count integer) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+  v_key uuid := '00000000-0000-0000-0000-000000000000';
+  v_cfg uuid;
+  v_operator uuid;
+BEGIN
+  IF p_count IS NULL OR p_count NOT BETWEEN 1 AND 1000000 THEN
+    RAISE EXCEPTION 'Contenus abandonnés : nombre de 1 à 1000000' USING ERRCODE = 'CL001';
+  END IF;
+  IF p_config IS NOT NULL THEN
+    SELECT c.psp_configuration_id, c.operator_id INTO v_cfg, v_operator
+      FROM psp_configuration c WHERE c.psp_configuration_id = p_config;
+    IF v_cfg IS NOT NULL THEN v_key := v_cfg; END IF;
+  END IF;
+  INSERT INTO psp_webhook_rejection AS r
+    (config_key, psp_configuration_id, operator_id, reason, minute, count)
+  VALUES (v_key, v_cfg, v_operator, 'BODY_DROPPED', date_trunc('minute', clock_timestamp()),
+          p_count)
+  ON CONFLICT (config_key, reason, minute) DO UPDATE SET count = r.count + excluded.count;
 END $$;
 
 --
@@ -16402,6 +18038,7 @@ BEGIN
    ORDER BY (status = 'OPEN') DESC, created_at, id LIMIT 1
    FOR UPDATE;
   IF NOT FOUND THEN RETURN; END IF;
+  IF EXISTS (SELECT 1 FROM anomaly_resolution r WHERE r.anomaly_id = a.id) THEN RETURN; END IF;
 
   -- Rejeu de la même annulation : aucun second effet
   IF EXISTS (SELECT 1 FROM jsonb_array_elements(coalesce(a.detail -> 'reductions', '[]'::jsonb)) e
@@ -16975,11 +18612,17 @@ BEGIN
   -- Pas d'activation : ni contrôle du mode d'activation, ni préchargement, ni écriture comptable (SPEC §6.1, §7.8)
   IF n.status = 'PERSONALIZED' THEN UPDATE media SET status = 'ISSUED' WHERE id = p_new; END IF;
   UPDATE media SET wallet_id = o.wallet_id, status = 'ACTIVE' WHERE id = p_new;
-  INSERT INTO media_assignment (operator_id, media_id, wallet_id, currency, token_hash)
-  SELECT operator_id, id, o.wallet_id, wallet_currency(o.wallet_id), token_hash FROM media WHERE id = p_new;
+  -- Un bracelet qui rejoint un portefeuille passe par son verrou d'activation.
+  PERFORM pg_advisory_xact_lock(hashtextextended('activation:' || o.wallet_id, 0));
+  INSERT INTO media_assignment (operator_id, media_id, wallet_id, currency, token_hash, activation_settled_at)
+  SELECT operator_id, id, o.wallet_id, wallet_currency(o.wallet_id), token_hash,
+         (SELECT a.activation_settled_at FROM media_assignment a
+           WHERE a.media_id = p_old AND a.wallet_id = o.wallet_id AND a.released_at IS NULL)
+    FROM media WHERE id = p_new;
   -- Les portefeuilles des autres devises suivent aussi le nouveau bracelet
-  INSERT INTO media_assignment (operator_id, media_id, wallet_id, currency, token_hash)
-  SELECT a.operator_id, p_new, a.wallet_id, a.currency, (SELECT token_hash FROM media WHERE id = p_new)
+  INSERT INTO media_assignment (operator_id, media_id, wallet_id, currency, token_hash, activation_settled_at)
+  SELECT a.operator_id, p_new, a.wallet_id, a.currency, (SELECT token_hash FROM media WHERE id = p_new),
+         a.activation_settled_at
     FROM media_assignment a WHERE a.media_id = p_old AND a.released_at IS NULL AND a.wallet_id <> o.wallet_id;
   UPDATE media_assignment SET released_at = now(), release_reason = 'REPLACED'
    WHERE media_id = p_old AND released_at IS NULL;
@@ -17260,37 +18903,47 @@ BEGIN
 END $$;
 
 --
--- Name: revoke_kyc_verification(uuid, uuid, text); Type: FUNCTION; Schema: public; Owner: -
+-- Name: revoke_kyc_verification(uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
-CREATE FUNCTION public.revoke_kyc_verification(p_id uuid, p_by uuid, p_reason text) RETURNS public.kyc_verification
+CREATE FUNCTION public.revoke_kyc_verification(p_id uuid, p_approval_request uuid) RETURNS public.kyc_verification
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path TO 'public', 'pg_temp'
     AS $$
 DECLARE
   v_operator uuid := nullif(current_setting('app.operator_id', true), '')::uuid;
-  r kyc_verification%ROWTYPE;
+  r kyc_verification%ROWTYPE; ar approval_request%ROWTYPE; v_reason text;
 BEGIN
   IF v_operator IS NULL THEN
     RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found';
   END IF;
-  IF p_by IS NULL THEN
-    RAISE EXCEPTION 'Révocation : auteur absent' USING ERRCODE = 'CL001';
+  IF p_approval_request IS NULL THEN
+    RAISE EXCEPTION 'Révocation : demande approuvée exigée' USING ERRCODE = 'CL001';
   END IF;
   SELECT * INTO r FROM kyc_verification
    WHERE id = p_id AND operator_id = v_operator FOR UPDATE;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found';
   END IF;
-  IF p_reason IS NULL OR length(btrim(p_reason)) < 10 THEN
+  -- Pendant l'exécution la demande est APPROVED (l'API la passe EXECUTED ensuite).
+  SELECT * INTO ar FROM approval_request
+   WHERE id = p_approval_request AND operator_id = v_operator FOR UPDATE;
+  IF NOT FOUND OR ar.action <> 'KYC_REVOCATION' OR ar.status <> 'APPROVED'
+     OR ar.target_id IS DISTINCT FROM p_id
+     OR lower(ar.payload->>'kyc_verification_id') IS DISTINCT FROM p_id::text
+     OR ar.decided_by IS NULL OR ar.decided_by = ar.requested_by THEN
+    RAISE EXCEPTION 'Révocation : la demande ne correspond pas' USING ERRCODE = 'CL023';
+  END IF;
+  v_reason := btrim(ar.payload->>'reason');
+  IF v_reason IS NULL OR length(v_reason) < 10 THEN
     RAISE EXCEPTION 'Révocation : motif de 10 caractères au moins exigé' USING ERRCODE = 'CL062';
   END IF;
   IF r.status = 'REVOKED' THEN
     RAISE EXCEPTION 'Révocation : identification déjà révoquée' USING ERRCODE = 'CL063';
   END IF;
   UPDATE kyc_verification
-     SET status = 'REVOKED', revoked_at = clock_timestamp(), revoked_by = p_by,
-         revoked_reason = btrim(p_reason)
+     SET status = 'REVOKED', revoked_at = clock_timestamp(), revoked_by = ar.requested_by,
+         revoked_reason = v_reason
    WHERE id = p_id AND operator_id = v_operator
   RETURNING * INTO r;
   RETURN r;
@@ -18519,6 +20172,7 @@ BEGIN
     RAISE EXCEPTION 'Réglage : valeur strictement positive obligatoire' USING ERRCODE = 'CL001';
   END IF;
   IF p_key IS NULL OR NOT (p_key ~ '^(replay_max_per_sale|replay_max_per_terminal_hour|replay_max_per_cash_topup)(\.[A-Z]{3})?$'
+                           OR p_key ~ '^anomaly_settlement_max\.[A-Z]{3}$'
                            OR p_key IN ('pack_delay_seconds', 'desk_debt_writeoff_delay_days')) THEN
     RAISE EXCEPTION 'Réglage : clé inconnue' USING ERRCODE = 'CL001';
   END IF;
@@ -18851,6 +20505,60 @@ BEGIN
 END $_$;
 
 --
+-- Name: set_vendor_pos_access(uuid, text, uuid[], uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.set_vendor_pos_access(p_vendor uuid, p_access text, p_pos_ids uuid[], p_actor uuid) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+  v_operator uuid := nullif(current_setting('app.operator_id', true), '')::uuid;
+  v vendor%ROWTYPE;
+  v_ids uuid[] := coalesce(p_pos_ids, '{}');
+  v_now timestamptz;
+  v_before uuid[];
+BEGIN
+  IF v_operator IS NULL OR p_vendor IS NULL THEN
+    RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found';
+  END IF;
+  PERFORM vendor_cap_lock(x.merchant_id) FROM vendor x
+    WHERE x.id = p_vendor AND x.operator_id = v_operator;
+  SELECT * INTO v FROM vendor x WHERE x.id = p_vendor AND x.operator_id = v_operator FOR UPDATE;
+  IF NOT FOUND OR p_actor IS NULL
+     OR NOT vendor_admin_allowed(v_operator, v.merchant_id, p_actor) THEN
+    RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found';
+  END IF;
+  IF p_access IS NULL OR p_access NOT IN ('ALL', 'SELECTED')
+     OR (p_access = 'ALL' AND cardinality(v_ids) <> 0)
+     OR (p_access = 'SELECTED' AND (cardinality(v_ids) NOT BETWEEN 1 AND 100
+          OR (SELECT count(DISTINCT x) FROM unnest(v_ids) x) <> cardinality(v_ids))) THEN
+    RAISE EXCEPTION 'Habilitation : ALL sans liste, ou SELECTED avec 1 à 100 points de vente'
+      USING ERRCODE = 'CL001';
+  END IF;
+  IF (SELECT count(*) FROM point_of_sale p
+        JOIN merchant_participation mp ON mp.id = p.participation_id
+       WHERE p.id = ANY (v_ids) AND p.operator_id = v_operator AND mp.operator_id = v_operator
+         AND mp.merchant_id = v.merchant_id) <> cardinality(v_ids) THEN
+    RAISE EXCEPTION 'Habilitation : point de vente inconnu pour ce commerçant'
+      USING ERRCODE = 'CL001';
+  END IF;
+  v_before := vendor_counted_pos(v.id);
+  v_now := clock_timestamp();
+  UPDATE vendor_pos_authorization a SET revoked_at = v_now, revoked_by = p_actor
+   WHERE a.vendor_id = v.id AND a.operator_id = v_operator AND a.revoked_at IS NULL
+     AND NOT a.pos_id = ANY (v_ids);
+  INSERT INTO vendor_pos_authorization (operator_id, vendor_id, pos_id, granted_by, granted_at)
+  SELECT v_operator, v.id, x, p_actor, v_now FROM unnest(v_ids) x
+   WHERE NOT EXISTS (SELECT 1 FROM vendor_pos_authorization a
+                      WHERE a.vendor_id = v.id AND a.pos_id = x AND a.revoked_at IS NULL);
+  UPDATE vendor x SET pos_access = p_access, updated_at = now()
+   WHERE x.id = v.id AND x.operator_id = v_operator;
+  PERFORM assert_vendor_cap(v.merchant_id, ARRAY(
+    SELECT unnest(vendor_counted_pos(v.id)) EXCEPT SELECT unnest(v_before)));
+END $$;
+
+--
 -- Name: set_vendor_status(uuid, text, uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -18868,6 +20576,9 @@ BEGIN
   IF p_status IS NULL OR p_status NOT IN ('ACTIVE','DISABLED') THEN
     RAISE EXCEPTION 'Statut de vendeur inconnu' USING ERRCODE = 'CL001';
   END IF;
+  -- 0155 : verrou du commerçant avant celui du vendeur (même ordre partout).
+  PERFORM vendor_cap_lock(x.merchant_id) FROM vendor x
+    WHERE x.id = p_vendor AND x.operator_id = v_operator;
   SELECT * INTO v FROM vendor WHERE id = p_vendor AND operator_id = v_operator FOR UPDATE;
   IF NOT FOUND THEN RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found'; END IF;
   IF p_actor IS NULL OR NOT vendor_admin_allowed(v_operator, v.merchant_id, p_actor) THEN
@@ -18878,12 +20589,30 @@ BEGIN
   END IF;
   UPDATE vendor SET status = p_status, updated_at = now()
    WHERE id = v.id AND operator_id = v_operator;
+  IF p_status = 'ACTIVE' THEN
+    PERFORM assert_vendor_cap(v.merchant_id, vendor_counted_pos(v.id));
+  END IF;
   IF p_status = 'DISABLED' THEN
     DELETE FROM vendor_pin_check
      WHERE vendor_id = v.id AND operator_id = v_operator AND used_at IS NULL;
     UPDATE vendor_session SET closed_at = now(), closed_reason = 'VENDOR_DISABLED'
      WHERE vendor_id = v.id AND operator_id = v_operator AND closed_at IS NULL;
   END IF;
+END $$;
+
+--
+-- Name: settle_activation(uuid, uuid[]); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.settle_activation(p_wallet uuid, p_media uuid[]) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+BEGIN
+  PERFORM assert_tenant(tenant_of_wallet(p_wallet));
+  UPDATE media_assignment SET activation_settled_at = clock_timestamp()
+   WHERE wallet_id = p_wallet AND media_id = ANY (p_media)
+     AND released_at IS NULL AND activation_settled_at IS NULL;
 END $$;
 
 --
@@ -19907,7 +21636,41 @@ BEGIN
                         AND status = 'RETIRED') THEN
     RETURN 'la clé n''est pas retirée';
   END IF;
+  -- Clé déjà désactivée dans le service de clés : reste la destruction, irréversible. Aucune tant
+  -- qu'un bracelet ou un lot en service dépend de cette clé, ou d'un autre index qui la désigne.
+  -- Ce motif, rendu après tous les contrôles d'approbation, est le seul que l'exécutant reporte.
+  IF j.kind = 'DISABLE_KMS_KEY'
+     AND EXISTS (
+       SELECT 1
+         FROM tag_key k
+         JOIN tag_key o ON o.operator_id = k.operator_id AND o.kms_key_ref = k.kms_key_ref
+        WHERE k.operator_id = v_operator AND k.key_index = j.key_index
+          AND k.kms_disabled_at IS NOT NULL
+          AND (o.status <> 'RETIRED'
+               OR EXISTS (SELECT 1 FROM media m
+                           WHERE m.operator_id = o.operator_id AND m.key_index = o.key_index
+                             AND m.status NOT IN ('RETIRED','REPLACED','DESTROYED'))
+               OR EXISTS (SELECT 1 FROM media_batch b
+                           WHERE b.operator_id = o.operator_id AND b.key_index = o.key_index
+                             AND b.status <> 'CLOSED'))) THEN
+    RETURN 'destruction de la clé reportée : un bracelet ou un lot en service en dépend';
+  END IF;
   RETURN NULL;
+END $$;
+
+--
+-- Name: tag_key_reserve_ref(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.tag_key_reserve_ref() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+BEGIN
+  INSERT INTO tag_key_ref_owner (kms_key_ref, operator_id)
+  VALUES (NEW.kms_key_ref, NEW.operator_id)
+  ON CONFLICT DO NOTHING;
+  RETURN NEW;
 END $$;
 
 --
@@ -19927,8 +21690,7 @@ BEGIN
   IF (d.b).deposit_mode = 'FROM_BALANCE' THEN
     -- seul le solde PAYÉ peut financer une caution (les crédits offerts ne sont pas de l'argent du détenteur)
     IF coalesce(-(SELECT balance FROM account_balance WHERE account_id = d.acc_wallet), 0) < (d.b).deposit_amount THEN
-      UPDATE media SET deposit_status = 'DUE' WHERE id = p_media;
-      RETURN 'DUE';
+      RETURN CASE WHEN (d.m).deposit_status = 'DUE' THEN 'DUE' ELSE 'NONE' END;
     END IF;
     debit_acc := d.acc_wallet;
   ELSE
@@ -20581,6 +22343,41 @@ CREATE FUNCTION public.vendor_admin_allowed(p_operator uuid, p_merchant uuid, p_
 $$;
 
 --
+-- Name: vendor_allowed_at_pos(uuid, uuid, timestamp with time zone); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.vendor_allowed_at_pos(p_vendor uuid, p_pos uuid, p_at timestamp with time zone) RETURNS boolean
+    LANGUAGE sql STABLE
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+  SELECT p_at IS NOT NULL AND EXISTS (
+    SELECT 1
+      FROM vendor v
+      JOIN point_of_sale p ON p.id = p_pos AND p.operator_id = v.operator_id
+      JOIN merchant_participation mp
+        ON mp.id = p.participation_id AND mp.merchant_id = v.merchant_id
+     WHERE v.id = p_vendor
+       AND v.operator_id = nullif(current_setting('app.operator_id', true), '')::uuid
+       AND (NOT EXISTS (SELECT 1 FROM vendor_pos_authorization a
+                         WHERE a.vendor_id = v.id AND a.granted_at <= p_at
+                           AND (a.revoked_at IS NULL OR a.revoked_at > p_at))
+            OR EXISTS (SELECT 1 FROM vendor_pos_authorization a
+                        WHERE a.vendor_id = v.id AND a.pos_id = p.id AND a.granted_at <= p_at
+                          AND (a.revoked_at IS NULL OR a.revoked_at > p_at))))
+$$;
+
+--
+-- Name: vendor_cap_lock(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.vendor_cap_lock(p_merchant uuid) RETURNS void
+    LANGUAGE sql
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+  SELECT pg_advisory_xact_lock(hashtextextended('vendor_cap:' || p_merchant::text, 0))
+$$;
+
+--
 -- Name: vendor_change_pin(uuid, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -20678,6 +22475,65 @@ BEGIN
   VALUES (v_op, v.id, p_hmac, v_exp, p_actor);
   RETURN v_exp;
 END $_$;
+
+--
+-- Name: vendor_counted_pos(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.vendor_counted_pos(p_vendor uuid) RETURNS uuid[]
+    LANGUAGE sql STABLE
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+  SELECT coalesce(array_agg(p.id), '{}')
+    FROM vendor v
+    JOIN merchant_participation mp ON mp.merchant_id = v.merchant_id
+    JOIN point_of_sale p ON p.participation_id = mp.id
+   WHERE v.id = p_vendor AND v.status = 'ACTIVE'
+     AND (v.pos_access = 'ALL' OR EXISTS (
+       SELECT 1 FROM vendor_pos_authorization a
+        WHERE a.vendor_id = v.id AND a.pos_id = p.id AND a.revoked_at IS NULL))
+$$;
+
+--
+-- Name: vendor_pos_access_consistent(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.vendor_pos_access_consistent() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+  v_vendor uuid := CASE TG_TABLE_NAME WHEN 'vendor' THEN to_jsonb(NEW) ->> 'id'
+                                      ELSE to_jsonb(NEW) ->> 'vendor_id' END;
+BEGIN
+  PERFORM 1 FROM vendor v
+   WHERE v.id = v_vendor
+     AND (v.pos_access = 'SELECTED') IS DISTINCT FROM EXISTS (
+       SELECT 1 FROM vendor_pos_authorization a WHERE a.vendor_id = v.id AND a.revoked_at IS NULL);
+  IF FOUND THEN
+    RAISE EXCEPTION 'Habilitation incohérente' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NULL;
+END $$;
+
+--
+-- Name: vendor_pos_authorization_keep(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.vendor_pos_authorization_keep() RETURNS trigger
+    LANGUAGE plpgsql
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' AND OLD.revoked_at IS NULL AND NEW.revoked_at IS NOT NULL
+     AND (NEW.id, NEW.operator_id, NEW.vendor_id, NEW.pos_id, NEW.granted_by, NEW.granted_at)
+         IS NOT DISTINCT FROM
+         (OLD.id, OLD.operator_id, OLD.vendor_id, OLD.pos_id, OLD.granted_by, OLD.granted_at) THEN
+    RETURN NEW;
+  END IF;
+  RAISE EXCEPTION 'Habilitation : historique non modifiable' USING ERRCODE =
+    'insufficient_privilege';
+END $$;
 
 --
 -- Name: vendor_unlock(uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
@@ -20934,6 +22790,9 @@ DECLARE w wallet%ROWTYPE; j jurisdiction_profile; acc uuid; lvl text; cap bigint
         h bigint := NULL;
 BEGIN
   PERFORM assert_tenant(tenant_of_wallet(p_wallet));
+  IF p_occurred IS NULL THEN
+    RAISE EXCEPTION 'Marge de recharge : date de l''opération obligatoire' USING ERRCODE = 'CL001';
+  END IF;
   SELECT * INTO w FROM wallet WHERE id = p_wallet;
   j := ledger_jurisdiction(w.ledger_id);
   IF j.id IS NULL THEN RETURN NULL; END IF;
@@ -21160,6 +23019,62 @@ CREATE VIEW public.anomaly_overview WITH (security_invoker='true') AS
    FROM ((public.anomaly an
      LEFT JOIN public.ledger l ON ((l.id = an.ledger_id)))
      LEFT JOIN public.journal_transaction tx ON ((tx.id = an.transaction_id)));
+
+--
+-- Name: anomaly_resolution; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.anomaly_resolution (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    operator_id uuid NOT NULL,
+    ledger_id uuid NOT NULL,
+    anomaly_id uuid NOT NULL,
+    approval_request_id uuid NOT NULL,
+    transaction_id uuid,
+    form text NOT NULL,
+    amount bigint NOT NULL,
+    debited_party text NOT NULL,
+    wallet_debit bigint DEFAULT 0 NOT NULL,
+    software_fault boolean DEFAULT false NOT NULL,
+    device_id uuid,
+    seq bigint,
+    shortfall_tx_id uuid,
+    created_by uuid NOT NULL,
+    approved_by uuid NOT NULL,
+    created_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
+    CONSTRAINT anomaly_resolution_amount_check CHECK ((amount > 0)),
+    CONSTRAINT anomaly_resolution_debited_party_check CHECK ((debited_party = ANY (ARRAY['OPERATOR'::text, 'ORGANIZER'::text, 'MERCHANT'::text]))),
+    CONSTRAINT anomaly_resolution_form_check CHECK ((form = ANY (ARRAY['SHORTFALL'::text, 'LATE_SALE'::text, 'INDEMNITY'::text]))),
+    CONSTRAINT anomaly_resolution_merchant_only CHECK (((debited_party <> 'MERCHANT'::text) OR ((form = 'INDEMNITY'::text) AND (NOT software_fault)))),
+    CONSTRAINT anomaly_resolution_operation CHECK (
+CASE
+    WHEN (form = 'SHORTFALL'::text) THEN (shortfall_tx_id IS NOT NULL)
+    ELSE ((shortfall_tx_id IS NULL) AND (device_id IS NOT NULL) AND (seq IS NOT NULL))
+END),
+    CONSTRAINT anomaly_resolution_transaction_presence CHECK (((transaction_id IS NULL) = ((form = 'INDEMNITY'::text) AND (debited_party = 'MERCHANT'::text)))),
+    CONSTRAINT anomaly_resolution_two_persons CHECK ((created_by <> approved_by)),
+    CONSTRAINT anomaly_resolution_wallet_debit_check CHECK ((wallet_debit >= 0)),
+    CONSTRAINT anomaly_resolution_wallet_late_sale_only CHECK (((wallet_debit = 0) OR ((form = 'LATE_SALE'::text) AND (wallet_debit <= amount))))
+);
+
+ALTER TABLE ONLY public.anomaly_resolution FORCE ROW LEVEL SECURITY;
+
+--
+-- Name: anomaly_resolution_compensation; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.anomaly_resolution_compensation (
+    resolution_id uuid NOT NULL,
+    operator_id uuid NOT NULL,
+    ledger_id uuid NOT NULL,
+    transaction_id uuid NOT NULL,
+    payout_id uuid NOT NULL,
+    merchant_id uuid NOT NULL,
+    merchant_amount bigint NOT NULL,
+    created_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL
+);
+
+ALTER TABLE ONLY public.anomaly_resolution_compensation FORCE ROW LEVEL SECURITY;
 
 --
 -- Name: api_idempotency; Type: TABLE; Schema: public; Owner: -
@@ -22024,6 +23939,7 @@ CREATE TABLE public.device_seq_registry (
     created_by uuid,
     approved_by uuid,
     recorded_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
+    recorded_xid xid8 DEFAULT pg_current_xact_id(),
     CONSTRAINT device_seq_registry_channel_check CHECK ((channel = ANY (ARRAY['ONLINE'::text, 'BATCH'::text, 'EDGE'::text, 'WAIVER'::text]))),
     CONSTRAINT device_seq_registry_check CHECK (((outcome = 'WAIVED'::text) = (channel = 'WAIVER'::text))),
     CONSTRAINT device_seq_registry_check1 CHECK (((outcome = 'WAIVED'::text) = (content_sha256 IS NULL))),
@@ -22083,7 +23999,7 @@ ALTER SEQUENCE public.device_status_history_id_seq OWNED BY public.device_status
 -- Name: edge_device_seq_acked; Type: VIEW; Schema: public; Owner: -
 --
 
-CREATE VIEW public.edge_device_seq_acked AS
+CREATE VIEW public.edge_device_seq_acked WITH (security_invoker='true') AS
  SELECT id AS device_id,
     contiguous_acked_seq,
     last_seq AS max_seen_seq,
@@ -22113,7 +24029,7 @@ CREATE TABLE public.edge_platform_setting (
     value bigint NOT NULL,
     updated_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
     updated_by_label text NOT NULL,
-    CONSTRAINT edge_platform_setting_key_check CHECK (((key ~ '^(replay_max_per_sale|replay_max_per_terminal_hour|replay_max_per_cash_topup)(\.[A-Z]{3})?$'::text) OR (key = ANY (ARRAY['pack_delay_seconds'::text, 'desk_debt_writeoff_delay_days'::text])))),
+    CONSTRAINT edge_platform_setting_key_check CHECK (((key ~ '^(replay_max_per_sale|replay_max_per_terminal_hour|replay_max_per_cash_topup)(\.[A-Z]{3})?$'::text) OR (key ~ '^anomaly_settlement_max\.[A-Z]{3}$'::text) OR (key = ANY (ARRAY['pack_delay_seconds'::text, 'desk_debt_writeoff_delay_days'::text])))),
     CONSTRAINT edge_platform_setting_updated_by_label_check CHECK ((length(btrim(updated_by_label)) > 0)),
     CONSTRAINT edge_platform_setting_value_check CHECK ((value > 0))
 );
@@ -22590,6 +24506,7 @@ CREATE TABLE public.media_assignment (
     assigned_at timestamp with time zone DEFAULT now() NOT NULL,
     released_at timestamp with time zone,
     release_reason text,
+    activation_settled_at timestamp with time zone,
     CONSTRAINT media_assignment_release_reason_check CHECK ((release_reason = ANY (ARRAY['RETURNED'::text, 'REPLACED'::text, 'BLACKLISTED'::text, 'LOT_CLOSED'::text, 'RETIRED'::text])))
 );
 
@@ -22843,6 +24760,23 @@ CREATE TABLE public.offline_op_result (
 );
 
 ALTER TABLE ONLY public.offline_op_result FORCE ROW LEVEL SECURITY;
+
+--
+-- Name: offline_operation_fact; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.offline_operation_fact (
+    device_id uuid NOT NULL,
+    seq bigint NOT NULL,
+    operator_id uuid NOT NULL,
+    amount bigint NOT NULL,
+    media_id uuid,
+    tap_result text,
+    recorded_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
+    CONSTRAINT offline_operation_fact_amount_check CHECK ((amount > 0))
+);
+
+ALTER TABLE ONLY public.offline_operation_fact FORCE ROW LEVEL SECURITY;
 
 --
 -- Name: offline_policy_history; Type: TABLE; Schema: public; Owner: -
@@ -23278,10 +25212,12 @@ CREATE TABLE public.operator_sms_account (
     recent_test_at timestamp with time zone[] DEFAULT '{}'::timestamp with time zone[] NOT NULL,
     updated_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
     updated_by uuid,
+    secret_origin text DEFAULT 'PLATFORM'::text NOT NULL,
     CONSTRAINT operator_sms_account_config_version_check CHECK ((config_version >= 1)),
     CONSTRAINT operator_sms_account_last_test_failure_code_check CHECK ((last_test_failure_code ~ '^[A-Z][A-Z0-9_]{0,39}$'::text)),
     CONSTRAINT operator_sms_account_provider_check CHECK ((provider = ANY (ARRAY['FAKE_A'::text, 'FAKE_B'::text]))),
     CONSTRAINT operator_sms_account_recent_test_at_check CHECK ((cardinality(recent_test_at) <= 5)),
+    CONSTRAINT operator_sms_account_secret_origin_check CHECK ((secret_origin = ANY (ARRAY['PLATFORM'::text, 'OPERATOR'::text]))),
     CONSTRAINT operator_sms_account_secret_sealed_check CHECK ((secret_sealed ~~ 'enc:v1:%'::text)),
     CONSTRAINT operator_sms_account_sender_id_check CHECK (((sender_id ~ '^[A-Za-z0-9]{1,11}$'::text) OR (sender_id ~ '^\+[1-9][0-9]{6,14}$'::text))),
     CONSTRAINT operator_sms_active_needs_test CHECK (((NOT active) OR ((secret_sealed IS NOT NULL) AND (last_test_ok IS TRUE) AND (last_test_config_version = config_version)))),
@@ -23467,6 +25403,21 @@ SELECT
     NULL::bigint AS balance;
 
 --
+-- Name: platform_sms_policy; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.platform_sms_policy (
+    singleton boolean DEFAULT true NOT NULL,
+    sms_operator_choice text DEFAULT 'PLATFORM_ONLY'::text NOT NULL,
+    updated_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
+    updated_by uuid,
+    CONSTRAINT platform_sms_policy_singleton_check CHECK (singleton),
+    CONSTRAINT platform_sms_policy_sms_operator_choice_check CHECK ((sms_operator_choice = ANY (ARRAY['PLATFORM_ONLY'::text, 'OPERATOR_CHOICE'::text])))
+);
+
+ALTER TABLE ONLY public.platform_sms_policy FORCE ROW LEVEL SECURITY;
+
+--
 -- Name: point_of_sale; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -23630,6 +25581,40 @@ CREATE TABLE public.psp_event (
 ALTER TABLE ONLY public.psp_event FORCE ROW LEVEL SECURITY;
 
 --
+-- Name: psp_rejected_body; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.psp_rejected_body (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    bucket uuid NOT NULL,
+    psp_configuration_id uuid,
+    reason text NOT NULL,
+    received_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
+    expires_at timestamp with time zone NOT NULL,
+    body_size integer NOT NULL,
+    body bytea NOT NULL,
+    CONSTRAINT psp_rejected_body_body_check CHECK (((octet_length(body) >= 1) AND (octet_length(body) <= 65536))),
+    CONSTRAINT psp_rejected_body_body_size_check CHECK ((body_size >= 1)),
+    CONSTRAINT psp_rejected_body_reason_check CHECK ((reason = ANY (ARRAY['BODY_TOO_LARGE'::text, 'UNKNOWN_CONFIG'::text, 'CONFIG_NOT_ACTIVE'::text, 'PROVIDER_MISMATCH'::text, 'SECRET_UNAVAILABLE'::text, 'SIGNATURE_MISSING'::text, 'SIGNATURE_MALFORMED'::text, 'SIGNATURE_INVALID'::text, 'TIMESTAMP_OUT_OF_TOLERANCE'::text, 'BODY_MALFORMED'::text]))),
+    CONSTRAINT psp_rejected_body_retention CHECK (((expires_at - received_at) <= '30 days'::interval))
+);
+
+ALTER TABLE ONLY public.psp_rejected_body FORCE ROW LEVEL SECURITY;
+
+--
+-- Name: psp_rejected_body_quota; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.psp_rejected_body_quota (
+    bucket uuid NOT NULL,
+    day date NOT NULL,
+    kept integer NOT NULL,
+    CONSTRAINT psp_rejected_body_quota_kept_check CHECK (((kept >= 1) AND (kept <= 1000)))
+);
+
+ALTER TABLE ONLY public.psp_rejected_body_quota FORCE ROW LEVEL SECURITY;
+
+--
 -- Name: psp_settlement; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -23664,7 +25649,7 @@ CREATE TABLE public.psp_webhook_rejection (
     minute timestamp with time zone NOT NULL,
     count integer NOT NULL,
     CONSTRAINT psp_webhook_rejection_count CHECK ((count >= 1)),
-    CONSTRAINT psp_webhook_rejection_reason CHECK ((reason = ANY (ARRAY['BODY_TOO_LARGE'::text, 'UNKNOWN_CONFIG'::text, 'CONFIG_NOT_ACTIVE'::text, 'PROVIDER_MISMATCH'::text, 'SECRET_UNAVAILABLE'::text, 'SIGNATURE_MISSING'::text, 'SIGNATURE_MALFORMED'::text, 'SIGNATURE_INVALID'::text, 'TIMESTAMP_OUT_OF_TOLERANCE'::text, 'BODY_MALFORMED'::text]))),
+    CONSTRAINT psp_webhook_rejection_reason CHECK ((reason = ANY (ARRAY['BODY_TOO_LARGE'::text, 'UNKNOWN_CONFIG'::text, 'CONFIG_NOT_ACTIVE'::text, 'PROVIDER_MISMATCH'::text, 'SECRET_UNAVAILABLE'::text, 'SIGNATURE_MISSING'::text, 'SIGNATURE_MALFORMED'::text, 'SIGNATURE_INVALID'::text, 'TIMESTAMP_OUT_OF_TOLERANCE'::text, 'BODY_MALFORMED'::text, 'BODY_DROPPED'::text]))),
     CONSTRAINT psp_webhook_rejection_unknown CHECK (((config_key = '00000000-0000-0000-0000-000000000000'::uuid) = ((psp_configuration_id IS NULL) AND (operator_id IS NULL))))
 );
 
@@ -24054,6 +26039,7 @@ CREATE TABLE public.tag_key (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     CONSTRAINT tag_key_check CHECK (((scope = 'DEDICATED'::text) = (dedicated_event_id IS NOT NULL))),
     CONSTRAINT tag_key_key_index_check CHECK (((key_index >= 0) AND (key_index <= 65535))),
+    CONSTRAINT tag_key_kms_key_ref_full_form CHECK (((kms_key_ref !~* '^(alias/|arn:[^:]*:kms:[^:]*:[^:]*:alias/|mrk-[0-9a-f]{32}$|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$)'::text) AND (kms_key_ref !~ '[[:space:]]'::text))),
     CONSTRAINT tag_key_scope_check CHECK ((scope = ANY (ARRAY['SHARED'::text, 'DEDICATED'::text]))),
     CONSTRAINT tag_key_status_check CHECK ((status = ANY (ARRAY['ACTIVE'::text, 'DECRYPT_ONLY'::text, 'RETIRED'::text])))
 );
@@ -24082,6 +26068,15 @@ CREATE TABLE public.tag_key_check_run (
 ALTER TABLE ONLY public.tag_key_check_run FORCE ROW LEVEL SECURITY;
 
 --
+-- Name: tag_key_ref_owner; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.tag_key_ref_owner (
+    kms_key_ref text NOT NULL,
+    operator_id uuid NOT NULL
+);
+
+--
 -- Name: vendor; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -24097,10 +26092,14 @@ CREATE TABLE public.vendor (
     created_by uuid NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    locked boolean GENERATED ALWAYS AS ((locked_at IS NOT NULL)) STORED,
+    pin_set boolean GENERATED ALWAYS AS ((pin_hash IS NOT NULL)) STORED,
+    pos_access text DEFAULT 'ALL'::text NOT NULL,
     CONSTRAINT vendor_display_name CHECK (((display_name = btrim(display_name)) AND ((length(display_name) >= 1) AND (length(display_name) <= 80)))),
     CONSTRAINT vendor_failed_attempts CHECK (((failed_attempts >= 0) AND (failed_attempts <= 5))),
     CONSTRAINT vendor_locked CHECK (((locked_at IS NOT NULL) = (failed_attempts = 5))),
     CONSTRAINT vendor_pin_hash CHECK (((pin_hash ~~ '$argon2id$v=19$%'::text) AND (length(pin_hash) <= 200))),
+    CONSTRAINT vendor_pos_access CHECK ((pos_access = ANY (ARRAY['ALL'::text, 'SELECTED'::text]))),
     CONSTRAINT vendor_status CHECK ((status = ANY (ARRAY['ACTIVE'::text, 'DISABLED'::text])))
 );
 
@@ -24146,17 +26145,36 @@ CREATE TABLE public.vendor_pin_check (
 ALTER TABLE ONLY public.vendor_pin_check FORCE ROW LEVEL SECURITY;
 
 --
+-- Name: vendor_pos_authorization; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.vendor_pos_authorization (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    operator_id uuid NOT NULL,
+    vendor_id uuid NOT NULL,
+    pos_id uuid NOT NULL,
+    granted_by uuid NOT NULL,
+    granted_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
+    revoked_by uuid,
+    revoked_at timestamp with time zone,
+    CONSTRAINT vendor_pos_authorization_revocation CHECK ((((revoked_at IS NULL) = (revoked_by IS NULL)) AND (revoked_at >= granted_at)))
+);
+
+ALTER TABLE ONLY public.vendor_pos_authorization FORCE ROW LEVEL SECURITY;
+
+--
 -- Name: vendor_public; Type: VIEW; Schema: public; Owner: -
 --
 
-CREATE VIEW public.vendor_public WITH (security_barrier='true') AS
+CREATE VIEW public.vendor_public WITH (security_barrier='true', security_invoker='true') AS
  SELECT id,
     operator_id,
     merchant_id,
     display_name,
     status,
-    (locked_at IS NOT NULL) AS locked,
-    (pin_hash IS NOT NULL) AS pin_set
+    locked,
+    pin_set,
+    pos_access
    FROM public.vendor v
   WHERE (operator_id = (NULLIF(current_setting('app.operator_id'::text, true), ''::text))::uuid);
 
@@ -24373,6 +26391,27 @@ ALTER TABLE ONLY public.anomaly
     ADD CONSTRAINT anomaly_pkey PRIMARY KEY (id);
 
 --
+-- Name: anomaly_resolution_compensation anomaly_resolution_compensation_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.anomaly_resolution_compensation
+    ADD CONSTRAINT anomaly_resolution_compensation_pkey PRIMARY KEY (resolution_id);
+
+--
+-- Name: anomaly_resolution_compensation anomaly_resolution_compensation_transaction_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.anomaly_resolution_compensation
+    ADD CONSTRAINT anomaly_resolution_compensation_transaction_id_key UNIQUE (transaction_id);
+
+--
+-- Name: anomaly_resolution anomaly_resolution_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.anomaly_resolution
+    ADD CONSTRAINT anomaly_resolution_pkey PRIMARY KEY (id);
+
+--
 -- Name: api_idempotency api_idempotency_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -24405,7 +26444,7 @@ ALTER TABLE ONLY public.app_user
 --
 
 ALTER TABLE public.approval_request
-    ADD CONSTRAINT approval_request_action_check CHECK ((action = ANY (ARRAY['ADJUSTMENT'::text, 'ANOMALY_RESOLUTION'::text, 'WAIVE_SEQ_GAP'::text, 'FORCE_CENTRAL_AUTHORITY'::text, 'REINSTATE_MEDIA'::text, 'PAYOUT'::text, 'DEVICE_JOURNAL_IMPORT'::text, 'KYC_REVOCATION'::text, 'PSP_CONFIGURATION'::text, 'EVENT_PSP_SELECTION'::text, 'EVENT_GO_LIVE'::text, 'EVENT_SETTINGS_CHANGE'::text, 'EVENT_OPERATOR_SETTINGS_CHANGE'::text, 'PARTICIPATION_CHANGE'::text, 'FEE_RULE_CHANGE'::text, 'CONTRACT_VERSION'::text, 'PLATFORM_CONTRACT_VERSION'::text, 'JURISDICTION_LIMITS_CHANGE'::text, 'TAG_KEY_CREATE'::text, 'TAG_DEK_ROTATE'::text, 'TAG_KEY_RETIRE'::text, 'SALE_REVERSAL'::text, 'WALLET_UNBLOCK'::text, 'CASH_DEPOSIT'::text, 'DESK_DEBT_WRITEOFF'::text, 'EVENT_SETTLE'::text, 'EVENT_CLOSE'::text, 'OFFLINE_LIMITS_CHANGE'::text, 'OTHER_PAYMENT_LOSS'::text, 'PSP_SETTLEMENT'::text]))) NOT VALID;
+    ADD CONSTRAINT approval_request_action_check CHECK ((action = ANY (ARRAY['ADJUSTMENT'::text, 'ANOMALY_RESOLUTION'::text, 'WAIVE_SEQ_GAP'::text, 'FORCE_CENTRAL_AUTHORITY'::text, 'REINSTATE_MEDIA'::text, 'PAYOUT'::text, 'DEVICE_JOURNAL_IMPORT'::text, 'KYC_REVOCATION'::text, 'PSP_CONFIGURATION'::text, 'EVENT_PSP_SELECTION'::text, 'EVENT_GO_LIVE'::text, 'EVENT_SETTINGS_CHANGE'::text, 'EVENT_OPERATOR_SETTINGS_CHANGE'::text, 'PARTICIPATION_CHANGE'::text, 'FEE_RULE_CHANGE'::text, 'CONTRACT_VERSION'::text, 'PLATFORM_CONTRACT_VERSION'::text, 'JURISDICTION_LIMITS_CHANGE'::text, 'TAG_KEY_CREATE'::text, 'TAG_DEK_ROTATE'::text, 'TAG_KEY_RETIRE'::text, 'SALE_REVERSAL'::text, 'WALLET_UNBLOCK'::text, 'CASH_DEPOSIT'::text, 'DESK_DEBT_WRITEOFF'::text, 'APP_PSP_SELECTION'::text, 'EVENT_SETTLE'::text, 'EVENT_CLOSE'::text, 'OFFLINE_LIMITS_CHANGE'::text, 'OTHER_PAYMENT_LOSS'::text, 'PSP_SETTLEMENT'::text]))) NOT VALID;
 
 --
 -- Name: approval_request approval_request_pkey; Type: CONSTRAINT; Schema: public; Owner: -
@@ -25171,6 +27210,13 @@ ALTER TABLE ONLY public.offline_op_result
     ADD CONSTRAINT offline_op_result_pkey PRIMARY KEY (batch_id, seq);
 
 --
+-- Name: offline_operation_fact offline_operation_fact_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.offline_operation_fact
+    ADD CONSTRAINT offline_operation_fact_pkey PRIMARY KEY (device_id, seq);
+
+--
 -- Name: offline_policy_history offline_policy_history_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -25437,6 +27483,13 @@ ALTER TABLE ONLY public.phone_model
     ADD CONSTRAINT phone_model_pkey PRIMARY KEY (manufacturer, model);
 
 --
+-- Name: platform_sms_policy platform_sms_policy_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.platform_sms_policy
+    ADD CONSTRAINT platform_sms_policy_pkey PRIMARY KEY (singleton);
+
+--
 -- Name: point_of_sale_catalog_policy point_of_sale_catalog_policy_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -25505,6 +27558,20 @@ ALTER TABLE ONLY public.psp_event
 
 ALTER TABLE ONLY public.psp_event
     ADD CONSTRAINT psp_event_unique UNIQUE (psp_configuration_id, provider_event_id);
+
+--
+-- Name: psp_rejected_body psp_rejected_body_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.psp_rejected_body
+    ADD CONSTRAINT psp_rejected_body_pkey PRIMARY KEY (id);
+
+--
+-- Name: psp_rejected_body_quota psp_rejected_body_quota_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.psp_rejected_body_quota
+    ADD CONSTRAINT psp_rejected_body_quota_pkey PRIMARY KEY (bucket, day);
 
 --
 -- Name: psp_settlement psp_settlement_pkey; Type: CONSTRAINT; Schema: public; Owner: -
@@ -25731,6 +27798,20 @@ ALTER TABLE ONLY public.tag_key
     ADD CONSTRAINT tag_key_pkey PRIMARY KEY (operator_id, key_index);
 
 --
+-- Name: tag_key_ref_owner tag_key_ref_owner_kms_key_ref_operator_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.tag_key_ref_owner
+    ADD CONSTRAINT tag_key_ref_owner_kms_key_ref_operator_id_key UNIQUE (kms_key_ref, operator_id);
+
+--
+-- Name: tag_key_ref_owner tag_key_ref_owner_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.tag_key_ref_owner
+    ADD CONSTRAINT tag_key_ref_owner_pkey PRIMARY KEY (kms_key_ref);
+
+--
 -- Name: vendor_activation_code vendor_activation_code_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -25750,6 +27831,13 @@ ALTER TABLE ONLY public.vendor_pin_check
 
 ALTER TABLE ONLY public.vendor
     ADD CONSTRAINT vendor_pkey PRIMARY KEY (id);
+
+--
+-- Name: vendor_pos_authorization vendor_pos_authorization_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.vendor_pos_authorization
+    ADD CONSTRAINT vendor_pos_authorization_pkey PRIMARY KEY (id);
 
 --
 -- Name: vendor_session vendor_session_id_device_operator_key; Type: CONSTRAINT; Schema: public; Owner: -
@@ -25811,6 +27899,36 @@ CREATE UNIQUE INDEX account_mapping_key ON public.account_mapping USING btree (o
 --
 
 CREATE UNIQUE INDEX anomaly_issuance_gap_daily ON public.anomaly USING btree (((detail ->> 'key'::text))) WHERE (kind = 'ISSUANCE_COVERAGE_GAP'::text);
+
+--
+-- Name: anomaly_resolution_anomaly_once; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX anomaly_resolution_anomaly_once ON public.anomaly_resolution USING btree (anomaly_id);
+
+--
+-- Name: anomaly_resolution_operation_once; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX anomaly_resolution_operation_once ON public.anomaly_resolution USING btree (device_id, seq) WHERE (form <> 'SHORTFALL'::text);
+
+--
+-- Name: anomaly_resolution_request_once; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX anomaly_resolution_request_once ON public.anomaly_resolution USING btree (approval_request_id);
+
+--
+-- Name: anomaly_resolution_shortfall_once; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX anomaly_resolution_shortfall_once ON public.anomaly_resolution USING btree (shortfall_tx_id) WHERE (form = 'SHORTFALL'::text);
+
+--
+-- Name: anomaly_resolution_transaction_once; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX anomaly_resolution_transaction_once ON public.anomaly_resolution USING btree (transaction_id);
 
 --
 -- Name: anomaly_seq_gap_once; Type: INDEX; Schema: public; Owner: -
@@ -26407,10 +28525,22 @@ CREATE UNIQUE INDEX payout_batch_beneficiary ON public.payout USING btree (appro
 CREATE INDEX payout_external_ref_idx ON public.payout USING btree (external_ref) WHERE (external_ref IS NOT NULL);
 
 --
+-- Name: payout_initiated_tx_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX payout_initiated_tx_idx ON public.payout USING btree (initiated_tx_id) WHERE (initiated_tx_id IS NOT NULL);
+
+--
 -- Name: payout_ledger_status_idx; Type: INDEX; Schema: public; Owner: -
 --
 
 CREATE INDEX payout_ledger_status_idx ON public.payout USING btree (ledger_id, status);
+
+--
+-- Name: payout_settled_tx_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX payout_settled_tx_idx ON public.payout USING btree (settled_tx_id) WHERE (settled_tx_id IS NOT NULL);
 
 --
 -- Name: payout_system_open; Type: INDEX; Schema: public; Owner: -
@@ -26471,6 +28601,12 @@ CREATE INDEX psp_event_body_idx ON public.psp_event USING btree (received_at) WH
 --
 
 CREATE INDEX psp_event_status_idx ON public.psp_event USING btree (status, received_at);
+
+--
+-- Name: psp_rejected_body_expiry_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX psp_rejected_body_expiry_idx ON public.psp_rejected_body USING btree (expires_at);
 
 --
 -- Name: psp_settlement_reference_once; Type: INDEX; Schema: public; Owner: -
@@ -26719,6 +28855,18 @@ CREATE INDEX vendor_operator_merchant_idx ON public.vendor USING btree (operator
 CREATE INDEX vendor_pin_check_created_idx ON public.vendor_pin_check USING btree (created_at);
 
 --
+-- Name: vendor_pos_authorization_open; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX vendor_pos_authorization_open ON public.vendor_pos_authorization USING btree (vendor_id, pos_id) WHERE (revoked_at IS NULL);
+
+--
+-- Name: vendor_pos_authorization_vendor_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX vendor_pos_authorization_vendor_idx ON public.vendor_pos_authorization USING btree (vendor_id, granted_at);
+
+--
 -- Name: vendor_session_open_per_device; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -26849,6 +28997,36 @@ CREATE TRIGGER account_platform_holder_guard BEFORE INSERT OR UPDATE OF owner_pa
 --
 
 CREATE TRIGGER account_purpose_guard BEFORE INSERT OR UPDATE OF purpose ON public.account FOR EACH ROW EXECUTE FUNCTION public.account_purpose_guard();
+
+--
+-- Name: anomaly_resolution_compensation anomaly_resolution_compensation_immutable; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER anomaly_resolution_compensation_immutable BEFORE DELETE OR UPDATE ON public.anomaly_resolution_compensation FOR EACH ROW EXECUTE FUNCTION public.forbid_mutation();
+
+--
+-- Name: anomaly_resolution_compensation anomaly_resolution_compensation_no_truncate; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER anomaly_resolution_compensation_no_truncate BEFORE TRUNCATE ON public.anomaly_resolution_compensation FOR EACH STATEMENT EXECUTE FUNCTION public.forbid_mutation();
+
+--
+-- Name: anomaly anomaly_resolution_context; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER anomaly_resolution_context BEFORE INSERT ON public.anomaly FOR EACH ROW WHEN ((new.kind = ANY (ARRAY['LATE_OFFLINE_SYNC'::text, 'NON_COMPLIANT_OPERATION'::text]))) EXECUTE FUNCTION public.anomaly_resolution_context();
+
+--
+-- Name: anomaly_resolution anomaly_resolution_immutable; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER anomaly_resolution_immutable BEFORE DELETE OR UPDATE ON public.anomaly_resolution FOR EACH ROW EXECUTE FUNCTION public.forbid_mutation();
+
+--
+-- Name: anomaly_resolution anomaly_resolution_no_truncate; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER anomaly_resolution_no_truncate BEFORE TRUNCATE ON public.anomaly_resolution FOR EACH STATEMENT EXECUTE FUNCTION public.forbid_mutation();
 
 --
 -- Name: api_idempotency api_idempotency_guard; Type: TRIGGER; Schema: public; Owner: -
@@ -27493,6 +29671,48 @@ CREATE TRIGGER fee_rule_guard BEFORE INSERT OR UPDATE ON public.fee_rule FOR EAC
 CREATE TRIGGER fee_rule_no_delete BEFORE DELETE ON public.fee_rule FOR EACH ROW EXECUTE FUNCTION public.fee_rule_no_delete();
 
 --
+-- Name: fee_rule fee_rule_single_activation; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER fee_rule_single_activation BEFORE INSERT ON public.fee_rule FOR EACH ROW WHEN (((new.scope_type = 'EVENT'::text) AND (new.payer_purpose = 'WALLET_PAID'::text) AND (new.beneficiary_purpose = 'ORG_FFEST'::text) AND (new.basis = 'PER_MEDIA'::text) AND (new.valid_to IS NULL))) EXECUTE FUNCTION public.fee_rule_single_activation();
+
+--
+-- Name: media_batch first_credit_cap_batch; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER first_credit_cap_batch AFTER INSERT OR UPDATE OF deposit_amount, deposit_mode, event_id, organizer_id ON public.media_batch FOR EACH ROW WHEN (((new.deposit_mode = 'FROM_BALANCE'::text) AND (new.deposit_amount > 0))) EXECUTE FUNCTION public.first_credit_cap_guard();
+
+--
+-- Name: config_version first_credit_cap_config; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER first_credit_cap_config AFTER INSERT ON public.config_version FOR EACH ROW WHEN ((new.scope_type = ANY (ARRAY['OPERATOR'::text, 'ORGANIZER'::text, 'EVENT'::text]))) EXECUTE FUNCTION public.first_credit_cap_guard();
+
+--
+-- Name: event first_credit_cap_event; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER first_credit_cap_event AFTER UPDATE OF jurisdiction_id, organizer_id ON public.event FOR EACH ROW WHEN (((old.jurisdiction_id IS DISTINCT FROM new.jurisdiction_id) OR (old.organizer_id IS DISTINCT FROM new.organizer_id))) EXECUTE FUNCTION public.first_credit_cap_guard();
+
+--
+-- Name: event first_credit_cap_event_created; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER first_credit_cap_event_created AFTER INSERT ON public.event FOR EACH ROW EXECUTE FUNCTION public.first_credit_cap_guard();
+
+--
+-- Name: fee_rule first_credit_cap_fee; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER first_credit_cap_fee AFTER INSERT ON public.fee_rule FOR EACH ROW WHEN (((new.scope_type = 'PSP_CONFIGURATION'::text) OR ((new.scope_type = 'EVENT'::text) AND (new.payer_purpose = 'WALLET_PAID'::text) AND (new.beneficiary_purpose = 'ORG_FFEST'::text) AND (new.basis = 'PER_MEDIA'::text) AND (new.valid_to IS NULL)))) EXECUTE FUNCTION public.first_credit_cap_guard();
+
+--
+-- Name: psp_configuration first_credit_cap_psp; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER first_credit_cap_psp AFTER UPDATE OF status ON public.psp_configuration FOR EACH ROW WHEN (((new.status = 'ACTIVE'::text) AND (old.status IS DISTINCT FROM new.status))) EXECUTE FUNCTION public.first_credit_cap_guard();
+
+--
 -- Name: debit_authority_handover handover_no_delete; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -27505,16 +29725,34 @@ CREATE TRIGGER handover_no_delete BEFORE DELETE ON public.debit_authority_handov
 CREATE TRIGGER handover_transition_check BEFORE UPDATE ON public.debit_authority_handover FOR EACH ROW EXECUTE FUNCTION public.check_handover_transition();
 
 --
+-- Name: journal_transaction journal_transaction_config_version; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER journal_transaction_config_version BEFORE INSERT ON public.journal_transaction FOR EACH ROW WHEN ((new.type = ANY (ARRAY['TOPUP'::text, 'TOPUP_CASH'::text, 'TOPUP_OTHER'::text, 'PURCHASE'::text]))) EXECUTE FUNCTION public.journal_transaction_config_version();
+
+--
 -- Name: jurisdiction_profile jurisdiction_profile_immutable; Type: TRIGGER; Schema: public; Owner: -
 --
 
 CREATE TRIGGER jurisdiction_profile_immutable BEFORE DELETE OR UPDATE ON public.jurisdiction_profile FOR EACH ROW EXECUTE FUNCTION public.versioned_immutable();
 
 --
+-- Name: jurisdiction_profile jurisdiction_profile_not_retroactive; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER jurisdiction_profile_not_retroactive BEFORE INSERT ON public.jurisdiction_profile FOR EACH ROW EXECUTE FUNCTION public.jurisdiction_profile_not_retroactive();
+
+--
 -- Name: kyc_verification kyc_verification_append_only; Type: TRIGGER; Schema: public; Owner: -
 --
 
 CREATE TRIGGER kyc_verification_append_only BEFORE DELETE OR UPDATE ON public.kyc_verification FOR EACH ROW EXECUTE FUNCTION public.kyc_verification_guard();
+
+--
+-- Name: ledger ledger_config_version; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER ledger_config_version AFTER INSERT ON public.ledger FOR EACH ROW WHEN ((new.scope_type = 'EVENT'::text)) EXECUTE FUNCTION public.ledger_config_version();
 
 --
 -- Name: ledger ledger_insert_central_only; Type: TRIGGER; Schema: public; Owner: -
@@ -27526,13 +29764,31 @@ CREATE TRIGGER ledger_insert_central_only BEFORE INSERT ON public.ledger FOR EAC
 -- Name: ledger ledger_platform_holder_guard; Type: TRIGGER; Schema: public; Owner: -
 --
 
-CREATE TRIGGER ledger_platform_holder_guard BEFORE INSERT OR UPDATE OF funds_holder_id, scope_type ON public.ledger FOR EACH ROW WHEN ((new.scope_type = ANY (ARRAY['EVENT'::text, 'ORGANIZER'::text]))) EXECUTE FUNCTION public.ledger_platform_holder_guard();
+CREATE TRIGGER ledger_platform_holder_guard BEFORE INSERT OR UPDATE OF funds_holder_id, issuer_id, scope_type ON public.ledger FOR EACH ROW WHEN ((new.scope_type = ANY (ARRAY['EVENT'::text, 'ORGANIZER'::text]))) EXECUTE FUNCTION public.ledger_platform_holder_guard();
 
 --
 -- Name: ledger_seal ledger_seal_append_only; Type: TRIGGER; Schema: public; Owner: -
 --
 
 CREATE TRIGGER ledger_seal_append_only BEFORE DELETE OR UPDATE ON public.ledger_seal FOR EACH ROW EXECUTE FUNCTION public.ledger_seal_guard();
+
+--
+-- Name: journal_transaction manual_transaction_guard; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE CONSTRAINT TRIGGER manual_transaction_guard AFTER INSERT ON public.journal_transaction DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN ((new.type = ANY (ARRAY['ADJUSTMENT'::text, 'ANOMALY_RESOLUTION'::text]))) EXECUTE FUNCTION public.manual_transaction_guard();
+
+--
+-- Name: journal_transaction manual_transaction_reversal_commit_guard; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE CONSTRAINT TRIGGER manual_transaction_reversal_commit_guard AFTER INSERT ON public.journal_transaction DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN ((new.type = 'REVERSAL'::text)) EXECUTE FUNCTION public.manual_transaction_reversal_commit();
+
+--
+-- Name: journal_transaction manual_transaction_reversal_guard; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER manual_transaction_reversal_guard BEFORE INSERT ON public.journal_transaction FOR EACH ROW WHEN ((new.type = 'REVERSAL'::text)) EXECUTE FUNCTION public.manual_transaction_reversal_guard();
 
 --
 -- Name: media_batch media_batch_deposit_freeze; Type: TRIGGER; Schema: public; Owner: -
@@ -27589,6 +29845,18 @@ CREATE TRIGGER offline_batch_retry_guard BEFORE DELETE OR UPDATE ON public.offli
 CREATE TRIGGER offline_op_result_immutable BEFORE DELETE OR UPDATE ON public.offline_op_result FOR EACH ROW EXECUTE FUNCTION public.forbid_mutation();
 
 --
+-- Name: offline_operation_fact offline_operation_fact_immutable; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER offline_operation_fact_immutable BEFORE DELETE OR UPDATE ON public.offline_operation_fact FOR EACH ROW EXECUTE FUNCTION public.forbid_mutation();
+
+--
+-- Name: offline_operation_fact offline_operation_fact_no_truncate; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER offline_operation_fact_no_truncate BEFORE TRUNCATE ON public.offline_operation_fact FOR EACH STATEMENT EXECUTE FUNCTION public.forbid_mutation();
+
+--
 -- Name: offline_policy_history offline_policy_history_immutable; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -27635,6 +29903,12 @@ CREATE TRIGGER offline_snapshot_immutable BEFORE DELETE OR UPDATE ON public.offl
 --
 
 CREATE TRIGGER offline_snapshot_key_immutable BEFORE DELETE OR UPDATE ON public.offline_snapshot_key FOR EACH ROW EXECUTE FUNCTION public.forbid_mutation();
+
+--
+-- Name: operator_sms_account operator_sms_account_policy_guard; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER operator_sms_account_policy_guard BEFORE INSERT OR UPDATE ON public.operator_sms_account FOR EACH ROW EXECUTE FUNCTION public.operator_sms_account_policy_guard();
 
 --
 -- Name: operator_sms_account operator_sms_account_rate_guard; Type: TRIGGER; Schema: public; Owner: -
@@ -27685,10 +29959,28 @@ CREATE TRIGGER other_payment_reversal_guard BEFORE INSERT ON public.journal_tran
 CREATE TRIGGER participation_guard BEFORE INSERT OR UPDATE ON public.merchant_participation FOR EACH ROW EXECUTE FUNCTION public.participation_guard();
 
 --
+-- Name: party party_parent_kind_guard; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER party_parent_kind_guard BEFORE INSERT OR UPDATE OF parent_id, kind, operator_id ON public.party FOR EACH ROW EXECUTE FUNCTION public.party_parent_kind_guard();
+
+--
 -- Name: payment_request_detail payment_request_detail_immutable; Type: TRIGGER; Schema: public; Owner: -
 --
 
 CREATE TRIGGER payment_request_detail_immutable BEFORE DELETE OR UPDATE ON public.payment_request_detail FOR EACH ROW EXECUTE FUNCTION public.forbid_mutation();
+
+--
+-- Name: journal_transaction payout_entry_defer; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER payout_entry_defer BEFORE INSERT ON public.journal_transaction FOR EACH ROW WHEN ((new.type = ANY (ARRAY['PAYOUT_INITIATED'::text, 'PAYOUT_CONFIRMED'::text, 'PAYOUT_FAILED'::text]))) EXECUTE FUNCTION public.payout_entry_defer();
+
+--
+-- Name: journal_transaction payout_entry_guard; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE CONSTRAINT TRIGGER payout_entry_guard AFTER INSERT ON public.journal_transaction DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN ((new.type = ANY (ARRAY['PAYOUT_INITIATED'::text, 'PAYOUT_CONFIRMED'::text, 'PAYOUT_FAILED'::text]))) EXECUTE FUNCTION public.payout_entry_commit();
 
 --
 -- Name: payout payout_no_delete; Type: TRIGGER; Schema: public; Owner: -
@@ -27709,6 +30001,12 @@ CREATE TRIGGER payout_scope_guard BEFORE INSERT ON public.payout FOR EACH ROW EX
 CREATE TRIGGER payout_transition_guard BEFORE UPDATE ON public.payout FOR EACH ROW EXECUTE FUNCTION public.payout_transition_guard();
 
 --
+-- Name: platform_sms_policy platform_sms_policy_withdraw; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER platform_sms_policy_withdraw AFTER UPDATE ON public.platform_sms_policy FOR EACH ROW WHEN (((old.sms_operator_choice = 'OPERATOR_CHOICE'::text) AND (new.sms_operator_choice = 'PLATFORM_ONLY'::text))) EXECUTE FUNCTION public.platform_sms_policy_withdraw();
+
+--
 -- Name: point_of_sale_catalog_policy point_of_sale_catalog_policy_no_delete; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -27721,6 +30019,12 @@ CREATE TRIGGER point_of_sale_catalog_policy_no_delete BEFORE DELETE ON public.po
 CREATE TRIGGER point_of_sale_guard BEFORE INSERT OR UPDATE ON public.point_of_sale FOR EACH ROW EXECUTE FUNCTION public.point_of_sale_guard();
 
 --
+-- Name: point_of_sale point_of_sale_vendor_cap; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER point_of_sale_vendor_cap BEFORE INSERT ON public.point_of_sale FOR EACH ROW EXECUTE FUNCTION public.point_of_sale_vendor_cap();
+
+--
 -- Name: posting posting_balanced; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -27731,6 +30035,12 @@ CREATE CONSTRAINT TRIGGER posting_balanced AFTER INSERT ON public.posting DEFERR
 --
 
 CREATE TRIGGER posting_cash_desk_guard BEFORE INSERT ON public.posting FOR EACH ROW EXECUTE FUNCTION public.posting_cash_desk_guard();
+
+--
+-- Name: posting posting_fee_rule_required; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER posting_fee_rule_required AFTER INSERT ON public.posting FOR EACH ROW WHEN ((new.fee_rule_id IS NULL)) EXECUTE FUNCTION public.posting_fee_rule_required();
 
 --
 -- Name: posting posting_immutable; Type: TRIGGER; Schema: public; Owner: -
@@ -27895,10 +30205,34 @@ CREATE TRIGGER statement_import_scope_guard BEFORE INSERT ON public.statement_im
 CREATE TRIGGER tag_key_check_run_immutable BEFORE DELETE OR UPDATE ON public.tag_key_check_run FOR EACH ROW EXECUTE FUNCTION public.forbid_mutation();
 
 --
+-- Name: tag_key tag_key_reserve_ref; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER tag_key_reserve_ref BEFORE INSERT OR UPDATE OF kms_key_ref, operator_id ON public.tag_key FOR EACH ROW EXECUTE FUNCTION public.tag_key_reserve_ref();
+
+--
 -- Name: journal_transaction tx_immutable; Type: TRIGGER; Schema: public; Owner: -
 --
 
 CREATE TRIGGER tx_immutable BEFORE DELETE OR UPDATE ON public.journal_transaction FOR EACH ROW EXECUTE FUNCTION public.forbid_mutation();
+
+--
+-- Name: vendor vendor_pos_access_consistent; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE CONSTRAINT TRIGGER vendor_pos_access_consistent AFTER INSERT OR UPDATE OF pos_access ON public.vendor DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION public.vendor_pos_access_consistent();
+
+--
+-- Name: vendor_pos_authorization vendor_pos_authorization_consistent; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE CONSTRAINT TRIGGER vendor_pos_authorization_consistent AFTER INSERT OR UPDATE ON public.vendor_pos_authorization DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION public.vendor_pos_access_consistent();
+
+--
+-- Name: vendor_pos_authorization vendor_pos_authorization_keep; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER vendor_pos_authorization_keep BEFORE DELETE OR UPDATE ON public.vendor_pos_authorization FOR EACH ROW EXECUTE FUNCTION public.vendor_pos_authorization_keep();
 
 --
 -- Name: wallet wallet_block_cause; Type: TRIGGER; Schema: public; Owner: -
@@ -28027,6 +30361,111 @@ ALTER TABLE ONLY public.anomaly
 
 ALTER TABLE ONLY public.anomaly
     ADD CONSTRAINT anomaly_operator_id_fkey FOREIGN KEY (operator_id) REFERENCES public.party(id);
+
+--
+-- Name: anomaly_resolution anomaly_resolution_anomaly_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.anomaly_resolution
+    ADD CONSTRAINT anomaly_resolution_anomaly_id_fkey FOREIGN KEY (anomaly_id) REFERENCES public.anomaly(id);
+
+--
+-- Name: anomaly_resolution anomaly_resolution_approval_request_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.anomaly_resolution
+    ADD CONSTRAINT anomaly_resolution_approval_request_id_fkey FOREIGN KEY (approval_request_id) REFERENCES public.approval_request(id);
+
+--
+-- Name: anomaly_resolution anomaly_resolution_approved_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.anomaly_resolution
+    ADD CONSTRAINT anomaly_resolution_approved_by_fkey FOREIGN KEY (approved_by) REFERENCES public.app_user(id);
+
+--
+-- Name: anomaly_resolution_compensation anomaly_resolution_compensation_ledger_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.anomaly_resolution_compensation
+    ADD CONSTRAINT anomaly_resolution_compensation_ledger_id_fkey FOREIGN KEY (ledger_id) REFERENCES public.ledger(id);
+
+--
+-- Name: anomaly_resolution_compensation anomaly_resolution_compensation_merchant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.anomaly_resolution_compensation
+    ADD CONSTRAINT anomaly_resolution_compensation_merchant_id_fkey FOREIGN KEY (merchant_id) REFERENCES public.party(id);
+
+--
+-- Name: anomaly_resolution_compensation anomaly_resolution_compensation_operator_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.anomaly_resolution_compensation
+    ADD CONSTRAINT anomaly_resolution_compensation_operator_id_fkey FOREIGN KEY (operator_id) REFERENCES public.party(id);
+
+--
+-- Name: anomaly_resolution_compensation anomaly_resolution_compensation_payout_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.anomaly_resolution_compensation
+    ADD CONSTRAINT anomaly_resolution_compensation_payout_id_fkey FOREIGN KEY (payout_id) REFERENCES public.payout(id);
+
+--
+-- Name: anomaly_resolution_compensation anomaly_resolution_compensation_resolution_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.anomaly_resolution_compensation
+    ADD CONSTRAINT anomaly_resolution_compensation_resolution_id_fkey FOREIGN KEY (resolution_id) REFERENCES public.anomaly_resolution(id);
+
+--
+-- Name: anomaly_resolution_compensation anomaly_resolution_compensation_transaction_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.anomaly_resolution_compensation
+    ADD CONSTRAINT anomaly_resolution_compensation_transaction_fk FOREIGN KEY (ledger_id, transaction_id) REFERENCES public.journal_transaction(ledger_id, id);
+
+--
+-- Name: anomaly_resolution anomaly_resolution_created_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.anomaly_resolution
+    ADD CONSTRAINT anomaly_resolution_created_by_fkey FOREIGN KEY (created_by) REFERENCES public.app_user(id);
+
+--
+-- Name: anomaly_resolution anomaly_resolution_device_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.anomaly_resolution
+    ADD CONSTRAINT anomaly_resolution_device_id_fkey FOREIGN KEY (device_id) REFERENCES public.device(id);
+
+--
+-- Name: anomaly_resolution anomaly_resolution_ledger_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.anomaly_resolution
+    ADD CONSTRAINT anomaly_resolution_ledger_id_fkey FOREIGN KEY (ledger_id) REFERENCES public.ledger(id);
+
+--
+-- Name: anomaly_resolution anomaly_resolution_operator_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.anomaly_resolution
+    ADD CONSTRAINT anomaly_resolution_operator_id_fkey FOREIGN KEY (operator_id) REFERENCES public.party(id);
+
+--
+-- Name: anomaly_resolution anomaly_resolution_shortfall_tx_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.anomaly_resolution
+    ADD CONSTRAINT anomaly_resolution_shortfall_tx_id_fkey FOREIGN KEY (shortfall_tx_id) REFERENCES public.journal_transaction(id);
+
+--
+-- Name: anomaly_resolution anomaly_resolution_transaction_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.anomaly_resolution
+    ADD CONSTRAINT anomaly_resolution_transaction_fk FOREIGN KEY (ledger_id, transaction_id) REFERENCES public.journal_transaction(ledger_id, id);
 
 --
 -- Name: anomaly anomaly_resolution_tx_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
@@ -29457,6 +31896,27 @@ ALTER TABLE ONLY public.offline_op_result
     ADD CONSTRAINT offline_op_result_operator_id_fkey FOREIGN KEY (operator_id) REFERENCES public.party(id);
 
 --
+-- Name: offline_operation_fact offline_operation_fact_device_id_seq_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.offline_operation_fact
+    ADD CONSTRAINT offline_operation_fact_device_id_seq_fkey FOREIGN KEY (device_id, seq) REFERENCES public.device_seq_registry(device_id, seq);
+
+--
+-- Name: offline_operation_fact offline_operation_fact_media_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.offline_operation_fact
+    ADD CONSTRAINT offline_operation_fact_media_id_fkey FOREIGN KEY (media_id) REFERENCES public.media(id);
+
+--
+-- Name: offline_operation_fact offline_operation_fact_operator_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.offline_operation_fact
+    ADD CONSTRAINT offline_operation_fact_operator_id_fkey FOREIGN KEY (operator_id) REFERENCES public.party(id);
+
+--
 -- Name: offline_policy_history offline_policy_history_operator_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -30535,6 +32995,13 @@ ALTER TABLE ONLY public.tag_key
     ADD CONSTRAINT tag_key_operator_id_fkey FOREIGN KEY (operator_id) REFERENCES public.party(id);
 
 --
+-- Name: tag_key tag_key_ref_owner_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.tag_key
+    ADD CONSTRAINT tag_key_ref_owner_fkey FOREIGN KEY (kms_key_ref, operator_id) REFERENCES public.tag_key_ref_owner(kms_key_ref, operator_id);
+
+--
 -- Name: vendor_activation_code vendor_activation_code_created_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -30596,6 +33063,41 @@ ALTER TABLE ONLY public.vendor_pin_check
 
 ALTER TABLE ONLY public.vendor_pin_check
     ADD CONSTRAINT vendor_pin_check_vendor_id_fkey FOREIGN KEY (vendor_id) REFERENCES public.vendor(id);
+
+--
+-- Name: vendor_pos_authorization vendor_pos_authorization_granted_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.vendor_pos_authorization
+    ADD CONSTRAINT vendor_pos_authorization_granted_by_fkey FOREIGN KEY (granted_by) REFERENCES public.app_user(id);
+
+--
+-- Name: vendor_pos_authorization vendor_pos_authorization_operator_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.vendor_pos_authorization
+    ADD CONSTRAINT vendor_pos_authorization_operator_id_fkey FOREIGN KEY (operator_id) REFERENCES public.party(id);
+
+--
+-- Name: vendor_pos_authorization vendor_pos_authorization_pos_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.vendor_pos_authorization
+    ADD CONSTRAINT vendor_pos_authorization_pos_id_fkey FOREIGN KEY (pos_id) REFERENCES public.point_of_sale(id);
+
+--
+-- Name: vendor_pos_authorization vendor_pos_authorization_revoked_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.vendor_pos_authorization
+    ADD CONSTRAINT vendor_pos_authorization_revoked_by_fkey FOREIGN KEY (revoked_by) REFERENCES public.app_user(id);
+
+--
+-- Name: vendor_pos_authorization vendor_pos_authorization_vendor_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.vendor_pos_authorization
+    ADD CONSTRAINT vendor_pos_authorization_vendor_id_fkey FOREIGN KEY (vendor_id) REFERENCES public.vendor(id);
 
 --
 -- Name: vendor_session vendor_session_device_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
@@ -30678,6 +33180,18 @@ ALTER TABLE public.account_mapping ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.anomaly ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: anomaly_resolution; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.anomaly_resolution ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: anomaly_resolution_compensation; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.anomaly_resolution_compensation ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: api_idempotency; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -30724,6 +33238,24 @@ CREATE POLICY app_no_platform_fee_rule_update ON public.fee_rule AS RESTRICTIVE 
 --
 
 CREATE POLICY app_read ON public.closed_day FOR SELECT TO cashless_app USING (((operator_id IS NULL) OR (operator_id = (NULLIF(current_setting('app.operator_id'::text, true), ''::text))::uuid)));
+
+--
+-- Name: operator_sms_account app_sms_choice_insert; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY app_sms_choice_insert ON public.operator_sms_account AS RESTRICTIVE FOR INSERT TO cashless_app WITH CHECK (public.operator_sms_choice_open());
+
+--
+-- Name: operator_sms_account app_sms_choice_read; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY app_sms_choice_read ON public.operator_sms_account AS RESTRICTIVE FOR SELECT TO cashless_app USING (public.operator_sms_choice_open());
+
+--
+-- Name: operator_sms_account app_sms_choice_update; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY app_sms_choice_update ON public.operator_sms_account AS RESTRICTIVE FOR UPDATE TO cashless_app USING (public.operator_sms_choice_open()) WITH CHECK (public.operator_sms_choice_open());
 
 --
 -- Name: app_user; Type: ROW SECURITY; Schema: public; Owner: -
@@ -31248,6 +33780,12 @@ ALTER TABLE public.offline_batch_retry ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.offline_op_result ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: offline_operation_fact; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.offline_operation_fact ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: offline_policy; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -31656,6 +34194,12 @@ CREATE POLICY platform_read_bound ON public.royalty_contest_delay AS RESTRICTIVE
 CREATE POLICY platform_read_bound ON public.royalty_line AS RESTRICTIVE FOR SELECT TO cashless_platform USING (true);
 
 --
+-- Name: platform_sms_policy; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.platform_sms_policy ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: api_idempotency platform_update; Type: POLICY; Schema: public; Owner: -
 --
 
@@ -31818,6 +34362,18 @@ ALTER TABLE public.psp_configuration ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.psp_event ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: psp_rejected_body; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.psp_rejected_body ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: psp_rejected_body_quota; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.psp_rejected_body_quota ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: psp_settlement; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -31846,6 +34402,18 @@ ALTER TABLE public.receipt_photo ENABLE ROW LEVEL SECURITY;
 --
 
 ALTER TABLE public.receipt_upload ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: psp_rejected_body rejected_body_by_grant; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY rejected_body_by_grant ON public.psp_rejected_body USING (true) WITH CHECK (true);
+
+--
+-- Name: psp_rejected_body_quota rejected_body_quota_by_grant; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY rejected_body_quota_by_grant ON public.psp_rejected_body_quota USING (true) WITH CHECK (true);
 
 --
 -- Name: psp_webhook_rejection rejection_read; Type: POLICY; Schema: public; Owner: -
@@ -31888,6 +34456,12 @@ ALTER TABLE public.sale_line ENABLE ROW LEVEL SECURITY;
 --
 
 ALTER TABLE public.sale_reversal_request ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: platform_sms_policy sms_policy_by_grant; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY sms_policy_by_grant ON public.platform_sms_policy USING (true) WITH CHECK (true);
 
 --
 -- Name: snapshot_signing_key; Type: ROW SECURITY; Schema: public; Owner: -
@@ -31974,6 +34548,12 @@ ALTER TABLE public.tag_key_check_run ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.tag_key_job ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: tag_key_ref_owner; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.tag_key_ref_owner ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: account tenant_isolation; Type: POLICY; Schema: public; Owner: -
 --
 
@@ -31996,6 +34576,18 @@ CREATE POLICY tenant_isolation ON public.account_mapping USING ((operator_id = (
 --
 
 CREATE POLICY tenant_isolation ON public.anomaly USING ((operator_id = (current_setting('app.operator_id'::text, true))::uuid));
+
+--
+-- Name: anomaly_resolution tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.anomaly_resolution USING ((operator_id = (current_setting('app.operator_id'::text, true))::uuid)) WITH CHECK ((operator_id = (current_setting('app.operator_id'::text, true))::uuid));
+
+--
+-- Name: anomaly_resolution_compensation tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.anomaly_resolution_compensation USING ((operator_id = (current_setting('app.operator_id'::text, true))::uuid)) WITH CHECK ((operator_id = (current_setting('app.operator_id'::text, true))::uuid));
 
 --
 -- Name: api_idempotency tenant_isolation; Type: POLICY; Schema: public; Owner: -
@@ -32400,6 +34992,12 @@ CREATE POLICY tenant_isolation ON public.offline_batch_retry USING ((operator_id
 CREATE POLICY tenant_isolation ON public.offline_op_result USING ((operator_id = (current_setting('app.operator_id'::text, true))::uuid)) WITH CHECK ((operator_id = (current_setting('app.operator_id'::text, true))::uuid));
 
 --
+-- Name: offline_operation_fact tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.offline_operation_fact USING ((operator_id = (current_setting('app.operator_id'::text, true))::uuid)) WITH CHECK ((operator_id = (current_setting('app.operator_id'::text, true))::uuid));
+
+--
 -- Name: offline_policy tenant_isolation; Type: POLICY; Schema: public; Owner: -
 --
 
@@ -32691,7 +35289,7 @@ CREATE POLICY tenant_isolation ON public.tag_key_job USING ((operator_id = (curr
 -- Name: vendor tenant_isolation; Type: POLICY; Schema: public; Owner: -
 --
 
-CREATE POLICY tenant_isolation ON public.vendor USING ((operator_id = (current_setting('app.operator_id'::text, true))::uuid)) WITH CHECK ((operator_id = (current_setting('app.operator_id'::text, true))::uuid));
+CREATE POLICY tenant_isolation ON public.vendor USING ((operator_id = (NULLIF(current_setting('app.operator_id'::text, true), ''::text))::uuid)) WITH CHECK ((operator_id = (NULLIF(current_setting('app.operator_id'::text, true), ''::text))::uuid));
 
 --
 -- Name: vendor_activation_code tenant_isolation; Type: POLICY; Schema: public; Owner: -
@@ -32704,6 +35302,12 @@ CREATE POLICY tenant_isolation ON public.vendor_activation_code USING ((operator
 --
 
 CREATE POLICY tenant_isolation ON public.vendor_pin_check USING ((operator_id = (current_setting('app.operator_id'::text, true))::uuid)) WITH CHECK ((operator_id = (current_setting('app.operator_id'::text, true))::uuid));
+
+--
+-- Name: vendor_pos_authorization tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.vendor_pos_authorization USING ((operator_id = (NULLIF(current_setting('app.operator_id'::text, true), ''::text))::uuid)) WITH CHECK ((operator_id = (NULLIF(current_setting('app.operator_id'::text, true), ''::text))::uuid));
 
 --
 -- Name: vendor_session tenant_isolation; Type: POLICY; Schema: public; Owner: -
@@ -32790,6 +35394,12 @@ ALTER TABLE public.vendor_activation_code ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.vendor_pin_check ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: vendor_pos_authorization; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.vendor_pos_authorization ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: vendor_session; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -32831,6 +35441,7 @@ GRANT USAGE ON SCHEMA public TO cashless_snapcontent;
 GRANT USAGE ON SCHEMA public TO cashless_snapsign;
 GRANT USAGE ON SCHEMA public TO cashless_tagcheck;
 GRANT USAGE ON SCHEMA public TO cashless_tagkeys;
+GRANT USAGE ON SCHEMA public TO ledger_tx_cutter;
 
 --
 -- Name: FUNCTION account_hot_switch(); Type: ACL; Schema: public; Owner: -
@@ -32903,6 +35514,13 @@ REVOKE ALL ON FUNCTION public.activate_psp_configuration(p_config uuid, p_reques
 GRANT ALL ON FUNCTION public.activate_psp_configuration(p_config uuid, p_request uuid) TO cashless_app;
 
 --
+-- Name: FUNCTION activation_pending(p_wallet uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.activation_pending(p_wallet uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.activation_pending(p_wallet uuid) TO cashless_app;
+
+--
 -- Name: FUNCTION active_operator_admins(p_operator uuid); Type: ACL; Schema: public; Owner: -
 --
 
@@ -32939,6 +35557,31 @@ REVOKE ALL ON FUNCTION public.advance_device_seq(p_device uuid) FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public.anomaly_classifiable(p_kind text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.anomaly_classifiable(p_kind text) TO cashless_app;
+
+--
+-- Name: FUNCTION anomaly_resolution_compute(p_anomaly uuid, p_software_fault boolean, p_exclude_tx uuid, p_lock boolean); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.anomaly_resolution_compute(p_anomaly uuid, p_software_fault boolean, p_exclude_tx uuid, p_lock boolean) FROM PUBLIC;
+
+--
+-- Name: FUNCTION anomaly_resolution_context(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.anomaly_resolution_context() FROM PUBLIC;
+
+--
+-- Name: FUNCTION anomaly_resolution_lock(p_anomaly uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.anomaly_resolution_lock(p_anomaly uuid) FROM PUBLIC;
+
+--
+-- Name: FUNCTION anomaly_resolution_plan(p_anomaly uuid, p_software_fault boolean, p_lock boolean); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.anomaly_resolution_plan(p_anomaly uuid, p_software_fault boolean, p_lock boolean) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.anomaly_resolution_plan(p_anomaly uuid, p_software_fault boolean, p_lock boolean) TO cashless_app;
 
 --
 -- Name: FUNCTION api_idempotency_guard(); Type: ACL; Schema: public; Owner: -
@@ -33057,6 +35700,12 @@ GRANT ALL ON FUNCTION public.assert_device_active(p_device uuid) TO cashless_app
 GRANT ALL ON FUNCTION public.assert_device_active(p_device uuid) TO cashless_tagkeys;
 
 --
+-- Name: FUNCTION assert_first_credit_under_cap(p_event uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.assert_first_credit_under_cap(p_event uuid) FROM PUBLIC;
+
+--
 -- Name: FUNCTION assert_no_legacy_psp_fee_rules(); Type: ACL; Schema: public; Owner: -
 --
 
@@ -33081,6 +35730,12 @@ GRANT ALL ON FUNCTION public.assert_tap_payable(p_tap bigint, p_device uuid) TO 
 --
 
 REVOKE ALL ON FUNCTION public.assert_tenant(p_operator uuid) FROM PUBLIC;
+
+--
+-- Name: FUNCTION assert_vendor_cap(p_merchant uuid, p_added uuid[]); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.assert_vendor_cap(p_merchant uuid, p_added uuid[]) FROM PUBLIC;
 
 --
 -- Name: FUNCTION assert_vendor_session(p_device uuid, p_session uuid); Type: ACL; Schema: public; Owner: -
@@ -33650,6 +36305,12 @@ REVOKE ALL ON FUNCTION public.closing_new_conditions(p_event uuid, p_to public.e
 REVOKE ALL ON FUNCTION public.closing_step_scope_guard() FROM PUBLIC;
 
 --
+-- Name: FUNCTION compensate_resolution(p_resolution uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.compensate_resolution(p_resolution uuid) FROM PUBLIC;
+
+--
 -- Name: FUNCTION complete_card_topup(p_psp_topup uuid, p_tx uuid, p_fee_amount bigint, p_card_fingerprint text, p_three_ds text, p_provider_payment_ref text); Type: ACL; Schema: public; Owner: -
 --
 
@@ -33891,6 +36552,12 @@ REVOKE ALL ON FUNCTION public.customer_profile_guard() FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public.customer_refresh_operator(p_hash bytea) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.customer_refresh_operator(p_hash bytea) TO cashless_app;
+
+--
+-- Name: FUNCTION cut_long_transaction(p_pid integer, p_backend_start timestamp with time zone, p_xact_start timestamp with time zone); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.cut_long_transaction(p_pid integer, p_backend_start timestamp with time zone, p_xact_start timestamp with time zone) FROM PUBLIC;
 
 --
 -- Name: FUNCTION dearmor(text); Type: ACL; Schema: public; Owner: -
@@ -34858,6 +37525,12 @@ REVOKE ALL ON FUNCTION public.fee_rule_guard() FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.fee_rule_no_delete() FROM PUBLIC;
 
 --
+-- Name: FUNCTION fee_rule_single_activation(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.fee_rule_single_activation() FROM PUBLIC;
+
+--
 -- Name: FUNCTION fill_merchant_parents(); Type: ACL; Schema: public; Owner: -
 --
 
@@ -34885,6 +37558,12 @@ REVOKE ALL ON FUNCTION public.finish_tag_key_job(p_job uuid, p_status text, p_er
 GRANT ALL ON FUNCTION public.finish_tag_key_job(p_job uuid, p_status text, p_error text, p_progress jsonb, p_lock_seconds integer) TO cashless_keyadmin;
 GRANT ALL ON FUNCTION public.finish_tag_key_job(p_job uuid, p_status text, p_error text, p_progress jsonb, p_lock_seconds integer) TO cashless_perso;
 GRANT ALL ON FUNCTION public.finish_tag_key_job(p_job uuid, p_status text, p_error text, p_progress jsonb, p_lock_seconds integer) TO cashless_tagkeys;
+
+--
+-- Name: FUNCTION first_credit_cap_guard(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.first_credit_cap_guard() FROM PUBLIC;
 
 --
 -- Name: FUNCTION forbid_mutation(); Type: ACL; Schema: public; Owner: -
@@ -35040,10 +37719,35 @@ REVOKE ALL ON FUNCTION public.issue_claim_codes(p_batch uuid, p_hashes bytea[], 
 GRANT ALL ON FUNCTION public.issue_claim_codes(p_batch uuid, p_hashes bytea[], p_key_version smallint) TO cashless_app;
 
 --
+-- Name: FUNCTION journal_transaction_config_version(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.journal_transaction_config_version() FROM PUBLIC;
+
+--
+-- Name: FUNCTION jurisdiction_profile_not_retroactive(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.jurisdiction_profile_not_retroactive() FROM PUBLIC;
+
+--
+-- Name: FUNCTION keep_rejected_webhook_body(p_config uuid, p_reason text, p_body bytea); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.keep_rejected_webhook_body(p_config uuid, p_reason text, p_body bytea) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.keep_rejected_webhook_body(p_config uuid, p_reason text, p_body bytea) TO cashless_app;
+
+--
 -- Name: FUNCTION kyc_verification_guard(); Type: ACL; Schema: public; Owner: -
 --
 
 REVOKE ALL ON FUNCTION public.kyc_verification_guard() FROM PUBLIC;
+
+--
+-- Name: FUNCTION ledger_config_version(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.ledger_config_version() FROM PUBLIC;
 
 --
 -- Name: FUNCTION ledger_desk_holder(p_ledger uuid); Type: ACL; Schema: public; Owner: -
@@ -35107,6 +37811,13 @@ REVOKE ALL ON FUNCTION public.ledger_seal_guard() FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.ledger_unsettled(p_ledger uuid, p_keep text[]) FROM PUBLIC;
 
 --
+-- Name: FUNCTION lock_activation(p_wallet uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.lock_activation(p_wallet uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.lock_activation(p_wallet uuid) TO cashless_app;
+
+--
 -- Name: FUNCTION lock_customer_qr_token(p_nonce_hash bytea, p_device uuid); Type: ACL; Schema: public; Owner: -
 --
 
@@ -35119,6 +37830,12 @@ GRANT ALL ON FUNCTION public.lock_customer_qr_token(p_nonce_hash bytea, p_device
 
 REVOKE ALL ON FUNCTION public.lock_device(p_device uuid, p_mode text) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.lock_device(p_device uuid, p_mode text) TO cashless_app;
+
+--
+-- Name: FUNCTION lock_first_credit_cap(p_operator uuid, p_organizer uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.lock_first_credit_cap(p_operator uuid, p_organizer uuid) FROM PUBLIC;
 
 --
 -- Name: FUNCTION lock_own_cash_session(p_session uuid, p_actor uuid); Type: ACL; Schema: public; Owner: -
@@ -35163,6 +37880,37 @@ REVOKE ALL ON FUNCTION public.log_offline_policy() FROM PUBLIC;
 --
 
 REVOKE ALL ON FUNCTION public.log_wallet_status() FROM PUBLIC;
+
+--
+-- Name: FUNCTION long_transaction_candidates(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.long_transaction_candidates() FROM PUBLIC;
+
+--
+-- Name: FUNCTION long_transaction_cut_roles(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.long_transaction_cut_roles() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.long_transaction_cut_roles() TO ledger_tx_cutter;
+
+--
+-- Name: FUNCTION manual_transaction_guard(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.manual_transaction_guard() FROM PUBLIC;
+
+--
+-- Name: FUNCTION manual_transaction_reversal_commit(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.manual_transaction_reversal_commit() FROM PUBLIC;
+
+--
+-- Name: FUNCTION manual_transaction_reversal_guard(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.manual_transaction_reversal_guard() FROM PUBLIC;
 
 --
 -- Name: FUNCTION mark_claim_code_used(p_media uuid); Type: ACL; Schema: public; Owner: -
@@ -35230,6 +37978,12 @@ REVOKE ALL ON FUNCTION public.max_seq_jump() FROM PUBLIC;
 --
 
 REVOKE ALL ON FUNCTION public.media_batch_deposit_freeze_guard() FROM PUBLIC;
+
+--
+-- Name: FUNCTION media_blocked_before_sale(p_media uuid, p_at timestamp with time zone); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.media_blocked_before_sale(p_media uuid, p_at timestamp with time zone) FROM PUBLIC;
 
 --
 -- Name: FUNCTION media_event(p_media uuid); Type: ACL; Schema: public; Owner: -
@@ -35616,10 +38370,39 @@ REVOKE ALL ON FUNCTION public.operator_payout_justification_for_platform(p_opera
 GRANT ALL ON FUNCTION public.operator_payout_justification_for_platform(p_operator uuid, p_event uuid) TO cashless_platform;
 
 --
+-- Name: FUNCTION operator_sms_account_policy_guard(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.operator_sms_account_policy_guard() FROM PUBLIC;
+
+--
 -- Name: FUNCTION operator_sms_account_rate_guard(); Type: ACL; Schema: public; Owner: -
 --
 
 REVOKE ALL ON FUNCTION public.operator_sms_account_rate_guard() FROM PUBLIC;
+
+--
+-- Name: FUNCTION operator_sms_choice_lock(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.operator_sms_choice_lock() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.operator_sms_choice_lock() TO cashless_app;
+GRANT ALL ON FUNCTION public.operator_sms_choice_lock() TO cashless_platform;
+
+--
+-- Name: FUNCTION operator_sms_choice_open(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.operator_sms_choice_open() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.operator_sms_choice_open() TO cashless_app;
+GRANT ALL ON FUNCTION public.operator_sms_choice_open() TO cashless_platform;
+
+--
+-- Name: FUNCTION operator_sms_secret_for_test(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.operator_sms_secret_for_test() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.operator_sms_secret_for_test() TO cashless_app;
 
 --
 -- Name: FUNCTION ops_audit_chains_to_seal(); Type: ACL; Schema: public; Owner: -
@@ -35759,6 +38542,13 @@ REVOKE ALL ON FUNCTION public.ops_seals_since(p_window interval) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.ops_seals_since(p_window interval) TO cashless_maint;
 
 --
+-- Name: FUNCTION ops_terminate_long_transactions(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.ops_terminate_long_transactions() FROM PUBLIC;
+GRANT ALL ON FUNCTION public.ops_terminate_long_transactions() TO cashless_maint;
+
+--
 -- Name: FUNCTION ops_unmatched_statements(p_age interval); Type: ACL; Schema: public; Owner: -
 --
 
@@ -35836,6 +38626,12 @@ REVOKE ALL ON FUNCTION public.participation_guard() FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.party_kind_of(p uuid) FROM PUBLIC;
 
 --
+-- Name: FUNCTION party_parent_kind_guard(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.party_parent_kind_guard() FROM PUBLIC;
+
+--
 -- Name: FUNCTION payment_request_for_token(p_id uuid, p_nonce_hash bytea); Type: ACL; Schema: public; Owner: -
 --
 
@@ -35853,6 +38649,18 @@ REVOKE ALL ON FUNCTION public.payout_closing_done(p_event uuid) FROM PUBLIC;
 --
 
 REVOKE ALL ON FUNCTION public.payout_due_date(p_event uuid) FROM PUBLIC;
+
+--
+-- Name: FUNCTION payout_entry_commit(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.payout_entry_commit() FROM PUBLIC;
+
+--
+-- Name: FUNCTION payout_entry_defer(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.payout_entry_defer() FROM PUBLIC;
 
 --
 -- Name: FUNCTION payout_no_delete(); Type: ACL; Schema: public; Owner: -
@@ -36024,10 +38832,22 @@ REVOKE ALL ON FUNCTION public.platform_session() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.platform_session() TO cashless_platform;
 
 --
+-- Name: FUNCTION platform_sms_policy_withdraw(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.platform_sms_policy_withdraw() FROM PUBLIC;
+
+--
 -- Name: FUNCTION point_of_sale_guard(); Type: ACL; Schema: public; Owner: -
 --
 
 REVOKE ALL ON FUNCTION public.point_of_sale_guard() FROM PUBLIC;
+
+--
+-- Name: FUNCTION point_of_sale_vendor_cap(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.point_of_sale_vendor_cap() FROM PUBLIC;
 
 --
 -- Name: FUNCTION policy_in_force(p_device uuid, p_config_id bigint); Type: ACL; Schema: public; Owner: -
@@ -36048,6 +38868,12 @@ GRANT ALL ON FUNCTION public.post_transaction(p_ledger uuid, p_type text, p_key 
 --
 
 REVOKE ALL ON FUNCTION public.posting_cash_desk_guard() FROM PUBLIC;
+
+--
+-- Name: FUNCTION posting_fee_rule_required(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.posting_fee_rule_required() FROM PUBLIC;
 
 --
 -- Name: FUNCTION preload_batch(p_batch uuid, p_limit integer); Type: ACL; Schema: public; Owner: -
@@ -36249,6 +39075,13 @@ REVOKE ALL ON FUNCTION public.purge_psp_event_bodies(p_older_than_days integer) 
 GRANT ALL ON FUNCTION public.purge_psp_event_bodies(p_older_than_days integer) TO cashless_app;
 
 --
+-- Name: FUNCTION purge_rejected_webhook_bodies(p_limit integer); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.purge_rejected_webhook_bodies(p_limit integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.purge_rejected_webhook_bodies(p_limit integer) TO cashless_maint;
+
+--
 -- Name: FUNCTION read_psp_event_body(p_psp_event uuid, p_actor uuid); Type: ACL; Schema: public; Owner: -
 --
 
@@ -36286,6 +39119,13 @@ REVOKE ALL ON FUNCTION public.receipt_photo_purge_on_loss() FROM PUBLIC;
 --
 
 REVOKE ALL ON FUNCTION public.receipt_photo_purge_on_match() FROM PUBLIC;
+
+--
+-- Name: FUNCTION record_anomaly_resolution(p_anomaly uuid, p_approval_request uuid, p_transaction uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.record_anomaly_resolution(p_anomaly uuid, p_approval_request uuid, p_transaction uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.record_anomaly_resolution(p_anomaly uuid, p_approval_request uuid, p_transaction uuid) TO cashless_app;
 
 --
 -- Name: FUNCTION record_chargeback(p_psp_topup uuid, p_dispute_id text, p_amount bigint, p_late boolean); Type: ACL; Schema: public; Owner: -
@@ -36369,6 +39209,13 @@ REVOKE ALL ON FUNCTION public.record_offline_op_result(p_batch uuid, p_seq bigin
 GRANT ALL ON FUNCTION public.record_offline_op_result(p_batch uuid, p_seq bigint, p_result jsonb) TO cashless_app;
 
 --
+-- Name: FUNCTION record_offline_operation_fact(p_batch uuid, p_seq bigint, p_amount bigint, p_token_hash bytea, p_uid bytea, p_counter bigint, p_occurred timestamp with time zone, p_signature bytea); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.record_offline_operation_fact(p_batch uuid, p_seq bigint, p_amount bigint, p_token_hash bytea, p_uid bytea, p_counter bigint, p_occurred timestamp with time zone, p_signature bytea) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.record_offline_operation_fact(p_batch uuid, p_seq bigint, p_amount bigint, p_token_hash bytea, p_uid bytea, p_counter bigint, p_occurred timestamp with time zone, p_signature bytea) TO cashless_app;
+
+--
 -- Name: FUNCTION record_offline_retry(p_batch uuid, p_seq bigint, p_reason text); Type: ACL; Schema: public; Owner: -
 --
 
@@ -36409,6 +39256,13 @@ GRANT ALL ON FUNCTION public.record_psp_event(p_config uuid, p_provider_event_id
 
 REVOKE ALL ON FUNCTION public.record_psp_settlement(p_ledger uuid, p_channel text, p_amount bigint, p_bank_reference text, p_approval_request uuid, p_transaction uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.record_psp_settlement(p_ledger uuid, p_channel text, p_amount bigint, p_bank_reference text, p_approval_request uuid, p_transaction uuid) TO cashless_app;
+
+--
+-- Name: FUNCTION record_rejected_body_drops(p_config uuid, p_count integer); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.record_rejected_body_drops(p_config uuid, p_count integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.record_rejected_body_drops(p_config uuid, p_count integer) TO cashless_app;
 
 --
 -- Name: FUNCTION record_reversal_request_attribution(p_tx uuid, p_request uuid); Type: ACL; Schema: public; Owner: -
@@ -36622,11 +39476,11 @@ REVOKE ALL ON FUNCTION public.revoke_edge_gateway(p_gateway uuid, p_reason text,
 GRANT ALL ON FUNCTION public.revoke_edge_gateway(p_gateway uuid, p_reason text, p_label text) TO cashless_edgeadmin;
 
 --
--- Name: FUNCTION revoke_kyc_verification(p_id uuid, p_by uuid, p_reason text); Type: ACL; Schema: public; Owner: -
+-- Name: FUNCTION revoke_kyc_verification(p_id uuid, p_approval_request uuid); Type: ACL; Schema: public; Owner: -
 --
 
-REVOKE ALL ON FUNCTION public.revoke_kyc_verification(p_id uuid, p_by uuid, p_reason text) FROM PUBLIC;
-GRANT ALL ON FUNCTION public.revoke_kyc_verification(p_id uuid, p_by uuid, p_reason text) TO cashless_app;
+REVOKE ALL ON FUNCTION public.revoke_kyc_verification(p_id uuid, p_approval_request uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.revoke_kyc_verification(p_id uuid, p_approval_request uuid) TO cashless_app;
 
 --
 -- Name: FUNCTION revoke_platform_admin(p_actor uuid, p_assignment uuid, p_origin text, p_request_id uuid); Type: ACL; Schema: public; Owner: -
@@ -36867,11 +39721,25 @@ REVOKE ALL ON FUNCTION public.set_vendor_pin(p_vendor uuid, p_pin_hash text, p_a
 GRANT ALL ON FUNCTION public.set_vendor_pin(p_vendor uuid, p_pin_hash text, p_actor uuid) TO cashless_app;
 
 --
+-- Name: FUNCTION set_vendor_pos_access(p_vendor uuid, p_access text, p_pos_ids uuid[], p_actor uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.set_vendor_pos_access(p_vendor uuid, p_access text, p_pos_ids uuid[], p_actor uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.set_vendor_pos_access(p_vendor uuid, p_access text, p_pos_ids uuid[], p_actor uuid) TO cashless_app;
+
+--
 -- Name: FUNCTION set_vendor_status(p_vendor uuid, p_status text, p_actor uuid); Type: ACL; Schema: public; Owner: -
 --
 
 REVOKE ALL ON FUNCTION public.set_vendor_status(p_vendor uuid, p_status text, p_actor uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.set_vendor_status(p_vendor uuid, p_status text, p_actor uuid) TO cashless_app;
+
+--
+-- Name: FUNCTION settle_activation(p_wallet uuid, p_media uuid[]); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.settle_activation(p_wallet uuid, p_media uuid[]) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.settle_activation(p_wallet uuid, p_media uuid[]) TO cashless_app;
 
 --
 -- Name: FUNCTION settle_payout(p_payout uuid, p_outcome text, p_ref text, p_reason text, p_actor uuid); Type: ACL; Schema: public; Owner: -
@@ -37135,6 +40003,12 @@ GRANT ALL ON FUNCTION public.tag_key_job_refusal(p_job uuid) TO cashless_perso;
 GRANT ALL ON FUNCTION public.tag_key_job_refusal(p_job uuid) TO cashless_tagkeys;
 
 --
+-- Name: FUNCTION tag_key_reserve_ref(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.tag_key_reserve_ref() FROM PUBLIC;
+
+--
 -- Name: FUNCTION take_deposit(p_media uuid, p_money_account uuid); Type: ACL; Schema: public; Owner: -
 --
 
@@ -37299,6 +40173,19 @@ GRANT ALL ON FUNCTION public.vendor_activate(p_vendor uuid, p_code_id uuid, p_pi
 REVOKE ALL ON FUNCTION public.vendor_admin_allowed(p_operator uuid, p_merchant uuid, p_actor uuid) FROM PUBLIC;
 
 --
+-- Name: FUNCTION vendor_allowed_at_pos(p_vendor uuid, p_pos uuid, p_at timestamp with time zone); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.vendor_allowed_at_pos(p_vendor uuid, p_pos uuid, p_at timestamp with time zone) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.vendor_allowed_at_pos(p_vendor uuid, p_pos uuid, p_at timestamp with time zone) TO cashless_app;
+
+--
+-- Name: FUNCTION vendor_cap_lock(p_merchant uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.vendor_cap_lock(p_merchant uuid) FROM PUBLIC;
+
+--
 -- Name: FUNCTION vendor_change_pin(p_vendor uuid, p_new_hash text); Type: ACL; Schema: public; Owner: -
 --
 
@@ -37318,6 +40205,24 @@ GRANT ALL ON FUNCTION public.vendor_code_attempt(p_vendor uuid) TO cashless_app;
 
 REVOKE ALL ON FUNCTION public.vendor_code_issue(p_vendor uuid, p_hmac text, p_actor uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.vendor_code_issue(p_vendor uuid, p_hmac text, p_actor uuid) TO cashless_app;
+
+--
+-- Name: FUNCTION vendor_counted_pos(p_vendor uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.vendor_counted_pos(p_vendor uuid) FROM PUBLIC;
+
+--
+-- Name: FUNCTION vendor_pos_access_consistent(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.vendor_pos_access_consistent() FROM PUBLIC;
+
+--
+-- Name: FUNCTION vendor_pos_authorization_keep(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.vendor_pos_authorization_keep() FROM PUBLIC;
 
 --
 -- Name: FUNCTION vendor_unlock(p_vendor uuid, p_actor uuid); Type: ACL; Schema: public; Owner: -
@@ -37451,6 +40356,18 @@ GRANT SELECT,INSERT ON TABLE public.ledger TO cashless_app;
 --
 
 GRANT SELECT ON TABLE public.anomaly_overview TO cashless_app;
+
+--
+-- Name: TABLE anomaly_resolution; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT SELECT ON TABLE public.anomaly_resolution TO cashless_app;
+
+--
+-- Name: TABLE anomaly_resolution_compensation; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT SELECT ON TABLE public.anomaly_resolution_compensation TO cashless_app;
 
 --
 -- Name: TABLE api_idempotency; Type: ACL; Schema: public; Owner: -
@@ -37912,12 +40829,6 @@ GRANT SELECT ON TABLE public.device_status_history TO cashless_app;
 GRANT SELECT,USAGE ON SEQUENCE public.device_status_history_id_seq TO cashless_app;
 
 --
--- Name: TABLE edge_device_seq_acked; Type: ACL; Schema: public; Owner: -
---
-
-GRANT SELECT ON TABLE public.edge_device_seq_acked TO cashless_edge;
-
---
 -- Name: TABLE edge_sync_batch; Type: ACL; Schema: public; Owner: -
 --
 
@@ -38128,6 +41039,12 @@ GRANT SELECT ON TABLE public.offline_batch_retry TO cashless_app;
 --
 
 GRANT SELECT ON TABLE public.offline_op_result TO cashless_app;
+
+--
+-- Name: TABLE offline_operation_fact; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT SELECT ON TABLE public.offline_operation_fact TO cashless_app;
 
 --
 -- Name: TABLE offline_policy_history; Type: ACL; Schema: public; Owner: -
@@ -38353,81 +41270,100 @@ GRANT SELECT ON TABLE public.operator_payout_justification_detail TO cashless_ap
 GRANT SELECT,INSERT ON TABLE public.operator_sms_account TO cashless_platform;
 
 --
+-- Name: COLUMN operator_sms_account.operator_id; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT SELECT(operator_id),INSERT(operator_id) ON TABLE public.operator_sms_account TO cashless_app;
+
+--
 -- Name: COLUMN operator_sms_account.provider; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT SELECT(provider),INSERT(provider),UPDATE(provider) ON TABLE public.operator_sms_account TO cashless_app;
 GRANT UPDATE(provider) ON TABLE public.operator_sms_account TO cashless_platform;
 
 --
 -- Name: COLUMN operator_sms_account.sender_id; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT SELECT(sender_id),INSERT(sender_id),UPDATE(sender_id) ON TABLE public.operator_sms_account TO cashless_app;
 GRANT UPDATE(sender_id) ON TABLE public.operator_sms_account TO cashless_platform;
 
 --
 -- Name: COLUMN operator_sms_account.secret_sealed; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT INSERT(secret_sealed),UPDATE(secret_sealed) ON TABLE public.operator_sms_account TO cashless_app;
 GRANT UPDATE(secret_sealed) ON TABLE public.operator_sms_account TO cashless_platform;
 
 --
 -- Name: COLUMN operator_sms_account.secret_set_at; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT SELECT(secret_set_at),INSERT(secret_set_at),UPDATE(secret_set_at) ON TABLE public.operator_sms_account TO cashless_app;
 GRANT UPDATE(secret_set_at) ON TABLE public.operator_sms_account TO cashless_platform;
 
 --
 -- Name: COLUMN operator_sms_account.active; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT SELECT(active),UPDATE(active) ON TABLE public.operator_sms_account TO cashless_app;
 GRANT UPDATE(active) ON TABLE public.operator_sms_account TO cashless_platform;
 
 --
 -- Name: COLUMN operator_sms_account.config_version; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT SELECT(config_version),UPDATE(config_version) ON TABLE public.operator_sms_account TO cashless_app;
 GRANT UPDATE(config_version) ON TABLE public.operator_sms_account TO cashless_platform;
 
 --
 -- Name: COLUMN operator_sms_account.last_test_at; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT SELECT(last_test_at),UPDATE(last_test_at) ON TABLE public.operator_sms_account TO cashless_app;
 GRANT UPDATE(last_test_at) ON TABLE public.operator_sms_account TO cashless_platform;
 
 --
 -- Name: COLUMN operator_sms_account.last_test_ok; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT SELECT(last_test_ok),UPDATE(last_test_ok) ON TABLE public.operator_sms_account TO cashless_app;
 GRANT UPDATE(last_test_ok) ON TABLE public.operator_sms_account TO cashless_platform;
 
 --
 -- Name: COLUMN operator_sms_account.last_test_failure_code; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT SELECT(last_test_failure_code),UPDATE(last_test_failure_code) ON TABLE public.operator_sms_account TO cashless_app;
 GRANT UPDATE(last_test_failure_code) ON TABLE public.operator_sms_account TO cashless_platform;
 
 --
 -- Name: COLUMN operator_sms_account.last_test_config_version; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT SELECT(last_test_config_version),UPDATE(last_test_config_version) ON TABLE public.operator_sms_account TO cashless_app;
 GRANT UPDATE(last_test_config_version) ON TABLE public.operator_sms_account TO cashless_platform;
 
 --
 -- Name: COLUMN operator_sms_account.recent_test_at; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT SELECT(recent_test_at),UPDATE(recent_test_at) ON TABLE public.operator_sms_account TO cashless_app;
 GRANT UPDATE(recent_test_at) ON TABLE public.operator_sms_account TO cashless_platform;
 
 --
 -- Name: COLUMN operator_sms_account.updated_at; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT SELECT(updated_at),UPDATE(updated_at) ON TABLE public.operator_sms_account TO cashless_app;
 GRANT UPDATE(updated_at) ON TABLE public.operator_sms_account TO cashless_platform;
 
 --
 -- Name: COLUMN operator_sms_account.updated_by; Type: ACL; Schema: public; Owner: -
 --
 
+GRANT SELECT(updated_by),INSERT(updated_by),UPDATE(updated_by) ON TABLE public.operator_sms_account TO cashless_app;
 GRANT UPDATE(updated_by) ON TABLE public.operator_sms_account TO cashless_platform;
 
 --
@@ -38579,6 +41515,30 @@ GRANT SELECT ON TABLE public.payment_request_detail TO cashless_app;
 --
 
 GRANT SELECT ON TABLE public.platform_cash_position TO cashless_app;
+
+--
+-- Name: TABLE platform_sms_policy; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT SELECT,INSERT ON TABLE public.platform_sms_policy TO cashless_platform;
+
+--
+-- Name: COLUMN platform_sms_policy.sms_operator_choice; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT UPDATE(sms_operator_choice) ON TABLE public.platform_sms_policy TO cashless_platform;
+
+--
+-- Name: COLUMN platform_sms_policy.updated_at; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT UPDATE(updated_at) ON TABLE public.platform_sms_policy TO cashless_platform;
+
+--
+-- Name: COLUMN platform_sms_policy.updated_by; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT UPDATE(updated_by) ON TABLE public.platform_sms_policy TO cashless_platform;
 
 --
 -- Name: TABLE point_of_sale; Type: ACL; Schema: public; Owner: -
@@ -39127,10 +42087,34 @@ GRANT SELECT(created_at) ON TABLE public.vendor TO cashless_app;
 GRANT SELECT(updated_at) ON TABLE public.vendor TO cashless_app;
 
 --
+-- Name: COLUMN vendor.locked; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT SELECT(locked) ON TABLE public.vendor TO cashless_app;
+
+--
+-- Name: COLUMN vendor.pin_set; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT SELECT(pin_set) ON TABLE public.vendor TO cashless_app;
+
+--
+-- Name: COLUMN vendor.pos_access; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT SELECT(pos_access) ON TABLE public.vendor TO cashless_app;
+
+--
 -- Name: TABLE vendor_pin_check; Type: ACL; Schema: public; Owner: -
 --
 
 GRANT SELECT ON TABLE public.vendor_pin_check TO cashless_app;
+
+--
+-- Name: TABLE vendor_pos_authorization; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT SELECT ON TABLE public.vendor_pos_authorization TO cashless_app;
 
 --
 -- Name: TABLE vendor_public; Type: ACL; Schema: public; Owner: -

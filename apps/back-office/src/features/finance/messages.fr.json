@@ -22,6 +22,7 @@
   "download.done": "Fichier téléchargé : {name}",
   "download.unmapped": "{count} ligne(s) non mappée(s), listée(s) en tête du fichier.",
   "download.failed": "Le téléchargement a échoué.",
+  "download.preparing": "Préparation en cours, nouvel essai automatique…",
   "statement.party": "Partie",
   "statement.party.ORGANIZER": "Organisateur",
   "statement.party.OPERATOR": "Prestataire",

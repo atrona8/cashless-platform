@@ -49,9 +49,9 @@ INSERT INTO role_assignment (user_id, role, scope_type, scope_id, granted_by) VA
 SELECT set_config('app.operator_id', pg_temp.id('147a01')::text, true);
 ALTER TABLE event DISABLE TRIGGER event_status_guard;   -- montage (annulé par ROLLBACK)
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,
-                   funds_holder, issuer, status, ends_at)
+                   funds_holder, status, ends_at)
 VALUES (pg_temp.id('147e01'), pg_temp.id('147a01'), pg_temp.id('147b01'), 'Événement 0147', 'XOF',
-        'Africa/Dakar', pg_temp.id('147d01'), 'ORGANIZER', 'ORGANIZER', 'SETTLING',
+        'Africa/Dakar', pg_temp.id('147d01'), 'ORGANIZER', 'SETTLING',
         '2026-01-02 22:00+00');
 INSERT INTO closing_step (operator_id, event_id, step, status, done_by)
 SELECT pg_temp.id('147a01'), pg_temp.id('147e01'), x, 'NOT_APPLICABLE', pg_temp.id('147c04')
@@ -125,9 +125,16 @@ SELECT is((SELECT string_agg(p.proname, ', ' ORDER BY p.proname) FROM pg_proc p
             WHERE p.pronamespace = 'public'::regnamespace AND p.prosrc ~* '\mpayout\M'
               AND p.prorettype <> 'trigger'::regtype
               AND has_function_privilege('cashless_app', p.oid, 'EXECUTE')),
-  'block_payout, enter_payout_result, import_statement_lines, reject_payout_result, '
-  'settle_payout, unblock_payout, validate_payout, validate_payout_result',
+  'block_payout, enter_payout_result, import_statement_lines, post_transaction, '
+  'reject_payout_result, settle_payout, unblock_payout, validate_payout, validate_payout_result',
   'liste fermée des fonctions ouvertes qui nomment le versement');
+-- post_transaction n'entre dans cette liste que par les clés et les types qu'elle nomme : son corps
+-- ne lit ni n'écrit aucune table payout ou payout_*.
+SELECT is((SELECT bool_or(p.prosrc ~*
+              '\m(update|into|from|join)\s+(only\s+)?("?public"?\s*\.\s*)?"?payout(_\w+)?\M')
+             FROM pg_proc p
+            WHERE p.pronamespace = 'public'::regnamespace AND p.proname = 'post_transaction'),
+  false, 'post_transaction ne lit ni n''écrit la table payout');
 SELECT ok(NOT has_table_privilege('cashless_app', 'payout', 'INSERT, UPDATE, DELETE'),
   'cashless_app n''écrit pas la table payout');
 
@@ -160,6 +167,17 @@ SELECT is(pg_temp.solo($$import_statement_lines(NULL, NULL)$$) IS NOT NULL, true
   'import de relevé : ne règle aucun versement');
 SELECT is(pg_temp.solo($$settle_payout_core(pg_temp.pid(), 'CONFIRMED', 'R', NULL,
   pg_temp.id('147c01'))$$), '42501', 'le noyau n''est pas exécutable');
+-- 0164 (ADR-448) : post_transaction nomme le versement (clés réservées) ; seule, elle n'en solde
+-- aucun : écriture sous la clé même du résultat, contrôle au COMMIT forcé.
+SELECT is(pg_temp.code($q$DO $d$ BEGIN
+    PERFORM post_transaction(pg_temp.lg(), 'PAYOUT_CONFIRMED',
+      'payout:' || pg_temp.pid() || ':settle', clock_timestamp(), 'ONLINE',
+      (SELECT jsonb_agg(jsonb_build_object('account_id', a.id,
+                'amount', CASE a.code WHEN 'L-VERS-ENCOURS' THEN -1 ELSE 1 END))
+         FROM account a
+        WHERE a.ledger_id = pg_temp.lg() AND a.code IN ('L-VERS-ENCOURS', 'A-BANQUE')));
+    SET CONSTRAINTS payout_entry_guard IMMEDIATE; END $d$$q$), 'CL001',
+  'post_transaction seule ne solde aucun versement');
 RESET SESSION AUTHORIZATION;
 SELECT is((SELECT status || '|' || coalesce(settled_tx_id::text, '-') FROM payout
             WHERE id = pg_temp.pid()), 'INITIATED|-', 'le versement n''est pas réglé');

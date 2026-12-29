@@ -23,6 +23,7 @@ class Problem {
     this.instance,
     this.retryable,
     this.edgeBaseUrl,
+    this.minimumAmount,
     this.errors,
     this.violations,
     this.authorityEpoch,
@@ -49,6 +50,12 @@ class Problem {
   ///
   @JsonKey(name: 'edge_base_url')
   final String? edgeBaseUrl;
+
+  /// `TOPUP_BELOW_MINIMUM` seulement : montant minimal à payer, frais du moyen de paiement compris.
+  /// (ADR-441).
+  ///
+  @JsonKey(name: 'minimum_amount')
+  final int? minimumAmount;
   final List<Errors>? errors;
 
   /// `VALIDATION_FAILED` sur un réglage hors bornes (§4.1) : une entrée par borne franchie. Le `detail`.

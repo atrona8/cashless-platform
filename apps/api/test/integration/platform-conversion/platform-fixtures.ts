@@ -39,7 +39,7 @@ export async function settleEvent(
 ): Promise<void> {
   await withOwner(async (db) => {
     await db.query(`SELECT set_config('app.operator_id', $1, false)`, [operatorId]);
-    await db.query('ALTER TABLE event DISABLE TRIGGER event_status_guard');
+    await db.query('SET session_replication_role = replica');
     try {
       await db.query(
         `UPDATE event SET status = 'SETTLING', ends_at = now() - interval '30 days'
@@ -47,7 +47,7 @@ export async function settleEvent(
         [eventId],
       );
     } finally {
-      await db.query('ALTER TABLE event ENABLE TRIGGER event_status_guard');
+      await db.query('SET session_replication_role = origin');
     }
     await db.query(
       `INSERT INTO closing_step (operator_id, event_id, step, status, done_by)

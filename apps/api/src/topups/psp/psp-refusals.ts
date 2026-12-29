@@ -19,6 +19,7 @@ export const FAILURE_REASONS = [
   'PSP_FAILED',
   'EXPIRED',
   'CANCELLED',
+  'BELOW_MINIMUM',
 ] as const;
 export type FailureReason = (typeof FAILURE_REASONS)[number];
 
@@ -34,6 +35,14 @@ export class FeesExceedAmount extends Error {
   constructor() {
     super('frais supérieurs ou égaux au montant de la recharge');
     this.name = 'FeesExceedAmount';
+  }
+}
+
+/** Crédit net sous les frais d'activation et la caution à prendre (ADR-441). */
+export class BelowMinimum extends Error {
+  constructor() {
+    super('recharge inférieure au minimum du premier crédit');
+    this.name = 'BelowMinimum';
   }
 }
 
@@ -67,6 +76,7 @@ const BY_PROBLEM: Partial<Record<ProblemCode, Refusal>> = {
 export function classifyRefusal(error: unknown, code: ProblemCode): Refusal | null {
   if (error instanceof FeesExceedAmount)
     return { reason: 'FEES_EXCEED_AMOUNT', anomalyKind: NOT_CREDITED };
+  if (error instanceof BelowMinimum) return { reason: 'BELOW_MINIMUM', anomalyKind: NOT_CREDITED };
   if (error instanceof CardDailyLimit)
     return { reason: 'CARD_DAILY_LIMIT', anomalyKind: OVER_LIMIT };
   return BY_PROBLEM[code] ?? null;

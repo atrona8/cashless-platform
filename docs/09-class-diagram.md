@@ -31,6 +31,7 @@
 > Complément du 23/11/2026 (mission 10a relue, 11 lots approuvés, non fusionnée) : section 4 decies réalisée sur les migrations `0096` à `0099` (lane `k`) ; `printed_number` est en `0097` (et non `0098` comme prévu au plan) ; section 5 : `otp_channel_attempt`, 114 tables au total.
 >
 > Complément du 15/12/2026 (mission AU `corrections-audit-01M9XGQ7`, implémentée, revue, consolidée sur feat le 16/12/2026 (ae4b3bdf9) ; recalé le 16/12/2026) : `app_user.kc_sync_pending` (marque « à synchroniser dans le royaume `cashless` », migration `0134_audit_corrections`, posée à la réactivation, effacée par le travailleur) ; fonctions DEFINER de pose, lecture, effacement et `staff_mirror_register_missing` ; aucune table ajoutée. Vue globale non redessinée.
+> Complément du 29/12/2026 (mission AL, consolidée le 29/12/2026, pas encore dans `main`) : section 4 duodecies, migrations `0150` à `0164`.
 
 ## 1. Organisation, événements et identité
 
@@ -744,6 +745,107 @@ classDiagram
   operator_email_settings --> operator : operator_id
 ```
 
+## 4 duodecies. Alignement sur la SPEC (mission AL `alignement-spec-01MAR4RK`, 🔍 consolidée le 29/12/2026, pas encore dans `main`)
+
+> **Réalisé, pas encore dans `main`.** Source : migrations `0150` à `0164` de `packages/ledger-sql/migrations/` et
+> `schema_consolide.sql`. Huit tables nouvelles (150 au schéma consolidé, contre 142 au départ). Le SQL fait foi.
+
+Une anomalie résolue a une seule résolution, demandée et validée par deux personnes ; après le versement unique, elle
+peut avoir une compensation. Un vendeur est habilité sur tous les points de vente de son commerçant (`ALL`) ou sur une
+liste (`SELECTED`), dont les retraits restent en historique. Une référence de clé de bracelets est réservée à un seul
+prestataire.
+
+```mermaid
+classDiagram
+  direction LR
+  class AnomalyResolution {
+    text form  SHORTFALL|LATE_SALE|INDEMNITY
+    bigint amount
+    text debited_party  OPERATOR|ORGANIZER|MERCHANT
+    bigint wallet_debit
+    bool software_fault
+    uuid created_by
+    uuid approved_by
+  }
+  class AnomalyResolutionCompensation {
+    bigint merchant_amount
+  }
+  class OfflineOperationFact {
+    bigint seq
+    bigint amount
+    text tap_result
+  }
+  class VendorPosAuthorization {
+    timestamptz granted_at
+    timestamptz revoked_at
+  }
+  class Vendor {
+    text pos_access  ALL|SELECTED
+    bool locked
+    bool pin_set
+  }
+  class TagKeyRefOwner {
+    text kms_key_ref
+  }
+  Anomaly "1" --> "0..1" AnomalyResolution
+  ApprovalRequest "1" --> "0..1" AnomalyResolution
+  AnomalyResolution "0..1" --> "0..1" Transaction : écriture
+  AnomalyResolution "1" --> "0..1" AnomalyResolutionCompensation
+  AnomalyResolutionCompensation "*" --> "1" Payout : versement
+  AnomalyResolutionCompensation "1" --> "1" Transaction : écriture
+  AnomalyResolutionCompensation "*" --> "1" Party : commerçant
+  Device "1" --> "*" OfflineOperationFact
+  Vendor "1" --> "*" VendorPosAuthorization
+  PointOfSale "1" --> "*" VendorPosAuthorization
+  TagKeyRefOwner "1" --> "*" TagKey
+  Party "1" --> "*" TagKeyRefOwner : prestataire
+```
+
+```mermaid
+classDiagram
+  direction LR
+  class PlatformSmsPolicy {
+    text sms_operator_choice  PLATFORM_ONLY|OPERATOR_CHOICE
+    timestamptz updated_at
+  }
+  class OperatorSmsAccount {
+    text secret_origin  PLATFORM|OPERATOR
+    bool active
+  }
+  class PspRejectedBody {
+    text reason
+    timestamptz expires_at
+    int body_size
+    bytea body  64 Ko au plus
+  }
+  class PspRejectedBodyQuota {
+    uuid bucket
+    date day
+    int kept  1000 au plus
+  }
+  PlatformSmsPolicy "1" ..> "*" OperatorSmsAccount : ouvre ou ferme
+  PspConfiguration "0..1" --> "*" PspRejectedBody
+  PspRejectedBodyQuota "1" ..> "*" PspRejectedBody : plafond par jour
+```
+
+Colonnes et contraintes changées sur des tables existantes :
+
+- `event.issuer` supprimée ; le type du parent d'une partie et la liste des actions à deux personnes sont contrôlés en
+  base (`0150`).
+- `vendor` : `locked` et `pin_set`, colonnes calculées, pour que la vue `vendor_public` lise sous les droits du lecteur
+  (`0151`) ; `pos_access` (`0155`).
+- Un grand livre d'événement naît avec une version de configuration ; une écriture la porte, et une ligne de frais porte
+  sa règle (`0152`).
+- `device_seq_registry.recorded_xid` (`0154`).
+- `operator_sms_account.secret_origin` (`0156`).
+- `psp_webhook_rejection` : motif `BODY_DROPPED` (`0157`).
+- `media_assignment.activation_settled_at` : frais d'activation et caution réglés pour ce rattachement ; `psp_topup` :
+  motif d'échec pour un montant sous le minimum (`0160`).
+- `tag_key` : référence de clé au format complet, liée à son prestataire (`0161`).
+
+Sans table ni colonne : coupure des transactions longues (`0158`), garde de destruction des clés (`0159`), annulation
+exacte (`0163`), écriture de versement liée à son ordre (`0164`).
+
 ## 5. Description des tables
 
 Toutes les tables du schéma (58 jusqu'à la mission 4, 63 avec la mission « Identité et enrôlement des terminaux », 75 avec la mission « Encaissement en ligne », 85 avec la mission « Recharges, caisses et PSP », 95 avec la mission « Hors ligne : snapshots et lots », 103 avec la mission « Passerelle locale de site », 108 avec les comptes festivaliers de `0080`, 109 avec la mission « Remboursements des festivaliers », 112 avec la mission « Versements, rapprochements et clôture » : `statement_import`, `closing_step`, `account_mapping`, 113 avec la mission « Durcissements serveur » : `device_app_attest_key`, 114 avec la mission « Serveur de l'app festivalier » : `otp_channel_attempt`),
@@ -921,6 +1023,19 @@ Les migrations `0084` à `0087` ajoutent aussi des fonctions sans table : condit
 | `audit_log` | Journal d'audit chaîné : auteur, rôle, action, objet, avant et après, valideur, origine. | 0004 |
 | `audit_seal` | Scellement périodique de la tête de chaîne du journal d'audit. | 0004 |
 | `api_idempotency` | Registre d'idempotence de l'API : clé, empreinte de la requête, réponse enregistrée et rejouée. | 0002 |
+
+### Alignement sur la SPEC (mission AL, pas encore dans `main`)
+
+| Table | Rôle | Origine |
+|---|---|---|
+| `anomaly_resolution` | Résolution d'une anomalie : forme, montant, partie débitée, demandeur et valideur distincts, écriture (aucune quand la perte reste au commerçant). En ajout seul, une par anomalie. | 0154 |
+| `offline_operation_fact` | Montant et lecture de bracelet d'une opération hors ligne reçue, pour calculer une résolution. En ajout seul. | 0154 |
+| `vendor_pos_authorization` | Habilitation d'un vendeur sur un point de vente : accordée par, retirée par ; l'historique est gardé. | 0155 |
+| `platform_sms_policy` | Ligne unique : la plateforme autorise ou non les comptes SMS des prestataires. | 0156 |
+| `psp_rejected_body` | Contenu d'une notification de paiement refusée, 64 Ko et 30 jours au plus ; aucune lecture par l'application. | 0157 |
+| `psp_rejected_body_quota` | Nombre de contenus gardés par jour et par compte, 1 000 au plus. | 0157 |
+| `tag_key_ref_owner` | Prestataire propriétaire de chaque référence de clé de bracelets. | 0161 |
+| `anomaly_resolution_compensation` | Écriture à somme nulle qui suit une résolution postérieure au versement. | 0162 |
 
 ## Mise à jour
 

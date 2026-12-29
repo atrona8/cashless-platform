@@ -2,6 +2,7 @@
 // réellement (HMAC, AES-GCM, ECDSA en DER). Identifiants factices, aucun appel à AWS.
 import type { KMSClient } from '@aws-sdk/client-kms';
 import { createHmac, createPublicKey, verify } from 'node:crypto';
+import { AwsKeyDestruction } from '../../../../src/kms/aws/aws-key-destruction';
 import { AwsKms, KMS_MAX_MESSAGE_BYTES } from '../../../../src/kms/aws/aws-kms';
 import { KmsKeyError, KmsUnavailableError } from '../../../../src/kms/kms.ports';
 import { assertSpkiP256 } from '../../../../src/snapshot-keys/spki-p256';
@@ -9,10 +10,12 @@ import { kmsClientFor, startFakeKms, type FakeKmsServer } from '../../../support
 
 let server: FakeKmsServer;
 let kms: AwsKms;
+let destruction: AwsKeyDestruction;
 
 beforeAll(async () => {
   server = await startFakeKms();
   kms = new AwsKms(kmsClientFor(server));
+  destruction = new AwsKeyDestruction(kmsClientFor(server));
 });
 afterAll(async () => {
   await server.close();
@@ -155,6 +158,55 @@ describe('AwsKms : KeyAdminPort', () => {
   });
 });
 
+describe('AwsKeyDestruction : destruction programmée (ADR-439, ADR-440)', () => {
+  it('30 jours après DisableKey ; une seconde demande rend la même date, sans erreur', async () => {
+    const arn = await kms.createKey('HMAC_256');
+    await kms.disableKey(arn);
+    server.calls.length = 0;
+    const { deletionDate } = await destruction.scheduleKeyDeletion(arn, 30);
+    expect(server.calls).toEqual([
+      { operation: 'ScheduleKeyDeletion', body: { KeyId: arn, PendingWindowInDays: 30 } },
+    ]);
+    const days = (deletionDate.getTime() - Date.now()) / 86_400_000;
+    expect(days).toBeGreaterThan(29.9);
+    expect(days).toBeLessThanOrEqual(30);
+    const again = await destruction.scheduleKeyDeletion(arn, 30);
+    expect(again.deletionDate).toEqual(deletionDate);
+    expect(server.calls.slice(1).map((c) => c.operation)).toEqual([
+      'ScheduleKeyDeletion',
+      'DescribeKey',
+    ]);
+  });
+
+  it.each([0, 7, 29, 31])('délai de %p jours : refusé sans aucune requête', async (days) => {
+    const key = server.addKey('HMAC_256');
+    await expect(destruction.scheduleKeyDeletion(key.arn, days)).rejects.toThrow(KmsKeyError);
+    expect(server.calls).toHaveLength(0);
+  });
+
+  it('refus d’état sans attente de destruction : erreur, jamais un faux succès', async () => {
+    const key = server.addKey('HMAC_256');
+    server.forceNext('ScheduleKeyDeletion', { type: 'KMSInvalidStateException', status: 400 });
+    await expect(destruction.scheduleKeyDeletion(key.arn, 30)).rejects.toThrow(
+      /KMSInvalidStateException/,
+    );
+  });
+
+  it('clé inconnue : erreur de clé, sans identifiant', async () => {
+    const error = await destruction
+      .scheduleKeyDeletion('arn:aws:kms:eu-west-3:1:key/absente', 30)
+      .catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(KmsKeyError);
+    expect((error as Error).message).not.toContain('absente');
+  });
+
+  it('panne : indisponibilité', async () => {
+    const key = server.addKey('HMAC_256');
+    server.forceNext('ScheduleKeyDeletion', { type: 'ThrottlingException', status: 400 });
+    await expect(destruction.scheduleKeyDeletion(key.arn, 30)).rejects.toThrow(KmsUnavailableError);
+  });
+});
+
 describe('AwsKms : erreurs', () => {
   const KEY = 'arn:aws:kms:eu-west-3:000000000000:key/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';
 
@@ -257,6 +309,7 @@ describe('AwsKms.forCapabilities (C-005)', () => {
     expect(Object.keys(kms.forCapabilities(['mac']))).toEqual(['generateMac']);
     expect(Object.keys(kms.forCapabilities(['dataKey']))).toEqual(['generateDataKey']);
     expect(Object.keys(kms.forCapabilities(['decrypt']))).toEqual(['decrypt']);
+    // ADR-440 : la destruction n'est dans aucun droit, `keyAdmin` compris.
     expect(Object.keys(kms.forCapabilities(['keyAdmin'])).sort()).toEqual([
       'createKey',
       'disableKey',

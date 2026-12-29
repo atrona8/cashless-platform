@@ -36,6 +36,7 @@ import {
   PAYOUT_TXS,
   prepareDuePayouts,
 } from './payouts';
+import { executeScenarioCommand } from '../support/manual-entry';
 
 interface Expected {
   after_festival: { after_tx: number; balances: Record<string, number> };
@@ -126,7 +127,7 @@ describe('SC-001 : de CLOSING à LOCKED par les routes du back-office', () => {
         };
       }
       try {
-        await tx.run(op(), (client) => engine.execute(client, command));
+        await executeScenarioCommand(engine, tx, op(), command);
       } catch (error) {
         const e = error as { code?: string; detail?: string; message?: string };
         throw new Error(`T${s.no} refusée : ${e.code ?? ''} ${e.detail ?? e.message ?? ''}`);
@@ -336,7 +337,7 @@ describe('SC-001 : de CLOSING à LOCKED par les routes du back-office', () => {
     expect(await eventStatus()).toBe('CLOSING');
     // La session de caisse se ferme (mission 6) ; la condition devient remplie.
     await withOwner(async (db) => {
-      await db.query('ALTER TABLE cash_session DISABLE TRIGGER USER');
+      await db.query('SET session_replication_role = replica');
       try {
         await db.query(
           `UPDATE cash_session SET status = 'CLOSED', closed_at = now(), counted_amount = 37000, expected_amount = 37000,
@@ -346,7 +347,7 @@ describe('SC-001 : de CLOSING à LOCKED par les routes du back-office', () => {
           [fx.ledgerId, fx.eventId],
         );
       } finally {
-        await db.query('ALTER TABLE cash_session ENABLE TRIGGER USER');
+        await db.query('SET session_replication_role = origin');
       }
     });
     must(await transition('RECONCILING'), 200, 'RECONCILING');

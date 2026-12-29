@@ -20,7 +20,7 @@
   "invalid.idExpiresOn": "Invalid date: YYYY-MM-DD expected.",
   "warn.expired": "This document has already expired: the API will decide whether to accept it.",
   "error.accountRequired": "The attendee must have an account before being identified.",
-  "error.forbidden": "You cannot identify a customer of whom you are the holder.",
+  "error.forbidden": "Identification refused: you cannot identify a customer of whom you are the holder, nor identify anyone without a phone number on your staff account (ask an administrator to add it).",
   "done.title": "Identification saved",
   "done.status": "Status",
   "done.type": "Document type",

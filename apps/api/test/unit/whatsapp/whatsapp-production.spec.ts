@@ -21,7 +21,10 @@ import {
 } from '../../../src/kms/production-guard';
 import { NotifierModule } from '../../../src/notifier/notifier.module';
 import { MAIL_SENDER } from '../../../src/operator-settings/mail/mail-sender.port';
-import { SMS_SENDER } from '../../../src/operator-settings/sms/sms-sender.port';
+import {
+  PLATFORM_SMS_SENDER,
+  SMS_SENDER,
+} from '../../../src/operator-settings/sms/sms-sender.port';
 import { assertProcessIsSafe } from '../../../src/processes/bootstrap';
 import { WorkerRegistry } from '../../../src/processes/worker';
 import { WhatsAppCloudClient } from '../../../src/whatsapp/whatsapp-client';
@@ -173,6 +176,9 @@ describe('garde de production : notifications', () => {
       .overrideProvider(MAIL_SENDER)
       .useValue({})
       .overrideProvider(SMS_SENDER)
+      .useValue({})
+      // Le faux SMS de la plateforme (WP13) est refusé à part (`notifier-production.spec.ts`) : ici, WhatsApp seul.
+      .overrideProvider(PLATFORM_SMS_SENDER)
       .useValue({})
       .compile();
 

@@ -107,6 +107,25 @@ describe('edge-admin sur une vraie base', () => {
     expect(rows[0].status).not.toBe('REVOKED');
   });
 
+  it('set-settlement-cap : plafond écrit et audité ; devise ou montant mal formés refusés', async () => {
+    const cap = (currency: string, amount: string) =>
+      run(['set-settlement-cap', '--currency', currency, '--amount', amount, '--by', 'Awa Diop']);
+    expect((await cap('GNF', '700000')).code).toBe(0);
+    const { rows } = await owner.query(
+      `SELECT s.value::text, (SELECT count(*)::int FROM audit_log l
+          WHERE l.action = 'EDGE_SETTING_CHANGED' AND l.object_id = s.key) AS audited
+         FROM edge_platform_setting s WHERE s.key = 'anomaly_settlement_max.GNF'`,
+    );
+    expect(rows).toEqual([{ value: '700000', audited: expect.any(Number) }]);
+    expect(rows[0].audited).toBeGreaterThan(0);
+    for (const [currency, amount] of [
+      ['xof', '1'],
+      ['XOF', '0'],
+      ['XOF', '1.5'],
+    ] as const)
+      expect((await cap(currency, amount)).code).toBe(1);
+  });
+
   it('revoke : passerelle révoquée sans handover', async () => {
     const g = await addGateway(owner, world, world.otherEventId, {
       sha256: randomBytes(32),

@@ -173,6 +173,16 @@ describe('NFR-007, SC-007 : isolation des routes et des tables de la mission 5b 
     setVendorPin: () => asPersons('POST', `/vendors/${pw.vendorId}/pin`),
     setVendorStatus: () =>
       asPersons('POST', `/vendors/${pw.vendorId}/status`, { status: 'DISABLED' }),
+    // Mission AL (WP10) : habilitation d'un vendeur de A par les personnes de B.
+    setVendorPosAccess: () =>
+      persons().map(([who, token]) => ({
+        who,
+        call: () =>
+          person(token).call('PUT', `/vendors/${pw.vendorId}/pos-access`, {
+            access: 'SELECTED',
+            pos_ids: [pw.pos.posId],
+          }),
+      })),
     listTerminalVendors: () => [
       {
         who: 'terminal de B',

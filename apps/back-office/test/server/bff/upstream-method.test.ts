@@ -49,6 +49,10 @@ const UPSTREAM_14E = {
   updateParticipation: 'PATCH',
   renamePointOfSale: 'PATCH',
   updateMediaBatch: 'PATCH',
+  // Mission AL, WP11 : les points de vente d'un vendeur (PUT du contrat).
+  setVendorPosAccess: 'PUT',
+  // Mission AL, WP13 : l'autorisation des comptes SMS des prestataires (PUT du contrat).
+  setPlatformSmsPolicy: 'PUT',
 } as const;
 
 /** Sans clé d'idempotence au contrat : exclues de la boucle des écritures à clé (texte : `text-params.test.ts`). */
@@ -114,6 +118,36 @@ const idsQs = (op: BffOperation, step = 'BREAKAGE') =>
   op.pathParams
     .map((p) => `${p}=${p === 'step' ? step : (op.enumParams?.[p]?.[0] ?? ID)}`)
     .join('&');
+
+describe('lecture à authentification récente (ADR-434)', () => {
+  const reauth = () =>
+    new Response('{"status":401,"code":"REAUTH_REQUIRED"}', {
+      status: 401,
+      headers: { 'content-type': 'application/problem+json' },
+    });
+  const read = (op: string) => route.GET(request(op, '', 'GET'), ctx(op));
+
+  it('getPlatformSmsPolicy : REAUTH_REQUIRED relayé, session gardée', async () => {
+    fetchMock.mockImplementation(async () => reauth());
+    const res = await read('getPlatformSmsPolicy');
+    expect([res.status, ((await res.json()) as { code: string }).code]).toEqual([
+      401,
+      'REAUTH_REQUIRED',
+    ]);
+    expect(res.headers.get('set-cookie')).toBeNull();
+    expect(await getSessionStore().get(sid)).toBeDefined();
+  });
+
+  it('seule lecture ainsi déclarée ; ailleurs un 401 de l’API ferme la session', async () => {
+    const declared = Object.entries(BFF_OPERATIONS)
+      .filter(([, o]) => 'recentAuthRead' in o)
+      .map(([n]) => n);
+    expect(declared).toEqual(['getPlatformSmsPolicy']);
+    fetchMock.mockImplementation(async () => reauth());
+    const res = await read('getPlatformIdentitySettings');
+    expect(((await res.json()) as { code: string }).code).toBe('SESSION_EXPIRED');
+  });
+});
 
 describe('méthode envoyée à l’API (upstream)', () => {
   it.each(Object.entries(UPSTREAM_14E))(

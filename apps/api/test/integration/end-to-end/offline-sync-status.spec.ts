@@ -82,12 +82,12 @@ describe('getDeviceSeqStatus : état des séquences du terminal', () => {
   it('numéros reçus avec trous : le plus grand sans trou, le plus grand vu et la liste des trous', async () => {
     await withOwner(async (db) => {
       // Amorçage : 1 et 2 acquittés, le plus grand vu est 5, aucune ligne de registre pour 3, 4 et 5.
-      await db.query('ALTER TABLE device DISABLE TRIGGER USER');
+      await db.query('SET session_replication_role = replica');
       await db.query(
         'UPDATE device SET last_seq = 5, contiguous_acked_seq = 2, next_seq_floor = 6 WHERE id = $1',
         [a.deviceId],
       );
-      await db.query('ALTER TABLE device ENABLE TRIGGER USER');
+      await db.query('SET session_replication_role = origin');
     });
     const res = await status(a);
     expect(res.status).toBe(200);

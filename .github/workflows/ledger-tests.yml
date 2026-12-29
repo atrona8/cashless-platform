@@ -90,6 +90,8 @@ env:
   # Mode d'exécution (RISK-3) : obligatoire, sinon tout processus refuse de démarrer. `test` en
   # CI : faux permis.
   NODE_ENV: test
+  # Aucun défaut dans le code (FR-020) ; aucun appel à AWS en CI.
+  AWS_REGION: eu-west-3
   # Mission identite-enrolement-terminaux : VALEURS DE TEST seulement (publiques, celles de
   # tools/dev-db/env.sh et des défauts hors production de config.ts), refusées en production
   # même posées. Secrets HMAC (research R-13) : 32 octets au moins, distincts entre eux et de
@@ -427,10 +429,11 @@ jobs:
       # grands livres et toutes les chaînes d'audit, et recréent la base (`resetDatabase()`) ; écartées de la passe
       # parallèle, lancées seules, en série, sur base recréée.
       # Mission RS : photos des reçus, même raison.
+      # Mission AL (WP15) : coupure des transactions longues (vraies sessions, 61 s d'attente).
       - name: Contrôles permanents, scellement et photos des reçus (suites seules, en série, base recréée)
         run: |
           npm run reset-db -w @cashless/ledger-sql
-          npm test -w @cashless/api -- --runInBand controls/controls-alerts sealing/seal-and-verify receipts/receipt-
+          npm test -w @cashless/api -- --runInBand controls/controls-alerts controls/controls-terminate sealing/seal-and-verify receipts/receipt-
 
       # Mission serveur-app-festivalier (WP07) : la version du secret des codes de rattachement est globale à la base
       # (`claim_key_version_max()`) ; cette suite y pose des lignes en version 2, ce qui ferait refuser le démarrage
@@ -443,6 +446,11 @@ jobs:
       # partagée. Écartée de la passe parallèle (SKIP_LATENCY), lancée seule, en série.
       - name: Matrice des rôles autorisés, x-roles (suite seule, en série)
         run: npm test -w @cashless/api -- --runInBand end-to-end/x-roles-matrix
+
+      # Retrait des administrateurs de la plateforme : la suite compte ceux de toute la base et en retire ; les suites
+      # voisines en créent (CI de la PR #89). Écartée de la passe parallèle (SKIP_LATENCY=1), lancée seule, en série.
+      - name: Administrateurs de la plateforme (suite seule, en série)
+        run: npm test -w @cashless/api -- --runInBand identity/platform-admins-14k
 
       - name: Latence des routes de configuration (suite seule, sans nouvel essai)
         run: npm test -w @cashless/api -- configuration-latency

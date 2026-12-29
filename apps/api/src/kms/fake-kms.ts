@@ -20,11 +20,13 @@ import {
   type KeyObject,
 } from 'node:crypto';
 import {
+  KMS_DELETION_DAYS,
   KmsKeyError,
   KmsUnavailableError,
   type DataKeyPort,
   type DecryptPort,
   type KeyAdminPort,
+  type KeyDestructionPort,
   type KmsKeyKind,
   type MacPort,
   type SignPort,
@@ -50,10 +52,13 @@ export type KmsOperation =
   | 'decrypt'
   | 'createKey'
   | 'disableKey'
+  | 'scheduleKeyDeletion'
   | 'sign'
   | 'publicKey';
 
-export class FakeKms implements MacPort, DataKeyPort, DecryptPort, KeyAdminPort, SignPort {
+export class FakeKms
+  implements MacPort, DataKeyPort, DecryptPort, KeyAdminPort, KeyDestructionPort, SignPort
+{
   /** Marqueur lu par la garde de production. */
   readonly isFake = true;
   readonly calls: Record<KmsOperation, number> = {
@@ -62,11 +67,13 @@ export class FakeKms implements MacPort, DataKeyPort, DecryptPort, KeyAdminPort,
     decrypt: 0,
     createKey: 0,
     disableKey: 0,
+    scheduleKeyDeletion: 0,
     sign: 0,
     publicKey: 0,
   };
   private readonly failures = new Map<KmsOperation, number>();
   private readonly disabled = new Set<string>();
+  private readonly deletions = new Map<string, Date>();
 
   /** Fait échouer les `count` prochains appels de l'opération (panne du service de clés). */
   failNext(operation: KmsOperation, count = 1): void {
@@ -79,6 +86,11 @@ export class FakeKms implements MacPort, DataKeyPort, DecryptPort, KeyAdminPort,
 
   isDisabled(kmsKeyRef: string): boolean {
     return this.disabled.has(kmsKeyRef);
+  }
+
+  /** Date de destruction programmée par cette instance, ou `null`. */
+  deletionDate(kmsKeyRef: string): Date | null {
+    return this.deletions.get(kmsKeyRef) ?? null;
   }
 
   async generateMac(kmsKeyRef: string, message: Uint8Array): Promise<Buffer> {
@@ -145,8 +157,21 @@ export class FakeKms implements MacPort, DataKeyPort, DecryptPort, KeyAdminPort,
   async disableKey(kmsKeyRef: string): Promise<void> {
     this.enter('disableKey');
     if (!kmsKeyRef.startsWith('fake-kms:')) throw new KmsKeyError('Référence de clé inconnue');
+    // Comme AWS : une clé en attente de destruction ne se désactive plus.
+    if (this.deletions.has(kmsKeyRef)) throw new KmsKeyError('Clé en attente de destruction');
     // Propre à cette instance : la trace durable de la désactivation est `tag_key.kms_disabled_at`.
     this.disabled.add(kmsKeyRef);
+  }
+
+  async scheduleKeyDeletion(kmsKeyRef: string, days: number): Promise<{ deletionDate: Date }> {
+    this.enter('scheduleKeyDeletion');
+    if (!kmsKeyRef.startsWith('fake-kms:')) throw new KmsKeyError('Référence de clé inconnue');
+    if (days !== KMS_DELETION_DAYS)
+      throw new KmsKeyError(`Délai de destruction : ${KMS_DELETION_DAYS} jours exigés`);
+    const deletionDate = this.deletions.get(kmsKeyRef) ?? new Date(Date.now() + days * 86_400_000);
+    this.deletions.set(kmsKeyRef, deletionDate);
+    this.disabled.add(kmsKeyRef);
+    return { deletionDate };
   }
 
   private enter(operation: KmsOperation): void {
@@ -193,7 +218,8 @@ export class FakeKms implements MacPort, DataKeyPort, DecryptPort, KeyAdminPort,
     if (!ref.startsWith(PREFIX[kind]))
       throw new KmsKeyError(`Référence de clé inconnue ou d’un autre type (${kind} attendu)`);
     if (this.disabled.has(ref)) throw new KmsKeyError('Clé désactivée');
-    if (ref === KIT_VECTOR_HMAC_KEY_REF)
+    // Suffixée, la référence garde la clé des vecteurs : un jeu d'essai par prestataire.
+    if (ref === KIT_VECTOR_HMAC_KEY_REF || ref.startsWith(`${KIT_VECTOR_HMAC_KEY_REF}:`))
       return Buffer.from(Array.from({ length: 32 }, (_v, i) => i));
     return createHmac('sha256', SEED).update(ref).digest();
   }

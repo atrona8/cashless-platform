@@ -1,0 +1,442 @@
+schema_version: 1
+mission_id: 01MAR4RK0B1EXTB1QYT5JMEXFD
+mission_slug: alignement-spec-01MAR4RK
+mission_number: 31
+friendly_name: Alignement du code sur la SPEC
+mission_type: software-dev
+target_branch: feat/alignement-spec
+created_at: '2026-12-29T10:10:34.290847+00:00'
+created_by:
+  kind: runtime
+  id: spec-kitty-generator
+  display: Spec Kitty Generator
+provenance:
+  kind: runtime_post_completion
+  invoked_at: '2026-12-29T10:10:34.290847+00:00'
+  policy_resolved_from:
+    enabled: <default>
+    timing: <default>
+    failure_policy: <default>
+    write_record: <default>
+    generate_proposals: <default>
+    apply_proposals: <default>
+    permissions.write_record: <default>
+    permissions.inspect_mission_artifacts: <default>
+    permissions.propose_glossary_changes: <default>
+    permissions.propose_drg_changes: <default>
+    permissions.propose_doctrine_changes: <default>
+    permissions.apply_low_risk_changes: <default>
+    permissions.apply_structural_changes: <default>
+    precedence: <default>
+    generator: <default>
+policy_source:
+  enabled: <default>
+  timing: <default>
+  failure_policy: <default>
+  write_record: <default>
+  generate_proposals: <default>
+  apply_proposals: <default>
+  permissions.write_record: <default>
+  permissions.inspect_mission_artifacts: <default>
+  permissions.propose_glossary_changes: <default>
+  permissions.propose_drg_changes: <default>
+  permissions.propose_doctrine_changes: <default>
+  permissions.apply_low_risk_changes: <default>
+  permissions.apply_structural_changes: <default>
+  precedence: <default>
+  generator: <default>
+findings_status: has_findings
+helped:
+- id: h-001
+  category: implementation
+  summary: WP01 completed without rejection cycles
+  evidence_refs:
+  - e-028
+- id: h-002
+  category: implementation
+  summary: WP03 completed without rejection cycles
+  evidence_refs:
+  - e-028
+- id: h-003
+  category: implementation
+  summary: WP04 completed without rejection cycles
+  evidence_refs:
+  - e-028
+- id: h-004
+  category: implementation
+  summary: WP06 completed without rejection cycles
+  evidence_refs:
+  - e-028
+- id: h-005
+  category: implementation
+  summary: WP13 completed without rejection cycles
+  evidence_refs:
+  - e-028
+- id: h-006
+  category: implementation
+  summary: WP14 completed without rejection cycles
+  evidence_refs:
+  - e-028
+- id: h-007
+  category: implementation
+  summary: WP16 completed without rejection cycles
+  evidence_refs:
+  - e-028
+- id: h-008
+  category: implementation
+  summary: WP21 completed without rejection cycles
+  evidence_refs:
+  - e-028
+- id: h-009
+  category: implementation
+  summary: WP22 completed without rejection cycles
+  evidence_refs:
+  - e-028
+- id: h-010
+  category: implementation
+  summary: WP23 completed without rejection cycles
+  evidence_refs:
+  - e-028
+not_helpful:
+- id: n-023
+  category: doc
+  summary: analysis-report.md records 13 finding(s)
+  evidence_refs:
+  - e-051
+  details: The analysis-report.md artifact for this mission records 13 finding(s) in its structured frontmatter. Review
+    them to understand documented issues and decisions.
+- id: n-014
+  category: process
+  summary: WP03 required 1 --force override(s) during workflow
+  evidence_refs:
+  - e-042
+  details: WP WP03 required 1 operator-driven --force lane transition(s). Force overrides typically indicate the runtime
+    guard failed or the operator routed around it; investigate the underlying cause.
+- id: n-015
+  category: process
+  summary: WP05 required 1 --force override(s) during workflow
+  evidence_refs:
+  - e-043
+  details: WP WP05 required 1 operator-driven --force lane transition(s). Force overrides typically indicate the runtime
+    guard failed or the operator routed around it; investigate the underlying cause.
+- id: n-016
+  category: process
+  summary: WP11 required 1 --force override(s) during workflow
+  evidence_refs:
+  - e-044
+  details: WP WP11 required 1 operator-driven --force lane transition(s). Force overrides typically indicate the runtime
+    guard failed or the operator routed around it; investigate the underlying cause.
+- id: n-017
+  category: process
+  summary: WP13 required 1 --force override(s) during workflow
+  evidence_refs:
+  - e-045
+  details: WP WP13 required 1 operator-driven --force lane transition(s). Force overrides typically indicate the runtime
+    guard failed or the operator routed around it; investigate the underlying cause.
+- id: n-018
+  category: process
+  summary: WP14 required 1 --force override(s) during workflow
+  evidence_refs:
+  - e-046
+  details: WP WP14 required 1 operator-driven --force lane transition(s). Force overrides typically indicate the runtime
+    guard failed or the operator routed around it; investigate the underlying cause.
+- id: n-019
+  category: process
+  summary: WP16 required 1 --force override(s) during workflow
+  evidence_refs:
+  - e-047
+  details: WP WP16 required 1 operator-driven --force lane transition(s). Force overrides typically indicate the runtime
+    guard failed or the operator routed around it; investigate the underlying cause.
+- id: n-020
+  category: process
+  summary: WP20 required 1 --force override(s) during workflow
+  evidence_refs:
+  - e-048
+  details: WP WP20 required 1 operator-driven --force lane transition(s). Force overrides typically indicate the runtime
+    guard failed or the operator routed around it; investigate the underlying cause.
+- id: n-021
+  category: process
+  summary: WP22 required 1 --force override(s) during workflow
+  evidence_refs:
+  - e-049
+  details: WP WP22 required 1 operator-driven --force lane transition(s). Force overrides typically indicate the runtime
+    guard failed or the operator routed around it; investigate the underlying cause.
+- id: n-022
+  category: process
+  summary: WP23 required 1 --force override(s) during workflow
+  evidence_refs:
+  - e-050
+  details: WP WP23 required 1 operator-driven --force lane transition(s). Force overrides typically indicate the runtime
+    guard failed or the operator routed around it; investigate the underlying cause.
+- id: n-001
+  category: review_loop
+  summary: WP02 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-029
+  details: WP WP02 was sent back to an earlier lane with documented review feedback 1 time(s).
+- id: n-002
+  category: review_loop
+  summary: WP05 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-030
+  details: WP WP05 was sent back to an earlier lane with documented review feedback 1 time(s).
+- id: n-003
+  category: review_loop
+  summary: WP07 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-031
+  details: WP WP07 was sent back to an earlier lane with documented review feedback 1 time(s).
+- id: n-004
+  category: review_loop
+  summary: WP08 required 3 rejection cycle(s) before approval
+  evidence_refs:
+  - e-032
+  details: WP WP08 was sent back to an earlier lane with documented review feedback 3 time(s).
+- id: n-005
+  category: review_loop
+  summary: WP09 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-033
+  details: WP WP09 was sent back to an earlier lane with documented review feedback 1 time(s).
+- id: n-006
+  category: review_loop
+  summary: WP10 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-034
+  details: WP WP10 was sent back to an earlier lane with documented review feedback 1 time(s).
+- id: n-007
+  category: review_loop
+  summary: WP11 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-035
+  details: WP WP11 was sent back to an earlier lane with documented review feedback 1 time(s).
+- id: n-008
+  category: review_loop
+  summary: WP12 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-036
+  details: WP WP12 was sent back to an earlier lane with documented review feedback 1 time(s).
+- id: n-009
+  category: review_loop
+  summary: WP15 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-037
+  details: WP WP15 was sent back to an earlier lane with documented review feedback 1 time(s).
+- id: n-010
+  category: review_loop
+  summary: WP17 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-038
+  details: WP WP17 was sent back to an earlier lane with documented review feedback 1 time(s).
+- id: n-011
+  category: review_loop
+  summary: WP18 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-039
+  details: WP WP18 was sent back to an earlier lane with documented review feedback 1 time(s).
+- id: n-012
+  category: review_loop
+  summary: WP19 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-040
+  details: WP WP19 was sent back to an earlier lane with documented review feedback 1 time(s).
+- id: n-013
+  category: review_loop
+  summary: WP20 required 1 rejection cycle(s) before approval
+  evidence_refs:
+  - e-041
+  details: WP WP20 was sent back to an earlier lane with documented review feedback 1 time(s).
+gaps:
+- id: g-002
+  category: doc
+  summary: data-model.md absent
+  evidence_refs:
+  - e-002
+  details: spec.md declares domain entities but data-model.md is missing. A data model document clarifies domain entity
+    relationships.
+- id: g-001
+  category: doc
+  summary: research.md absent
+  evidence_refs:
+  - e-002
+  details: spec.md is present but research.md is missing. Research artifacts help future maintainers understand design
+    decisions.
+proposals: []
+evidence_refs:
+- id: e-001
+  kind: file
+  path: kitty-specs/alignement-spec-01MAR4RK/meta.json
+- id: e-002
+  kind: file
+  path: kitty-specs/alignement-spec-01MAR4RK/spec.md
+- id: e-003
+  kind: file
+  path: kitty-specs/alignement-spec-01MAR4RK/plan.md
+- id: e-004
+  kind: file
+  path: kitty-specs/alignement-spec-01MAR4RK/tasks.md
+- id: e-005
+  kind: file
+  path: kitty-specs/alignement-spec-01MAR4RK/tasks/WP01-textes.md
+- id: e-006
+  kind: file
+  path: kitty-specs/alignement-spec-01MAR4RK/tasks/WP02-contrat.md
+- id: e-007
+  kind: file
+  path: kitty-specs/alignement-spec-01MAR4RK/tasks/WP03-base-controles.md
+- id: e-008
+  kind: file
+  path: kitty-specs/alignement-spec-01MAR4RK/tasks/WP04-vues.md
+- id: e-009
+  kind: file
+  path: kitty-specs/alignement-spec-01MAR4RK/tasks/WP05-frais-version.md
+- id: e-010
+  kind: file
+  path: kitty-specs/alignement-spec-01MAR4RK/tasks/WP06-profil-casse.md
+- id: e-011
+  kind: file
+  path: kitty-specs/alignement-spec-01MAR4RK/tasks/WP07-resolution-base.md
+- id: e-012
+  kind: file
+  path: kitty-specs/alignement-spec-01MAR4RK/tasks/WP08-resolution-api.md
+- id: e-013
+  kind: file
+  path: kitty-specs/alignement-spec-01MAR4RK/tasks/WP09-resolution-ecrans.md
+- id: e-014
+  kind: file
+  path: kitty-specs/alignement-spec-01MAR4RK/tasks/WP10-vendeurs.md
+- id: e-015
+  kind: file
+  path: kitty-specs/alignement-spec-01MAR4RK/tasks/WP11-vendeurs-ecrans.md
+- id: e-016
+  kind: file
+  path: kitty-specs/alignement-spec-01MAR4RK/tasks/WP12-cles-reglages.md
+- id: e-017
+  kind: file
+  path: kitty-specs/alignement-spec-01MAR4RK/tasks/WP13-sms.md
+- id: e-018
+  kind: file
+  path: kitty-specs/alignement-spec-01MAR4RK/tasks/WP14-webhooks.md
+- id: e-019
+  kind: file
+  path: kitty-specs/alignement-spec-01MAR4RK/tasks/WP15-transactions.md
+- id: e-020
+  kind: file
+  path: kitty-specs/alignement-spec-01MAR4RK/tasks/WP16-releve.md
+- id: e-021
+  kind: file
+  path: kitty-specs/alignement-spec-01MAR4RK/tasks/WP17-premiere-recharge.md
+- id: e-022
+  kind: file
+  path: kitty-specs/alignement-spec-01MAR4RK/tasks/WP18-coupure.md
+- id: e-023
+  kind: file
+  path: kitty-specs/alignement-spec-01MAR4RK/tasks/WP19-preuves.md
+- id: e-024
+  kind: file
+  path: kitty-specs/alignement-spec-01MAR4RK/tasks/WP20-frais-activation.md
+- id: e-025
+  kind: file
+  path: kitty-specs/alignement-spec-01MAR4RK/tasks/WP21-cle-prestataire.md
+- id: e-026
+  kind: file
+  path: kitty-specs/alignement-spec-01MAR4RK/tasks/WP22-annulation-exacte.md
+- id: e-027
+  kind: file
+  path: kitty-specs/alignement-spec-01MAR4RK/tasks/WP23-ecriture-versement.md
+- id: e-028
+  kind: file
+  path: kitty-specs/alignement-spec-01MAR4RK/status.events.jsonl
+- id: e-029
+  kind: event_range
+  path: kitty-specs/alignement-spec-01MAR4RK/status.events.jsonl
+  range: 01MASHT99P94E3C0J74MMH8F8D
+- id: e-030
+  kind: event_range
+  path: kitty-specs/alignement-spec-01MAR4RK/status.events.jsonl
+  range: 01MASN30RBZNVD9705BV15QEQF
+- id: e-031
+  kind: event_range
+  path: kitty-specs/alignement-spec-01MAR4RK/status.events.jsonl
+  range: 01MATGP44D04V4PRJYM637KVFJ
+- id: e-032
+  kind: event_range
+  path: kitty-specs/alignement-spec-01MAR4RK/status.events.jsonl
+  range: 01MAWC1M47W39VCZ50XY6XBTPA..01MAWMXJBT1SMQW60T6CGGNHVD
+- id: e-033
+  kind: event_range
+  path: kitty-specs/alignement-spec-01MAR4RK/status.events.jsonl
+  range: 01MAWWH524TY5V3JTJGFT0BPBA
+- id: e-034
+  kind: event_range
+  path: kitty-specs/alignement-spec-01MAR4RK/status.events.jsonl
+  range: 01MAWD6F8JP5QYR7PV87JF5TJX
+- id: e-035
+  kind: event_range
+  path: kitty-specs/alignement-spec-01MAR4RK/status.events.jsonl
+  range: 01MAWZK2KMEXJHK7YDQHWKC840
+- id: e-036
+  kind: event_range
+  path: kitty-specs/alignement-spec-01MAR4RK/status.events.jsonl
+  range: 01MASP4BNCH1KD5FMQXGD5C2MJ
+- id: e-037
+  kind: event_range
+  path: kitty-specs/alignement-spec-01MAR4RK/status.events.jsonl
+  range: 01MAY6CCG99FBWY3KG0B6N2DXB
+- id: e-038
+  kind: event_range
+  path: kitty-specs/alignement-spec-01MAR4RK/status.events.jsonl
+  range: 01MASYNQDV0Z9Q8ED5ADJN1ZW8
+- id: e-039
+  kind: event_range
+  path: kitty-specs/alignement-spec-01MAR4RK/status.events.jsonl
+  range: 01MAWTNDCF8KSVRN6803X7J6RG
+- id: e-040
+  kind: event_range
+  path: kitty-specs/alignement-spec-01MAR4RK/status.events.jsonl
+  range: 01MB0A3MS9SQERX5EFP8GZDGVH
+- id: e-041
+  kind: event_range
+  path: kitty-specs/alignement-spec-01MAR4RK/status.events.jsonl
+  range: 01MATFNZJRZ82G3VAR1J9RD4GX
+- id: e-042
+  kind: event_range
+  path: kitty-specs/alignement-spec-01MAR4RK/status.events.jsonl
+  range: 01MB0FT0Y0TKSZKEAPV25MD81P
+- id: e-043
+  kind: event_range
+  path: kitty-specs/alignement-spec-01MAR4RK/status.events.jsonl
+  range: 01MB0FVX0NQKDC1H3WSSKB0CGN
+- id: e-044
+  kind: event_range
+  path: kitty-specs/alignement-spec-01MAR4RK/status.events.jsonl
+  range: 01MB0M1G431FJY0ZQJK5VXB5Z3
+- id: e-045
+  kind: event_range
+  path: kitty-specs/alignement-spec-01MAR4RK/status.events.jsonl
+  range: 01MB0FXFA4J8J0ZT8CED32GWBV
+- id: e-046
+  kind: event_range
+  path: kitty-specs/alignement-spec-01MAR4RK/status.events.jsonl
+  range: 01MB0FYYRW8183G1JB0ECCEGMJ
+- id: e-047
+  kind: event_range
+  path: kitty-specs/alignement-spec-01MAR4RK/status.events.jsonl
+  range: 01MB0G0EF52H7X1MXD7KFN4SQV
+- id: e-048
+  kind: event_range
+  path: kitty-specs/alignement-spec-01MAR4RK/status.events.jsonl
+  range: 01MB0G1Y2P83YQ7JXN2JVDRZVZ
+- id: e-049
+  kind: event_range
+  path: kitty-specs/alignement-spec-01MAR4RK/status.events.jsonl
+  range: 01MB0G3D5QQMV6ZGRZJQWX4RET
+- id: e-050
+  kind: event_range
+  path: kitty-specs/alignement-spec-01MAR4RK/status.events.jsonl
+  range: 01MB0G4WDYQ5P7K9MJJYC0A4K8
+- id: e-051
+  kind: file
+  path: kitty-specs/alignement-spec-01MAR4RK/analysis-report.md
+generator_version: '1.0'
+provenance_history: []

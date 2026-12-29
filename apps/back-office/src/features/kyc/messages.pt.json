@@ -20,7 +20,7 @@
   "invalid.idExpiresOn": "Data inválida: formato AAAA-MM-DD esperado.",
   "warn.expired": "Este documento já expirou: a API decidirá sobre a sua aceitação.",
   "error.accountRequired": "O festivaleiro deve ter uma conta antes de ser identificado.",
-  "error.forbidden": "Não pode identificar um cliente de que é titular.",
+  "error.forbidden": "Identificação recusada: não pode identificar um cliente de que é titular, nem identificar sem um número de telefone registado na sua conta do pessoal (peça a um administrador que o adicione).",
   "done.title": "Identificação registada",
   "done.status": "Estado",
   "done.type": "Tipo de documento",

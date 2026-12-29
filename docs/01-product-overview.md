@@ -155,6 +155,15 @@ consignation). La mission 6 (recharges, caisses et PSP) est mergée, dans `main`
   plateforme, sans second modèle (ADR-407). Nouveau : deux administrateurs de la plateforme enregistrent le virement d'un PSP vers la
   banque, jamais au-delà du solde du PSP (ADR-429). Tout résultat de versement est à deux personnes (ADR-397).
 - Mission(s) associée(s) : `versements-rapprochements-cloture-01M7JT4G` (Versements, rapprochements et clôture, ✅ mergée sur `feat/versements-rapprochements-cloture` (acceptée le 17/11/2026, `15f1a19c` ; squash `b4b81d8c`, 14 lots), dans `main` par la PR #18 le 18/11/2026)
+- Alignement sur la SPEC (mission AL `alignement-spec-01MAR4RK`, 🔍 **acceptée et consolidée sur `feat/alignement-spec` le 29/12/2026 (squash `c3ddc118e`), pas encore dans `main`** (23 lots)) :
+  deux administrateurs du prestataire **résolvent les écarts hors ligne** (montant calculé par le système, rien n'est
+  saisi), ce qui permet de clore l'événement ; les **frais d'activation** et la caution prise sur le solde sont prélevés
+  sur le premier crédit payé, et un crédit trop faible est refusé avec le minimum ; chaque vendeur peut être **habilité
+  point de vente par point de vente** ; le prestataire règle **son compte SMS** si la plateforme l'autorise ; le
+  commerçant lit ses **ventes par article et par taux** ; la casse destinée au prestataire est partagée selon le contrat ;
+  la base refuse une annulation qui n'est pas l'inverse exact et une écriture de versement sans son ordre. Limites
+  ouvertes : OP-N407 à OP-N435 ; aucune relecture par une personne. Détail :
+  `kitty-specs/alignement-spec-01MAR4RK/docs/`.
 
 ### Cycle de l'événement et clôture
 - Description : statuts `DRAFT` à `CLOSED`, conditions de clôture vérifiées par la base, droit de place, casse

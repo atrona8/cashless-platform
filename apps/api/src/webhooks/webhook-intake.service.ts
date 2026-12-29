@@ -3,7 +3,8 @@
 //   (1) taille ; (2) configuration retrouvée par `psp_webhook_context`, ACTIVE, du fournisseur du chemin ;
 //   (3) secrets rendus par le coffre ; (4) signature ; (5) horodatage ; (6) seulement alors, lecture du JSON
 //   (faite par l'adaptateur, après (4) et (5)). Aucun champ du corps n'est lu avant la signature.
-// Un refus n'écrit que le compteur sans corps et un journal (WebhookRejections). Une notification authentifiée est
+// Un refus n'écrit que le compteur sans corps et un journal (WebhookRejections), puis, après la
+// réponse, son contenu borné à part (RejectedBodies, ADR-435). Une notification authentifiée est
 // CONSERVÉE (transaction 1) puis traitée (transaction 2 ; échec : événement `RETRY`, la réponse reste `200`, A4).
 import { Inject, Injectable } from '@nestjs/common';
 import { TenantTx } from '../db/tenant-tx';
@@ -15,6 +16,7 @@ import { PSP_ADAPTERS, PSP_SECRET_STORE } from '../psp/psp.tokens';
 import { providerFromPathSegment, type PspProviderName } from '../psp/psp.types';
 import { PspStatusConfirmer } from '../topups/psp/psp-status-confirmer';
 import { EventDispatcher } from './event-dispatcher';
+import { RejectedBodies } from './rejected-body';
 import { encodeNormalized, NORMALIZED_MAX_BYTES, normalizedSize } from './normalized-codec';
 import { WebhookRejections, type WebhookRejectionReason } from './webhook-rejections';
 import { verifyWebhook, type WebhookVerification } from './webhook-verifier';
@@ -35,6 +37,18 @@ export interface ReceiveInput {
    * par `setImmediate`. La relecture d'un signal ne s'exécute jamais dans la requête.
    */
   afterResponse?: (task: () => void) => void;
+  /** Octets reçus quel que soit le type (webhook-body.ts) : gardés si refus. Absent : `rawBody`. */
+  content?: Buffer;
+}
+
+/** Corps que la route n'a pas pu lire : refusé avant tout contrôle, comme avant. */
+export interface UnreadableInput {
+  providerSegment: string;
+  configId: string;
+  content: Buffer;
+  declaredLength: number;
+  ip: string | undefined;
+  afterResponse: (task: () => void) => void;
 }
 
 export interface ReceiveResult {
@@ -87,6 +101,7 @@ export class WebhookIntake {
   constructor(
     private readonly tx: TenantTx,
     private readonly rejections: WebhookRejections,
+    private readonly bodies: RejectedBodies,
     private readonly dispatcher: EventDispatcher,
     private readonly confirmer: PspStatusConfirmer,
     @Inject(PSP_ADAPTERS) private readonly adapters: PspAdapterRegistry,
@@ -97,14 +112,22 @@ export class WebhookIntake {
     const rawBody = input.rawBody ?? Buffer.alloc(0);
     const declared = Number(input.headers['content-length']);
     const size = Math.max(rawBody.length, Number.isFinite(declared) ? declared : 0);
+    const content = input.content ?? rawBody;
+    // Compte connu : la configuration existe (part réservée de la file des contenus).
+    const account: { known?: boolean } = {};
     const refuse = async (reason: WebhookRejectionReason): Promise<never> => {
       await this.rejections.record(reason, {
         provider: input.providerSegment,
         configId: input.configId,
-        size,
-        rawBody,
+        size: Math.max(size, content.length),
+        rawBody: content,
         ip: input.ip,
       });
+      // Contenu gardé après la réponse (ADR-435) : ni attente ni effet sur elle.
+      const known = account.known ?? (await this.isKnownAccount(input.configId));
+      const keep = (): void => void this.bodies.keep(reason, input.configId, content, known);
+      if (input.afterResponse) input.afterResponse(keep);
+      else setImmediate(keep);
       throw problemForRejection(reason);
     };
 
@@ -114,13 +137,8 @@ export class WebhookIntake {
     // (2) configuration ACTIVE du fournisseur du chemin.
     const provider = providerFromPathSegment(input.providerSegment);
     if (provider === null || !UUID.test(input.configId)) return refuse('UNKNOWN_CONFIG');
-    const context = await this.tx.withoutTenant(async (client) => {
-      const { rows } = await client.query<WebhookContextRow>(
-        'SELECT operator_id, provider, status, holder_party_id, secret_ref FROM psp_webhook_context($1)',
-        [input.configId.toLowerCase()],
-      );
-      return rows[0] ?? null;
-    });
+    const context = await this.contextOf(input.configId);
+    account.known = context !== null;
     if (context === null) return refuse('UNKNOWN_CONFIG');
     if (context.provider !== provider) return refuse('PROVIDER_MISMATCH');
     if (context.status !== 'ACTIVE') return refuse('CONFIG_NOT_ACTIVE');
@@ -203,6 +221,41 @@ export class WebhookIntake {
       else setImmediate(task);
     } else await apply();
     return { received: true, duplicate: false };
+  }
+
+  private contextOf(configId: string): Promise<WebhookContextRow | null> {
+    return this.tx.withoutTenant(async (client) => {
+      const { rows } = await client.query<WebhookContextRow>(
+        'SELECT operator_id, provider, status, holder_party_id, secret_ref ' +
+          'FROM psp_webhook_context($1)',
+        [configId.toLowerCase()],
+      );
+      return rows[0] ?? null;
+    });
+  }
+
+  /** Une panne de lecture range le contenu avec les inconnus, sans changer la réponse. */
+  private async isKnownAccount(configId: string): Promise<boolean> {
+    if (!UUID.test(configId)) return false;
+    try {
+      return (await this.contextOf(configId)) !== null;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Corps illisible, trop gros ou coupé (webhook-body.ts) : compté et gardé, jamais lu. */
+  async refuseUnreadable(reason: WebhookRejectionReason, input: UnreadableInput): Promise<void> {
+    const { content, declaredLength } = input;
+    await this.rejections.record(reason, {
+      provider: input.providerSegment,
+      configId: input.configId,
+      size: Math.max(content.length, Number.isFinite(declaredLength) ? declaredLength : 0),
+      rawBody: content,
+      ip: input.ip,
+    });
+    const account = await this.isKnownAccount(input.configId);
+    input.afterResponse(() => void this.bodies.keep(reason, input.configId, content, account));
   }
 
   /**

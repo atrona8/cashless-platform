@@ -160,8 +160,10 @@ SELECT is((SELECT array_agg(t ORDER BY t) FROM unnest(pg_temp.tables()) t
 SELECT is(pg_temp.cols('cashless_app', t, 'SELECT'), e::text[],
   'cashless_app : colonnes lisibles de ' || t || ', liste exacte')
   FROM (VALUES
-    ('vendor', '{created_at,created_by,display_name,id,merchant_id,operator_id,status,updated_at}'),
-    ('vendor_public', '{display_name,id,locked,merchant_id,operator_id,pin_set,status}'),
+    ('vendor', '{created_at,created_by,display_name,id,locked,merchant_id,operator_id,pin_set,'
+               || 'pos_access,status,updated_at}'),
+    ('vendor_public', '{display_name,id,locked,merchant_id,operator_id,pin_set,pos_access,'
+                      || 'status}'),
     ('vendor_session', '{closed_at,closed_reason,device_id,expires_at,id,opened_at,operator_id,'
                        || 'vendor_id}'),
     ('vendor_pin_check', '{created_at,device_id,expires_at,id,operator_id,used_at,vendor_id}'),
@@ -263,7 +265,8 @@ SELECT is((SELECT array_agg(viewname::text ORDER BY viewname) FROM pg_views v
   || 'tests_receipts_gaps_loss.sql), operator_payout_justification_detail (0147, mission MU) '
   || 'sont les seules vues ajoutées depuis la mission 5a (une vue '
   || 'nouvelle doit être fermée en écriture ici)');
--- edge_device_seq_acked (0063) : lecture étroite des terminaux de l'événement de la passerelle appelante. Ni PUBLIC ni
+-- edge_device_seq_acked (0063) : terminaux de l'événement de la passerelle appelante, sans lecteur direct depuis 0151
+-- (SPEC §13.1, ADR-439). Ni PUBLIC ni
 -- aucun rôle cashless_* autre que cashless_app n'y écrit. cashless_app : roles.sql lui redonne arw sur toutes les vues
 -- (WP09 le retire) ; l'écriture est donc seulement bornée ici pour les autres rôles, et reste à fermer en WP09.
 SELECT is((SELECT array_agg(r || ':' || p ORDER BY r, p)
@@ -377,7 +380,7 @@ SELECT is((SELECT replayed FROM record_device_seq(pg_temp.id('52aa01'), 1, pg_te
 SELECT throws_ok($$SELECT * FROM assert_wallet_payable(pg_temp.id('52cb011'))$$, 'P0002', NULL,
   'paiement : assert_wallet_payable exécutable (portefeuille de B introuvable pour A)');
 
--- 4. Isolation : sous cashless_app et A, aucune ligne de B (RLS forcée ; vue au propriétaire) ----
+-- 4. Isolation : sous cashless_app et A, aucune ligne de B (RLS forcée ; vue du lecteur) ----
 SELECT is((SELECT array_agg(t ORDER BY t) FROM unnest(pg_temp.tables()) t
             WHERE (xpath('/row/c/text()',
                          query_to_xml(format('SELECT count(*) AS c FROM %I WHERE operator_id = %L',
@@ -386,7 +389,7 @@ SELECT is((SELECT array_agg(t ORDER BY t) FROM unnest(pg_temp.tables()) t
   NULL::text[],
   'NFR-007 : sous A, aucune table de la mission ne montre une ligne de B');
 SELECT is((SELECT count(*)::int FROM vendor_public WHERE operator_id <> pg_temp.id('52a001')), 0,
-  'NFR-007 : vendor_public (droits du propriétaire) ne montre aucune ligne de B');
+  'NFR-007 : vendor_public (droits du lecteur) ne montre aucune ligne de B');
 SELECT is((SELECT count(*)::int FROM vendor_public WHERE id = pg_temp.g('va')), 1,
   'témoin : vendor_public montre le vendeur de A');
 SELECT is((SELECT count(*)::int FROM vendor_session WHERE id = pg_temp.g('sa')), 1,
@@ -414,8 +417,9 @@ SELECT is((SELECT array_agg(r.rolname::text ORDER BY r.rolname)
              FROM pg_roles r, pg_proc p
             WHERE p.oid = f::regprocedure AND NOT r.rolsuper AND r.oid <> p.proowner
               AND has_function_privilege(r.oid, p.oid, 'EXECUTE')),
-  ARRAY['cashless_pin'],
-  'OP-N76 levée : seul cashless_pin (hors superutilisateurs et propriétaire) exécute ' || f || ', héritage compris')
+  -- ADR-436 : ledger_tx_cutter hérite des rôles coupés ; sans connexion ni SET possible.
+  ARRAY['cashless_pin', 'ledger_tx_cutter'],
+  'OP-N76 levée : seuls cashless_pin et le rôle de coupure (hors superutilisateurs et propriétaire) exécutent ' || f || ', héritage compris')
   FROM unnest(ARRAY['begin_vendor_pin_check(uuid,uuid)', 'open_vendor_session(uuid,uuid)']) f;
 SELECT ok(NOT has_function_privilege('public', f, 'EXECUTE'),
   'OP-N76 levée : PUBLIC n''exécute pas ' || f)

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ReauthPrompt } from '@/components/reauth-prompt';
 import { Banner } from '@/components/ui/banner';
 import { Button } from '@/components/ui/button';
-import { bffPost } from '@/lib/api/bff-client';
+import { ApiFailure, bffPost } from '@/lib/api/bff-client';
 import type { Ok } from '@/lib/api/types';
 import { useWrite } from '@/lib/api/use-write';
 import { messageForFailure } from '@/lib/errors';
@@ -21,18 +21,41 @@ const FAILURE_CODES = [
   'RECIPIENT_REFUSED',
 ] as const;
 
+/** `403` chez le prestataire : la plateforme a fermé le réglage ; le compte est relu, l'écran se ferme. */
+async function refreshOnRefusal<T>(call: Promise<T>, own: boolean, refresh: () => void) {
+  try {
+    return await call;
+  } catch (e) {
+    if (own && e instanceof ApiFailure && e.status === 403) refresh();
+    throw e;
+  }
+}
+
+function refusal(
+  failure: ApiFailure,
+  own: boolean,
+  closed: string,
+  tc: ReturnType<typeof useCommonT>,
+): string {
+  return own && failure.status === 403 ? closed : messageForFailure(failure, tc);
+}
+
 export function SmsAccountActions({
   operatorId,
   account,
   onChanged,
   onTested,
   formatDate,
+  own,
+  onForbidden,
 }: {
   operatorId: string;
   account: SmsAccount;
   onChanged: (next: SmsAccount) => void;
   onTested: () => void;
   formatDate: (iso: string) => string;
+  own: boolean;
+  onForbidden: () => void;
 }) {
   const t = useT(SMS_ACCOUNT_MESSAGES);
   const [result, setResult] = useState<TestResult | null>(null);
@@ -66,6 +89,8 @@ export function SmsAccountActions({
         <Tester
           key={`test:${attempt}`}
           operatorId={operatorId}
+          own={own}
+          onForbidden={onForbidden}
           onStart={() => setResult(null)}
           onDone={(r) => {
             setResult(r);
@@ -79,6 +104,8 @@ export function SmsAccountActions({
         operatorId={operatorId}
         account={account}
         onChanged={onChanged}
+        own={own}
+        onForbidden={onForbidden}
       />
     </div>
   );
@@ -88,8 +115,12 @@ function Tester({
   operatorId,
   onStart,
   onDone,
+  own,
+  onForbidden,
 }: {
   operatorId: string;
+  own: boolean;
+  onForbidden: () => void;
   onStart: () => void;
   onDone: (r: TestResult) => void;
 }) {
@@ -97,9 +128,13 @@ function Tester({
   const tc = useCommonT();
   const { state, submit, reauthenticate } = useWrite(
     (idempotencyKey: string) =>
-      bffPost<TestResult>('testOperatorSmsAccount', { operator_id: operatorId }, undefined, {
-        idempotencyKey,
-      }),
+      refreshOnRefusal(
+        bffPost<TestResult>('testOperatorSmsAccount', { operator_id: operatorId }, undefined, {
+          idempotencyKey,
+        }),
+        own,
+        onForbidden,
+      ),
     { onSuccess: onDone },
   );
   const { pending, failure, needsReauth } = state;
@@ -107,7 +142,7 @@ function Tester({
     <>
       {needsReauth ? <ReauthPrompt onReauthenticate={reauthenticate} /> : null}
       {failure && !needsReauth ? (
-        <Banner tone="danger">{messageForFailure(failure, tc)}</Banner>
+        <Banner tone="danger">{refusal(failure, own, t('own.closed'), tc)}</Banner>
       ) : null}
       <Button
         type="button"
@@ -128,21 +163,29 @@ function StateToggle({
   operatorId,
   account,
   onChanged,
+  own,
+  onForbidden,
 }: {
   operatorId: string;
   account: SmsAccount;
   onChanged: (next: SmsAccount) => void;
+  own: boolean;
+  onForbidden: () => void;
 }) {
   const t = useT(SMS_ACCOUNT_MESSAGES);
   const tc = useCommonT();
   const next = !account.active;
   const { state, submit, reauthenticate } = useWrite(
     (idempotencyKey: string) =>
-      bffPost<SmsAccount>(
-        'setOperatorSmsAccountState',
-        { operator_id: operatorId },
-        { active: next },
-        { idempotencyKey },
+      refreshOnRefusal(
+        bffPost<SmsAccount>(
+          'setOperatorSmsAccountState',
+          { operator_id: operatorId },
+          { active: next },
+          { idempotencyKey },
+        ),
+        own,
+        onForbidden,
       ),
     { onSuccess: onChanged },
   );
@@ -152,7 +195,7 @@ function StateToggle({
       {!account.active ? <p className="text-xs text-ink3">{t('activate.hint')}</p> : null}
       {needsReauth ? <ReauthPrompt onReauthenticate={reauthenticate} /> : null}
       {failure && !needsReauth ? (
-        <Banner tone="danger">{messageForFailure(failure, tc)}</Banner>
+        <Banner tone="danger">{refusal(failure, own, t('own.closed'), tc)}</Banner>
       ) : null}
       <Button
         type="button"

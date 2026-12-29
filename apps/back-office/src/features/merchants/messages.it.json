@@ -110,5 +110,6 @@
   "posd.rename.title": "Rinomina il punto vendita",
   "posd.rename.name": "Nuovo nome",
   "posd.rename.confirm": "Rinomina",
-  "cat.edit.notice": "Le vendite già effettuate mantengono prezzo e aliquota; la modifica vale per le vendite future."
+  "cat.edit.notice": "Le vendite già effettuate mantengono prezzo e aliquota; la modifica vale per le vendite future.",
+  "pos.create.cap": "Non creato: questo esercente avrebbe più di 100 venditori attivi abilitati in un punto vendita (disattiva dei venditori o limitali ad alcuni punti vendita), oppure l'evento non è più modificabile."
 }

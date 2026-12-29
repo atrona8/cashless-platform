@@ -91,6 +91,7 @@
   "invalid.dates": "O fim deve ser posterior ao início.",
   "invalid.activation": "Escolha pelo menos um modo.",
   "invalid.violation": "Valor fora dos limites (limite: {limit}).",
+  "error.profileRefused": "Gravação recusada. Verifique em particular se o limite da carteira anónima do perfil de legislação escolhido cobre em conjunto as taxas de ativação e a caução. A sua introdução foi conservada.",
   "error.forbidden": "A sua função não permite criar este evento.",
   "overview.state": "Estado do evento",
   "overview.manage": "Gerir o evento",

@@ -15,6 +15,7 @@ import { withOwner } from '../../support/db';
 import { FakeIdp } from '../../support/fake-idp';
 import type { TestPerson } from '../../support/fake-idp';
 import { approveWith, secondPerson, settled, type Outcome } from '../../support/two-persons';
+import { executeScenarioCommand } from '../../support/manual-entry';
 
 export interface ClosingWorld {
   app: INestApplication;
@@ -102,7 +103,7 @@ export async function createClosingWorld(): Promise<ClosingWorld> {
       };
     }
     try {
-      return await tx.run(fx.parties.OPE, (client) => engine.execute(client, command));
+      return await executeScenarioCommand(engine, tx, fx.parties.OPE, command);
     } catch (error) {
       const e = error as { code?: string; detail?: string; message?: string };
       throw new Error(`T${s.no} refusée : ${e.code ?? ''} ${e.detail ?? e.message ?? ''}`);
@@ -121,7 +122,7 @@ export async function createClosingWorld(): Promise<ClosingWorld> {
   };
   const closeCashSessions = () =>
     withOwner(async (db) => {
-      await db.query('ALTER TABLE cash_session DISABLE TRIGGER USER');
+      await db.query('SET session_replication_role = replica');
       try {
         await db.query(
           `UPDATE cash_session SET status = 'CLOSED', closed_at = now(), counted_amount = 0,
@@ -131,7 +132,7 @@ export async function createClosingWorld(): Promise<ClosingWorld> {
           [fx.ledgerId, fx.eventId],
         );
       } finally {
-        await db.query('ALTER TABLE cash_session ENABLE TRIGGER USER');
+        await db.query('SET session_replication_role = origin');
       }
     });
   const reconcilePsp = async () => {
@@ -198,11 +199,11 @@ export async function createClosingWorld(): Promise<ClosingWorld> {
     },
     async tamper(table, sql, values = []) {
       await withOwner(async (db) => {
-        await db.query(`ALTER TABLE ${table} DISABLE TRIGGER USER`);
+        await db.query('SET session_replication_role = replica');
         try {
           await db.query(sql, values);
         } finally {
-          await db.query(`ALTER TABLE ${table} ENABLE TRIGGER USER`);
+          await db.query('SET session_replication_role = origin');
         }
       });
     },

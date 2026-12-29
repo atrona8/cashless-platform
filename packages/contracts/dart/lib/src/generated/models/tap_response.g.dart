@@ -18,6 +18,7 @@ TapResponse _$TapResponseFromJson(Map<String, dynamic> json) => TapResponse(
   wallet: json['wallet'] == null
       ? null
       : WalletSummary.fromJson(json['wallet'] as Map<String, dynamic>),
+  minimumFirstCredit: (json['minimum_first_credit'] as num?)?.toInt(),
 );
 
 Map<String, dynamic> _$TapResponseToJson(TapResponse instance) =>
@@ -27,6 +28,7 @@ Map<String, dynamic> _$TapResponseToJson(TapResponse instance) =>
       'tap_expires_at': instance.tapExpiresAt?.toIso8601String(),
       'media': instance.media,
       'wallet': instance.wallet,
+      'minimum_first_credit': instance.minimumFirstCredit,
     };
 
 const _$TapResultCodeEnumMap = {

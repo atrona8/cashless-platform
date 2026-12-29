@@ -16,6 +16,7 @@ import {
   parseFeeRuleCreate,
   type FeeRuleInput,
 } from '../../organization/platform/platform.dto';
+import { assertFeeRuleApplied } from '../../organization/tenant/fee-rule-applied';
 import { FeeRulesService, type FeeScopeInfo } from '../../organization/tenant/fee-rules.service';
 import {
   parseParticipationCreate,
@@ -169,6 +170,7 @@ export class ParticipationApprovalActions {
         const payload = record(raw);
         if (!isUuid(payload.event_id)) throw refused('event_id attendu.');
         const input = parseFeeRuleCreate(payload.input);
+        assertFeeRuleApplied(input);
         if (payload.mode === 'create') return { event_id: payload.event_id, mode: 'create', input };
         if (payload.mode === 'replace' && isUuid(payload.fee_rule_id))
           return {

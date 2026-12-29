@@ -58,6 +58,7 @@
   "locked": "O evento está encerrado ou em encerramento: as definições são apenas de leitura.",
   "reload": "Recarregar",
   "error.otherRole": "Esta definição está reservada a outra função. A sua introdução foi conservada.",
+  "error.profileRefused": "Gravação recusada. Verifique em particular se o limite da carteira anónima do perfil de legislação escolhido cobre em conjunto as taxas de ativação e a caução. A sua introdução foi conservada.",
   "error.twoRoles": "As definições de duas funções não podem ser alteradas em conjunto. A sua introdução foi conservada.",
   "invalid.name": "O nome é obrigatório (no máximo 200 carateres).",
   "invalid.uuid": "Identificador inválido.",

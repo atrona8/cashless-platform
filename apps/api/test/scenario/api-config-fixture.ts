@@ -91,7 +91,8 @@ export async function createApiConfigFixture(
   // --- Plateforme : profil de législation (TVA, destination de la casse), prestataire, contrat, redevance.
   const profile = {
     country_code: COUNTRY,
-    valid_from: '2026-01-01',
+    // Jour de la création : une version ne prend pas effet avant (SPEC §4.1).
+    valid_from: new Date().toISOString().slice(0, 10),
     breakage_destination: config.breakageDestination,
     rules: { taxes: { VAT: { rate_bps: Number(config.taxBps), inclusive: true } } },
   };
@@ -223,24 +224,22 @@ export async function createApiConfigFixture(
     });
     commissionRules[key] = commission.fee_rule_id!;
   }
-  const eventRule = (
-    beneficiary: string,
-    payer: string,
-    basis: string,
-    rule: { rateBps?: bigint; fixed?: bigint },
-  ) =>
-    created(organizerAdmin, `/operators/${op}/fee-rules`, {
-      scope_type: 'EVENT',
-      scope_id: eventId,
-      payer_purpose: payer,
-      beneficiary_purpose: beneficiary,
-      basis,
-      rate_bps: Number(rule.rateBps ?? 0n),
-      fixed_amount: Number(rule.fixed ?? 0n),
-      trigger: 'REALTIME',
-      valid_from: EFFECTIVE,
-    });
-  await eventRule('ORG_FFEST', 'WALLET_PAID', 'PER_MEDIA', config.activationFee);
+  // Frais d'activation : la portée EVENT est refusée par les routes tant que rien ne prélève ; le
+  // scénario de référence les applique, sa règle est donc posée par le propriétaire.
+  await withOwner((db) =>
+    db.query(
+      `INSERT INTO fee_rule (operator_id, scope_type, scope_id, payer_purpose, beneficiary_purpose,
+                             basis, rate_bps, fixed_amount, trigger, valid_from)
+       VALUES ($1, 'EVENT', $2, 'WALLET_PAID', 'ORG_FFEST', 'PER_MEDIA', $3, $4, 'REALTIME', $5)`,
+      [
+        op,
+        eventId,
+        Number(config.activationFee.rateBps ?? 0n),
+        Number(config.activationFee.fixed ?? 0n),
+        EFFECTIVE,
+      ],
+    ),
+  );
   // Frais PSP (WP10) : une configuration par canal et sa règle `PSP_CONFIGURATION` (convention PSP:<canal> retirée).
   const pspConfigurations = {} as Record<(typeof CHANNELS)[number], string>;
   const METHODS = { WAVE: 'WAVE', OM: 'ORANGE_MONEY', CARTE: 'CARD' } as const;
@@ -317,10 +316,10 @@ export async function createApiConfigFixture(
         ],
       );
     }
-    await q(
-      `INSERT INTO tag_key (operator_id, key_index, kms_key_ref) VALUES ($1, 1, 'arn:test:scenario')`,
-      [op],
-    );
+    await q(`INSERT INTO tag_key (operator_id, key_index, kms_key_ref) VALUES ($1, 1, $2)`, [
+      op,
+      `arn:test:scenario:${op}`,
+    ]);
     for (const [wallet, mode] of [
       ['W04', 'SEPARATE'],
       ['W05', 'FROM_BALANCE'],

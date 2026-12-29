@@ -13,7 +13,10 @@ import { DeliveriesRepository } from '../../../src/notifier/deliveries.repositor
 import { FakeMailSender } from '../../../src/operator-settings/mail/fake-mail-sender';
 import { MAIL_SENDER } from '../../../src/operator-settings/mail/mail-sender.port';
 import type { HostResolver } from '../../../src/operator-settings/mail/smtp-host-guard';
-import { FakeSmsSender } from '../../../src/operator-settings/sms/fake-sms-sender';
+import {
+  FakePlatformSmsSender,
+  FakeSmsSender,
+} from '../../../src/operator-settings/sms/fake-sms-sender';
 import { SMS_SENDER } from '../../../src/operator-settings/sms/sms-sender.port';
 import { SmsVault } from '../../../src/operator-settings/sms/sms-vault';
 import { SmtpVault } from '../../../src/operator-settings/smtp-vault';
@@ -154,6 +157,7 @@ describe('processus notifier (COM-08)', () => {
     over: {
       mail?: FakeMailSender;
       sms?: FakeSmsSender;
+      platformSms?: FakePlatformSmsSender;
       whatsapp?: FakeWhatsAppNotificationSender;
       resolver?: HostResolver;
     } = {},
@@ -161,6 +165,7 @@ describe('processus notifier (COM-08)', () => {
     const mail = over.mail ?? new FakeMailSender();
     const sms = over.sms ?? new FakeSmsSender();
     const whatsapp = over.whatsapp ?? new FakeWhatsAppNotificationSender();
+    const platformSms = over.platformSms ?? new FakePlatformSmsSender();
     const worker = new NotificationDispatchWorker(
       { get: () => new WorkerRegistry() } as unknown as ModuleRef,
       new DeliveriesRepository(pool),
@@ -168,11 +173,12 @@ describe('processus notifier (COM-08)', () => {
       smsVault,
       mail,
       sms,
+      platformSms,
       whatsapp,
       over.resolver ?? PUBLIC_RESOLVER,
       config,
     );
-    return { worker, mail, sms, whatsapp };
+    return { worker, mail, sms, platformSms, whatsapp };
   }
 
   it('envoie l’e-mail et le SMS : textes fr, nom de l’événement, SMS ≤ 160, aucune donnée de festivalier', async () => {
@@ -241,22 +247,22 @@ describe('processus notifier (COM-08)', () => {
     expect(await delivery(second.EMAIL)).toMatchObject({ status: 'SENT' });
   });
 
-  it('un canal sans compte actif, ou un compte sans essai réussi : SKIPPED, rien n’est envoyé', async () => {
+  // SPEC §3.2, ADR-288, ADR-434 : sans compte du prestataire actif, le SMS part par la plateforme
+  // (avant : SKIPPED NOT_CONFIGURED). L'e-mail, qui n'a pas de compte de la plateforme, reste SKIPPED.
+  it('sans compte actif : e-mail SKIPPED ; SMS par le compte de la plateforme, jamais par le compte inactif', async () => {
     await seedEmailAccount({ lastTestOk: false });
     await seedSmsAccount({ active: false });
     const ids = await seedNotification();
-    const { worker, mail, sms } = makeWorker();
+    const { worker, mail, sms, platformSms } = makeWorker();
     await worker.runOnce();
     expect(await delivery(ids.EMAIL)).toMatchObject({
       status: 'SKIPPED',
       failure_code: 'NOT_CONFIGURED',
     });
-    expect(await delivery(ids.SMS)).toMatchObject({
-      status: 'SKIPPED',
-      failure_code: 'NOT_CONFIGURED',
-    });
+    expect(await delivery(ids.SMS)).toMatchObject({ status: 'SENT', failure_code: null });
     expect(mail.messages).toHaveLength(0);
     expect(sms.sent).toHaveLength(0);
+    expect(platformSms.sent).toHaveLength(1);
   });
 
   it('une personne sans adresse ni téléphone, ou désactivée : SKIPPED NO_RECIPIENT', async () => {
@@ -497,8 +503,9 @@ describe('processus notifier (COM-08)', () => {
     it('envoie le modèle avec les seules variables kind_label, event_name, step_label ; SENT', async () => {
       const ids = await seedNotification({ eventName: 'Festival du Lac', whatsapp: true });
       const { worker, whatsapp } = makeWorker();
-      // E-mail et SMS sans compte : SKIPPED à la prise (non rendus) ; seule la livraison WhatsApp est rendue.
-      expect(await worker.runOnce()).toBe(1);
+      // E-mail sans compte : SKIPPED à la prise. SMS sans compte du prestataire : rendu, envoyé par la
+      // plateforme (ADR-288, ADR-434). WhatsApp : rendu.
+      expect(await worker.runOnce()).toBe(2);
       expect(await delivery(ids.WHATSAPP)).toMatchObject({
         status: 'SENT',
         attempts: 1,

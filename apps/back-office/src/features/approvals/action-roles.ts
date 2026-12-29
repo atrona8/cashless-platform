@@ -8,7 +8,7 @@
 //            échoue à toute dérive (ligne absente, rôle différent).
 //   `API`  : registre des actions de l'API (`requiredRole`), pour une action que le tableau ne chiffre pas encore ;
 //            aucune aujourd'hui.
-// Une action absente de la table (`ADJUSTMENT`, `ANOMALY_RESOLUTION`, actions de la cible 2.0 non enregistrées) n'est
+// Une action absente de la table (actions de la cible 2.0 non enregistrées, comme `APP_PSP_SELECTION`) n'est
 // pas filtrée : on retombe sur `x-roles` de l'opération.
 export type ApprovalRole =
   | 'PLATFORM_ADMIN'
@@ -34,6 +34,9 @@ export const APPROVAL_ACTION_ROLES: Readonly<Record<string, ActionRule>> = {
   WAIVE_SEQ_GAP: spec('SUPERVISOR'),
   DEVICE_JOURNAL_IMPORT: spec('SUPERVISOR'),
   FORCE_CENTRAL_AUTHORITY: spec('OPERATOR_ADMIN'),
+  // Écritures manuelles sur anomalie (ADR-433) ; anomalies/resolution/anomaly-resolution-action.ts
+  ADJUSTMENT: spec('OPERATOR_ADMIN'),
+  ANOMALY_RESOLUTION: spec('OPERATOR_ADMIN'),
   KYC_REVOCATION: spec('OPERATOR_ADMIN', 'ORGANIZER_ADMIN'),
   // Le tableau §3.4 les chiffre depuis la SPEC 1.3 (21/12/2026) ; fichier : registre de l'API (`requiredRole`).
   PSP_CONFIGURATION: spec('OPERATOR_ADMIN'), // psp-configurations/psp-configuration-action.ts

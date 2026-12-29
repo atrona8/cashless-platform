@@ -54,8 +54,8 @@ describe('caution due après un crédit PSP', () => {
         walletId: w.walletId,
         mediaIds: [m!.id],
       });
-      // Comme l'activation par l'API : solde insuffisant, la caution (FROM_BALANCE) devient due.
-      await db.query('SELECT take_deposit($1, NULL)', [m!.id]);
+      // ADR-441 : plus aucune caution DUE nouvelle ; ancienne caution DUE posée ici.
+      await db.query(`UPDATE media SET deposit_status = 'DUE' WHERE id = $1`, [m!.id]);
       return m!;
     });
     const state = () =>

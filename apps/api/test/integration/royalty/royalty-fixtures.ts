@@ -50,12 +50,18 @@ export async function closeEventWithRoyalty(
       await db.query('ROLLBACK');
       throw error;
     }
-    // Passage CLOSED hors de la transaction (événements différés de l'insertion), garde de statut suspendue.
-    await db.query('ALTER TABLE event DISABLE TRIGGER event_status_guard');
+    // Passage CLOSED dans sa propre transaction (événements différés de l'insertion) : seule la garde de statut est
+    // suspendue (le déclencheur de la redevance doit jouer), et aucune autre session ne la voit désarmée.
+    await db.query('BEGIN');
     try {
+      await db.query('ALTER TABLE event DISABLE TRIGGER event_status_guard');
       await db.query(`UPDATE event SET status = 'CLOSED' WHERE id = $1`, [eventId]);
-    } finally {
+      await db.query('SET CONSTRAINTS ALL IMMEDIATE');
       await db.query('ALTER TABLE event ENABLE TRIGGER event_status_guard');
+      await db.query('COMMIT');
+    } catch (error) {
+      await db.query('ROLLBACK');
+      throw error;
     }
   });
   const rows = await ownerRows<{ id: string }>('SELECT id FROM royalty_line WHERE event_id = $1', [

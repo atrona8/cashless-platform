@@ -27,11 +27,16 @@ OperatorSmsAccount _$OperatorSmsAccountFromJson(Map<String, dynamic> json) =>
       updatedAt: json['updated_at'] == null
           ? null
           : DateTime.parse(json['updated_at'] as String),
+      smsMode: $enumDecodeNullable(
+        _$OperatorSmsAccountSmsModeEnumMap,
+        json['sms_mode'],
+      ),
     );
 
 Map<String, dynamic> _$OperatorSmsAccountToJson(OperatorSmsAccount instance) =>
     <String, dynamic>{
       'configured': instance.configured,
+      'sms_mode': instance.smsMode,
       'provider': instance.provider,
       'sender_id': instance.senderId,
       'secret_set': instance.secretSet,
@@ -54,4 +59,9 @@ const _$SmsFailureCodeEnumMap = {
   SmsFailureCode.timeout: 'TIMEOUT',
   SmsFailureCode.senderRefused: 'SENDER_REFUSED',
   SmsFailureCode.recipientRefused: 'RECIPIENT_REFUSED',
+};
+
+const _$OperatorSmsAccountSmsModeEnumMap = {
+  OperatorSmsAccountSmsMode.platform: 'PLATFORM',
+  OperatorSmsAccountSmsMode.own: 'OWN',
 };

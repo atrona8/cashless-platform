@@ -110,5 +110,6 @@
   "posd.rename.title": "Rename the point of sale",
   "posd.rename.name": "New name",
   "posd.rename.confirm": "Rename",
-  "cat.edit.notice": "Sales already made keep their price and rate; the change applies to future sales."
+  "cat.edit.notice": "Sales already made keep their price and rate; the change applies to future sales.",
+  "pos.create.cap": "Not created: this merchant would have more than 100 active vendors allowed on a point of sale (disable vendors or limit them to some points of sale), or the event can no longer be changed."
 }

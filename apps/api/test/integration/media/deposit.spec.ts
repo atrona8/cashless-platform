@@ -149,13 +149,16 @@ describe('caution d’un bracelet', () => {
       const m = await fresh(fromBalance);
       const activated = await activate(m);
       expect(activated.status).toBe(201);
+      // ADR-441, SPEC §7.9 : rien n'est pris ni dû avant le premier crédit payé.
       expect(activated.body.deposit).toEqual({
-        status: 'DUE',
-        amount: 2000,
+        status: 'NONE',
+        amount: 0,
         mode: 'FROM_BALANCE',
         transaction_id: null,
       });
-      expect(await state(m)).toEqual({ deposit_status: 'DUE', held: 0 });
+      expect(await state(m)).toEqual({ deposit_status: 'NONE', held: 0 });
+      // ADR-441 : plus aucune caution DUE nouvelle ; ancienne caution DUE posée ici.
+      await rows(`UPDATE media SET deposit_status = 'DUE' WHERE id = $1`, [m.id]);
       const walletId = activated.body.wallet.wallet_id as string;
 
       // Toujours due tant que le solde ne suffit pas.
@@ -238,6 +241,8 @@ describe('caution d’un bracelet', () => {
       const m = await fresh(fromBalance);
       const activated = await activate(m);
       const walletId = activated.body.wallet.wallet_id as string;
+      // ADR-441 : plus aucune caution DUE nouvelle ; ancienne caution DUE posée ici.
+      await rows(`UPDATE media SET deposit_status = 'DUE' WHERE id = $1`, [m.id]);
       await withOwner((db) =>
         creditWallet(db, { operatorId: w.ops.a, ledgerId: w.ids.ledgerA, walletId, amount: 2500 }),
       );
@@ -285,6 +290,8 @@ describe('caution d’un bracelet', () => {
     it('pendant que la passerelle a l’autorité : 409 DEBIT_AUTHORITY_EDGE, rien n’est pris', async () => {
       const m = await fresh(fromBalance);
       const activated = await activate(m);
+      // ADR-441 : plus aucune caution DUE nouvelle ; ancienne caution DUE posée ici.
+      await rows(`UPDATE media SET deposit_status = 'DUE' WHERE id = $1`, [m.id]);
       await withOwner((db) =>
         creditWallet(db, {
           operatorId: w.ops.a,
@@ -533,7 +540,8 @@ describe('caution d’un bracelet', () => {
       expect(
         (await post({ device, person: w.cashierB }, `/v1/media/${m.id}/deposit`)).status,
       ).not.toBe(200);
-      expect(await state(m)).toEqual({ deposit_status: 'DUE', held: 0 });
+      // ADR-441 : aucune caution DUE à l'activation.
+      expect(await state(m)).toEqual({ deposit_status: 'NONE', held: 0 });
     });
   });
 });

@@ -9,7 +9,7 @@ import { LoadMore } from '@/components/load-more';
 import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
 import { Button } from '@/components/ui/button';
-import { bffPost } from '@/lib/api/bff-client';
+import { ApiFailure, bffPost } from '@/lib/api/bff-client';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import { EntityAdmins } from '@/features/staff/entity-admins';
 import { ParticipationDetail, useParticipation } from '@/features/events/participation-detail';
@@ -59,6 +59,7 @@ function Screen({
   const qc = useQueryClient();
   const { can } = useStaff();
   const [creating, setCreating] = useState(false);
+  const [capRefused, setCapRefused] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const list = useCursorList<PointOfSale>('listPointsOfSale', {
     operator_id: operatorId,
@@ -144,14 +145,20 @@ function Screen({
             },
           ]}
           confirmLabel={t('pos.create.confirm')}
-          call={(body, idempotencyKey) =>
-            bffPost<Ok<'createPointOfSale'>>(
+          conflictMessage={capRefused ? t('pos.create.cap') : undefined}
+          call={(body, idempotencyKey) => {
+            setCapRefused(false);
+            return bffPost<Ok<'createPointOfSale'>>(
               'createPointOfSale',
               { operator_id: operatorId, participation_id: participationId },
               body,
               { idempotencyKey },
-            )
-          }
+            ).catch((err: unknown) => {
+              // `409 CONFLICT_STATE` : plafond de 100 vendeurs actifs, ou événement figé.
+              setCapRefused(err instanceof ApiFailure && err.code === 'CONFLICT_STATE');
+              throw err;
+            });
+          }}
           onDone={() => {
             void qc.invalidateQueries({ queryKey: ['listPointsOfSale'] });
             setCreating(false);

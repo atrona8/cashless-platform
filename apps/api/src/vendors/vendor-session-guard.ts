@@ -12,7 +12,8 @@
 //
 // `assert_vendor_session` (SECURITY DEFINER) exige une session ouverte de CE terminal, égale à
 // l'identifiant reçu, non expirée, d'un vendeur ACTIVE et non bloqué ; sinon CL032 →
-// `409 VENDOR_SESSION_INVALID` (traduction du lot WP08). Identifiant non UUID : `422
+// `409 VENDOR_SESSION_INVALID` (traduction du lot WP08). Vendeur non habilité sur le point de vente
+// du terminal (ADR-277, 0155) : CL162 → `403 VENDOR_NOT_ALLOWED`. Identifiant non UUID : `422
 // VALIDATION_FAILED` avant toute requête.
 import { Injectable } from '@nestjs/common';
 import type { TxClient } from '../db/tenant-tx';

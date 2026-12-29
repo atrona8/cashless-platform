@@ -37,5 +37,6 @@
   "test.error.SMTP_PASSWORD_MISSING": "Nenhuma palavra-passe registada: introduza-a e guarde antes do teste.",
   "test.error.RECIPIENT_MISSING": "A sua conta não tem endereço de e-mail para receber o teste.",
   "test.error.SMTP_HOST_NOT_ALLOWED": "Este servidor de envio não é permitido (endereço privado ou reservado).",
-  "combo.empty": "Nenhuma opção disponível."
+  "combo.empty": "Nenhuma opção disponível.",
+  "tab.sms": "SMS"
 }

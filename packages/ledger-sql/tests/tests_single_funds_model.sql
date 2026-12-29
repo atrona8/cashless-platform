@@ -35,9 +35,9 @@ VALUES (pg_temp.id('146c01'), 'SN', 146001, '2026-01-01', 'LEGAL_ACCOUNT');
 
 -- ===== 1. La colonne est partie ; l'ancien modèle reste refusé ===================================
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,
-                   funds_holder, issuer, status)
+                   funds_holder, status)
 SELECT pg_temp.id(e), pg_temp.id('146a01'), pg_temp.id('146b01'), 'Événement ' || e, 'XOF',
-       'Africa/Dakar', pg_temp.id('146c01'), 'ORGANIZER', 'ORGANIZER', s::event_status
+       'Africa/Dakar', pg_temp.id('146c01'), 'ORGANIZER', s::event_status
   FROM (VALUES ('146d01', 'LIVE'), ('146d02', 'DRAFT'), ('146d03', 'DRAFT')) AS v(e, s);
 SELECT hasnt_column('public', t::name, 'funds_model'::name, t || ' : colonne funds_model absente')
   FROM (VALUES ('event'), ('ledger')) AS v(t);

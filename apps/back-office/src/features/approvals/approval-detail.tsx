@@ -128,7 +128,12 @@ function Detail({ approvalRequestId }: { approvalRequestId: string }) {
                 ]}
               />
               <div className="mt-2">
-                <PayloadSummary action={a.action} payload={a.payload} />
+                <PayloadSummary
+                  action={a.action}
+                  payload={a.payload}
+                  targetId={a.target_id}
+                  deciding={a.status === 'PENDING'}
+                />
               </div>
             </div>
           </section>
@@ -183,7 +188,7 @@ function Detail({ approvalRequestId }: { approvalRequestId: string }) {
             <>
               <h3 className="mt-4 text-sm font-semibold">{t('f.result')}</h3>
               <div className="mt-1 text-sm">
-                <PayloadSummary action={a.action} payload={a.result} />
+                <PayloadSummary action={a.action} payload={a.result} targetId={a.target_id} />
               </div>
             </>
           ) : null}

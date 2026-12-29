@@ -20,7 +20,7 @@
   "invalid.idExpiresOn": "Fecha no válida: se espera el formato AAAA-MM-DD.",
   "warn.expired": "Este documento ya ha caducado: la API decidirá si lo acepta.",
   "error.accountRequired": "El asistente al festival debe tener una cuenta antes de ser identificado.",
-  "error.forbidden": "No puede identificar a un cliente del que usted es titular.",
+  "error.forbidden": "Identificación rechazada: no puede identificar a un cliente del que usted es titular, ni identificar sin un número de teléfono registrado en su cuenta del personal (pida a un administrador que lo añada).",
   "done.title": "Identificación guardada",
   "done.status": "Estado",
   "done.type": "Tipo de documento",

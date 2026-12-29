@@ -47,9 +47,9 @@ VALUES (pg_temp.id('146b01'), 'ORGANIZER', pg_temp.id('146a01'), 'Organisateur 0
 INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination)
 VALUES (pg_temp.id('146c01'), 'SN', 146002, '2026-01-01', 'LEGAL_ACCOUNT');
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,
-                   funds_holder, issuer)
+                   funds_holder)
 VALUES (pg_temp.id('146d01'), pg_temp.id('146a01'), pg_temp.id('146b01'), 'Ancien', 'XOF',
-        'Africa/Dakar', pg_temp.id('146c01'), 'ORGANIZER', 'ORGANIZER');
+        'Africa/Dakar', pg_temp.id('146c01'), 'ORGANIZER');
 INSERT INTO ledger (id, operator_id, scope_type, scope_id, currency, issuer_id, funds_holder_id)
 VALUES (pg_temp.id('146101'), pg_temp.id('146a01'), 'EVENT', pg_temp.id('146d01'), 'XOF',
         pg_temp.id('146b01'), pg_temp.id('146b01'));

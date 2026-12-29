@@ -58,6 +58,7 @@
   "locked": "L'evento è chiuso o in chiusura: le impostazioni sono in sola lettura.",
   "reload": "Ricarica",
   "error.otherRole": "Questa impostazione è riservata a un altro ruolo. Il Suo inserimento è stato conservato.",
+  "error.profileRefused": "Salvataggio rifiutato. Verifichi in particolare che il massimale del portafoglio anonimo del profilo normativo scelto copra insieme le spese di attivazione e la cauzione. Il Suo inserimento è stato conservato.",
   "error.twoRoles": "Le impostazioni di due ruoli non si modificano insieme. Il Suo inserimento è stato conservato.",
   "invalid.name": "Il nome è obbligatorio (massimo 200 caratteri).",
   "invalid.uuid": "Identificativo non valido.",

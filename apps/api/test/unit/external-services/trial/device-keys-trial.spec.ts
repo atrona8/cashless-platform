@@ -39,6 +39,7 @@ afterAll(async () => {
 
 const env = (over: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv => ({
   NODE_ENV: 'test',
+  AWS_REGION: 'eu-west-3',
   AWS_ENDPOINT_URL: kms.url,
   ...over,
 });

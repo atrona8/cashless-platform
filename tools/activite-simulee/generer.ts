@@ -256,7 +256,7 @@ async function main(): Promise<void> {
             `organisateur ${nom}`,
           ).body.organizer_id,
         );
-        const contrat = must(
+        must(
           await person('POST', `/operators/${OP}/organizers/${id}/contracts`, opAdmin, {
             valid_from: maintenant().toISOString(),
             offline_loss_bearer: 'OPERATOR',
@@ -267,21 +267,9 @@ async function main(): Promise<void> {
           201,
           'contrat prestataire–organisateur',
         );
-        must(
-          await person('POST', `/operators/${OP}/fee-rules`, opAdmin, {
-            scope_type: 'OPERATOR_CONTRACT',
-            scope_id: contrat.body.contract_id,
-            payer_purpose: 'ORG_FPREST',
-            beneficiary_purpose: 'OPE_FRAIS',
-            basis: 'SALE_AMOUNT',
-            rate_bps: 300,
-            fixed_amount: 0,
-            trigger: 'CLOSING',
-            valid_from: maintenant().toISOString(),
-          }),
-          201,
-          'frais du prestataire',
-        );
+        // Pas de règle de frais du prestataire : celle posée ici (assiette `SALE_AMOUNT`) n'était prélevée par rien et le
+        // serveur la refuse désormais (mission AL, FR-007). Une assiette appliquée créerait des frais, donc une redevance
+        // de la plateforme que ces données ne prévoient pas.
         log(`organisateur « ${nom} » créé avec son contrat`);
       }
       organisateurs.set(nom, id);

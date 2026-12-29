@@ -18,6 +18,7 @@ Wallet _$WalletFromJson(Map<String, dynamic> json) => Wallet(
       .map((e) => CustomerMedia.fromJson(e as Map<String, dynamic>))
       .toList(),
   pendingOfflineNotice: json['pending_offline_notice'] as bool?,
+  minimumFirstCredit: (json['minimum_first_credit'] as num?)?.toInt(),
 );
 
 Map<String, dynamic> _$WalletToJson(Wallet instance) => <String, dynamic>{
@@ -30,6 +31,7 @@ Map<String, dynamic> _$WalletToJson(Wallet instance) => <String, dynamic>{
   'balance_as_of': instance.balanceAsOf.toIso8601String(),
   'pending_offline_notice': instance.pendingOfflineNotice,
   'media': instance.media,
+  'minimum_first_credit': instance.minimumFirstCredit,
 };
 
 const _$WalletStatusEnumMap = {

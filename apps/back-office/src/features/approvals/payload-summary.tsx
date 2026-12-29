@@ -9,6 +9,9 @@ import { DateTime } from '@/components/date-time';
 import { Money } from '@/components/money';
 import { ObjectLabel } from '@/components/object-label';
 import { useAccountLabel } from '@/features/accounts/account-label';
+import { findAnomaly } from '@/features/anomalies/find-anomaly';
+import { isResolutionAction } from '@/features/anomalies/resolution';
+import { Banner } from '@/components/ui/banner';
 import { CONFIG_MESSAGES } from '@/features/config/messages';
 import { useEvent } from '@/features/events/use-event';
 import { LegalLabel, PartyLabel } from '@/features/payouts/payee-label';
@@ -85,7 +88,19 @@ function eventOf(payload: Json): string | undefined {
   return undefined;
 }
 
-export function PayloadSummary({ action, payload }: { action: string; payload: unknown }) {
+export function PayloadSummary({
+  action,
+  payload,
+  targetId,
+  deciding = false,
+}: {
+  action: string;
+  payload: unknown;
+  /** Objet visé par la demande (l'anomalie d'une résolution). */
+  targetId?: string | null;
+  /** Une décision est encore attendue : les avertissements au valideur s'affichent. */
+  deciding?: boolean;
+}) {
   const t = useT(APPROVALS_MESSAGES);
   const data: Json = isRecord(payload) ? payload : {};
   const event = useEvent(eventOf(data)).data;
@@ -97,6 +112,18 @@ export function PayloadSummary({ action, payload }: { action: string; payload: u
     queryFn: () => bffGet<Ok<'getPlatformCashPosition'>>('getPlatformCashPosition', {}),
     enabled: action === 'PSP_SETTLEMENT' && !event && can('getPlatformCashPosition'),
   });
+  // La charge d'une résolution ne porte ni devise ni événement : l'anomalie les donne.
+  const resolution = isResolutionAction(action);
+  const anomalyId = resolution && targetId ? targetId : undefined;
+  const anomaly = useQuery({
+    queryKey: ['anomalyDetail', anomalyId, undefined],
+    queryFn: () => findAnomaly(anomalyId!),
+    enabled: anomalyId !== undefined && can('listAnomalies'),
+  }).data;
+  // Vente tardive : si le type n'est pas connu (lecture en cours, en échec ou sans l'anomalie), on
+  // avertit quand même. `ANOMALY_RESOLUTION` ne règle que des manques hors ligne.
+  const lateSale = anomaly?.kind === 'LATE_OFFLINE_SYNC' && anomaly.status === 'OPEN';
+  const kindUnknown = action === 'ADJUSTMENT' && typeof data.anomaly_id === 'string' && !anomaly;
   // `FORCE_CENTRAL_AUTHORITY` fige `scope_id` sans `scope_type` : c'est l'événement du grand livre.
   const scope = String(
     data.scope_type ?? data.level ?? (action === 'FORCE_CENTRAL_AUTHORITY' ? 'EVENT' : ''),
@@ -115,9 +142,20 @@ export function PayloadSummary({ action, payload }: { action: string; payload: u
         <Entries
           entries={entries}
           scope={scope}
-          currency={event?.currency ?? position.data?.currency}
+          currency={event?.currency ?? anomaly?.currency ?? position.data?.currency}
+          resolution={resolution}
         />
       )}
+      {resolution && Array.isArray(data.debits) && data.debits.length === 0 ? (
+        <Banner tone="info" className="mt-2">
+          {t('resolution.noEntry')}
+        </Banner>
+      ) : null}
+      {deciding && (lateSale || kindUnknown) ? (
+        <Banner tone="warn" className="mt-2">
+          {t(lateSale ? 'resolution.syncWarning' : 'resolution.syncWarning.unknown')}
+        </Banner>
+      ) : null}
       {Object.keys(data).length > 0 ? (
         <details className="mt-2 text-xs text-ink2">
           <summary className="cursor-pointer">{t('technical')}</summary>
@@ -134,12 +172,18 @@ function Entries({
   entries,
   scope,
   currency,
+  resolution = false,
 }: {
   entries: [string, unknown][];
   scope: string;
   currency: string | undefined;
+  resolution?: boolean;
 }) {
-  const label = useFieldLabel();
+  const t = useT(APPROVALS_MESSAGES);
+  const fieldLabel = useFieldLabel();
+  // L'écriture d'une résolution n'est pas une vente, ni par sa valeur ni par son libellé.
+  const label = (k: string) =>
+    resolution && k === 'transaction_id' ? t('resolution.transaction') : fieldLabel(k);
   const siblings = Object.fromEntries(entries);
   return (
     <dl className="space-y-1">
@@ -147,7 +191,14 @@ function Entries({
         <div key={k} className="flex flex-wrap gap-x-2">
           <dt className="font-semibold">{label(k)}</dt>
           <dd className="min-w-0 break-words">
-            <Value field={k} value={v} siblings={siblings} scope={scope} currency={currency} />
+            <Value
+              field={k}
+              value={v}
+              siblings={siblings}
+              scope={scope}
+              currency={currency}
+              resolution={resolution}
+            />
           </dd>
         </div>
       ))}
@@ -172,12 +223,14 @@ function Value({
   siblings,
   scope,
   currency,
+  resolution,
 }: {
   field: string;
   value: unknown;
   siblings: Json;
   scope: string;
   currency: string | undefined;
+  resolution: boolean;
 }): ReactNode {
   const t = useT(APPROVALS_MESSAGES);
   const config = useT(CONFIG_MESSAGES);
@@ -199,6 +252,7 @@ function Value({
                 entries={Object.entries(item).filter(([k]) => k !== 'iban')}
                 scope={scope}
                 currency={currency}
+                resolution={resolution}
               />
             ) : (
               String(item)
@@ -214,6 +268,7 @@ function Value({
         entries={Object.entries(value).filter(([k]) => k !== 'iban')}
         scope={scope}
         currency={currency}
+        resolution={resolution}
       />
     );
   const text = String(value);
@@ -236,6 +291,14 @@ function Value({
       <PartyLabel kind={String(siblings.beneficiary_kind ?? '')} id={text} />
     );
   if (field === 'payer_purpose' || field === 'beneficiary_purpose') return account(text);
+  if (field === 'anomaly_id')
+    return (
+      <Link className="underline" href={`/${locale}/anomalies/${text}`} title={text}>
+        {t('resolution.anomaly')}
+      </Link>
+    );
+  // L'écriture d'une résolution n'est pas une vente.
+  if (field === 'transaction_id' && resolution) return <span title={text}>{text.slice(0, 8)}</span>;
   if (field === 'transaction_id' || field === 'reverses_id')
     return (
       <Link className="underline" href={`/${locale}/sales/${text}`} title={text}>

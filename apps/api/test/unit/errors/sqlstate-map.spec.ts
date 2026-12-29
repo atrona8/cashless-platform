@@ -81,6 +81,10 @@ const TABLE: [string, ProblemCode, number][] = [
   ['CL061', 'FORBIDDEN', 403],
   ['CL062', 'VALIDATION_FAILED', 422],
   ['CL063', 'CONFLICT_STATE', 409],
+  // Mission AL (0154), résolution d’une anomalie.
+  ['CL066', 'NOT_FOUND', 404],
+  ['CL068', 'CONFLICT_STATE', 409],
+  ['CL163', 'CONFLICT_STATE', 409],
   ['CL070', 'GATEWAY_V2_ONLY', 422],
   ['CL075', 'CONFLICT_STATE', 409],
   ['CL076', 'CONFLICT_STATE', 409],
@@ -113,6 +117,10 @@ const TABLE: [string, ProblemCode, number][] = [
   // Mission MU (0148) : virement PSP.
   ['CL103', 'CONFLICT_STATE', 409],
   ['CL104', 'CONFLICT_STATE', 409],
+  // Mission AL (WP10, 0155) : vendeur non habilité sur le point de vente.
+  ['CL162', 'VENDOR_NOT_ALLOWED', 403],
+  ['CL170', 'CONFLICT_STATE', 409],
+  ['CL160', 'VALIDATION_FAILED', 422],
   ['P0002', 'NOT_FOUND', 404],
   ['42501', 'DEVICE_REVOKED', 403],
   ['P0001', 'INTERNAL_ERROR', 500],

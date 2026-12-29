@@ -9,6 +9,7 @@ import { createTestApp } from '../../support/app';
 import { withOwner } from '../../support/db';
 import type { TestPerson } from '../../support/fake-idp';
 import { createMediaWorld, goLive, ownerRows, type MediaWorld } from '../../support/media-fixtures';
+import { MANUAL_GUARD_OFF, MANUAL_GUARD_ON } from '../../support/manual-entry';
 
 export interface StatementWorld {
   w: MediaWorld;
@@ -97,6 +98,9 @@ export async function makeTx(
   at = '2026-01-10 12:00+00',
 ): Promise<string> {
   const id = randomUUID();
+  // Écriture manuelle de montage (0154) : garde désarmée dans cette seule transaction.
+  await db.query('BEGIN');
+  await db.query(MANUAL_GUARD_OFF);
   await db.query(
     `INSERT INTO journal_transaction (id, operator_id, ledger_id, type, idempotency_key, request_hash, occurred_at,
                                       source, created_by, approved_by)
@@ -108,6 +112,8 @@ export async function makeTx(
      VALUES ($1, $2, $3, 1, $4, $5), ($1, $2, $3, 2, $6, $7)`,
     [s.w.ops.a, s.ledgerA, id, account, amount, s.acct.liab, -amount],
   );
+  await db.query(MANUAL_GUARD_ON);
+  await db.query('COMMIT');
   return id;
 }
 

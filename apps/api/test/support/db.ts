@@ -157,14 +157,16 @@ export async function withOwner<T>(fn: (client: Client) => Promise<T>): Promise<
  * attend un verrou sur une instruction qui contient `statement`. Rend le résultat de `start`.
  */
 export async function commitWhileWaiting<T>(
-  write: { sql: string; params: unknown[] },
+  write: { sql: string; params: unknown[]; before?: string; after?: string },
   waiter: { role: string; statement: string },
   start: () => PromiseLike<T>,
 ): Promise<T> {
   const holder = await connect(OWNER_URL);
   try {
     await holder.query('BEGIN');
+    if (write.before) await holder.query(write.before);
     await holder.query(write.sql, write.params);
+    if (write.after) await holder.query(write.after);
     const pending = Promise.resolve(start());
     pending.catch(() => undefined);
     for (let waited = 0; ; waited += 20) {

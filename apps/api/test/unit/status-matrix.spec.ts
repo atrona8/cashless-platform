@@ -126,7 +126,7 @@ const EXPECTED: [EventStatus, LedgerStatus, Partial<Record<TransactionType, Acce
       PROMO_EXPIRY: ANY,
       CHARGEBACK: ANY,
       ADJUSTMENT: BO,
-      // Étape de clôture (clé `closing:…`) ; la clé du guichet y passe aussi (voir les cas dédiés).
+      // Étape de clôture seule (clé `closing:…`) : la casse du guichet n’y passe plus (§12.1).
       BREAKAGE: CLOSING_BREAKAGE,
     },
   ],
@@ -208,13 +208,12 @@ describe('sources, variantes et cas obligatoires', () => {
     ]);
   });
 
-  it('BREAKAGE du guichet : admis en LIVE, CLOSING, RECONCILING, SETTLING sous sa clé seulement', () => {
+  it('BREAKAGE du guichet : admis en LIVE, CLOSING, RECONCILING sous sa clé seulement', () => {
     const ok = 'breakage:3f2b8c1e-aaaa-4bbb-8ccc-0123456789ab:2';
     const statuses: [EventStatus, LedgerStatus][] = [
       ['LIVE', 'OPEN'],
       ['CLOSING', 'CLOSING'],
       ['RECONCILING', 'CLOSING'],
-      ['SETTLING', 'CLOSING'],
     ];
     for (const [e, l] of statuses) {
       expect(check(e, 'BREAKAGE', 'ONLINE', { idempotencyKey: ok }, l)).toBe(true);
@@ -223,7 +222,8 @@ describe('sources, variantes et cas obligatoires', () => {
       expect(check(e, 'BREAKAGE', 'ONLINE', { idempotencyKey: 'promo-expiry:w:1' }, l)).toBe(false);
       expect(check(e, 'BREAKAGE', 'ONLINE', { idempotencyKey: 'breakage:w1:1' }, l)).toBe(false);
     }
-    // DRAFT et CLOSED : jamais, même sous la bonne clé.
+    // SETTLING : plus de casse au guichet (SPEC §12.1, AL-080) ; DRAFT et CLOSED : jamais.
+    expect(check('SETTLING', 'BREAKAGE', 'ONLINE', { idempotencyKey: ok }, 'CLOSING')).toBe(false);
     expect(check('DRAFT', 'BREAKAGE', 'ONLINE', { idempotencyKey: ok }, 'OPEN')).toBe(false);
     expect(check('CLOSED', 'BREAKAGE', 'ONLINE', { idempotencyKey: ok }, 'CLOSING')).toBe(false);
     expect(check('CLOSED', 'BREAKAGE', 'ONLINE', { idempotencyKey: ok }, 'LOCKED')).toBe(false);
