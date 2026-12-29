@@ -13,5 +13,7 @@
   "purpose_tldr": "Corriger ou annuler au guichet une recharge en especes mal saisie, a deux personnes.",
   "slug": "annulation-recharge-especes-01MB1AQJ",
   "target_branch": "feat/annulation-recharge-especes",
-  "topology": "coord"
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-29T17:10:20.068237+00:00"
 }
