@@ -47,7 +47,7 @@ vérifie. En cas de doute, ne rien forcer et s'arrêter.
    ```
    DATABASE_URL_CLAIMADMIN=... CLAIM_CODE_HMAC_KEY=... CLAIM_CODE_HMAC_KEY_VERSION=... CLAIM_CODE_DOMAIN=... \
    node --require tsx/cjs apps/api/dist/cli/reissue-claim-codes.js \
-     --operator <identifiant du prestataire> --batch <identifiant du lot> --out <fichier.csv>
+     --operator <identifiant du partenaire> --batch <identifiant du lot> --out <fichier.csv>
    ```
 
    La sortie standard est le nombre de codes réémis, rien d'autre. Le fichier `<fichier.csv>` (cinq colonnes
@@ -78,7 +78,7 @@ vérifie. En cas de doute, ne rien forcer et s'arrêter.
 | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `0`  | Succès ; la sortie standard donne le nombre de codes réémis.                                                                                                                                                                                                                                                    |
 | `1`  | Autre erreur : argument invalide ou manquant, `DATABASE_URL_CLAIMADMIN` absente, rôle refusé en production, version inférieure à la base, un bracelet du lot sans UID, fichier déjà présent ou impossible à écrire, refus de la base (la commande a supprimé son fichier), issue incertaine (fichier conservé). |
-| `2`  | Lot introuvable, d'un autre prestataire, ou non `PUBLIC`.                                                                                                                                                                                                                                                       |
+| `2`  | Lot introuvable, d'un autre partenaire, ou non `PUBLIC`.                                                                                                                                                                                                                                                       |
 | `3`  | Aucun bracelet à réémettre dans ce lot.                                                                                                                                                                                                                                                                         |
 
 Les messages d'erreur ne contiennent jamais un code ni une empreinte.
