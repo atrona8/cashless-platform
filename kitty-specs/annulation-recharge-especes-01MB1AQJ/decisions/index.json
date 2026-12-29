@@ -159,6 +159,26 @@
       "status": "resolved",
       "step_id": null,
       "summary_json": null
+    },
+    {
+      "created_at": "2026-12-29T16:58:58.456876Z",
+      "decision_id": "01MB1BV9GR6Y4HSP1VK9TZKEAG",
+      "final_answer": "Accepter et consigner : m\u00eame niveau que les validations sur place existantes ; OP-N456. Porteur, 29/12/2026.",
+      "input_key": "approval_proof_limit",
+      "mission_id": "01MB1AQJH03H83RCWDXE5ZTJE6",
+      "mission_slug": "annulation-recharge-especes-01MB1AQJ",
+      "opened_by": "cli",
+      "options": [],
+      "origin_flow": "plan",
+      "other_answer": false,
+      "question": "La base ne peut pas prouver seule la validation du superviseur : accepter, renforcer avant production, ou renforcer d'abord ?",
+      "rationale": null,
+      "resolved_at": "2026-12-29T16:59:06.102356Z",
+      "resolved_by": null,
+      "slot_key": "plan.security.approval-proof",
+      "status": "resolved",
+      "step_id": null,
+      "summary_json": null
     }
   ],
   "mission_id": "01MB1AQJH03H83RCWDXE5ZTJE6",

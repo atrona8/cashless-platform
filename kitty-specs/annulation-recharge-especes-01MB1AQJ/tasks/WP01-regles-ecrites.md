@@ -67,7 +67,8 @@ LC_ALL=C LANG=C spec-kitty agent action implement WP01 --agent claude --mission 
 
 - Contexte, décisions du porteur du 29/12/2026, options écartées (`research.md`), conséquences. Modifie ADR-447 : la liste fermée gagne
   `TOPUP_CASH`, sous preuve. État « Acceptée » pour ce que le porteur a décidé. Complète l'index des ADR.
-- Limite de preuve (plan, « Limite de la preuve en base ») : décris-la sans la minimiser ; elle est **en attente du porteur**, pas acceptée.
+- Limite de preuve (plan, « Limite de la preuve en base ») : décris-la sans la minimiser ; acceptée par le porteur le
+  29/12/2026, au même niveau que les validations sur place existantes (ADR-362).
 
 ## Sous-tâche T003 : Points ouverts
 

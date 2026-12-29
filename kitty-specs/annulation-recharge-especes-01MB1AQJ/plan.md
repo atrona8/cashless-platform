@@ -52,7 +52,7 @@ Pas de charte dans le dépôt : section sans objet. Règles appliquées : `CLAUD
 Le PIN du superviseur est vérifié par l'API et par Keycloak ; la base enregistre la validation, elle ne peut pas vérifier le PIN. Une API
 entièrement compromise pourrait donc fabriquer une validation. La base refuse tout de même une correction hors session ouverte, hors
 terminal, sans superviseur habilité et distinct, au-delà du solde, inexacte ou répétée. Cette limite est celle de toutes les validations
-sur place (ADR-362) ; la User Story 3 et FR-011 se lisent ainsi. Point ouvert OP-N456, à trancher par le porteur.
+sur place (ADR-362) ; la User Story 3 et FR-011 se lisent ainsi. Limite acceptée et consignée par le porteur le 29/12/2026 (OP-N456).
 
 ## Déroulement d'une correction
 

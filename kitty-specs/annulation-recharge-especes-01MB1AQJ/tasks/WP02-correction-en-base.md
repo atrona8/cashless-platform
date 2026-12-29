@@ -75,7 +75,7 @@ LC_ALL=C LANG=C spec-kitty agent action implement WP02 --agent claude --mission 
 ## Sous-tâche T004 : Tests qui échouent d'abord
 
 - Sous `cashless_app` : annulation directe sans correction ; correction laissée incomplète au `COMMIT` ; montant égal, supérieur, nul,
-  négatif ; session fermée, d'un autre caissier, autre terminal ; bracelet d'un autre portefeuille ou bloqué ; jeton absent, expiré, déjà
+  négatif ; session fermée, d'un autre caissier, autre terminal ; bracelet d'un autre portefeuille, bloqué, perdu ou remplacé ; jeton absent, expiré, déjà
   lié à une correction, d'une autre opération ou empreinte ; superviseur = caissier ; superviseur retiré ; autre partenaire.
 - Acceptés : 100 000 corrigés à 10 000 après 1 500 de frais et caution (8 500), puis avec 6 000 dépensés (2 500) ; annulation totale de
   5 000 ; correction d'une correction.

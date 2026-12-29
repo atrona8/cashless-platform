@@ -53,7 +53,7 @@ Le caissier a rechargé le mauvais bracelet, ou n'a finalement pas reçu l'argen
 
 ### User Story 3 - Empêcher la fraude (Priority: P1)
 
-Ni un caissier seul, ni un superviseur seul, ni une API compromise ne retire l'argent d'un portefeuille sous le nom d'une correction.
+Ni un caissier seul, ni un superviseur seul ne retire l'argent d'un portefeuille sous le nom d'une correction, et la base refuse toute annulation sans preuve enregistrée. Limite acceptée par le porteur (29/12/2026) : le PIN du superviseur est vérifié hors de la base, donc une API entièrement compromise pourrait fabriquer cette preuve, comme pour toutes les validations sur place.
 
 **Why this priority**: un caissier seul pourrait garder l'argent sans écart de caisse.
 

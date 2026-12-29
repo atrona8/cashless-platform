@@ -66,7 +66,7 @@ LC_ALL=C LANG=C spec-kitty agent action implement WP07 --agent claude --mission 
 ## Sous-tâche T027 : Écran
 
 - Tableau : date, caissier, superviseur, ancien et nouveau montant, motif ; filtres ; états vide, chargement et erreur ; 390 px. Entrée de
-  menu au même endroit que les écrans de caisse, selon le menu en 7 thèmes. Aucun théorique de caisse, aucun téléphone de festivalier.
+  menu au même endroit que les écrans de caisse, selon le menu en 7 thèmes (retouche hors carte prévue). Aucun théorique de caisse, aucun téléphone de festivalier.
 
 ## Sous-tâche T028 : Langues et accès
 
