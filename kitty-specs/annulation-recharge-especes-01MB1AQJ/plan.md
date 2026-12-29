@@ -28,7 +28,7 @@ Pas de charte dans le dépôt : section sans objet. Règles appliquées : `CLAUD
 | Écart de sécurité soumis avant le code | Aucun affaiblissement. La liste fermée d'ADR-447 s'ouvre d'un type, sous preuve en base (ADR-471, décidé) |
 | Aucun faux en production | Envois simulés déjà refusés au démarrage de production ; le test est étendu au nouveau message |
 | Dette nommée | OP-N452 levé, OP-N430 levé pour moitié ; nouveaux points : achat « Autre » sans correction, langue du festivalier inconnue |
-| Contrat | Soumis au porteur avant tout code |
+| Contrat | Trois ajouts acceptés par le porteur le 29/12/2026 |
 
 ## Décisions de conception
 
@@ -46,6 +46,13 @@ Pas de charte dans le dépôt : section sans objet. Règles appliquées : `CLAUD
 | P10 | Table de messages propre au festivalier, séparée de celle du personnel | Numéros de téléphone et droits différents ; purge à 30 jours |
 | P11 | Texte en français : la base ne connaît pas la langue d'un festivalier | Limite notée comme point ouvert ; les cinq textes sont écrits d'avance |
 | P12 | Verrous : terminal, session, bracelet, soldes ; l'ordre d'une recharge | Pas d'interblocage avec une vente, une recharge ou une fermeture |
+
+## Limite de la preuve en base
+
+Le PIN du superviseur est vérifié par l'API et par Keycloak ; la base enregistre la validation, elle ne peut pas vérifier le PIN. Une API
+entièrement compromise pourrait donc fabriquer une validation. La base refuse tout de même une correction hors session ouverte, hors
+terminal, sans superviseur habilité et distinct, au-delà du solde, inexacte ou répétée. Cette limite est celle de toutes les validations
+sur place (ADR-362) ; la User Story 3 et FR-011 se lisent ainsi. Point ouvert OP-N456, à trancher par le porteur.
 
 ## Déroulement d'une correction
 
