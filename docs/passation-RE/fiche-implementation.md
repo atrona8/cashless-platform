@@ -102,3 +102,8 @@ Gardes selon le diff : `tests_execute_grants.sql`, `tests_definer_search_path.sq
   - À dire au porteur : la console affichait le double des recharges en espèces avant WP05 ; le chiffre affiché change.
   - Une correction faite après minuit compte la bonne recharge sur le nouveau jour.
   - `test/support/cash-correction.ts` (WP05) fabrique une correction par la base : à réutiliser.
+- 29/12/2026 (relecture de WP07, approuvé après correction), à consigner par WP08 :
+  - Au-delà de 200 corrections, certaines personnes ne sont plus proposées dans les filtres, et « Liste des personnes partielle. » ne dit pas pourquoi.
+  - Si la lecture des noms échoue, l'écran ne propose que « Tous », sans le dire.
+  - Constat hors mission, à vérifier : un superviseur rattaché à l'organisateur reçoit 404 sur les demandes d'annulation de vente.
+  - Relecture par une personne : `cash-corrections-list.service.ts` (portée, noms du personnel).
