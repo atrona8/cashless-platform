@@ -85,3 +85,12 @@ Gardes selon le diff : `tests_execute_grants.sql`, `tests_definer_search_path.sq
   - WP04 : aucune exception à la SPEC §7.9 (`take_deposit` après un `TOPUP_CASH` sur une ancienne caution `DUE`). La recharge erronée l'a
     déjà prise si elle suffisait ; la bonne recharge, plus petite, ne suffirait pas non plus. Test : aucune caution prise deux fois.
   - WP08 : SPEC §18.11 (actions à deux personnes) à compléter ; OP-N456 à reporter dans `PRD.md` et `PROMPTS-A-ENVOYER.md`.
+- 29/12/2026 (relectures de WP02 et WP03) :
+  - Tous : jouer `npx jest test/unit` en entier dans `apps/api`, et toutes les suites pgTAP si un objet de la base change. Un contrôle
+    masqué par un second se teste seul.
+  - WP04 : ajouter l'opération à `approval-binding.ts`, `approval-grant-bounds.spec.ts` et `debit-paths.ts` ; refus
+    `DEBIT_AUTHORITY_EDGE` et `STALE_AUTHORITY_EPOCH` ; `503` si l'identité est indisponible. Bonne recharge avant l'annulation.
+  - WP04 : à prouver, non joués par la relecture de WP02 : correction contre `begin_cash_close`, contre un changement de statut de
+    l'événement et contre le passage de l'autorité de débit ; plafond mensuel.
+  - WP05 : l'historique a `reverses_id` et `reversed_by_id`, mais aucun champ ne lie la bonne recharge à la mauvaise. Ne rien ajouter au
+    contrat : question posée au porteur.
