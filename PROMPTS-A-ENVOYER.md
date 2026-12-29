@@ -2971,15 +2971,18 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 
 ## Mission RE — Annulation d'une recharge en espèces, à deux personnes (décision du porteur du 29/12/2026, ADR-471)
 
-> Lève la première moitié d'OP-N430, qui bloque la production.
+> Lève la première moitié d'OP-N430, qui bloque la production. Précisé par le porteur le 29/12/2026 : **corriger** (bonne recharge,
+> plus petite, puis annulation de la mauvaise, en une opération) ou **annuler** en entier ; refus si le solde ne suffit pas ; caisse
+> encore ouverte, même terminal, bracelet relu ; message WhatsApp ou SMS au festivalier qui a un compte (premier envoi aux
+> festivaliers) ; espèces seulement.
 
-- [ ] /spec-kitty.specify Recharge en espèces saisie par erreur : le caissier demande, un superviseur valide sur place, le festivalier est prévenu, écriture inverse exacte (SPEC §18.5 ; ADR-471 ; OP-N430, OP-N452)
+- [x] /spec-kitty.specify (29/12/2026, `annulation-recharge-especes-01MB1AQJ`, `056b0e6ac`) Recharge en espèces saisie par erreur : le caissier demande, un superviseur valide sur place, le festivalier est prévenu, écriture inverse exacte (SPEC §18.5 ; ADR-471 ; OP-N430, OP-N452)
 - [ ] /spec-kitty.plan Écrire d'abord dans la SPEC : solde déjà dépensé, session de caisse fermée, frais d'activation et caution prélevés ; étendre la liste fermée de l'ADR-447 en base ; relecture par une personne
 - [ ] /spec-kitty.tasks
-- [ ] spec-kitty next --agent claude --mission [slug réel]
-- [ ] /spec-kitty.review --mission [slug réel]
-- [ ] /spec-kitty.accept --mission [slug réel]
-- [ ] spec-kitty merge --mission [slug réel]
+- [ ] spec-kitty next --agent claude --mission annulation-recharge-especes-01MB1AQJ
+- [ ] /spec-kitty.review --mission annulation-recharge-especes-01MB1AQJ
+- [ ] /spec-kitty.accept --mission annulation-recharge-especes-01MB1AQJ
+- [ ] spec-kitty merge --mission annulation-recharge-especes-01MB1AQJ
 
 ---
 
