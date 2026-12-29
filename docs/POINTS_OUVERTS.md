@@ -397,7 +397,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N427 | **Guichet et bracelets** : ordre des verrous au dépôt et à la restitution, refus sans liste noire, anomalie invisible à l'organisateur (antérieur à AL) | Non | Non | Porteur du projet |
 | OP-N428 | **Compte SMS, limites** (ADR-434) : contrôles absents en SQL brut, SMS déjà pris au retrait, aucun compte réel de la plateforme, facturation non faite | Non | Non (aucun adaptateur réel) | Mission qui branche un fournisseur SMS réel |
 | OP-N429 | **Contenus refusés, limites** (ADR-435) : part d'un compte consommable par un tiers, pas de limite de débit, masquage incomplet | Non | **Oui**, avec OP-N409 | Porteur du projet ; limite de débit avec le banc de charge |
-| OP-N430 | **Voies de correction absentes** : recharge en espèces saisie par erreur ; retrait d'un événement accepté | Non | **Oui** (porteur, 29/12/2026) | Porteur du projet |
+| OP-N430 | **Voies de correction absentes** : recharge en espèces saisie par erreur (**levée par RE, à la fusion**) ; retrait d'un événement accepté (reste ouvert) | Non | **Oui** (porteur, 29/12/2026) | Porteur du projet |
 | OP-N431 | **Porteur des frais PSP** lu dans la cascade de configuration, la SPEC §4.2 et l'ADR-391 le placent au contrat | Non | Non | Mission du contrat v3 |
 | OP-N432 | **Surveillance des transactions longues, limites** (ADR-436) : scellement sous `cashless_maint`, `application_name` recopié, transaction préparée ignorée, rôle hors préfixe | Non | Non | Porteur du projet |
 | OP-N433 | **Back-office et contrat, limites d'écran** : débordement à 390 px, erreurs sans `request_id`, session fermée après 5 minutes sur deux lectures, essais au navigateur non faits | Non | Non | Porteur du projet |
@@ -419,8 +419,11 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N449 | Priorité de la V2 : non fixée | Non | Non | À fixer par le porteur |
 | OP-N450 | Horaires du support de niveau 2 pendant le pilote : non fixés | Non | Non | Avant le pilote |
 | OP-N451 | Devise autre que celle du profil (ADR-457) : **reportée après la V1** (porteur, 29/12/2026) ; la V1 garde la devise du profil (§4.1). Sens du taux, écart de change et arrondi à écrire d'ici là | Non | Non | Après la V1 |
-| OP-N452 | Annulation d'une recharge en espèces : **tranché le 29/12/2026**, caissier et superviseur (ADR-471), à la place du caissier seul. Reste à coder ; la base la refuse d'ici là (ADR-447) | Non | Oui, avec OP-N430 | Mission RE |
+| OP-N452 | Annulation d'une recharge en espèces : **tranché le 29/12/2026**, caissier et superviseur (ADR-471), à la place du caissier seul. Reste à coder ; la base la refuse d'ici là (ADR-447). **Levée par RE, à la fusion** (ADR-475) | Non | Oui, avec OP-N430 | Mission RE |
 | OP-N453 | Écart de caisse écrit en dette du caissier ou du guichet, à deux personnes (ADR-462) : **§11.2 le passe au payeur du contrat dès la fermeture** ; compte de dette, recouvrement et droit du travail à préciser | Non | Oui | Décision du porteur, puis SPEC §11.2 avant le code |
+| OP-N454 | **Achat « Autre » sans voie de correction** : aucune opération de l'API ne permet de corriger ou d'annuler une saisie fausse (hors de la mission RE, ADR-475) | Non | Non (à confirmer par le porteur) | Porteur du projet |
+| OP-N455 | **Langue du festivalier inconnue** : le message de correction part en français ; l'envoi WhatsApp réel attend un modèle accepté par Meta (ADR-475) | Non | Non (à confirmer par le porteur) | Porteur du projet |
+| OP-N456 | **Preuve du superviseur** : son PIN est vérifié hors de la base ; une API entièrement compromise pourrait fabriquer une validation de correction (ADR-475, comme ADR-362) | Non | Non (limite acceptée et consignée, porteur, 29/12/2026) | Porteur du projet (décidé le 29/12/2026) |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -5498,8 +5501,9 @@ Les quatre premiers points affaiblissent la sécurité : écrits avant le code, 
 - **OP-N430, voies de correction.** Une recharge en espèces saisie par erreur n'a aucune correction : la liste fermée (ADR-447)
   refuse son annulation, et le cas « achat au guichet annulé » de la mission J (`conversion-uv-01M8VE70`) n'a pas de route. La
   mission qui codera le retrait d'un événement accepté (SPEC §4.3, D-020) devra créer la voie d'annulation des préchargements et
-  des cautions.
-  *Condition de levée (proposée, à confirmer par le porteur)* : une voie de correction à deux personnes pour chaque cas, avec son test. *Mission (proposée, à confirmer)* : contrat v3.
+  des cautions. **Recharge en espèces : levée par RE, à la fusion** (ADR-471, ADR-475) ; le point reste ouvert jusque-là, et la
+  seconde moitié (retrait d'un événement accepté) reste ouverte après.
+  *Condition de levée (proposée, à confirmer par le porteur)* : une voie de correction à deux personnes pour chaque cas, avec son test. *Mission (proposée, à confirmer)* : contrat v3 pour le retrait d'un événement.
 - **OP-N431, porteur des frais PSP.** `psp_fee_bearer` est lu dans la cascade `config_version` ; la SPEC §4.2 et l'ADR-391 le placent
   au contrat (non codé). La garde du plafond anonyme (`CL160`) suit la cascade actuelle.
   *Condition de levée (proposée, à confirmer par le porteur)* : `psp_fee_bearer` porté par le contrat de l'événement (SPEC §4.2, ADR-391) et garde `CL160` alignée. *Mission (proposée, à confirmer)* : contrat v3.
@@ -5536,3 +5540,25 @@ ADR-470 les numéros ADR-428 à ADR-447. Rien n'est codé. Trois points sont né
 OP-N451, OP-N452 et OP-N453. Une décision affaiblit la sécurité et n'est pas en vigueur : le numéro de pièce complet (OP-N445, avis
 du juriste). L'annulation d'une recharge par le caissier seul est remplacée par une annulation à deux (ADR-471). OP-N430 se lève en
 deux temps : la recharge saisie par erreur (mission RE), puis le retrait d'un événement accepté.
+
+## 23. Mission RE, correction d'une recharge en espèces : consignation du 29 décembre 2026
+
+Règles écrites avant le code (SPEC 1.10, §11.2 ; ADR-475). OP-N452 et la première moitié d'OP-N430 seront **levées par RE, à la
+fusion** : elles restent ouvertes d'ici là, et la base refuse toujours d'annuler une recharge en espèces.
+
+- **OP-N454, achat « Autre ».** La mission RE ne corrige que les espèces (décision du porteur). Une saisie fausse d'un achat
+  « Autre » n'a aucune voie de correction par l'API (avec OP-N430).
+  *Risque* : le portefeuille et la dette du guichet restent faux, à régler hors du système.
+  *Condition de levée (proposée, à confirmer par le porteur)* : une voie de correction à deux personnes, avec son test.
+  *Mission* : à désigner. Ne bloque pas la production, à confirmer par le porteur.
+- **OP-N455, langue et modèle du message.** Aucune donnée ne porte la langue d'un festivalier : le texte part en français, les
+  cinq textes étant écrits d'avance. L'envoi WhatsApp réel dépend d'un modèle de message accepté par Meta ; sans lui, SMS.
+  *Risque* : un festivalier qui ne lit pas le français ne comprend pas le retrait qu'on lui signale.
+  *Condition de levée (proposée, à confirmer par le porteur)* : langue du festivalier enregistrée et utilisée ; modèle accepté.
+  *Mission* : à désigner. Ne bloque pas la production, à confirmer par le porteur.
+- **OP-N456, preuve du superviseur.** La base enregistre la validation sur place, elle ne peut pas vérifier le PIN.
+  *Risque* : une API entièrement compromise pourrait fabriquer une validation. La base refuse tout de même une correction hors
+  session ouverte, hors du terminal, sans superviseur habilité et distinct, au-delà du solde, inexacte ou répétée.
+  *Condition de levée (proposée, à confirmer par le porteur)* : preuve de l'action signée par le serveur d'identité (comme
+  pour l'ADR-362, OP-N335). *Mission* : à fixer par le porteur. **Ne bloque pas la production** : limite acceptée et consignée
+  par le porteur le 29/12/2026.
