@@ -145,6 +145,8 @@ export async function useTestTls(): Promise<TestTls> {
  * fictives, chemins jamais lus par `loadConfig` (seul `serve` lit les certificats).
  */
 export const DEVICE_PRODUCTION = {
+  // Région AWS : aucun défaut, exigée en production (SPEC §2.2, FR-020).
+  AWS_REGION: 'eu-west-3',
   TLS_CERT_FILE: '/etc/cashless/tls/server.crt',
   TLS_KEY_FILE: '/etc/cashless/tls/server.key',
   DEVICE_CA_CERT_FILE: '/etc/cashless/tls/device-ca.crt',

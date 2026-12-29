@@ -1,6 +1,6 @@
 // Action à deux personnes de démonstration (tests seulement) : prouve le mécanisme générique sans
-// action métier. `ANOMALY_RESOLUTION` (action du contrat sans définition métier ; `ADJUSTMENT` est
-// celle de la 9b, WP10) exigé de l'ORGANIZER_ADMIN de l'organisateur du payload ; l'exécution écrit
+// action métier. `APP_PSP_SELECTION` (action du contrat encore sans définition métier ; les écritures
+// manuelles ont la leur depuis AL, WP08) exigé de l'ORGANIZER_ADMIN de l'organisateur du payload ; l'exécution écrit
 // une ligne témoin (config_version, note) et rend `{ done: true }` ; avec `fail: true`, elle échoue
 // APRÈS avoir écrit (preuve du ROLLBACK TO SAVEPOINT). Route : POST /v1/__test/demo-adjustments →
 // 202 avec la demande.
@@ -28,7 +28,7 @@ export interface DemoPayload {
 }
 
 export const demoAdjustment: ApprovalActionDefinition<DemoPayload> = {
-  action: 'ANOMALY_RESOLUTION',
+  action: 'APP_PSP_SELECTION',
   requiredRole: 'ORGANIZER_ADMIN',
   scopeOf: (payload) => ({ type: 'ORGANIZER', id: payload.organizer_id }),
   validate(raw) {
@@ -83,7 +83,7 @@ class DemoAdjustmentController {
       const created = await this.approvals.request(
         client,
         operatorId,
-        { action: 'ANOMALY_RESOLUTION', targetId: body.organizer_id ?? null, payload: body },
+        { action: 'APP_PSP_SELECTION', targetId: body.organizer_id ?? null, payload: body },
         actor,
       );
       return respondAccepted(res, created);

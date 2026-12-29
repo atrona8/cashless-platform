@@ -8,9 +8,12 @@ import { Secret } from '../../../src/psp/secret';
 import { UnavailablePspSecretStore } from '../../../src/psp/unavailable/unavailable-psp';
 import { PspStatusConfirmer } from '../../../src/topups/psp/psp-status-confirmer';
 import { EventDispatcher } from '../../../src/webhooks/event-dispatcher';
+import { RejectedBodies } from '../../../src/webhooks/rejected-body';
 import { WebhookIntake } from '../../../src/webhooks/webhook-intake.service';
 import { WebhookRejections } from '../../../src/webhooks/webhook-rejections';
 import { ownerRows } from '../../support/media-fixtures';
+import { describeRejectedBodies } from './rejected-body-cases';
+import { describeWebhookBody } from './webhook-body-cases';
 import { captureLogs, WebhookWorld } from './webhook-fixtures';
 
 describe('notifications refusées', () => {
@@ -25,7 +28,10 @@ describe('notifications refusées', () => {
 
   const counter = () =>
     ownerRows<{ reason: string; n: number }>(
-      `SELECT reason, sum(count)::int AS n FROM psp_webhook_rejection GROUP BY reason ORDER BY reason`,
+      // Ce monde, plus les configurations inconnues (sans prestataire) : voisins en parallèle écartés.
+      `SELECT reason, sum(count)::int AS n FROM psp_webhook_rejection
+        WHERE operator_id = $1 OR operator_id IS NULL GROUP BY reason ORDER BY reason`,
+      [w.p.op],
     );
 
   /** Comparaison des réponses neutres : tout est identique hors identifiant de requête. */
@@ -212,18 +218,12 @@ describe('notifications refusées', () => {
     expect(await w.footprint()).toEqual(before);
   });
 
-  // LACUNE SIGNALEE (prompt T060 point 2) : au-dela de 100 Kio l analyseur de Nest refuse AVANT le controleur et le
-  // filtre errors/problem.filter.ts rend un 500 INTERNAL_ERROR au lieu du 413 (l erreur de body-parser n est pas
-  // une HttpException). La retouche d une ligne du filtre est a demander, pas a faire : ce test passe (it.failing)
-  // tant que la lacune existe et echouera, pour etre retourne en test ordinaire, quand le filtre sera corrige.
-  it.failing(
-    '413 problem+json pour 1 Mio (refus de l’analyseur, avant le contrôleur)',
-    async () => {
-      const res = await w.raw(JSON.stringify({ pad: 'x'.repeat(1024 * 1024) }), {});
-      expect(res.status).toBe(413);
-      expect(res.body.code).toBe('PAYLOAD_TOO_LARGE');
-    },
-  );
+  // Ancienne lacune levée par le lot WP14 de la mission AL (webhook-body.ts) : `500` auparavant.
+  it('413 problem+json pour 1 Mio (lecture coupée à 100 Kio, avant le contrôleur)', async () => {
+    const res = await w.raw(JSON.stringify({ pad: 'x'.repeat(1024 * 1024) }), {});
+    expect(res.status).toBe(413);
+    expect(res.body.code).toBe('PAYLOAD_TOO_LARGE');
+  });
 
   it('signature absente, mal formée, fausse, corps modifié d’un octet : 401', async () => {
     const t = await w.p.topup();
@@ -288,6 +288,7 @@ describe('notifications refusées', () => {
     const intake = new WebhookIntake(
       app.get(TenantTx, { strict: false }),
       app.get(WebhookRejections, { strict: false }),
+      app.get(RejectedBodies, { strict: false }),
       app.get(EventDispatcher, { strict: false }),
       app.get(PspStatusConfirmer, { strict: false }),
       new PspAdapterRegistry([], false),
@@ -308,4 +309,7 @@ describe('notifications refusées', () => {
     ).rejects.toMatchObject({ code: 'NOT_FOUND', status: 404 });
     expect(await w.footprint()).toEqual(before);
   });
+
+  describeWebhookBody(() => w);
+  describeRejectedBodies(() => w);
 });

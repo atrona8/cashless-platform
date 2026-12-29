@@ -458,7 +458,8 @@ export async function ensureBase(e: AuditEnv, s: AuditState): Promise<AuditState
     const jurisdiction = await must(
       api<{ profile_id: string }>(e, p1, 'POST', '/jurisdiction-profiles', {
         country_code: 'SN',
-        valid_from: '2026-01-01',
+        // Jour de la création : une version ne prend pas effet avant (SPEC §4.1).
+        valid_from: new Date().toISOString().slice(0, 10),
         breakage_destination: 'ORGANIZER',
         rules: {},
       }),

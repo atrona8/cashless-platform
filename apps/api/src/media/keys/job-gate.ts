@@ -24,9 +24,20 @@ export class TagKeyJobGate {
     private readonly audit: AuditService,
   ) {}
 
-  /** Vrai si le travail peut être exécuté ; sinon il est refusé (échec, audit, alerte). */
-  async admit(job: TagKeyJobRow, origin: JobOrigin): Promise<boolean> {
-    const reason = await this.tx.run(job.operator_id, async (client) => {
+  /**
+   * Vrai si le travail peut être exécuté ; sinon il est refusé (échec, audit, alerte). `deferrable`
+   * : motif que l'appelant traite lui-même en reportant une étape (aucun autre motif n'est toléré).
+   */
+  async admit(job: TagKeyJobRow, origin: JobOrigin, deferrable?: string): Promise<boolean> {
+    const reason = await this.refusal(job);
+    if (reason === null || reason === deferrable) return true;
+    await this.refuse(job, origin, reason);
+    return false;
+  }
+
+  /** Motif de refus rendu par la base (`tag_key_job_refusal`), `null` si le travail est admis. */
+  refusal(job: TagKeyJobRow): Promise<string | null> {
+    return this.tx.run(job.operator_id, async (client) => {
       const { rows } = await client.query<{ refusal: string | null }>(
         'SELECT tag_key_job_refusal($1) AS refusal',
         [job.id],
@@ -35,9 +46,6 @@ export class TagKeyJobGate {
       // refus.
       return rows.length === 1 ? rows[0]!.refusal : 'revérification impossible';
     });
-    if (reason === null) return true;
-    await this.refuse(job, origin, reason);
-    return false;
   }
 
   /** Refuse un travail pris : échec avec motif, audit, alerte. Il n'est jamais exécuté. */

@@ -12,6 +12,9 @@ Vendor _$VendorFromJson(Map<String, dynamic> json) => Vendor(
   displayName: json['display_name'] as String,
   status: $enumDecode(_$VendorStatusEnumMap, json['status']),
   locked: json['locked'] as bool,
+  posAccess: json['pos_access'] == null
+      ? null
+      : VendorPosAccess.fromJson(json['pos_access'] as Map<String, dynamic>),
   state: $enumDecodeNullable(_$VendorStateEnumMap, json['state']),
 );
 
@@ -21,6 +24,7 @@ Map<String, dynamic> _$VendorToJson(Vendor instance) => <String, dynamic>{
   'display_name': instance.displayName,
   'status': instance.status,
   'locked': instance.locked,
+  'pos_access': instance.posAccess,
   'state': instance.state,
 };
 

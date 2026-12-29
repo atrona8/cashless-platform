@@ -39,7 +39,25 @@ const fresh = <K extends string>(keys: readonly K[]): Record<K, string> =>
 /** Caution par bracelet (paramètre du scénario). */
 const DEPOSIT = 2000;
 
-export async function createScenarioFixture(): Promise<ScenarioFixture> {
+/**
+ * Règles de frais du montage, par clé de `scenarioConfig()` : toute ligne de frais nomme sa règle
+ * (migration 0152). Les taux restent ceux du scénario ; ces lignes en base ne les portent pas.
+ */
+export type ScenarioFeeRuleIds = Record<
+  | MerchantKey
+  | 'WAVE'
+  | 'OM'
+  | 'CARTE'
+  | 'ACTIVATION'
+  | 'OPERATOR_TOPUP'
+  | 'OPERATOR_MEDIA'
+  | 'PLATFORM',
+  string
+>;
+
+export async function createScenarioFixture(): Promise<
+  ScenarioFixture & { feeRules: ScenarioFeeRuleIds }
+> {
   const parties = fresh(['PLT', 'OPE', 'ORG', ...MERCHANTS] as const);
   const fx: ScenarioFixture = {
     parties,
@@ -54,6 +72,16 @@ export async function createScenarioFixture(): Promise<ScenarioFixture> {
   };
   const jurisdictionId = randomUUID();
   const op = parties.OPE;
+  const feeRules: ScenarioFeeRuleIds = fresh([
+    ...MERCHANTS,
+    'WAVE',
+    'OM',
+    'CARTE',
+    'ACTIVATION',
+    'OPERATOR_TOPUP',
+    'OPERATOR_MEDIA',
+    'PLATFORM',
+  ] as const);
 
   await withOwner(async (db) => {
     const q = (text: string, values: unknown[] = []) => db.query(text, values);
@@ -121,6 +149,13 @@ export async function createScenarioFixture(): Promise<ScenarioFixture> {
         ],
       );
     }
+    for (const [key, id] of Object.entries(feeRules))
+      await q(
+        `INSERT INTO fee_rule (id, operator_id, scope_type, scope_id, payer_purpose,
+                               beneficiary_purpose, basis, trigger, valid_from)
+         VALUES ($1, $2, 'EVENT', $3, 'SCENARIO', $4, 'FIXED', 'REALTIME', '2026-01-01')`,
+        [id, op, fx.eventId, key],
+      );
     for (const key of WALLETS) {
       await q(`INSERT INTO wallet (id, operator_id, ledger_id) VALUES ($1, $2, $3)`, [
         fx.wallets[key],
@@ -165,10 +200,10 @@ export async function createScenarioFixture(): Promise<ScenarioFixture> {
 
     // Cautions (R-07) : un lot par mode, un support actif par portefeuille. Le rattachement (n = 1) est créé par le
     // déclencheur de journal des statuts du support (media_status_log) à l'insertion d'un support ACTIVE.
-    await q(
-      `INSERT INTO tag_key (operator_id, key_index, kms_key_ref) VALUES ($1, 1, 'arn:test:scenario')`,
-      [op],
-    );
+    await q(`INSERT INTO tag_key (operator_id, key_index, kms_key_ref) VALUES ($1, 1, $2)`, [
+      op,
+      `arn:test:scenario:${op}`,
+    ]);
     for (const [wallet, mode] of [
       ['W04', 'SEPARATE'],
       ['W05', 'FROM_BALANCE'],
@@ -193,5 +228,5 @@ export async function createScenarioFixture(): Promise<ScenarioFixture> {
       accountCode: 'A-CAISSE-C1',
     });
   });
-  return fx;
+  return { ...fx, feeRules };
 }

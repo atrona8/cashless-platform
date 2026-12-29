@@ -178,11 +178,14 @@ describe('BREAKAGE (FR-006)', () => {
     expect(result.lines.map((l) => l.amount)).toEqual([27_600n, 6900n]);
   });
 
-  it('OPERATOR : 100 % au prestataire, breakage_organizer_bps ignoré', async () => {
+  it('OPERATOR : partagés selon le contrat, comme ORGANIZER (SPEC §4.2, ADR-438)', async () => {
     const result = await breakage.compute(
       context(client(wallets(rows)), { config: { breakageDestination: 'OPERATOR' } }),
     );
-    expect(result.lines.map((l) => [l.partyId, l.amount])).toEqual([[ids.operator, 34_500n]]);
+    expect(result.lines.map((l) => [l.partyId, l.amount])).toEqual([
+      [ids.organizer, 27_600n],
+      [ids.operator, 6900n],
+    ]);
   });
 
   it('LEGAL_ACCOUNT : une ligne du compte légal', async () => {

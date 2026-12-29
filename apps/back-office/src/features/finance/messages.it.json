@@ -22,6 +22,7 @@
   "download.done": "File scaricato: {name}",
   "download.unmapped": "{count} riga/righe non mappata/e, elencata/e all'inizio del file.",
   "download.failed": "Il download non è riuscito.",
+  "download.preparing": "Preparazione in corso, nuovo tentativo automatico…",
   "statement.party": "Parte",
   "statement.party.ORGANIZER": "Organizzatore",
   "statement.party.OPERATOR": "Operatore",

@@ -22,6 +22,7 @@
   "download.done": "Archivo descargado: {name}",
   "download.unmapped": "{count} línea(s) sin correspondencia, listada(s) al inicio del archivo.",
   "download.failed": "La descarga ha fallado.",
+  "download.preparing": "Preparación en curso, se reintenta automáticamente…",
   "statement.party": "Parte",
   "statement.party.ORGANIZER": "Organizador",
   "statement.party.OPERATOR": "Prestador",

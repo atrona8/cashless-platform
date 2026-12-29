@@ -10,6 +10,7 @@ import { createCustomerWallet, createTestCustomer } from '../../support/fake-cus
 import { createMediaWorld, ownerRows as rows, type MediaWorld } from '../../support/media-fixtures';
 import { call } from '../../support/http-call';
 import { fundedCustomer } from '../../support/customer-fixtures';
+import { givePhones } from './agent-phones';
 
 jest.setTimeout(300_000);
 
@@ -71,6 +72,7 @@ describe('identification au guichet (POST /kyc-verifications)', () => {
         roles: [{ role: 'CASHIER', scopeType: 'EVENT', scopeId: eventB }],
       });
     });
+    await givePhones(w.cashierA, w.organizerAdminA, cashierOtherEvent);
   });
   afterAll(async () => {
     await app.close();
@@ -178,7 +180,7 @@ describe('identification au guichet (POST /kyc-verifications)', () => {
     expect(ok.status).toBe(201);
   });
 
-  it('403 : agent titulaire (numéro égal), rien d’écrit ; limite C-005 : agent sans numéro, 201', async () => {
+  it('403 : agent titulaire ou sans numéro (FR-016, AL-053), rien d’écrit', async () => {
     const c = await fundedCustomer(w, 0);
     const holderAgent = await withOwner((db) =>
       w.idp.createPerson(db, {
@@ -195,8 +197,17 @@ describe('identification au guichet (POST /kyc-verifications)', () => {
       const viaCustomer = await post(holderAgent, body({ customer_id: c.customer.customerId }));
       expect(viaCustomer.status).toBe(403);
     });
-    // C-005 : l'agent par défaut des fixtures n'a qu'un e-mail, aucun numéro : non détecté.
-    expect((await post(w.cashierA, body({ wallet_id: c.walletId }))).status).toBe(201);
+    // 0150 : un agent sans numéro était accepté (limite C-005), il est refusé.
+    const mute = await withOwner((db) =>
+      w.idp.createPerson(db, {
+        operatorId: w.ops.a,
+        roles: [{ role: 'CASHIER', scopeType: 'EVENT', scopeId: w.ids.eventA }],
+      }),
+    );
+    await nothingWritten(async () => {
+      const res = await post(mute, body({ wallet_id: c.walletId }));
+      expect([res.status, res.body.code]).toEqual([403, 'FORBIDDEN']);
+    });
   });
 
   it('422 VALIDATION_FAILED : pièce expirée hier (SQL CL062)', async () => {

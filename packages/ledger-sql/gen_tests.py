@@ -51,6 +51,11 @@ INSERT INTO account (id, operator_id, ledger_id, code, family, purpose, owner_pa
  ('{ORGCOM}','{SN}','{L}','L-ORG-COM','CLAIM','ORG_COM','{ORG}','C',false);
 UPDATE account SET hot = true WHERE code IN ('L-ORG-COM','A-PSP-WAVE');""")
 
+# Cette suite éprouve le moteur d'écriture avec des ajustements nus. La garde de l'écriture manuelle
+# (0154, ADR-433 : une résolution ou une perte confirmée) est éprouvée par
+# tests/tests_al_anomaly_resolution.sql ; elle est désarmée ici, le temps de la transaction annulée.
+run("ALTER TABLE journal_transaction DISABLE TRIGGER manual_transaction_guard")
+
 # ---------------------------------------------------------------- grand livre
 section("Grand livre : écritures")
 lives(post("TOPUP", "wave:abc", "PSP_WEBHOOK", (A_WAVE, 20000), (W1P, -20000)), "recharge de 20 000")
@@ -158,6 +163,9 @@ run(f"""INSERT INTO jurisdiction_profile (id, country_code, version, valid_from,
  ('50000000-0000-0000-0000-000000000001','SN',1,'2026-01-01','ORGANIZER');
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id, funds_holder) VALUES
  ('{EV}','{SN}','{ORG}','Festival Sons 2026','XOF','Africa/Dakar','50000000-0000-0000-0000-000000000001','OPERATOR');
+-- Grand livre monté avant son événement : sa version, obligatoire sur les ventes (0152).
+INSERT INTO config_version (operator_id, scope_type, scope_id, valid_from, settings) VALUES
+ ('{SN}','EVENT','{EV}','1970-01-01T00:00:00Z','{{}}');
 INSERT INTO device (id, operator_id, kind, event_id, serial) VALUES
  ('70000000-0000-0000-0000-000000000001','{SN}','POS','{EV}','TPE-BAR-01'),
  ('70000000-0000-0000-0000-000000000002','{SN}','POS','{EV}','TPE-FOOD-01')""")
@@ -413,7 +421,8 @@ INSERT INTO media (id, operator_id, kind, token_hash, nfc_uid, batch_id) VALUES
  ('40000000-0000-0000-0000-000000000080','{SN}','NFC_TAG', sha256('\\x80'::bytea), '\\x04000000000080','90000000-0000-0000-0000-000000000080'),
  ('40000000-0000-0000-0000-000000000081','{SN}','NFC_TAG', sha256('\\x81'::bytea), '\\x04000000000081','90000000-0000-0000-0000-000000000081');
 SELECT activate_media('40000000-0000-0000-0000-000000000080','30000000-0000-0000-0000-000000000080','DESK')""")
-is_("take_deposit('40000000-0000-0000-0000-000000000080')", "'DUE'", "mode C, solde vide : caution due")
+# Mission AL (0160, ADR-441, SPEC §7.8) : aucune nouvelle caution DUE, un solde trop faible n'écrit rien
+is_("take_deposit('40000000-0000-0000-0000-000000000080')", "'NONE'", "mode C, solde vide : rien n'est pris ni dû")
 run(post("TOPUP", "wave:dep-1", "PSP_WEBHOOK", (A_WAVE, 5000), ("20000000-0000-0000-0000-000000000083", -5000)))
 is_("take_deposit('40000000-0000-0000-0000-000000000080')", "'HELD'", "mode C, après recharge : caution prélevée")
 is_("wallet_spendable('30000000-0000-0000-0000-000000000080')", "4000", "mode C : solde diminué de la caution")
@@ -436,7 +445,7 @@ SELECT activate_media('40000000-0000-0000-0000-000000000082','30000000-0000-0000
 SELECT post_transaction('{L}','PROMO_CREDIT','promo:c82',now(),'BATCH', jsonb_build_array(
   jsonb_build_object('account_id','20000000-0000-0000-0000-000000000086','amount',-3000),
   jsonb_build_object('account_id',(SELECT id FROM account WHERE code = 'L-ORG-PROMO' AND ledger_id = '{L}'),'amount',3000)))""")
-is_("take_deposit('40000000-0000-0000-0000-000000000082')", "'DUE'", "mode C, seulement des crédits offerts : caution due (pas de débit)")
+is_("take_deposit('40000000-0000-0000-0000-000000000082')", "'NONE'", "mode C, seulement des crédits offerts : rien n'est pris ni dû")
 
 # ---------------------------------------------------------------- plafonds et multi-devises
 section("Plafonds réglementaires")
@@ -784,9 +793,12 @@ run(imp(L9, P9 + "01", 1000, "e9"))
 lives(st(E9, "SETTLING"), "compte d'attente soldé et compte PSP rapproché : règlement")
 throws_code(st(E9, "REFUND_WINDOW"), "CL018", "fenêtre de remboursement : passage retiré (ADR-302)")
 throws_code(st(E9, "CLOSED"), "CL019", "commerçant non versé : clôture refusée")
-run(pz(L9, P9, "PAYOUT_INITIATED", "z:6", "03", "05", 400, "BACKOFFICE", BO))
+# 0164 (mission AL, ADR-448) : ces versements de montage n'ont pas d'ordre (`payout`) ; le contrôle
+# différé est tenu à l'écart de ces seules écritures (tests_al_payout_entry.sql le prouve).
+def sans_ordre(sql): return f"SET session_replication_role = replica; {sql}; SET session_replication_role = origin"
+run(sans_ordre(pz(L9, P9, "PAYOUT_INITIATED", "z:6", "03", "05", 400, "BACKOFFICE", BO)))
 throws_code(st(E9, "CLOSED"), "CL019", "versement initié non confirmé : refusé")
-run(pz(L9, P9, "PAYOUT_CONFIRMED", "z:7", "05", "01", 400, "BACKOFFICE", BO))
+run(sans_ordre(pz(L9, P9, "PAYOUT_CONFIRMED", "z:7", "05", "01", 400, "BACKOFFICE", BO)))
 throws_code(st(E9, "CLOSED"), "CL019", "étapes de clôture manquantes : clôture refusée")
 throws_code(steps_na(E9, STEPS6[1:2]), "CL019", "étape 2 avant l'étape 1 (casse) : refusée")
 run(steps_na(E9, STEPS6[:5]))
@@ -798,8 +810,8 @@ def p3(led, pfx, typ, key, lines_, src="BACKOFFICE", extra=BO):
     return f"SELECT post_transaction('{led}','{typ}','{key}',clock_timestamp(),'{src}','[{js}]'{extra})"
 # Casse à la date limite : 600 restants, 80 % organisateur, 20 % prestataire ; puis versement des parts de casse
 run(p3(L9, P9, "BREAKAGE", "z:8", [("02", 600), ("06", -480), ("07", -120)], src="BATCH", extra="")
-    + "; " + pz(L9, P9, "PAYOUT_INITIATED", "z:8a", "06", "05", 480, "BACKOFFICE", BO) + "; " + pz(L9, P9, "PAYOUT_CONFIRMED", "z:8b", "05", "01", 480, "BACKOFFICE", BO)
-    + "; " + pz(L9, P9, "PAYOUT_INITIATED", "z:8c", "07", "05", 120, "BACKOFFICE", BO) + "; " + pz(L9, P9, "PAYOUT_CONFIRMED", "z:8d", "05", "01", 120, "BACKOFFICE", BO))
+    + "; " + sans_ordre(pz(L9, P9, "PAYOUT_INITIATED", "z:8a", "06", "05", 480, "BACKOFFICE", BO) + "; " + pz(L9, P9, "PAYOUT_CONFIRMED", "z:8b", "05", "01", 480, "BACKOFFICE", BO)
+    + "; " + pz(L9, P9, "PAYOUT_INITIATED", "z:8c", "07", "05", 120, "BACKOFFICE", BO) + "; " + pz(L9, P9, "PAYOUT_CONFIRMED", "z:8d", "05", "01", 120, "BACKOFFICE", BO)))
 lives(st(E9, "CLOSED"), "casse partagée et versée, six étapes faites en SETTLING : clôture directe")
 is_(f"(SELECT status || ':' || (SELECT count(*) FROM ledger_seal WHERE ledger_id = '{L9}') FROM ledger WHERE id = '{L9}')", "'LOCKED:1'",
     "clôture sans solde restant : grand livre verrouillé et scellement final")

@@ -108,7 +108,7 @@ describe('achats d’UV par C-CONVERSION (modèle PLATFORM)', () => {
     ).toEqual(['-5000', '5000'].sort());
   });
 
-  it('annulation au guichet (contre-passation) : conversion et dette défaites, C-CONVERSION à 0', async () => {
+  it('annulation au guichet : refusée, recharge et dette intactes (ADR-447)', async () => {
     const wallet = await x.wallet();
     const cashBefore = await x.balance(x.p.ledgerId, x.p.cashCode);
     const written = await x.pw.tx.run(x.w.ops.a, (client) =>
@@ -117,7 +117,7 @@ describe('achats d’UV par C-CONVERSION (modèle PLATFORM)', () => {
         cashCommand(x.p.ledgerId, x.p.eventId, wallet.walletId, x.p.cashSerial, 7000n),
       ),
     );
-    const reversal = await x.pw.tx.run(x.w.ops.a, (client) =>
+    const reversal = x.pw.tx.run(x.w.ops.a, (client) =>
       x.engine.execute(client, {
         type: 'REVERSAL',
         idempotencyKey: `test-reversal:${randomUUID()}`,
@@ -130,10 +130,10 @@ describe('achats d’UV par C-CONVERSION (modèle PLATFORM)', () => {
         payload: {},
       }),
     );
-    expect(reversal.replayed).toBe(false);
-    expect(await x.balance(x.p.ledgerId, x.p.cashCode)).toBe(cashBefore);
+    await expect(reversal).rejects.toThrow('ne se contre-passe pas');
+    expect(await x.balance(x.p.ledgerId, x.p.cashCode)).toBe(cashBefore + 7000n);
     expect(await x.balance(x.p.ledgerId, 'C-CONVERSION')).toBe(0n);
-    expect(await x.pw.paidBalance(wallet.walletId)).toBe(0);
+    expect(await x.pw.paidBalance(wallet.walletId)).toBe(7000);
   });
 
   it('NFR-003 : 100 rejeux du même paiement confirmé → une seule transaction, une seule conversion', async () => {

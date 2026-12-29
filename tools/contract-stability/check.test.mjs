@@ -197,7 +197,9 @@ test('T11 bis : le openapi.yaml réel du dépôt est admis', () => {
   // schémas = 665, + comptage terminal révoqué (ADR-422) = 670 (décompte mesuré).
   // mission MU (ADR-428, ADR-429) : FundsModel et funds_model retirés (-2), 2 chemins et 2 schémas du virement PSP
   // (+4) ; PSP_SETTLEMENT reste compté dans la ligne de l'énumération ApprovalAction = 672 (décompte mesuré).
-  assert.match(out, /672 admise\(s\), 0 refusée/);
+  // mission AL (contract-delta.md) : ajouts A1 à A10 et rétrécissement R1 = 688 (décompte mesuré).
+  // mission AL, WP16 (ADR-445, ADR-446) : taxe et hors taxe par article, 503 sur deux lectures = 693 (décompte mesuré).
+  assert.match(out, /693 admise\(s\), 0 refusée/);
 });
 test('T12 SHA-256 épinglée fausse : code 1', () => {
   const wrong = join(TMP, 'baseline-wrong.json');

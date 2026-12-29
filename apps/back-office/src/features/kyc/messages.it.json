@@ -20,7 +20,7 @@
   "invalid.idExpiresOn": "Data non valida: è atteso il formato AAAA-MM-GG.",
   "warn.expired": "Questo documento è già scaduto: l'API valuterà se accettarlo.",
   "error.accountRequired": "Il partecipante deve avere un account prima di essere identificato.",
-  "error.forbidden": "Non può identificare un cliente di cui Lei è titolare.",
+  "error.forbidden": "Identificazione rifiutata: non può identificare un cliente di cui Lei è titolare, né identificare senza un numero di telefono registrato sul suo account del personale (chieda a un amministratore di aggiungerlo).",
   "done.title": "Identificazione registrata",
   "done.status": "Stato",
   "done.type": "Tipo di documento",

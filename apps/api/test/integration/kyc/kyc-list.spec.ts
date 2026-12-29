@@ -8,6 +8,7 @@ import { toKycListItem } from '../../../src/kyc/kyc-list.service';
 import { createTestApp } from '../../support/app';
 import { contractViolations } from '../../support/contract-schema';
 import { freshPhone } from '../../support/customer-auth';
+import { givePhones } from './agent-phones';
 import { withOwner } from '../../support/db';
 import { createTestCustomer } from '../../support/fake-customer';
 import type { TestPerson } from '../../support/fake-idp';
@@ -110,6 +111,7 @@ describe('liste des identifications (GET /kyc-verifications)', () => {
         roles: [{ role: 'ORGANIZER_ADMIN', scopeType: 'ORGANIZER', scopeId: organizer2 }],
       });
     });
+    await givePhones(w.cashierA, w.cashierB);
     for (let i = 0; i < 3; i++)
       kycA.push(await seed(w.ops.a, w.ids.ledgerA, w.cashierA.userId, i === 0 ? LAST4 : `A${i}Z9`));
     kycOtherEvent = await seed(w.ops.a, ledger2, w.cashierA.userId, 'Q2Q2');

@@ -35,10 +35,19 @@ RETURNS kyc_verification LANGUAGE sql AS $$
 $$;
 CREATE FUNCTION pg_temp.lvl(p_w text, p_on date DEFAULT current_date) RETURNS text
 LANGUAGE sql AS $$ SELECT wallet_kyc_level(pg_temp.id(p_w), p_on) $$;
+-- Demande approuvée posée comme par l'API (0150) : p_by demande, la personne de la plateforme décide.
 CREATE FUNCTION pg_temp.rv(p_v text, p_by text, p_reason text) RETURNS kyc_verification
-LANGUAGE sql AS $$
-  SELECT * FROM revoke_kyc_verification(current_setting(p_v)::uuid, pg_temp.id(p_by), p_reason)
-$$;
+LANGUAGE plpgsql AS $$
+DECLARE k uuid := current_setting(p_v)::uuid; d uuid := gen_random_uuid(); r kyc_verification;
+BEGIN
+  INSERT INTO approval_request (id, operator_id, action, target_id, payload, requested_by)
+  VALUES (d, pg_temp.id('96a001'), 'KYC_REVOCATION', k,
+          jsonb_build_object('kyc_verification_id', k, 'reason', p_reason), pg_temp.id(p_by));
+  UPDATE approval_request SET status = 'APPROVED', decided_by = pg_temp.id('96e012'),
+         decided_at = clock_timestamp() WHERE id = d;
+  SELECT * INTO r FROM revoke_kyc_verification(k, d);
+  RETURN r;
+END $$;
 
 -- Données (propriétaire) -------------------------------------------------------------------------
 INSERT INTO party (id, kind, legal_name, country_code) VALUES
@@ -83,10 +92,12 @@ INSERT INTO wallet (id, operator_id, ledger_id, customer_id) VALUES
 -- Donnée incohérente (aucune garde ne l'interdit) : portefeuille de A dont le client est celui de B.
 INSERT INTO wallet (id, operator_id, ledger_id, customer_id)
 VALUES (pg_temp.id('96cb07'), pg_temp.id('96a001'), pg_temp.id('96cc01'), pg_temp.id('96c011'));
--- Agents : e001 sans numéro ; e002 titulaire (numéro de A1) ; e003 autre numéro ; e004 numéro d'un
--- client de B ; e011 agent de B ; e012 personne de la plateforme.
+-- Agents : e001 par défaut ; e005 sans numéro ; e002 titulaire (numéro de A1) ; e003 autre numéro ;
+-- e004 numéro d'un client de B ; e011 agent de B ; e012 personne de la plateforme.
 INSERT INTO app_user (id, operator_id, issuer, subject, email, phone, display_name) VALUES
- (pg_temp.id('96e001'), pg_temp.id('96a001'), 'https://idp.test', 's96-1', 'a1@test', NULL, 'Agent 1'),
+ (pg_temp.id('96e001'), pg_temp.id('96a001'), 'https://idp.test', 's96-1', 'a1@test', '+221770000098', 'Agent 1'),
+ (pg_temp.id('96e005'), pg_temp.id('96a001'), 'https://idp.test', 's96-5', 'a5@test', NULL,
+  'Agent sans numéro'),
  (pg_temp.id('96e002'), pg_temp.id('96a001'), 'https://idp.test', 's96-2', NULL, '+221770000001',
   'Agent titulaire'),
  (pg_temp.id('96e003'), pg_temp.id('96a001'), 'https://idp.test', 's96-3', NULL, '+221770000099',
@@ -95,7 +106,7 @@ INSERT INTO app_user (id, operator_id, issuer, subject, email, phone, display_na
   'Agent numéro client de B'),
  (pg_temp.id('96e011'), pg_temp.id('96a002'), 'https://idp.test', 's96-11', 'b1@test', NULL,
   'Agent B'),
- (pg_temp.id('96e012'), NULL, 'https://idp.test', 's96-12', 'p1@test', NULL, 'Plateforme');
+ (pg_temp.id('96e012'), NULL, 'https://idp.test', 's96-12', 'p1@test', '+221770000097', 'Plateforme');
 -- Identification posée par le propriétaire avec une pièce expirée hier (client A3).
 INSERT INTO kyc_verification (operator_id, customer_id, wallet_id, agent_id, id_type, id_country,
                               id_last4, id_expires_on)
@@ -220,10 +231,10 @@ SELECT is(pg_temp.refus($$SELECT pg_temp.rv('t96.v4', '96e001', '            ')$
   'motif d''espaces : CL062');
 SELECT is(pg_temp.refus($$SELECT pg_temp.rv('t96.v4', '96e001', NULL)$$), 'CL062:0',
   'motif nul : CL062');
-SELECT is(pg_temp.refus($$SELECT pg_temp.rv('t96.v4', NULL, 'motif assez long')$$), 'CL001:0',
-  'auteur nul : CL001');
-SELECT is(pg_temp.refus($$SELECT revoke_kyc_verification(pg_temp.id('96ee99'), pg_temp.id('96e001'),
-  'motif assez long')$$), 'P0002:0', 'identifiant inconnu : no_data_found');
+SELECT is(pg_temp.refus($$SELECT revoke_kyc_verification(current_setting('t96.v4')::uuid, NULL)$$),
+  'CL001:0', 'demande nulle : CL001');
+SELECT is(pg_temp.refus($$SELECT revoke_kyc_verification(pg_temp.id('96ee99'),
+  pg_temp.id('96ee98'))$$), 'P0002:0', 'identifiant inconnu : no_data_found');
 SELECT is((SELECT status FROM kyc_verification WHERE id = current_setting('t96.v4')::uuid),
   'VERIFIED', 'les refus n''ont rien changé');
 SELECT is(pg_temp.state($$SELECT pg_temp.rv('t96.v1', '96e001', '  Pièce perdue, signalée  ')$$), 'ok',
@@ -245,10 +256,11 @@ SELECT is(pg_temp.state($$UPDATE kyc_verification SET id_last4 = 'ZZZZ'
   'UPDATE d''id_last4 en propriétaire : refusé par le déclencheur d''ajout seul');
 
 -- 9. Limite consignée C-005 ------------------------------------------------------------------------------------
--- Client A1 (+221770000001). Le bloc échoue si la règle s'élargit (agent sans numéro refusé) ou se
--- resserre en silence (préfixe, chiffres seuls, comparaison sans filtre de client).
-SELECT is(pg_temp.refus($$SELECT pg_temp.mk(NULL, '96c001', '96e001')$$), 'ok:1',
-  'Limite consignée C-005 (1) : agent sans numéro accepté');
+-- Client A1 (+221770000001). Le bloc échoue si la règle s'élargit ou se resserre en silence
+-- (préfixe, chiffres seuls, comparaison sans filtre de client).
+-- (1) a changé avec 0150 (SPEC §6.3, AL-053) : l'agent sans numéro était accepté, il est refusé.
+SELECT is(pg_temp.refus($$SELECT pg_temp.mk(NULL, '96c001', '96e005')$$), 'CL061:0',
+  'agent sans numéro refusé (CL061)');
 SELECT is(pg_temp.refus($$SELECT pg_temp.mk(NULL, '96c001', '96e003')$$), 'ok:1',
   'Limite consignée C-005 (2) : agent à autre numéro E.164 accepté');
 SELECT is(pg_temp.refus($$SELECT pg_temp.mk(NULL, '96c001', '96e002')$$), 'CL061:0',

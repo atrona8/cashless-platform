@@ -42,8 +42,8 @@ async function createWorld(): Promise<World> {
     );
     await db.query(
       `INSERT INTO tag_key (operator_id, key_index, kms_key_ref)
-       VALUES ($1, 1, 'test:hmac-course')`,
-      [operator],
+       VALUES ($1, 1, $2)`,
+      [operator, `test:hmac-course-${operator}`],
     );
     await db.query(
       `INSERT INTO media_batch (id, operator_id, organizer_id, kind, quantity, key_index)

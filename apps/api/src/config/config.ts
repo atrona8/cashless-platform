@@ -674,14 +674,33 @@ function optionalInt(
   return Number(value);
 }
 
-/** `CUSTOMER_OTP_IP_HOURLY_MAX` : entier ≥ 1, 10 par défaut (valeur du contrat), en production comme ailleurs. */
-function customerOtpIpHourlyMax(value: string | undefined): number {
+/** `CUSTOMER_OTP_IP_HOURLY_MAX` : 10 par défaut (contrat) ; en production, 10 au plus (FR-020). */
+function customerOtpIpHourlyMax(value: string | undefined, production: boolean): number {
   if (value === undefined || value === '') return 10;
-  if (!/^[0-9]+$/.test(value) || Number(value) < 1 || Number(value) > 100_000)
+  const max = production ? 10 : 100_000;
+  if (!/^[0-9]+$/.test(value) || Number(value) < 1 || Number(value) > max)
     throw new Error(
-      `CUSTOMER_OTP_IP_HOURLY_MAX : entier de 1 à 100000 attendu (reçu « ${value} »)`,
+      `CUSTOMER_OTP_IP_HOURLY_MAX : entier de 1 à ${max} attendu (reçu « ${value} »)`,
     );
   return Number(value);
+}
+
+/**
+ * Région AWS : aucun défaut (SPEC §2.2 : le code ne suppose aucune région ; FR-020, AL-002). Exigée
+ * quand `required` : en production, et ailleurs dès qu'un service AWS réel est demandé.
+ */
+function awsRegion(env: NodeJS.ProcessEnv, required: boolean): string {
+  const region = env.AWS_REGION ?? '';
+  if (required && region === '')
+    throw new Error('AWS_REGION manquant : région AWS à déclarer (aucune valeur par défaut)');
+  return region;
+}
+
+/** Réglages AWS d'une fabrique qui construit un client réel : refus sans région. */
+export function requireAws(aws: AppConfig['aws'] | undefined): AppConfig['aws'] {
+  if (!aws?.region)
+    throw new Error('AWS_REGION manquant : région AWS à déclarer (aucune valeur par défaut)');
+  return aws;
 }
 
 /**
@@ -1131,15 +1150,19 @@ export interface PhotoStoreSettings {
  */
 export function photoStoreSettings(env: NodeJS.ProcessEnv = process.env): PhotoStoreSettings {
   const production = nodeEnv(env.NODE_ENV) === 'production';
+  const mode = externalMode(env, 'PHOTO_STORE', production);
   const dir = env.PHOTO_STORE_DIR || join(tmpdir(), 'cashless-photo-store');
   if (!isAbsolute(dir)) throw new Error('PHOTO_STORE_DIR : chemin absolu attendu');
   return {
     production,
-    mode: externalMode(env, 'PHOTO_STORE', production),
+    mode,
     bucket: env.PHOTO_STORE_BUCKET || null,
     dir,
     sealBucket: env.SEAL_COPY_BUCKET || null,
-    aws: { region: env.AWS_REGION || 'eu-west-3', endpoint: env.AWS_ENDPOINT_URL || null },
+    aws: {
+      region: awsRegion(env, production || mode === 'real'),
+      endpoint: env.AWS_ENDPOINT_URL || null,
+    },
   };
 }
 
@@ -1336,7 +1359,7 @@ function deviceSettings(
     vendorPinCallKey,
     vendorPinIdempotencySecret,
     customerAuthHmacKey,
-    customerOtpIpHourlyMax: customerOtpIpHourlyMax(env.CUSTOMER_OTP_IP_HOURLY_MAX),
+    customerOtpIpHourlyMax: customerOtpIpHourlyMax(env.CUSTOMER_OTP_IP_HOURLY_MAX, production),
     clockToleranceSeconds: boundedInt(
       env,
       'CLOCK_TOLERANCE_SECONDS',
@@ -1865,7 +1888,16 @@ function externalServiceSettings(
       error: httpsUrl(env, 'WAVE_DEFAULT_ERROR_URL', production, false),
     },
     aws: {
-      region: env.AWS_REGION || 'eu-west-3',
+      region: awsRegion(
+        env,
+        production ||
+          [
+            externalModes.kms,
+            externalModes.pspSecrets,
+            externalModes.sealCopy,
+            externalModes.deviceKeys,
+          ].includes('real'),
+      ),
       endpoint: endpoint === undefined || endpoint === '' ? null : endpoint,
     },
     sealCopy: {

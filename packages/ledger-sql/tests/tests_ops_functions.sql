@@ -28,7 +28,9 @@ INSERT INTO sig VALUES
  ('ops_prepare_due_payouts', '{timestamp with time zone}'),
  -- mission RS, WP17 (0141) : reprise des rappels (migration seule) et alerte d'enrôlement
  ('ops_reminder_realign', '{timestamp with time zone}'), ('ops_enrollment_failure_alerts',
-     '{timestamp with time zone}');
+     '{timestamp with time zone}'),
+ -- mission AL, WP15 (0158, ADR-436) : coupure des transactions de plus de 60 s
+ ('ops_terminate_long_transactions', '{}');
 SELECT is((SELECT count(*) FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND proname LIKE 'ops\_%'),
   (SELECT count(*) FROM sig), 'ops_* : liste exacte (une fonction de plus fait échouer la suite)');
 SELECT is((SELECT count(*) FROM sig s JOIN pg_proc p ON p.pronamespace = 'public'::regnamespace AND p.proname = s.fn

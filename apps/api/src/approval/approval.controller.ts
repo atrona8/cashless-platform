@@ -102,7 +102,8 @@ export class ApprovalController {
   @Post(':approval_request_id/approve')
   @HttpCode(200)
   @UseGuards(PlatformApprovalGuard)
-  @Idempotent({ scope: decisionScope, platform: 'principal' })
+  // Une reconnexion demandée n'a aucun effet : la clé est relâchée et resservira (ADR-433).
+  @Idempotent({ scope: decisionScope, platform: 'principal', nonFinal: ['REAUTH_REQUIRED'] })
   approve(
     @Req() req: Request,
     @Param('approval_request_id') id: string,
@@ -118,7 +119,8 @@ export class ApprovalController {
   @Post(':approval_request_id/reject')
   @HttpCode(200)
   @UseGuards(PlatformApprovalGuard)
-  @Idempotent({ scope: decisionScope, platform: 'principal' })
+  // Une reconnexion demandée n'a aucun effet : la clé est relâchée et resservira (ADR-433).
+  @Idempotent({ scope: decisionScope, platform: 'principal', nonFinal: ['REAUTH_REQUIRED'] })
   reject(
     @Req() req: Request,
     @Param('approval_request_id') id: string,

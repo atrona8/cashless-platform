@@ -17,6 +17,7 @@ import {
   type FeeRuleInput,
   type FeeRuleRow,
 } from '../platform/platform.dto';
+import { APPLIED_TAX_CODE_SQL, assertFeeRuleApplied, lockFeeScope } from './fee-rule-applied';
 import { scopesHeld, type TenantActor } from './tenant-access';
 
 /** Ce qu'une portée dit de l'objet visé par une règle. */
@@ -135,7 +136,10 @@ export class FeeRulesService {
     actor: AuditContext,
     approverId?: string,
   ): Promise<FeeRuleDto> {
+    assertFeeRuleApplied(input);
+    await lockFeeScope(client, input.scope_type, input.scope_id);
     if (input.tax_code !== null) await this.assertTax(client, info, input.tax_code);
+    if (input.scope_type === 'PSP_CONFIGURATION') await this.assertSinglePspRule(client, input);
     const open = await client.query(
       `SELECT 1 FROM fee_rule WHERE ${IDENTITY} AND valid_to IS NULL`,
       identity(input),
@@ -164,7 +168,7 @@ export class FeeRulesService {
   async replace(
     client: TxClient,
     operatorId: string,
-    previous: FeeRuleRow,
+    read: FeeRuleRow,
     input: FeeRuleInput,
     info: FeeScopeInfo,
     actor: AuditContext,
@@ -172,13 +176,17 @@ export class FeeRulesService {
     /** Chaîne d'audit : celle du prestataire, ou `null` (plateforme) pour une redevance de plateforme. */
     auditOperatorId: string | null = operatorId,
   ): Promise<FeeRuleDto> {
-    if (identity(input).some((value, index) => value !== identity(previous)[index])) {
+    if (identity(input).some((value, index) => value !== identity(read)[index])) {
       throw unprocessable(
         'Portée, payeur, bénéficiaire et assiette doivent être ceux de la règle remplacée.',
       );
     }
+    await lockFeeScope(client, read.scope_type, read.scope_id);
+    // Relue sous le verrou : un remplacement simultané a pu la fermer depuis sa lecture.
+    const previous = await this.row(client, read.id);
     if (previous.valid_to !== null)
       throw conflict('Cette règle est déjà fermée : remplacer la règle en vigueur.');
+    assertFeeRuleApplied(input);
     if (input.tax_code !== null) await this.assertTax(client, info, input.tax_code);
     // Sans date demandée : maintenant, jamais avant la règle remplacée (horloge qui recule de quelques millisecondes).
     const { rows } = await client.query<{ effective: Date }>(
@@ -205,16 +213,34 @@ export class FeeRulesService {
     return created;
   }
 
-  /** `tax_code` : taxe du profil de l'événement visé, sinon du dernier profil du pays. */
+  /**
+   * Une recharge n'applique qu'une règle par configuration PSP, quels que soient ses comptes : une
+   * seconde règle ouverte, d'autres comptes, resterait sans effet (l'une masquerait l'autre).
+   */
+  private async assertSinglePspRule(client: TxClient, input: FeeRuleInput): Promise<void> {
+    const other = await client.query(
+      `SELECT 1 FROM fee_rule WHERE scope_type = $1 AND scope_id = $2 AND valid_to IS NULL
+          AND (payer_purpose, beneficiary_purpose) IS DISTINCT FROM ($3, $4)`,
+      [input.scope_type, input.scope_id, input.payer_purpose, input.beneficiary_purpose],
+    );
+    if (other.rowCount !== 0)
+      throw conflict(
+        'Une règle en vigueur existe déjà pour cette configuration PSP : la remplacer.',
+      );
+  }
+
+  /** `tax_code` : taxe appliquée du profil de l'événement visé, sinon du dernier profil du pays. */
   private async assertTax(client: TxClient, info: FeeScopeInfo, taxCode: string): Promise<void> {
     if (info.jurisdictionId === undefined) return assertTaxCode(client, info.countryCode, taxCode);
     const { rows } = await client.query<{ known: boolean }>(
-      `SELECT coalesce(rules->'taxes', '{}'::jsonb) ? $2 AS known FROM jurisdiction_profile WHERE id = $1`,
+      `SELECT coalesce(rules->'taxes', '{}'::jsonb) ? $2 AND $2 = ${APPLIED_TAX_CODE_SQL} AS known
+         FROM jurisdiction_profile WHERE id = $1`,
       [info.jurisdictionId, taxCode],
     );
     if (!rows[0]?.known)
       throw unprocessable(
-        `tax_code : ${taxCode} n'est pas une taxe du profil de législation de l'événement.`,
+        `tax_code : ${taxCode} n'est pas la taxe appliquée par le profil de législation ` +
+          "de l'événement.",
       );
   }
 

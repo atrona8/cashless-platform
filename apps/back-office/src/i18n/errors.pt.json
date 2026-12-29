@@ -6,6 +6,7 @@
   "errors.FORBIDDEN": "Não tem permissão para efetuar esta ação.",
   "errors.APP_USE_NOT_ALLOWED": "Este aplicativo não está autorizado para esta operação.",
   "errors.VALIDATION_FAILED.APP_USE_NOT_ALLOWED": "Este aplicativo não está autorizado para esta operação.",
+  "errors.VALIDATION_FAILED.FIRST_CREDIT_OVER_CAP": "As taxas de ativação e a caução, mais as taxas de pagamento quando são do cliente, excedem o limite da carteira anónima. Reduza um destes montantes ou aumente o limite.",
   "errors.NOT_FOUND": "Este elemento não foi encontrado.",
   "errors.RATE_LIMITED": "Demasiados pedidos, tente novamente dentro de {s} s.",
   "errors.RATE_LIMITED_NO_DELAY": "Demasiados pedidos, tente novamente dentro de instantes.",
@@ -127,5 +128,6 @@
   "errors.PAYOUT_TRANSITION_REFUSED": "Este pagamento não pode passar para esse estado. Recarregue a página para ver o estado atual.",
   "errors.PAYOUT_SAME_PERSON": "Quem introduziu o resultado não o pode validar. Peça a outra pessoa que o faça.",
   "errors.CLOSED_DAY_LOCKED": "Este dia de encerramento já passou ou serviu para datar um pagamento: já não pode ser removido.",
-  "errors.ROYALTY_PAYOUT_MISMATCH": "A royalty tem de ser ligada a um pagamento da plataforma confirmado, do mesmo evento e montante e ainda não ligado. Escolha esse pagamento."
+  "errors.ROYALTY_PAYOUT_MISMATCH": "A royalty tem de ser ligada a um pagamento da plataforma confirmado, do mesmo evento e montante e ainda não ligado. Escolha esse pagamento.",
+  "errors.TOPUP_BELOW_MINIMUM": "Este primeiro crédito é demasiado baixo: tem de cobrir a taxa de ativação e a caução. Aumente o montante para o mínimo indicado."
 }

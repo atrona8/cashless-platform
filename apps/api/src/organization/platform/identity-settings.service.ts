@@ -1,5 +1,5 @@
 // Réglages d'identité et de SMS de la plateforme, en lecture seule (`getPlatformIdentitySettings`, mission 14h
-// WP04 ; FR-010). Aucune lecture de base. LISTE FERMÉE, construite champ par champ : jamais d'étalement d'objet de
+// WP04 ; FR-010). Seule lecture de base : le réglage des comptes SMS des prestataires. LISTE FERMÉE, construite champ par champ : jamais d'étalement d'objet de
 // configuration, aucune clé, aucun mot de passe, aucun jeton.
 //
 // Sources de chaque champ (le signataire et les fournisseurs SMS ne vivent pas dans ce processus, d'où la
@@ -14,7 +14,7 @@
 //   identifiant de clé `config.deviceTokenActiveKid` (public) ; signataire absent de ce processus ;
 // - `sms_providers` : chaîne OTP de `CustomerAuthModule` (WhatsApp, SMS principal, SMS de repli) : en production
 //   aucun faux n'est admis et aucun adaptateur réel n'existe encore, la liste est vide ; sinon les trois faux.
-// - `per_operator_sms_account` : toujours faux (OP-N287).
+// - `per_operator_sms_account` : vrai quand la plateforme autorise les comptes des prestataires (ADR-434).
 import { Inject, Injectable } from '@nestjs/common';
 import type { Request } from 'express';
 import { APP_CONFIG, type AppConfig } from '../../config/config';
@@ -24,8 +24,8 @@ import {
   FakeWhatsAppProvider,
 } from '../../customer-auth/otp-providers';
 import { deviceKeysMode } from '../../device-tokens/device-tokens.module';
-import { assertPlatformAdmin } from '../../idempotency/platform-person';
 import { APPROVAL_TOKEN_MAX_SECONDS } from '../../identity/oidc-verifier';
+import { PlatformAccess } from './platform-access';
 
 /** Essais de PIN d'un vendeur avant verrouillage (migration 0031 : `failed_attempts` 0..5, verrou à 5). */
 export const VENDOR_PIN_MAX_ATTEMPTS = 5;
@@ -42,10 +42,18 @@ export interface PlatformIdentitySettings {
 
 @Injectable()
 export class IdentitySettingsService {
-  constructor(@Inject(APP_CONFIG) private readonly config: AppConfig) {}
+  constructor(
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+    private readonly access: PlatformAccess,
+  ) {}
 
-  read(req: Request): PlatformIdentitySettings {
-    assertPlatformAdmin(req);
+  async read(req: Request): Promise<PlatformIdentitySettings> {
+    const open = await this.access.platform(req)(async (client) => {
+      const { rows } = await client.query<{ open: boolean }>(
+        'SELECT operator_sms_choice_open() AS open',
+      );
+      return rows[0]!.open;
+    });
     const { config } = this;
     const real = deviceKeysMode(config) === 'real';
     return {
@@ -64,7 +72,7 @@ export class IdentitySettingsService {
             new FakeSmsPrimaryProvider(),
             new FakeSmsFallbackProvider(),
           ].map((provider) => ({ name: provider.name, fake: provider.isFake === true })),
-      per_operator_sms_account: false,
+      per_operator_sms_account: open,
     };
   }
 }

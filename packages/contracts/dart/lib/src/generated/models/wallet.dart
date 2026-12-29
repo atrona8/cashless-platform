@@ -26,6 +26,7 @@ class Wallet {
     required this.balanceAsOf,
     required this.media,
     this.pendingOfflineNotice,
+    this.minimumFirstCredit,
   });
 
   factory Wallet.fromJson(Map<String, Object?> json) => _$WalletFromJson(json);
@@ -47,6 +48,12 @@ class Wallet {
   @JsonKey(name: 'pending_offline_notice')
   final bool? pendingOfflineNotice;
   final List<CustomerMedia> media;
+
+  /// Montant minimal du prochain crédit payé (frais d'activation et caution de mode C non encore pris),.
+  /// hors frais du moyen de paiement. Absent ou 0 : aucun minimum (ADR-441).
+  ///
+  @JsonKey(name: 'minimum_first_credit')
+  final int? minimumFirstCredit;
 
   Map<String, Object?> toJson() => _$WalletToJson(this);
 }

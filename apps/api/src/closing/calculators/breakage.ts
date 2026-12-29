@@ -1,7 +1,7 @@
 // Étape 1 : casse (R-03, ADR-302) : portefeuilles à solde payé non nul, partagés selon la destination du profil de
 // législation (`NONE` n'existe plus, refusée en base). Une écriture par portefeuille non vide, jamais annulée ;
-// un portefeuille à zéro n'écrit rien. Destination `OPERATOR` : toute la casse va à `OPE_CASSE` et
-// `breakage_organizer_bps` est ignoré (constructeur `buildBreakage`, décision du porteur ; OP-N227).
+// un portefeuille à zéro n'écrit rien. Destinations `OPERATOR` et `ORGANIZER` : partage selon
+// `breakage_organizer_bps` (constructeur `buildBreakage` ; SPEC §4.2, ADR-438).
 import { amountJson } from '../closing-steps.dto';
 import {
   big,

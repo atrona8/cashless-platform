@@ -1,6 +1,7 @@
 // Achat d'UV au guichet (`createDeskTopup` ; mission 6 WP09, mission RS WP08 ; FR-004 à FR-008, FR-101 à FR-117 ;
 // ADR-351, ADR-352, ADR-417). Ordre dans UNE transaction : terminal FOR UPDATE (en tête), autorisation, mode
-// `TOPUP_DESK`, devise, SESSION ouverte (avant toute écriture), lecture du bracelet, jeton du superviseur s'il est
+// `TOPUP_DESK`, devise, SESSION ouverte (avant toute écriture), lecture du bracelet (neuf et admis
+// par l’événement : activation `FIRST_TOPUP`, AL WP17, FR-028), jeton du superviseur s’il est
 // présenté, écriture par le moteur (source `ONLINE` fixée ici : jamais lue du corps, jamais de découpage),
 // rattachement à la session (`attach_cash_tx` en espèces, `record_other_payment` sinon), lecture consommée, numéro au
 // registre (`accept`), audit.
@@ -21,11 +22,14 @@
 // `tap_id`, champ d'état : §3.3), à l'image de `purchaseContent`. Le moyen et la preuve n'y entrent pas : c'est
 // l'empreinte de la requête entière (idempotence) qui refuse leur changement sous la même clé.
 //
-// Caution due (R-06) : prise par `afterCredit`, APRÈS le COMMIT du crédit, dans une transaction distincte. Un
-// échec de caution n'altère jamais le crédit ni la réponse.
+// Frais d'activation et caution de mode C : sur le premier crédit payé du rattachement, dans la transaction du
+// crédit (ADR-441, `ActivationFeeService`) ; un crédit qui ne les couvre pas est refusé, sans rien écrire.
+// Ancienne caution `DUE` (R-06) : prise par `afterCredit`, APRÈS le COMMIT du crédit, dans une transaction
+// distincte. Un échec de cette caution n'altère jamais le crédit ni la réponse.
 import { randomUUID } from 'node:crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import type { Request } from 'express';
+import { ActivationFeeService } from '../../activation-fee/activation-fee.service';
 import { checkApprovalGrant } from '../../approval/issue/approval-binding';
 import { consumeOnsiteApproval, type OnsiteRequest } from '../../approval/onsite/onsite-approval';
 import { AuditService, type AuditContext } from '../../audit/audit.service';
@@ -37,13 +41,23 @@ import { resolveProblem } from '../../errors/problem.filter';
 import type { Language } from '../../http/language';
 import type { IdempotentTx } from '../../idempotency/idempotent.decorator';
 import { LedgerEngineService } from '../../ledger/ledger-engine.service';
-import { ActivationService } from '../../media/lifecycle/activation.service';
-import { CounterAccess, requireCashSession } from '../../media/lifecycle/counter-access';
+import { ActivationService, TraceNotConfirmed } from '../../media/lifecycle/activation.service';
+import {
+  CounterAccess,
+  requireCashSession,
+  type CounterActor,
+} from '../../media/lifecycle/counter-access';
+import { DeferredAudit } from '../../media/lifecycle/deferred-audit';
 import { DepositService } from '../../media/lifecycle/deposit.service';
 import { counterRefusal, type DepositState } from '../../media/lifecycle/lifecycle.dto';
 import { lockCounterMedia } from '../../media/lifecycle/release.service';
 import { TapRefused, TapService, type RegisteredTap } from '../../media/taps/tap.service';
-import { tapProblem, type TapInput } from '../../media/taps/taps.dto';
+import {
+  DURABLE_RESULTS,
+  tapProblem,
+  type TapInput,
+  type TapResult,
+} from '../../media/taps/taps.dto';
 import { conflict, invalid } from '../../organization/platform/platform.dto';
 import { chainedContent, contentSha256 } from '@cashless/shared-rules';
 import { DeviceSeqRegistry, isRegistrable } from '../../payments/device-seq-registry';
@@ -80,7 +94,33 @@ export interface DeskTopupResult {
   wallet_id: string;
   balance_after: { spendable: number; paid: number; promo: number };
   deposit: DepositState | null;
+  activation_fee?: number;
   cash_session_id: string;
+  media_activated: boolean;
+}
+
+/** Lecture suspecte d'un bracelet neuf : sa trace se valide autrement (`traceSuspectRead`). */
+class SuspectUnactivatedRead extends TapRefused {
+  constructor(
+    result: Exclude<TapResult, 'OK'>,
+    readonly mediaId: string,
+    readonly userId: string,
+  ) {
+    super(result);
+  }
+}
+
+/** Refus d'`activate` sur la puce ou sa signature, que `register_tap` n'a pas encore pu juger. */
+const CHIP_REFUSALS: Partial<Record<string, Exclude<TapResult, 'OK'>>> = {
+  MEDIA_UID_MISMATCH: 'UID_MISMATCH',
+  MEDIA_SIGNATURE_MISMATCH: 'SIGNATURE_MISMATCH',
+};
+
+/** Le bracelet tel que le guichet le relit sous verrou. */
+interface CounterBracelet {
+  status: string;
+  wallet_id: string | null;
+  ledger_id: string | null;
 }
 
 interface Progress {
@@ -123,6 +163,7 @@ export class DeskTopupService {
     private readonly receipts: ReceiptsService,
     private readonly tenant: TenantTx,
     private readonly cascade: CascadeService,
+    private readonly fees: ActivationFeeService,
   ) {}
 
   async create(
@@ -265,28 +306,19 @@ export class DeskTopupService {
       if (checkReceipt(input.proof.base64).mediaType !== input.proof.mediaType)
         throw new ReceiptRejectedError();
     }
+    // Les lignes d'audit posées avant le grand livre sont retenues, puis écrites après lui (ordre des verrous).
+    const trail = new DeferredAudit();
     // 3. Le bracelet : lecture embarquée ou citée, visible de l'organisateur, actif, portefeuille de l'attribution.
-    const presented: RegisteredTap = input.tap
-      ? await this.taps.registerOrRefuse(client, device, input.tap)
-      : await this.taps.byId(client, device, input.tapId!);
-    if (!presented.mediaId) throw new TapRefused('UNKNOWN');
-    const mediaId = presented.mediaId;
-    progress.mediaId = mediaId;
-    await lockCounterMedia(client, actor, mediaId);
-    const media = await client.query<{
-      status: string;
-      wallet_id: string | null;
-      ledger_id: string | null;
-    }>(
-      `SELECT m.status, ma.wallet_id, w.ledger_id
-         FROM media m
-         LEFT JOIN media_assignment ma ON ma.media_id = m.id AND ma.released_at IS NULL
-                                      AND ma.wallet_id = m.wallet_id AND ma.currency = $2
-         LEFT JOIN wallet w ON w.id = ma.wallet_id
-        WHERE m.id = $1`,
-      [mediaId, actor.currency],
+    //    Neuf et admis à la première recharge : activé ici, dans cette transaction.
+    const { presented, activated, mediaId, row } = await this.lockedBracelet(
+      client,
+      actor,
+      input,
+      occurredAt,
+      language,
+      trail,
+      progress,
     );
-    const row = media.rows[0]!;
     if (row.status !== 'ACTIVE')
       throw counterRefusal('cash_due.media_blocked', language, 'MEDIA_STATE_INVALID', 409, {
         media_status: row.status,
@@ -297,11 +329,21 @@ export class DeskTopupService {
         'Le portefeuille de ce bracelet n’appartient pas à l’événement de ce terminal.',
       );
     const walletId = row.wallet_id;
+    // Frais d'activation et caution de mode C : sur ce crédit, qui doit les couvrir (ADR-441).
+    // Vérifié avant le jeton, la photo (répétition à blanc) et toute écriture ; les verrous
+    // (portefeuille, bracelets) sont pris avant les soldes.
+    const due = await this.fees.open(client, {
+      walletId,
+      ledgerId: actor.ledgerId,
+      eventId: actor.eventId,
+      at: occurredAt,
+    });
+    this.fees.assertCovers(due, input.amount);
     // 4. Le jeton présenté : consommé ici (usage unique, avec le travail), et émis pour CE terminal.
     const approval = (args.req as OnsiteRequest).onsiteApproval;
     let approver: string | null = null;
     if (approval) {
-      approver = await consumeOnsiteApproval(client, args.req, this.audit);
+      approver = await consumeOnsiteApproval(client, args.req, trail);
       await checkApprovalGrant(
         client,
         approval.jti,
@@ -384,6 +426,19 @@ export class DeskTopupService {
         await this.receipts.attach(client, otherPaymentId, receipt);
     }
     if (presented.tapId) await this.taps.consume(client, presented.tapId, transactionId);
+    const charged = await this.fees.apply(client, due, {
+      operatorId: actor.operatorId,
+      walletId,
+      ledgerId: actor.ledgerId,
+      eventId: actor.eventId,
+      currency: actor.currency,
+      source: 'ONLINE',
+      occurredAt,
+      createdBy: actor.userId,
+      deviceId: device.deviceId,
+      audit: actor.audit,
+      sink: trail,
+    });
     // 6. Le numéro, dans la même transaction que l'écriture.
     const content = topupContent(args.seq, args.body);
     if (content === null) throw new Error('contenu du registre : corps non objet après validation');
@@ -396,6 +451,8 @@ export class DeskTopupService {
     // 7. Réponse : soldes du portefeuille et état de la caution, lus dans CETTE transaction.
     const wallet = await this.activation.walletSummary(client, walletId);
     const deposit = await this.deposits.state(client, mediaId);
+    // Soldes verrouillés et écrits : la chaîne d'audit peut l'être (dernier verrou pris).
+    await trail.flush(client, this.audit);
     await this.audit.record(client, {
       ...actor.audit,
       operatorId: actor.operatorId,
@@ -408,6 +465,7 @@ export class DeskTopupService {
         cash_session_id: session.id,
         device_id: device.deviceId,
         media_id: mediaId,
+        ...(charged.fee > 0n ? { activation_fee: Number(charged.fee) } : {}),
         ...(input.method === 'OTHER'
           ? {
               method: input.method,
@@ -430,9 +488,120 @@ export class DeskTopupService {
       currency: actor.currency,
       wallet_id: walletId,
       balance_after: { spendable: wallet.spendable, paid: wallet.paid, promo: wallet.promo },
-      deposit: deposit.status === 'DUE' ? deposit : null,
+      // Caution prise sur cette recharge, ou ancienne caution encore due.
+      deposit: deposit.status === 'DUE' || charged.deposits.has(mediaId) ? deposit : null,
+      ...(charged.fee > 0n ? { activation_fee: Number(charged.fee) } : {}),
       cash_session_id: session.id,
+      media_activated: activated,
     };
+  }
+
+  /**
+   * Le bracelet présenté, verrouillé avec ceux de son portefeuille (ordre unique avec le PSP,
+   * ADR-441). S'il a été rattaché entre la lecture et les verrous (deux premières recharges
+   * simultanées), le point de reprise rend les verrous et tout est refait dans le bon ordre.
+   */
+  private async lockedBracelet(
+    client: TxClient,
+    actor: CounterActor,
+    input: DeskTopupInput,
+    occurredAt: Date,
+    language: Language,
+    trail: DeferredAudit,
+    progress: Progress,
+  ): Promise<{
+    presented: RegisteredTap;
+    activated: boolean;
+    mediaId: string;
+    row: CounterBracelet;
+  }> {
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      await client.query('SAVEPOINT counter_bracelet');
+      const locked = await this.fees.lockPresented(
+        client,
+        input.tap ? { tokenHash: input.tap.tokenHash } : { tapId: input.tapId! },
+      );
+      const { presented, activated } = input.tap
+        ? await this.presentedOrActivated(client, actor, input.tap, occurredAt, language, trail)
+        : {
+            presented: await this.taps.byId(client, actor.device, input.tapId!),
+            activated: false,
+          };
+      if (!presented.mediaId) throw new TapRefused('UNKNOWN');
+      const mediaId = presented.mediaId;
+      progress.mediaId = mediaId;
+      await lockCounterMedia(client, actor, mediaId);
+      const media = await client.query<CounterBracelet>(
+        `SELECT m.status, ma.wallet_id, w.ledger_id
+           FROM media m
+           LEFT JOIN media_assignment ma ON ma.media_id = m.id AND ma.released_at IS NULL
+                                        AND ma.wallet_id = m.wallet_id AND ma.currency = $2
+           LEFT JOIN wallet w ON w.id = ma.wallet_id
+          WHERE m.id = $1`,
+        [mediaId, actor.currency],
+      );
+      const row = media.rows[0]!;
+      if (activated || row.wallet_id === null || row.wallet_id === locked)
+        return { presented, activated, mediaId, row };
+      await client.query('ROLLBACK TO SAVEPOINT counter_bracelet');
+    }
+    throw conflict('Ce bracelet vient de changer de portefeuille : présentez-le à nouveau.');
+  }
+
+  /**
+   * Lecture embarquée. Un bracelet jamais activé (`NOT_ACTIVATED`, qui n'enregistre aucune
+   * lecture) est activé par `activateMedia`, canal `FIRST_TOPUP`, puis sa lecture est rejouée :
+   * elle s'enregistre alors, avec tous les contrôles d'un bracelet actif, et la recharge la
+   * consomme. Non admis : le refus d'un bracelet non activé.
+   */
+  private async presentedOrActivated(
+    client: TxClient,
+    actor: CounterActor,
+    tap: TapInput,
+    occurredAt: Date,
+    language: Language,
+    trail: DeferredAudit,
+  ): Promise<{ presented: RegisteredTap; activated: boolean }> {
+    const first = await this.taps.registerOrRefuse(client, actor.device, tap, [
+      'OK',
+      'NOT_ACTIVATED',
+    ]);
+    if (first.result === 'OK') return { presented: first, activated: false };
+    if (!first.mediaId || !(await this.activation.allowsFirstTopup(client, actor, first.mediaId)))
+      throw new TapRefused('NOT_ACTIVATED');
+    const mediaId = first.mediaId;
+    try {
+      // Sans portefeuille ni client cités : `activateMedia` en ouvre un anonyme, ou refuse
+      // (`ACCOUNT_REQUIRED`).
+      await this.activation.activate(
+        client,
+        actor,
+        {
+          tap,
+          channel: 'FIRST_TOPUP',
+          walletId: null,
+          customerId: null,
+          depositPayment: null,
+          occurredAt,
+        },
+        language,
+        trail,
+      );
+      return {
+        presented: await this.taps.registerOrRefuse(client, actor.device, tap),
+        activated: true,
+      };
+    } catch (error) {
+      const result =
+        error instanceof TapRefused
+          ? error.result
+          : error instanceof ProblemException
+            ? CHIP_REFUSALS[error.code]
+            : undefined;
+      if (result && DURABLE_RESULTS.includes(result))
+        throw new SuspectUnactivatedRead(result, mediaId, actor.userId);
+      throw error;
+    }
   }
 
   // ------------------------------------------------------------------------------ le refus
@@ -459,12 +628,36 @@ export class DeskTopupService {
     }
     if (error instanceof TapRefused) {
       try {
-        await this.taps.settleRefusal(error, args.device, progress.tap);
+        if (error instanceof SuspectUnactivatedRead)
+          await this.traceSuspectRead(error, args.device, progress.tap!);
+        else await this.taps.settleRefusal(error, args.device, progress.tap);
       } catch (settled) {
         throw registryError ? registryError.error : settled;
       }
     }
     throw registryError ? registryError.error : visible;
+  }
+
+  /** Transaction à part, validée : liste noire et anomalie restent, la recharge et l'activation sont annulées. */
+  private async traceSuspectRead(
+    error: SuspectUnactivatedRead,
+    device: DeviceContext,
+    tap: TapInput,
+  ): Promise<void> {
+    try {
+      await this.tenant.run(device.operatorId, (client) =>
+        this.activation.traceSuspectRead(
+          client,
+          device,
+          error.userId,
+          error.mediaId,
+          tap,
+          error.result,
+        ),
+      );
+    } catch (failure) {
+      if (!(failure instanceof TraceNotConfirmed)) throw failure;
+    }
   }
 
   private visibleError(error: unknown): unknown {

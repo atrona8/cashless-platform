@@ -5,6 +5,8 @@ import { TenantModule } from '../organization/tenant/tenant.module';
 import { AccountMappingsController } from './account-mappings.controller';
 import { AccountMappingsService } from './account-mappings.service';
 import { AccountingExportService } from './accounting-export.service';
+import { HeavyStatementLimit } from './heavy-statement-limit';
+import { MerchantArticleStatementService } from './merchant-article-statement.service';
 import { MyWalletStatementController } from './my-wallet-statement.controller';
 import { MyWalletStatementService } from './my-wallet-statement.service';
 import { PartyStatementController } from './party-statement.controller';
@@ -15,6 +17,8 @@ import { PartyStatementService } from './party-statement.service';
   controllers: [PartyStatementController, MyWalletStatementController, AccountMappingsController],
   providers: [
     PartyStatementService,
+    MerchantArticleStatementService,
+    HeavyStatementLimit,
     MyWalletStatementService,
     AccountMappingsService,
     AccountingExportService,

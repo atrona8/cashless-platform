@@ -173,12 +173,13 @@ SELECT is((SELECT count(*)::int FROM pg_policies
 SELECT ok((SELECT reloptions @> ARRAY['security_barrier=true'] FROM pg_class WHERE relname =
   'vendor_public'),
   'vendor_public : security_barrier');
-SELECT ok((SELECT NOT coalesce(reloptions @> ARRAY['security_invoker=true'], false)
-             FROM pg_class WHERE relname = 'vendor_public'),
-  'vendor_public : exécutée avec les droits du propriétaire (pas security_invoker)');
+SELECT ok((SELECT reloptions @> ARRAY['security_invoker=true'] FROM pg_class
+            WHERE relname = 'vendor_public'),
+  'vendor_public : exécutée avec les droits du lecteur (security_invoker, ADR-439, 0151)');
 SELECT is((SELECT array_agg(attname::text ORDER BY attnum) FROM pg_attribute
             WHERE attrelid = 'vendor_public'::regclass AND attnum > 0 AND NOT attisdropped),
-  ARRAY['id', 'operator_id', 'merchant_id', 'display_name', 'status', 'locked', 'pin_set'],
+  ARRAY['id', 'operator_id', 'merchant_id', 'display_name', 'status', 'locked', 'pin_set',
+        'pos_access'],
   'vendor_public : ni pin_hash, ni failed_attempts, ni locked_at (pin_set : booléen, mission E)');
 SELECT ok(EXISTS (SELECT 1 FROM pg_indexes WHERE indexname = 'vendor_session_open_per_device'
                      AND indexdef LIKE '%UNIQUE%' AND indexdef LIKE '%closed_at IS NULL%'),

@@ -13,6 +13,7 @@ export const cases: XRolesCase[] = [
   },
   { operationId: 'setVendorPin' },
   { operationId: 'setVendorStatus' },
+  { operationId: 'setVendorPosAccess' },
   {
     operationId: 'listTerminalVendors',
     external:

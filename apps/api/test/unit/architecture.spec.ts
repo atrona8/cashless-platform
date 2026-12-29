@@ -771,7 +771,8 @@ describe('architecture', () => {
         directImporters(files, seen, 'kms/kms.module.ts').filter((path) => path !== KMS_ENTRY),
       ).toEqual([]);
     }
-    // Seul kms.module.ts atteint le client réel (test (a), inchangé en substance).
+    // Seuls kms.module.ts et le module de destruction (ADR-440, au seul `key-admin`) atteignent le
+    // client réel (test (a), inchangé en substance).
     const users = files
       .filter((file) => !file.path.startsWith('kms/aws/'))
       .filter((file) =>
@@ -780,7 +781,9 @@ describe('architecture', () => {
         ),
       )
       .map((file) => file.path);
-    expect(users).toEqual(['kms/kms.module.ts']);
+    expect(users.sort()).toEqual(['kms/key-destruction.module.ts', 'kms/kms.module.ts']);
+    for (const entry of ['main.ts', ROOTS.public])
+      expect(reachable(entry).has('kms/key-destruction.module.ts')).toBe(false);
   });
 
   it('(c) src/psp/fake/ n’est importé que par psp.providers.ts', () => {
@@ -821,6 +824,7 @@ describe('architecture', () => {
     const rules: Array<[string, string[]]> = [
       ['S3SealCopy', ['sealing/sealing.module.ts']],
       ['AwsKms', ['kms/kms.module.ts']],
+      ['AwsKeyDestruction', ['kms/key-destruction.module.ts']],
       ['PayDunyaPspAdapter', ['psp/psp.providers.ts']],
       ['WavePspAdapter', ['psp/psp.providers.ts']],
       ['StripePspAdapter', ['psp/psp.providers.ts']],

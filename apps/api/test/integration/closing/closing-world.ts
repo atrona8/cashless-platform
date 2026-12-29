@@ -15,6 +15,7 @@ import { withOwner } from '../../support/db';
 import { FakeIdp } from '../../support/fake-idp';
 import type { TestPerson } from '../../support/fake-idp';
 import { approveWith, secondPerson, settled, type Outcome } from '../../support/two-persons';
+import { executeScenarioCommand } from '../../support/manual-entry';
 
 export interface ClosingWorld {
   app: INestApplication;
@@ -102,7 +103,7 @@ export async function createClosingWorld(): Promise<ClosingWorld> {
       };
     }
     try {
-      return await tx.run(fx.parties.OPE, (client) => engine.execute(client, command));
+      return await executeScenarioCommand(engine, tx, fx.parties.OPE, command);
     } catch (error) {
       const e = error as { code?: string; detail?: string; message?: string };
       throw new Error(`T${s.no} refusée : ${e.code ?? ''} ${e.detail ?? e.message ?? ''}`);

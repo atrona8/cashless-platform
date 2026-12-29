@@ -22,6 +22,7 @@
   "download.done": "Ficheiro transferido: {name}",
   "download.unmapped": "{count} linha(s) não mapeada(s), listada(s) no início do ficheiro.",
   "download.failed": "A transferência falhou.",
+  "download.preparing": "Preparação em curso, nova tentativa automática…",
   "statement.party": "Parte",
   "statement.party.ORGANIZER": "Organizador",
   "statement.party.OPERATOR": "Prestador",

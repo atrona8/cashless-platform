@@ -52,6 +52,18 @@ SELECT pg_temp.id('48' || n), pg_temp.id('48a001'), 'POS', pg_temp.id('48d001'),
   FROM (VALUES ('aa01','ACTIVE'), ('aa02','ACTIVE'), ('aa03','REVOKED'), ('aa05','ACTIVE')) AS v(n, s);
 INSERT INTO device (id, operator_id, kind, event_id, serial)
 VALUES (pg_temp.id('48ab01'), pg_temp.id('48a002'), 'POS', pg_temp.id('48d011'), 'D48-AB01');
+-- 0155 (ADR-277) : une session de vendeur n'existe que sur un terminal d'un point de vente de son
+-- commerçant ; les terminaux de ce jeu en reçoivent un.
+INSERT INTO merchant_participation (id, operator_id, event_id, merchant_id, link_type, payout_to)
+SELECT pg_temp.id(p), pg_temp.id(o), pg_temp.id(e), pg_temp.id(m), 'INTERNAL', pg_temp.id(g)
+  FROM (VALUES ('48c101','48a001','48d001','48b101','48b001'),
+               ('48c111','48a002','48d011','48b111','48b011')) AS v(p, o, e, m, g);
+INSERT INTO point_of_sale (id, operator_id, participation_id, name)
+SELECT pg_temp.id(s), pg_temp.id(o), pg_temp.id(p), 'Comptoir ' || s
+  FROM (VALUES ('48c201','48a001','48c101'), ('48c211','48a002','48c111')) AS v(s, o, p);
+UPDATE device SET pos_id = pg_temp.id(CASE operator_id WHEN pg_temp.id('48a001') THEN '48c201'
+                                                        ELSE '48c211' END)
+ WHERE event_id IN (pg_temp.id('48d001'), pg_temp.id('48d011'));
 INSERT INTO app_user (id, operator_id, issuer, subject, email, display_name, status)
 SELECT pg_temp.id(u), pg_temp.id(o), 'https://idp.test', 's0048' || u, u || '@test', 'Personne ' || u, st
   FROM (VALUES ('48e001','48a001','ACTIVE'), ('48e002','48a001','ACTIVE'), ('48e003','48a001','ACTIVE'),

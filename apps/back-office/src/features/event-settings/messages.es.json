@@ -58,6 +58,7 @@
   "locked": "El evento está cerrado o en cierre: los ajustes son de solo lectura.",
   "reload": "Recargar",
   "error.otherRole": "Este ajuste está reservado a otro rol. Se conserva lo que ha introducido.",
+  "error.profileRefused": "No se ha guardado. Compruebe en particular que el tope de la cartera anónima del perfil legislativo elegido cubra a la vez los gastos de activación y la fianza. Se conserva lo que ha introducido.",
   "error.twoRoles": "Los ajustes de dos roles no se modifican a la vez. Se conserva lo que ha introducido.",
   "invalid.name": "El nombre es obligatorio (200 caracteres como máximo).",
   "invalid.uuid": "Identificador no válido.",

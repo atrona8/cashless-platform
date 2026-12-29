@@ -3,6 +3,7 @@
 import { commitWhileWaiting } from '../../support/db';
 import { ownerRows } from '../../support/media-fixtures';
 import { ChargebackWorld } from './chargeback-fixtures';
+import { MANUAL_GUARD_OFF, MANUAL_GUARD_ON } from '../../support/manual-entry';
 
 jest.setTimeout(180_000);
 
@@ -94,6 +95,8 @@ describe('contestations concurrentes', () => {
       // contestation répartirait sur l'ancien solde et la base refuserait « Solde interdit ».
       const out = await commitWhileWaiting(
         {
+          before: MANUAL_GUARD_OFF,
+          after: MANUAL_GUARD_ON,
           sql: `WITH s AS (SELECT set_config('app.operator_id', $1, false))
                 SELECT post_transaction($2, 'ADJUSTMENT', $3, clock_timestamp(), 'BACKOFFICE', jsonb_build_array(
                   jsonb_build_object('account_id', (SELECT id FROM account WHERE wallet_id = $4 AND purpose = 'WALLET_PAID'), 'amount', $5::bigint),

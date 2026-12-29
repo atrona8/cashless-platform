@@ -466,6 +466,34 @@ SELECT throws_ok($$SELECT pg_temp.lk(pg_temp.req('tok-m9'), 'tok-m9', '34cb001',
 UPDATE vendor SET failed_attempts = 0, locked_at = NULL WHERE id = pg_temp.id('34fa002');
 SELECT lives_ok($$SELECT pg_temp.lk(pg_temp.req('tok-m9'), 'tok-m9', '34cb001', '34c201')$$,
   'témoin : vendeur débloqué, verrouillage accepté');
+-- 0155 (mission AL, WP10) : l'habilitation est jugée au paiement, sur le point de vente actuel du
+-- terminal. f104 : second point de vente de M1 ; f105 : celui d'un autre commerçant.
+INSERT INTO party (id, kind, operator_id, legal_name, parent_id) VALUES
+ (pg_temp.id('34b102'), 'MERCHANT', pg_temp.id('34a001'), 'Commerçant M2', pg_temp.id('34b001'));
+INSERT INTO merchant_participation (id, operator_id, event_id, merchant_id, link_type,
+                                    payout_to) VALUES
+ (pg_temp.id('34f005'), pg_temp.id('34a001'), pg_temp.id('34d001'), pg_temp.id('34b102'),
+  'INTERNAL', pg_temp.id('34b001'));
+INSERT INTO point_of_sale (id, operator_id, participation_id, name) VALUES
+ (pg_temp.id('34f104'), pg_temp.id('34a001'), pg_temp.id('34f001'), 'Bar A1 bis'),
+ (pg_temp.id('34f105'), pg_temp.id('34a001'), pg_temp.id('34f005'), 'Bar M2');
+INSERT INTO vendor_pos_authorization (operator_id, vendor_id, pos_id, granted_by) VALUES
+ (pg_temp.id('34a001'), pg_temp.id('34fa002'), pg_temp.id('34f104'), pg_temp.id('34e001'));
+UPDATE vendor SET pos_access = 'SELECTED' WHERE id = pg_temp.id('34fa002');
+SELECT throws_ok($$SELECT pg_temp.lk(pg_temp.req('tok-m9'), 'tok-m9', '34cb001', '34c201')$$,
+  'CL037', pg_temp.m(), 'verrouillage : vendeur non habilité sur ce point de vente (CL037)');
+UPDATE device SET pos_id = pg_temp.id('34f104') WHERE id = pg_temp.id('34aa08');
+SELECT lives_ok($$SELECT pg_temp.lk(pg_temp.req('tok-m9'), 'tok-m9', '34cb001', '34c201')$$,
+  'témoin : terminal sur le point de vente habilité, verrouillage accepté');
+UPDATE device SET pos_id = pg_temp.id('34f105') WHERE id = pg_temp.id('34aa08');
+SELECT throws_ok($$SELECT pg_temp.lk(pg_temp.req('tok-m9'), 'tok-m9', '34cb001', '34c201')$$,
+  'CL037', pg_temp.m(), 'verrouillage : terminal passé chez un autre commerçant (CL037)');
+UPDATE device SET pos_id = pg_temp.id('34f101') WHERE id = pg_temp.id('34aa08');
+UPDATE vendor_pos_authorization SET revoked_at = clock_timestamp(),
+       revoked_by = pg_temp.id('34e001') WHERE vendor_id = pg_temp.id('34fa002');
+UPDATE vendor SET pos_access = 'ALL' WHERE id = pg_temp.id('34fa002');
+SELECT lives_ok($$SELECT pg_temp.lk(pg_temp.req('tok-m9'), 'tok-m9', '34cb001', '34c201')$$,
+  'témoin : vendeur ALL, verrouillage accepté');
 -- Portefeuille bloqué après création (w006).
 UPDATE wallet SET status = 'BLOCKED' WHERE id = pg_temp.id('34cb006');
 SELECT throws_ok($$SELECT pg_temp.lk(pg_temp.req('tok-m2'), 'tok-m2', '34cb006', '34c201')$$,

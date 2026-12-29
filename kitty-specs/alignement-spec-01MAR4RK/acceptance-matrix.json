@@ -1,0 +1,368 @@
+{
+  "mission_slug": "alignement-spec-01MAR4RK",
+  "mission_number": "",
+  "mission_type": "",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "La SPEC est corrig\u00e9e l\u00e0 o\u00f9 le code est juste (AL-032, 044, 045, 050, 062, 073, 079, 087, 098, 101) et AL-043 et AL-060 sont relues.",
+      "proof_type": "code_review",
+      "evidence": "docs/SPECIFICATION.md ; docs/DECISIONS_ADR.md ; tools/nfc-bench/reference/test_analyse_mesures.py",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Exigence de texte : SPEC 1.6 (\u00a74.2, \u00a75.2, \u00a75.3, \u00a75.4, \u00a78.1, \u00a78.2, \u00a710.2, \u00a712.1, \u00a712.2, \u00a714.3, \u00a715), ADR-411 et ADR-437, diff du commit 96e72161b relu ; plus aucune mention \u00ab \u00e0 coder (AL) \u00bb. Banc NFC : 9 tests verts (AL-101). Pas de test automatique du texte lui-m\u00eame."
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Chaque alignement qui affaiblit la s\u00e9curit\u00e9 a son point ouvert, son ADR et son test de limite.",
+      "proof_type": "automated_test",
+      "evidence": "docs/POINTS_OUVERTS.md ; docs/DECISIONS_ADR.md ; apps/api/test/integration/invariants-cloture/consignation.spec.ts ; packages/ledger-sql/tests/tests_al_anomaly_resolution.sql ; packages/ledger-sql/tests/tests_al_sms_policy.sql ; packages/ledger-sql/tests/tests_al_rejected_body.sql ; packages/ledger-sql/tests/tests_al_terminate.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Preuve partielle : le test v\u00e9rifie les points ouverts consign\u00e9s et leurs reports ; la correspondance ADR et test de limite a \u00e9t\u00e9 lue sur les \u00e9carts principaux, pas exhaustivement ; \u00ab \u00e9crits avant le code \u00bb n'est pas v\u00e9rifiable par un test."
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "La r\u00e9solution d'un \u00e9cart en attente est demand\u00e9e et valid\u00e9e par deux administrateurs du prestataire, pour que l'\u00e9v\u00e9nement puisse se clore.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/anomalies/anomaly-resolution-api.spec.ts ; apps/api/test/integration/offline/anomaly-resolution.spec.ts ; apps/api/test/integration/anomalies/anomaly-resolution-closing.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. Trois formes, m\u00eame personne refus\u00e9e, cl\u00f4ture apr\u00e8s r\u00e9solution."
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Un ajustement n'est admis que pour une vente arriv\u00e9e trop tard ou une indemnisation du commer\u00e7ant.",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/tests/tests_al_anomaly_resolution.sql ; apps/api/test/integration/offline/anomaly-resolution.spec.ts ; apps/api/test/integration/anomalies/anomaly-resolution-api.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. Deux cas jou\u00e9s, types non admis refus\u00e9s (422). La perte \u00ab Autre \u00bb cit\u00e9e par la SPEC reste \u00e0 la mission PE."
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "La base refuse toute \u00e9criture manuelle qui cr\u00e9dite un portefeuille, le d\u00e9bite hors vente tardive ou au-del\u00e0 du solde, d\u00e9passe l'\u00e9cart ou r\u00e9p\u00e8te une r\u00e9solution.",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/tests/tests_al_anomaly_resolution.sql ; packages/ledger-sql/tests/tests_al_resolution_compensation.sql ; apps/api/test/integration/offline/anomaly-resolution.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. Attaques par cashless_app sans l'API et 20 r\u00e9solutions simultan\u00e9es. 0154 et 0162 \u00e0 relire par une personne."
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "Le back-office permet de demander, suivre et valider les \u00e9critures manuelles en cinq langues.",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/ui/anomalies/anomaly-resolution.test.tsx ; apps/back-office/test/ui/i18n-translations.test.ts ; apps/back-office/test/ui/i18n-complete.test.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. Parcours jou\u00e9 sur composants (pas dans un navigateur) ; compl\u00e9tude des cinq langues par i18n ; traductions non relues par un natif (OP-N298)."
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "Toute r\u00e8gle de frais que le syst\u00e8me n'applique pas est refus\u00e9e.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/organization/fee-rules-applied.spec.ts ; apps/api/test/integration/organization/fee-rules-concurrency.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. Chaque combinaison accept\u00e9e produit une ligne qui nomme sa r\u00e8gle."
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "Chaque vente et recharge garde sa version de configuration, et chaque ligne de frais sa r\u00e8gle.",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/tests/tests_al_config_version.sql ; apps/api/test/integration/organization/config-version-snapshot.spec.ts ; apps/api/test/integration/organization/config-version-backfill-rls.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. Version obligatoire et r\u00e8gle exig\u00e9e en base ; reprise sous RLS jou\u00e9e. 0152 (lev\u00e9e de FORCE RLS) \u00e0 relire par une personne."
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "Une version de profil de l\u00e9gislation ne prend jamais effet avant le jour de sa cr\u00e9ation.",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/tests/tests_al_jurisdiction_psp.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. Le propri\u00e9taire des tables n'est pas vis\u00e9 (ADR-443)."
+    },
+    {
+      "criterion_id": "FR-010",
+      "description": "Un compte de PSP qui passe du mauvais c\u00f4t\u00e9 est signal\u00e9.",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/tests/tests_al_jurisdiction_psp.sql ; apps/api/test/integration/controls/controls-alerts.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. \u00c9criture accept\u00e9e, signal\u00e9e par le contr\u00f4le p\u00e9riodique HOT_ACCOUNT_SIDE."
+    },
+    {
+      "criterion_id": "FR-011",
+      "description": "La casse est partag\u00e9e selon le contrat, m\u00eame quand le pays l'attribue au prestataire.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/unit/ledger/breakage.spec.ts ; apps/api/test/unit/closing/calculators.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. Destination OPERATOR partag\u00e9e comme ORGANIZER (ADR-438)."
+    },
+    {
+      "criterion_id": "FR-012",
+      "description": "Une restitution au guichet n'\u00e9crit plus de casse pendant le r\u00e8glement.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/unit/status-matrix.spec.ts ; apps/api/test/integration/media/release-breakage.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. Refus en SETTLING et cas du passage concurrent."
+    },
+    {
+      "criterion_id": "FR-013",
+      "description": "Un responsable habilite ou retire un vendeur point de vente par point de vente.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/vendors/vendor-pos-access.spec.ts ; apps/api/test/integration/vendors/vendor-cap.spec.ts ; packages/ledger-sql/tests/tests_al_vendor_pos_access.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. R\u00f4les, historique, plafond de 100."
+    },
+    {
+      "criterion_id": "FR-014",
+      "description": "Sessions, ventes, annulations, QR et op\u00e9rations hors ligne v\u00e9rifient l'habilitation.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/vendors/vendor-pos-access.spec.ts ; packages/ledger-sql/tests/tests_al_vendor_pos_access.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. Les cinq chemins jou\u00e9s, dont retrait concurrent et terminal d\u00e9plac\u00e9. Passerelle report\u00e9e en V2."
+    },
+    {
+      "criterion_id": "FR-015",
+      "description": "Les habilitations se r\u00e8glent au back-office en cinq langues.",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/ui/vendors/vendors-pos-access.test.tsx ; apps/back-office/test/ui/i18n-translations.test.ts ; apps/back-office/test/ui/i18n-complete.test.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. Composants seulement ; traductions non relues par un natif."
+    },
+    {
+      "criterion_id": "FR-016",
+      "description": "Un agent sans t\u00e9l\u00e9phone ne peut pas identifier, une r\u00e9vocation exige une demande approuv\u00e9e et un plafond exige une date.",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/tests/tests_al_identity_guards.sql ; apps/api/test/integration/kyc/create.spec.ts ; apps/api/test/integration/kyc/revoke.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. Les trois r\u00e8gles refus\u00e9es en base."
+    },
+    {
+      "criterion_id": "FR-017",
+      "description": "Toutes les vues appliquent les droits de celui qui lit, sans exposer de secret.",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/tests/tests_al_security_invoker.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. Balayage de toutes les vues et refus de lecture de pin_hash. 0151 (droits) \u00e0 relire par une personne."
+    },
+    {
+      "criterion_id": "FR-018",
+      "description": "La base refuse un grand livre \u00e9mis par un autre que la plateforme et l'ancien champ d'\u00e9metteur dispara\u00eet.",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/tests/tests_al_identity_guards.sql ; packages/ledger-sql/tests/tests_configuration.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. Insertion et modification refus\u00e9es, event.issuer absent."
+    },
+    {
+      "criterion_id": "FR-019",
+      "description": "La destruction d'une cl\u00e9 d\u00e9sactiv\u00e9e et sans bracelet en service est programm\u00e9e \u00e0 30 jours.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/media/keys.spec.ts ; apps/api/test/unit/kms/key-destruction-boundary.spec.ts ; apps/api/test/unit/kms/aws/aws-kms.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. Contre le faux KMS et l'adaptateur simul\u00e9 ; aucun appel \u00e0 AWS r\u00e9el."
+    },
+    {
+      "criterion_id": "FR-020",
+      "description": "La production refuse de d\u00e9marrer sans r\u00e9gion d\u00e9clar\u00e9e ou avec plus de 10 demandes de code par adresse et par heure.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/unit/config.spec.ts ; apps/api/test/unit/production-guard.spec.ts ; apps/api/test/unit/kms/kms-module.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. Les deux refus jou\u00e9s."
+    },
+    {
+      "criterion_id": "FR-021",
+      "description": "La base conna\u00eet toutes les actions \u00e0 deux personnes du contrat et refuse un parent du mauvais type.",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/tests/tests_al_identity_guards.sql ; apps/api/test/integration/approval/approval-actions-check.spec.ts ; apps/api/test/integration/organization/party-parent-concurrency.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. Liste compar\u00e9e au contrat ; parent contr\u00f4l\u00e9 aussi en concurrence."
+    },
+    {
+      "criterion_id": "FR-022",
+      "description": "Un QR de paiement dure toujours 60 s.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/payment-requests/merchant-qr.spec.ts ; apps/api/test/unit/contracts/mission-al-contract.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. Toute autre dur\u00e9e refus\u00e9e."
+    },
+    {
+      "criterion_id": "FR-023",
+      "description": "Le contrat ne pr\u00eate plus \u00e0 la passerelle, report\u00e9e en V2, des acc\u00e8s qu'elle n'a pas.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/unit/contracts/mission-al-contract.spec.ts ; packages/contracts/openapi.yaml",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. R\u00f4les exacts des quatre op\u00e9rations corrig\u00e9es (E1, E2), s\u00e9curit\u00e9 des routes inchang\u00e9e."
+    },
+    {
+      "criterion_id": "FR-024",
+      "description": "Le prestataire utilise son propre compte SMS quand la plateforme le permet.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/operator-settings/sms/sms-operator.spec.ts ; apps/api/test/integration/operator-settings/sms/sms-policy-dispatch.spec.ts ; packages/ledger-sql/tests/tests_al_sms_policy.sql ; apps/back-office/test/ui/sms-account/own-sms-account.test.tsx ; apps/back-office/test/ui/sms-account/sms-withdrawn.test.tsx ; apps/back-office/test/ui/platform-identity/sms-policy.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. Aucun envoi r\u00e9el \u00e0 un fournisseur."
+    },
+    {
+      "criterion_id": "FR-025",
+      "description": "Le contenu d'une notification refus\u00e9e est gard\u00e9 30 jours, born\u00e9 et masqu\u00e9.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/webhooks/rejections.spec.ts ; apps/api/test/unit/webhooks/rejected-body-mask.spec.ts ; packages/ledger-sql/tests/tests_al_rejected_body.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. 64 Ko, 30 jours, plafond de lignes, purge par maintenance ; cas HTTP dans rejected-body-cases.ts, jou\u00e9s par rejections.spec.ts."
+    },
+    {
+      "criterion_id": "FR-026",
+      "description": "La surveillance coupe les transactions applicatives ouvertes depuis plus de 60 s.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/controls/controls-terminate.spec.ts ; apps/api/test/integration/controls/controls-terminate-schema-owner.spec.ts ; packages/ledger-sql/tests/tests_al_terminate.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. Le droit sur une base manag\u00e9e reste \u00e0 v\u00e9rifier au d\u00e9ploiement."
+    },
+    {
+      "criterion_id": "FR-027",
+      "description": "Le commer\u00e7ant lit ses ventes par article et par taux de taxe.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/statements/merchant-article-statement.spec.ts ; apps/api/test/integration/statements/merchant-article-access.spec.ts ; apps/api/test/integration/statements/heavy-statement-limit.spec.ts ; apps/api/test/integration/statements/reversal-commission.spec.ts ; apps/api/test/unit/statements/chunked-csv.spec.ts ; apps/back-office/test/ui/merchant-space/merchant-article-statement.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. Totaux, taux, annulations, CSV."
+    },
+    {
+      "criterion_id": "FR-028",
+      "description": "Le bracelet s'active \u00e0 la premi\u00e8re recharge quand l'\u00e9v\u00e9nement le permet.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/topups/desk-topup-first.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. Couvre la recharge au guichet, seul chemin vis\u00e9 (pas de passage au guichet en double)."
+    },
+    {
+      "criterion_id": "FR-029",
+      "description": "Un essai automatique coupe 10 terminaux pendant 30 minutes sans doublon ni \u00e9cart inexpliqu\u00e9.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/offline-outage/outage.spec.ts ; apps/api/test/integration/offline-outage/reversal-lock-order.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. Les 30 minutes sont simul\u00e9es par les horodatages ; aucun terminal r\u00e9el."
+    },
+    {
+      "criterion_id": "FR-030",
+      "description": "Un registre relie chaque r\u00e8gle align\u00e9e au test qui la prot\u00e8ge.",
+      "proof_type": "automated_test",
+      "evidence": "docs/registre-regles-tests.md ; apps/api/test/unit/rules-register.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. Le test v\u00e9rifie que les fichiers cit\u00e9s existent, pas qu'ils suffisent."
+    },
+    {
+      "criterion_id": "FR-031",
+      "description": "Une note pr\u00eate \u00e0 envoyer aux \u00e9quipes clientes, que le porteur d\u00e9cide d'envoyer.",
+      "proof_type": "code_review",
+      "evidence": "docs/notes/equipe-terminal-mission-AL.md ; docs/notes/equipe-festivalier-mission-AL.md",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Exigence de texte : les deux notes existent, portent \u00ab Non envoy\u00e9e \u00bb, QR 60 s en t\u00eate et section ADR-441 ; relues partiellement. L'envoi reste au porteur (C-008)."
+    },
+    {
+      "criterion_id": "FR-032",
+      "description": "Les frais d'activation et la caution sur solde sont pris sur le premier cr\u00e9dit pay\u00e9, et un cr\u00e9dit trop faible est refus\u00e9.",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/tests/tests_al_activation_fee.sql ; apps/api/test/integration/activation-fee/desk.spec.ts ; apps/api/test/integration/activation-fee/psp.spec.ts ; apps/api/test/integration/activation-fee/rules.spec.ts ; apps/api/test/integration/activation-fee/concurrency.spec.ts ; apps/api/test/integration/activation-fee/cap-http.spec.ts ; apps/api/test/integration/activation-fee/cap-concurrency.spec.ts ; apps/api/test/integration/activation-fee/event-creation.spec.ts ; apps/back-office/test/ui/errors/first-credit-over-cap.test.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. Manque connu, \u00e0 consigner pour la mission FE : une r\u00e8gle EVENT ins\u00e9r\u00e9e en SQL avec valid_to renseign\u00e9 \u00e9chappe \u00e0 la garde CL160 et \u00e0 l'unicit\u00e9 (aucune route de l'API). 0160 \u00e0 relire par une personne."
+    },
+    {
+      "criterion_id": "FR-033",
+      "description": "La base refuse une m\u00eame cl\u00e9 de bracelets pour deux prestataires.",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/tests/tests_al_key_single_operator.sql ; apps/api/test/integration/media/key-single-operator.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. 0161 \u00e0 relire par une personne."
+    },
+    {
+      "criterion_id": "FR-034",
+      "description": "La base refuse une annulation qui n'est pas l'inverse exact de l'\u00e9criture d'origine.",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/tests/tests_al_reversal_mirror.sql ; packages/ledger-sql/tests/tests_al_reversal_other_session.sql ; apps/api/test/integration/cash-sessions/stale-count.spec.ts ; apps/api/test/integration/statements/reversal-commission.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. 0163 \u00e0 relire par une personne."
+    },
+    {
+      "criterion_id": "FR-035",
+      "description": "La base refuse une \u00e9criture de versement sans l'ordre et les personnes correspondants.",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/tests/tests_al_payout_entry.sql ; apps/api/test/integration/payouts/payout-entry-guard.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (relecteur)",
+      "verified_at": "2026-12-29T09:16:23+00:00",
+      "notes": "Rejou\u00e9 par moi le 29/12 sur le code de la lane r : vert. Limites consign\u00e9es (OP-N420, OP-N421) : 0164 \u00e0 relire par une personne, types hors PAYOUT_* non contr\u00f4l\u00e9s en forme."
+    }
+  ],
+  "negative_invariants": [
+    {
+      "invariant_id": "NI-001",
+      "description": "Aucune migration ant\u00e9rieure \u00e0 0150 ni le sc\u00e9nario de r\u00e9f\u00e9rence n'est modifi\u00e9 (C-004, NFR-001).",
+      "verification_method": "custom_command",
+      "verification_command": "git diff --quiet 9dc17e2265fa822e7d4e23b9392deb2e8ec192ce f89768172 -- ':(glob)packages/ledger-sql/migrations/00*' ':(glob)packages/ledger-sql/migrations/01[0-4]*' packages/ledger-sql/scenario_reference.json",
+      "result": "confirmed_absent",
+      "evidence": "Commande jou\u00e9e le 29/12 : code 0 (seules 0150 \u00e0 0164 ajout\u00e9es)."
+    }
+  ]
+}

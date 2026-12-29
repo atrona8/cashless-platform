@@ -318,7 +318,7 @@ export async function seedWallet(
     const keyIndex = 1 + Math.floor(Math.random() * 60_000);
     await owner.query(
       `INSERT INTO tag_key (operator_id, key_index, kms_key_ref, status) VALUES ($1, $2, $3, 'ACTIVE')`,
-      [world.operatorId, keyIndex, `test:hmac-${keyIndex}`],
+      [world.operatorId, keyIndex, `test:hmac-${world.operatorId}-${keyIndex}`],
     );
     const dek = await owner.query<{ id: string }>(
       `INSERT INTO tag_data_key (operator_id, key_index, version, wrapping_kms_key_ref, encrypted_dek)

@@ -7,8 +7,9 @@ import 'package:json_annotation/json_annotation.dart';
 /// Action d'une demande d'approbation (`approval_request.action`, liste fermée du schéma). Correspondance :.
 /// `WAIVE_SEQ_GAP` → `waiveSeqGap` ; `DEVICE_JOURNAL_IMPORT` → `importDeviceJournal` ; `KYC_REVOCATION` →.
 /// `revokeKycVerification` ;.
-/// `FORCE_CENTRAL_AUTHORITY` → `requestDebitAuthorityChange` (`force = true`). `ADJUSTMENT`,.
-/// `ANOMALY_RESOLUTION`, `REINSTATE_MEDIA`, `PAYOUT` : opérations.
+/// `FORCE_CENTRAL_AUTHORITY` → `requestDebitAuthorityChange` (`force = true`). `ANOMALY_RESOLUTION` et.
+/// `ADJUSTMENT` → `requestAnomalyResolution` (demandeur et valideur `OPERATOR_ADMIN`, distincts ; ADR-433).
+/// `REINSTATE_MEDIA`, `PAYOUT` : opérations.
 /// du back-office à ajouter au contrat (SPECIFICATION §10.4), qui suivent le même flux.
 /// Configuration (deux personnes du même rôle) : `EVENT_GO_LIVE` → `transitionEventStatus` (vers `LIVE`) ;.
 /// `EVENT_SETTINGS_CHANGE` et `EVENT_OPERATOR_SETTINGS_CHANGE` → `updateEvent` (événement `LIVE`, réglages de.

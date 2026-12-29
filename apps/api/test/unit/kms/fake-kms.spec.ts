@@ -98,6 +98,18 @@ describe('faux service de clés', () => {
     await expect(kms.disableKey('arn:aws:kms:inconnue')).rejects.toBeInstanceOf(KmsKeyError);
   });
 
+  it('destruction à 30 jours : date gardée, plus de désactivation ni d’usage ensuite', async () => {
+    const kms = new FakeKms();
+    const ref = await kms.createKey('HMAC_256');
+    expect(kms.deletionDate(ref)).toBeNull();
+    await expect(kms.scheduleKeyDeletion(ref, 7)).rejects.toBeInstanceOf(KmsKeyError);
+    const { deletionDate } = await kms.scheduleKeyDeletion(ref, 30);
+    expect((await kms.scheduleKeyDeletion(ref, 30)).deletionDate).toEqual(deletionDate);
+    expect(kms.deletionDate(ref)).toEqual(deletionDate);
+    await expect(kms.disableKey(ref)).rejects.toBeInstanceOf(KmsKeyError);
+    await expect(kms.generateMac(ref, Buffer.alloc(4))).rejects.toBeInstanceOf(KmsKeyError);
+  });
+
   it('compte ses appels par opération et simule une panne', async () => {
     const kms = new FakeKms();
     const { encrypted } = await kms.generateDataKey(TEST_WRAPPING_KEY_REF);

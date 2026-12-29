@@ -4,8 +4,9 @@ Prototype de banc pour chronométrer et fiabiliser le tap de paiement sur termin
 plus le protocole de campagne terrain (`PROTOCOLE_TERRAIN.md`).
 
 Critères (ADR-39, règle unique en `PROTOCOLE_TERRAIN.md` §8) : chaque téléphone disponible reçoit
-un niveau — **« recommandé »** (p95 ≤ 300 ms, p99 ≤ 500 ms, échecs au premier essai ≤ 2 %),
-**« toléré »** (p95 ≤ 500 ms, p99 ≤ 800 ms, échecs ≤ 5 %), sinon **« refusé »**.
+un niveau — **« recommandé »** (p95 ≤ 300 ms, échecs au premier essai ≤ 2 %),
+**« toléré »** (p95 ≤ 500 ms, échecs ≤ 5 %), sinon **« refusé »**. Le p99 est affiché, jamais jugé
+(SPECIFICATION §15, ADR-411).
 `reference/analyse_mesures.py` calcule p95, p99 et taux d'échec, et donne le verdict par
 téléphone × condition puis le niveau de chaque téléphone.
 

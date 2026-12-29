@@ -121,6 +121,8 @@ INSERT INTO m9b VALUES
  ('ops_raise_alert(integer,jsonb)', false, 'cashless_maint'), ('ops_long_transactions(interval)', false, 'cashless_maint'),
  -- mission 14m, WP02 (0118, 0119) : rappels de clôture (cashless_maint), livraisons (cashless_notifier), internes
  ('ops_issue_closing_reminders(timestamptz)', false, 'cashless_maint'),
+ -- mission AL, WP15 (0158) : coupure des transactions de plus de 60 s
+ ('ops_terminate_long_transactions()', false, 'cashless_maint'),
  ('ops_claim_deliveries(text,integer)', false, 'cashless_notifier'), ('ops_finish_delivery(uuid,text,text)', false, 'cashless_notifier'),
  ('ops_closing_conditions_met(uuid,event_status)', false, NULL),
  ('ops_notify_recipients(event,text,text,integer,text,text,uuid,timestamptz)', false, NULL),
@@ -136,10 +138,10 @@ INSERT INTO m9b VALUES
  ('payout_scope_guard()', true, NULL), ('payout_transition_guard()', true, NULL), ('payout_no_delete()', true, NULL),
  ('account_mapping_scope_guard()', true, NULL),
  ('account_mapping_append_only()', true, NULL);
-SELECT is((SELECT count(*) FROM m9b WHERE grantee = 'cashless_maint'), 17::bigint,
-  'cashless_maint : dix-sept ops_* (14m : ops_issue_closing_reminders ; RS : deux)');
-SELECT is((SELECT count(*) FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND proname LIKE 'ops\_%'), 22::bigint,
-  'ops_* : aucune fonction de plus que les vingt-deux listées (14m : cinq ; RS : trois)');
+SELECT is((SELECT count(*) FROM m9b WHERE grantee = 'cashless_maint'), 18::bigint,
+  'cashless_maint : dix-huit ops_* (14m : ops_issue_closing_reminders ; RS : deux ; AL : une)');
+SELECT is((SELECT count(*) FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND proname LIKE 'ops\_%'), 23::bigint,
+  'ops_* : aucune fonction de plus que les vingt-trois listées (14m : cinq ; RS : trois ; AL : une)');
 
 CREATE TEMP TABLE r9b (r text PRIMARY KEY);
 INSERT INTO r9b VALUES ('cashless_app'), ('cashless_platform'), ('cashless_tagkeys'), ('cashless_perso'),
@@ -203,8 +205,13 @@ SELECT is((SELECT count(*) FROM pg_auth_members am JOIN pg_roles m ON m.oid = am
 -- Limite héritée : les ops_* supposent un propriétaire qui ignore la RLS forcée (comme audit_log_chain, 0022).
 SELECT is((SELECT count(*) FROM pg_proc p JOIN pg_roles o ON o.oid = p.proowner
             WHERE p.pronamespace = 'public'::regnamespace AND p.proname LIKE 'ops\_%'
+              AND p.proname <> 'ops_terminate_long_transactions'
               AND NOT (o.rolsuper OR o.rolbypassrls)), 0::bigint,
   'propriétaire des ops_* : superutilisateur ou BYPASSRLS (limite héritée, à consigner par WP14)');
+-- ADR-436 : la coupure appartient au contraire à un rôle sans pouvoir (elle ne lit aucune table).
+SELECT is((SELECT pg_get_userbyid(proowner)::text FROM pg_proc
+            WHERE oid = 'ops_terminate_long_transactions()'::regprocedure), 'ledger_tx_cutter',
+  'ops_terminate_long_transactions : propriétaire dédié');
 
 -- 5. cashless_app : écriture directe refusée, fonctions accordées appelables, isolation ------------------------------
 SET LOCAL ROLE cashless_app;

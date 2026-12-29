@@ -1,6 +1,6 @@
-// Cas d'isolement du compte SMS d'un prestataire (14m, WP06 ; PLT-09, ADR-336) : réglé par la plateforme seule, donc le
-// personnel de B qui vise le prestataire de A ne lit ni n'écrit rien (403 ou 404, aucune donnée). La matrice `x-roles`
-// (`x-roles-cases/sms-account-14m.cases.ts`) prouve le droit ; ce balayage prouve l'isolement entre prestataires.
+// Cas d'isolement du compte SMS d'un prestataire (14m, WP06 ; PLT-09, ADR-336, ADR-434) : le personnel de B qui vise le
+// prestataire de A ne lit ni n'écrit rien (403 ou 404, aucune donnée), réglage fermé comme ouvert (l'isolement réglage
+// ouvert est prouvé par `operator-settings/sms/sms-operator.spec.ts`).
 import type { BackofficeIsolationCase } from './registry';
 
 const url = (operator: string, tail = '') => `/operators/${operator}/sms-account${tail}`;

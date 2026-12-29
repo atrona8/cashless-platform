@@ -146,6 +146,13 @@ export async function seedSales(
          FROM journal_transaction WHERE id = $3`,
       [reversalId, tag, reversedId],
     );
+    // 0163 (ADR-447) : la base exige l'inverse exact des lignes de la vente annulée.
+    await db.query(
+      `INSERT INTO posting (operator_id, ledger_id, transaction_id, line_no, account_id, amount)
+       SELECT operator_id, ledger_id, $1, line_no, account_id, -amount
+         FROM posting WHERE transaction_id = $2`,
+      [reversalId, reversedId],
+    );
     await db.query(
       `INSERT INTO sale_line (operator_id, transaction_id, line_no, pos_id, item_id, catalog_version,
               label_fr, label_en, quantity, unit_price, vat_rate_bps, line_total)

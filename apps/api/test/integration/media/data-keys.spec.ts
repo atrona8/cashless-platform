@@ -430,10 +430,11 @@ describe('clés de données des bracelets', () => {
       const seeded = await seedMedia(ops.a, batch, index, 1200, [v1, v2]);
       // Même index chez un autre prestataire : il ne doit pas bouger.
       const indexB = index;
-      await rows(
-        `INSERT INTO tag_key (operator_id, key_index, kms_key_ref) VALUES ($1, $2, 'fake-kms:hmac:b')`,
-        [ops.b, indexB],
-      );
+      await rows(`INSERT INTO tag_key (operator_id, key_index, kms_key_ref) VALUES ($1, $2, $3)`, [
+        ops.b,
+        indexB,
+        `fake-kms:hmac:${randomUUID()}`,
+      ]);
       const b1 = await createVersion(ops.b, indexB, 1, 'ACTIVE');
       const seededB = await seedMedia(
         ops.b,

@@ -12,6 +12,7 @@ import { ApiFailure, bffGet } from '@/lib/api/bff-client';
 import { useCommonT, useT } from '@/lib/i18n';
 import type { components } from '@cashless/contracts';
 import { VENDOR_MESSAGES } from './messages';
+import { PosAccessState } from './pos-access';
 
 type Vendor = components['schemas']['Vendor'];
 
@@ -57,6 +58,9 @@ export function VendorDetail({ vendorId, onClose }: { vendorId: string; onClose:
           {vendor.locked ? <p className="text-xs text-orange">{t('locked')}</p> : null}
           <p>
             {t('detail.merchant')} : <ObjectLabel type="merchant" id={vendor.merchant_id} />
+          </p>
+          <p className="break-words">
+            {t('col.pos')} : <PosAccessState vendor={vendor} />
           </p>
         </div>
       ) : null}

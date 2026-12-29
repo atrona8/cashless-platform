@@ -83,7 +83,8 @@ describe('parcours complet : de la plateforme à l’événement en service', ()
     //    Pays réservé à ce parcours ; le profil existe déjà si la base n'a pas été recréée.
     const profileBody = {
       country_code: 'CI',
-      valid_from: '2026-01-01',
+      // Jour de la création : une version ne prend pas effet avant (SPEC §4.1).
+      valid_from: new Date().toISOString().slice(0, 10),
       rules: { taxes: { VAT: { rate_bps: 1800, inclusive: true } } },
     };
     const profileCreation = await platform.post('/jurisdiction-profiles', profileBody);

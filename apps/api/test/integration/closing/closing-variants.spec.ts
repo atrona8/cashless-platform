@@ -5,7 +5,9 @@ jest.setTimeout(300_000);
 
 describe('FR-006 : casse selon la destination du profil de législation', () => {
   const cases = [
-    ['OPERATOR', { OPE_CASSE: '34500' }],
+    ['ORGANIZER', { ORG_CASSE: '27600', OPE_CASSE: '6900' }],
+    // SPEC §4.2, ADR-438 : partage selon le contrat, comme `ORGANIZER`.
+    ['OPERATOR', { ORG_CASSE: '27600', OPE_CASSE: '6900' }],
     ['LEGAL_ACCOUNT', { LEGAL_BREAKAGE: '34500' }],
   ] as const;
   it.each(cases)('%s', async (destination, expected) => {
@@ -24,9 +26,7 @@ describe('FR-006 : casse selon la destination du profil de législation', () => 
           [w.fx.parties.OPE, w.fx.ledgerId],
         );
       await w.toSettling();
-      const res = await w.post('/closing-steps/BREAKAGE');
-      expect([res.status, res.body.detail]).toEqual([200, undefined]);
-      expect(res.body.status).toBe('DONE');
+      await w.runSteps();
       const rows = await w.owner<{ purpose: string; v: string }>(
         `SELECT a.purpose, sum(-p.amount)::text AS v FROM posting p JOIN account a ON a.id = p.account_id
           WHERE p.ledger_id = $1 AND a.purpose IN ('ORG_CASSE', 'OPE_CASSE', 'LEGAL_BREAKAGE')
@@ -34,6 +34,15 @@ describe('FR-006 : casse selon la destination du profil de législation', () => 
         [w.fx.ledgerId],
       );
       expect(Object.fromEntries(rows.map((r) => [r.purpose, r.v]))).toEqual(expected);
+      // Clôture complète : versements puis CLOSED. La casse due au compte légal reste à verser.
+      await w.payOuts();
+      const closed = await w.transition('CLOSED');
+      expect([closed.status, closed.body.detail]).toEqual([200, undefined]);
+      const [ledger] = await w.owner<{ status: string }>(
+        'SELECT status FROM ledger WHERE id = $1',
+        [w.fx.ledgerId],
+      );
+      expect(ledger!.status).toBe(destination === 'LEGAL_ACCOUNT' ? 'CLOSING' : 'LOCKED');
     } finally {
       // Le profil de législation du pays de fixture est partagé par tous les mondes : le remettre.
       await w.tamper(

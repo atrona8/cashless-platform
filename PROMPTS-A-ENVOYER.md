@@ -2645,20 +2645,39 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 > **Déjà décidé** : 41 lignes corrigées selon l'inventaire ; AL-089 et AL-058 : corriger le code ; AL-046 et AL-057 (écritures manuelles au
 > grand livre) : coder à deux personnes. **Déjà fait par RS** : AL-011 pour la recharge et la caution au guichet (`lock_own_cash_session`).
 >
-> **Soumis au porteur avant tout code** : les bornes d'AL-046 et AL-057 ; le détail des cinq alignements qui affaiblissent la sécurité
-> (AL-009 SMS du prestataire, AL-055 numéro de pièce complet, AL-062 guichet sur iOS, AL-074 corps des webhooks refusés, AL-097 arrêt des
-> transactions longues), chacun avec son point ouvert, son ADR et son test de limite (lot `L0`) ; tout changement du contrat (`L4a`, `L8`,
-> `L11`, `L15`, `L20b` ; `L8` rétrécit le contrat) ; AL-047, qui revient sur la décision d'OP-N227 ; la reprise des vendeurs existants (`L4`).
+> **Mission créée le 26/12/2026** : `alignement-spec-01MAR4RK`, branche `feat/alignement-spec`. État des 49 lignes et décisions :
+> `kitty-specs/alignement-spec-01MAR4RK/revalidation.md`.
+>
+> **Décisions du porteur du 26/12/2026** : écritures manuelles (AL-046, AL-057) à deux `OPERATOR_ADMIN`, montant calculé par le serveur,
+> deux cas d'ajustement ; AL-055 (numéro de pièce complet) laissé aux changements du collaborateur ; AL-062, interdiction du guichet sur
+> iOS gardée, SPEC corrigée ; AL-009, compte SMS du prestataire si la plateforme l'autorise ; AL-074, corps des webhooks refusés 64 Ko,
+> 30 jours, plafonné ; AL-097, coupure des seuls rôles applicatifs ; AL-047, casse partagée selon le contrat (remplace OP-N227).
+> OP-N405 (émetteur du grand livre) est repris par AL. Liste des changements du contrat **acceptée en
+> entier par le porteur le 26/12/2026** (QR à 60 s compris). Vente tardive : « on suit la spec sur tout », donc portefeuille débité selon
+> `spend_order` dans la limite du solde, reste à `offline_loss_bearer` (§12.1). Plan : 19 lots, fiche `docs/passation-AL/`.
+>
+> **Écarts de sécurité acceptés, consignés avant le code (WP01)** : OP-N407 (ADR-433, codé par WP07 et WP08), OP-N408 (ADR-434, WP13),
+> OP-N409 (ADR-435, WP14), OP-N410 (ADR-436, WP15), OP-N412 (ADR-440, WP12) ; tous bloquent la production jusqu'à la relecture de leur
+> code par une personne (porteur, 26/12/2026 ; étendu à OP-N412 par l'agent), OP-N409 aussi jusqu'à l'avis du juriste. Consigné sans mission : OP-N411 (montants relus en `Number`).
+> **Ajouts du porteur du 26/12/2026** : lot WP20, frais d'activation (OP-N413, ADR-441) ; lot WP21, une clé de bracelets par prestataire
+> (ADR-442) ; puis lot WP22, annulation exacte (ADR-447), et lot WP23, écriture de versement liée à son ordre (ADR-448), soit 23 lots
+> au total. Écart accepté : OP-N414 (garde du profil de législation, ADR-443, WP06).
+> **Clôture (29/12/2026)** : points laissés OP-N415 à OP-N435 (`docs/POINTS_OUVERTS.md` §21). Héritiers : mission FE (OP-N421 et ses
+> compléments) ; mission du contrat v3 (OP-N430, retrait d'un événement accepté ; OP-N431) ; mission de la passerelle V2 (OP-N415,
+> habilitations OP-N426, refus non réglables OP-N424) ; mission HE (**OP-N434, bloque la production**, avec OP-N133 ; OP-N429 et la
+> limite de débit ; OP-N432) ; mission du fournisseur SMS réel (OP-N428). Sans mission désignée, au porteur : OP-N416, OP-N418,
+> OP-N419, OP-N422 à OP-N427, OP-N433 ; consignes d'exploitation : `docs/passation-AL/exploitation-et-deploiement.md` (OP-N423).
+> Relecture par une personne due : `docs/passation-AL/relecture-humaine.md` (OP-N417, OP-N420 en particulier). OP-N435 : suites.
 >
 > **À faire relire par une personne** : droits de la base (`L2`, `L13`, `L19`), clés (`L14`), grand livre (`L5`, `L7`, `L20`).
 
-- [ ] /spec-kitty.specify Alignement du code sur la SPECIFICATION (ADR-411) : revérifier d'abord les 49 lignes de l'inventaire dans le code actuel et noter pour chacune faite, à faire ou sans objet ; puis couvrir les lots `L0` à `L20` : identification, vendeurs habilités par point de vente, frais et version de configuration, profil de législation et comptes PSP, casse du prestataire, durée du QR, réglages et contraintes, preuves, relevé par article, vues en `security_invoker`, destruction programmée des clés, alignements qui affaiblissent la sécurité, écritures manuelles à deux personnes.
-- [ ] /spec-kitty.plan Partir d'`alignment-plan.md` ; migrations au premier numéro libre (après `0149`) ; chaque règle entre par un test qui échoue ; un seul modèle de fonds (MU) ; un seul lot à la fois sur `post-roles.sql` et sur le contrat ; `L0` avant `L15` à `L20`.
-- [ ] /spec-kitty.tasks
-- [ ] spec-kitty next --agent claude --mission [slug réel : alignement-spec-…]
-- [ ] /spec-kitty.review --mission [slug réel]
-- [ ] /spec-kitty.accept --mission [slug réel]
-- [ ] spec-kitty merge --mission [slug réel]
+- [x] /spec-kitty.specify Alignement du code sur la SPECIFICATION (ADR-411) : revérifier d'abord les 49 lignes de l'inventaire dans le code actuel et noter pour chacune faite, à faire ou sans objet ; puis couvrir les lots `L0` à `L20` : identification, vendeurs habilités par point de vente, frais et version de configuration, profil de législation et comptes PSP, casse du prestataire, durée du QR, réglages et contraintes, preuves, relevé par article, vues en `security_invoker`, destruction programmée des clés, alignements qui affaiblissent la sécurité, écritures manuelles à deux personnes.
+- [x] /spec-kitty.plan Partir d'`alignment-plan.md` ; migrations au premier numéro libre (après `0149`) ; chaque règle entre par un test qui échoue ; un seul modèle de fonds (MU) ; un seul lot à la fois sur `post-roles.sql` et sur le contrat ; `L0` avant `L15` à `L20`.
+- [x] /spec-kitty.tasks (19 lots, 26/12/2026)
+- [x] spec-kitty next --agent claude --mission alignement-spec-01MAR4RK (23 lots approuvés le 29/12/2026)
+- [x] /spec-kitty.review --mission alignement-spec-01MAR4RK (23 lots approuvés le 29/12/2026)
+- [x] /spec-kitty.accept --mission alignement-spec-01MAR4RK (29/12/2026, `e6638eca7`)
+- [x] spec-kitty consolidate --mission alignement-spec-01MAR4RK (29/12/2026, squash `c3ddc118e`, local, sans push)
 
 ## Mission PE — Pertes « Autre » : rapprochement préalable et annulation à deux (écrite le 23/12/2026)
 
@@ -2853,6 +2872,27 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 - [ ] Avis écrit du juriste
 - [ ] /spec-kitty.specify Archivage des photos de reçus (SPEC §13.5 ; ADR-352, ADR-416 ; ADR à écrire) : à l'échéance de 90 jours, copie chiffrée dans le stockage objet, vérifiée, puis effacement en base ; lecture sur demande motivée et auditée ; effacement définitif à la durée fixée par le juriste
 - [ ] /spec-kitty.plan Stockage S3 privé, clé d'archive au KMS distincte de `RECEIPT_KEYRING`, règle d'expiration, aucune suppression en base avant contrôle de l'empreinte, reprise après panne sans perte ni doublon ; `@aws-sdk/client-s3` déjà dans la pile ; droits soumis au porteur
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty merge --mission [slug réel]
+
+---
+
+## Mission FE — Forme des écritures contrôlée par la base (décision du porteur du 28/12/2026, ADR-449)
+
+> Besoin : aujourd'hui la base vérifie l'équilibre et certains types, pas les comptes admis pour chaque type. Une API compromise peut
+> donc déplacer de l'argent, sans seconde personne, sous un type mal formé (OP-N421, prouvé pendant la mission AL).
+> Dépend de : AL (annulations, ADR-447 ; versements, ADR-448). OP-N421 bloque la production, à confirmer par le porteur.
+>
+> **Hérité d'AL** : le test qui fige la liste des types sans contrôle de forme ; elle DOIT finir vide, ou chaque exception être acceptée par
+> le porteur. Aussi à fermer (OP-N421) : les clés
+> d'idempotence construites par le serveur, hors versements, à réserver à leur type d'écriture après inventaire des appels à
+> `post_transaction` ; la base n'impose pas qu'une recharge « Autre » soit rattachée à une session de caisse (lu, non essayé). **Limite qui restera** : une vente inventée mais bien formée. Voir aussi OP-N56 (la base n'authentifie pas les personnes).
+
+- [ ] /spec-kitty.specify Contrôler en base la forme de chaque type d'écriture (SPECIFICATION §5.3, §5.4 ; ADR-449, OP-N421) : comptes et sens admis par type, objet métier exigé quand il existe (virement de PSP, créance du guichet, caution, clôture de caisse, contestation) ; refus par défaut d'un type sans forme
+- [ ] /spec-kitty.plan Règles tirées du tableau de la SPEC §5.3, en une seule source ; contrôle au `COMMIT` ou dans `post_transaction` selon le coût mesuré sur une vente et une recharge ; aucune voie légitime cassée (en ligne, hors ligne, passerelle, PSP, clôture, démonstration) ; aucun droit nouveau ; relecture par une personne
 - [ ] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission [slug réel]
 - [ ] /spec-kitty.review --mission [slug réel]

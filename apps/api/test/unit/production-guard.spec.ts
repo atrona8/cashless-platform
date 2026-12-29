@@ -529,6 +529,7 @@ describe('copie externe des scellements : production × fake/real × listé/non 
     expect(createSealCopy(loadConfig({ NODE_ENV: 'test' }))).toBeInstanceOf(FakeSealCopy);
     const config = loadConfig({
       NODE_ENV: 'test',
+      AWS_REGION: 'eu-west-3',
       SEAL_COPY: 'real',
       SEAL_COPY_BUCKET: 'compartiment-test',
     });
@@ -542,6 +543,7 @@ describe('copie externe des scellements : production × fake/real × listé/non 
     await server.close();
     const config = loadConfig({
       NODE_ENV: 'test',
+      AWS_REGION: 'eu-west-3',
       SEAL_COPY: 'real',
       SEAL_COPY_BUCKET: 'compartiment-secret-xyz',
       AWS_ENDPOINT_URL: url,
@@ -575,7 +577,12 @@ describe('faux adaptateur à signal (FakeSignalPspAdapter) : refusé en producti
 
 describe('marques des adaptateurs réels (interfaces §6) lues par la garde de démarrage', () => {
   const http = new PspHttpClient({ pspHttpTimeoutMs: 5000 });
-  const cfg = loadConfig({ NODE_ENV: 'test', SEAL_COPY: 'real', SEAL_COPY_BUCKET: 'b-test' });
+  const cfg = loadConfig({
+    NODE_ENV: 'test',
+    AWS_REGION: 'eu-west-3',
+    SEAL_COPY: 'real',
+    SEAL_COPY_BUCKET: 'b-test',
+  });
   const deviceKeys = createDeviceSigningKeys(
     {
       production: false,

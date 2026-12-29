@@ -102,6 +102,7 @@ describe('assertSpkiP256 (contrôle de l’API avant rotate_snapshot_signing_key
 });
 
 describe('KeyAdminPort : surface', () => {
+  // ADR-440 : la destruction programmée est un port à part (`KeyDestructionPort`).
   it('createKey, disableKey et publicKey seulement ; jamais sign', () => {
     const port: KeyAdminPort = new FakeKms();
     // Contrôle de type : un KeyAdminPort n'a pas `sign`.

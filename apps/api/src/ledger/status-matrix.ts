@@ -134,8 +134,9 @@ const MATRIX: Record<Exclude<EventStatus, 'CLOSED'>, Partial<Record<TransactionT
     PROMO_EXPIRY: true,
     CHARGEBACK: true,
     ADJUSTMENT: true,
-    // Étape de clôture BREAKAGE (clé `closing:…`) ou casse du guichet de retour (clé du guichet).
-    BREAKAGE: { keyPatterns: [CLOSING_BREAKAGE_KEY, COUNTER_BREAKAGE_KEY] },
+    // Étape de clôture seule : la casse du guichet ne passe plus (§12.1) ; un bracelet déjà vidé
+    // se restitue sans écriture de casse.
+    BREAKAGE: { keyPatterns: [CLOSING_BREAKAGE_KEY] },
     DEPOSIT_FORFEITED: true,
   },
 };
@@ -189,7 +190,7 @@ export function isAccepted(input: StatusCheckInput): StatusCheck {
   if (rule.keyPatterns && !rule.keyPatterns.some((re) => re.test(input.idempotencyKey ?? ''))) {
     return {
       ok: false,
-      reason: `${type} accepté seulement sous une clé de casse (breakage:<portefeuille>:<n°>) : ${where}`,
+      reason: `${type} non accepté sous cette clé : ${where}`,
     };
   }
   if (rule.debitPurpose && !input.debitPurposes?.includes(rule.debitPurpose)) {

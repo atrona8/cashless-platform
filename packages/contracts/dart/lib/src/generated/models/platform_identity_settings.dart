@@ -47,7 +47,7 @@ class PlatformIdentitySettings {
   @JsonKey(name: 'sms_providers')
   final List<SmsProviders> smsProviders;
 
-  /// Toujours `false` : le compte SMS par prestataire n'existe pas.
+  /// Vrai quand la plateforme autorise les comptes SMS des prestataires (`getPlatformSmsPolicy`).
   @JsonKey(name: 'per_operator_sms_account')
   final bool perOperatorSmsAccount;
 

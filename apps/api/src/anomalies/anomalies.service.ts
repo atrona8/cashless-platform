@@ -23,6 +23,7 @@ import {
   type AnomalyListQuery,
   type AnomalyRow,
 } from './anomalies.dto';
+import { withResolution } from './resolution/anomaly-resolution.view';
 
 /** Étendue de lecture de la personne : tout le prestataire, ou les organisateurs qu'elle administre. */
 export interface Visibility {
@@ -94,7 +95,8 @@ export class AnomaliesService {
           LIMIT $${params.length}`,
         params,
       );
-      return pageOf(rows, q.limit);
+      const page = pageOf(rows, q.limit);
+      return { ...page, data: await withResolution(client, v.operatorId, page.data) };
     });
   }
 
@@ -124,7 +126,7 @@ export class AnomaliesService {
       before: { status: found.status },
       after: { status: after.status, kind: after.kind, reason },
     });
-    return anomalyDto(after);
+    return (await withResolution(client, v.operatorId, [anomalyDto(after)]))[0]!;
   }
 
   /** Anomalie dans la portée de la personne (sous la RLS du prestataire), ou `undefined`. */

@@ -6,6 +6,7 @@
   "errors.FORBIDDEN": "You are not allowed to do this.",
   "errors.APP_USE_NOT_ALLOWED": "This app is not allowed for this operation.",
   "errors.VALIDATION_FAILED.APP_USE_NOT_ALLOWED": "This app is not allowed for this operation.",
+  "errors.VALIDATION_FAILED.FIRST_CREDIT_OVER_CAP": "The activation fee and the deposit, plus payment fees when the customer bears them, exceed the anonymous wallet cap. Lower one of these amounts or raise the cap.",
   "errors.NOT_FOUND": "This item could not be found.",
   "errors.RATE_LIMITED": "Too many requests, try again in {s} s.",
   "errors.RATE_LIMITED_NO_DELAY": "Too many requests, try again in a few moments.",
@@ -127,5 +128,6 @@
   "errors.PAYOUT_TRANSITION_REFUSED": "This payout cannot move to that state. Reload the page to see its current state.",
   "errors.PAYOUT_SAME_PERSON": "The person who entered the result cannot validate it. Ask another person to do it.",
   "errors.CLOSED_DAY_LOCKED": "This closed day is past or has been used to date a payout: it can no longer be removed.",
-  "errors.ROYALTY_PAYOUT_MISMATCH": "The royalty must be linked to a confirmed platform payout of the same event and amount that is not yet linked. Choose that payout."
+  "errors.ROYALTY_PAYOUT_MISMATCH": "The royalty must be linked to a confirmed platform payout of the same event and amount that is not yet linked. Choose that payout.",
+  "errors.TOPUP_BELOW_MINIMUM": "This first credit is too low: it must cover the activation fee and the deposit. Raise the amount to the minimum shown."
 }

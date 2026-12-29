@@ -282,6 +282,7 @@ describe('garde de production du signataire (device-token-signer)', () => {
             production: true,
             ...TOKEN_CONFIG,
             externalModes: { deviceKeys: 'real' },
+            aws: { region: 'eu-west-3', endpoint: null },
             deviceTokenPublicKeysFile: world.jwks.file,
             deviceTokenActiveKid: world.jwks.activeKid,
             deviceCaKeyRef: world.config.deviceCaKeyRef,

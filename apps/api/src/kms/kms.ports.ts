@@ -5,7 +5,7 @@
 //   clés de bracelet          DecryptPort
 //   personnalisation          MacPort, DataKeyPort
 //   contrôle quotidien        MacPort, DecryptPort
-//   commande d'administration KeyAdminPort
+//   commande d'administration KeyAdminPort, KeyDestructionPort
 //   signature des snapshots   SignPort
 // Toute valeur en clair rendue par un port est un tampon que l'appelant met à zéro (voir zeroize.ts).
 
@@ -36,7 +36,10 @@ export interface SignPort {
 
 export type KmsKeyKind = 'HMAC_256' | 'SYMMETRIC_DEFAULT' | 'ECC_NIST_P256';
 
-/** Création et désactivation d'une clé : commande d'administration seulement (décision du porteur n° 6). */
+/** Délai avant destruction d'une clé (SPEC §7.7, ADR-439) : annulable jusque-là, puis définitif. */
+export const KMS_DELETION_DAYS = 30;
+
+/** Création et désactivation : commande d'administration seulement (décision n° 6). */
 export interface KeyAdminPort {
   createKey(kind: KmsKeyKind): Promise<string>;
   disableKey(kmsKeyRef: string): Promise<void>;
@@ -44,6 +47,19 @@ export interface KeyAdminPort {
   publicKey(kmsKeyRef: string): Promise<Buffer>;
 }
 
+/**
+ * Destruction programmée, irréversible passé le délai : droit à part (ADR-440), donné au seul
+ * processus `key-admin` par `KeyDestructionModule`. Ce n'est pas un droit de `createKms`.
+ */
+export interface KeyDestructionPort {
+  /**
+   * Programme la destruction dans `days` jours (30 exigés) et rend sa date. Une clé déjà programmée
+   * n'est pas une erreur : la date déjà fixée est rendue, le délai ne repart pas.
+   */
+  scheduleKeyDeletion(kmsKeyRef: string, days: number): Promise<{ deletionDate: Date }>;
+}
+
+export const KEY_DESTRUCTION_PORT = Symbol('KEY_DESTRUCTION_PORT');
 export const MAC_PORT = Symbol('MAC_PORT');
 export const DATA_KEY_PORT = Symbol('DATA_KEY_PORT');
 export const DECRYPT_PORT = Symbol('DECRYPT_PORT');

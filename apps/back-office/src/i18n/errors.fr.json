@@ -6,6 +6,7 @@
   "errors.FORBIDDEN": "Vous n'avez pas le droit d'effectuer cette action.",
   "errors.APP_USE_NOT_ALLOWED": "Cette application n'est pas autorisée pour cette opération.",
   "errors.VALIDATION_FAILED.APP_USE_NOT_ALLOWED": "Cette application n'est pas autorisée pour cette opération.",
+  "errors.VALIDATION_FAILED.FIRST_CREDIT_OVER_CAP": "Les frais d’activation et la caution, avec les frais de paiement s’ils sont au client, dépassent le plafond d’un portefeuille anonyme. Baissez l’un de ces montants ou relevez le plafond.",
   "errors.NOT_FOUND": "Cet élément est introuvable.",
   "errors.RATE_LIMITED": "Trop de requêtes, réessayez dans {s} s.",
   "errors.RATE_LIMITED_NO_DELAY": "Trop de requêtes, réessayez dans quelques instants.",
@@ -127,5 +128,6 @@
   "errors.PAYOUT_TRANSITION_REFUSED": "Ce versement ne peut pas passer à cet état. Rechargez la page pour voir son état actuel.",
   "errors.PAYOUT_SAME_PERSON": "La personne qui a saisi le résultat ne peut pas le valider. Demandez à une autre personne de le faire.",
   "errors.CLOSED_DAY_LOCKED": "Ce jour fermé est passé ou a servi à dater un versement : il ne peut plus être retiré.",
-  "errors.ROYALTY_PAYOUT_MISMATCH": "La redevance doit être liée à un versement de la plateforme confirmé, du même événement, du même montant et pas encore lié. Choisissez ce versement."
+  "errors.ROYALTY_PAYOUT_MISMATCH": "La redevance doit être liée à un versement de la plateforme confirmé, du même événement, du même montant et pas encore lié. Choisissez ce versement.",
+  "errors.TOPUP_BELOW_MINIMUM": "Ce premier crédit est trop faible : il doit couvrir les frais d'activation et la caution. Augmentez le montant au minimum indiqué."
 }

@@ -39,6 +39,8 @@ export type AuditAction =
   // Mission bracelets-nfc
   | 'TAG_KEY_CREATED'
   | 'TAG_KEY_KMS_DISABLED'
+  | 'TAG_KEY_KMS_DELETION_SCHEDULED'
+  | 'TAG_KEY_KMS_DELETION_DEFERRED'
   | 'TAG_DEK_ROTATED'
   | 'TAG_DEK_REENCRYPTED'
   | 'TAG_KEY_RETIRED'
@@ -196,6 +198,8 @@ export type AuditAction =
   | 'OPERATOR_SMS_ACCOUNT_ACTIVATED'
   | 'OPERATOR_SMS_ACCOUNT_DEACTIVATED'
   | 'OPERATOR_SMS_TEST_SENT'
+  // Mission AL (lot WP13) : autorisation des comptes SMS des prestataires (ADR-434)
+  | 'PLATFORM_SMS_POLICY_CHANGED'
   | 'AUDIT_READ_BY_PLATFORM'
   | 'CASHIER_ACCESS_CODE_ISSUED'
   // Mission K (WP08) : lecture nominative d'un profil ou de sa photo par un tiers (identifiants seuls)
@@ -216,6 +220,8 @@ export type AuditAction =
   | 'VENDOR_ACTIVATED'
   | 'VENDOR_PIN_CHANGED'
   | 'VENDOR_UNLOCKED'
+  // Mission AL (WP10) : points de vente d'un vendeur (identifiants seuls).
+  | 'VENDOR_POS_ACCESS_CHANGED'
   | 'APPROVAL_TOKEN_ISSUED';
 
 /** Qui agit, avec quel rôle, d'où, pour quelle requête (voir `auditContext`). */

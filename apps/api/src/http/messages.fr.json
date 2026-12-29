@@ -482,5 +482,9 @@
   "ROYALTY_PAYOUT_MISMATCH": {
     "title": "Versement lié incorrect",
     "detail": "La redevance exige un versement confirmé du même événement et du même montant, non déjà lié."
+  },
+  "TOPUP_BELOW_MINIMUM": {
+    "title": "Premier crédit insuffisant",
+    "detail": "Ce crédit ne couvre pas les frais d'activation et la caution : augmentez le montant au minimum indiqué."
   }
 }

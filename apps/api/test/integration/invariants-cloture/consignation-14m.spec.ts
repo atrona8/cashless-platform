@@ -121,6 +121,9 @@ describe('consignation de la mission 14m', () => {
       'sms-account.dto.ts',
       'sms-account.repository.ts',
       'sms-account.service.ts',
+      // Mission AL, WP13 (ADR-434) : le réglage de la plateforme ; toujours aucun adaptateur réel.
+      'sms-policy.controller.ts',
+      'sms-policy.service.ts',
       'sms-sender.port.ts',
       'sms-vault.ts',
       'sms.module.ts',
@@ -139,12 +142,25 @@ describe('consignation de la mission 14m', () => {
   it('OP-N314 : le secret SMS n’est relu que par l’essai, le droit de table de la plateforme ne s’élargit pas', () => {
     const repo = read('apps/api/src/operator-settings/sms/sms-account.repository.ts');
     // Une seule requête relit le secret scellé (l'essai, sous verrou de ligne) ; les lectures n'ont que `secret_set`.
-    expect(repo.match(/SELECT provider, sender_id, secret_sealed,/g)).toHaveLength(1);
-    expect(repo).toMatch(/secret_sealed IS NOT NULL\) AS secret_set/);
+    // Mission AL (ADR-434) : une seule lecture, par deux voies exclusives (plateforme : colonne ; prestataire : fonction
+    // bornée à son compte, car le rôle applicatif n'a aucune lecture de la colonne).
+    expect(repo.match(/secret_sealed AS sealed FROM operator_sms_account/g)).toHaveLength(1);
+    expect(repo.match(/operator_sms_secret_for_test\(\)/g)).toHaveLength(1);
+    expect(repo.match(/sealedForTest\(/g)).toHaveLength(1);
+    // `secret_set` vient de `secret_set_at` (lié au secret par contrainte) : les colonnes lues ne nomment pas le secret.
+    expect(repo).toMatch(/\(secret_set_at IS NOT NULL\) AS secret_set/);
+    expect(repo.match(/const READ_COLUMNS = `([^`]*)`/)![1]).not.toContain('secret_sealed');
     const roles = read('packages/ledger-sql/post-roles.sql');
     expect(roles).toContain('GRANT SELECT, INSERT ON operator_sms_account TO cashless_platform;');
     expect(roles).not.toMatch(/GRANT[^;]*DELETE[^;]*ON operator_sms_account/);
-    expect(roles).not.toMatch(/GRANT[^;]*ON operator_sms_account TO cashless_(?!platform\b)/);
+    // ADR-434 : le rôle applicatif reçoit des droits par colonne, jamais un droit de table ni la lecture du secret.
+    expect(roles).not.toMatch(/GRANT[^;]*ON operator_sms_account TO cashless_(?!platform\b|app\b)/);
+    const app = [...roles.matchAll(/GRANT[^;]*ON operator_sms_account TO cashless_app;/g)].map(
+      (m) => m[0],
+    );
+    expect(app.map((grant) => grant.split(/\s/, 2)[1])).toEqual(['SELECT', 'INSERT', 'UPDATE']);
+    expect(app.every((grant) => grant.includes('('))).toBe(true);
+    expect(app[0]).not.toContain('secret_sealed');
     // L'essai envoie sous le verrou (même transaction) ; `SmsVaultError` n'est pas rattrapé : 500 générique.
     const service = read('apps/api/src/operator-settings/sms/sms-account.service.ts');
     const test = service.slice(service.indexOf('async test('));

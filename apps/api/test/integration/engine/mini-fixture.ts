@@ -21,6 +21,7 @@ export interface MiniFixture {
   wallet1: string;
   wallet2: string;
   mediaId: string;
+  commissionRuleId: string;
   draftEventId: string;
   draftLedgerId: string;
   config: ResolvedConfig;
@@ -47,6 +48,7 @@ export async function createMiniFixture(): Promise<MiniFixture> {
     wallet1: randomUUID(),
     wallet2: randomUUID(),
     mediaId: randomUUID(),
+    commissionRuleId: randomUUID(),
     draftEventId: randomUUID(),
     draftLedgerId: '',
   };
@@ -90,6 +92,14 @@ export async function createMiniFixture(): Promise<MiniFixture> {
        VALUES ($1, $2, $3, $4, 'EXTERNAL', $4)`,
       [f.participationId, f.operatorId, f.eventId, f.merchantId],
     );
+    // La règle de la commission : toute ligne de frais la nomme (migration 0152).
+    await q(
+      `INSERT INTO fee_rule (id, operator_id, scope_type, scope_id, payer_purpose,
+                             beneficiary_purpose, basis, rate_bps, trigger, valid_from)
+       VALUES ($1, $2, 'PARTICIPATION', $3, 'MERCHANT', 'ORG_COM', 'SALE_AMOUNT', 1200,
+               'REALTIME', '2026-01-01')`,
+      [f.commissionRuleId, f.operatorId, f.participationId],
+    );
     await q(`INSERT INTO wallet (id, operator_id, ledger_id) VALUES ($1, $3, $4), ($2, $3, $4)`, [
       f.wallet1,
       f.wallet2,
@@ -126,10 +136,10 @@ export async function createMiniFixture(): Promise<MiniFixture> {
     }
     await addPspAccount(db, f.ledgerId, 'WAVE');
 
-    await q(
-      `INSERT INTO tag_key (operator_id, key_index, kms_key_ref) VALUES ($1, 1, 'arn:test:moteur')`,
-      [f.operatorId],
-    );
+    await q(`INSERT INTO tag_key (operator_id, key_index, kms_key_ref) VALUES ($1, 1, $2)`, [
+      f.operatorId,
+      `arn:test:moteur:${f.operatorId}`,
+    ]);
     await q(
       `INSERT INTO media_batch (id, operator_id, organizer_id, event_id, kind, quantity, key_index, status, deposit_amount, deposit_mode)
        VALUES ($1, $2, $3, $4, 'PUBLIC', 10, 1, 'ACTIVE', 500, 'SEPARATE')`,
@@ -151,7 +161,7 @@ export async function createMiniFixture(): Promise<MiniFixture> {
   const config: ResolvedConfig = {
     parties: { platformId: randomUUID(), operatorId: f.operatorId, organizerId: f.organizerId },
     taxBps: 1800n,
-    commissions: { [f.participationId]: { rateBps: 1200n } },
+    commissions: { [f.participationId]: { id: f.commissionRuleId, rateBps: 1200n } },
     pspFees: {},
     pspFeeBearer: 'ORGANIZER',
     activationFee: {},

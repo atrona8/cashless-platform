@@ -25,6 +25,7 @@ import { MISSION_14I_OPERATIONS } from '../../support/mission-14i-operations';
 import { MISSION_14K_CONTRACT_OPERATIONS } from '../../support/mission-14k-operations';
 import { MISSION_14M_CONTRACT_OPERATIONS } from '../../support/mission-14m-operations';
 import { MISSION_14O_OPERATIONS } from '../../support/mission-14o-operations';
+import { MISSION_AL_SERVED_OPERATIONS } from '../../support/mission-al-operations';
 import { MISSION_MU_OPERATIONS } from '../../support/mission-mu-operations';
 import { MISSION_RS_OPERATIONS } from '../../support/mission-rs-operations';
 import { MISSION_AU_MERCHANT_ADMINS_OPERATIONS } from '../../support/mission-au-merchant-admins-operations';
@@ -60,7 +61,7 @@ type MissionProcess = (typeof PROCESSES)[number];
 /** Processus démarrés : une opération est absente de chacun de ceux qui ne la servent pas. */
 const ALL_PROCESSES = [...PROCESSES, 'tag-check', 'key-admin'] as const;
 type AnyProcess = (typeof ALL_PROCESSES)[number];
-type Method = 'get' | 'post' | 'patch';
+type Method = 'get' | 'post' | 'patch' | 'put';
 
 interface Route {
   method: Method;
@@ -100,6 +101,8 @@ function missionRoutes(): Route[] {
       .filter((method) => !MISSION_14O_OPERATIONS.includes(operations[method]!.operationId!))
       // Mission RS : huit opérations du personnel, liste figée ; cas `mission-rs.cases.ts`.
       .filter((method) => !MISSION_RS_OPERATIONS.includes(operations[method]!.operationId!))
+      // Mission AL : opérations servies, liste figée ; cas `mission-al.cases.ts`.
+      .filter((method) => !MISSION_AL_SERVED_OPERATIONS.includes(operations[method]!.operationId!))
       // Mission MU : virement PSP, liste figée ; cas `mission-mu.cases.ts`.
       .filter((method) => !MISSION_MU_OPERATIONS.includes(operations[method]!.operationId!))
       // Mission K : 23 opérations (profil), liste figée ; preuves dédiées (`profile.cases.ts`).
@@ -169,6 +172,7 @@ describe('balayage d’isolation des routes des bracelets (NFR-004, SC-005)', ()
   let saleA: string; // vente (PURCHASE) du terminal de A, cible de getPayment
   let tokenA: string; // jeton connu et valide de la demande de A
   let requestA: string; // demande de paiement QR du terminal de A, cible des routes de WP13
+  let vendorA: string; // vendeur de A, cible de setVendorPosAccess (mission AL, WP10)
   // Prestataire B : ses personnes, son événement, son terminal, une lecture de son propre
   // bracelet.
   let eventB: string;
@@ -399,6 +403,8 @@ describe('balayage d’isolation des routes des bracelets (NFR-004, SC-005)', ()
       body: () => personalizationBody(batchA, createChip(), createStation()),
     },
     associateClaimCode: { who: 'staff', body: () => ({ claim_code: codeFree }) },
+    // ----- public : vendeurs (mission AL, WP10) -----
+    setVendorPosAccess: { who: 'staff', body: () => ({ access: 'ALL' }) },
   };
 
   beforeAll(async () => {
@@ -565,6 +571,18 @@ describe('balayage d’isolation des routes des bracelets (NFR-004, SC-005)', ()
       ),
     );
 
+    // Vendeur de A (mission AL, WP10).
+    vendorA = await withOwner(async (db) => {
+      const posA = await seedPos(db, { operatorId: w.ops.a, eventId: w.ids.eventA });
+      return seedVendor(db, {
+        operatorId: w.ops.a,
+        merchantId: posA.merchantId,
+        actorId: w.operatorAdminA.userId,
+        displayName: 'Vendeur de A',
+        pinHash: '$argon2id$v=19$m=19456,t=2,p=1$c2VsZWN0$aXNvbGF0aW9uLWJ1dC1ub3QtYS1yZWFsLWhhc2g',
+      });
+    });
+
     // Demande de paiement QR de A (ligne seule, jeton inconnu de tous : cible de getPaymentRequest, payPaymentRequest
     // et cancelPaymentRequest).
     requestA = randomUUID();
@@ -620,7 +638,8 @@ describe('balayage d’isolation des routes des bracelets (NFR-004, SC-005)', ()
       .replace('{job_id}', jobA)
       .replace('{transaction_id}', saleA)
       .replace('{ledger_id}', w.ids.ledgerA)
-      .replace('{payment_request_id}', requestA)}${
+      .replace('{payment_request_id}', requestA)
+      .replace('{vendor_id}', vendorA)}${
       route.operationId === 'getOperatorPayoutJustification' ? `?payout_id=${randomUUID()}` : ''
     }`;
 
@@ -753,9 +772,9 @@ describe('balayage d’isolation des routes des bracelets (NFR-004, SC-005)', ()
       return rows[0] as Record<string, unknown>;
     });
 
-  it('le contrat déclare les 50 opérations (46, plus les trois routes de la mission J et getOperatorDeskDebt, ADR-350), chacune a un cas, aucun cas n’est orphelin', () => {
-    expect(routes).toHaveLength(50);
-    expect(new Set(routes.map((route) => route.operationId)).size).toBe(50);
+  it('le contrat déclare les 51 opérations (46, plus les trois routes de la mission J, getOperatorDeskDebt, ADR-350, et setVendorPosAccess, mission AL), chacune a un cas, aucun cas n’est orphelin', () => {
+    expect(routes).toHaveLength(51);
+    expect(new Set(routes.map((route) => route.operationId)).size).toBe(51);
     for (const route of routes) expect(PROCESSES).toContain(route.process);
     expect(
       routes.filter((route) => !(route.operationId in cases)).map((route) => route.operationId),
@@ -766,7 +785,7 @@ describe('balayage d’isolation des routes des bracelets (NFR-004, SC-005)', ()
     // Chaque paramètre de chemin a une valeur dans `url` : aucun `{…}` ne reste dans un
     // appel.
     const known =
-      /\{(operator_id|media_id|batch_id|key_index|job_id|transaction_id|ledger_id|payment_request_id)\}/g;
+      /\{(operator_id|media_id|batch_id|key_index|job_id|transaction_id|ledger_id|payment_request_id|vendor_id)\}/g;
     expect(
       routes.filter((route) => route.path.replace(known, '').includes('{')).map((r) => r.path),
     ).toEqual([]);

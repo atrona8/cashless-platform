@@ -10,9 +10,10 @@
 // le nom du commerçant s'ajoute quand la transaction n'en concerne qu'un.
 import { Injectable } from '@nestjs/common';
 import { AuditService, type AuditContext } from '../audit/audit.service';
-import { Csv, type CsvColumn } from '../common/csv';
+import type { CsvColumn } from '../common/csv';
 import type { TxClient } from '../db/tenant-tx';
 import { ProblemException } from '../errors/problem';
+import { mergeSorted, writeCsvInChunks } from './chunked-csv';
 import { amountJson } from '../closing/closing-steps.dto';
 import { categoryOf } from './statement-categories';
 import type { PartyKind } from './party-statement-scope';
@@ -60,6 +61,8 @@ interface LineRow {
   fee: boolean;
   amount: string;
   counterparty: string | null;
+  /** Signe du net dû au commerçant si la ligne vient d'une compensation (ADR-444), sinon `null`. */
+  compensation: number | null;
 }
 
 const CSV_COLUMNS: readonly CsvColumn[] = [
@@ -98,6 +101,86 @@ export function parseCursor(raw: string | undefined): Cursor | null {
 const encodeCursor = (row: LineRow): string =>
   Buffer.from(JSON.stringify({ i: row.posting_id })).toString('base64url');
 
+/** Relevé du commerçant : libellé d'une compensation selon le signe de son net (ADR-444). */
+export const COMPENSATION_LABEL = 'Compensation après versement, à payer hors système';
+const COMPENSATION_NIL_LABEL = 'Compensation après versement, rien à payer';
+const COMPENSATION_OWED_LABEL =
+  'Compensation après versement, net dû par le commerçant hors système';
+/** Autres parties : catégorie ordinaire, aucun ordre de paiement. */
+const COMPENSATION_MENTION = ' (compensation, sans ordre de paiement)';
+
+function compensationLabel(sign: number): string {
+  if (sign > 0) return COMPENSATION_LABEL;
+  return sign === 0 ? COMPENSATION_NIL_LABEL : COMPENSATION_OWED_LABEL;
+}
+
+/**
+ * Une ligne d'annulation prend la nature (commission ou non) de la ligne qu'elle annule (SPEC §5.3,
+ * inverse exact) : l'API ne recopie pas `fee_rule_id`, la passerelle si, et la lecture ignore celui
+ * de l'annulation. La base garantit les comptes et les montants, pas l'ordre : parmi les lignes d'un
+ * même compte et d'un même montant, les n premières (`line_no`) sont les commissions, n étant leur
+ * nombre sur la vente. Ces lignes ne diffèrent que par leur rang : les montants par catégorie sont
+ * exacts. `r` est l'écriture annulée, `v` celle que `r` annulait (annulation d'une annulation : la
+ * vente est alors `v`, de même signe). Au-delà, aucune route ne le permet (seule une vente
+ * s'annule) : pas de récursion. Deux sous-requêtes et non un `coalesce` : sous la RLS, seule une
+ * égalité directe atteint l'index de l'écriture, sinon tout le compte est relu à chaque ligne. Seul
+ * un compte de commerçant lit la nature (`$1`). `OFFSET 0` : la nature est calculée une fois par
+ * ligne, pas recopiée dans le filtre et dans la colonne.
+ */
+const FEE_SQL = `CASE WHEN t.type::text = 'REVERSAL' AND $1::text = 'MERCHANT' THEN
+  (SELECT count(*) FROM posting s
+    WHERE s.transaction_id = p.transaction_id AND s.line_no <= p.line_no
+      AND s.account_id = p.account_id AND s.amount = p.amount)
+  <= (SELECT count(*) FROM posting x
+       WHERE x.transaction_id = r.id AND v.id IS NULL AND x.fee_rule_id IS NOT NULL
+         AND x.account_id = p.account_id AND x.amount = -p.amount)
+   + (SELECT count(*) FROM posting y
+       WHERE y.transaction_id = v.id AND y.fee_rule_id IS NOT NULL
+         AND y.account_id = p.account_id AND y.amount = p.amount)
+  ELSE p.fee_rule_id IS NOT NULL END`;
+
+/** Lignes d'un compte après `$3`, dans l'ordre d'écriture ; `$6` nul : toutes. */
+const LINES_SQL = `SELECT p.id::text AS posting_id, p.transaction_id, t.occurred_at, t.type::text AS type,
+        $1::text AS purpose, n.fee, (-p.amount)::text AS amount,
+        NULL::text AS counterparty,
+        (SELECT sign(c.merchant_amount)::int FROM anomaly_resolution_compensation c
+          WHERE c.transaction_id = p.transaction_id) AS compensation
+   FROM posting p
+   JOIN journal_transaction t ON t.id = p.transaction_id AND t.ledger_id = p.ledger_id
+   LEFT JOIN journal_transaction r ON r.id = t.reverses_id
+   LEFT JOIN journal_transaction v ON v.id = r.reverses_id
+  CROSS JOIN LATERAL (SELECT ${FEE_SQL} AS fee OFFSET 0) n
+  WHERE p.account_id = $2 AND p.id > $3::bigint AND ($4::boolean IS NOT TRUE OR t.event_id = $5)
+    AND ($7::boolean IS NOT TRUE OR (NOT n.fee AND t.type::text IN ('PURCHASE', 'REVERSAL')))
+  ORDER BY p.id LIMIT $6::bigint`;
+
+const linesValues = (
+  account: PartyAccount,
+  event: StatementEventRow,
+  after: Cursor | null,
+  limit: number | null,
+): unknown[] => [
+  account.purpose,
+  account.id,
+  after?.i ?? '0',
+  account.org_scope,
+  event.id,
+  limit,
+  account.sales_only === true,
+];
+
+/** La compilation à la volée coûtait plus d'une seconde sur 66 000 lignes, sans rien accélérer. */
+const NO_JIT_SQL = 'SET LOCAL jit = off';
+
+/** Lignes rendues par un curseur à la fois : le pilote ne décode jamais tout le relevé d'un bloc. */
+export const CSV_FETCH_ROWS = 2000;
+
+/** `posting.id` en texte, entier positif sans zéro de tête : la plus courte est la plus petite. */
+const writtenBefore = (a: LineRow, b: LineRow): boolean =>
+  a.posting_id.length === b.posting_id.length
+    ? a.posting_id < b.posting_id
+    : a.posting_id.length < b.posting_id.length;
+
 @Injectable()
 export class PartyStatementService {
   constructor(private readonly audit: AuditService) {}
@@ -120,7 +203,7 @@ export class PartyStatementService {
     return rowCount === 1;
   }
 
-  private async accounts(
+  async accounts(
     client: TxClient,
     kind: PartyKind,
     event: StatementEventRow,
@@ -185,26 +268,11 @@ export class PartyStatementService {
     limit: number | null,
   ): Promise<LineRow[]> {
     const merged: LineRow[] = [];
+    await client.query(NO_JIT_SQL);
     for (const account of await this.accounts(client, kind, event, partyId)) {
       const { rows } = await client.query<LineRow>(
-        `SELECT p.id::text AS posting_id, p.transaction_id, t.occurred_at, t.type::text AS type,
-                $1::text AS purpose, (p.fee_rule_id IS NOT NULL) AS fee, (-p.amount)::text AS amount,
-                NULL::text AS counterparty
-           FROM posting p
-           JOIN journal_transaction t ON t.id = p.transaction_id AND t.ledger_id = p.ledger_id
-          WHERE p.account_id = $2 AND p.id > $3::bigint AND ($4::boolean IS NOT TRUE OR t.event_id = $5)
-            AND ($7::boolean IS NOT TRUE
-                 OR (p.fee_rule_id IS NULL AND t.type::text IN ('PURCHASE', 'REVERSAL')))
-          ORDER BY p.id LIMIT $6::bigint`,
-        [
-          account.purpose,
-          account.id,
-          after?.i ?? '0',
-          account.org_scope,
-          event.id,
-          limit,
-          account.sales_only === true,
-        ],
+        LINES_SQL,
+        linesValues(account, event, after, limit),
       );
       merged.push(...rows);
     }
@@ -232,7 +300,14 @@ export class PartyStatementService {
   }
 
   private label(kind: PartyKind, row: LineRow): string {
-    const category = categoryOf(kind, { purpose: row.purpose, type: row.type, fee: row.fee });
+    let category: string;
+    // Justificatif (ADR-444) : seul le commerçant est réglé hors du système.
+    if (row.compensation !== null && kind === 'MERCHANT') {
+      category = compensationLabel(row.compensation);
+    } else {
+      category = categoryOf(kind, { purpose: row.purpose, type: row.type, fee: row.fee });
+      if (row.compensation !== null) category += COMPENSATION_MENTION;
+    }
     return row.counterparty ? `${category} — ${row.counterparty}` : category;
   }
 
@@ -269,26 +344,56 @@ export class PartyStatementService {
     };
   }
 
-  /** CSV complet (toutes les lignes) avec le solde courant ; mêmes montants que le JSON. */
-  async csv(
+  /**
+   * Toutes les lignes, pour le CSV : une suite triée par compte, lue par curseur (l'instantané du
+   * curseur : ni trou ni doublon). La mise en forme (`formatCsv`) se fait ensuite, sans connexion.
+   */
+  async csvRows(
     client: TxClient,
     kind: PartyKind,
     event: StatementEventRow,
     partyId: string | null,
-  ): Promise<{ text: string; lines: number }> {
-    const rows = await this.lines(client, kind, event, partyId, null, null);
+    fetchRows: number = CSV_FETCH_ROWS,
+  ): Promise<LineRow[][]> {
+    const runs: LineRow[][] = [];
+    await client.query(NO_JIT_SQL);
+    for (const account of await this.accounts(client, kind, event, partyId)) {
+      await client.query(
+        `DECLARE statement_lines NO SCROLL CURSOR FOR ${LINES_SQL}`,
+        linesValues(account, event, null, null),
+      );
+      const run: LineRow[] = [];
+      for (;;) {
+        const { rows } = await client.query<LineRow>(`FETCH ${fetchRows} FROM statement_lines`);
+        if (kind !== 'MERCHANT') await this.counterparties(client, rows);
+        run.push(...rows);
+        if (rows.length < fetchRows) break;
+      }
+      await client.query('CLOSE statement_lines');
+      runs.push(run);
+    }
+    return runs;
+  }
+
+  /** CSV complet avec le solde courant ; mêmes montants que le JSON. */
+  async formatCsv(kind: PartyKind, runs: LineRow[][]): Promise<{ text: string; lines: number }> {
+    const rows = await mergeSorted(runs, writtenBefore);
     let balance = 0n;
-    const out = rows.map((row) => {
-      balance += BigInt(row.amount);
-      return {
-        occurred_at: row.occurred_at.toISOString(),
-        type: row.type,
-        label: this.label(kind, row),
-        amount: amountJson(BigInt(row.amount)),
-        balance: amountJson(balance),
-      };
-    });
-    return { text: Csv.write(out, CSV_COLUMNS), lines: out.length };
+    const text = await writeCsvInChunks(
+      rows,
+      (row) => {
+        balance += BigInt(row.amount);
+        return {
+          occurred_at: row.occurred_at.toISOString(),
+          type: row.type,
+          label: this.label(kind, row),
+          amount: amountJson(BigInt(row.amount)),
+          balance: amountJson(balance),
+        };
+      },
+      CSV_COLUMNS,
+    );
+    return { text, lines: rows.length };
   }
 
   /** Trace d'un relevé exporté en CSV (FR-024) : auteur, partie, événement, nombre de lignes ; aucun montant. */
@@ -299,6 +404,7 @@ export class PartyStatementService {
     kind: PartyKind,
     partyId: string | null,
     lines: number,
+    view?: 'ARTICLES',
   ): Promise<void> {
     return this.audit.record(client, {
       ...audit,
@@ -306,7 +412,7 @@ export class PartyStatementService {
       action: 'PARTY_STATEMENT_EXPORTED',
       objectType: 'event',
       objectId: event.id,
-      after: { party_kind: kind, party_id: partyId, lines },
+      after: { party_kind: kind, party_id: partyId, lines, ...(view ? { view } : {}) },
     });
   }
 }

@@ -61,6 +61,17 @@ for a in accounts:
 # comptes « chauds » comme en production : commissions, taxes, créances PSP
 out.append("UPDATE account SET hot = true WHERE code IN "
            "('L-ORG-COM','L-ORG-TVA','A-PSP-WAVE','A-PSP-OM','A-PSP-CARTE');")
+# Règles de frais des lignes du scénario (0152 : toute ligne de frais garde sa règle). Montage :
+# les montants viennent du scénario, les règles ne les calculent pas.
+FEE_RULES = {pair: f"7f000000-0000-0000-0000-00000000a{n:03d}" for n, pair in enumerate((
+    ("PURCHASE", "ORG_COM"), ("TOPUP", "ORG_FPSP"), ("ACTIVATION_FEE", "ORG_FFEST"),
+    ("OPERATOR_FEE", "ORG_FPREST"), ("PLATFORM_FEE", "PLT_REDEV")), start=1)}
+for (tx_type, purpose), rule_id in FEE_RULES.items():
+    out.append(f"INSERT INTO fee_rule (id, operator_id, scope_type, scope_id, payer_purpose, "
+               f"beneficiary_purpose, basis, trigger, valid_from) "
+               f"VALUES ('{rule_id}','{op}','EVENT',"
+               f"'{EVENT}','{tx_type}','{purpose}','FIXED','CLOSING','2026-01-01');")
+PURPOSES = {a["code"]: a["purpose"] for a in accounts}
 # Deux personnes du prestataire (écritures BACKOFFICE, lot), deux de la plateforme (versements).
 for uid, opcol in ((USER1, f"'{op}'"), (USER2, f"'{op}'"), (ADM1, "NULL"), (ADM2, "NULL")):
     out.append(f"INSERT INTO app_user (id, operator_id, issuer, subject, email, display_name) "
@@ -72,8 +83,11 @@ for uid in (ADM1, ADM2):
 out.append("CREATE TEMP TABLE sc_payout (key text PRIMARY KEY, payout_id uuid NOT NULL);")
 
 def post_sql(tx):
+    def rule(line):
+        rule_id = FEE_RULES.get((tx["type"], PURPOSES[line["account"]]))
+        return {"fee_rule_id": rule_id} if rule_id else {}
     lines = json.dumps([{"account_id": "@" + l["account"], "amount": l["amount"],
-                         "memo": l["memo"]} for l in tx["lines"]], ensure_ascii=False)
+                         "memo": l["memo"], **rule(l)} for l in tx["lines"]], ensure_ascii=False)
     # les codes sont remplacés par les identifiants au moment de l'appel
     lines_expr = (f"(SELECT jsonb_agg(jsonb_set(e, '{{account_id}}', to_jsonb((SELECT id::text "
                   f"FROM account WHERE ledger_id = '{LEDGER}' AND code = substr(e->>'account_id', "

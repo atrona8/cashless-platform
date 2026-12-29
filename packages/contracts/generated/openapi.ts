@@ -508,8 +508,10 @@ export type paths = {
          *     `event.activation_modes` (sinon `422 ACTIVATION_MODE_NOT_ALLOWED`). Si `wallet_id` est absent, un
          *     portefeuille anonyme est créé dans le grand livre de l'événement (refusé si
          *     `identity_mode = ACCOUNT_REQUIRED` sans `customer_id`). Si le lot prévoit une caution, elle est
-         *     encaissée par `take_deposit` : mode `FROM_BALANCE` (prélevée sur le solde, peut rester `DUE`) ou
-         *     `SEPARATE` (payée à part : `deposit_payment.method` obligatoire). Idempotency-Key = `serial:seq`.
+         *     encaissée par `take_deposit`, mode `SEPARATE` (payée à part : `deposit_payment.method` obligatoire). En
+         *     mode `FROM_BALANCE`, la caution et les frais d'activation ne sont pris à l'activation que si le solde
+         *     payé du portefeuille couvre les deux ; sinon le premier crédit payé les prend, et aucune caution `DUE`
+         *     n'est créée (ADR-441). Idempotency-Key = `serial:seq`.
          *     Pendant `EDGE` (passerelle), servie seulement sans frais d'activation prélevés sur le solde et, si le lot
          *     prévoit une caution, en mode `SEPARATE` espèces ; sinon `409 DEBIT_AUTHORITY_EDGE` (ADR-52,
          *     sync_protocol.md §9.6).
@@ -900,6 +902,29 @@ export type paths = {
          *     lève). Une ligne d'audit. Rôles : comme `createVendor`. Autre périmètre : `404`.
          */
         post: operations["setVendorStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vendors/{vendor_id}/pos-access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Habiliter un vendeur par point de vente
+         * @description Remplace la liste entière des points de vente où le vendeur peut vendre : `ALL` (tous ceux du commerçant)
+         *     ou `SELECTED` avec 1 à 100 points de vente. Un point de vente d'un autre commerçant :
+         *     `422 VALIDATION_FAILED`. Un vendeur non habilité reçoit `403 VENDOR_NOT_ALLOWED` sur les opérations de
+         *     vente. Rôles : comme `createVendor`. Autre périmètre : `404`. Une ligne d'audit.
+         */
+        put: operations["setVendorPosAccess"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1809,10 +1834,39 @@ export type paths = {
          * @description Valeurs en vigueur de l'identité et des SMS de la plateforme : émetteur des jetons, nombre d'essais de PIN,
          *     durée maximale et usage unique des jetons d'approbation, signataire des jetons de terminal, chaîne des
          *     fournisseurs de SMS. Réservé à `PLATFORM_ADMIN`. Liste fermée : aucune clé, aucun mot de passe, aucun jeton ;
-         *     `per_operator_sms_account` vaut toujours `false` (le compte SMS par prestataire n'existe pas).
+         *     `per_operator_sms_account` vaut `true` quand la plateforme autorise les comptes SMS des prestataires
+         *     (`setPlatformSmsPolicy`, `OPERATOR_CHOICE`).
          */
         get: operations["getPlatformIdentitySettings"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/platform/sms-policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lire le réglage des comptes SMS des prestataires
+         * @description Dit si les prestataires peuvent régler leur propre compte SMS (ADR-434). `PLATFORM_ONLY` par défaut.
+         *     Réservé à `PLATFORM_ADMIN`. Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`,
+         *     avant tout effet.
+         */
+        get: operations["getPlatformSmsPolicy"];
+        /**
+         * Autoriser ou retirer les comptes SMS des prestataires
+         * @description `OPERATOR_CHOICE` : chaque prestataire peut régler son compte. `PLATFORM_ONLY` : ses SMS partent par la
+         *     plateforme (ADR-434). Réservé à `PLATFORM_ADMIN`. Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`,
+         *     avant tout effet. Journalisé.
+         */
+        put: operations["setPlatformSmsPolicy"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2840,7 +2894,7 @@ export type paths = {
          * Créer un QR commerçant (MERCHANT_QR)
          * @description Le terminal (souvent iOS, sans NFC) crée une `payment_request` `MERCHANT_QR` et affiche `qr_payload`.
          *     Le jeton (128 bits, aléatoire) n'est stocké que haché (`nonce_hash = sha256(token)`) ; durée de vie
-         *     60 s par défaut. Toujours en ligne : jamais de QR hors ligne. Idempotency-Key = `serial:seq` ; la
+         *     60 s, toujours. Toujours en ligne : jamais de QR hors ligne. Idempotency-Key = `serial:seq` ; la
          *     vente résultante reprend cette clé. `<serial>` doit être celui du terminal authentifié (sinon
          *     `422 VALIDATION_FAILED`, rien n'est écrit) ; chaque réponse finale est enregistrée dans le registre des
          *     numéros du terminal.
@@ -5731,8 +5785,34 @@ export type paths = {
          *     paginé en JSON ou en `text/csv` (`format=csv`). `party_id` désigne le commerçant ou l'organisateur ; il est omis pour le
          *     prestataire et la plateforme. Rôles : `MERCHANT_ADMIN` (son commerçant seulement), `ORGANIZER_ADMIN`, `OPERATOR_ADMIN`,
          *     `PLATFORM_ADMIN`, selon `party_kind` et `party_id` (sinon `403`).
+         *     En CSV, le calcul attend son tour au plus 10 s, puis `503` avec `Retry-After` : réessayer après ce délai (ADR-446).
          */
         get: operations["getPartyStatement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/operators/{operator_id}/events/{event_id}/statements/merchant-articles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Relevé d'un commerçant par article et par taux
+         * @description Ventes, annulations et total d'un commerçant pour un événement, par article et par taux de taxe, en JSON ou en
+         *     `text/csv` (`format=csv`). Mêmes lecteurs que `getPartyStatement` pour un commerçant : `MERCHANT_ADMIN` (son
+         *     commerçant seulement), `ORGANIZER_ADMIN`, `OPERATOR_ADMIN` (sinon `403`). Les ventes sans
+         *     détail d'article sont comptées à part, sur une ligne où `item_id` est `null`. La taxe est extraite de chaque
+         *     ligne de vente (ADR-445) : `net_tax_amount` et `net_amount_excl_tax` portent sur le net. Lecture seule.
+         *     Le calcul attend son tour au plus 10 s, puis `503` avec `Retry-After` : réessayer après ce délai (ADR-446).
+         */
+        get: operations["getMerchantArticleStatement"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5919,6 +5999,34 @@ export type paths = {
          *     inconnue, hors de la portée ou d'un autre prestataire : `404`.
          */
         post: operations["classifyAnomaly"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/anomalies/{anomaly_id}/resolution/approval-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Demander la résolution d'une anomalie (deux personnes)
+         * @description Demande l'écriture qui solde une anomalie (ADR-433). Types admis : `OFFLINE_SHORTFALL` (action
+         *     `ANOMALY_RESOLUTION`), `LATE_OFFLINE_SYNC` et `NON_COMPLIANT_OPERATION` (action `ADJUSTMENT`) ; tout autre
+         *     type : `422 VALIDATION_FAILED`. Le corps ne porte aucun montant. L'appel crée une demande `PENDING` et répond
+         *     `202` : rien n'est écrit. Le montant et les parties débitées, calculés par le serveur, sont dans la charge de
+         *     la demande (`amount`, `debits`, forme d'`AnomalyResolution`). Un autre `OPERATOR_ADMIN` l'approuve
+         *     (`approveApprovalRequest`) : l'auteur reçoit `403 FORBIDDEN` et la demande reste `PENDING`. Anomalie déjà
+         *     traitée ou demande déjà en cours : `409 CONFLICT_STATE`. Anomalie inconnue, hors de la portée ou d'un autre
+         *     prestataire : `404`. L'auteur et le valideur doivent tous deux s'être reconnectés (`auth_time` de moins de
+         *     300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet.
+         */
+        post: operations["requestAnomalyResolution"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6243,9 +6351,11 @@ export type paths = {
         };
         /**
          * Consulter le compte SMS d'un prestataire
-         * @description Compte SMS réglé par la plateforme pour un prestataire (PLT-09, ADR-336). Le secret n'est JAMAIS rendu : `secret_set`
-         *     et `secret_set_at` disent seulement s'il est enregistré. Rien de réglé : `200` avec `configured: false`. Rôle :
-         *     `PLATFORM_ADMIN` seul ; prestataire inconnu : `404`.
+         * @description Compte SMS d'un prestataire (PLT-09, ADR-336, ADR-434). Le secret n'est JAMAIS rendu : `secret_set`
+         *     et `secret_set_at` disent seulement s'il est enregistré. Rien de réglé : `200` avec `configured: false`. Rôles :
+         *     `PLATFORM_ADMIN` ; `OPERATOR_ADMIN` sur son propre prestataire, seulement si la plateforme
+         *     l'autorise (`OPERATOR_CHOICE`, sinon `403 FORBIDDEN`).
+         *     Prestataire inconnu : `404`.
          */
         get: operations["getOperatorSmsAccount"];
         /**
@@ -6254,7 +6364,9 @@ export type paths = {
          *     (`sender_id`) et secret facultatif (absent : le secret déjà enregistré est conservé). Le secret est scellé avant son
          *     stockage et n'apparaît dans aucune réponse, aucun journal ni aucune ligne d'audit. Tout changement désactive le compte :
          *     il faut le tester puis l'activer de nouveau. Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet. Journalisé (`OPERATOR_SMS_ACCOUNT_UPDATED`, champs changés nommés,
-         *     jamais le secret). Valeur hors bornes : `422 VALIDATION_FAILED`. Rôle : `PLATFORM_ADMIN` seul.
+         *     jamais le secret). Valeur hors bornes : `422 VALIDATION_FAILED`. Rôle : `PLATFORM_ADMIN` ;
+         *     `OPERATOR_ADMIN` sur son propre prestataire, seulement si la plateforme
+         *     l'autorise (`OPERATOR_CHOICE`, sinon `403 FORBIDDEN`).
          */
         put: operations["setOperatorSmsAccount"];
         post?: never;
@@ -6277,7 +6389,9 @@ export type paths = {
          * @description Active (`active: true`) ou désactive le compte SMS. Activer exige un secret enregistré (`409 SMS_SECRET_MISSING`) et un
          *     essai réussi sur la version courante du compte (`409 SMS_ACCOUNT_NOT_TESTED`). Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet. Journalisé
          *     (`OPERATOR_SMS_ACCOUNT_ACTIVATED` ou `OPERATOR_SMS_ACCOUNT_DEACTIVATED`). Aucun compte réglé : `409 CONFLICT_STATE`.
-         *     Rôle : `PLATFORM_ADMIN` seul.
+         *     Rôle : `PLATFORM_ADMIN` ;
+         *     `OPERATOR_ADMIN` sur son propre prestataire, seulement si la plateforme
+         *     l'autorise (`OPERATOR_CHOICE`, sinon `403 FORBIDDEN`).
          */
         put: operations["setOperatorSmsAccountState"];
         post?: never;
@@ -6302,7 +6416,9 @@ export type paths = {
          *     secret enregistré : `409 SMS_SECRET_MISSING` ; la personne n'a pas de téléphone : `409 RECIPIENT_MISSING`. Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet. Au plus 5
          *     essais par fenêtre de 10 minutes et par prestataire : `429 RATE_LIMITED` (limite tenue en base). Un échec d'envoi n'est
          *     pas une erreur HTTP : `200` avec `ok: false` et un `failure_code` ; le texte d'erreur du fournisseur n'est jamais rendu.
-         *     Le résultat est enregistré comme dernier essai et journalisé (`OPERATOR_SMS_TEST_SENT`). Rôle : `PLATFORM_ADMIN` seul.
+         *     Le résultat est enregistré comme dernier essai et journalisé (`OPERATOR_SMS_TEST_SENT`). Rôle : `PLATFORM_ADMIN` ;
+         *     `OPERATOR_ADMIN` sur son propre prestataire, seulement si la plateforme
+         *     l'autorise (`OPERATOR_CHOICE`, sinon `403 FORBIDDEN`).
          */
         post: operations["testOperatorSmsAccount"];
         delete?: never;
@@ -7309,6 +7425,12 @@ export type components = {
              *     (ajout facultatif, décision 35 du porteur).
              */
             edge_base_url?: string | null;
+            /**
+             * Format: int64
+             * @description `TOPUP_BELOW_MINIMUM` seulement : montant minimal à payer, frais du moyen de paiement compris
+             *     (ADR-441).
+             */
+            minimum_amount?: number;
             errors?: {
                 /** @description JSON Pointer (RFC 6901) vers le champ fautif. */
                 pointer: string;
@@ -7497,6 +7619,8 @@ export type components = {
          *     - `PROFILE_PHOTO_INVALID` (422) : photo de profil au format ou au contenu non reconnu (JPEG ou PNG, 2 Mio).
          *     - `PHONE_UNAVAILABLE` (409, `CL084`) : numéro déjà vérifié par un autre compte du même prestataire ; message
          *       neutre, le titulaire n'est jamais révélé.
+         *     - `TOPUP_BELOW_MINIMUM` (422) : le premier crédit payé ne couvre pas les frais d'activation et la
+         *       caution de mode C ; rien n'est écrit et `minimum_amount` donne le montant minimal (ADR-441).
          *     - `STAFF_PIN_INVALID` (401) : session du caissier refusée ; réponse unique (PIN faux, inconnu, verrouillé,
          *       désactivé, sans rôle sur l'événement du terminal, à activer), sans distinction possible (mission E).
          *     - `ACTIVATION_CODE_INVALID` (401) : code d'activation refusé ; réponse unique pour le caissier et le vendeur
@@ -7526,7 +7650,7 @@ export type components = {
          *       et du même montant, ou déjà liée (mission RS).
          * @enum {string}
          */
-        ProblemCode: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_IN_PROGRESS" | "ENROLLMENT_CODE_INVALID" | "ENROLLMENT_CODE_EXPIRED" | "ATTESTATION_FAILED" | "REFRESH_TOKEN_INVALID" | "DEVICE_SUSPENDED" | "DEVICE_REVOKED" | "DEVICE_NOT_ASSIGNED" | "DEVICE_MODE_NOT_ALLOWED" | "CLOCK_SKEW_TOO_LARGE" | "CURRENCY_MISMATCH" | "AMOUNT_OUT_OF_RANGE" | "INSUFFICIENT_FUNDS" | "WALLET_BLOCKED" | "WALLET_LIMIT_EXCEEDED" | "MONTHLY_TOPUP_LIMIT_EXCEEDED" | "MEDIA_UNKNOWN" | "MEDIA_BLOCKED" | "MEDIA_NOT_ACTIVATED" | "MEDIA_RETIRED" | "MEDIA_REPLACED" | "MEDIA_RELEASED" | "MEDIA_UID_MISMATCH" | "MEDIA_CLONE_SUSPECTED" | "MEDIA_SIGNATURE_MISMATCH" | "MEDIA_SIGNATURE_MISSING" | "MEDIA_STATE_INVALID" | "MEDIA_WRONG_EVENT" | "MEDIA_BATCH_INACTIVE" | "MEDIA_CLAIM_INVALID" | "TAP_EXPIRED" | "TAP_ALREADY_USED" | "TAP_UNUSABLE" | "ACTIVATION_MODE_NOT_ALLOWED" | "ACCOUNT_REQUIRED" | "DEPOSIT_OUTSTANDING" | "BALANCE_OUTSTANDING" | "DEPOSIT_PAYMENT_REQUIRED" | "EVENT_CLOSING" | "LEDGER_LOCKED" | "PERIOD_CLOSED" | "DEBIT_AUTHORITY_EDGE" | "DEBIT_AUTHORITY_MOVING" | "STALE_AUTHORITY_EPOCH" | "HANDOVER_INVALID_STATE" | "EDGE_NOT_CAUGHT_UP" | "REVERSAL_NOT_ALLOWED" | "REVERSAL_WINDOW_EXPIRED" | "ALREADY_REVERSED" | "OFFLINE_NOT_ALLOWED" | "SNAPSHOT_VERSION_UNKNOWN" | "BATCH_IN_PROGRESS" | "BATCH_TOO_LARGE" | "PAYLOAD_TOO_LARGE" | "BATCH_SIGNATURE_INVALID" | "CHAIN_BROKEN" | "SEQ_OUT_OF_ORDER" | "SEQ_GAP_NOT_FOUND" | "SEQ_OUT_OF_RANGE" | "PAYMENT_REQUEST_EXPIRED" | "PAYMENT_REQUEST_NOT_PENDING" | "QR_TOKEN_INVALID" | "PAYMENT_INTENT_INVALID_STATE" | "PAYMENT_INTENT_EXPIRED" | "PSP_UNAVAILABLE" | "PSP_NOT_CONFIGURED" | "PSP_REJECTED" | "WEBHOOK_SIGNATURE_INVALID" | "WEBHOOK_TIMESTAMP_OUT_OF_TOLERANCE" | "OTP_INVALID" | "OTP_RATE_LIMITED" | "CONFLICT_STATE" | "EVENT_TRANSITION_INVALID" | "CLOSING_CONDITION_NOT_MET" | "APPROVAL_REQUIRED" | "APPROVAL_INVALID" | "CARD_DAILY_LIMIT" | "DEVICE_SIGNATURE_INVALID" | "DEVICE_SERIAL_IN_USE" | "ENROLLMENT_EVENT_CLOSED" | "VENDOR_SESSION_INVALID" | "VENDOR_PIN_INVALID" | "SALE_LINES_INVALID" | "PAYOUT_EXCEEDS_ENTITLEMENT" | "GATEWAY_V2_ONLY" | "PIN_TOO_WEAK" | "VENDOR_NOT_ALLOWED" | "EMAIL_SETTINGS_NOT_SET" | "SMTP_PASSWORD_MISSING" | "RECIPIENT_MISSING" | "SMTP_HOST_NOT_ALLOWED" | "REAUTH_REQUIRED" | "SMS_SECRET_MISSING" | "SMS_ACCOUNT_NOT_TESTED" | "PROFILE_BIRTH_DATE_INVALID" | "PROFILE_PHOTO_INVALID" | "PHONE_UNAVAILABLE" | "STAFF_PIN_INVALID" | "ACTIVATION_CODE_INVALID" | "USER_HAS_OTHER_MANAGERS" | "OTHER_PAYMENT_NOT_ALLOWED" | "OTHER_PAYMENT_PROOF_REQUIRED" | "OTHER_COUNT_MISSING" | "RECEIPT_INVALID" | "BREAKAGE_MISMATCH" | "BREAKAGE_CONFIRMATION_REQUIRED" | "DEPOSIT_NOT_REFUNDABLE" | "DEPOSIT_FROZEN" | "PAYOUT_TRANSITION_REFUSED" | "PAYOUT_SAME_PERSON" | "CLOSED_DAY_LOCKED" | "ROYALTY_PAYOUT_MISMATCH";
+        ProblemCode: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "RATE_LIMITED" | "INTERNAL_ERROR" | "SERVICE_UNAVAILABLE" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_IN_PROGRESS" | "ENROLLMENT_CODE_INVALID" | "ENROLLMENT_CODE_EXPIRED" | "ATTESTATION_FAILED" | "REFRESH_TOKEN_INVALID" | "DEVICE_SUSPENDED" | "DEVICE_REVOKED" | "DEVICE_NOT_ASSIGNED" | "DEVICE_MODE_NOT_ALLOWED" | "CLOCK_SKEW_TOO_LARGE" | "CURRENCY_MISMATCH" | "AMOUNT_OUT_OF_RANGE" | "INSUFFICIENT_FUNDS" | "WALLET_BLOCKED" | "WALLET_LIMIT_EXCEEDED" | "MONTHLY_TOPUP_LIMIT_EXCEEDED" | "MEDIA_UNKNOWN" | "MEDIA_BLOCKED" | "MEDIA_NOT_ACTIVATED" | "MEDIA_RETIRED" | "MEDIA_REPLACED" | "MEDIA_RELEASED" | "MEDIA_UID_MISMATCH" | "MEDIA_CLONE_SUSPECTED" | "MEDIA_SIGNATURE_MISMATCH" | "MEDIA_SIGNATURE_MISSING" | "MEDIA_STATE_INVALID" | "MEDIA_WRONG_EVENT" | "MEDIA_BATCH_INACTIVE" | "MEDIA_CLAIM_INVALID" | "TAP_EXPIRED" | "TAP_ALREADY_USED" | "TAP_UNUSABLE" | "ACTIVATION_MODE_NOT_ALLOWED" | "ACCOUNT_REQUIRED" | "DEPOSIT_OUTSTANDING" | "BALANCE_OUTSTANDING" | "DEPOSIT_PAYMENT_REQUIRED" | "EVENT_CLOSING" | "LEDGER_LOCKED" | "PERIOD_CLOSED" | "DEBIT_AUTHORITY_EDGE" | "DEBIT_AUTHORITY_MOVING" | "STALE_AUTHORITY_EPOCH" | "HANDOVER_INVALID_STATE" | "EDGE_NOT_CAUGHT_UP" | "REVERSAL_NOT_ALLOWED" | "REVERSAL_WINDOW_EXPIRED" | "ALREADY_REVERSED" | "OFFLINE_NOT_ALLOWED" | "SNAPSHOT_VERSION_UNKNOWN" | "BATCH_IN_PROGRESS" | "BATCH_TOO_LARGE" | "PAYLOAD_TOO_LARGE" | "BATCH_SIGNATURE_INVALID" | "CHAIN_BROKEN" | "SEQ_OUT_OF_ORDER" | "SEQ_GAP_NOT_FOUND" | "SEQ_OUT_OF_RANGE" | "PAYMENT_REQUEST_EXPIRED" | "PAYMENT_REQUEST_NOT_PENDING" | "QR_TOKEN_INVALID" | "PAYMENT_INTENT_INVALID_STATE" | "PAYMENT_INTENT_EXPIRED" | "PSP_UNAVAILABLE" | "PSP_NOT_CONFIGURED" | "PSP_REJECTED" | "WEBHOOK_SIGNATURE_INVALID" | "WEBHOOK_TIMESTAMP_OUT_OF_TOLERANCE" | "OTP_INVALID" | "OTP_RATE_LIMITED" | "CONFLICT_STATE" | "EVENT_TRANSITION_INVALID" | "CLOSING_CONDITION_NOT_MET" | "APPROVAL_REQUIRED" | "APPROVAL_INVALID" | "CARD_DAILY_LIMIT" | "DEVICE_SIGNATURE_INVALID" | "DEVICE_SERIAL_IN_USE" | "ENROLLMENT_EVENT_CLOSED" | "VENDOR_SESSION_INVALID" | "VENDOR_PIN_INVALID" | "SALE_LINES_INVALID" | "PAYOUT_EXCEEDS_ENTITLEMENT" | "GATEWAY_V2_ONLY" | "PIN_TOO_WEAK" | "VENDOR_NOT_ALLOWED" | "EMAIL_SETTINGS_NOT_SET" | "SMTP_PASSWORD_MISSING" | "RECIPIENT_MISSING" | "SMTP_HOST_NOT_ALLOWED" | "REAUTH_REQUIRED" | "SMS_SECRET_MISSING" | "SMS_ACCOUNT_NOT_TESTED" | "PROFILE_BIRTH_DATE_INVALID" | "PROFILE_PHOTO_INVALID" | "PHONE_UNAVAILABLE" | "STAFF_PIN_INVALID" | "ACTIVATION_CODE_INVALID" | "USER_HAS_OTHER_MANAGERS" | "OTHER_PAYMENT_NOT_ALLOWED" | "OTHER_PAYMENT_PROOF_REQUIRED" | "OTHER_COUNT_MISSING" | "RECEIPT_INVALID" | "BREAKAGE_MISMATCH" | "BREAKAGE_CONFIRMATION_REQUIRED" | "DEPOSIT_NOT_REFUNDABLE" | "DEPOSIT_FROZEN" | "PAYOUT_TRANSITION_REFUSED" | "PAYOUT_SAME_PERSON" | "CLOSED_DAY_LOCKED" | "ROYALTY_PAYOUT_MISMATCH" | "TOPUP_BELOW_MINIMUM";
         PageMeta: {
             next_cursor: string | null;
             has_more: boolean;
@@ -8193,6 +8317,13 @@ export type components = {
                 deposit_held?: number;
             };
             wallet: null | components["schemas"]["WalletSummary"];
+            /**
+             * Format: int64
+             * @description Montant minimal du prochain crédit payé, à afficher avant la saisie (frais d'activation et caution
+             *     de mode C non encore pris), hors frais du moyen de paiement. Présent aussi pour un bracelet neuf
+             *     (`NOT_ACTIVATED`). Absent ou 0 : aucun minimum (ADR-441).
+             */
+            minimum_first_credit?: number;
         };
         Media: {
             /** Format: uuid */
@@ -8450,6 +8581,7 @@ export type components = {
             display_name: string;
             status: components["schemas"]["VendorStatus"];
             locked: boolean;
+            pos_access?: components["schemas"]["VendorPosAccess"];
             /** @enum {string} */
             state?: "ACTIVE" | "TO_ACTIVATE" | "LOCKED";
         };
@@ -8821,8 +8953,21 @@ export type components = {
                 name: string;
                 fake: boolean;
             }[];
-            /** @description Toujours `false` : le compte SMS par prestataire n'existe pas. */
+            /** @description Vrai quand la plateforme autorise les comptes SMS des prestataires (`getPlatformSmsPolicy`). */
             per_operator_sms_account: boolean;
+        };
+        /**
+         * @description Points de vente où le vendeur peut vendre. `ALL` (défaut) : tous ceux du commerçant, sans `pos_ids`.
+         *     `SELECTED` : la liste `pos_ids`, jamais vide.
+         */
+        VendorPosAccess: {
+            /** @enum {string} */
+            access: "ALL" | "SELECTED";
+            pos_ids?: string[];
+        };
+        PlatformSmsPolicy: {
+            /** @enum {string} */
+            sms_operator_choice: "PLATFORM_ONLY" | "OPERATOR_CHOICE";
         };
         VendorCreate: {
             display_name: string;
@@ -9108,6 +9253,14 @@ export type components = {
              * @description Achat « Autre » créé (moyen `OTHER`) ; null pour `CASH`.
              */
             other_payment_id?: string | null;
+            /** @description Vrai si la recharge a activé le bracelet. */
+            media_activated?: boolean;
+            /**
+             * Format: int64
+             * @description Frais d'activation pris sur cette recharge (ADR-441) ; absent si aucun. `deposit` rend alors la
+             *     caution prise sur cette recharge (`HELD`).
+             */
+            activation_fee?: number;
         };
         /**
          * @description Total déclaré d'un moyen « Autre » au comptage de la caisse (`countCashSession`), à l'aveugle. Un seul par
@@ -9209,7 +9362,8 @@ export type components = {
             transaction_id?: string | null;
             /**
              * @description Motif de l'échec, chaîne libre (l'ensemble fermé est arrêté par la livraison de la recharge PSP).
-             *     Valeurs indicatives : `THREE_DS`, `NO_FINGERPRINT`, `CARD_DAILY_LIMIT`, `LEDGER_STATUS`, `CANCELLED`.
+             *     Valeurs indicatives : `THREE_DS`, `NO_FINGERPRINT`, `CARD_DAILY_LIMIT`, `LEDGER_STATUS`, `CANCELLED`,
+             *     `BELOW_MINIMUM`.
              */
             failure_reason?: string;
         };
@@ -10462,8 +10616,9 @@ export type components = {
          * @description Action d'une demande d'approbation (`approval_request.action`, liste fermée du schéma). Correspondance :
          *     `WAIVE_SEQ_GAP` → `waiveSeqGap` ; `DEVICE_JOURNAL_IMPORT` → `importDeviceJournal` ; `KYC_REVOCATION` →
          *     `revokeKycVerification` ;
-         *     `FORCE_CENTRAL_AUTHORITY` → `requestDebitAuthorityChange` (`force = true`). `ADJUSTMENT`,
-         *     `ANOMALY_RESOLUTION`, `REINSTATE_MEDIA`, `PAYOUT` : opérations
+         *     `FORCE_CENTRAL_AUTHORITY` → `requestDebitAuthorityChange` (`force = true`). `ANOMALY_RESOLUTION` et
+         *     `ADJUSTMENT` → `requestAnomalyResolution` (demandeur et valideur `OPERATOR_ADMIN`, distincts ; ADR-433).
+         *     `REINSTATE_MEDIA`, `PAYOUT` : opérations
          *     du back-office à ajouter au contrat (SPECIFICATION §10.4), qui suivent le même flux.
          *     Configuration (deux personnes du même rôle) : `EVENT_GO_LIVE` → `transitionEventStatus` (vers `LIVE`) ;
          *     `EVENT_SETTINGS_CHANGE` et `EVENT_OPERATOR_SETTINGS_CHANGE` → `updateEvent` (événement `LIVE`, réglages de
@@ -10692,6 +10847,12 @@ export type components = {
             /** @description Des terminaux hors ligne peuvent encore remonter des achats (solde provisoire). */
             pending_offline_notice?: boolean;
             media: components["schemas"]["CustomerMedia"][];
+            /**
+             * Format: int64
+             * @description Montant minimal du prochain crédit payé (frais d'activation et caution de mode C non encore pris),
+             *     hors frais du moyen de paiement. Absent ou 0 : aucun minimum (ADR-441).
+             */
+            minimum_first_credit?: number;
         };
         WalletMovement: {
             /** Format: uuid */
@@ -12363,6 +12524,48 @@ export type components = {
             next_cursor: string | null;
             has_more: boolean;
         };
+        /** @description Relevé d'un commerçant par article et par taux pour un événement. Montants en unités mineures. */
+        MerchantArticleStatement: {
+            /** Format: uuid */
+            event_id: string;
+            /** Format: uuid */
+            party_id: string;
+            currency: components["schemas"]["Currency"];
+            /** @description Une ligne par article et par taux. */
+            data: components["schemas"]["MerchantArticleStatementLine"][];
+        };
+        /** @description `item_id`, les libellés, le taux et les quantités sont `null` pour les ventes sans détail d'article. */
+        MerchantArticleStatementLine: {
+            /** Format: uuid */
+            item_id: string | null;
+            label_fr: string | null;
+            label_en: string | null;
+            /** @description Taux de TVA en points de base. */
+            vat_rate_bps: number | null;
+            sold_quantity: number | null;
+            /** Format: int64 */
+            sold_amount: number;
+            voided_quantity: number | null;
+            /** Format: int64 */
+            voided_amount: number;
+            net_quantity: number | null;
+            /**
+             * Format: int64
+             * @description Ventes moins annulations.
+             */
+            net_amount: number;
+            /**
+             * Format: int64
+             * @description Taxe du net : `arrondi(line_total × taux / (10 000 + taux))` par ligne de vente, au plus proche (la moitié
+             *     s'éloigne de zéro), puis somme ; les ventes annulées sont retirées. `null` sans détail d'article.
+             */
+            net_tax_amount: number | null;
+            /**
+             * Format: int64
+             * @description `net_amount` moins `net_tax_amount`. `null` sans détail d'article.
+             */
+            net_amount_excl_tax: number | null;
+        };
         /** @description Correspondance entre un compte de l'application (objet et type de transaction) et deux comptes légaux. */
         AccountMapping: {
             /** @description Objet du compte de l'application (`purpose`). */
@@ -12536,6 +12739,9 @@ export type components = {
             transaction_id: string | null;
             /** @description Vrai si le type admet un classement sans écriture au grand livre. */
             classifiable: boolean;
+            /** @description Vrai si la résolution à deux personnes (`requestAnomalyResolution`) l'admet. */
+            resolvable?: boolean;
+            resolution?: components["schemas"]["AnomalyResolution"];
             classification?: {
                 reason: string;
                 /** Format: uuid */
@@ -12547,6 +12753,48 @@ export type components = {
             data: components["schemas"]["Anomaly"][];
             next_cursor: string | null;
             has_more: boolean;
+        };
+        /**
+         * @description Résolution d'une anomalie : demande en cours (`approved_by` et `transaction_id` `null`) ou écriture produite.
+         *     Montants en unités mineures, calculés par le serveur.
+         */
+        AnomalyResolution: {
+            /** Format: uuid */
+            approval_request_id: string;
+            /** Format: int64 */
+            amount: number;
+            /** @description Parties débitées ; vide quand l'anomalie est close sans écriture. */
+            debits: components["schemas"]["AnomalyResolutionDebit"][];
+            /**
+             * Format: uuid
+             * @description Auteur de la demande.
+             */
+            requested_by: string;
+            /**
+             * Format: uuid
+             * @description Valideur, toujours différent de l'auteur.
+             */
+            approved_by: string | null;
+            /**
+             * Format: uuid
+             * @description Écriture produite.
+             */
+            transaction_id: string | null;
+        };
+        AnomalyResolutionDebit: {
+            /**
+             * @description Portefeuille du festivalier (vente tardive seulement) ou partie qui supporte le reste.
+             * @enum {string}
+             */
+            party: "WALLET" | "OPERATOR" | "ORGANIZER" | "MERCHANT";
+            /** Format: int64 */
+            amount: number;
+        };
+        /** @description Aucun montant ni partie débitée ; le serveur les calcule. */
+        AnomalyResolutionRequest: {
+            reason: string;
+            /** @description La perte vient d'un défaut du logiciel. */
+            software_fault?: boolean;
         };
         AnomalyClassificationCreate: {
             /** @description Motif du classement. */
@@ -12793,6 +13041,12 @@ export type components = {
          */
         OperatorSmsAccount: {
             configured: boolean;
+            /**
+             * @description Compte par lequel partent les SMS du prestataire, déduit de l'état du compte : `OWN` son compte,
+             *     `PLATFORM` celui de la plateforme.
+             * @enum {string}
+             */
+            readonly sms_mode?: "PLATFORM" | "OWN";
             provider: components["schemas"]["SmsProvider"] | null;
             sender_id: string | null;
             secret_set: boolean;
@@ -16048,6 +16302,71 @@ export interface operations {
             422: components["responses"]["Unprocessable"];
         };
     };
+    setVendorPosAccess: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Clé d'idempotence. Terminaux : `<device_serial>:<seq>` (seq ≥ 1, au moins 4 chiffres). Autres : UUID.
+                 *     Conservée au moins 30 jours (terminaux : pour toujours, c'est la clé du grand livre).
+                 *     Terminal : `<device_serial>` DOIT être le `serial` du terminal authentifié, sinon `422 VALIDATION_FAILED`
+                 *     sans aucune écriture. Les refus non définitifs `409 DEBIT_AUTHORITY_MOVING` et `409 DEBIT_AUTHORITY_EDGE`
+                 *     ne sont pas enregistrés : ni réponse d'idempotence ni numéro consommé, la même clé est rejouable.
+                 *     Exception : `openVendorSession` et `closeVendorSession` (sessions de vendeur) prennent une clé UUID (portée
+                 *     `device:<device_id>:`), car aucun numéro `<seq>` n'y est enregistré dans le registre des numéros du
+                 *     terminal (un tel numéro laisserait un trou dans `contiguous_acked_seq`).
+                 *     Routes à réponse non conservée (`openVendorSession`, `closeVendorSession`, `createPaymentRequest`,
+                 *     `createCustomerQrToken`, `createDeviceEnrollmentCode`, `exportPayoutBatch`) : aucune réponse n'est enregistrée ; un renvoi de la
+                 *     même clé reçoit `409 CONFLICT_STATE`, sans rien de la réponse d'origine.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Vendeur d'un commerçant ; hors du périmètre de la personne ou d'un autre prestataire → `404`. */
+                vendor_id: components["parameters"]["VendorId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "access": "SELECTED",
+                 *       "pos_ids": [
+                 *         "8d9e0f1a-2b3c-4d5e-8f6a-7b8c9d0e1f2a"
+                 *       ]
+                 *     }
+                 */
+                "application/json": components["schemas"]["VendorPosAccess"];
+            };
+        };
+        responses: {
+            /** @description Habilitation enregistrée. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    "Idempotency-Replayed": components["headers"]["Idempotency-Replayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Vendor"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
     listTerminalVendors: {
         parameters: {
             query?: never;
@@ -18183,6 +18502,95 @@ export interface operations {
             };
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
+        };
+    };
+    getPlatformSmsPolicy: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Réglage en vigueur. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformSmsPolicy"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    setPlatformSmsPolicy: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Clé d'idempotence. Terminaux : `<device_serial>:<seq>` (seq ≥ 1, au moins 4 chiffres). Autres : UUID.
+                 *     Conservée au moins 30 jours (terminaux : pour toujours, c'est la clé du grand livre).
+                 *     Terminal : `<device_serial>` DOIT être le `serial` du terminal authentifié, sinon `422 VALIDATION_FAILED`
+                 *     sans aucune écriture. Les refus non définitifs `409 DEBIT_AUTHORITY_MOVING` et `409 DEBIT_AUTHORITY_EDGE`
+                 *     ne sont pas enregistrés : ni réponse d'idempotence ni numéro consommé, la même clé est rejouable.
+                 *     Exception : `openVendorSession` et `closeVendorSession` (sessions de vendeur) prennent une clé UUID (portée
+                 *     `device:<device_id>:`), car aucun numéro `<seq>` n'y est enregistré dans le registre des numéros du
+                 *     terminal (un tel numéro laisserait un trou dans `contiguous_acked_seq`).
+                 *     Routes à réponse non conservée (`openVendorSession`, `closeVendorSession`, `createPaymentRequest`,
+                 *     `createCustomerQrToken`, `createDeviceEnrollmentCode`, `exportPayoutBatch`) : aucune réponse n'est enregistrée ; un renvoi de la
+                 *     même clé reçoit `409 CONFLICT_STATE`, sans rien de la réponse d'origine.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "sms_operator_choice": "OPERATOR_CHOICE"
+                 *     }
+                 */
+                "application/json": components["schemas"]["PlatformSmsPolicy"];
+            };
+        };
+        responses: {
+            /** @description Réglage enregistré. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    "Idempotency-Replayed": components["headers"]["Idempotency-Replayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformSmsPolicy"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
         };
     };
     createStandCall: {
@@ -28393,6 +28801,56 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
+    getMerchantArticleStatement: {
+        parameters: {
+            query: {
+                /** @description Commerçant visé. */
+                party_id: string;
+                /** @description Format de la réponse : `json` (défaut) ou `text/csv`. */
+                format?: "json" | "csv";
+            };
+            header?: {
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Prestataire visé ; celui de la personne, sauf pour un `PLATFORM_ADMIN` (sinon `404`). */
+                operator_id: components["parameters"]["OperatorId"];
+                /** @description Événement du prestataire du chemin (sinon `404`). */
+                event_id: components["parameters"]["EventPathId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Relevé (`format=json`) ou en CSV (`format=csv`, `text/csv`). */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantArticleStatement"];
+                    /**
+                     * @example item_id,label_fr,label_en,vat_rate_bps,sold_quantity,sold_amount,voided_quantity,voided_amount,net_quantity,net_amount,net_tax_amount,net_amount_excl_tax
+                     *     1b2c3d4e-5f60-4718-8a9b-0c1d2e3f4a5b,Bière,Beer,1800,120,120000,2,2000,118,118000,18000,100000
+                     */
+                    "text/csv": string;
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
+            503: components["responses"]["ServiceUnavailable"];
         };
     };
     getMyWalletStatement: {
@@ -28801,6 +29259,57 @@ export interface operations {
                     "application/json": components["schemas"]["Anomaly"];
                 };
             };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    requestAnomalyResolution: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Clé d'idempotence. Terminaux : `<device_serial>:<seq>` (seq ≥ 1, au moins 4 chiffres). Autres : UUID.
+                 *     Conservée au moins 30 jours (terminaux : pour toujours, c'est la clé du grand livre).
+                 *     Terminal : `<device_serial>` DOIT être le `serial` du terminal authentifié, sinon `422 VALIDATION_FAILED`
+                 *     sans aucune écriture. Les refus non définitifs `409 DEBIT_AUTHORITY_MOVING` et `409 DEBIT_AUTHORITY_EDGE`
+                 *     ne sont pas enregistrés : ni réponse d'idempotence ni numéro consommé, la même clé est rejouable.
+                 *     Exception : `openVendorSession` et `closeVendorSession` (sessions de vendeur) prennent une clé UUID (portée
+                 *     `device:<device_id>:`), car aucun numéro `<seq>` n'y est enregistré dans le registre des numéros du
+                 *     terminal (un tel numéro laisserait un trou dans `contiguous_acked_seq`).
+                 *     Routes à réponse non conservée (`openVendorSession`, `closeVendorSession`, `createPaymentRequest`,
+                 *     `createCustomerQrToken`, `createDeviceEnrollmentCode`, `exportPayoutBatch`) : aucune réponse n'est enregistrée ; un renvoi de la
+                 *     même clé reçoit `409 CONFLICT_STATE`, sans rien de la réponse d'origine.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                anomaly_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "reason": "Vente arrivée après la date limite, tickets du stand vérifiés."
+                 *     }
+                 */
+                "application/json": components["schemas"]["AnomalyResolutionRequest"];
+            };
+        };
+        responses: {
+            202: components["responses"]["ApprovalRequestAccepted"];
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];

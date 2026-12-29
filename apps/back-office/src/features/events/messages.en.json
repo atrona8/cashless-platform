@@ -91,6 +91,7 @@
   "invalid.dates": "The end must come after the start.",
   "invalid.activation": "Choose at least one mode.",
   "invalid.violation": "Value out of bounds (limit: {limit}).",
+  "error.profileRefused": "Not saved. Check in particular that the anonymous wallet cap of the selected legislation profile covers the activation fee and the deposit together. Your input is kept.",
   "error.forbidden": "Your role does not allow creating this event.",
   "overview.state": "Event state",
   "overview.manage": "Manage the event",

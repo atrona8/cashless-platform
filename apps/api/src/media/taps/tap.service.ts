@@ -5,6 +5,7 @@
 //      transaction — un refus annule tout, et la même lecture reste utilisable ;
 //   3. lecture suspecte (UID ou signature différents, copie) dans une opération : la transaction est annulée, puis
 //      `register_tap` est rejoué SEUL et validé — liste noire et anomalie restent, même si l'opération a échoué.
+import { newMediaMinimum, walletMinimum } from '../../activation-fee/pending';
 import { Injectable } from '@nestjs/common';
 import { TenantTx, type TxClient } from '../../db/tenant-tx';
 import type { DeviceContext } from '../../device-identity/device-identity.port';
@@ -107,7 +108,13 @@ export class TapService {
     return this.tx.run(device.operatorId, async (client) => {
       const registered = await this.registerEmbedded(client, device, tap);
       if (registered.result !== 'OK' || !registered.mediaId) {
+        // Bracelet neuf : le minimum de sa première recharge se lit avant la saisie (ADR-441).
+        const first =
+          registered.result === 'NOT_ACTIVATED' && registered.mediaId && device.eventId
+            ? await newMediaMinimum(client, registered.mediaId, device.eventId)
+            : 0n;
         return {
+          ...(first > 0n ? { minimum_first_credit: Number(first) } : {}),
           tap_id: registered.tapId === null ? null : Number(registered.tapId),
           result: registered.result,
           tap_expires_at: null,
@@ -146,7 +153,19 @@ export class TapService {
       );
       const m = media.rows[0]!;
       const w = wallet.rows[0];
+      const ledger = w
+        ? await client.query<{ ledger_id: string; event_id: string }>(
+            `SELECT l.id AS ledger_id, l.scope_id AS event_id FROM wallet x
+               JOIN ledger l ON l.id = x.ledger_id AND l.scope_type = 'EVENT' WHERE x.id = $1`,
+            [w.wallet_id],
+          )
+        : null;
+      const scope = ledger?.rows[0];
+      const minimum = scope
+        ? await walletMinimum(client, w!.wallet_id, scope.ledger_id, scope.event_id)
+        : 0n;
       return {
+        ...(minimum > 0n ? { minimum_first_credit: Number(minimum) } : {}),
         tap_id: Number(registered.tapId),
         result: registered.result,
         tap_expires_at: expires.rows[0]?.expires_at.toISOString() ?? null,

@@ -27,7 +27,7 @@ export interface SmsAccountRow {
   updated_at: Date;
 }
 
-function reject(language: Language, field: string, rule: string, limit: unknown): never {
+export function rejectSms(language: Language, field: string, rule: string, limit: unknown): never {
   throw new ProblemException('VALIDATION_FAILED', {
     status: 422,
     detail:
@@ -45,19 +45,19 @@ const objectOf = (body: unknown): Record<string, unknown> | undefined =>
 
 export function parseSmsAccount(body: unknown, language: Language): SmsAccountInput {
   const o = objectOf(body);
-  if (!o) return reject(language, 'body', 'sms_account.object', 'object');
+  if (!o) return rejectSms(language, 'body', 'sms_account.object', 'object');
   for (const key of Object.keys(o))
     if (!(UPDATE_FIELDS as readonly string[]).includes(key))
-      reject(language, key, 'sms_account.unknown_field', UPDATE_FIELDS.join(', '));
+      rejectSms(language, key, 'sms_account.unknown_field', UPDATE_FIELDS.join(', '));
   if (!SMS_PROVIDERS.includes(o.provider as SmsProvider))
-    reject(language, 'provider', 'sms_account.provider', SMS_PROVIDERS.join(', '));
+    rejectSms(language, 'provider', 'sms_account.provider', SMS_PROVIDERS.join(', '));
   if (typeof o.sender_id !== 'string' || !SENDER.test(o.sender_id))
-    reject(language, 'sender_id', 'sms_account.sender_id', 16);
+    rejectSms(language, 'sender_id', 'sms_account.sender_id', 16);
   if (
     o.secret !== undefined &&
     (typeof o.secret !== 'string' || o.secret.length < 1 || o.secret.length > 512)
   )
-    reject(language, 'secret', 'sms_account.secret', '1 to 512 characters');
+    rejectSms(language, 'secret', 'sms_account.secret', '1 to 512 characters');
   return {
     provider: o.provider as SmsProvider,
     senderId: o.sender_id,
@@ -67,10 +67,10 @@ export function parseSmsAccount(body: unknown, language: Language): SmsAccountIn
 
 export function parseSmsAccountState(body: unknown, language: Language): { active: boolean } {
   const o = objectOf(body);
-  if (!o) return reject(language, 'body', 'sms_account.object', 'object');
+  if (!o) return rejectSms(language, 'body', 'sms_account.object', 'object');
   for (const key of Object.keys(o))
-    if (key !== 'active') reject(language, key, 'sms_account.unknown_field', 'active');
-  if (typeof o.active !== 'boolean') reject(language, 'active', 'sms_account.active', 'boolean');
+    if (key !== 'active') rejectSms(language, key, 'sms_account.unknown_field', 'active');
+  if (typeof o.active !== 'boolean') rejectSms(language, 'active', 'sms_account.active', 'boolean');
   return { active: o.active };
 }
 
@@ -79,6 +79,7 @@ export function smsAccountDto(row: SmsAccountRow | undefined) {
   if (!row)
     return {
       configured: false,
+      sms_mode: 'PLATFORM',
       provider: null,
       sender_id: null,
       secret_set: false,
@@ -91,6 +92,7 @@ export function smsAccountDto(row: SmsAccountRow | undefined) {
     };
   return {
     configured: true,
+    sms_mode: row.active ? 'OWN' : 'PLATFORM',
     provider: row.provider,
     sender_id: row.sender_id,
     secret_set: row.secret_set,

@@ -44,9 +44,9 @@ VALUES (pg_temp.id('108d00'), 'SN', 108001, '2026-01-01', 'ORGANIZER'),
 -- Événements : e01 (scénario), e02 d'un autre prestataire, e04 (versement), e05 terminé il y a
 -- 16 jours (dette), e06 (écart provoqué), e08 (créance supérieure aux droits).
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,
-                   funds_holder, issuer, status, ends_at)
+                   funds_holder, status, ends_at)
 SELECT pg_temp.id(e), pg_temp.id(o), pg_temp.id(g), 'Événement ' || e, 'XOF', 'Africa/Dakar',
-       pg_temp.id(CASE WHEN e = '108e04' THEN '108d01' ELSE '108d00' END), 'ORGANIZER', 'ORGANIZER',
+       pg_temp.id(CASE WHEN e = '108e04' THEN '108d01' ELSE '108d00' END), 'ORGANIZER',
        'LIVE', clock_timestamp() + d
   FROM (VALUES ('108e01', '108a01', '108b01', interval '0'),
                ('108e02', '108a02', '108b02', interval '0'),

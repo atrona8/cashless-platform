@@ -482,5 +482,9 @@
   "ROYALTY_PAYOUT_MISMATCH": {
     "title": "Payout link mismatch",
     "detail": "The royalty requires a confirmed payout of the same event and amount, not already linked."
+  },
+  "TOPUP_BELOW_MINIMUM": {
+    "title": "First credit too low",
+    "detail": "This credit does not cover the activation fee and the deposit: raise the amount to the minimum shown."
   }
 }

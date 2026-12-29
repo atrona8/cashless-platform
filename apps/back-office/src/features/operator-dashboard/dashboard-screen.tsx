@@ -10,6 +10,7 @@ import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { KeyFigures } from '@/components/ui/key-figures';
+import { SmsWithdrawnBanner } from '@/features/sms-account/sms-withdrawn-banner';
 import { bffGet } from '@/lib/api/bff-client';
 import type { Ok } from '@/lib/api/types';
 import { formatDateTime } from '@/lib/format';
@@ -40,6 +41,7 @@ function Body() {
   return (
     <>
       <PageHeader title={t('title')} />
+      <SmsWithdrawnBanner className="mb-6" />
       {q.isPending ? <p className="text-sm text-ink2">{tc('loading')}</p> : null}
       {q.error ? <ErrorBanner error={q.error} onRetry={() => void q.refetch()} /> : null}
       {q.data ? <Loaded d={q.data} /> : null}

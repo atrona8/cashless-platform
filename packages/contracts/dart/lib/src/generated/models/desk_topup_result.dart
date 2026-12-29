@@ -33,6 +33,8 @@ class DeskTopupResult {
     this.deposit,
     this.otherMethod,
     this.otherPaymentId,
+    this.mediaActivated,
+    this.activationFee,
   });
 
   factory DeskTopupResult.fromJson(Map<String, Object?> json) =>
@@ -62,6 +64,16 @@ class DeskTopupResult {
   /// Achat « Autre » créé (moyen `OTHER`) ; null pour `CASH`.
   @JsonKey(name: 'other_payment_id')
   final String? otherPaymentId;
+
+  /// Vrai si la recharge a activé le bracelet.
+  @JsonKey(name: 'media_activated')
+  final bool? mediaActivated;
+
+  /// Frais d'activation pris sur cette recharge (ADR-441) ; absent si aucun. `deposit` rend alors la.
+  /// caution prise sur cette recharge (`HELD`).
+  ///
+  @JsonKey(name: 'activation_fee')
+  final int? activationFee;
 
   Map<String, Object?> toJson() => _$DeskTopupResultToJson(this);
 }

@@ -614,15 +614,13 @@ END $$;
 -- par les fonctions (begin_vendor_pin_check rend l'empreinte à l'API pour la vérification) ; le
 -- statut « bloqué » se lit par la vue vendor_public. Sessions et essais de PIN : ouverts et fermés
 -- par la base seule (une ligne plantée ouvrait une session sans PIN).
+-- 0151 : la vue est en security_invoker ; cashless_app lit les colonnes calculées locked et pin_set
+-- jamais celles dont elles sont tirées. 0155 (AL, WP10) : liste EXACTE des colonnes lisibles,
+-- pos_access comprise ; une colonne ajoutée plus tard n'est pas lue tant qu'elle n'y est pas
+-- inscrite (renforcement de la liste « toutes sauf »).
 REVOKE SELECT, INSERT, UPDATE ON vendor FROM cashless_app;
-DO $$
-DECLARE cols text;
-BEGIN
-  SELECT string_agg(quote_ident(attname), ', ' ORDER BY attnum) INTO cols FROM pg_attribute
-   WHERE attrelid = 'public.vendor'::regclass AND attnum > 0 AND NOT attisdropped
-     AND attname NOT IN ('pin_hash', 'failed_attempts', 'locked_at');
-  EXECUTE format('GRANT SELECT (%s) ON vendor TO cashless_app', cols);
-END $$;
+GRANT SELECT (id, operator_id, merchant_id, display_name, status, created_by, created_at,
+              updated_at, locked, pin_set, pos_access) ON vendor TO cashless_app;
 -- Vue vendor_public : une vue simple est modifiable et s'exécute avec les droits de son
 -- propriétaire ; avec l'INSERT et l'UPDATE que roles.sql lui rend, une session de l'API
 -- réécrivait vendor (statut, nom, prestataire) à travers elle. Lecture gardée (seule lecture du
@@ -989,7 +987,7 @@ REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON edge_sync_batch,
   FROM cashless_app, cashless_platform;
 --   Fermées en lecture ET en écriture : colis et clé de colis (chiffrés, inutiles à l'API publique), journal de
 --   référence, réglages de plateforme (écrits par set_edge_setting seule, lus par edge_setting_value), horizon de
---   réplication, audit des jetons de personnel, vue des numéros de terminal (lue par cashless_edge seul, 9d).
+--   réplication, audit des jetons de personnel, vue des numéros de terminal (lue par edge_replication_page seule, 9d).
 REVOKE ALL ON edge_pwd_pack, edge_pwd_pack_key, edge_reference_change, edge_platform_setting,
   edge_replication_horizon, edge_staff_token_audit, edge_device_seq_acked FROM cashless_app, cashless_platform;
 
@@ -1020,10 +1018,10 @@ REVOKE EXECUTE ON FUNCTION
   edge_ref_ctx_enter(uuid), edge_ref_ctx_leave(text), edge_ts(timestamptz), edge_b64(bytea)
   FROM cashless_app, cashless_platform;
 
--- 9d. cashless_edge (processus `edge`) : EXECUTE nommé, AUCUN droit de table, sauf la lecture de la vue étroite des
--- numéros de terminal (déclarée à accorder par l'en-tête de 0063 : base de getDeviceSeqStatus, FR-026 ; limitée par la
--- vue aux terminaux de l'événement de la passerelle appelante, app.gateway_id). Jamais : post_transaction,
--- set_debit_authority, fonctions S12 brutes, internes.
+-- 9d. cashless_edge (processus `edge`) : EXECUTE nommé, AUCUN droit de table ni de vue. La lecture de
+-- edge_device_seq_acked annoncée par l'en-tête de 0063 est retirée (0151 ; SPEC §13.1, ADR-439) : la vue est en
+-- security_invoker, et la passerelle reçoit ses numéros par edge_replication_page (FR-026), filtrés par
+-- app.gateway_id. Jamais : post_transaction, set_debit_authority, fonctions S12 brutes, internes.
 GRANT EXECUTE ON FUNCTION
   identify_edge_gateway(bytea), touch_edge_gateway(uuid), get_current_edge_handover(uuid), get_debit_authority(uuid),
   begin_edge_release(uuid, uuid, bigint, bigint, bytea, bigint), edge_ack_handover(uuid, uuid, bigint, bigint),
@@ -1041,7 +1039,6 @@ GRANT EXECUTE ON FUNCTION
   edge_fee_config(uuid, text, timestamptz), edge_sync_audit(uuid, text, uuid, jsonb),
   edge_tap_proof(uuid, bytea, bytea, bytea)
   TO cashless_edge;
-GRANT SELECT ON edge_device_seq_acked TO cashless_edge;
 
 -- 9e. cashless_edgeadmin (outil edge-admin) : six fonctions. set_edge_gateway_role n'est accordée à PERSONNE.
 GRANT EXECUTE ON FUNCTION
@@ -1232,9 +1229,10 @@ END $$;
 
 -- 14c. cashless_app : quatre EXECUTE (signatures réelles de 0096, 0097 et 0098), rien d'autre.
 --   kyc_verification : le REVOKE INSERT, UPDATE de la section 6e reste (les fonctions DEFINER écrivent).
+--   0150 (mission AL) : revoke_kyc_verification reçoit la demande ; même droit, nouvelle signature.
 GRANT EXECUTE ON FUNCTION
   create_kyc_verification(uuid, uuid, text, text, text, date, uuid),
-  revoke_kyc_verification(uuid, uuid, text),
+  revoke_kyc_verification(uuid, uuid),
   wallet_pending_offline_notice(uuid),
   claim_key_version_max()
   TO cashless_app;
@@ -1259,7 +1257,7 @@ REVOKE EXECUTE ON FUNCTION claim_key_version_max()
        cashless_snapcontent, cashless_snapsign, cashless_maint, cashless_edge, cashless_edgeadmin, cashless_pin;
 REVOKE EXECUTE ON FUNCTION
   create_kyc_verification(uuid, uuid, text, text, text, date, uuid),
-  revoke_kyc_verification(uuid, uuid, text),
+  revoke_kyc_verification(uuid, uuid),
   wallet_pending_offline_notice(uuid)
   FROM PUBLIC, cashless_platform, cashless_tagkeys, cashless_perso, cashless_tagcheck, cashless_keyadmin,
        cashless_snapcontent, cashless_snapsign, cashless_maint, cashless_edge, cashless_edgeadmin, cashless_pin,
@@ -1655,3 +1653,232 @@ REVOKE ALL ON FUNCTION record_psp_settlement(uuid, text, bigint, text, uuid, uui
   FROM PUBLIC, cashless_app, cashless_platform, cashless_maint;
 GRANT EXECUTE ON FUNCTION record_psp_settlement(uuid, text, bigint, text, uuid, uuid)
   TO cashless_app;
+
+-- --------------------------------------------------------------------------------------------
+-- 32. Mission AL, lot WP07, migration 0154 ; ADR-433. Rejouable.
+-- A FAIRE RELIRE PAR UNE PERSONNE (droits de la base, argent, écriture manuelle).
+-- cashless_app : SELECT seul sur anomaly_resolution (roles.sql rend INSERT et UPDATE à chaque
+-- rejeu : retirés ici), EXECUTE du plan et de record_anomaly_resolution. Le calcul interne et les
+-- gardes : à personne. Aucun autre rôle n'a de droit.
+-- --------------------------------------------------------------------------------------------
+REVOKE ALL ON anomaly_resolution FROM PUBLIC, cashless_app, cashless_platform, cashless_maint;
+GRANT SELECT ON anomaly_resolution TO cashless_app;
+-- offline_operation_fact : SELECT seul, écrite par record_offline_operation_fact.
+REVOKE ALL ON offline_operation_fact FROM PUBLIC, cashless_app, cashless_platform, cashless_maint;
+GRANT SELECT ON offline_operation_fact TO cashless_app;
+REVOKE ALL ON FUNCTION anomaly_resolution_context(), anomaly_resolution_lock(uuid),
+  media_blocked_before_sale(uuid, timestamptz), manual_transaction_reversal_commit(),
+  record_offline_operation_fact(uuid, bigint, bigint, bytea, bytea, bigint, timestamptz, bytea),
+  anomaly_resolution_compute(uuid, boolean, uuid, boolean),
+  anomaly_resolution_plan(uuid, boolean, boolean), record_anomaly_resolution(uuid, uuid, uuid),
+  manual_transaction_guard(), manual_transaction_reversal_guard()
+  FROM PUBLIC, cashless_app, cashless_platform, cashless_maint;
+GRANT EXECUTE ON FUNCTION anomaly_resolution_plan(uuid, boolean, boolean),
+  record_anomaly_resolution(uuid, uuid, uuid),
+  record_offline_operation_fact(uuid, bigint, bigint, bytea, bytea, bigint, timestamptz, bytea)
+  TO cashless_app;
+
+-- --------------------------------------------------------------------------------------------
+-- 33. Mission AL, lot WP10, migration 0155 ; ADR-277. Rejouable.
+-- A FAIRE RELIRE PAR UNE PERSONNE (droits de la base).
+-- cashless_app : SELECT seul sur vendor_pos_authorization (roles.sql rend INSERT et UPDATE à
+-- chaque rejeu : retirés ici), EXECUTE de l'écriture et du contrôle (liste du terminal). Les
+-- déclencheurs : à personne. Aucun autre rôle n'a de droit.
+-- --------------------------------------------------------------------------------------------
+REVOKE ALL ON vendor_pos_authorization
+  FROM PUBLIC, cashless_app, cashless_platform, cashless_maint;
+GRANT SELECT ON vendor_pos_authorization TO cashless_app;
+REVOKE ALL ON FUNCTION vendor_pos_authorization_keep(), vendor_pos_access_consistent(),
+  vendor_allowed_at_pos(uuid, uuid, timestamptz),
+  set_vendor_pos_access(uuid, text, uuid[], uuid)
+  FROM PUBLIC, cashless_app, cashless_platform, cashless_maint;
+GRANT EXECUTE ON FUNCTION vendor_allowed_at_pos(uuid, uuid, timestamptz),
+  set_vendor_pos_access(uuid, text, uuid[], uuid) TO cashless_app;
+
+-- --------------------------------------------------------------------------------------------
+-- 34. Mission AL, lot WP08, migration 0162 ; ADR-444. Rejouable.
+-- A FAIRE RELIRE PAR UNE PERSONNE (droits de la base, argent).
+-- cashless_app : SELECT seul (justificatif). La compensation n'est écrite que par
+-- record_anomaly_resolution ; compensate_resolution : à personne.
+-- --------------------------------------------------------------------------------------------
+REVOKE ALL ON anomaly_resolution_compensation
+  FROM PUBLIC, cashless_app, cashless_platform, cashless_maint;
+GRANT SELECT ON anomaly_resolution_compensation TO cashless_app;
+REVOKE ALL ON FUNCTION compensate_resolution(uuid)
+  FROM PUBLIC, cashless_app, cashless_platform, cashless_maint;
+
+-- --------------------------------------------------------------------------------------------
+-- 35. Mission AL, lot WP13, migration 0156 ; ADR-434 (modifie ADR-336). Rejouable.
+-- A FAIRE RELIRE PAR UNE PERSONNE (droits de la base, secret scellé).
+-- cashless_app : sur operator_sms_account, droits PAR COLONNE, bornés à sa ligne (tenant_isolation) ET au réglage
+-- ouvert (politiques restrictives) ; jamais la lecture de secret_sealed (essai : operator_sms_secret_for_test),
+-- ni secret_origin, ni l'écriture d'operator_id, ni suppression. Aucun droit sur platform_sms_policy.
+-- cashless_platform : droits sur operator_sms_account inchangés (§ 22) ; lit, insère et modifie le réglage.
+-- Aucun autre rôle n'a de droit.
+-- --------------------------------------------------------------------------------------------
+REVOKE ALL ON platform_sms_policy FROM PUBLIC, cashless_app, cashless_platform, cashless_maint;
+GRANT SELECT, INSERT ON platform_sms_policy TO cashless_platform;
+GRANT UPDATE (sms_operator_choice, updated_at, updated_by) ON platform_sms_policy TO cashless_platform;
+
+GRANT SELECT (operator_id, provider, sender_id, secret_set_at, active, config_version, last_test_at,
+  last_test_ok, last_test_failure_code, last_test_config_version, recent_test_at, updated_at, updated_by)
+  ON operator_sms_account TO cashless_app;
+GRANT INSERT (operator_id, provider, sender_id, secret_sealed, secret_set_at, updated_by)
+  ON operator_sms_account TO cashless_app;
+GRANT UPDATE (provider, sender_id, secret_sealed, secret_set_at, active, config_version, last_test_at,
+  last_test_ok, last_test_failure_code, last_test_config_version, recent_test_at, updated_at, updated_by)
+  ON operator_sms_account TO cashless_app;
+DROP POLICY IF EXISTS app_sms_choice_read ON operator_sms_account;
+DROP POLICY IF EXISTS app_sms_choice_insert ON operator_sms_account;
+DROP POLICY IF EXISTS app_sms_choice_update ON operator_sms_account;
+CREATE POLICY app_sms_choice_read ON operator_sms_account AS RESTRICTIVE FOR SELECT TO cashless_app
+  USING (operator_sms_choice_open());
+CREATE POLICY app_sms_choice_insert ON operator_sms_account AS RESTRICTIVE FOR INSERT TO cashless_app
+  WITH CHECK (operator_sms_choice_open());
+CREATE POLICY app_sms_choice_update ON operator_sms_account AS RESTRICTIVE FOR UPDATE TO cashless_app
+  USING (operator_sms_choice_open()) WITH CHECK (operator_sms_choice_open());
+
+REVOKE ALL ON FUNCTION operator_sms_choice_open(), operator_sms_choice_lock(),
+  operator_sms_secret_for_test(), operator_sms_account_policy_guard(), platform_sms_policy_withdraw()
+  FROM PUBLIC, cashless_app, cashless_platform, cashless_maint;
+GRANT EXECUTE ON FUNCTION operator_sms_choice_open(), operator_sms_choice_lock()
+  TO cashless_app, cashless_platform;
+GRANT EXECUTE ON FUNCTION operator_sms_secret_for_test() TO cashless_app;
+
+-- --------------------------------------------------------------------------------------------
+-- 36. Mission AL, lot WP14, migration 0157 ; ADR-435. Rejouable.
+-- A FAIRE RELIRE PAR UNE PERSONNE (droits de la base, contenu envoyé par un inconnu).
+-- Aucun rôle n'a de droit sur psp_rejected_body ni sur son compteur (roles.sql rend des droits à
+-- cashless_app à chaque rejeu : retirés ici). cashless_app : EXECUTE de l'écriture, jamais la
+-- lecture, et du compte des abandons. cashless_maint : EXECUTE de la purge seule.
+-- --------------------------------------------------------------------------------------------
+REVOKE ALL ON psp_rejected_body, psp_rejected_body_quota
+  FROM PUBLIC, cashless_app, cashless_platform, cashless_maint;
+REVOKE ALL ON FUNCTION keep_rejected_webhook_body(uuid, text, bytea),
+  record_rejected_body_drops(uuid, integer), purge_rejected_webhook_bodies(integer)
+  FROM PUBLIC, cashless_app, cashless_platform, cashless_maint;
+GRANT EXECUTE ON FUNCTION keep_rejected_webhook_body(uuid, text, bytea),
+  record_rejected_body_drops(uuid, integer) TO cashless_app;
+GRANT EXECUTE ON FUNCTION purge_rejected_webhook_bodies(integer) TO cashless_maint;
+
+-- --------------------------------------------------------------------------------------------
+-- 37. Mission AL, lot WP15, migration 0158 ; ADR-436. Rejouable.
+-- A FAIRE RELIRE PAR UNE PERSONNE (droit de couper la session d'un autre rôle, OP-N410).
+-- La liste fixe : les rôles qui ont transaction_timeout = 60s, et eux seuls (tests_al_terminate
+-- échoue si elle s'en écarte). Une migration, une sauvegarde, le propriétaire ou un rôle inconnu
+-- n'y sont pas. cashless_maint : EXECUTE de la coupure ; personne d'autre.
+-- RÔLE DÉDIÉ ledger_tx_cutter : sans connexion, propriétaire des TROIS fonctions de coupure et de
+-- rien d'autre, membre des rôles de la liste. Hors du préfixe cashless_ à dessein : ce n'est pas un
+-- rôle applicatif, et il hérite de tous leurs droits (son inventaire exact est dans la suite).
+-- Le propriétaire du schéma n'hérite JAMAIS de ces rôles (leurs politiques RLS le viseraient) :
+-- il ne prend le rôle dédié qu'en SET, le temps de cette section, puis le rend.
+-- DROITS DE L'EXÉCUTANT non superutilisateur : CREATEROLE ; ADMIN OPTION sur les rôles de la liste
+-- et sur ledger_tx_cutter (reçue d'office par celui qui les a créés) ; propriétaire de la base
+-- (donc du schéma public) et des fonctions au premier passage.
+-- --------------------------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION long_transaction_cut_roles() RETURNS text[]
+LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp AS $$
+  SELECT ARRAY[
+    'cashless_app', 'cashless_claimadmin', 'cashless_edge', 'cashless_edgeadmin',
+    'cashless_keyadmin', 'cashless_maint', 'cashless_notifier', 'cashless_perso', 'cashless_pin',
+    'cashless_platform', 'cashless_snapcontent', 'cashless_snapsign', 'cashless_tagcheck',
+    'cashless_tagkeys']
+$$;
+REVOKE ALL ON FUNCTION long_transaction_cut_roles()
+  FROM PUBLIC, cashless_app, cashless_claimadmin, cashless_edge, cashless_edgeadmin,
+       cashless_keyadmin, cashless_maint, cashless_notifier, cashless_perso, cashless_pin,
+       cashless_platform, cashless_snapcontent, cashless_snapsign, cashless_tagcheck,
+       cashless_tagkeys;
+
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'ledger_tx_cutter') THEN
+    CREATE ROLE ledger_tx_cutter NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOINHERIT;
+  END IF;
+END $$;
+
+DO $$
+DECLARE
+  v_super boolean := (SELECT rolsuper FROM pg_roles WHERE rolname = current_user);
+  v_previous text := current_setting('role');
+  r text;
+  f regprocedure;
+BEGIN
+  -- Seul un superutilisateur peut écrire ces attributs ; sinon la garde de la fonction les juge.
+  IF v_super THEN
+    ALTER ROLE ledger_tx_cutter NOSUPERUSER NOBYPASSRLS NOCREATEDB;
+  END IF;
+  ALTER ROLE ledger_tx_cutter NOLOGIN NOCREATEROLE NOINHERIT;
+  FOREACH r IN ARRAY long_transaction_cut_roles() LOOP
+    EXECUTE format('GRANT %I TO ledger_tx_cutter WITH INHERIT TRUE, SET FALSE', r);
+  END LOOP;
+  IF NOT v_super THEN
+    EXECUTE format('GRANT ledger_tx_cutter TO %I WITH INHERIT FALSE, SET TRUE', current_user);
+  END IF;
+
+  GRANT USAGE ON SCHEMA public TO ledger_tx_cutter;
+  GRANT EXECUTE ON FUNCTION long_transaction_cut_roles() TO ledger_tx_cutter;
+  FOREACH f IN ARRAY ARRAY[
+      'long_transaction_candidates()'::regprocedure,
+      'cut_long_transaction(integer, timestamptz, timestamptz)'::regprocedure,
+      'ops_terminate_long_transactions()'::regprocedure] LOOP
+    IF (SELECT pg_get_userbyid(proowner) FROM pg_proc WHERE oid = f) <> 'ledger_tx_cutter' THEN
+      GRANT CREATE ON SCHEMA public TO ledger_tx_cutter;
+      EXECUTE format('ALTER FUNCTION %s OWNER TO ledger_tx_cutter', f);
+    END IF;
+  END LOOP;
+  REVOKE CREATE ON SCHEMA public FROM ledger_tx_cutter;
+
+  -- Les droits des fonctions se posent sous leur propriétaire.
+  SET ROLE ledger_tx_cutter;
+  REVOKE ALL ON FUNCTION
+    long_transaction_candidates(), cut_long_transaction(integer, timestamptz, timestamptz),
+    ops_terminate_long_transactions()
+    FROM PUBLIC, cashless_app, cashless_claimadmin, cashless_edge, cashless_edgeadmin,
+         cashless_keyadmin, cashless_maint, cashless_notifier, cashless_perso, cashless_pin,
+         cashless_platform, cashless_snapcontent, cashless_snapsign, cashless_tagcheck,
+         cashless_tagkeys;
+  GRANT EXECUTE ON FUNCTION ops_terminate_long_transactions() TO cashless_maint;
+  EXECUTE CASE WHEN v_previous = 'none' THEN 'SET ROLE NONE'
+               ELSE format('SET ROLE %I', v_previous) END;
+
+  IF NOT v_super THEN
+    EXECUTE format('REVOKE ledger_tx_cutter FROM %I GRANTED BY %I', current_user, current_user);
+    IF EXISTS (SELECT 1 FROM unnest(long_transaction_cut_roles() || 'ledger_tx_cutter'::text) n
+                WHERE pg_has_role(current_user, n, 'USAGE')) THEN
+      RAISE EXCEPTION 'Le propriétaire du schéma hérite d''un rôle coupé ou du rôle de coupure';
+    END IF;
+  END IF;
+END $$;
+
+-- --------------------------------------------------------------------------------------------
+-- 38. Mission AL, lot WP20, migration 0160 ; ADR-441. Rejouable.
+-- A FAIRE RELIRE PAR UNE PERSONNE (droits de la base, argent).
+-- cashless_app : EXECUTE de lock_activation (verrous), activation_pending (lecture) et
+-- settle_activation (marque « premier crédit payé passé »), toutes bornées au prestataire de la
+-- session. Aucun UPDATE sur media_assignment. Les autres fonctions servent des déclencheurs.
+-- --------------------------------------------------------------------------------------------
+REVOKE ALL ON FUNCTION lock_activation(uuid), activation_pending(uuid),
+  settle_activation(uuid, uuid[]), fee_rule_single_activation(),
+  assert_first_credit_under_cap(uuid), first_credit_cap_guard()
+  FROM PUBLIC, cashless_app, cashless_platform, cashless_maint, cashless_edge;
+GRANT EXECUTE ON FUNCTION lock_activation(uuid), activation_pending(uuid),
+  settle_activation(uuid, uuid[])
+  TO cashless_app;
+
+-- --------------------------------------------------------------------------------------------
+-- 39. Mission AL, lot WP23, migration 0164 ; ADR-448. Rejouable.
+-- A FAIRE RELIRE PAR UNE PERSONNE (droits de la base, versements).
+-- Aucun droit nouveau : les deux fonctions servent des déclencheurs.
+-- --------------------------------------------------------------------------------------------
+REVOKE ALL ON FUNCTION payout_entry_defer(), payout_entry_commit()
+  FROM PUBLIC, cashless_app, cashless_platform, cashless_maint, cashless_edge;
+
+-- --------------------------------------------------------------------------------------------
+-- 40. Mission AL, lot WP21, migration 0161 ; ADR-442. Rejouable.
+-- A FAIRE RELIRE PAR UNE PERSONNE (droits de la base, clés de bracelets).
+-- tag_key_ref_owner : aucun droit pour aucun rôle (roles.sql rend SELECT, INSERT et UPDATE à
+-- cashless_app à chaque rejeu : retirés ici). Écrite par le seul déclencheur de tag_key.
+-- --------------------------------------------------------------------------------------------
+REVOKE ALL ON tag_key_ref_owner FROM PUBLIC, cashless_app, cashless_platform, cashless_maint;
+REVOKE ALL ON FUNCTION tag_key_reserve_ref()
+  FROM PUBLIC, cashless_app, cashless_platform, cashless_maint;

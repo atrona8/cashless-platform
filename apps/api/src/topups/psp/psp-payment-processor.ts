@@ -17,18 +17,21 @@
 //
 // Aucune donnée du coffre ni référence de secret ici ; l'empreinte de carte n'est jamais journalisée.
 import { Injectable, Logger } from '@nestjs/common';
+import { ActivationFeeService } from '../../activation-fee/activation-fee.service';
 import { AuditService, type AuditAction, type AuditContext } from '../../audit/audit.service';
 import type { TxClient } from '../../db/tenant-tx';
 import { resolveProblem } from '../../errors/problem.filter';
 import { LedgerEngineService } from '../../ledger/ledger-engine.service';
 import { readLedgerContext } from '../../ledger/db/ledger-queries';
 import { isAccepted } from '../../ledger/status-matrix';
+import { DeferredAudit } from '../../media/lifecycle/deferred-audit';
 import { DepositService } from '../../media/lifecycle/deposit.service';
 import type { NormalizedPayment } from '../../psp/psp.types';
 import { FEE_CHANNEL } from '../../psp-configurations/psp-configurations.dto';
 import { CardChecks, type CardVelocity } from './card-checks';
 import type { PaymentInput, PaymentOutcome, PaymentResult, UnpaidInput } from './psp-payment-types';
 import {
+  BelowMinimum,
   CardDailyLimit,
   classifyRefusal,
   FeesExceedAmount,
@@ -57,6 +60,7 @@ export class PspPaymentProcessor {
     private readonly audit: AuditService,
     private readonly cards: CardChecks,
     private readonly deposits: DepositService,
+    private readonly fees: ActivationFeeService,
   ) {}
 
   // ------------------------------------------------------------------------------ traitement
@@ -241,6 +245,14 @@ export class PspPaymentProcessor {
   ): Promise<PaymentOutcome> {
     await client.query(`SAVEPOINT ${SAVEPOINT}`);
     try {
+      // Frais d'activation et caution dus sur ce crédit (ADR-441) : bracelets verrouillés AVANT les
+      // soldes. Après la fin des ventes, rien n'est pris ni réclamé.
+      const due = await this.fees.open(client, {
+        walletId: topup.walletId,
+        ledgerId: topup.ledgerId,
+        eventId: topup.eventId,
+        at: input.receivedAt,
+      });
       const written = await this.engine.execute(client, {
         type: 'TOPUP',
         source: 'PSP_WEBHOOK',
@@ -273,6 +285,25 @@ export class PspPaymentProcessor {
       // Frais = brut moins le net crédité au portefeuille (nul si l'organisateur les porte).
       if (credited <= 0n || credited > topup.amount) throw new FeesExceedAmount();
       const fee = topup.amount - credited;
+      // Encaissé mais sous le minimum (règle changée depuis la demande) : rien n'est écrit.
+      if (credited < due.total) throw new BelowMinimum();
+      const trail = new DeferredAudit();
+      const charged = await this.fees.apply(client, due, {
+        operatorId: topup.operatorId,
+        walletId: topup.walletId,
+        ledgerId: topup.ledgerId,
+        eventId: topup.eventId,
+        currency: topup.currency,
+        source: 'PSP_WEBHOOK',
+        occurredAt: input.receivedAt,
+        audit: {
+          actorId: null,
+          actorRole: null,
+          origin: 'psp',
+          requestId: null,
+        },
+        sink: trail,
+      });
       if (card === null) {
         await client.query('SELECT complete_psp_topup($1, $2, $3, $4)', [
           topup.topupId,
@@ -297,11 +328,13 @@ export class PspPaymentProcessor {
         }
       }
       await client.query(`RELEASE SAVEPOINT ${SAVEPOINT}`);
+      await trail.flush(client, this.audit);
       await this.record(client, topup, 'PSP_TOPUP_CREDITED', 'psp_topup', topup.topupId, {
         topup_id: topup.topupId,
         transaction_id: written.transactionId,
         amount: topup.amount,
         fee_amount: fee,
+        ...(charged.fee > 0n ? { activation_fee: charged.fee } : {}),
         origin: input.origin,
       });
       if (card !== null) await this.velocity(client, topup, card.velocity);

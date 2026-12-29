@@ -38,6 +38,7 @@ import { WorkerRegistry } from '../../src/processes/worker';
 import { applyBatchBody } from '../../src/offline/batches/batch-body';
 import { applyDeskTopupBody } from '../../src/topups/desk/desk-body';
 import { applyProfilePhotoBody } from '../../src/profile/self/photo-body';
+import { applyWebhookBody } from '../../src/webhooks/webhook-body';
 import {
   APP_URL,
   KEYADMIN_URL,
@@ -145,6 +146,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<INest
   applyBatchBody(app);
   applyDeskTopupBody(app);
   applyProfilePhotoBody(app);
+  applyWebhookBody(app);
   await app.init();
   if (pinServer) {
     const closeApp = app.close.bind(app);
@@ -306,6 +308,7 @@ export async function startHttpsApp(
   applyBatchBody(app);
   applyDeskTopupBody(app);
   applyProfilePhotoBody(app);
+  applyWebhookBody(app);
   await app.listen(0, '127.0.0.1');
   const { port } = app.getHttpServer().address() as AddressInfo;
   return {

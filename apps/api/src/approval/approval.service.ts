@@ -148,8 +148,9 @@ export class ApprovalService {
       if (!businessFailure(error)) throw error;
       await client.query('ROLLBACK TO SAVEPOINT approval_exec');
       const problem = resolveProblem(error);
-      // Jamais de texte SQL : seul le détail d'une erreur métier de l'API est conservé.
-      const reason = error instanceof ProblemException ? (error.detail ?? null) : null;
+      // Jamais de texte SQL : détail d'une erreur métier de l'API, ou texte fixe d'un SQLSTATE
+      // (`SQLSTATE_DETAILS`, seul détail que `resolveProblem` pose pour une erreur de la base).
+      const reason = problem.detail ?? null;
       after = await this.finish(
         client,
         id,

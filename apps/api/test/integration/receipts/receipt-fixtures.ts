@@ -55,9 +55,9 @@ export async function createReceiptWorld(): Promise<ReceiptWorld> {
   await withOwner(async (db) => {
     await db.query(
       `INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone,
-                          jurisdiction_id, funds_holder, issuer, ends_at)
+                          jurisdiction_id, funds_holder, ends_at)
        SELECT $1, operator_id, organizer_id, 'Événement reçus', currency, timezone,
-              jurisdiction_id, 'ORGANIZER', 'ORGANIZER', clock_timestamp()
+              jurisdiction_id, 'ORGANIZER', clock_timestamp()
          FROM event WHERE id = $2`,
       [eventId, w.ids.eventA],
     );

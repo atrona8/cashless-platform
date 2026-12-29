@@ -238,6 +238,21 @@ describe('ajout ORG-07', () => {
 describe('points de vente et catalogue ORG-08', () => {
   const props = { eventId: EV, participationId: PART };
 
+  it('création refusée (409 CONFLICT_STATE) : dit le plafond de 100 vendeurs', async () => {
+    const user = userEvent.setup();
+    renderWithShell(<PointsOfSaleScreen {...props} />, ORGANIZER);
+    await user.click(await screen.findByRole('button', { name: 'Ajouter un point de vente' }));
+    await user.type(screen.getByLabelText('Nom du point de vente'), 'Terrasse');
+    post.mockRejectedValueOnce(new ApiFailure({ status: 409, code: 'CONFLICT_STATE' }));
+    await user.click(screen.getByRole('button', { name: 'Créer le point de vente' }));
+    expect(await screen.findByText(/plus de 100 vendeurs actifs/)).toBeVisible();
+    post.mockRejectedValueOnce(
+      new ApiFailure({ status: 409, code: 'IDEMPOTENCY_KEY_IN_PROGRESS' }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Créer le point de vente' }));
+    await waitFor(() => expect(screen.queryByText(/plus de 100 vendeurs actifs/)).toBeNull());
+  });
+
   it('liste, création d’un point de vente (409 doublon puis succès)', async () => {
     const user = userEvent.setup();
     const { container } = renderWithShell(<PointsOfSaleScreen {...props} />, ORGANIZER);

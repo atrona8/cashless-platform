@@ -24,15 +24,15 @@ INSERT INTO party (id, kind, operator_id, legal_name, country_code, parent_id) V
 INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination) VALUES
  ('00000000-0000-0000-0000-00000008a041','SN', 80001, '2026-01-01', 'ORGANIZER'),
  ('00000000-0000-0000-0000-00000008a042','SN', 80002, '2026-01-01', 'LEGAL_ACCOUNT');
-INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id, funds_holder, issuer, funds_holder_party_id) VALUES
+INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id, funds_holder, funds_holder_party_id) VALUES
  ('00000000-0000-0000-0000-00000008a061','00000000-0000-0000-0000-00000008a001','00000000-0000-0000-0000-00000008a011',
-  'Détenteur organisateur','XOF','Africa/Dakar','00000000-0000-0000-0000-00000008a041','ORGANIZER','ORGANIZER',NULL),
+  'Détenteur organisateur','XOF','Africa/Dakar','00000000-0000-0000-0000-00000008a041','ORGANIZER',NULL),
  ('00000000-0000-0000-0000-00000008a062','00000000-0000-0000-0000-00000008a001','00000000-0000-0000-0000-00000008a011',
-  'Détenteur prestataire, compte légal','EUR','Europe/Paris','00000000-0000-0000-0000-00000008a042','OPERATOR','OPERATOR',NULL),
+  'Détenteur prestataire, compte légal','EUR','Europe/Paris','00000000-0000-0000-0000-00000008a042','OPERATOR',NULL),
  ('00000000-0000-0000-0000-00000008a063','00000000-0000-0000-0000-00000008a001','00000000-0000-0000-0000-00000008a011',
-  'Détenteur tiers','XOF','Africa/Dakar','00000000-0000-0000-0000-00000008a041','THIRD_PARTY','ORGANIZER','00000000-0000-0000-0000-00000008a031'),
+  'Détenteur tiers','XOF','Africa/Dakar','00000000-0000-0000-0000-00000008a041','THIRD_PARTY','00000000-0000-0000-0000-00000008a031'),
  ('00000000-0000-0000-0000-00000008a064','00000000-0000-0000-0000-00000008a002','00000000-0000-0000-0000-00000008a013',
-  'Événement de B','XOF','Africa/Abidjan','00000000-0000-0000-0000-00000008a041','ORGANIZER','ORGANIZER',NULL);
+  'Événement de B','XOF','Africa/Abidjan','00000000-0000-0000-0000-00000008a041','ORGANIZER',NULL);
 INSERT INTO merchant_participation (id, operator_id, event_id, merchant_id, link_type) VALUES
  ('00000000-0000-0000-0000-00000008a071','00000000-0000-0000-0000-00000008a001','00000000-0000-0000-0000-00000008a061',
   '00000000-0000-0000-0000-00000008a021','EXTERNAL'),
@@ -46,8 +46,11 @@ CREATE FUNCTION pg_temp.lg(p_event text) RETURNS uuid LANGUAGE sql AS
   $$ SELECT id FROM ledger WHERE scope_type = 'EVENT' AND scope_id = p_event::uuid $$;
 CREATE FUNCTION pg_temp.acc(p_event text, p_code text) RETURNS uuid LANGUAGE sql AS
   $$ SELECT id FROM account WHERE ledger_id = pg_temp.lg(p_event) AND code = p_code $$;
-CREATE FUNCTION pg_temp.post(p_key text, p_debit text, p_credit text, p_amount bigint) RETURNS uuid LANGUAGE sql AS $$
-  SELECT post_transaction(pg_temp.lg('00000000-0000-0000-0000-00000008a061'), 'CASH_DEPOSIT', p_key, clock_timestamp(), 'BATCH',
+-- 0164 (ADR-448) : seul un type PAYOUT_* écrit sur le compte des versements en cours ; ce montage,
+-- sans ordre, n'est jamais validé (ROLLBACK).
+CREATE FUNCTION pg_temp.post(p_key text, p_debit text, p_credit text, p_amount bigint,
+  p_type text DEFAULT 'CASH_DEPOSIT') RETURNS uuid LANGUAGE sql AS $$
+  SELECT post_transaction(pg_temp.lg('00000000-0000-0000-0000-00000008a061'), p_type, p_key, clock_timestamp(), 'BATCH',
     jsonb_build_array(
       jsonb_build_object('account_id', pg_temp.acc('00000000-0000-0000-0000-00000008a061', p_debit), 'amount', p_amount),
       jsonb_build_object('account_id', pg_temp.acc('00000000-0000-0000-0000-00000008a061', p_credit), 'amount', -p_amount)))
@@ -238,7 +241,7 @@ SELECT is(pg_temp.go('LIVE'), 'LIVE'::event_status, 'conditions remplies : DRAFT
 SELECT lives_ok($$SELECT pg_temp.post('t1', 'A-BANQUE', 'L-ORG-COM', 1000)$$, 'écriture : 1000 à l''organisateur');
 SELECT lives_ok($$SELECT pg_temp.post('t2', 'A-BANQUE', 'L-MCH-00000000-0000-0000-0000-00000008a071', 700)$$, 'écriture : 700 au commerçant');
 SELECT lives_ok($$SELECT pg_temp.post('t3', 'S-ATTENTE', 'L-ORG-COM', 300)$$, 'écriture : 300 en attente');
-SELECT lives_ok($$SELECT pg_temp.post('t4', 'L-ORG-VERS', 'L-VERS-ENCOURS', 200)$$, 'écriture : versement de 200 initié');
+SELECT lives_ok($$SELECT pg_temp.post('t4', 'L-ORG-VERS', 'L-VERS-ENCOURS', 200, 'PAYOUT_INITIATED')$$, 'écriture : versement de 200 initié');
 SELECT is(pg_temp.go('CLOSING'), 'CLOSING'::event_status, 'LIVE -> CLOSING passe');
 
 -- RECONCILING : autorité de débit détenue par une passerelle.
@@ -296,7 +299,7 @@ SELECT throws_ok($$SELECT pg_temp.go('CLOSED')$$, 'CL019', NULL, 'set_event_stat
 SELECT lives_ok($$SELECT pg_temp.post('t6', 'L-MCH-00000000-0000-0000-0000-00000008a071', 'A-BANQUE', 700)$$, 'commerçant payé');
 SELECT is(pg_temp.unmet('CLOSED'), 'PAYOUT_PENDING_ZERO,POSITIONS_SETTLED', 'reste le versement en cours');
 SELECT throws_like($$SELECT pg_temp.go('CLOSED')$$, 'Versements initiés non confirmés%', 'set_event_status refuse CLOSED (versement en cours)');
-SELECT lives_ok($$SELECT pg_temp.post('t7', 'L-VERS-ENCOURS', 'A-BANQUE', 200)$$, 'versement confirmé');
+SELECT lives_ok($$SELECT pg_temp.post('t7', 'L-VERS-ENCOURS', 'A-BANQUE', 200, 'PAYOUT_CONFIRMED')$$, 'versement confirmé');
 
 -- CLOSED : l'organisateur a encore un droit net (1300 de commissions - 300 de pertes - 200 versés = 800).
 SELECT is(pg_temp.unmet('CLOSED'), 'POSITIONS_SETTLED', 'organisateur non soldé');

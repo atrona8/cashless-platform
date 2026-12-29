@@ -203,7 +203,7 @@ describe('appel de l’API', () => {
     expect(res.headers.get('set-cookie')).toBeNull();
   });
 
-  it.each([403, 404, 409, 422, 429])('problem+json %i relayé tel quel', async (status) => {
+  it.each([403, 404, 409, 422, 429, 503])('problem+json %i relayé tel quel', async (status) => {
     ok();
     const body = { type: 't', title: 'x', status, code: 'X' };
     fetchMock.mockResolvedValue(

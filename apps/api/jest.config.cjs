@@ -30,6 +30,8 @@ module.exports = {
   // (`resetDatabase()`) pour que les contrôles permanents et le scellement, qui lisent TOUS les grands livres et
   // toutes les chaînes d'audit, ne voient que leurs données. Elles détruiraient la base des autres travailleurs : elles
   // tournent seules, en série, sur base recréée, après la passe parallèle (workflow CI).
+  // Mission AL (WP15) : `controls-terminate*` recréent la base, créent des rôles de serveur,
+  // touchent au rôle de coupure et attendent 61 s : seules, avec `controls-alerts`.
   // Mission rattrapage-spec20 (RS) : `receipts/receipt-*` recréent aussi la base (l'effacement des photos et les
   // envois orphelins se réservent pour tous les prestataires). `resetDatabase()` refuse de tourner sous SKIP_LATENCY :
   // une suite qui l'appelle sans être écartée ici échoue avec la marche à suivre.
@@ -63,6 +65,7 @@ module.exports = {
           'snapshot-keys/rotation',
           'snapshot-keys/key-admin-worker',
           'controls/controls-alerts',
+          'controls/controls-terminate',
           'sealing/seal-and-verify',
           'receipts/receipt-(purge|read|store)',
           'vendors/vendor-pin-latency',

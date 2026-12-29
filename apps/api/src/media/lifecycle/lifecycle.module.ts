@@ -1,5 +1,6 @@
 // Vie d'un bracelet au guichet et au back-office : activation, caution, consultation.
 import { Module } from '@nestjs/common';
+import { ActivationFeeService } from '../../activation-fee/activation-fee.service';
 import { ConfigResolverModule } from '../../configuration/config-resolver.module';
 import { TenantModule } from '../../organization/tenant/tenant.module';
 import { BatchesModule } from '../batches/batches.module';
@@ -15,7 +16,19 @@ import { MediaReadService } from './media-read.service';
 @Module({
   imports: [TenantModule, ConfigResolverModule, TapsModule, BatchesModule],
   controllers: [ActivationController, DepositController, MediaReadController],
-  providers: [CounterAccess, ActivationService, DepositService, MediaReadService],
-  exports: [CounterAccess, ActivationService, DepositService, MediaReadService],
+  providers: [
+    CounterAccess,
+    ActivationService,
+    ActivationFeeService,
+    DepositService,
+    MediaReadService,
+  ],
+  exports: [
+    CounterAccess,
+    ActivationService,
+    ActivationFeeService,
+    DepositService,
+    MediaReadService,
+  ],
 })
 export class LifecycleModule {}

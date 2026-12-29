@@ -173,7 +173,8 @@ describe('borne OP-N81 : les faux ne se répandent pas', () => {
 
 // ----- Mission 12b-1, WP10 : faux ou réel, listé ou non (décisions D3 et D6 du porteur, 26/11/2026) -----
 
-const asConfig = (env: NodeJS.ProcessEnv) => loadConfig({ NODE_ENV: 'test', ...env });
+const asConfig = (env: NodeJS.ProcessEnv) =>
+  loadConfig({ NODE_ENV: 'test', AWS_REGION: 'eu-west-3', ...env });
 const prod = (modes: Partial<ExternalModes>) => ({
   production: true,
   externalModes: {

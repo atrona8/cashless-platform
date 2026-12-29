@@ -1,4 +1,5 @@
-// Compte SMS du prestataire (PLT-09, ADR-336), réglé par la plateforme. Le secret est scellé avant tout stockage ; il
+// Compte SMS du prestataire (PLT-09, ADR-336, ADR-434), réglé par la plateforme, ou par le prestataire quand elle
+// l'autorise (fermé par défaut : `403`, contrôle tenu en base dans la même transaction que l'écriture). Le secret est scellé avant tout stockage ; il
 // n'est ni rendu, ni écrit dans l'audit (`secret: 'changed'` au plus), ni journalisé. Tout changement désactive le
 // compte et incrémente `config_version` ; activer exige un essai réussi sur la version courante. L'essai s'envoie
 // TOUJOURS au téléphone de la personne connectée ; la limite de 5 essais en 10 minutes est tenue en base.
@@ -6,18 +7,24 @@ import { Inject, Injectable } from '@nestjs/common';
 import { AuditService, type AuditContext } from '../../audit/audit.service';
 import type { TxClient } from '../../db/tenant-tx';
 import { ProblemException } from '../../errors/problem';
-import { maskPhone, smsAccountDto, type SmsAccountInput } from './sms-account.dto';
-import { SmsAccountRepository } from './sms-account.repository';
+import type { Language } from '../../http/language';
+import { maskPhone, rejectSms, smsAccountDto, type SmsAccountInput } from './sms-account.dto';
+import { SmsAccountRepository, type SmsChannel } from './sms-account.repository';
 import { SMS_SENDER, type SmsFailureCode, type SmsResult, type SmsSender } from './sms-sender.port';
 import { SmsVault } from './sms-vault';
 
 export const SMS_TEST_LIMIT = 5;
 const TEST_TEXT = 'Cashless : SMS d’essai du compte SMS.';
 
-interface Actor {
+export interface Actor {
   userId: string;
   audit: AuditContext;
+  channel: SmsChannel;
 }
+
+/** Chaîne d'audit : celle de la plateforme (ADR-336), ou celle du prestataire qui agit. */
+const auditChain = (actor: Actor, operatorId: string): string | null =>
+  actor.channel === 'OPERATOR' ? operatorId : null;
 
 @Injectable()
 export class SmsAccountService {
@@ -33,12 +40,36 @@ export class SmsAccountService {
       throw new ProblemException('NOT_FOUND');
   }
 
-  async read(client: TxClient, operatorId: string) {
+  /**
+   * Premier geste de toute écriture : le réglage est tenu avant la ligne du compte (ordre des verrous du retrait).
+   * Le prestataire n'est admis que s'il est ouvert ; rend l'état du réglage.
+   */
+  private async gate(client: TxClient, channel: SmsChannel, write: boolean): Promise<boolean> {
+    const open = await this.repository.choiceOpen(client, write);
+    if (channel === 'OPERATOR' && !open) throw new ProblemException('FORBIDDEN');
+    return open;
+  }
+
+  /** Réglage fermé : la plateforme n'essaie ni n'active un compte dont le secret a été saisi par le prestataire. */
+  private async assertUsable(client: TxClient, open: boolean, operatorId: string): Promise<void> {
+    if (!open && (await this.repository.secretFromOperator(client, operatorId)))
+      throw new ProblemException('CONFLICT_STATE', { status: 409 });
+  }
+
+  async read(client: TxClient, operatorId: string, channel: SmsChannel) {
+    if (channel === 'OPERATOR') await this.gate(client, channel, false);
     await this.assertOperator(client, operatorId);
     return smsAccountDto(await this.repository.find(client, operatorId));
   }
 
-  async write(client: TxClient, operatorId: string, input: SmsAccountInput, actor: Actor) {
+  async write(
+    client: TxClient,
+    operatorId: string,
+    input: SmsAccountInput,
+    actor: Actor,
+    language: Language,
+  ) {
+    await this.gate(client, actor.channel, true);
     await this.assertOperator(client, operatorId);
     const before = await this.repository.findForUpdate(client, operatorId);
     const sealed =
@@ -48,12 +79,20 @@ export class SmsAccountService {
     if (!before || before.sender_id !== input.senderId) changed.sender_id = input.senderId;
     if (input.secret !== undefined) changed.secret = 'changed';
     if (before && Object.keys(changed).length === 0) return smsAccountDto(before);
-    const row = before
-      ? await this.repository.change(client, operatorId, input, sealed, actor.userId)
-      : await this.repository.insert(client, operatorId, input, sealed, actor.userId);
+    let row;
+    try {
+      row = before
+        ? await this.repository.change(client, operatorId, input, sealed, actor.userId)
+        : await this.repository.insert(client, operatorId, input, sealed, actor.userId);
+    } catch (error) {
+      // CL001 de la garde (0156) : le secret en place a été saisi par la plateforme, il ne suit pas le changement.
+      if (actor.channel === 'OPERATOR' && (error as { code?: string }).code === 'CL001')
+        rejectSms(language, 'secret', 'sms_account.secret_required', 'required');
+      throw error;
+    }
     await this.audit.record(client, {
       ...actor.audit,
-      operatorId: null,
+      operatorId: auditChain(actor, operatorId),
       action: 'OPERATOR_SMS_ACCOUNT_UPDATED',
       objectType: 'operator_sms_account',
       objectId: operatorId,
@@ -63,11 +102,13 @@ export class SmsAccountService {
   }
 
   async setState(client: TxClient, operatorId: string, active: boolean, actor: Actor) {
+    const open = await this.gate(client, actor.channel, true);
     await this.assertOperator(client, operatorId);
     const row = await this.repository.findForUpdate(client, operatorId);
     if (!row) throw new ProblemException('CONFLICT_STATE', { status: 409 });
     if (row.active === active) return smsAccountDto(row);
     if (active) {
+      await this.assertUsable(client, open, operatorId);
       if (!row.secret_set) throw new ProblemException('SMS_SECRET_MISSING', { status: 409 });
       const tested = await client.query(
         `SELECT 1 FROM operator_sms_account
@@ -80,7 +121,7 @@ export class SmsAccountService {
     const updated = await this.repository.setActive(client, operatorId, active, actor.userId);
     await this.audit.record(client, {
       ...actor.audit,
-      operatorId: null,
+      operatorId: auditChain(actor, operatorId),
       action: active ? 'OPERATOR_SMS_ACCOUNT_ACTIVATED' : 'OPERATOR_SMS_ACCOUNT_DEACTIVATED',
       objectType: 'operator_sms_account',
       objectId: operatorId,
@@ -90,10 +131,12 @@ export class SmsAccountService {
   }
 
   async test(client: TxClient, operatorId: string, actor: Actor) {
+    const open = await this.gate(client, actor.channel, true);
     await this.assertOperator(client, operatorId);
     const settings = await this.repository.findForTest(client, operatorId);
-    if (!settings || settings.secret_sealed === null)
+    if (!settings || !settings.secret_set)
       throw new ProblemException('SMS_SECRET_MISSING', { status: 409 });
+    await this.assertUsable(client, open, operatorId);
     const phone = await this.repository.phoneOf(client, actor.userId);
     if (!phone) throw new ProblemException('RECIPIENT_MISSING', { status: 409 });
     if (settings.recent.length >= SMS_TEST_LIMIT) {
@@ -104,7 +147,8 @@ export class SmsAccountService {
       });
     }
     let outcome: SmsResult;
-    const secret = this.vault.openSmsSecret(operatorId, settings.secret_sealed);
+    const sealed = await this.repository.sealedForTest(client, actor.channel, operatorId);
+    const secret = this.vault.openSmsSecret(operatorId, sealed);
     try {
       outcome = await this.sender.send({
         provider: settings.provider,
@@ -122,7 +166,7 @@ export class SmsAccountService {
     const testedAt = await this.repository.recordTest(client, operatorId, outcome.ok, failureCode);
     await this.audit.record(client, {
       ...actor.audit,
-      operatorId: null,
+      operatorId: auditChain(actor, operatorId),
       action: 'OPERATOR_SMS_TEST_SENT',
       objectType: 'operator_sms_account',
       objectId: operatorId,

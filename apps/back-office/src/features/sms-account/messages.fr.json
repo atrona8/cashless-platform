@@ -47,5 +47,13 @@
   "deactivate": "Désactiver le compte",
   "activating": "Enregistrement…",
   "activate.hint": "L'activation exige un essai réussi avec le réglage actuel.",
-  "error.forbidden": "Accès réservé à la plateforme."
+  "error.forbidden": "Accès réservé à la plateforme.",
+  "own.title": "Compte SMS de votre organisation",
+  "own.hint": "Réglez le compte par lequel partent vos SMS. Le secret est enregistré une seule fois et n'est jamais réaffiché.",
+  "own.closed": "La plateforme n'autorise pas l'utilisation de votre propre compte SMS.",
+  "mode.own": "Vos SMS partent par ce compte.",
+  "mode.platform": "Les SMS partent par le compte de la plateforme.",
+  "secret.required": "Saisissez le secret de ce fournisseur.",
+  "mode.operator": "Les SMS de ce prestataire partent par son compte.",
+  "withdrawn": "La plateforme a retiré l'autorisation d'utiliser votre propre compte SMS. Vos SMS ne partent pas par le compte que vous aviez saisi."
 }

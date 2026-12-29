@@ -1,5 +1,5 @@
 // Refus de notification (mission 6, lot WP12, T060 point 5 ; NFR-002, A22). Un refus n'écrit AUCUNE ligne au grand
-// livre ni au registre brut : seulement (a) le compteur durable `psp_webhook_rejection` (sans corps), (b) un journal
+// livre ni au registre brut (le contenu, gardé à part 30 jours : `rejected-body.ts`, ADR-435) : seulement (a) le compteur durable `psp_webhook_rejection` (sans corps), (b) un journal
 // de sécurité `psp.webhook.rejected` (empreinte SHA-256 du corps, jamais le corps) et (c) une alerte d'exploitation
 // bornée. `record` ne lève jamais : un compteur en panne ne doit pas ouvrir la route.
 import { createHash } from 'node:crypto';

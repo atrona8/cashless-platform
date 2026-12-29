@@ -14,6 +14,7 @@ import { MISSION_11B_OPERATIONS } from '../../support/mission-11b-operations';
 import { MISSION_14H_OPERATIONS } from '../../support/mission-14h-operations';
 import { MISSION_14I_OPERATIONS } from '../../support/mission-14i-operations';
 import { MISSION_14M_CONTRACT_OPERATIONS } from '../../support/mission-14m-operations';
+import { MISSION_AL_SERVED_OPERATIONS } from '../../support/mission-al-operations';
 import { MISSION_14O_OPERATIONS } from '../../support/mission-14o-operations';
 import { MISSION_AU_MERCHANT_ADMINS_OPERATIONS } from '../../support/mission-au-merchant-admins-operations';
 import { MISSION_K_OPERATIONS } from '../../support/mission-k-operations';
@@ -48,6 +49,8 @@ function missionRoutes(): Route[] {
           !/PspConfiguration|PspSelection|PspSecret/.test(operations[method]!.operationId),
       )
       // Mission 9b : balayage dédié (`invariants-cloture/isolation-9b.spec.ts`), liste figée.
+      // Mission AL : opérations servies, liste figée ; cas `backoffice-isolation-cases/mission-al`.
+      .filter((method) => !MISSION_AL_SERVED_OPERATIONS.includes(operations[method]!.operationId))
       .filter((method) => !MISSION_9B_OPERATIONS.includes(operations[method]!.operationId))
       // Mission 11b : balayage dédié (`backoffice-isolation.spec.ts`), liste figée.
       .filter((method) => !MISSION_11B_OPERATIONS.includes(operations[method]!.operationId))

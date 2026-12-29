@@ -125,7 +125,9 @@ SELECT is((SELECT count(*)::int FROM pg_auth_members am JOIN pg_roles m ON m.oid
 SELECT is((SELECT array_agg(rolname::text ORDER BY rolname) FROM pg_roles
             WHERE NOT rolsuper AND rolname NOT LIKE 't12\_%'
               AND has_function_privilege(oid, 'advance_app_attest_counter(uuid,bytea,bigint)'::regprocedure, 'EXECUTE')),
-  ARRAY['cashless_app'], 'OP-N152 : seul cashless_app (non super) exécute advance_app_attest_counter');
+  -- ADR-436 : ledger_tx_cutter hérite des rôles coupés ; sans connexion ni SET possible.
+  ARRAY['cashless_app', 'ledger_tx_cutter'],
+  'OP-N152 : seuls cashless_app et le rôle de coupure (non super) exécutent advance_app_attest_counter');
 SELECT is((SELECT count(*)::int FROM aclexplode((SELECT proacl FROM pg_proc
             WHERE oid = 'advance_app_attest_counter(uuid,bytea,bigint)'::regprocedure)) a WHERE a.grantee = 0), 0,
   'OP-N152 : PUBLIC sans EXECUTE sur advance_app_attest_counter');

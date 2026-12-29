@@ -1,10 +1,10 @@
 // Révocation d'une identification à deux personnes (mission 10a, WP06 ; FR-005, FR-006, C-002 ;
 // ADR-74 ; openapi `revokeKycVerification`). Une PERSONNE du back-office demande, une AUTRE
 // approuve : à l'exécution, `revoke_kyc_verification` passe l'identification à `REVOKED` ; le
-// niveau du client retombe à `NONE` (FR-006). `revoked_by` est l'auteur de la DEMANDE (acteur
-// authentifié, tel qu'enregistré par le service d'approbation, jamais une valeur du corps) ; le
-// valideur est tracé par l'audit `APPROVAL_EXECUTED` (`approver_id`). La base ne contrôle pas
-// `p_by` : seule cette chaîne le garantit.
+// niveau du client retombe à `NONE` (FR-006). La base relit la demande (migration 0150) : action,
+// identification visée, `APPROVED`, auteur et valideur distincts. `revoked_by` est l'auteur de la
+// DEMANDE et le motif celui de sa charge ; le valideur est tracé par l'audit `APPROVAL_EXECUTED`
+// (`approver_id`).
 //
 // CONTRADICTION LEVÉE (23/11/2026) : SPECIFICATION §6.3 point 5 disait « un administrateur PEUT
 // révoquer », alors que `openapi.yaml` (`revokeKycVerification`) exige deux personnes ; le contrat
@@ -163,7 +163,7 @@ export class KycRevocationActions {
         ]);
         if (seen.rowCount !== 1) throw new ProblemException('NOT_FOUND');
       },
-      execute: async (client, { request, payload, requestedBy }) => {
+      execute: async (client, { request, payload }) => {
         // Charge relue de la base : revalidée (champ ajouté ou valeur modifiée : refus, rien
         // d'écrit).
         const checked = validateShape(payload);
@@ -171,11 +171,10 @@ export class KycRevocationActions {
           throw new ProblemException('APPROVAL_INVALID', {
             detail: 'L’identification visée par la demande n’est pas celle de sa charge utile.',
           });
-        // `requestedBy` (auteur de la demande), jamais `approvedBy` ; le valideur est à l'audit.
-        const { rows } = await client.query('SELECT * FROM revoke_kyc_verification($1, $2, $3)', [
+        // Auteur et motif sont lus par la base dans la demande, jamais passés en paramètres.
+        const { rows } = await client.query('SELECT * FROM revoke_kyc_verification($1, $2)', [
           checked.kyc_verification_id,
-          requestedBy,
-          checked.reason,
+          request.id,
         ]);
         return { result: toKycVerification(rows[0]) as unknown as Record<string, unknown> };
       },

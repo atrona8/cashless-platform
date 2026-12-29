@@ -85,16 +85,19 @@ describe('processus maintenance : purges des terminaux sous cashless_maint', () 
           'device-purge',
           'closing-reminders', // mission 14m (WP05) : rappels de clôture
           'profile-purge', // mission K (WP09) : purge des profils échus
+          // Mission AL (WP14, ADR-435) : contenu des notifications refusées effacé à 30 jours.
+          'rejected-body-purge',
           'receipt-purge', // mission RS (WP07) : effacement des photos de reçus échues
           'staff-mirror-reconcile', // mission E (WP05) : rapprochement des miroirs du personnel
         ].sort(),
       );
       const lines = await workers.describe();
-      // 19 lignes pour 17 travailleurs (mission RS : `receipt-purge`, `payout-due` et `enrollment-failures`) : AU (WP03),
+      // AL (WP14) : une ligne de plus, `rejected-body-purge` (ADR-435).
+      // 20 lignes pour 18 travailleurs (mission RS : `receipt-purge`, `payout-due` et `enrollment-failures`) : AU (WP03),
       // `staff-mirror-reconcile` décrit désormais trois lignes (rapprochement, comptes miroirs
       // manquants `staff_mirror_missing`, réactivations non propagées `app_user_kc_sync_pending`,
       // ADR-381) au lieu d'une.
-      expect(lines).toHaveLength(19);
+      expect(lines).toHaveLength(20);
       expect(lines.filter((l) => l.startsWith('staff-mirror-reconcile'))).toHaveLength(3);
       expect(lines.filter((l) => /device-purge|nonces expirés/.test(l))).toHaveLength(1);
       expect(await present(stale)).toBe(1);

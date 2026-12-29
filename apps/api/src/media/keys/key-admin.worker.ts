@@ -1,20 +1,44 @@
 // Travailleur de la commande d'administration des clés (décision du porteur n° 6 ; contracts/key-services.md) :
 // exécute les travaux `CREATE_KEY` et `DISABLE_KMS_KEY` inscrits par des actions approuvées à deux. C'est le seul
-// code qui reçoit `KeyAdminPort` ; il tourne sous le rôle de base cashless_keyadmin, sans aucun accès aux bracelets.
+// code qui reçoit `KeyAdminPort` et `KeyDestructionPort` ; il tourne sous le rôle de base cashless_keyadmin, sans aucun accès aux bracelets.
 // Avant tout appel au service de clés, la demande approuvée du travail est revérifiée
 // (`TagKeyJobGate`, SEC-1) ; une désactivation n'est faite que pour une clé RETIRED.
 // Reprise sans double effet : la référence de la clé créée est notée dans l'avancement du travail AVANT l'insertion
 // de `tag_key` ; un travail repris après une panne réutilise cette référence au lieu de créer une seconde clé.
+// Destruction (SPEC §7.7, ADR-439) : après `DisableKey`, `ScheduleKeyDeletion` à 30 jours, seulement
+// si la base ne voit ni bracelet ni lot en service sur la clé (ce processus ne lit pas les
+// bracelets : il n'en reçoit que le motif de report). Sinon le travail reste ouvert et repasse.
 import { Inject, Injectable } from '@nestjs/common';
 import { AuditService } from '../../audit/audit.service';
 import { TenantTx, type TxClient } from '../../db/tenant-tx';
-import { KEY_ADMIN_PORT, type KeyAdminPort } from '../../kms/kms.ports';
+import {
+  KEY_ADMIN_PORT,
+  KEY_DESTRUCTION_PORT,
+  KMS_DELETION_DAYS,
+  type KeyAdminPort,
+  type KeyDestructionPort,
+} from '../../kms/kms.ports';
 import { WorkerRegistry, type ProcessWorker } from '../../processes/worker';
 import { TagKeyJobGate } from './job-gate';
 import { claimJobQuery, KEY_ADMIN_KINDS, TAG_KEY_JOB_COLUMNS, type TagKeyJobRow } from './keys.dto';
 
 const text = (value: unknown): string | null =>
   typeof value === 'string' && value !== '' ? value : null;
+
+/** Motif rendu par `tag_key_job_refusal` (migration 0159) : destruction à reporter, sans échec. */
+export const KEY_DELETION_DEFERRED =
+  'destruction de la clé reportée : un bracelet ou un lot en service en dépend';
+/** Délai avant de reprendre une destruction reportée. */
+export const KEY_DELETION_RETRY_SECONDS = 3600;
+/** Refus de la base (migration 0161) : motif neutre, lisible dans le travail en échec. */
+export const KEY_REF_REFUSED = 'référence de clé refusée par la base';
+const KEY_REF_CONSTRAINTS = ['tag_key_ref_owner_fkey', 'tag_key_kms_key_ref_full_form'];
+
+function failureReason(error: unknown): string {
+  if (!(error instanceof Error)) return 'échec';
+  const { constraint } = error as { constraint?: string };
+  return constraint && KEY_REF_CONSTRAINTS.includes(constraint) ? KEY_REF_REFUSED : error.message;
+}
 
 @Injectable()
 export class KeyAdminWorker implements ProcessWorker {
@@ -26,6 +50,7 @@ export class KeyAdminWorker implements ProcessWorker {
     private readonly audit: AuditService,
     private readonly gate: TagKeyJobGate,
     @Inject(KEY_ADMIN_PORT) private readonly kms: KeyAdminPort,
+    @Inject(KEY_DESTRUCTION_PORT) private readonly destruction: KeyDestructionPort,
   ) {
     registry.register(this);
   }
@@ -55,12 +80,12 @@ export class KeyAdminWorker implements ProcessWorker {
       return rows[0] ?? null;
     });
     if (!job) return 0;
-    if (!(await this.gate.admit(job, 'key-admin'))) return 1;
+    if (!(await this.gate.admit(job, 'key-admin', KEY_DELETION_DEFERRED))) return 1;
     try {
       if (job.kind === 'CREATE_KEY') await this.createKey(job);
       else await this.disableKey(job);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'échec';
+      const message = failureReason(error);
       await this.tx.unscoped((client) =>
         client.query("SELECT finish_tag_key_job($1, 'FAILED', $2)", [job.id, message]),
       );
@@ -113,8 +138,12 @@ export class KeyAdminWorker implements ProcessWorker {
 
   private async disableKey(job: TagKeyJobRow): Promise<void> {
     const key = await this.tx.run(job.operator_id, async (client) => {
-      const { rows } = await client.query<{ kms_key_ref: string; status: string }>(
-        'SELECT kms_key_ref, status FROM tag_key WHERE operator_id = $1 AND key_index = $2',
+      const { rows } = await client.query<{
+        kms_key_ref: string;
+        status: string;
+        kms_disabled_at: Date | null;
+      }>(
+        'SELECT kms_key_ref, status, kms_disabled_at FROM tag_key WHERE operator_id = $1 AND key_index = $2',
         [job.operator_id, job.key_index],
       );
       return rows[0] ?? null;
@@ -126,14 +155,62 @@ export class KeyAdminWorker implements ProcessWorker {
       await this.gate.refuse(job, 'key-admin', `la clé n’est pas retirée (${key.status})`);
       return;
     }
-    await this.kms.disableKey(key.kms_key_ref);
+    // Déjà désactivée (reprise) : pas de second appel, qu'AWS refuse sur une clé en attente de
+    // destruction.
+    if (key.kms_disabled_at === null) {
+      await this.kms.disableKey(key.kms_key_ref);
+      await this.tx.run(job.operator_id, async (client) => {
+        await client.query(
+          'UPDATE tag_key SET kms_disabled_at = coalesce(kms_disabled_at, clock_timestamp()) WHERE operator_id = $1 AND key_index = $2',
+          [job.operator_id, job.key_index],
+        );
+        await this.record(client, job, 'TAG_KEY_KMS_DISABLED', { key_index: job.key_index });
+      });
+    }
+    await this.scheduleDeletion(job, key.kms_key_ref);
+  }
+
+  /** Revérifie la base juste avant l'appel, puis programme la destruction ou la reporte. */
+  private async scheduleDeletion(job: TagKeyJobRow, kmsKeyRef: string): Promise<void> {
+    const reason = await this.gate.refusal(job);
+    if (reason === KEY_DELETION_DEFERRED) {
+      await this.deferDeletion(job);
+      return;
+    }
+    if (reason !== null) {
+      await this.gate.refuse(job, 'key-admin', reason);
+      return;
+    }
+    const { deletionDate } = await this.destruction.scheduleKeyDeletion(
+      kmsKeyRef,
+      KMS_DELETION_DAYS,
+    );
+    const date = deletionDate.toISOString();
     await this.tx.run(job.operator_id, async (client) => {
-      await client.query(
-        'UPDATE tag_key SET kms_disabled_at = coalesce(kms_disabled_at, clock_timestamp()) WHERE operator_id = $1 AND key_index = $2',
-        [job.operator_id, job.key_index],
-      );
-      await this.record(client, job, 'TAG_KEY_KMS_DISABLED', { key_index: job.key_index });
-      await client.query("SELECT finish_tag_key_job($1, 'DONE')", [job.id]);
+      await this.record(client, job, 'TAG_KEY_KMS_DELETION_SCHEDULED', {
+        key_index: job.key_index,
+        deletion_date: date,
+      });
+      // La date de programmation se garde en base, dans l'avancement du travail.
+      await client.query("SELECT finish_tag_key_job($1, 'DONE', NULL, $2::jsonb)", [
+        job.id,
+        JSON.stringify({ ...job.progress, kms_deletion_date: date }),
+      ]);
+    });
+  }
+
+  /** Travail gardé ouvert : repris après le délai. Une seule ligne d'audit, au premier report. */
+  private async deferDeletion(job: TagKeyJobRow): Promise<void> {
+    await this.tx.run(job.operator_id, async (client) => {
+      if (job.progress.kms_deletion_deferred !== true)
+        await this.record(client, job, 'TAG_KEY_KMS_DELETION_DEFERRED', {
+          key_index: job.key_index,
+        });
+      await client.query("SELECT finish_tag_key_job($1, 'RUNNING', NULL, $2::jsonb, $3)", [
+        job.id,
+        JSON.stringify({ ...job.progress, kms_deletion_deferred: true }),
+        KEY_DELETION_RETRY_SECONDS,
+      ]);
     });
   }
 
@@ -141,7 +218,11 @@ export class KeyAdminWorker implements ProcessWorker {
   private record(
     client: TxClient,
     job: TagKeyJobRow,
-    action: 'TAG_KEY_CREATED' | 'TAG_KEY_KMS_DISABLED',
+    action:
+      | 'TAG_KEY_CREATED'
+      | 'TAG_KEY_KMS_DISABLED'
+      | 'TAG_KEY_KMS_DELETION_SCHEDULED'
+      | 'TAG_KEY_KMS_DELETION_DEFERRED',
     after: Record<string, unknown>,
   ): Promise<void> {
     return this.audit.record(client, {

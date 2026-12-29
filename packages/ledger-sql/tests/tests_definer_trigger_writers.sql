@@ -128,10 +128,15 @@ SELECT is((SELECT string_agg(c.relname || ':' || p.proname, ' ' ORDER BY c.relna
              FROM pg_trigger t JOIN pg_proc p ON p.oid = t.tgfoid JOIN pg_class c ON c.oid = t.tgrelid
             WHERE NOT t.tgisinternal AND p.prosecdef AND c.relnamespace = 'public'::regnamespace
               AND p.proname <> 'edge_ref_trigger'),
-  'account:account_hot_switch account_mapping:account_mapping_scope_guard app_user:app_user_guard audit_log:audit_log_chain '
+  'account:account_hot_switch account_mapping:account_mapping_scope_guard '
+  -- Mission AL (WP07, 0154) : anomaly_resolution_context complète la ligne insérée (commerçant,
+  -- point de vente, portefeuille lus en base) ; aucun écrivain de table
+  'anomaly:anomaly_resolution_context '
+  'app_user:app_user_guard audit_log:audit_log_chain '
   -- Mission RS (WP14, 0140) : lit payout et refuse le retrait ; n'écrit rien
   'closed_day:closed_day_remove_guard '
-  'closing_step:closing_step_scope_guard config_version:config_version_assign contract:contract_version_assign '
+  'closing_step:closing_step_scope_guard config_version:config_version_assign config_version:first_credit_cap_guard '
+  'contract:contract_version_assign '
   'customer_profile:customer_profile_guard '
   'device_seq_registry:close_offline_batch_retry event:event_closed_end_staff_roles '
   -- Mission E (WP03, 0129) : révocation des staff_session à la clôture (EVENT_CLOSED) et au retrait
@@ -139,7 +144,12 @@ SELECT is((SELECT string_agg(c.relname || ':' || p.proname, ' ' ORDER BY c.relna
   -- revoked_reason)
   'event:event_closed_revoke_staff_sessions '
   'event:event_closed_royalty_line event:event_jurisdiction_bounds '
-  'event:event_references_guard event:sale_reversal_request_event_closed event_psp_selection:event_psp_selection_guard '
+  'event:event_references_guard '
+  -- Mission AL (WP20, 0160) : first_credit_cap_guard n'écrit rien (verrou consultatif, FOR SHARE sur
+  -- l'événement, lecture, refus). Deux déclencheurs sur event (création ; profil ou organisateur),
+  -- un sur config_version, fee_rule, media_batch et psp_configuration.
+  'event:first_credit_cap_guard event:first_credit_cap_guard '
+  'event:sale_reversal_request_event_closed event_psp_selection:event_psp_selection_guard '
   'external_statement_line:external_statement_line_scope_guard '
   'external_statement_line:external_statement_line_update_guard '
   -- Mission RS (WP05, 0138) : au rapprochement, pose receipt_photo.purge_after (NULL -> +90 jours)
@@ -147,11 +157,25 @@ SELECT is((SELECT string_agg(c.relname || ':' || p.proname, ' ' ORDER BY c.relna
   -- other_payment_match_guard (WP05) ne fait que verrouiller l'achat et refuser
   'external_statement_line:other_payment_match_guard '
   'external_statement_line:receipt_photo_purge_on_match fee_rule:fee_rule_guard '
+  -- Mission AL (WP20, 0160, ADR-441) : ne fait que lire fee_rule et refuser une seconde règle
+  -- de frais d'activation en vigueur ; aucun nouvel écrivain.
+  'fee_rule:fee_rule_single_activation '
+  -- idem : ne fait que lire et refuser (plafond anonyme)
+  'fee_rule:first_credit_cap_guard '
+  -- Mission AL (WP07, 0154) : les deux gardes de l'écriture manuelle lisent et refusent
+  -- (WP22, 0163 : reversal_commit juge désormais le miroir de toute annulation, sans écrire plus)
+  'journal_transaction:manual_transaction_guard '
+  'journal_transaction:manual_transaction_reversal_commit '
+  -- la garde d'insertion crée les soldes des comptes de pertes avant de les verrouiller
+  'journal_transaction:manual_transaction_reversal_guard '
   -- Mission RS (WP05, 0138) : ne fait que verrouiller l'achat contre-passé et refuser
   'journal_transaction:other_payment_reversal_guard '
+  -- Mission AL (WP23, 0164, ADR-448) : au COMMIT, lit payout, posting et account et refuse une
+  -- écriture de versement sans ordre ; n'écrit rien
+  'journal_transaction:payout_entry_commit '
   -- Mission A (WP01, 0103, interfaces.md §1.4 bis) : garde d'insertion d'un grand livre sous autorité EDGE
   'ledger:ledger_insert_central_only '
-  'media:log_media_status media_batch:log_batch_status '
+  'media:log_media_status media_batch:first_credit_cap_guard media_batch:log_batch_status '
   'merchant_participation:participation_guard '
   -- Mission hors-ligne-snapshots-lots (WP08) : log_offline_policy passe en DEFINER (0043, OP-N58),
   -- offline_policy_scope_guard (0043, contrôle de portée) et log_wallet_status (0047, AFTER UPDATE et
@@ -175,7 +199,8 @@ SELECT is((SELECT string_agg(c.relname || ':' || p.proname, ' ' ORDER BY c.relna
   -- Mission K (WP02, 0126) : gardes du profil (date, prestataire) et de la photo
   'profile_photo:profile_photo_guard '
   'psp_chargeback:psp_chargeback_cap psp_chargeback:psp_chargeback_guard '
-  'psp_configuration:psp_configuration_immutable psp_event:psp_event_guard '
+  'psp_configuration:first_credit_cap_guard psp_configuration:psp_configuration_immutable '
+  'psp_event:psp_event_guard '
   'psp_topup:psp_topup_transition_guard '
   -- Mission B (WP02, 0105) : refund_request_scope_guard et anomaly_cash_due_guard supprimées avec
   -- leurs tables.
@@ -190,6 +215,9 @@ SELECT is((SELECT string_agg(c.relname || ':' || p.proname, ' ' ORDER BY c.relna
   -- unique edge_ref_emit_many, comme edge_ref_trigger (deux déclencheurs : INSERT et revoked_at).
   'staff_session:edge_ref_staff_session_trigger staff_session:edge_ref_staff_session_trigger '
   'statement_import:statement_import_scope_guard '
+  -- Mission AL (WP21, 0161) : tag_key_reserve_ref écrit la seule table tag_key_ref_owner (référence
+  -- et prestataire de la ligne écrite, sans rien modifier d'existant) ; seul écrivain de cette table.
+  'tag_key:tag_key_reserve_ref '
   'wallet:log_wallet_status wallet:log_wallet_status',
   'fonctions de déclencheur SECURITY DEFINER : liste exacte (une nouvelle impose de revoir ses écrivains)');
 -- Mission passerelle-locale (WP08, 0063) : edge_ref_trigger, déclencheur du journal de réplication (écrit au COMMIT).

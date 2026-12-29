@@ -81,16 +81,16 @@ CREATE FUNCTION pg_temp.write_viol() RETURNS text LANGUAGE sql AS $$
       OR (p IN ('INSERT', 'UPDATE', 'REFERENCES') AND has_any_column_privilege(r.r, 'public.' || o.t, p)) $$;
 SELECT is(pg_temp.write_viol(), '',
   'passerelle : aucun rôle cashless_* n''écrit (INSERT, UPDATE, DELETE, TRUNCATE, colonnes comprises) ni ne modifie la structure');
--- Lecture : cashless_app lit exactement les quatre tables sous RLS ; aucun autre rôle ne lit rien, sauf cashless_edge
--- qui lit la vue étroite des numéros de terminal (0063, FR-026).
+-- Lecture : cashless_app lit exactement les quatre tables sous RLS ; aucun autre rôle ne lit rien. La vue des numéros de
+-- terminal (0063) est en security_invoker et n'a plus de lecteur direct (SPEC §13.1, ADR-439, 0151) : la passerelle
+-- reçoit ces valeurs par edge_replication_page (filtre app.gateway_id prouvé par tests_edge_replication.sql).
 CREATE FUNCTION pg_temp.read_viol() RETURNS text LANGUAGE sql AS $$
   SELECT coalesce(string_agg(o.t || ':' || r.r, ' ' ORDER BY o.t, r.r), '')
     FROM edge_objs o, all_roles r
    WHERE (has_table_privilege(r.r, 'public.' || o.t, 'SELECT') OR has_any_column_privilege(r.r, 'public.' || o.t, 'SELECT'))
-     AND NOT (r.r = 'cashless_app' AND o.app_read)
-     AND NOT (r.r = 'cashless_edge' AND o.t = 'edge_device_seq_acked') $$;
+     AND NOT (r.r = 'cashless_app' AND o.app_read) $$;
 SELECT is(pg_temp.read_viol(), '',
-  'passerelle : lectures fermées sauf cashless_app sur quatre tables (RLS) et cashless_edge sur la vue des terminaux');
+  'passerelle : lectures fermées sauf cashless_app sur quatre tables (RLS) (SPEC §13.1, ADR-439)');
 SELECT is((SELECT coalesce(string_agg(o.t, ' ' ORDER BY o.t), '') FROM edge_objs o
             WHERE o.app_read AND NOT has_table_privilege('cashless_app', 'public.' || o.t, 'SELECT')), '',
   'cashless_app lit edge_gateway, edge_sync_registry, edge_sync_batch, edge_sync_batch_result (sous RLS)');
@@ -98,13 +98,12 @@ SELECT is((SELECT coalesce(string_agg(o.t, ' ' ORDER BY o.t), '') FROM edge_objs
             WHERE NOT o.app_read AND (has_any_column_privilege('cashless_app', 'public.' || o.t, 'SELECT'))), '',
   'cashless_app ne lit ni les colis, ni la clé de colis, ni le journal de référence, ni les réglages, ni l''horizon, '
   || 'ni l''audit des jetons, ni la vue des terminaux');
-SELECT ok(has_table_privilege('cashless_edge', 'public.edge_device_seq_acked', 'SELECT'),
-  'cashless_edge : SELECT sur la vue étroite des numéros de terminal (en-tête de 0063)');
--- cashless_edge et cashless_edgeadmin : aucun droit sur AUCUNE relation de public (tables, vues, séquences), sauf la vue.
+SELECT ok(NOT has_any_column_privilege('cashless_edge', 'public.edge_device_seq_acked', 'SELECT'),
+  'cashless_edge : aucun SELECT sur la vue des numéros de terminal (SPEC §13.1, ADR-439)');
+-- cashless_edge et cashless_edgeadmin : aucun droit sur AUCUNE relation de public (tables, vues, séquences).
 SELECT is((SELECT coalesce(string_agg(r.r || ':' || c.relname, ' ' ORDER BY r.r, c.relname), '')
              FROM pg_class c, (VALUES ('cashless_edge'), ('cashless_edgeadmin')) r(r)
             WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r', 'p', 'v', 'm', 'f', 'S')
-              AND NOT (r.r = 'cashless_edge' AND c.relname = 'edge_device_seq_acked')
               AND NOT EXISTS (SELECT 1 FROM pg_depend e WHERE e.classid = 'pg_class'::regclass
                                  AND e.objid = c.oid AND e.deptype = 'e')
               AND c.relname NOT IN ('pg_all_foreign_keys', 'tap_funky')
@@ -113,7 +112,7 @@ SELECT is((SELECT coalesce(string_agg(r.r || ':' || c.relname, ' ' ORDER BY r.r,
                    OR has_table_privilege(r.r, c.oid, 'TRUNCATE') OR has_table_privilege(r.r, c.oid, 'REFERENCES')
                    OR has_table_privilege(r.r, c.oid, 'TRIGGER')
                    OR (c.relkind = 'S' AND has_sequence_privilege(r.r, c.oid, 'USAGE, SELECT, UPDATE')))), '',
-  'cashless_edge et cashless_edgeadmin : aucun droit sur aucune table, vue ou séquence de public (hors la vue des terminaux)');
+  'cashless_edge et cashless_edgeadmin : aucun droit sur aucune table, vue ou séquence de public (SPEC §13.1, ADR-439)');
 -- Attributs et délais des deux rôles.
 SELECT is((SELECT string_agg(rolname || ':' || rolsuper::text || rolcreatedb::text || rolcreaterole::text
                              || rolbypassrls::text || rolinherit::text || rolcanlogin::text, ' ' ORDER BY rolname)
@@ -241,10 +240,10 @@ SELECT is(pg_temp.st(q), '42501', 'cashless_edge : ' || left(q, 80) || ' refusé
    $$SELECT edge_ref_emit_many(gen_random_uuid(), 'EVENT', ARRAY[]::uuid[])$$,
    $$SELECT edge_expose_device_token_families(gen_random_uuid())$$
   ]) q;
--- Contrôles positifs : la vue étroite se lit (aucune autre relation) ; les fonctions de la passerelle passent le droit.
+-- Aucune relation ne se lit directement (SPEC §13.1, ADR-439) ; les fonctions de la passerelle passent le droit.
 SELECT set_config('app.gateway_id', pg_temp.id('64e001')::text, true);
-SELECT is((SELECT count(*)::int FROM edge_device_seq_acked), 1,
-  'cashless_edge : la vue des terminaux ne montre que les terminaux de l''événement de la passerelle appelante');
+SELECT is(pg_temp.st($$SELECT * FROM edge_device_seq_acked$$), '42501',
+  'cashless_edge : la vue des terminaux est refusée (SPEC §13.1, ADR-439)');
 SELECT isnt(pg_temp.st($$SELECT * FROM identify_edge_gateway('\x00')$$), '42501',
   'cashless_edge : identify_edge_gateway exécutable');
 SELECT isnt(pg_temp.st($$SELECT edge_post_transaction(pg_temp.id('64e001'), 1, 1, 'k', '\x00', '{}', NULL)$$), '42501',
@@ -390,6 +389,9 @@ REVOKE ALL ON edge_platform_setting FROM cashless_app;
 GRANT ALL ON edge_device_seq_acked TO cashless_app;
 SELECT isnt(pg_temp.write_viol() || pg_temp.read_viol(), '', 'contrôle : arw rendu sur la vue des terminaux : détecté');
 REVOKE ALL ON edge_device_seq_acked FROM cashless_app;
+GRANT SELECT ON edge_device_seq_acked TO cashless_edge;
+SELECT isnt(pg_temp.read_viol(), '', 'contrôle : SELECT rendu à cashless_edge sur la vue : détecté');
+REVOKE SELECT ON edge_device_seq_acked FROM cashless_edge;
 SELECT is(pg_temp.write_viol() || pg_temp.read_viol(), '', 'après les contrôles : état rétabli, aucune violation');
 -- Un EXECUTE rétabli sur une fonction S12 brute est vu par la liste figée de tests_execute_grants.sql ; ici, par :
 GRANT EXECUTE ON FUNCTION grant_edge_authority(uuid, uuid, uuid) TO cashless_app;

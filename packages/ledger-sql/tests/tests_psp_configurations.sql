@@ -629,11 +629,11 @@ SELECT lives_ok(format('SELECT open_psp_accounts(%L)', (SELECT id FROM ledger WH
 SELECT is((SELECT string_agg(a.code, ',' ORDER BY a.code) FROM account a JOIN ledger l ON l.id = a.ledger_id
             WHERE l.scope_id = pg_temp.id('37d003') AND a.purpose = 'PSP'),
   'A-PSP-CARTE,A-PSP-OM,A-PSP-WAVE', 'un seul jeu de trois comptes');
-SELECT is((SELECT bool_and(a.family = 'ASSET' AND a.normal_side = 'D' AND a.hot AND a.allow_negative
-                           AND a.owner_party_id = l.funds_holder_id)
+SELECT is((SELECT bool_and(a.family = 'ASSET' AND a.normal_side = 'D' AND a.hot
+                           AND NOT a.allow_negative AND a.owner_party_id = l.funds_holder_id)
              FROM account a JOIN ledger l ON l.id = a.ledger_id
             WHERE l.scope_id = pg_temp.id('37d003') AND a.purpose = 'PSP'), true,
-  'comptes A-PSP-* : ASSET, côté D, chaud, négatif permis, titulaire = détenteur des fonds');
+  'comptes A-PSP-* : ASSET, côté D, chaud, sans négatif (§5.2), titulaire = détenteur des fonds');
 SELECT is((SELECT count(*)::int FROM account a JOIN ledger l ON l.id = a.ledger_id
             WHERE l.scope_id = pg_temp.id('37d003') AND a.purpose <> 'PSP'), 28,
   'open_psp_accounts ne crée aucun autre compte (les 28 de open_event_ledger restent)');

@@ -22,7 +22,7 @@ import { PHOTO_ACCESS, PHOTO_ERASER } from '../../../src/security/port-tokens';
 
 const REAL = { PHOTO_STORE_BUCKET: 'photos', SEAL_COPY_BUCKET: 'scellements' };
 const production = (env: Record<string, string> = {}) =>
-  photoStoreSettings({ NODE_ENV: 'production', ...env });
+  photoStoreSettings({ NODE_ENV: 'production', AWS_REGION: 'eu-west-3', ...env });
 const LISTED = ['photo-store'] as const;
 
 describe('photoStoreSettings', () => {
@@ -96,6 +96,7 @@ describe('fabriques : refus en production', () => {
   it('compartiment des scellements refusé hors production aussi', () => {
     const settings = photoStoreSettings({
       NODE_ENV: 'test',
+      AWS_REGION: 'eu-west-3',
       PHOTO_STORE: 'real',
       PHOTO_STORE_BUCKET: 'b',
       SEAL_COPY_BUCKET: 'b',

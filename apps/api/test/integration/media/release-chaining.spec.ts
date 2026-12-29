@@ -310,6 +310,8 @@ describe('guichet de retour enchaîné', () => {
   it('caution FROM_BALANCE (mode C) : jamais rendue, 409 DEPOSIT_NOT_REFUNDABLE, rien d’écrit (ADR-412, ADR-411)', async () => {
     // Réécrit : l'attente d'origine (caution recréditée au portefeuille puis passée en casse) contredit la SPEC §7.9.
     const { m } = await prepare(batches.fromBalance, 2000);
+    // ADR-441 : hors recharge, la route ne prend qu'une caution déjà DUE (ancienne règle).
+    await rows(`UPDATE media SET deposit_status = 'DUE' WHERE id = $1`, [m.id]);
     const taken = await request(app.getHttpServer())
       .post(`/v1/media/${m.id}/deposit`)
       .set(device.headers)

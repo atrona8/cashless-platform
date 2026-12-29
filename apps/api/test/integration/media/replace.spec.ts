@@ -262,6 +262,8 @@ describe('remplacement, perte et bracelet retrouvé', () => {
     it('bracelet déclaré perdu (suspendu) : remplacé ; une caution due suit le neuf ; un lot qui précharge ne précharge pas', async () => {
       const old = await fresh(fromBalance);
       const walletId = await activate(old);
+      // ADR-441 : plus aucune caution DUE nouvelle ; ancienne caution DUE posée ici.
+      await rows(`UPDATE media SET deposit_status = 'DUE' WHERE id = $1`, [old.id]);
       expect(await media(old.id)).toMatchObject({ deposit_status: 'DUE' });
       const lost = await post(
         `/v1/operators/${w.ops.a}/media/${old.id}/loss`,

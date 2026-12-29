@@ -112,6 +112,12 @@ INSERT INTO account (id, operator_id, ledger_id, code, family, purpose, particip
  (pg_temp.id('32cb04'), pg_temp.id('32a001'), pg_temp.id('32ca01'), 'R-COM-0032', 'CLAIM',
   'ORG_COM', NULL, 'C', true);
 
+-- Règle portée par la commission des ventes montées à la main (0152 : toute ligne de frais).
+INSERT INTO fee_rule (id, operator_id, scope_type, scope_id, payer_purpose, beneficiary_purpose,
+                      basis, trigger, valid_from) VALUES
+ (pg_temp.id('32fe01'), pg_temp.id('32a001'), 'EVENT', pg_temp.id('32d001'), 'MERCHANT', 'ORG_COM',
+  'SALE_AMOUNT', 'REALTIME', '2026-01-01');
+
 -- Sessions : prestataire A, B, ou aucun.
 CREATE FUNCTION pg_temp.a() RETURNS void LANGUAGE sql AS
   $$ SELECT set_config('app.operator_id', pg_temp.id('32a001')::text, true) $$;
@@ -154,11 +160,12 @@ BEGIN
    (pg_temp.id('32a001'), pg_temp.id('32ca01'), pg_temp.id(p_tx), 2, pg_temp.id(p_merchant),
     -p_amount);
   IF p_commission > 0 THEN
-    INSERT INTO posting (operator_id, ledger_id, transaction_id, line_no, account_id, amount) VALUES
+    INSERT INTO posting (operator_id, ledger_id, transaction_id, line_no, account_id, amount,
+                         fee_rule_id) VALUES
      (pg_temp.id('32a001'), pg_temp.id('32ca01'), pg_temp.id(p_tx), 3, pg_temp.id(p_merchant),
-      p_commission),
+      p_commission, pg_temp.id('32fe01')),
      (pg_temp.id('32a001'), pg_temp.id('32ca01'), pg_temp.id(p_tx), 4, pg_temp.id('32cb04'),
-      -p_commission);
+      -p_commission, pg_temp.id('32fe01'));
   END IF;
   RETURN pg_temp.id(p_tx);
 END $$;

@@ -36,6 +36,7 @@ import {
   PAYOUT_TXS,
   prepareDuePayouts,
 } from './payouts';
+import { executeScenarioCommand } from '../support/manual-entry';
 
 interface Expected {
   after_festival: { after_tx: number; balances: Record<string, number> };
@@ -126,7 +127,7 @@ describe('SC-001 : de CLOSING à LOCKED par les routes du back-office', () => {
         };
       }
       try {
-        await tx.run(op(), (client) => engine.execute(client, command));
+        await executeScenarioCommand(engine, tx, op(), command);
       } catch (error) {
         const e = error as { code?: string; detail?: string; message?: string };
         throw new Error(`T${s.no} refusée : ${e.code ?? ''} ${e.detail ?? e.message ?? ''}`);

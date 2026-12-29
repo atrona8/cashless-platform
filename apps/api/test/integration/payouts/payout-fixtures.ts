@@ -11,6 +11,7 @@ import { withOwner } from '../../support/db';
 import type { TestPerson } from '../../support/fake-idp';
 import { createMediaWorld, ownerRows, type MediaWorld } from '../../support/media-fixtures';
 import { send, type TerminalResponse } from '../../support/test-terminal';
+import { withoutManualGuard } from '../../support/manual-entry';
 
 export const IBAN = 'SN08SN0100152000048500003035';
 export const MSISDN = '+221770000001';
@@ -104,8 +105,7 @@ export class PayoutWorld {
    * Crédite un compte de droits par l'attente (écriture réelle du propriétaire, deux personnes
    * distinctes). */
   async fund(code: string, amount: number, ledger = this.ledger): Promise<void> {
-    await withOwner(async (db) => {
-      await db.query(`SELECT set_config('app.operator_id', $1, false)`, [this.w.ops.a]);
+    await withoutManualGuard(this.w.ops.a, async (db) => {
       await db.query(
         `SELECT post_transaction($1, 'ADJUSTMENT', $2, clock_timestamp(), 'BACKOFFICE', jsonb_build_array(
            jsonb_build_object('account_id', (SELECT id FROM account WHERE ledger_id = $1 AND code = 'S-ATTENTE'), 'amount', $4::bigint),

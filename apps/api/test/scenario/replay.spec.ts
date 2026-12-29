@@ -12,9 +12,10 @@ import { withOwner } from '../support/db';
 import { expectedLines, scenario } from '../unit/builders/support/scenario-lines';
 import { closingPrep } from './closing-prep';
 import { FINAL_STATUS, STEPS, type ScenarioStep } from './commands';
-import { createScenarioFixture, type ScenarioFixture } from './fixture';
+import { createScenarioFixture } from './fixture';
 import { byAccount, expectedPayoutLines, PAYOUT_TXS, playPayouts } from './payouts';
 import { scenarioConfigResolver } from './scenario-config';
+import { executeScenarioCommand } from '../support/manual-entry';
 
 interface Expected {
   after_festival: { after_tx: number; balances: Record<string, number> };
@@ -27,7 +28,7 @@ jest.setTimeout(120_000);
 
 describe('scénario de référence rejoué par le moteur', () => {
   let app: INestApplication;
-  let fx: ScenarioFixture;
+  let fx: Awaited<ReturnType<typeof createScenarioFixture>>;
   let engine: LedgerEngineService;
   let tx: TenantTx;
   let prep: ReturnType<typeof closingPrep>;
@@ -82,7 +83,7 @@ describe('scénario de référence rejoué par le moteur', () => {
   const execute = async (s: ScenarioStep): Promise<EngineResult> => {
     const command = await s.command(fx, lookup);
     try {
-      return await tx.run(fx.parties.OPE, (client) => engine.execute(client, command));
+      return await executeScenarioCommand(engine, tx, fx.parties.OPE, command);
     } catch (error) {
       const e = error as { code?: string; detail?: string; message?: string };
       throw new Error(
@@ -214,11 +215,18 @@ describe('scénario de référence rejoué par le moteur', () => {
          FROM journal_transaction WHERE id = $1`,
       [original],
     );
-    const lines = await owner<{ account_id: string; amount: string }>(
-      'SELECT account_id, amount::text AS amount FROM posting WHERE transaction_id = $1 ORDER BY line_no',
+    const lines = await owner<{ account_id: string; amount: string; fee_rule_id: string | null }>(
+      `SELECT account_id, amount::text AS amount, fee_rule_id FROM posting
+        WHERE transaction_id = $1 ORDER BY line_no`,
       [original],
     );
-    const json = `[${lines.map((l) => `{"account_id":"${l.account_id}","amount":${l.amount}}`).join(',')}]`;
+    // Rejeu à l'identique : la règle de frais de chaque ligne fait partie du contenu.
+    const json = `[${lines
+      .map((l) => {
+        const rule = l.fee_rule_id === null ? '' : `,"fee_rule_id":"${l.fee_rule_id}"`;
+        return `{"account_id":"${l.account_id}","amount":${l.amount}${rule}}`;
+      })
+      .join(',')}]`;
     const id = await tx.run(fx.parties.OPE, async (client) => {
       const { rows } = await client.query<{ id: string }>(
         `SELECT post_transaction($1, $2, $3, $4, $5, $6::jsonb, $7, NULL, NULL, NULL, NULL, NULL, NULL, $8::jsonb) AS id`,

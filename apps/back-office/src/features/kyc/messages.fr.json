@@ -20,7 +20,7 @@
   "invalid.idExpiresOn": "Date invalide : format AAAA-MM-JJ attendu.",
   "warn.expired": "Cette pièce est déjà expirée : l'API jugera de son acceptation.",
   "error.accountRequired": "Le festivalier doit avoir un compte avant d'être identifié.",
-  "error.forbidden": "Vous ne pouvez pas identifier un client dont vous êtes titulaire.",
+  "error.forbidden": "Identification refusée : vous ne pouvez pas identifier un client dont vous êtes titulaire, ni identifier sans numéro de téléphone enregistré sur votre compte du personnel (demandez à un administrateur de l’ajouter).",
   "done.title": "Identification enregistrée",
   "done.status": "Statut",
   "done.type": "Type de pièce",

@@ -4,6 +4,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'vendor_pos_access.dart';
 import 'vendor_state.dart';
 import 'vendor_status.dart';
 
@@ -20,6 +21,7 @@ class Vendor {
     required this.displayName,
     required this.status,
     required this.locked,
+    this.posAccess,
     this.state,
   });
 
@@ -33,6 +35,8 @@ class Vendor {
   final String displayName;
   final VendorStatus status;
   final bool locked;
+  @JsonKey(name: 'pos_access')
+  final VendorPosAccess? posAccess;
   final VendorState? state;
 
   Map<String, Object?> toJson() => _$VendorToJson(this);

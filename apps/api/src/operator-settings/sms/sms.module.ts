@@ -7,15 +7,18 @@ import { FakeSmsSender } from './fake-sms-sender';
 import { SmsAccountController } from './sms-account.controller';
 import { SmsAccountRepository } from './sms-account.repository';
 import { SmsAccountService } from './sms-account.service';
+import { SmsPolicyController } from './sms-policy.controller';
+import { SmsPolicyService } from './sms-policy.service';
 import { SMS_SENDER } from './sms-sender.port';
 import { SmsVault } from './sms-vault';
 
 @Module({
   imports: [PlatformModule],
-  controllers: [SmsAccountController],
+  controllers: [SmsAccountController, SmsPolicyController],
   providers: [
     SmsAccountService,
     SmsAccountRepository,
+    SmsPolicyService,
     SmsVault,
     { provide: SMS_SENDER, useClass: FakeSmsSender },
   ],

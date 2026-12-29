@@ -19,7 +19,7 @@ import { messageFor, pickLanguage } from '../http/language';
 import { requestIdOf } from '../http/request-id.middleware';
 import { ProblemException } from './problem';
 import { redactSecrets } from './redact';
-import { isSqlError, mapSqlState } from './sqlstate-map';
+import { SQLSTATE_DETAILS, SQLSTATE_REASONS, isSqlError, mapSqlState } from './sqlstate-map';
 
 export const PROBLEM_CONTENT_TYPE = 'application/problem+json';
 
@@ -52,7 +52,14 @@ export function resolveProblem(error: unknown): ResolvedProblem {
       headers: error.headers,
     };
   }
-  if (isSqlError(error)) return mapSqlState(error.code, error.constraint);
+  if (isSqlError(error))
+    return {
+      ...mapSqlState(error.code, error.constraint),
+      detail: SQLSTATE_DETAILS[error.code],
+      ...(error.code in SQLSTATE_REASONS
+        ? { extensions: { reason: SQLSTATE_REASONS[error.code] } }
+        : {}),
+    };
   if (error instanceof HttpException) {
     const status = error.getStatus();
     if (status === 404) return { code: 'NOT_FOUND', status };

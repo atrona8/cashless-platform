@@ -39,16 +39,16 @@ SELECT is((SELECT coalesce(string_agg(r.rolname || ':' || f.sig, ' '), '') FROM 
             WHERE r.rolname LIKE 'cashless\_%' AND r.rolname <> 'cashless_edge'
               AND has_function_privilege(r.rolname, f.sig::regprocedure, 'EXECUTE')), '',
   'les six fonctions de 0066 : aucun autre rôle cashless_* ne les exécute');
--- Aucun droit direct sur une table pour cashless_edge, hors la vue des terminaux (garde contre un retour du droit).
+-- Aucun droit direct sur une table ou une vue pour cashless_edge (garde contre un retour du droit ; la vue des terminaux
+-- n'a plus d'exception : SPEC §13.1, ADR-439).
 SELECT is((SELECT coalesce(string_agg(c.relname, ' ' ORDER BY c.relname), '') FROM pg_class c
             WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r', 'p', 'v', 'm', 'f')
-              AND c.relname <> 'edge_device_seq_acked'
               AND NOT EXISTS (SELECT 1 FROM pg_depend e WHERE e.classid = 'pg_class'::regclass
                                  AND e.objid = c.oid AND e.deptype = 'e')
               AND (has_any_column_privilege('cashless_edge', c.oid, 'SELECT')
                    OR has_any_column_privilege('cashless_edge', c.oid, 'INSERT')
                    OR has_any_column_privilege('cashless_edge', c.oid, 'UPDATE')
                    OR has_table_privilege('cashless_edge', c.oid, 'DELETE'))), '',
-  'cashless_edge : aucun droit direct sur aucune table ou vue de public (hors la vue des terminaux)');
+  'cashless_edge : aucun droit direct sur aucune table ou vue de public (SPEC §13.1, ADR-439)');
 SELECT * FROM finish();
 ROLLBACK;

@@ -133,6 +133,8 @@ describe('réponses : liste blanche, conformes au contrat (NFR-002)', () => {
     failed_attempts: 3,
     locked_at: null,
     pin_set: true,
+    pos_access: 'ALL' as const,
+    pos_ids: [],
   };
   it('Vendor', () => {
     const dto = vendorDto(polluted);

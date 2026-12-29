@@ -632,11 +632,16 @@ async function activity(e: AuditEnv, s: AuditState, pw: PaymentWorld, c: Ctx): P
     );
     await db.query(
       'INSERT INTO customer_identity (customer_id, operator_id, phone) VALUES ($1, $2, $3)',
-      [customerId, c.op, `+2217${String(Math.floor(Math.random() * 1e8)).padStart(8, '0')}`],
+      [customerId, c.op, `+9997${String(Math.floor(Math.random() * 1e8)).padStart(8, '0')}`],
     );
     await db.query('UPDATE wallet SET customer_id = $2 WHERE id = $1', [
       kycMedia.walletId,
       customerId,
+    ]);
+    // Migration 0150 : un agent sans téléphone enregistré ne peut pas identifier.
+    await db.query('UPDATE app_user SET phone = $2 WHERE id = $1 AND phone IS NULL', [
+      c.org1.userId,
+      `+9997${String(Math.floor(Math.random() * 1e8)).padStart(8, '0')}`,
     ]);
   });
   const kyc = await call<{ kyc_verification_id?: string; id?: string }>(

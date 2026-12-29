@@ -6,7 +6,7 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { DekWorker } from '../../../src/media/keys/dek.worker';
 import { ALARM_JOB_REFUSED } from '../../../src/media/keys/job-gate';
-import { KeyAdminWorker } from '../../../src/media/keys/key-admin.worker';
+import { KEY_REF_REFUSED, KeyAdminWorker } from '../../../src/media/keys/key-admin.worker';
 import { createKeyProcess, createTestApp, type KeyProcessApp } from '../../support/app';
 import { withOwner } from '../../support/db';
 import { FakeIdp, type TestPerson } from '../../support/fake-idp';
@@ -257,6 +257,36 @@ describe('clés de bracelet', () => {
       ).toEqual([{ kms_key_ref: created }]);
     });
 
+    it('référence déjà portée par un autre prestataire : travail en échec sans la nommer, aucune clé', async () => {
+      const foreign = `fake-kms:hmac:${randomUUID()}`;
+      await rows('INSERT INTO tag_key (operator_id, key_index, kms_key_ref) VALUES ($1, 900, $2)', [
+        ops.b,
+        foreign,
+      ]);
+      const decided = await approved(`${A()}/tag-keys`);
+      // Reprise d'un travail dont l'avancement porte la référence d'un autre prestataire.
+      await rows(
+        `UPDATE tag_key_job SET progress = jsonb_build_object('kms_key_ref', $2::text) WHERE id = $1`,
+        [decided.result.job_id, foreign],
+      );
+      expect(await runAdmin()).toBe(1);
+      const jobs = await get(adminA, `${A()}/tag-key-jobs`);
+      const failed = jobs.body.data.find(
+        (job: { job_id: string }) => job.job_id === decided.result.job_id,
+      );
+      expect(failed).toMatchObject({ status: 'FAILED' });
+      expect(failed.last_error).toBe(KEY_REF_REFUSED);
+      expect(JSON.stringify(jobs.body)).not.toContain(foreign);
+      expect(
+        await rows('SELECT 1 FROM tag_key WHERE operator_id = $1 AND key_index = $2', [
+          ops.a,
+          decided.result.key_index,
+        ]),
+      ).toEqual([]);
+      // Les cas suivants attendent un prestataire B sans clé.
+      await rows('DELETE FROM tag_key WHERE operator_id = $1 AND key_index = 900', [ops.b]);
+    });
+
     it('clé dédiée : réservée à un événement du prestataire', async () => {
       expect((await post(adminA, `${A()}/tag-keys`, { scope: 'DEDICATED' })).status).toBe(422);
       expect(
@@ -418,6 +448,169 @@ describe('clés de bracelet', () => {
         ),
       ).toEqual([{ approver_id: adminA2.userId }]);
       expect((await get(adminA, `${A()}/tag-keys/${index}`)).body.kms_disabled_at).not.toBeNull();
+    });
+  });
+
+  // SPEC §7.7, ADR-439 : destruction programmée à 30 jours, jamais tant qu'un bracelet ou un lot en
+  // service dépend de la clé.
+  describe('destruction programmée d’une clé désactivée', () => {
+    type Job = { id: string; status: string; progress: Record<string, unknown> };
+    const jobOf = async (index: number) =>
+      (
+        await rows<Job>(
+          `SELECT id, status, progress FROM tag_key_job
+            WHERE operator_id = $1 AND key_index = $2 AND kind = 'DISABLE_KMS_KEY'`,
+          [ops.a, index],
+        )
+      )[0]!;
+    const keyOf = async (index: number) =>
+      (
+        await rows<{ kms_key_ref: string; kms_disabled_at: Date | null }>(
+          'SELECT kms_key_ref, kms_disabled_at FROM tag_key WHERE operator_id = $1 AND key_index = $2',
+          [ops.a, index],
+        )
+      )[0]!;
+    const audits = async (action: string, index: number) =>
+      rows(
+        `SELECT actor_id, approver_id FROM audit_log
+          WHERE operator_id = $1 AND action = $2 AND object_id = $3`,
+        [ops.a, action, `${ops.a}:${index}`],
+      );
+    const batch = (index: number, status: string) =>
+      rows<{ id: string }>(
+        `INSERT INTO media_batch (operator_id, organizer_id, event_id, kind, quantity, key_index,
+                                  key_mode, status)
+         VALUES ($1, $2, $3, 'STAFF', 5, $4, 'DEDICATED', $5) RETURNING id`,
+        [ops.a, ids.organizer, ids.event, index, status],
+      ).then((r) => r[0]!.id);
+    const media = (batchId: string, index: number, status: string) =>
+      rows<{ id: string }>(
+        `INSERT INTO media (operator_id, kind, token_hash, key_index, batch_id, status)
+         VALUES ($1, 'NFC_TAG', sha256(gen_random_uuid()::text::bytea), $2, $3, $4) RETURNING id`,
+        [ops.a, index, batchId, status],
+      ).then((r) => r[0]!.id);
+    /** Lot inséré avant le retrait (une clé retirée n'en accepte plus), puis forcé par le propriétaire. */
+    const setStatus = (table: 'media' | 'media_batch', id: string, status: string) =>
+      withOwner(async (db) => {
+        await db.query('BEGIN');
+        await db.query("SET LOCAL session_replication_role = 'replica'");
+        await db.query(`UPDATE ${table} SET status = $2 WHERE id = $1`, [id, status]);
+        await db.query('COMMIT');
+      });
+    /** Clé dédiée avec deux lots clos, retirée par la voie normale ; désactivation en attente. */
+    const retiredKey = async () => {
+      const created = await approved(`${A()}/tag-keys`, {
+        scope: 'DEDICATED',
+        dedicated_event_id: ids.event,
+      });
+      await runAdmin();
+      const index = created.result.key_index;
+      const lots = [await batch(index, 'ACTIVE'), await batch(index, 'ACTIVE')];
+      const wristbands = [
+        await media(lots[0]!, index, 'ISSUED'),
+        await media(lots[1]!, index, 'ISSUED'),
+      ];
+      for (const lot of lots) await setStatus('media_batch', lot, 'CLOSED');
+      await approved(`${A()}/tag-keys/${index}/retirement`);
+      await drainPerso();
+      return { index, lots, wristbands };
+    };
+    const expireLock = (id: string) =>
+      rows(
+        `UPDATE tag_key_job SET locked_until = clock_timestamp() - interval '1 second' WHERE id = $1`,
+        [id],
+      );
+
+    it('aucun bracelet en service : désactivée puis programmée à 30 jours, date en base, auditée', async () => {
+      const { index } = await retiredKey();
+      expect(await runAdmin()).toBe(1);
+      const { kms_key_ref: ref } = await keyOf(index);
+      const date = admin.kms.deletionDate(ref)!;
+      expect((date.getTime() - Date.now()) / 86_400_000).toBeGreaterThan(29.9);
+      expect(await jobOf(index)).toMatchObject({
+        status: 'DONE',
+        progress: { kms_deletion_date: date.toISOString() },
+      });
+      expect(await audits('TAG_KEY_KMS_DELETION_SCHEDULED', index)).toEqual([
+        { actor_id: adminA.userId, approver_id: adminA2.userId },
+      ]);
+    });
+
+    it.each([
+      ['un bracelet actif d’un des deux lots', 'media', 'ACTIVE'],
+      ['un bracelet en liste noire (il peut en sortir)', 'media', 'BLACKLISTED'],
+      ['un bracelet suspendu', 'media', 'SUSPENDED'],
+      ['un lot rouvert sans bracelet en service', 'media_batch', 'ACTIVE'],
+    ] as const)(
+      '%s : désactivée, jamais programmée, reportée puis programmée une fois levé',
+      async (_cas, table, status) => {
+        const { index, lots, wristbands } = await retiredKey();
+        const id = table === 'media' ? wristbands[1]! : lots[1]!;
+        await setStatus(table, id, status);
+        const before = admin.kms.calls.scheduleKeyDeletion;
+        expect(await runAdmin()).toBe(1);
+        expect((await keyOf(index)).kms_disabled_at).toBeInstanceOf(Date);
+        expect(await jobOf(index)).toMatchObject({
+          status: 'RUNNING',
+          progress: { kms_deletion_deferred: true },
+        });
+        // Verrou posé : pas de reprise immédiate.
+        expect(await runAdmin()).toBe(0);
+        const job = await jobOf(index);
+        await expireLock(job.id);
+        const disables = admin.kms.calls.disableKey;
+        expect(await runAdmin()).toBe(1);
+        expect((await jobOf(index)).status).toBe('RUNNING');
+        expect(admin.kms.calls.disableKey).toBe(disables);
+        expect(admin.kms.calls.scheduleKeyDeletion).toBe(before);
+        expect(await audits('TAG_KEY_KMS_DELETION_DEFERRED', index)).toHaveLength(1);
+
+        await setStatus(table, id, table === 'media' ? 'RETIRED' : 'CLOSED');
+        await expireLock(job.id);
+        expect(await runAdmin()).toBe(1);
+        expect((await jobOf(index)).status).toBe('DONE');
+        expect(admin.kms.calls.scheduleKeyDeletion).toBe(before + 1);
+      },
+    );
+
+    it('panne entre DisableKey et la programmation : la relance programme sans redésactiver', async () => {
+      const { index } = await retiredKey();
+      admin.kms.failNext('scheduleKeyDeletion');
+      await runAdmin();
+      const failed = await jobOf(index);
+      expect(failed.status).toBe('FAILED');
+      expect((await keyOf(index)).kms_disabled_at).toBeInstanceOf(Date);
+      const disables = admin.kms.calls.disableKey;
+      await post(adminA, `${A()}/tag-key-jobs/${failed.id}/retry`);
+      await runAdmin();
+      expect((await jobOf(index)).status).toBe('DONE');
+      expect(admin.kms.calls.disableKey).toBe(disables);
+      expect(await audits('TAG_KEY_KMS_DISABLED', index)).toHaveLength(1);
+    });
+
+    it('clé déjà programmée (panne avant l’écriture en base) : reprise sans erreur, même date', async () => {
+      const { index } = await retiredKey();
+      const { kms_key_ref: ref } = await keyOf(index);
+      await admin.kms.disableKey(ref);
+      await rows(
+        'UPDATE tag_key SET kms_disabled_at = clock_timestamp() WHERE operator_id = $1 AND key_index = $2',
+        [ops.a, index],
+      );
+      const { deletionDate } = await admin.kms.scheduleKeyDeletion(ref, 30);
+      await runAdmin();
+      expect(await jobOf(index)).toMatchObject({
+        status: 'DONE',
+        progress: { kms_deletion_date: deletionDate.toISOString() },
+      });
+    });
+
+    it('pendant les 30 jours, un bracelet de la clé retirée ne revient pas en service', async () => {
+      const { index, wristbands } = await retiredKey();
+      await runAdmin();
+      await expect(
+        rows(`UPDATE media SET status = 'ACTIVE' WHERE id = $1`, [wristbands[0]]),
+      ).rejects.toThrow(/Passage interdit/);
+      await expect(batch(index, 'ORDERED')).rejects.toThrow(/non active/);
     });
   });
 

@@ -534,6 +534,7 @@ reçues, et ouvre une anomalie `SALE_LINES_MISMATCH` : le terminal a affiché ce
 
 Les anomalies sont soldées par une transaction `ANOMALY_RESOLUTION` (back-office, deux personnes) au débit
 du porteur de perte contractuel (`contract.offline_loss_bearer`), cf. scénario transaction 25.
+Elle est demandée par un `OPERATOR_ADMIN` et validée par un autre (ADR-433 ; à coder (AL)).
 
 ### 7.4 Horodatage
 
@@ -563,7 +564,7 @@ du porteur de perte contractuel (`contract.offline_loss_bearer`), cf. scénario 
 Règle (revue 2) : l'argent a changé de main, l'écriture n'est jamais refusée pour retard.
 
 - **Ventes et leurs annulations** : §7.2 (`SYNC_DEADLINE_PASSED` à partir de `SETTLING`, écriture par le
-  back-office).
+  back-office ; `ADJUSTMENT` à deux, SPECIFICATION §12.1, ADR-433 : à coder (AL)).
 - **Recharge en espèces** (`TOPUP_CASH`) : un `TOPUP_CASH` de lot de terminal est rejeté `OFFLINE_NOT_ALLOWED` (§5.4),
   quelle que soit la date de réception. **V2 (passerelle)** : la recharge en espèces et la **caution en espèces**
   (`DEPOSIT_CASH`) d'un lot de passerelle reçues en `SETTLING` ou `REFUND_WINDOW` sont écrites normalement

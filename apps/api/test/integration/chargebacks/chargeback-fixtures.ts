@@ -15,6 +15,7 @@ import type { TestPerson } from '../../support/fake-idp';
 import { ownerRows } from '../../support/media-fixtures';
 import type { TerminalResponse } from '../../support/test-terminal';
 import { WebhookWorld, closeBacklog } from '../webhooks/webhook-fixtures';
+import { withoutManualGuard } from '../../support/manual-entry';
 
 export interface Credited {
   row: PspTopupRow;
@@ -135,8 +136,7 @@ export class ChargebackWorld {
 
   /** Dépense `amount` du solde payé (écriture réelle du propriétaire, deux personnes distinctes). */
   async spend(walletId: string, amount: number): Promise<void> {
-    await withOwner(async (db) => {
-      await db.query(`SELECT set_config('app.operator_id', $1, false)`, [this.p.op]);
+    await withoutManualGuard(this.p.op, async (db) => {
       await db.query(
         `SELECT post_transaction($1, 'ADJUSTMENT', $2, clock_timestamp(), 'BACKOFFICE', jsonb_build_array(
            jsonb_build_object('account_id', (SELECT id FROM account WHERE wallet_id = $3 AND purpose = 'WALLET_PAID'), 'amount', $4::bigint),
@@ -236,9 +236,10 @@ export class ChargebackWorld {
   }
 
   chargebackCount(): Promise<number> {
-    return ownerRows<{ n: number }>('SELECT count(*)::int AS n FROM psp_chargeback').then(
-      (r) => r[0]!.n,
-    );
+    return ownerRows<{ n: number }>(
+      'SELECT count(*)::int AS n FROM psp_chargeback WHERE operator_id = $1',
+      [this.p.op],
+    ).then((r) => r[0]!.n);
   }
 
   mismatchAnomalies(amount?: number) {

@@ -4,6 +4,7 @@ import { withOwner } from '../../support/db';
 import { createCashWorld, type CashWorld } from '../../support/cash-fixtures';
 import { createTestCustomer } from '../../support/fake-customer';
 import { freshPhone } from '../../support/customer-auth';
+import { givePhones } from './agent-phones';
 import { ownerRows as rows } from '../../support/media-fixtures';
 import { call } from '../../support/http-call';
 
@@ -13,6 +14,7 @@ describe('plafonds des non-identifiés et identification au guichet (SC-001)', (
   let c: CashWorld;
   beforeAll(async () => {
     c = await createCashWorld();
+    await givePhones(c.w.cashierA);
   });
   afterAll(async () => {
     await c.close();
@@ -33,7 +35,9 @@ describe('plafonds des non-identifiés et identification au guichet (SC-001)', (
         customer.customerId,
       ]);
     });
-    const restore = await c.setCaps({ maxBalance: 1000, monthly: null });
+    // Plafond égal à la caution du lot `fromBalance` de l'organisateur (2 000) : plus bas, le
+    // réglage est refusé (ADR-441, précision 8). La recharge de 5 000 le dépasse toujours.
+    const restore = await c.setCaps({ maxBalance: 2000, monthly: null });
     try {
       const before = await c.counts();
       const refused = await c.topup(c.topupBody(m, 5000));

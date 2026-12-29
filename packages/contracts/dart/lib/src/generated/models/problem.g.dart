@@ -16,6 +16,7 @@ Problem _$ProblemFromJson(Map<String, dynamic> json) => Problem(
   instance: json['instance'] as String?,
   retryable: json['retryable'] as bool?,
   edgeBaseUrl: json['edge_base_url'] as String?,
+  minimumAmount: (json['minimum_amount'] as num?)?.toInt(),
   errors: (json['errors'] as List<dynamic>?)
       ?.map((e) => Errors.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -35,6 +36,7 @@ Map<String, dynamic> _$ProblemToJson(Problem instance) => <String, dynamic>{
   'request_id': instance.requestId,
   'retryable': instance.retryable,
   'edge_base_url': instance.edgeBaseUrl,
+  'minimum_amount': instance.minimumAmount,
   'errors': instance.errors,
   'violations': instance.violations,
   'authority_epoch': instance.authorityEpoch,
@@ -163,4 +165,5 @@ const _$ProblemCodeEnumMap = {
   ProblemCode.payoutSamePerson: 'PAYOUT_SAME_PERSON',
   ProblemCode.closedDayLocked: 'CLOSED_DAY_LOCKED',
   ProblemCode.royaltyPayoutMismatch: 'ROYALTY_PAYOUT_MISMATCH',
+  ProblemCode.topupBelowMinimum: 'TOPUP_BELOW_MINIMUM',
 };

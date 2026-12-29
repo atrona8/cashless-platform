@@ -4,7 +4,12 @@ import { Test } from '@nestjs/testing';
 import { APP_CONFIG, loadConfig, type ExternalModes } from '../../../src/config/config';
 import { ClaimHasher } from '../../../src/kms/claim-hash';
 import { FakeKms } from '../../../src/kms/fake-kms';
-import { KmsModule, KMS_PROVIDER, createKms } from '../../../src/kms/kms.module';
+import {
+  KmsModule,
+  KMS_PROVIDER,
+  createKms,
+  createDeviceSigningKms,
+} from '../../../src/kms/kms.module';
 import { FakeInProductionError, UntriedInProductionError } from '../../../src/kms/production-guard';
 import { startFakeServer } from '../../support/fake-servers/http-fake';
 import {
@@ -160,7 +165,8 @@ describe('empreinte à clé des codes', () => {
 
 // ----- Mission 12b-1, WP10 : sélection `KMS_BACKEND` (décisions D3 et D6 du porteur, 26/11/2026) -----
 
-const real = (env: NodeJS.ProcessEnv = {}) => loadConfig({ ...LOCAL, KMS_BACKEND: 'real', ...env });
+const real = (env: NodeJS.ProcessEnv = {}) =>
+  loadConfig({ ...LOCAL, AWS_REGION: 'eu-west-3', KMS_BACKEND: 'real', ...env });
 const production = (kms: ExternalModes['kms']) => ({
   production: true,
   externalModes: { psp: 'real', pspSecrets: 'real', kms, sealCopy: 'real' } as ExternalModes,
@@ -201,8 +207,19 @@ describe('createKms : production × fake/real × listé/non listé', () => {
 });
 
 function pickAws() {
-  return { aws: loadConfig(LOCAL).aws };
+  return { aws: loadConfig({ ...LOCAL, AWS_REGION: 'eu-west-3' }).aws };
 }
+
+describe('région AWS : aucune fabrique réelle sans elle (FR-020)', () => {
+  it.each([undefined, { region: '', endpoint: null }])('aws = %p : refus', (aws) => {
+    expect(() => createKms({ ...production('real'), aws }, ['mac'], ['kms'])).toThrow(
+      /AWS_REGION manquant/,
+    );
+    expect(() =>
+      createDeviceSigningKms({ production: false, externalModes: { deviceKeys: 'real' }, aws }),
+    ).toThrow(/AWS_REGION manquant/);
+  });
+});
 
 describe('KMS réel : le module démarre sans appeler KMS, l’usage échoue sans secret', () => {
   const saved = { ...process.env };

@@ -20,6 +20,7 @@ import { FINAL_STATUS, STEPS, type ScenarioStep } from './commands';
 import { MERCHANTS } from './fixture';
 import { byAccount, expectedPayoutLines, PAYOUT_TXS, playPayouts } from './payouts';
 import { scenarioResolvedConfig } from './scenario-config';
+import { executeScenarioCommand } from '../support/manual-entry';
 
 interface Expected {
   after_festival: { after_tx: number; balances: Record<string, number> };
@@ -83,7 +84,7 @@ describe('scénario de référence rejoué sur une configuration construite par 
       };
     }
     try {
-      return await tx.run(fx.parties.OPE, (client) => engine.execute(client, command));
+      return await executeScenarioCommand(engine, tx, fx.parties.OPE, command);
     } catch (error) {
       const e = error as { code?: string; detail?: string; message?: string };
       throw new Error(

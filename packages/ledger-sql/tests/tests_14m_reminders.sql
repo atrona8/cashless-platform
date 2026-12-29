@@ -147,9 +147,13 @@ SELECT is(pg_temp.code($$SELECT * FROM ops_claim_deliveries('', 10)$$), 'CL001',
 SELECT is(pg_temp.code($$SELECT * FROM ops_claim_deliveries('w1', 101)$$), 'CL001', 'prise : plus de 100 : CL001');
 -- WhatsApp (0122) : compte unique de la plateforme, configuré dans l'environnement du processus : la livraison avec numéro est
 -- rendue au processus, qui la passe en SKIPPED s'il n'est pas configuré ; seules celles sans numéro sont déjà SKIPPED ici.
-SELECT is((SELECT count(*)::int FROM ops_claim_deliveries('w1', 100) c WHERE c.channel <> 'WHATSAPP'), 0,
-  'sans réglages d''e-mail ni compte SMS : rien à envoyer, tout est passé en SKIPPED');
-SELECT is((SELECT count(*)::int FROM notification_delivery WHERE status = 'PENDING' AND channel <> 'WHATSAPP'), 0, 'plus aucune livraison PENDING (e-mail, SMS) pour A');
+-- ADR-288, ADR-434 (mission AL) : sans compte du prestataire, le SMS est rendu sans compte (compte de la plateforme) ;
+-- seul l'e-mail, qui n'a pas de compte de la plateforme, est passé en SKIPPED.
+SELECT is((SELECT count(*)::int FROM ops_claim_deliveries('w1', 100) c
+            WHERE c.channel = 'EMAIL' OR (c.channel = 'SMS' AND c.sms_account IS NOT NULL)), 0,
+  'sans réglages d''e-mail ni compte SMS : aucun e-mail rendu, aucun compte SMS rendu');
+SELECT is((SELECT count(*)::int FROM notification_delivery WHERE status = 'PENDING' AND channel = 'EMAIL'), 0,
+  'plus aucune livraison e-mail PENDING pour A');
 SELECT is((SELECT string_agg(DISTINCT d.failure_code, ',' ORDER BY d.failure_code) FROM notification_delivery d
             WHERE d.status = 'SKIPPED'), 'NO_RECIPIENT,NOT_CONFIGURED', 'SKIPPED : NOT_CONFIGURED (canal) ou NO_RECIPIENT (adresse absente)');
 SELECT is((SELECT count(*)::int FROM notification_delivery d JOIN staff_notification n ON n.id = d.notification_id

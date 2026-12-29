@@ -207,6 +207,16 @@ INSERT INTO account (id, operator_id, ledger_id, code, family, purpose, wallet_i
 INSERT INTO posting (operator_id, ledger_id, transaction_id, line_no, account_id, amount)
 SELECT pg_temp.id('33a001'), pg_temp.id('33cc001'), pg_temp.id('33fd001'), n, pg_temp.id(k), amt
   FROM (VALUES (1, '33cd001', 500), (2, '33cd002', -500)) AS x(n, k, amt);
+-- 0163 (ADR-447) : une annulation porte l'inverse exact des lignes de sa vente, jugé à la fin de la
+-- transaction. Chaque vente annulée à la main ci-dessous reçoit ses deux lignes, et son annulation
+-- les lignes opposées.
+CREATE FUNCTION pg_temp.lines(p_tx text, p_sign int) RETURNS void LANGUAGE sql AS $$
+  INSERT INTO posting (operator_id, ledger_id, transaction_id, line_no, account_id, amount)
+  SELECT pg_temp.id('33a001'), pg_temp.id('33cc001'), pg_temp.id(p_tx), n, pg_temp.id(k),
+         p_sign * amt
+    FROM (VALUES (1, '33cd001', 500), (2, '33cd002', -500)) AS x(n, k, amt)
+$$;
+SELECT pg_temp.lines('33fd006', 1), pg_temp.lines('33fe006', -1);
 
 
 -- Ventes de ce lot (propriétaire) : x001 à x004 de v001, terminal aa01, session fb001, il y a 20 minutes (délai de 15 min dépassé) ;
@@ -363,6 +373,8 @@ VALUES (pg_temp.id('14fe001'), pg_temp.id('33a001'), pg_temp.id('33cc001'), pg_t
         now(), 'ONLINE', pg_temp.id('33aa01'), pg_temp.id('14fd005'), pg_temp.id('33e001'));
 SELECT is(pg_temp.code(format($$SELECT record_reversal_request_attribution(%L, %L)$$, pg_temp.id('14fe002'),
   (SELECT v FROM kv WHERE k = 'r2'))), 'CL001', 'attribution : annulation d''une autre vente que la demande : CL001');
+SELECT pg_temp.lines('14fd001', 1), pg_temp.lines('14fe001', -1),
+       pg_temp.lines('14fd005', 1), pg_temp.lines('14fe002', -1);
 -- Contrainte différée : VALIDATED sans écriture d'annulation refusée à la fin de la transaction.
 SELECT is(pg_temp.code($$SET CONSTRAINTS ALL IMMEDIATE$$), 'CL029', 'VALIDATED sans reversal_tx_id : refusée à la validation (CL029)');
 SET CONSTRAINTS ALL DEFERRED;
@@ -388,6 +400,7 @@ INSERT INTO journal_transaction (id, operator_id, ledger_id, event_id, type, ide
                                  device_id, reverses_id)
 VALUES (pg_temp.id('14fe003'), pg_temp.id('33a001'), pg_temp.id('33cc001'), pg_temp.id('33d001'), 'REVERSAL', 'k14m:x003', 'h14m',
         now(), 'ONLINE', pg_temp.id('33aa01'), pg_temp.id('14fd002'));
+SELECT pg_temp.lines('14fd002', 1), pg_temp.lines('14fe003', -1);
 SELECT is((SELECT status || '|' || refusal_reason FROM sale_reversal_request_decide((SELECT v FROM kv WHERE k = 'r3'),
   pg_temp.id('33e001'), true, NULL)), 'REFUSED|ALREADY_REVERSED', 'validation d''une vente déjà annulée : REFUSED / ALREADY_REVERSED');
 

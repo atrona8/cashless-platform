@@ -1,6 +1,6 @@
 'use client';
-// Identité et SMS (PLT-09) : lecture seule des réglages de la plateforme. L'API ne rend aucun secret ; l'écran
-// n'a ni champ ni bouton.
+// Identité et SMS (PLT-09) : réglages de la plateforme en lecture seule, puis l'autorisation des comptes SMS des
+// prestataires (ADR-434) et le compte d'un prestataire. L'API ne rend aucun secret.
 import { useQuery } from '@tanstack/react-query';
 import { ErrorBanner } from '@/components/error-banner';
 import { PageHeader } from '@/components/page-header';
@@ -12,6 +12,7 @@ import type { Ok } from '@/lib/api/types';
 import { useCommonT, useT } from '@/lib/i18n';
 import { SmsAccountSection } from '@/features/sms-account/sms-account-section';
 import { IDENTITY_MESSAGES } from './messages';
+import { SmsPolicyCard } from './sms-policy-card';
 
 type Settings = Ok<'getPlatformIdentitySettings'>;
 
@@ -49,7 +50,8 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   );
 }
 
-const DL = 'grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-sm';
+// Une adresse longue (émetteur) revient à la ligne : sinon la page déborde en contenu étroit.
+const DL = 'grid grid-cols-[max-content_minmax(0,1fr)] gap-x-6 gap-y-2 break-words text-sm';
 
 function Loaded({ s }: { s: Settings }) {
   const t = useT(IDENTITY_MESSAGES);
@@ -117,6 +119,7 @@ function Loaded({ s }: { s: Settings }) {
           </dl>
         </CardContent>
       </Card>
+      <SmsPolicyCard />
       <SmsAccountSection />
     </div>
   );

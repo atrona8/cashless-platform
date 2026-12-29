@@ -22,6 +22,7 @@ export const FUNCTIONS = {
   rotate_edge_gateway_cert: ['uuid', 'bytea', 'text'],
   swap_edge_gateway_roles: ['uuid', 'uuid', 'text'],
   edge_register_snapshot_key: ['uuid', 'text', 'bytea', 'text'],
+  set_edge_setting: ['text', 'bigint', 'text'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type AdminFunction = keyof typeof FUNCTIONS;

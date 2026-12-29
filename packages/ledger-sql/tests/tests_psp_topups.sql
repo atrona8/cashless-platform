@@ -310,6 +310,8 @@ SELECT is((SELECT string_agg(c.relname || ':' || p.proname, ' ' ORDER BY c.relna
              FROM pg_trigger t JOIN pg_proc p ON p.oid = t.tgfoid JOIN pg_class c ON c.oid = t.tgrelid
             WHERE NOT t.tgisinternal AND c.relname LIKE 'psp\_%'),
   'psp_chargeback:psp_chargeback_cap psp_chargeback:psp_chargeback_guard '
+  -- 0160 (mission AL, WP20, ADR-441) : garde du plafond anonyme à l'activation ; lit et refuse.
+  'psp_configuration:first_credit_cap_guard '
   'psp_configuration:psp_configuration_immutable psp_event:psp_event_guard '
   -- 0148 (mission MU) : virement PSP en ajout seul.
   'psp_settlement:forbid_mutation psp_settlement:forbid_mutation '

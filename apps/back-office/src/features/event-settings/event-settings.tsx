@@ -257,9 +257,13 @@ function Form({
   const [failure, setFailure] = useState<ApiFailure | null>(null);
   const [pending, setPending] = useState(false);
   const trigger = useRef<() => void>(() => undefined);
+  // Le dernier envoi refusé portait-il un changement de profil de législation ?
+  const sent = useRef<Values>({});
+  const [refusedProfile, setRefusedProfile] = useState(false);
   const onFailure = useCallback(
     (f: ApiFailure) => {
       setFailure(f);
+      setRefusedProfile('jurisdiction_id' in sent.current);
       if (f.code === 'CONFLICT_STATE') onConflict();
       if (isDefinitiveRefusal(f)) setAttempt((n) => n + 1);
     },
@@ -271,6 +275,7 @@ function Form({
   }, []);
 
   const body = updateBody(initial, current, role);
+  sent.current = body;
   const nothing = Object.keys(body).length === 0;
 
   function validate(): Record<string, string> {
@@ -326,10 +331,14 @@ function Form({
   };
   const hasFieldError =
     (failure?.fieldErrors.length ?? 0) > 0 || (failure?.violations.length ?? 0) > 0;
+  // Deux rôles mêlés : le serveur le dit par une violation sans champ de cet écran. Un profil refusé
+  // n'a ni champ ni violation (plafond sous les frais et la caution, ADR-441).
+  const mixedRoles = failure?.violations.some((v) => v.rule === 'catalog.mixed_roles') ?? false;
   let banner: string | undefined;
-  if (failure && failure.code !== 'CONFLICT_STATE' && !hasFieldError) {
+  if (failure && failure.code !== 'CONFLICT_STATE' && (mixedRoles || !hasFieldError)) {
     if (failure.status === 403) banner = t('error.otherRole');
-    else if (failure.status === 422) banner = t('error.twoRoles');
+    else if (mixedRoles) banner = t('error.twoRoles');
+    else if (failure.status === 422 && refusedProfile) banner = t('error.profileRefused');
     else banner = messageForFailure(failure, tc);
   }
 

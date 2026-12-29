@@ -1,13 +1,14 @@
 // Sessions de vendeur sur un terminal (mission 5b, lot WP09, T040 à T042 ; mission 11a, lot WP07 ;
-// FR-003 à FR-006, FR-026, NFR-002 à NFR-004 ; contracts/vendors.md ; research R-11 A6, A7, A15, A22).
+// FR-003 à FR-006, FR-026, NFR-002 à NFR-004 ; contracts/vendors.md ; research R-11 A6, A7, A15,
+// A22).
 //
 // Depuis la mission 11a (OP-N76, ADR-121), l'ouverture « compter d'abord » (essai compté avant la
-// vérification, argon2id, `open_vendor_session`, audit `VENDOR_SESSION_OPENED` / `VENDOR_PIN_FAILED` /
-// `VENDOR_LOCKED`) est faite par le processus `vendor-pin`, sous le rôle `cashless_pin`. L'API ne
-// fait que : tenir le verrou d'essai du terminal (pris par la route avant l'idempotence), appeler le
-// processus par `VendorPinClient` (signé, sans relance, SANS repli) et traduire l'issue.
-// Processus indisponible : erreur de service, jamais de vérification locale ni de session. Un essai
-// compté avant une panne reste compté (échec sûr, voulu). L'API n'exécute plus
+// vérification, argon2id, `open_vendor_session`, audit `VENDOR_SESSION_OPENED` /
+// `VENDOR_PIN_FAILED` / `VENDOR_LOCKED`) est faite par le processus `vendor-pin`, sous le rôle
+// `cashless_pin`. L'API ne fait que : tenir le verrou d'essai du terminal (pris par la route avant
+// l'idempotence), appeler le processus par `VendorPinClient` (signé, sans relance, SANS repli) et
+// traduire l'issue. Processus indisponible : erreur de service, jamais de vérification locale ni de
+// session. Un essai compté avant une panne reste compté (échec sûr, voulu). L'API n'exécute plus
 // `begin_vendor_pin_check` ni `open_vendor_session`.
 import { Injectable } from '@nestjs/common';
 import type { Request } from 'express';
@@ -48,7 +49,10 @@ export class VendorSessionsService {
     private readonly audit: AuditService,
   ) {}
 
-  /** Vendeurs `ACTIVE` du commerçant du point de vente du terminal, avec leur état (A22 ; mission E : `state`). */
+  /**
+   * Vendeurs `ACTIVE` du commerçant du point de vente du terminal et habilités sur ce point de
+   * vente (ADR-277), avec leur état (A22 ; mission E : `state`).
+   */
   async listForTerminal(device: DeviceContext): Promise<TerminalVendorList> {
     // Terminal sans point de vente (ou point de vente sans commerçant) : liste vide.
     if (!device.merchantId) return { data: [] };
@@ -57,9 +61,9 @@ export class VendorSessionsService {
         `SELECT v.id, v.display_name, v.locked, v.pin_set
            FROM vendor_public v
           WHERE v.operator_id = $1 AND v.merchant_id = $2
-            AND v.status = 'ACTIVE'
+            AND v.status = 'ACTIVE' AND vendor_allowed_at_pos(v.id, $3::uuid, 'infinity')
           ORDER BY v.display_name, v.id`,
-        [device.operatorId, device.merchantId],
+        [device.operatorId, device.merchantId, device.posId],
       );
       return result.rows;
     });

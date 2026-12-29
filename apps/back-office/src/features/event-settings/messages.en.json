@@ -58,6 +58,7 @@
   "locked": "The event is closing or closed: settings are read-only.",
   "reload": "Reload",
   "error.otherRole": "This setting is reserved to another role. Your input is kept.",
+  "error.profileRefused": "Not saved. Check in particular that the anonymous wallet cap of the selected legislation profile covers the activation fee and the deposit together. Your input is kept.",
   "error.twoRoles": "Settings of two roles cannot be changed together. Your input is kept.",
   "invalid.name": "The name is required (200 characters at most).",
   "invalid.uuid": "Invalid identifier.",

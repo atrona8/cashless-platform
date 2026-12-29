@@ -32,6 +32,7 @@ import {
   parseCreateRequest,
   parsePay,
   parseWalletBody,
+  QR_TTL_SECONDS,
   type CreateRequestInput,
   type PaymentRequestObject,
 } from './payment-request.dto';
@@ -150,7 +151,7 @@ export class PaymentRequestService {
             input.vendorSessionId,
             input.amount.toString(),
             input.currency,
-            input.ttlSeconds,
+            QR_TTL_SECONDS,
             nonceHash(token),
             args.key,
             input.lines ? linesJson(input.lines) : null,

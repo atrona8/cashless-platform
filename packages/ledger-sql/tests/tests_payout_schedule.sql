@@ -59,9 +59,9 @@ ALTER TABLE event DISABLE TRIGGER event_status_guard;   -- fixtures (annulé par
 -- e05 pas encore réglé ; e06 pas encore dû ; e07 droits nuls ; e08 droits négatifs ;
 -- e09 (prestataire B) ; e10 redevance.
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,
-                   funds_holder, issuer, status, ends_at, contract_id)
+                   funds_holder, status, ends_at, contract_id)
 SELECT pg_temp.id(e), pg_temp.id(o), pg_temp.id(g), 'Événement ' || e, 'XOF', 'Africa/Dakar',
-       pg_temp.id('14d01'), 'ORGANIZER', 'ORGANIZER', s::event_status, t::timestamptz,
+       pg_temp.id('14d01'), 'ORGANIZER', s::event_status, t::timestamptz,
        pg_temp.id(c)
   FROM (VALUES
    ('14e01', '14a01', '14b01', 'SETTLING', '2026-01-02 22:00+00', NULL),
@@ -79,9 +79,9 @@ SELECT pg_temp.id(e), pg_temp.id(o), pg_temp.id(g), 'Événement ' || e, 'XOF', 
 INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakage_destination)
 VALUES (pg_temp.id('14d02'), 'SN', 140002, '2026-01-01', 'LEGAL_ACCOUNT');
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,
-                   funds_holder, issuer, status, ends_at)
+                   funds_holder, status, ends_at)
 VALUES (pg_temp.id('14e15'), pg_temp.id('14a01'), pg_temp.id('14b01'), 'Événement 14e15', 'XOF',
-        'Africa/Dakar', pg_temp.id('14d02'), 'ORGANIZER', 'ORGANIZER', 'LIVE',
+        'Africa/Dakar', pg_temp.id('14d02'), 'ORGANIZER', 'LIVE',
         '2026-01-02 22:00+00');
 -- Les six étapes de clôture (SPEC §12.1) ; e11 et e12 : PLATFORM_FEE manque.
 CREATE FUNCTION pg_temp.steps(p text, p_step text[]) RETURNS void LANGUAGE sql AS $$

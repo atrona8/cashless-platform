@@ -27,6 +27,7 @@ import { OFFLINE_OPERATION_PROCESSOR } from '../offline/batches/batch.types';
 import { applyBatchBody } from '../offline/batches/batch-body';
 import { applyProfilePhotoBody } from '../profile/self/photo-body';
 import { applyDeskTopupBody } from '../topups/desk/desk-body';
+import { applyWebhookBody } from '../webhooks/webhook-body';
 import { assertEdgeSwitchOpen } from '../db/edge-switch-probe';
 import { assertEdgeProcessAllowed } from '../edge/gateway-v2-startup';
 import { applyEdgeSyncBody } from '../edge/sync/edge-sync-body';
@@ -34,7 +35,7 @@ import { EDGE_SYNC_CENTRAL } from '../edge/sync/edge-sync-central.port';
 import { TAP_PROOF_VERIFIER } from '../edge/sync/tap-proof.port';
 import { REMINDER_CLOCK } from '../notifications/reminder-clock.port';
 import { MAIL_SENDER } from '../operator-settings/mail/mail-sender.port';
-import { SMS_SENDER } from '../operator-settings/sms/sms-sender.port';
+import { PLATFORM_SMS_SENDER, SMS_SENDER } from '../operator-settings/sms/sms-sender.port';
 import { PSP_ADAPTERS, PSP_SECRET_STORE } from '../psp/psp.tokens';
 import {
   OTP_SMS_FALLBACK_PROVIDER,
@@ -96,6 +97,8 @@ export function assertProcessIsSafe(app: INestApplicationContext): AppConfig {
     'l’envoi des e-mails d’essai': optional(app, MAIL_SENDER),
     // Mission 14m, WP07 (règle 2) : SMS du prestataire et horloge des rappels (faux d'essai).
     'l’envoi des SMS du prestataire': optional(app, SMS_SENDER),
+    // Mission AL, WP13 : compte SMS de la plateforme.
+    'l’envoi des SMS de la plateforme': optional(app, PLATFORM_SMS_SENDER),
     'l’horloge des rappels': optional(app, REMINDER_CLOCK),
     // Mission W : canal WhatsApp des notifications (le code festivalier est déjà couvert plus haut).
     'l’envoi des notifications par WhatsApp': optional(app, WHATSAPP_NOTIFIER),
@@ -294,6 +297,8 @@ export async function serve(
   applyDeskTopupBody(app);
   // Mission K (WP06) : `PUT …/profile/photo` (3 Mio), avant l'analyseur global.
   applyProfilePhotoBody(app);
+  // Mission AL (WP14) : notifications de PSP, lecture brute bornée à 100 Kio (ADR-435).
+  applyWebhookBody(app);
   // `POST /edge/sync-batches` : même principe, 1 Mio, écouteur `edge` seulement (WP13, OP-N95).
   if (options.listener === 'edge') applyEdgeSyncBody(app);
   // Documentation interactive : API publique seulement, jamais en production (décidé au démarrage, routes non montées).

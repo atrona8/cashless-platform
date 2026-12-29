@@ -54,7 +54,8 @@ class PspTopup {
   final String? transactionId;
 
   /// Motif de l'échec, chaîne libre (l'ensemble fermé est arrêté par la livraison de la recharge PSP).
-  /// Valeurs indicatives : `THREE_DS`, `NO_FINGERPRINT`, `CARD_DAILY_LIMIT`, `LEDGER_STATUS`, `CANCELLED`.
+  /// Valeurs indicatives : `THREE_DS`, `NO_FINGERPRINT`, `CARD_DAILY_LIMIT`, `LEDGER_STATUS`, `CANCELLED`,.
+  /// `BELOW_MINIMUM`.
   ///
   @JsonKey(name: 'failure_reason')
   final String? failureReason;

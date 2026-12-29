@@ -116,7 +116,7 @@ describe('recharge en espèces : refus', () => {
 
   it('plafond de solde : 422 WALLET_LIMIT_EXCEEDED, rien d’écrit (ni ligne, ni rattachement, ni lecture consommée)', async () => {
     const m = await active();
-    const restore = await c.setCaps({ maxBalance: 1000, monthly: null });
+    const restore = await c.setCaps({ maxBalance: 2000, monthly: null });
     try {
       const before = await c.counts();
       const res = await c.topup(c.topupBody(m, 5000));

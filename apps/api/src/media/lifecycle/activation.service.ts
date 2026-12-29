@@ -5,14 +5,17 @@
 // sont donc refaits ici, pour qu'une autre puce ne soit pas activée à la place de celle qui a été personnalisée.
 import { createHash } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
+import { ActivationFeeService } from '../../activation-fee/activation-fee.service';
 import { AuditService } from '../../audit/audit.service';
 import type { TxClient } from '../../db/tenant-tx';
+import type { DeviceContext } from '../../device-identity/device-identity.port';
 import { ProblemException } from '../../errors/problem';
 import type { Language } from '../../http/language';
 import { conflict, notFound } from '../../organization/platform/platform.dto';
-import type { TapInput } from '../taps/taps.dto';
+import { DURABLE_RESULTS, type TapInput, type TapResult } from '../taps/taps.dto';
 import { TapService } from '../taps/tap.service';
 import type { CounterActor } from './counter-access';
+import type { AuditSink } from './deferred-audit';
 import { DepositService } from './deposit.service';
 import { counterRefusal, type ActivationInput, type DepositState } from './lifecycle.dto';
 
@@ -36,19 +39,63 @@ export interface WalletSummary {
   promo: number;
 }
 
+/** La lecture rejouée pour la trace n'est pas jugée suspecte par la base : la transaction de la trace est annulée. */
+export class TraceNotConfirmed extends Error {}
+
 @Injectable()
 export class ActivationService {
   constructor(
     private readonly taps: TapService,
     private readonly deposits: DepositService,
     private readonly audit: AuditService,
+    private readonly fees: ActivationFeeService,
   ) {}
+
+  /**
+   * La recharge au guichet peut-elle activer ce bracelet neuf (FR-028, plan P12) ? Il faut le
+   * mode `FIRST_TOPUP` à l'événement, et pas de caution à payer à part : la recharge ne porte pas
+   * ce paiement. Les autres contrôles sont ceux d'`activate`.
+   */
+  async allowsFirstTopup(client: TxClient, actor: CounterActor, mediaId: string): Promise<boolean> {
+    if (!actor.activationModes.includes('FIRST_TOPUP')) return false;
+    const media = await this.target(client, mediaId);
+    return !(media.deposit_mode === 'SEPARATE' && Number(media.deposit_amount ?? 0n) > 0);
+  }
+
+  /**
+   * Trace d'une lecture suspecte d'un bracelet neuf, à la première recharge (SPEC §7.6, frontières de transaction,
+   * point 3), dans une transaction à part ouverte APRÈS l'annulation de la recharge. `register_tap` rend
+   * `NOT_ACTIVATED` sans rien juger tant que le bracelet n'a pas servi : il est d'abord mis en liste noire
+   * (`blacklist_media`, passage permis depuis `ISSUED` et `PERSONALIZED`), puis `register_tap` rejoue la lecture et
+   * pose son anomalie. Il doit confirmer la lecture suspecte, sinon tout est annulé. Ni activation ni recharge.
+   */
+  async traceSuspectRead(
+    client: TxClient,
+    device: DeviceContext,
+    userId: string,
+    mediaId: string,
+    tap: TapInput,
+    result: TapResult,
+  ): Promise<void> {
+    // Terminal avant bracelet : l'ordre de toutes les lectures.
+    await client.query('SELECT assert_device_active($1)', [device.deviceId]);
+    const { status } = await this.target(client, mediaId);
+    if (status === 'PERSONALIZED' || status === 'ISSUED')
+      await client.query('SELECT blacklist_media($1, $2, $3)', [
+        mediaId,
+        `FIRST_TOPUP:${result}`,
+        userId,
+      ]);
+    const replayed = await this.taps.registerEmbedded(client, device, tap);
+    if (!DURABLE_RESULTS.includes(replayed.result)) throw new TraceNotConfirmed();
+  }
 
   async activate(
     client: TxClient,
     actor: CounterActor,
     input: ActivationInput & { tap: TapInput },
     language: Language,
+    audit: AuditSink = this.audit,
   ) {
     const registered = await this.taps.registerOrRefuse(client, actor.device, input.tap, [
       'NOT_ACTIVATED',
@@ -75,6 +122,8 @@ export class ActivationService {
       throw new ProblemException('DEBIT_AUTHORITY_EDGE');
 
     const walletId = await this.wallet(client, actor, input, language);
+    // Avant le rattachement : un portefeuille n'est complété que sous ses verrous (ADR-441).
+    await this.fees.lock(client, walletId);
     await client.query('SELECT media_set_actor($1, $2)', [
       actor.userId,
       `ACTIVATION:${input.channel}`,
@@ -85,7 +134,9 @@ export class ActivationService {
       input.channel,
       actor.eventId,
     ]);
-    const deposit: DepositState = (
+    // Caution payée à part (mode D) : au guichet, maintenant. Mode C et frais d'activation : pris
+    // ici seulement si le solde payé du portefeuille couvre les deux (ADR-441).
+    if (media.deposit_mode === 'SEPARATE')
       await this.deposits.take(
         client,
         {
@@ -99,10 +150,24 @@ export class ActivationService {
         mediaId,
         input.depositPayment,
         input.occurredAt,
-      )
-    ).state;
+        audit,
+      );
+    await this.fees.onAttachment(client, {
+      operatorId: actor.operatorId,
+      walletId,
+      ledgerId: actor.ledgerId,
+      eventId: actor.eventId,
+      currency: actor.currency,
+      source: 'ONLINE',
+      occurredAt: new Date(),
+      createdBy: actor.userId,
+      deviceId: actor.device.deviceId,
+      audit: actor.audit,
+      sink: audit,
+    });
+    const deposit: DepositState = await this.deposits.state(client, mediaId);
     const wallet = await this.walletSummary(client, walletId);
-    await this.audit.record(client, {
+    await audit.record(client, {
       ...actor.audit,
       operatorId: actor.operatorId,
       action: 'MEDIA_ACTIVATED',

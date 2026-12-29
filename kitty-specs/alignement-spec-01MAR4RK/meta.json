@@ -1,0 +1,37 @@
+{
+  "accept_commit": "e6638eca771a07059dbcaa01c66192cf36b01249",
+  "acceptance_history": [
+    {
+      "accept_commit": "e6638eca771a07059dbcaa01c66192cf36b01249",
+      "acceptance_mode": "local",
+      "accepted_at": "2026-12-29T09:17:23.697425+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "84a501f3cb121fa5f36af2bea0dc3294dd2c8e6a"
+    }
+  ],
+  "acceptance_mode": "local",
+  "accepted_at": "2026-12-29T09:17:23.697425+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "84a501f3cb121fa5f36af2bea0dc3294dd2c8e6a",
+  "baseline_merge_commit": "484ab22b63a0e3bb2c6d6597fcc93cd85b79bbcf",
+  "coordination_branch": "kitty/mission-alignement-spec-01MAR4RK",
+  "created_at": "2026-12-26T03:02:00.080685+00:00",
+  "flattened": false,
+  "friendly_name": "Alignement du code sur la SPEC",
+  "merged_at": "2026-12-29T10:10:07.093696+00:00",
+  "merged_commit": "c3ddc118e373735e1ce448897bfbae3105959586",
+  "mid8": "01MAR4RK",
+  "mission_id": "01MAR4RK0B1EXTB1QYT5JMEXFD",
+  "mission_number": 31,
+  "mission_slug": "alignement-spec-01MAR4RK",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "L'inventaire de la mission RS a releve 49 ecarts entre la SPECIFICATION et le code. Le porteur les a tranches le 21/12/2026, puis a fixe les bornes le 26/12/2026. La mission corrige le code ou le texte pour chacun, avant le premier evenement reel (ADR-411).",
+  "purpose_tldr": "Mettre le code en accord avec la SPECIFICATION sur les ecarts deja tranches par le porteur.",
+  "slug": "alignement-spec-01MAR4RK",
+  "status_phase": "1",
+  "target_branch": "feat/alignement-spec",
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-26T15:14:26.694312+00:00"
+}

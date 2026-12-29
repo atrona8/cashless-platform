@@ -2,10 +2,10 @@
 // contracts/vendors.md, « Back-office »).
 //
 // Portée : un `OPERATOR_ADMIN` du prestataire (attribution de portée OPERATOR sur CE prestataire)
-// voit tous ses commerçants ; un `MERCHANT_ADMIN` les seuls commerçants qu'il administre ; un `ORGANIZER_ADMIN` les
-// commerçants internes de son organisateur (lecture, ADR-377, et écriture : même règle). Hors
-// portée, commerçant inconnu ou d'un autre prestataire : `404` neutre (même corps qu'un objet
-// inexistant). La base revérifie l'auteur (`vendor_admin_allowed` dans `create_vendor`,
+// voit tous ses commerçants ; un `MERCHANT_ADMIN` les seuls commerçants qu'il administre ; un
+// `ORGANIZER_ADMIN` les commerçants internes de son organisateur (lecture, ADR-377, et écriture :
+// même règle). Hors portée, commerçant inconnu ou d'un autre prestataire : `404` neutre (même corps
+// qu'un objet inexistant). La base revérifie l'auteur (`vendor_admin_allowed` dans `create_vendor`,
 // `set_vendor_pin`, `set_vendor_status` : P0002 → 404).
 //
 // Lecture : la vue `vendor_public` SEULEMENT (A20) ; jamais la table `vendor`, jamais
@@ -18,10 +18,13 @@ import type { TxClient } from '../db/tenant-tx';
 import { notFound, type PageRequest } from '../organization/platform/platform.dto';
 import { scopesHeld, type TenantActor } from '../organization/tenant/tenant-access';
 import { generateVendorCode, VENDOR_CODE_KEY, vendorCodeHash } from './vendor-codes';
+import { refuseAboveVendorCap } from './vendor-cap';
 import {
   VENDOR_COLUMNS,
+  posAccessDto,
   vendorDto,
   type Vendor,
+  type VendorPosAccess,
   type VendorRow,
   type VendorStatus,
 } from './vendors.dto';
@@ -29,10 +32,15 @@ import {
 /** Actions d'audit du back-office des vendeurs. */
 export type VendorAdminAction = Extract<
   AuditAction,
-  'VENDOR_CREATED' | 'VENDOR_PIN_CHANGED' | 'VENDOR_DISABLED' | 'VENDOR_REACTIVATED'
+  | 'VENDOR_CREATED'
+  | 'VENDOR_PIN_CHANGED'
+  | 'VENDOR_DISABLED'
+  | 'VENDOR_REACTIVATED'
+  | 'VENDOR_POS_ACCESS_CHANGED'
 >;
 
-/** Rôle de lecture du prestataire entier (`listVendors`, `getVendor`) : lecture seule, jamais d'écriture. */
+/** Rôle de lecture du prestataire entier (`listVendors`, `getVendor`) : lecture seule, jamais
+ * d'écriture. */
 const isOperatorReader = (actor: Pick<TenantActor, 'principal' | 'operatorId'>): boolean =>
   actor.principal.assignments.some(
     (a) =>
@@ -40,10 +48,11 @@ const isOperatorReader = (actor: Pick<TenantActor, 'principal' | 'operatorId'>):
   );
 
 /**
- * Le commerçant est dans la portée de la personne : `MERCHANT_ADMIN` du commerçant, lecture par l'`OPERATOR_ADMIN` du
- * prestataire, ou `ORGANIZER_ADMIN` de son organisateur parent (`party.parent_id`) pour un commerçant INTERNE
- * seulement (aucune participation `EXTERNAL`, comme `vendor_admin_allowed`). Cette règle est la même pour la lecture
- * (ADR-377) et l'écriture ; l'écriture est en plus revérifiée par la base ; hors portée : `404`.
+ * Le commerçant est dans la portée de la personne : `MERCHANT_ADMIN` du commerçant, lecture par
+ * l'`OPERATOR_ADMIN` du prestataire, ou `ORGANIZER_ADMIN` de son organisateur parent
+ * (`party.parent_id`) pour un commerçant INTERNE seulement (aucune participation `EXTERNAL`, comme
+ * `vendor_admin_allowed`). Cette règle est la même pour la lecture (ADR-377) et l'écriture ;
+ * l'écriture est en plus revérifiée par la base ; hors portée : `404`.
  */
 export function merchantInScope(
   actor: Pick<TenantActor, 'principal' | 'operatorId'>,
@@ -70,7 +79,8 @@ export class VendorsService {
     @Inject(VENDOR_CODE_KEY) private readonly codeKey: Buffer,
   ) {}
 
-  /** Commerçant de la portée et du prestataire ; `404` sinon (inconnu, autre prestataire, hors portée). */
+  /** Commerçant de la portée et du prestataire ; `404` sinon (inconnu, autre prestataire, hors
+   * portée). */
   async assertMerchant(client: TxClient, actor: TenantActor, merchantId: string): Promise<void> {
     const { rows } = await client.query<{ parent_id: string | null; has_external: boolean }>(
       `SELECT p.parent_id,
@@ -85,9 +95,10 @@ export class VendorsService {
   }
 
   /**
-   * Mode du PIN des vendeurs du commerçant (`vendor_pin_mode`, E13) : `SELF_CHOSEN` seulement si TOUTES ses
-   * participations (événements non clos) le demandent ; sinon `GENERATED` (défaut du catalogue, le plus sûr : le
-   * PIN n'est jamais choisi par défaut). Aucune participation : `GENERATED`.
+   * Mode du PIN des vendeurs du commerçant (`vendor_pin_mode`, E13) : `SELF_CHOSEN` seulement si
+   * TOUTES ses participations (événements non clos) le demandent ; sinon `GENERATED` (défaut du
+   * catalogue, le plus sûr : le PIN n'est jamais choisi par défaut). Aucune participation :
+   * `GENERATED`.
    */
   async pinMode(client: TxClient, merchantId: string): Promise<VendorPinMode> {
     const { rows } = await client.query<{ id: string; event_id: string }>(
@@ -104,7 +115,8 @@ export class VendorsService {
     return 'SELF_CHOSEN';
   }
 
-  /** Émet un code d'activation (72 h) : l'empreinte seule va en base ; rend le code (une fois) et l'échéance. */
+  /** Émet un code d'activation (72 h) : l'empreinte seule va en base ; rend le code (une fois)
+   * et l'échéance. */
   async issueCode(
     client: TxClient,
     actor: TenantActor,
@@ -152,8 +164,8 @@ export class VendorsService {
   }
 
   /**
-   * `create_vendor` puis audit `VENDOR_CREATED` ; `pinHash` calculé hors transaction (`GENERATED`), `null` en
-   * `SELF_CHOSEN` (le vendeur choisira son PIN à l'activation).
+   * `create_vendor` puis audit `VENDOR_CREATED` ; `pinHash` calculé hors transaction (`GENERATED`),
+   * `null` en `SELF_CHOSEN` (le vendeur choisira son PIN à l'activation).
    */
   async create(
     client: TxClient,
@@ -163,9 +175,13 @@ export class VendorsService {
     pinHash: string | null,
   ): Promise<Vendor> {
     await this.assertMerchant(client, actor, merchantId);
-    const { rows } = await client.query<{ id: string }>(
-      'SELECT create_vendor($1, $2, $3, $4) AS id',
-      [merchantId, displayName, pinHash, actor.principal.userId],
+    const { rows } = await refuseAboveVendorCap(
+      client.query<{ id: string }>('SELECT create_vendor($1, $2, $3, $4) AS id', [
+        merchantId,
+        displayName,
+        pinHash,
+        actor.principal.userId,
+      ]),
     );
     const created = await this.find(client, actor, rows[0]!.id);
     await this.record(client, actor, 'VENDOR_CREATED', created.id, undefined, {
@@ -177,8 +193,9 @@ export class VendorsService {
   }
 
   /**
-   * Réinitialisation (R-28) : `set_vendor_pin` (compteur à 0, blocage levé, sessions fermées) puis audit.
-   * `pinHash` : PIN tiré (`GENERATED`) ; `null` : `SELF_CHOSEN`, l'empreinte est retirée et un code est émis.
+   * Réinitialisation (R-28) : `set_vendor_pin` (compteur à 0, blocage levé, sessions fermées) puis
+   * audit. `pinHash` : PIN tiré (`GENERATED`) ; `null` : `SELF_CHOSEN`, l'empreinte est retirée et
+   * un code est émis.
    */
   async setPin(
     client: TxClient,
@@ -212,11 +229,13 @@ export class VendorsService {
     status: VendorStatus,
   ): Promise<Vendor> {
     const before = await this.find(client, actor, vendorId);
-    await client.query('SELECT set_vendor_status($1, $2, $3)', [
-      vendorId,
-      status,
-      actor.principal.userId,
-    ]);
+    await refuseAboveVendorCap(
+      client.query('SELECT set_vendor_status($1, $2, $3)', [
+        vendorId,
+        status,
+        actor.principal.userId,
+      ]),
+    );
     const after = await this.find(client, actor, vendorId);
     await this.record(
       client,
@@ -225,6 +244,37 @@ export class VendorsService {
       vendorId,
       { status: before.status },
       { status: after.status, locked: after.locked },
+    );
+    return vendorDto(after);
+  }
+
+  /**
+   * `set_vendor_pos_access` (la liste entière est remplacée ; la base revérifie l'auteur et le
+   * commerçant de chaque point de vente, sinon `422`) puis audit.
+   */
+  async setPosAccess(
+    client: TxClient,
+    actor: TenantActor,
+    vendorId: string,
+    access: VendorPosAccess,
+  ): Promise<Vendor> {
+    const before = await this.find(client, actor, vendorId);
+    await refuseAboveVendorCap(
+      client.query('SELECT set_vendor_pos_access($1, $2, $3::uuid[], $4)', [
+        vendorId,
+        access.access,
+        access.pos_ids ?? null,
+        actor.principal.userId,
+      ]),
+    );
+    const after = await this.find(client, actor, vendorId);
+    await this.record(
+      client,
+      actor,
+      'VENDOR_POS_ACCESS_CHANGED',
+      vendorId,
+      { pos_access: posAccessDto(before) },
+      { pos_access: posAccessDto(after) },
     );
     return vendorDto(after);
   }

@@ -49,6 +49,8 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 - Règles de frais (`fee_rule`) pour les quatre flux ; assiette `GROSS` ou `NET_OF_REFUNDS`. (§5.6)
 - Erreurs métier : SQLSTATE `CL001` à `CL024` traduits en `ProblemCode` stables (RFC 9457). (§5.7)
 - Scénario de référence à rejouer par l'API, jusqu'à `CLOSED` et `LOCKED`. (§5.8)
+- Contrôle de la forme des écritures par la base, pour qu'une API compromise ne déplace pas d'argent sous un type mal formé :
+  annulations et versements dans la mission AL (ADR-447, ADR-448), tous les autres types dans la mission FE (ADR-449, OP-N421). (§5.4)
 
 ### 2.2 Configuration, contrats, détenteur des fonds (§4)
 - Cascade plateforme → prestataire → organisateur → événement → participation, versionnée ; bornée par le
@@ -598,7 +600,7 @@ Découpage validé le 07/10/2026 (détail et commandes dans `PROMPTS-A-ENVOYER.m
        est créée par l'app (`POST`/`GET /me/refund-requests`, Wave ou Orange Money ; `BANK_TRANSFER` : `422
        REFUND_NOT_ALLOWED`, reporté en 9b, OP-N123), approuvée par `OPERATOR_ADMIN` ou `ORGANIZER_ADMIN` (circuit à
        deux : proposition puis validation par une autre personne, écriture `WALLET_REFUND`), payée hors système, puis
-       confirmée `PAID` ou `FAILED` (le `FAILED` recrédite par `REVERSAL`, refusé au proposant et à l'exécutant :
+       confirmée `PAID` ou `FAILED` (le `FAILED` recrédite par `REVERSAL`, circuit retiré depuis par la mission B ; un versement en échec, lui, recrédite par `PAYOUT_FAILED` ; refusé au proposant et à l'exécutant :
        décision du 16/11/2026, OP-N126). Autre numéro : code envoyé au nouveau numéro, décision du titulaire (`CONFIRM`
        ou `BLOCK`, route publique `holder-decision`), attente `AWAITING_HOLDER` jusqu'à `hold_until`, vérification
        renforcée au-delà de `refund_new_number_max`. Portefeuille bloqué remboursable seulement si le blocage vient
@@ -813,7 +815,23 @@ OP-N46, OP-N50 et OP-N54 proposées par l'agent et confirmées par le porteur le
 - AL. Alignement du code sur la SPEC (ADR-411, décisions du porteur du 21/12/2026, inscrite le 23/12/2026) : corrections de
   l'inventaire de RS (49 lignes, lots `L0` à `L20`), dont vendeurs habilités par point de vente, QR à 60 s, partage de la casse du
   prestataire, règles de frais non appliquées refusées, destruction programmée des clés, écritures manuelles à deux personnes.
-  Après MU et avant PE, les changements du collaborateur venant ensuite (ordre du porteur du 24/12/2026) ; bornes et alignements qui affaiblissent la sécurité soumis au porteur avant le code.
+  Après MU et avant PE, les changements du collaborateur venant ensuite (ordre du porteur du 24/12/2026) ; bornes fixées par le porteur le 26/12/2026.
+  Mission créée le 26/12/2026 (`alignement-spec-01MAR4RK`). Un écart hors ligne se résout à deux administrateurs du prestataire, pour le
+  montant réel de l'écart ; un prestataire peut utiliser son compte SMS si la plateforme l'autorise ; les notifications de paiement
+  refusées sont gardées 30 jours. Hors de AL : numéro de pièce complet (collaborateur) ; guichet de recharge sur iOS toujours interdit.
+  Écarts de sécurité acceptés par le porteur le 26/12/2026 : OP-N407 (écritures manuelles, ADR-433), OP-N408 (compte SMS du
+  prestataire, ADR-434), OP-N409 (contenu des notifications refusées, ADR-435), OP-N410 (coupure des transactions longues, ADR-436),
+  OP-N412 (lecture `kms:DescribeKey` pour l'administration des clés, ADR-440). Tous bloquent la production jusqu'à relecture.
+  Ajouts du porteur du 26/12/2026 : frais d'activation prélevés sur le premier crédit payé, refusé s'il ne les couvre pas avec la
+  caution prise sur le solde (lot WP20, ADR-441, OP-N413) ; une clé de bracelets appartient à un seul prestataire (lot WP21, ADR-442).
+  Écart accepté : garde des dates du profil de législation limitée aux rôles applicatifs (OP-N414, ADR-443).
+  Points de la mission consignés ensuite : OP-N415 (passerelle), OP-N416, OP-N418, OP-N419 (consignes d'exploitation), OP-N417 et
+  OP-N420 (corrigés par la base, relecture par une personne due), OP-N421 (mission FE).
+  **Clôture (29/12/2026, WP19)** : limites consignées OP-N422 (règles de frais), OP-N423 (destruction des clés), OP-N424 (écritures
+  manuelles), OP-N425 (relevés), OP-N426 (vendeurs et PIN), OP-N427 (guichet et bracelets), OP-N428 (compte SMS), OP-N429 (contenus
+  refusés), OP-N430 (voies de correction absentes), OP-N431 (porteur des frais PSP), OP-N432 (transactions longues), OP-N433 (écrans),
+  OP-N435 (suites de test). **OP-N434 bloque la mise en production** : sous un propriétaire de base sans droits étendus, la base ne
+  migre pas et l'API n'identifie personne (constaté en local, à vérifier sur un vrai RDS).
 - MU. Modèle d'argent unique (**fusionnée dans `main` le 26/12/2026, PR #87**) : ancien modèle retiré, scénario de référence réécrit, schéma consolidé (ADR-407, ADR-400). Décisions
   du 24/12/2026 : le champ du modèle de fonds retiré du contrat d'API dans la mission (ADR-428) ; **virement d'un PSP vers la banque de la
   plateforme** enregistré par deux administrateurs de la plateforme, avec montant net et référence bancaire, jamais au-delà du

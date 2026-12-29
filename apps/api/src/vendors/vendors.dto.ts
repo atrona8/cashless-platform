@@ -1,6 +1,7 @@
-// Corps et réponses des routes des vendeurs (mission 5b, lot WP09 ; contrat : `Vendor`,
-// `VendorPage`, `VendorCreate`, `VendorPinChange`, `VendorStatusChange`, `VendorSessionOpen`,
-// `VendorSession`, `TerminalVendorList` ; contracts/vendors.md).
+// Corps et réponses des routes des vendeurs (mission 5b, lot WP09 ; mission AL, WP10 :
+// `VendorPosAccess` ; contrat : `Vendor`, `VendorPage`, `VendorCreate`, `VendorPinChange`,
+// `VendorStatusChange`, `VendorSessionOpen`, `VendorSession`, `TerminalVendorList` ;
+// contracts/vendors.md).
 //
 // Règles tenues ici :
 // - le PIN fait exactement 6 chiffres (`PIN_PATTERN` du lot WP08) ; tout refus est rendu SANS
@@ -19,13 +20,20 @@ export type TerminalVendor = components['schemas']['TerminalVendor'];
 export type TerminalVendorList = components['schemas']['TerminalVendorList'];
 export type VendorCreated = components['schemas']['VendorCreated'];
 export type VendorPinSelfChange = components['schemas']['VendorPinSelfChange'];
+export type VendorPosAccess = components['schemas']['VendorPosAccess'];
+
+/** Points de vente au plus d'une habilitation `SELECTED` (contrat). */
+export const POS_ACCESS_MAX = 100;
 
 export const VENDOR_STATUSES: readonly VendorStatus[] = ['ACTIVE', 'DISABLED'];
 /** Longueur maximale du nom (contrat et contrainte `vendor_display_name`). */
 export const DISPLAY_NAME_MAX = 80;
 
-/** Colonnes de la vue `vendor_public` (alias `v`), et elles seules. */
-export const VENDOR_COLUMNS = 'v.id, v.merchant_id, v.display_name, v.status, v.locked';
+/** Colonnes de la vue `vendor_public` (alias `v`) et les points de vente des habilitations
+ * ouvertes. */
+export const VENDOR_COLUMNS = `v.id, v.merchant_id, v.display_name, v.status, v.locked,
+  v.pos_access, ARRAY(SELECT a.pos_id::text FROM vendor_pos_authorization a
+         WHERE a.vendor_id = v.id AND a.revoked_at IS NULL ORDER BY a.pos_id) AS pos_ids`;
 
 export interface VendorRow {
   id: string;
@@ -33,6 +41,8 @@ export interface VendorRow {
   display_name: string;
   status: VendorStatus;
   locked: boolean;
+  pos_access: VendorPosAccess['access'];
+  pos_ids: string[];
 }
 
 /** Ligne de `vendor_public` → `Vendor` : liste blanche des champs. */
@@ -43,7 +53,14 @@ export function vendorDto(row: VendorRow): Vendor {
     display_name: row.display_name,
     status: row.status,
     locked: row.locked,
+    pos_access: posAccessDto(row),
   };
+}
+
+export function posAccessDto(row: Pick<VendorRow, 'pos_access' | 'pos_ids'>): VendorPosAccess {
+  return row.pos_access === 'SELECTED'
+    ? { access: 'SELECTED', pos_ids: row.pos_ids }
+    : { access: 'ALL' };
 }
 
 export interface TerminalVendorRow {
@@ -53,7 +70,8 @@ export interface TerminalVendorRow {
   pin_set: boolean;
 }
 
-/** Vendeur de l'écran de connexion : identifiant, nom et état, rien d'autre (A22 ; jamais d'empreinte). */
+/** Vendeur de l'écran de connexion : identifiant, nom et état, rien d'autre (A22 ; jamais
+ * d'empreinte). */
 export function terminalVendorDto(row: TerminalVendorRow): TerminalVendor {
   return {
     vendor_id: row.id,
@@ -107,8 +125,8 @@ export interface VendorCreateInput {
 }
 
 /**
- * Corps `VendorCreate` : le nom seul (ADR-307). Un `pin` envoyé est un champ inconnu : `422`, sans écho. Un
- * administrateur ne tape jamais le PIN d'un vendeur.
+ * Corps `VendorCreate` : le nom seul (ADR-307). Un `pin` envoyé est un champ inconnu : `422`, sans
+ * écho. Un administrateur ne tape jamais le PIN d'un vendeur.
  */
 export function parseVendorCreate(raw: unknown): VendorCreateInput {
   const body = objectBody(raw);
@@ -116,14 +134,16 @@ export function parseVendorCreate(raw: unknown): VendorCreateInput {
   return { displayName: displayNameField(body) };
 }
 
-/** Corps `VendorPinChange` (réinitialisation, R-28) : aucun champ ; tout champ, `pin` compris, est refusé. */
+/** Corps `VendorPinChange` (réinitialisation, R-28) : aucun champ ; tout champ, `pin` compris,
+ * est refusé. */
 export function parseVendorPinReset(raw: unknown): void {
   onlyFields(raw === undefined || raw === null ? {} : objectBody(raw), []);
 }
 
 const CODE_PATTERN = /^[0-9]{8}$/;
 
-/** Corps `VendorActivation` : `code` (8 chiffres) et `pin` (6 chiffres), rien d'autre ; sans écho. */
+/** Corps `VendorActivation` : `code` (8 chiffres) et `pin` (6 chiffres), rien d'autre ; sans
+ * écho. */
 export function parseVendorActivation(raw: unknown): { code: string; pin: string } {
   const body = objectBody(raw);
   onlyFields(body, ['code', 'pin']);
@@ -143,6 +163,22 @@ export function parseVendorPinSelfChange(raw: unknown): { oldPin: string; newPin
     return value;
   };
   return { oldPin: one('old_pin'), newPin: one('new_pin') };
+}
+
+/** Corps `VendorPosAccess` : `ALL` sans `pos_ids`, ou `SELECTED` avec 1 à 100 points de vente
+ * distincts. */
+export function parseVendorPosAccess(raw: unknown): VendorPosAccess {
+  const body = objectBody(raw);
+  onlyFields(body, ['access', 'pos_ids']);
+  const { access, pos_ids: ids } = body;
+  if (access === 'ALL' && ids === undefined) return { access };
+  if (access !== 'SELECTED')
+    throw unprocessable('access : ALL sans pos_ids, ou SELECTED avec pos_ids.');
+  if (!Array.isArray(ids) || ids.length < 1 || ids.length > POS_ACCESS_MAX || !ids.every(isUuid))
+    throw unprocessable(`pos_ids : de 1 à ${POS_ACCESS_MAX} identifiants de points de vente.`);
+  const posIds = (ids as string[]).map((id) => id.toLowerCase());
+  if (new Set(posIds).size !== posIds.length) throw unprocessable('pos_ids : sans doublon.');
+  return { access, pos_ids: posIds };
 }
 
 /** Corps `VendorStatusChange`. */

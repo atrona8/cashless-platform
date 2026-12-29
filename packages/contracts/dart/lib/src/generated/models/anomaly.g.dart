@@ -18,6 +18,10 @@ Anomaly _$AnomalyFromJson(Map<String, dynamic> json) => Anomaly(
   deviceId: json['device_id'] as String?,
   transactionId: json['transaction_id'] as String?,
   classifiable: json['classifiable'] as bool,
+  resolvable: json['resolvable'] as bool?,
+  resolution: json['resolution'] == null
+      ? null
+      : AnomalyResolution.fromJson(json['resolution'] as Map<String, dynamic>),
   classification: json['classification'] == null
       ? null
       : Classification.fromJson(json['classification'] as Map<String, dynamic>),
@@ -35,6 +39,8 @@ Map<String, dynamic> _$AnomalyToJson(Anomaly instance) => <String, dynamic>{
   'device_id': instance.deviceId,
   'transaction_id': instance.transactionId,
   'classifiable': instance.classifiable,
+  'resolvable': instance.resolvable,
+  'resolution': instance.resolution,
   'classification': instance.classification,
 };
 

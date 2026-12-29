@@ -21,11 +21,10 @@ import {
 
 jest.setTimeout(120_000);
 
-/** Tables, vues et séquences de `public` sur lesquelles `cashless_edge` a un droit direct (hors vue des terminaux). */
+/** Tables, vues et séquences de `public` sur lesquelles `cashless_edge` a un droit direct (SPEC §13.1, ADR-439). */
 const DIRECT_RIGHTS = `
   SELECT c.relname FROM pg_class c
    WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r', 'p', 'v', 'm', 'f', 'S')
-     AND c.relname <> 'edge_device_seq_acked'
      AND NOT EXISTS (SELECT 1 FROM pg_depend e WHERE e.classid = 'pg_class'::regclass
                         AND e.objid = c.oid AND e.deptype = 'e')
      AND (has_any_column_privilege('cashless_edge', c.oid, 'SELECT')

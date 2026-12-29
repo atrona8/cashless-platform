@@ -18,6 +18,7 @@ class TapResponse {
     required this.tapExpiresAt,
     required this.media,
     required this.wallet,
+    this.minimumFirstCredit,
   });
 
   factory TapResponse.fromJson(Map<String, Object?> json) =>
@@ -31,6 +32,13 @@ class TapResponse {
   final DateTime? tapExpiresAt;
   final Media? media;
   final WalletSummary? wallet;
+
+  /// Montant minimal du prochain crédit payé, à afficher avant la saisie (frais d'activation et caution.
+  /// de mode C non encore pris), hors frais du moyen de paiement. Présent aussi pour un bracelet neuf.
+  /// (`NOT_ACTIVATED`). Absent ou 0 : aucun minimum (ADR-441).
+  ///
+  @JsonKey(name: 'minimum_first_credit')
+  final int? minimumFirstCredit;
 
   Map<String, Object?> toJson() => _$TapResponseToJson(this);
 }

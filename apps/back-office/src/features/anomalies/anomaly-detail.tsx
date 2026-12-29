@@ -13,34 +13,14 @@ import { Money } from '@/components/money';
 import { ObjectLabel } from '@/components/object-label';
 import { PageHeader } from '@/components/page-header';
 import { RequireOperation } from '@/components/require-operation';
-import { bffGet } from '@/lib/api/bff-client';
-import type { CursorPage } from '@/lib/api/types';
 import { useLocale, useT } from '@/lib/i18n';
 import { useStaff } from '@/lib/staff/staff-context';
 import { ClassifyDialog } from './classify-dialog';
 import { PspTopupLink } from './psp-topup-link';
-import { kindMessageKey, type Anomaly } from './kinds';
+import { findAnomaly } from './find-anomaly';
+import { kindMessageKey } from './kinds';
 import { anomaliesMessages } from './messages';
-
-/** `listAnomalies` n'a pas de filtre par identifiant ni d'opération unitaire : recherche bornée. */
-const PAGE_SIZE = 100;
-const MAX_PAGES = 5;
-
-async function findAnomaly(anomalyId: string, eventId?: string): Promise<Anomaly | null> {
-  let cursor: string | undefined;
-  for (let i = 0; i < MAX_PAGES; i++) {
-    const page = await bffGet<CursorPage<Anomaly>>('listAnomalies', {
-      event_id: eventId,
-      limit: PAGE_SIZE,
-      cursor,
-    });
-    const hit = page.data.find((a) => a.anomaly_id === anomalyId);
-    if (hit) return hit;
-    if (!page.has_more || !page.next_cursor) return null;
-    cursor = page.next_cursor;
-  }
-  return null;
-}
+import { ResolutionPanel } from './resolution-panel';
 
 export function AnomalyDetail({ anomalyId, eventId }: { anomalyId: string; eventId?: string }) {
   return (
@@ -93,7 +73,7 @@ function Detail({ anomalyId, eventId }: { anomalyId: string; eventId?: string })
             <CardTitle>{t('detail.card')}</CardTitle>
           </CardHeader>
           <CardContent>
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm [&>dt]:text-ink2 [&>dd]:tabular-nums">
+            <dl className="grid grid-cols-1 gap-x-6 gap-y-2 break-words text-sm sm:grid-cols-2 [&>dt]:text-ink2 [&>dd]:tabular-nums">
               <dt>{t('col.kind')}</dt>
               <dd>{kindKey ? t(kindKey) : a.kind}</dd>
               <dt>{t('col.status')}</dt>
@@ -138,6 +118,7 @@ function Detail({ anomalyId, eventId }: { anomalyId: string; eventId?: string })
               </dd>
             </dl>
             <PspTopupLink kind={a.kind} />
+            <ResolutionPanel anomaly={a} onChanged={() => void q.refetch()} />
             {canClassify && !approvalId ? (
               <div className="mt-4">
                 <Button onClick={() => setClassifying(true)}>{t('classify.button')}</Button>

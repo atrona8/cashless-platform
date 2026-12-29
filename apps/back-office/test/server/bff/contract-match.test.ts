@@ -99,7 +99,11 @@ describe('14e : correspondance des 15 ajouts au contrat', () => {
       'setOperatorSmsAccount',
       'setOperatorSmsAccountState',
       'setOrganizerOfflinePolicy',
+      // AL, WP13 : `setPlatformSmsPolicy` (PUT).
+      'setPlatformSmsPolicy',
       'setRoyaltyContestDelay',
+      // AL, WP11 : `setVendorPosAccess` (PUT).
+      'setVendorPosAccess',
       'updateCatalogCategory',
       'updateCatalogItem',
       'updateEvent',

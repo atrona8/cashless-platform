@@ -275,6 +275,13 @@
       "addendum_plan_applique": true,
       "addendum_review_applique": true,
       "spec_index_a_jour": true
+    },
+    "alignement-spec-01MAR4RK": {
+      "statut": "acceptée et consolidée sur feat/alignement-spec le 29/12/2026 (squash c3ddc118e, 23 lots), pas encore dans main",
+      "verifie_le": "2026-12-29T10:12:01Z",
+      "addendum_plan_applique": true,
+      "addendum_review_applique": true,
+      "spec_index_a_jour": true
     }
   },
   "derniere_passe": {

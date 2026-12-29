@@ -32,13 +32,13 @@ INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakag
 VALUES (pg_temp.id('106c01'), 'SN', 106001, '2026-01-01', 'LEGAL_ACCOUNT');
 -- Événements : détenteur du guichet organisateur (d01), prestataire (d02), tiers (d03).
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,
-                   funds_holder, issuer, funds_holder_party_id, status)
+                   funds_holder, funds_holder_party_id, status)
 SELECT pg_temp.id(e), pg_temp.id('106a01'), pg_temp.id('106b01'), 'Événement ' || e, 'XOF',
-       'Africa/Dakar', pg_temp.id('106c01'), h, i,
+       'Africa/Dakar', pg_temp.id('106c01'), h,
        CASE h WHEN 'THIRD_PARTY' THEN pg_temp.id('106b02') END, 'LIVE'
-  FROM (VALUES ('106d01','ORGANIZER','ORGANIZER'),
-               ('106d02','OPERATOR','OPERATOR'),
-               ('106d03','THIRD_PARTY','ORGANIZER')) AS v(e, h, i);
+  FROM (VALUES ('106d01','ORGANIZER'),
+               ('106d02','OPERATOR'),
+               ('106d03','THIRD_PARTY')) AS v(e, h);
 SELECT pg_temp.op();
 SELECT open_event_ledger(pg_temp.id(e)) FROM (VALUES ('106d01'), ('106d02'), ('106d03')) AS v(e);
 

@@ -14,6 +14,7 @@ import { ownerRows } from '../../support/media-fixtures';
 import { send, type TerminalResponse } from '../../support/test-terminal';
 import { startMaintenance, useMaintenanceEnv } from '../controls/ops-harness';
 import { PlatformWorld, settleEvent } from '../platform-conversion/platform-fixtures';
+import { withoutManualGuard } from '../../support/manual-entry';
 
 jest.setTimeout(280_000);
 
@@ -39,8 +40,7 @@ describe('justificatif après un échec de versement (ADR-431)', () => {
       });
     });
     // Droit du prestataire amorcé par un ajustement à deux personnes.
-    await withOwner(async (db) => {
-      await db.query(`SELECT set_config('app.operator_id', $1, false)`, [w.ops.a]);
+    await withoutManualGuard(w.ops.a, async (db) => {
       await db.query(
         `SELECT post_transaction($1, 'ADJUSTMENT', $2, clock_timestamp(), 'BACKOFFICE',
            jsonb_build_array(

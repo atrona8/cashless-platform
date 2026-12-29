@@ -47,5 +47,13 @@
   "deactivate": "Deactivate the account",
   "activating": "Saving…",
   "activate.hint": "Activation requires a successful test with the current settings.",
-  "error.forbidden": "Access reserved to the platform."
+  "error.forbidden": "Access reserved to the platform.",
+  "own.title": "Your organisation's SMS account",
+  "own.hint": "Set the account your text messages are sent from. The secret is stored once and never shown again.",
+  "own.closed": "The platform does not allow the use of your own SMS account.",
+  "mode.own": "Text messages are sent from this account.",
+  "mode.platform": "Text messages are sent from the platform's account.",
+  "secret.required": "Enter the secret for this provider.",
+  "mode.operator": "This operator's text messages are sent from its own account.",
+  "withdrawn": "The platform has withdrawn the authorisation to use your own SMS account. Your SMS messages are not sent through the account you had entered."
 }

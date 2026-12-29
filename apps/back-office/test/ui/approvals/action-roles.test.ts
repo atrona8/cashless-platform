@@ -84,8 +84,11 @@ describe('table des rôles par action d’approbation', () => {
     expect(holdsActionRole(new Set(['ORGANIZER_ADMIN']), 'WAIVE_SEQ_GAP')).toBe(false);
     expect(holdsActionRole(new Set(['SUPERVISOR']), 'FORCE_CENTRAL_AUTHORITY')).toBe(false);
     expect(holdsActionRole(new Set(['OPERATOR_ADMIN']), 'KYC_REVOCATION')).toBe(true);
-    expect(holdsActionRole(new Set(['CASHIER']), 'ADJUSTMENT')).toBe(true);
-    expect(rolesForAction('ADJUSTMENT')).toBeUndefined();
+    expect(holdsActionRole(new Set(['CASHIER']), 'APP_PSP_SELECTION')).toBe(true);
+    expect(rolesForAction('APP_PSP_SELECTION')).toBeUndefined();
+    // SPEC §3.4, ADR-433 : les écritures manuelles sont à l'administrateur du prestataire seul.
+    expect(rolesForAction('ADJUSTMENT')).toEqual(['OPERATOR_ADMIN']);
+    expect(rolesForAction('ANOMALY_RESOLUTION')).toEqual(['OPERATOR_ADMIN']);
   });
 
   it('canDecide : le rôle exigé par l’action compte, en plus des droits de l’opération', () => {

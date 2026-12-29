@@ -228,6 +228,30 @@ export async function revoke(
   return 0;
 }
 
+/**
+ * Plafond par règlement d'une vente tardive ou d'une indemnisation, par devise, en unités mineures
+ * (ADR-433). Réglage de plateforme, audité par la base ; aucune route de l'API ne l'écrit.
+ */
+export async function setSettlementCap(
+  args: { currency?: string; amount?: string; by?: string },
+  deps: Deps,
+): Promise<number> {
+  const label = auditLabel(args.by, deps.env);
+  const currency = required(args.currency, '--currency');
+  if (!/^[A-Z]{3}$/.test(currency)) throw new CliError('--currency : code ISO de 3 lettres');
+  const amount = required(args.amount, '--amount');
+  if (!/^[1-9][0-9]{0,14}$/.test(amount))
+    throw new CliError('--amount : entier strictement positif, en unités mineures');
+  await deps
+    .db()
+    // Réglage global : la session n'appartient à aucun prestataire.
+    .withOperator('00000000-0000-0000-0000-000000000000', (s) =>
+      s.call('set_edge_setting', [`anomaly_settlement_max.${currency}`, amount, label]),
+    );
+  deps.io.out(`Plafond par règlement : ${amount} ${currency}.`);
+  return 0;
+}
+
 export async function rotateCert(
   args: { gateway?: string; operator?: string; request?: string; by?: string; out?: string },
   deps: Deps,

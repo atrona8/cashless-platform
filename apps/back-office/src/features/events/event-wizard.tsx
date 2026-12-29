@@ -291,7 +291,10 @@ function WizardForm({
       const starts = localToUtcIso(f.starts_at, f.timezone.trim());
       const ends = localToUtcIso(f.ends_at, f.timezone.trim());
       if (starts && ends && ends <= starts) e.ends_at = t('invalid.dates');
-      if (f.deposit_cash_return_single_max !== '' && !/^\d+$/.test(f.deposit_cash_return_single_max))
+      if (
+        f.deposit_cash_return_single_max !== '' &&
+        !/^\d+$/.test(f.deposit_cash_return_single_max)
+      )
         e.deposit_cash_return_single_max = t('invalid.integer');
       if (
         f.reversal_window_minutes !== '' &&
@@ -329,7 +332,10 @@ function WizardForm({
 
   let banner: string | undefined;
   if (failure && !needsReauth && !hasFieldError) {
-    banner = failure.status === 403 ? t('error.forbidden') : messageForFailure(failure, tc);
+    // Un 422 sans champ : le plafond du profil sous les frais et la caution, entre autres (ADR-441).
+    if (failure.status === 403) banner = t('error.forbidden');
+    else if (failure.status === 422) banner = t('error.profileRefused');
+    else banner = messageForFailure(failure, tc);
   }
 
   const err = (k: FieldKey) => (

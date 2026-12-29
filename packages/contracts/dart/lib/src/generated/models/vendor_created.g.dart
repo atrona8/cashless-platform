@@ -13,6 +13,11 @@ VendorCreated _$VendorCreatedFromJson(Map<String, dynamic> json) =>
       displayName: json['display_name'] as String,
       status: $enumDecode(_$VendorStatusEnumMap, json['status']),
       locked: json['locked'] as bool,
+      posAccess: json['pos_access'] == null
+          ? null
+          : VendorPosAccess.fromJson(
+              json['pos_access'] as Map<String, dynamic>,
+            ),
       state: $enumDecodeNullable(_$VendorStateEnumMap, json['state']),
       pin: json['pin'] as String?,
       activationCode: json['activation_code'] as String?,
@@ -28,6 +33,7 @@ Map<String, dynamic> _$VendorCreatedToJson(VendorCreated instance) =>
       'display_name': instance.displayName,
       'status': instance.status,
       'locked': instance.locked,
+      'pos_access': instance.posAccess,
       'state': instance.state,
       'pin': instance.pin,
       'activation_code': instance.activationCode,

@@ -1362,8 +1362,10 @@ paths:
         `event.activation_modes` (sinon `422 ACTIVATION_MODE_NOT_ALLOWED`). Si `wallet_id` est absent, un
         portefeuille anonyme est créé dans le grand livre de l'événement (refusé si
         `identity_mode = ACCOUNT_REQUIRED` sans `customer_id`). Si le lot prévoit une caution, elle est
-        encaissée par `take_deposit` : mode `FROM_BALANCE` (prélevée sur le solde, peut rester `DUE`) ou
-        `SEPARATE` (payée à part : `deposit_payment.method` obligatoire). Idempotency-Key = `serial:seq`.
+        encaissée par `take_deposit`, mode `SEPARATE` (payée à part : `deposit_payment.method` obligatoire). En
+        mode `FROM_BALANCE`, la caution et les frais d'activation ne sont pris à l'activation que si le solde
+        payé du portefeuille couvre les deux ; sinon le premier crédit payé les prend, et aucune caution `DUE`
+        n'est créée (ADR-441). Idempotency-Key = `serial:seq`.
         Pendant `EDGE` (passerelle), servie seulement sans frais d'activation prélevés sur le solde et, si le lot
         prévoit une caution, en mode `SEPARATE` espèces ; sinon `409 DEBIT_AUTHORITY_EDGE` (ADR-52,
         sync_protocol.md §9.6).
@@ -2337,6 +2339,59 @@ paths:
       responses:
         '200':
           description: Statut changé.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vendor'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /vendors/{vendor_id}/pos-access:
+    put:
+      tags: [Vendeurs]
+      operationId: setVendorPosAccess
+      x-roles: [ORGANIZER_ADMIN, MERCHANT_ADMIN]
+      x-process: public
+      summary: Habiliter un vendeur par point de vente
+      description: |
+        Remplace la liste entière des points de vente où le vendeur peut vendre : `ALL` (tous ceux du commerçant)
+        ou `SELECTED` avec 1 à 100 points de vente. Un point de vente d'un autre commerçant :
+        `422 VALIDATION_FAILED`. Un vendeur non habilité reçoit `403 VENDOR_NOT_ALLOWED` sur les opérations de
+        vente. Rôles : comme `createVendor`. Autre périmètre : `404`. Une ligne d'audit.
+      security:
+        - humanBearer: []
+      parameters:
+        - $ref: '#/components/parameters/VendorId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VendorPosAccess'
+            example:
+              access: SELECTED
+              pos_ids: [8d9e0f1a-2b3c-4d5e-8f6a-7b8c9d0e1f2a]
+      responses:
+        '200':
+          description: Habilitation enregistrée.
           headers:
             X-Request-Id:
               $ref: '#/components/headers/X-Request-Id'
@@ -4443,7 +4498,8 @@ paths:
         Valeurs en vigueur de l'identité et des SMS de la plateforme : émetteur des jetons, nombre d'essais de PIN,
         durée maximale et usage unique des jetons d'approbation, signataire des jetons de terminal, chaîne des
         fournisseurs de SMS. Réservé à `PLATFORM_ADMIN`. Liste fermée : aucune clé, aucun mot de passe, aucun jeton ;
-        `per_operator_sms_account` vaut toujours `false` (le compte SMS par prestataire n'existe pas).
+        `per_operator_sms_account` vaut `true` quand la plateforme autorise les comptes SMS des prestataires
+        (`setPlatformSmsPolicy`, `OPERATOR_CHOICE`).
       parameters:
         - $ref: '#/components/parameters/RequestId'
         - $ref: '#/components/parameters/AcceptLanguage'
@@ -4461,6 +4517,83 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+
+  /platform/sms-policy:
+    get:
+      tags: [Plateforme]
+      operationId: getPlatformSmsPolicy
+      x-roles: [PLATFORM_ADMIN]
+      x-process: public
+      summary: Lire le réglage des comptes SMS des prestataires
+      description: |
+        Dit si les prestataires peuvent régler leur propre compte SMS (ADR-434). `PLATFORM_ONLY` par défaut.
+        Réservé à `PLATFORM_ADMIN`. Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`,
+        avant tout effet.
+      security:
+        - humanBearer: []
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Réglage en vigueur.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformSmsPolicy'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    put:
+      tags: [Plateforme]
+      operationId: setPlatformSmsPolicy
+      x-roles: [PLATFORM_ADMIN]
+      x-process: public
+      summary: Autoriser ou retirer les comptes SMS des prestataires
+      description: |
+        `OPERATOR_CHOICE` : chaque prestataire peut régler son compte. `PLATFORM_ONLY` : ses SMS partent par la
+        plateforme (ADR-434). Réservé à `PLATFORM_ADMIN`. Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`,
+        avant tout effet. Journalisé.
+      security:
+        - humanBearer: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlatformSmsPolicy'
+            example:
+              sms_operator_choice: OPERATOR_CHOICE
+      responses:
+        '200':
+          description: Réglage enregistré.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformSmsPolicy'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
 
   /device/stand-calls:
     post:
@@ -5412,7 +5545,7 @@ paths:
     post:
       tags: [Webhooks PSP]
       operationId: receivePspWebhook
-      x-roles: [GATEWAY]
+      x-roles: [PUBLIC]
       summary: Webhook entrant d'un PSP
       description: |
         Point d'entrée des notifications Wave (`wave`), Orange Money (`orange-money`) et des PSP carte
@@ -5535,7 +5668,7 @@ paths:
     get:
       tags: [Webhooks PSP]
       operationId: verifyWhatsAppWebhook
-      x-roles: [GATEWAY]
+      x-roles: [PUBLIC]
       summary: Vérification de l'abonnement au webhook WhatsApp (Meta)
       description: |
         Appelé par Meta quand l'abonnement est déclaré (mission W). `hub.mode` vaut `subscribe` et `hub.verify_token`
@@ -5582,7 +5715,7 @@ paths:
     post:
       tags: [Webhooks PSP]
       operationId: receiveWhatsAppWebhook
-      x-roles: [GATEWAY]
+      x-roles: [PUBLIC]
       summary: Statuts de messages WhatsApp (Meta)
       description: |
         Notifications de statut (`sent`, `delivered`, `read`, `failed`) de l'API Cloud de Meta (mission W). Ordre des
@@ -6944,7 +7077,7 @@ paths:
       description: |
         Le terminal (souvent iOS, sans NFC) crée une `payment_request` `MERCHANT_QR` et affiche `qr_payload`.
         Le jeton (128 bits, aléatoire) n'est stocké que haché (`nonce_hash = sha256(token)`) ; durée de vie
-        60 s par défaut. Toujours en ligne : jamais de QR hors ligne. Idempotency-Key = `serial:seq` ; la
+        60 s, toujours. Toujours en ligne : jamais de QR hors ligne. Idempotency-Key = `serial:seq` ; la
         vente résultante reprend cette clé. `<serial>` doit être celui du terminal authentifié (sinon
         `422 VALIDATION_FAILED`, rien n'est écrit) ; chaque réponse finale est enregistrée dans le registre des
         numéros du terminal.
@@ -6985,8 +7118,8 @@ paths:
                     expirée ou autre que la session ouverte du terminal → `409 VENDOR_SESSION_INVALID`.
                 ttl_seconds:
                   type: integer
-                  minimum: 15
-                  maximum: 300
+                  minimum: 60
+                  maximum: 60
                   default: 60
                 lines:
                   type: array
@@ -8173,7 +8306,7 @@ paths:
     get:
       tags: [Passerelle]
       operationId: getDebitAuthority
-      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN, GATEWAY]
+      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
       summary: Autorité de débit courante d'un grand livre
       security:
         - humanBearer: []
@@ -13737,6 +13870,7 @@ paths:
         paginé en JSON ou en `text/csv` (`format=csv`). `party_id` désigne le commerçant ou l'organisateur ; il est omis pour le
         prestataire et la plateforme. Rôles : `MERCHANT_ADMIN` (son commerçant seulement), `ORGANIZER_ADMIN`, `OPERATOR_ADMIN`,
         `PLATFORM_ADMIN`, selon `party_kind` et `party_id` (sinon `403`).
+        En CSV, le calcul attend son tour au plus 10 s, puis `503` avec `Retry-After` : réessayer après ce délai (ADR-446).
       parameters:
         - $ref: '#/components/parameters/OperatorId'
         - $ref: '#/components/parameters/EventPathId'
@@ -13788,6 +13922,71 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /operators/{operator_id}/events/{event_id}/statements/merchant-articles:
+    get:
+      tags: [Événements]
+      operationId: getMerchantArticleStatement
+      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN, MERCHANT_ADMIN]
+      x-process: public
+      summary: Relevé d'un commerçant par article et par taux
+      description: |
+        Ventes, annulations et total d'un commerçant pour un événement, par article et par taux de taxe, en JSON ou en
+        `text/csv` (`format=csv`). Mêmes lecteurs que `getPartyStatement` pour un commerçant : `MERCHANT_ADMIN` (son
+        commerçant seulement), `ORGANIZER_ADMIN`, `OPERATOR_ADMIN` (sinon `403`). Les ventes sans
+        détail d'article sont comptées à part, sur une ligne où `item_id` est `null`. La taxe est extraite de chaque
+        ligne de vente (ADR-445) : `net_tax_amount` et `net_amount_excl_tax` portent sur le net. Lecture seule.
+        Le calcul attend son tour au plus 10 s, puis `503` avec `Retry-After` : réessayer après ce délai (ADR-446).
+      security:
+        - humanBearer: []
+      parameters:
+        - $ref: '#/components/parameters/OperatorId'
+        - $ref: '#/components/parameters/EventPathId'
+        - name: party_id
+          in: query
+          required: true
+          description: Commerçant visé.
+          schema:
+            type: string
+            format: uuid
+        - name: format
+          in: query
+          required: false
+          description: 'Format de la réponse : `json` (défaut) ou `text/csv`.'
+          schema:
+            type: string
+            enum: [json, csv]
+            default: json
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Relevé (`format=json`) ou en CSV (`format=csv`, `text/csv`).
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MerchantArticleStatement'
+            text/csv:
+              schema:
+                type: string
+              example: |
+                item_id,label_fr,label_en,vat_rate_bps,sold_quantity,sold_amount,voided_quantity,voided_amount,net_quantity,net_amount,net_tax_amount,net_amount_excl_tax
+                1b2c3d4e-5f60-4718-8a9b-0c1d2e3f4a5b,Bière,Beer,1800,120,120000,2,2000,118,118000,18000,100000
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 
   /me/wallets/{wallet_id}/statement:
     get:
@@ -14233,6 +14432,59 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Anomaly'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /anomalies/{anomaly_id}/resolution/approval-requests:
+    post:
+      tags: [Plateforme]
+      operationId: requestAnomalyResolution
+      x-roles: [OPERATOR_ADMIN]
+      x-process: public
+      summary: Demander la résolution d'une anomalie (deux personnes)
+      description: |
+        Demande l'écriture qui solde une anomalie (ADR-433). Types admis : `OFFLINE_SHORTFALL` (action
+        `ANOMALY_RESOLUTION`), `LATE_OFFLINE_SYNC` et `NON_COMPLIANT_OPERATION` (action `ADJUSTMENT`) ; tout autre
+        type : `422 VALIDATION_FAILED`. Le corps ne porte aucun montant. L'appel crée une demande `PENDING` et répond
+        `202` : rien n'est écrit. Le montant et les parties débitées, calculés par le serveur, sont dans la charge de
+        la demande (`amount`, `debits`, forme d'`AnomalyResolution`). Un autre `OPERATOR_ADMIN` l'approuve
+        (`approveApprovalRequest`) : l'auteur reçoit `403 FORBIDDEN` et la demande reste `PENDING`. Anomalie déjà
+        traitée ou demande déjà en cours : `409 CONFLICT_STATE`. Anomalie inconnue, hors de la portée ou d'un autre
+        prestataire : `404`. L'auteur et le valideur doivent tous deux s'être reconnectés (`auth_time` de moins de
+        300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet.
+      security:
+        - humanBearer: []
+      parameters:
+        - name: anomaly_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnomalyResolutionRequest'
+            example:
+              reason: Vente arrivée après la date limite, tickets du stand vérifiés.
+      responses:
+        '202':
+          $ref: '#/components/responses/ApprovalRequestAccepted'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -14916,13 +15168,15 @@ paths:
     get:
       tags: [Organisation]
       operationId: getOperatorSmsAccount
-      x-roles: [PLATFORM_ADMIN]
+      x-roles: [PLATFORM_ADMIN, OPERATOR_ADMIN]
       x-process: public
       summary: Consulter le compte SMS d'un prestataire
       description: |
-        Compte SMS réglé par la plateforme pour un prestataire (PLT-09, ADR-336). Le secret n'est JAMAIS rendu : `secret_set`
-        et `secret_set_at` disent seulement s'il est enregistré. Rien de réglé : `200` avec `configured: false`. Rôle :
-        `PLATFORM_ADMIN` seul ; prestataire inconnu : `404`.
+        Compte SMS d'un prestataire (PLT-09, ADR-336, ADR-434). Le secret n'est JAMAIS rendu : `secret_set`
+        et `secret_set_at` disent seulement s'il est enregistré. Rien de réglé : `200` avec `configured: false`. Rôles :
+        `PLATFORM_ADMIN` ; `OPERATOR_ADMIN` sur son propre prestataire, seulement si la plateforme
+        l'autorise (`OPERATOR_CHOICE`, sinon `403 FORBIDDEN`).
+        Prestataire inconnu : `404`.
       parameters:
         - $ref: '#/components/parameters/OperatorId'
         - $ref: '#/components/parameters/RequestId'
@@ -14946,7 +15200,7 @@ paths:
     put:
       tags: [Organisation]
       operationId: setOperatorSmsAccount
-      x-roles: [PLATFORM_ADMIN]
+      x-roles: [PLATFORM_ADMIN, OPERATOR_ADMIN]
       x-process: public
       summary: Enregistrer le compte SMS d'un prestataire
       description: |
@@ -14954,7 +15208,9 @@ paths:
         (`sender_id`) et secret facultatif (absent : le secret déjà enregistré est conservé). Le secret est scellé avant son
         stockage et n'apparaît dans aucune réponse, aucun journal ni aucune ligne d'audit. Tout changement désactive le compte :
         il faut le tester puis l'activer de nouveau. Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet. Journalisé (`OPERATOR_SMS_ACCOUNT_UPDATED`, champs changés nommés,
-        jamais le secret). Valeur hors bornes : `422 VALIDATION_FAILED`. Rôle : `PLATFORM_ADMIN` seul.
+        jamais le secret). Valeur hors bornes : `422 VALIDATION_FAILED`. Rôle : `PLATFORM_ADMIN` ;
+        `OPERATOR_ADMIN` sur son propre prestataire, seulement si la plateforme
+        l'autorise (`OPERATOR_CHOICE`, sinon `403 FORBIDDEN`).
       parameters:
         - $ref: '#/components/parameters/OperatorId'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -14993,14 +15249,16 @@ paths:
     put:
       tags: [Organisation]
       operationId: setOperatorSmsAccountState
-      x-roles: [PLATFORM_ADMIN]
+      x-roles: [PLATFORM_ADMIN, OPERATOR_ADMIN]
       x-process: public
       summary: Activer ou désactiver le compte SMS d'un prestataire
       description: |
         Active (`active: true`) ou désactive le compte SMS. Activer exige un secret enregistré (`409 SMS_SECRET_MISSING`) et un
         essai réussi sur la version courante du compte (`409 SMS_ACCOUNT_NOT_TESTED`). Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet. Journalisé
         (`OPERATOR_SMS_ACCOUNT_ACTIVATED` ou `OPERATOR_SMS_ACCOUNT_DEACTIVATED`). Aucun compte réglé : `409 CONFLICT_STATE`.
-        Rôle : `PLATFORM_ADMIN` seul.
+        Rôle : `PLATFORM_ADMIN` ;
+        `OPERATOR_ADMIN` sur son propre prestataire, seulement si la plateforme
+        l'autorise (`OPERATOR_CHOICE`, sinon `403 FORBIDDEN`).
       parameters:
         - $ref: '#/components/parameters/OperatorId'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -15041,7 +15299,7 @@ paths:
     post:
       tags: [Organisation]
       operationId: testOperatorSmsAccount
-      x-roles: [PLATFORM_ADMIN]
+      x-roles: [PLATFORM_ADMIN, OPERATOR_ADMIN]
       x-process: public
       summary: Envoyer un SMS d'essai avec le compte SMS d'un prestataire
       description: |
@@ -15049,7 +15307,9 @@ paths:
         secret enregistré : `409 SMS_SECRET_MISSING` ; la personne n'a pas de téléphone : `409 RECIPIENT_MISSING`. Exige une réauthentification récente (`auth_time` de moins de 300 secondes) : sinon `401 REAUTH_REQUIRED`, avant tout effet. Au plus 5
         essais par fenêtre de 10 minutes et par prestataire : `429 RATE_LIMITED` (limite tenue en base). Un échec d'envoi n'est
         pas une erreur HTTP : `200` avec `ok: false` et un `failure_code` ; le texte d'erreur du fournisseur n'est jamais rendu.
-        Le résultat est enregistré comme dernier essai et journalisé (`OPERATOR_SMS_TEST_SENT`). Rôle : `PLATFORM_ADMIN` seul.
+        Le résultat est enregistré comme dernier essai et journalisé (`OPERATOR_SMS_TEST_SENT`). Rôle : `PLATFORM_ADMIN` ;
+        `OPERATOR_ADMIN` sur son propre prestataire, seulement si la plateforme
+        l'autorise (`OPERATOR_CHOICE`, sinon `403 FORBIDDEN`).
       parameters:
         - $ref: '#/components/parameters/OperatorId'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -17746,6 +18006,12 @@ components:
           description: |
             `DEBIT_AUTHORITY_EDGE` seulement : adresse locale de la passerelle qui détient l'autorité de débit
             (ajout facultatif, décision 35 du porteur).
+        minimum_amount:
+          type: integer
+          format: int64
+          description: |
+            `TOPUP_BELOW_MINIMUM` seulement : montant minimal à payer, frais du moyen de paiement compris
+            (ADR-441).
         errors:
           type: array
           items:
@@ -17947,6 +18213,8 @@ components:
         - `PROFILE_PHOTO_INVALID` (422) : photo de profil au format ou au contenu non reconnu (JPEG ou PNG, 2 Mio).
         - `PHONE_UNAVAILABLE` (409, `CL084`) : numéro déjà vérifié par un autre compte du même prestataire ; message
           neutre, le titulaire n'est jamais révélé.
+        - `TOPUP_BELOW_MINIMUM` (422) : le premier crédit payé ne couvre pas les frais d'activation et la
+          caution de mode C ; rien n'est écrit et `minimum_amount` donne le montant minimal (ADR-441).
         - `STAFF_PIN_INVALID` (401) : session du caissier refusée ; réponse unique (PIN faux, inconnu, verrouillé,
           désactivé, sans rôle sur l'événement du terminal, à activer), sans distinction possible (mission E).
         - `ACTIVATION_CODE_INVALID` (401) : code d'activation refusé ; réponse unique pour le caissier et le vendeur
@@ -18096,6 +18364,7 @@ components:
         - PAYOUT_SAME_PERSON
         - CLOSED_DAY_LOCKED
         - ROYALTY_PAYOUT_MISMATCH
+        - TOPUP_BELOW_MINIMUM
     PageMeta:
       type: object
       required: [next_cursor, has_more]
@@ -19136,6 +19405,13 @@ components:
           oneOf:
             - type: 'null'
             - $ref: '#/components/schemas/WalletSummary'
+        minimum_first_credit:
+          type: integer
+          format: int64
+          description: |
+            Montant minimal du prochain crédit payé, à afficher avant la saisie (frais d'activation et caution
+            de mode C non encore pris), hors frais du moyen de paiement. Présent aussi pour un bracelet neuf
+            (`NOT_ACTIVATED`). Absent ou 0 : aucun minimum (ADR-441).
     Media:
       type: object
       required: [media_id, kind, status, key_index, deposit_status]
@@ -19542,6 +19818,8 @@ components:
           $ref: '#/components/schemas/VendorStatus'
         locked:
           type: boolean
+        pos_access:
+          $ref: '#/components/schemas/VendorPosAccess'
         state:
           type: string
           enum: [ACTIVE, TO_ACTIVATE, LOCKED]
@@ -20181,7 +20459,43 @@ components:
                 type: boolean
         per_operator_sms_account:
           type: boolean
-          description: "Toujours `false` : le compte SMS par prestataire n'existe pas."
+          description: 'Vrai quand la plateforme autorise les comptes SMS des prestataires (`getPlatformSmsPolicy`).'
+    VendorPosAccess:
+      type: object
+      additionalProperties: false
+      description: |
+        Points de vente où le vendeur peut vendre. `ALL` (défaut) : tous ceux du commerçant, sans `pos_ids`.
+        `SELECTED` : la liste `pos_ids`, jamais vide.
+      required: [access]
+      properties:
+        access:
+          type: string
+          enum: [ALL, SELECTED]
+        pos_ids:
+          type: array
+          minItems: 1
+          maxItems: 100
+          uniqueItems: true
+          items:
+            type: string
+            format: uuid
+      if:
+        properties:
+          access:
+            const: SELECTED
+      then:
+        required: [pos_ids]
+      else:
+        not:
+          required: [pos_ids]
+    PlatformSmsPolicy:
+      type: object
+      additionalProperties: false
+      required: [sms_operator_choice]
+      properties:
+        sms_operator_choice:
+          type: string
+          enum: [PLATFORM_ONLY, OPERATOR_CHOICE]
     VendorCreate:
       type: object
       required: [display_name]
@@ -20253,6 +20567,7 @@ components:
       properties:
         data:
           type: array
+          maxItems: 100
           items:
             $ref: '#/components/schemas/TerminalVendor'
 
@@ -20723,6 +21038,15 @@ components:
                 - 'null'
               format: uuid
               description: Achat « Autre » créé (moyen `OTHER`) ; null pour `CASH`.
+            media_activated:
+              type: boolean
+              description: Vrai si la recharge a activé le bracelet.
+            activation_fee:
+              type: integer
+              format: int64
+              description: |
+                Frais d'activation pris sur cette recharge (ADR-441) ; absent si aucun. `deposit` rend alors la
+                caution prise sur cette recharge (`HELD`).
     OtherCountLine:
       type: object
       description: |
@@ -20885,7 +21209,8 @@ components:
           type: string
           description: |
             Motif de l'échec, chaîne libre (l'ensemble fermé est arrêté par la livraison de la recharge PSP).
-            Valeurs indicatives : `THREE_DS`, `NO_FINGERPRINT`, `CARD_DAILY_LIMIT`, `LEDGER_STATUS`, `CANCELLED`.
+            Valeurs indicatives : `THREE_DS`, `NO_FINGERPRINT`, `CARD_DAILY_LIMIT`, `LEDGER_STATUS`, `CANCELLED`,
+            `BELOW_MINIMUM`.
     PspConfigurationProvider:
       type: string
       description: |
@@ -22772,8 +23097,9 @@ components:
         Action d'une demande d'approbation (`approval_request.action`, liste fermée du schéma). Correspondance :
         `WAIVE_SEQ_GAP` → `waiveSeqGap` ; `DEVICE_JOURNAL_IMPORT` → `importDeviceJournal` ; `KYC_REVOCATION` →
         `revokeKycVerification` ;
-        `FORCE_CENTRAL_AUTHORITY` → `requestDebitAuthorityChange` (`force = true`). `ADJUSTMENT`,
-        `ANOMALY_RESOLUTION`, `REINSTATE_MEDIA`, `PAYOUT` : opérations
+        `FORCE_CENTRAL_AUTHORITY` → `requestDebitAuthorityChange` (`force = true`). `ANOMALY_RESOLUTION` et
+        `ADJUSTMENT` → `requestAnomalyResolution` (demandeur et valideur `OPERATOR_ADMIN`, distincts ; ADR-433).
+        `REINSTATE_MEDIA`, `PAYOUT` : opérations
         du back-office à ajouter au contrat (SPECIFICATION §10.4), qui suivent le même flux.
         Configuration (deux personnes du même rôle) : `EVENT_GO_LIVE` → `transitionEventStatus` (vers `LIVE`) ;
         `EVENT_SETTINGS_CHANGE` et `EVENT_OPERATOR_SETTINGS_CHANGE` → `updateEvent` (événement `LIVE`, réglages de
@@ -23142,6 +23468,12 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CustomerMedia'
+        minimum_first_credit:
+          type: integer
+          format: int64
+          description: |
+            Montant minimal du prochain crédit payé (frais d'activation et caution de mode C non encore pris),
+            hors frais du moyen de paiement. Absent ou 0 : aucun minimum (ADR-441).
     WalletMovement:
       type: object
       required: [transaction_id, type, source, occurred_at, amount, currency, label]
@@ -26033,6 +26365,77 @@ components:
             - 'null'
         has_more:
           type: boolean
+    MerchantArticleStatement:
+      type: object
+      additionalProperties: false
+      description: Relevé d'un commerçant par article et par taux pour un événement. Montants en unités mineures.
+      required: [event_id, party_id, currency, data]
+      properties:
+        event_id:
+          type: string
+          format: uuid
+        party_id:
+          type: string
+          format: uuid
+        currency:
+          $ref: '#/components/schemas/Currency'
+        data:
+          type: array
+          description: Une ligne par article et par taux.
+          items:
+            $ref: '#/components/schemas/MerchantArticleStatementLine'
+    MerchantArticleStatementLine:
+      type: object
+      additionalProperties: false
+      description: |
+        `item_id`, les libellés, le taux et les quantités sont `null` pour les ventes sans détail d'article.
+      required: [item_id, label_fr, label_en, vat_rate_bps, sold_quantity, sold_amount, voided_quantity,
+                 voided_amount, net_quantity, net_amount, net_tax_amount, net_amount_excl_tax]
+      properties:
+        item_id:
+          type: [string, 'null']
+          format: uuid
+        label_fr:
+          type: [string, 'null']
+        label_en:
+          type: [string, 'null']
+        vat_rate_bps:
+          type: [integer, 'null']
+          minimum: 0
+          description: Taux de TVA en points de base.
+        sold_quantity:
+          type: [integer, 'null']
+          minimum: 0
+        sold_amount:
+          type: integer
+          format: int64
+          minimum: 0
+        voided_quantity:
+          type: [integer, 'null']
+          minimum: 0
+        voided_amount:
+          type: integer
+          format: int64
+          minimum: 0
+        net_quantity:
+          type: [integer, 'null']
+        net_amount:
+          type: integer
+          format: int64
+          description: Ventes moins annulations.
+        net_tax_amount:
+          type: [integer, 'null']
+          format: int64
+          minimum: 0
+          description: |
+            Taxe du net : `arrondi(line_total × taux / (10 000 + taux))` par ligne de vente, au plus proche (la moitié
+            s'éloigne de zéro), puis somme ; les ventes annulées sont retirées. `null` sans détail d'article.
+        net_amount_excl_tax:
+          type: [integer, 'null']
+          format: int64
+          minimum: 0
+          description: '`net_amount` moins `net_tax_amount`. `null` sans détail d''article.'
+
     AccountMapping:
       type: object
       description: Correspondance entre un compte de l'application (objet et type de transaction) et deux comptes légaux.
@@ -26322,6 +26725,11 @@ components:
         classifiable:
           type: boolean
           description: Vrai si le type admet un classement sans écriture au grand livre.
+        resolvable:
+          type: boolean
+          description: Vrai si la résolution à deux personnes (`requestAnomalyResolution`) l'admet.
+        resolution:
+          $ref: '#/components/schemas/AnomalyResolution'
         classification:
           type: object
           additionalProperties: false
@@ -26349,6 +26757,64 @@ components:
           type: [string, 'null']
         has_more:
           type: boolean
+    AnomalyResolution:
+      type: object
+      additionalProperties: false
+      description: |
+        Résolution d'une anomalie : demande en cours (`approved_by` et `transaction_id` `null`) ou écriture produite.
+        Montants en unités mineures, calculés par le serveur.
+      required: [approval_request_id, amount, debits, requested_by, approved_by, transaction_id]
+      properties:
+        approval_request_id:
+          type: string
+          format: uuid
+        amount:
+          type: integer
+          format: int64
+          minimum: 0
+        debits:
+          type: array
+          description: Parties débitées ; vide quand l'anomalie est close sans écriture.
+          items:
+            $ref: '#/components/schemas/AnomalyResolutionDebit'
+        requested_by:
+          type: string
+          format: uuid
+          description: Auteur de la demande.
+        approved_by:
+          type: [string, 'null']
+          format: uuid
+          description: Valideur, toujours différent de l'auteur.
+        transaction_id:
+          type: [string, 'null']
+          format: uuid
+          description: Écriture produite.
+    AnomalyResolutionDebit:
+      type: object
+      additionalProperties: false
+      required: [party, amount]
+      properties:
+        party:
+          type: string
+          enum: [WALLET, OPERATOR, ORGANIZER, MERCHANT]
+          description: Portefeuille du festivalier (vente tardive seulement) ou partie qui supporte le reste.
+        amount:
+          type: integer
+          format: int64
+          minimum: 0
+    AnomalyResolutionRequest:
+      type: object
+      additionalProperties: false
+      description: Aucun montant ni partie débitée ; le serveur les calcule.
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+        software_fault:
+          type: boolean
+          description: La perte vient d'un défaut du logiciel.
     AnomalyClassificationCreate:
       type: object
       additionalProperties: false
@@ -26765,6 +27231,13 @@ components:
       properties:
         configured:
           type: boolean
+        sms_mode:
+          type: string
+          enum: [PLATFORM, OWN]
+          readOnly: true
+          description: |
+            Compte par lequel partent les SMS du prestataire, déduit de l'état du compte : `OWN` son compte,
+            `PLATFORM` celui de la plateforme.
         provider:
           oneOf:
             - $ref: '#/components/schemas/SmsProvider'

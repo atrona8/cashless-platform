@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { ReauthPrompt } from '@/components/reauth-prompt';
 import { useModalFocus } from '@/components/ui/use-modal-focus';
+import type { ApiFailure } from '@/lib/api/bff-client';
 import { useWrite } from '@/lib/api/use-write';
 import { messageForFailure } from '@/lib/errors';
 import { useCommonT } from '@/lib/i18n';
@@ -17,6 +18,12 @@ export interface WriteDialogProps<T> {
   summary?: ReactNode;
   /** Champ motif ou note ; absent : aucun champ. `pointer` : pointeur JSON des erreurs de champ. */
   reason?: { label: string; required: boolean; maxLength?: number; pointer?: string };
+  /** Champs en plus ; `abandon` à appeler à chaque changement de saisie (voir `useWrite`). */
+  extra?: (abandon: () => void) => ReactNode;
+  /** Envoi impossible pour l'instant (une donnée nécessaire manque). */
+  blocked?: boolean;
+  /** Texte propre à l'écran pour un refus ; `undefined` : message commun. */
+  describeFailure?: (failure: ApiFailure) => string | undefined;
   destructive?: boolean;
   confirmLabel?: string;
   /** Appelée avec la clé d'idempotence du dialogue (la même à chaque essai) et le texte saisi (rogné). */
@@ -29,6 +36,9 @@ export function WriteDialog<T>({
   title,
   summary,
   reason,
+  extra,
+  blocked,
+  describeFailure,
   destructive,
   confirmLabel,
   run,
@@ -58,7 +68,7 @@ export function WriteDialog<T>({
   useModalFocus(root, onClose, !pending);
 
   const onSubmit = async (): Promise<void> => {
-    if (pending) return;
+    if (pending || blocked) return;
     if (reason?.required && text.trim().length === 0) {
       setLocalError(true); // aucun appel
       return;
@@ -81,7 +91,7 @@ export function WriteDialog<T>({
       className="fixed inset-0 z-50 flex items-center justify-center bg-scrim p-4"
     >
       <form
-        className="w-full max-w-[520px] rounded-r2 bg-surface p-6"
+        className="max-h-full w-full max-w-[520px] overflow-y-auto rounded-r2 bg-surface p-6"
         onSubmit={(e) => {
           e.preventDefault();
           void onSubmit();
@@ -118,6 +128,7 @@ export function WriteDialog<T>({
             </div>
           </>
         ) : null}
+        {extra?.(abandon)}
         {needsReauth ? (
           <div className="mt-3">
             <ReauthPrompt onReauthenticate={reauthenticate} />
@@ -125,7 +136,9 @@ export function WriteDialog<T>({
         ) : null}
         {showBanner ? (
           <Banner tone="danger" className="mt-3">
-            {messageForFailure(failure, tc)}
+            <span data-testid="write-failure">
+              {describeFailure?.(failure) ?? messageForFailure(failure, tc)}
+            </span>
           </Banner>
         ) : null}
         <div className="mt-5 flex justify-end gap-2">
@@ -135,7 +148,7 @@ export function WriteDialog<T>({
           <Button
             type="submit"
             variant={destructive ? 'destructive' : 'default'}
-            disabled={pending}
+            disabled={pending || blocked}
           >
             {pending ? tc('write.sending') : (confirmLabel ?? tc('write.confirm'))}
           </Button>

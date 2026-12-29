@@ -10,6 +10,7 @@
 //   - `pending_offline_notice` : rendu pour chaque portefeuille, calculé par la fonction de la base
 //     `wallet_pending_offline_notice` (solde provisoire d'un terminal hors ligne, WP03/WP09).
 import { Injectable } from '@nestjs/common';
+import { walletMinimum } from '../activation-fee/pending';
 import type { CustomerContext } from '../customer-identity/customer-identity.port';
 import { TenantTx, type TxClient } from '../db/tenant-tx';
 import { ProblemException } from '../errors/problem';
@@ -94,6 +95,7 @@ export class MeService {
         status: string;
         currency: string;
         event_id: string;
+        ledger_id: string;
         event_name: string;
         event_status: string;
         paid: string;
@@ -102,7 +104,8 @@ export class MeService {
         pending_offline_notice: boolean;
         as_of: Date;
       }>(
-        `SELECT w.id AS wallet_id, w.status, l.currency, e.id AS event_id, e.name AS event_name,
+        `SELECT w.id AS wallet_id, w.status, l.currency, l.id AS ledger_id, e.id AS event_id,
+                e.name AS event_name,
                 e.status::text AS event_status,
                 coalesce((SELECT -sum(b.balance) FROM account a JOIN account_balance b ON b.account_id = a.id
                            WHERE a.wallet_id = w.id AND a.purpose = 'WALLET_PAID'), 0)::text AS paid,
@@ -119,6 +122,9 @@ export class MeService {
         [customer.customerId],
       );
       const media = await this.mediaRows(client, customer);
+      const minimum = new Map<string, bigint>();
+      for (const w of rows)
+        minimum.set(w.wallet_id, await walletMinimum(client, w.wallet_id, w.ledger_id, w.event_id));
       return {
         data: rows.map((w) => {
           const paid = Number(w.paid);
@@ -133,6 +139,9 @@ export class MeService {
             balance_as_of: w.as_of.toISOString(),
             pending_offline_notice: w.pending_offline_notice,
             media: media.filter((m) => m.wallet_id === w.wallet_id),
+            ...(minimum.get(w.wallet_id)! > 0n
+              ? { minimum_first_credit: Number(minimum.get(w.wallet_id)) }
+              : {}),
           };
         }),
       };

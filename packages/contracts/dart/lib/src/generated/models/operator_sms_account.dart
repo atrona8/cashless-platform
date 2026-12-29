@@ -4,6 +4,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'operator_sms_account_sms_mode.dart';
 import 'sms_failure_code.dart';
 import 'sms_provider.dart';
 
@@ -25,12 +26,19 @@ class OperatorSmsAccount {
     required this.lastTestOk,
     required this.lastTestFailureCode,
     required this.updatedAt,
+    this.smsMode,
   });
 
   factory OperatorSmsAccount.fromJson(Map<String, Object?> json) =>
       _$OperatorSmsAccountFromJson(json);
 
   final bool configured;
+
+  /// Compte par lequel partent les SMS du prestataire, déduit de l'état du compte : `OWN` son compte,.
+  /// `PLATFORM` celui de la plateforme.
+  ///
+  @JsonKey(name: 'sms_mode')
+  final OperatorSmsAccountSmsMode? smsMode;
   final SmsProvider? provider;
   @JsonKey(name: 'sender_id')
   final String? senderId;

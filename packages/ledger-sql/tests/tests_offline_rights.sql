@@ -132,7 +132,19 @@ SELECT is((SELECT coalesce(string_agg(c.relname, ' ' ORDER BY c.relname), '') FR
 -- tests_receipts_gaps_loss.sql)
 'receipt_photo', 'receipt_upload',
 -- 0148 : mission MU, WP08 (SELECT seul à cashless_app : borné par tests_psp_settlement.sql)
-'psp_settlement'])), '',
+'psp_settlement',
+-- 0154 : mission AL, WP07 (SELECT seul à cashless_app : borné par tests_al_anomaly_resolution.sql)
+'anomaly_resolution', 'offline_operation_fact',
+-- 0162 : mission AL, WP08 (SELECT seul à cashless_app : borné par tests_al_resolution_compensation.sql)
+'anomaly_resolution_compensation',
+-- 0157 : mission AL, WP14 (aucun droit à aucun rôle : borné par tests_al_rejected_body.sql)
+'psp_rejected_body', 'psp_rejected_body_quota',
+-- 0156 : mission AL, WP13 (aucun droit à cashless_app : borné par tests_al_sms_policy.sql)
+'platform_sms_policy',
+-- 0155 : mission AL, WP10 (SELECT seul à cashless_app : borné par tests_al_vendor_pos_access.sql)
+'vendor_pos_authorization',
+-- 0161 : mission AL, WP21 (aucun droit à aucun rôle : borné par tests_al_key_single_operator.sql)
+'tag_key_ref_owner'])), '',
   'aucune table de public hors de la liste d''avant 0043 et des dix tables de la mission');
 SELECT is((SELECT count(*)::int FROM new_tables n JOIN pg_class c ON c.relname = n.t
             AND c.relnamespace = 'public'::regnamespace), 10, 'les dix tables nouvelles existent');

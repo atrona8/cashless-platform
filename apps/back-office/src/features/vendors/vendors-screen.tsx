@@ -18,7 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
 import { useOptionsFrom } from '@/components/ui/use-options';
 import { WriteDialog } from '@/components/write-dialog';
-import { ApiFailure, bffPost } from '@/lib/api/bff-client';
+import { ApiFailure, bffGet, bffPost } from '@/lib/api/bff-client';
 import { useCursorList } from '@/lib/api/use-cursor-list';
 import type { components } from '@cashless/contracts';
 import { useCommonT, useT } from '@/lib/i18n';
@@ -26,6 +26,7 @@ import { useStaff } from '@/lib/staff/staff-context';
 import { VENDOR_MESSAGES } from './messages';
 import { UnlockDialog } from '@/features/staff/user-actions';
 import { PinDialog } from './pin-dialog';
+import { PosAccessDialog, PosAccessState } from './pos-access';
 import { VendorDetail } from './vendor-detail';
 
 type Vendor = components['schemas']['Vendor'];
@@ -141,6 +142,7 @@ type Dialog =
   | { kind: 'status'; vendor: Vendor }
   | { kind: 'unlock'; vendor: Vendor }
   | { kind: 'detail'; vendor: Vendor }
+  | { kind: 'pos'; vendor: Vendor }
   | null;
 
 function Vendors({ merchantId }: { merchantId: string }) {
@@ -150,6 +152,7 @@ function Vendors({ merchantId }: { merchantId: string }) {
   const { can } = useStaff();
   const [dialog, setDialog] = useState<Dialog>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [capRefused, setCapRefused] = useState(false);
   const list = useCursorList<Vendor>('listVendors', { merchant_id: merchantId });
   const reload = (): void => void qc.invalidateQueries({ queryKey: ['listVendors'] });
   // Commerçant hors du périmètre, externe ou inexistant : même `404`, même texte (ADR-377).
@@ -159,6 +162,7 @@ function Vendors({ merchantId }: { merchantId: string }) {
     (vendor: Vendor) =>
     async (idempotencyKey: string): Promise<unknown> => {
       const status = vendor.status === 'ACTIVE' ? 'DISABLED' : 'ACTIVE';
+      setCapRefused(false);
       try {
         return await bffPost(
           'setVendorStatus',
@@ -167,8 +171,16 @@ function Vendors({ merchantId }: { merchantId: string }) {
           { idempotencyKey },
         );
       } catch (err) {
-        // Le vendeur a changé entre-temps : on recharge la liste et on le dit.
         if (err instanceof ApiFailure && err.status === 409) {
+          // Réactivation d'un vendeur resté désactivé : c'est le plafond de 100 par point de vente.
+          if (status === 'ACTIVE' && err.code === 'CONFLICT_STATE') {
+            const fresh = await bffGet<Vendor>('getVendor', { vendor_id: vendor.vendor_id });
+            if (fresh.status !== 'ACTIVE') {
+              setCapRefused(true);
+              throw err;
+            }
+          }
+          // Le vendeur a changé entre-temps : on recharge la liste et on le dit.
           setNotice(t('status.stale'));
           setDialog(null);
           reload();
@@ -234,6 +246,11 @@ function Vendors({ merchantId }: { merchantId: string }) {
               ),
             },
             {
+              key: 'pos',
+              header: t('col.pos'),
+              cell: (v) => <PosAccessState vendor={v} />,
+            },
+            {
               key: 'actions',
               header: t('col.actions'),
               cell: (v) => (
@@ -252,6 +269,18 @@ function Vendors({ merchantId }: { merchantId: string }) {
                       onClick={() => setDialog({ kind: 'unlock', vendor: v })}
                     >
                       {t('unlock.open')}
+                    </Button>
+                  ) : null}
+                  {can('setVendorPosAccess') ? (
+                    <Button
+                      variant="secondary"
+                      aria-label={t('pos.open.label', { name: v.display_name })}
+                      onClick={() => {
+                        setNotice(null);
+                        setDialog({ kind: 'pos', vendor: v });
+                      }}
+                    >
+                      {t('pos.open')}
                     </Button>
                   ) : null}
                   {can('setVendorStatus') ? (
@@ -306,6 +335,20 @@ function Vendors({ merchantId }: { merchantId: string }) {
           onClose={() => setDialog(null)}
         />
       ) : null}
+      {dialog?.kind === 'pos' ? (
+        <PosAccessDialog
+          vendor={dialog.vendor}
+          onDone={() => {
+            setNotice(t('pos.done'));
+            setDialog(null);
+            reload();
+          }}
+          onClose={() => {
+            setDialog(null);
+            reload();
+          }}
+        />
+      ) : null}
       {dialog?.kind === 'status' ? (
         <WriteDialog<unknown>
           title={dialog.vendor.status === 'ACTIVE' ? t('status.disable') : t('status.enable')}
@@ -318,6 +361,7 @@ function Vendors({ merchantId }: { merchantId: string }) {
             </p>
           }
           run={runStatus(dialog.vendor)}
+          describeFailure={() => (capRefused ? t('status.cap') : undefined)}
           onDone={() => {
             setNotice(null);
             setDialog(null);

@@ -51,14 +51,22 @@ export class VendorActivationService {
     const id = isUuid(vendorId) ? vendorId.toLowerCase() : DUMMY_VENDOR;
     const operatorId = device.operatorId;
 
-    // 1. Essai compté et VALIDÉ (COMMIT) avant toute comparaison : un refus ne l'annule pas. Un vendeur d'un autre
-    // point de vente, déjà activé ou désactivé ne coûte aucun essai (le code d'autrui ne se brûle pas à distance).
+    // 1. Essai compté et VALIDÉ (COMMIT) avant toute comparaison : un refus ne l'annule pas. Un
+    // vendeur d'un autre commerçant, non habilité sur le point de vente du terminal (ADR-277), déjà
+    // activé ou désactivé ne coûte aucun essai (le code d'autrui ne se brûle pas à distance).
     let attempt: { codeId: string | null; codeHmac: string | null };
     try {
       attempt = await this.tenant.run(operatorId, async (client) => {
-        const found = await client.query<{ merchant_id: string; status: string; pin_set: boolean }>(
-          'SELECT merchant_id, status, pin_set FROM vendor_public WHERE id = $1::uuid',
-          [id],
+        const found = await client.query<{
+          merchant_id: string;
+          status: string;
+          pin_set: boolean;
+          allowed: boolean;
+        }>(
+          `SELECT merchant_id, status, pin_set,
+                  vendor_allowed_at_pos(id, $2::uuid, 'infinity') AS allowed
+             FROM vendor_public WHERE id = $1::uuid`,
+          [id, device.posId],
         );
         const v = found.rows[0];
         const eligible =
@@ -67,7 +75,8 @@ export class VendorActivationService {
           v.status === 'ACTIVE' &&
           !v.pin_set &&
           device.merchantId != null &&
-          v.merchant_id === device.merchantId;
+          v.merchant_id === device.merchantId &&
+          v.allowed;
         // Même requête dans les deux cas ; NULL ne compte rien.
         const { rows } = await client.query<{ code_id: string | null; code_hmac: string | null }>(
           'SELECT code_id, code_hmac FROM vendor_code_attempt($1::uuid)',

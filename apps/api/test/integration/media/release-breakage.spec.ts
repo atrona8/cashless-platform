@@ -201,4 +201,66 @@ describe('casse à la restitution', () => {
     const [tx] = await txs(m);
     expect(tx!.idempotency_key).toBe(`breakage:${walletId}:1`);
   });
+
+  describe('événement au règlement (SPEC §12.1 : plus de casse au guichet)', () => {
+    const release = (m: SeededMedia, confirmed: number) =>
+      post(`/v1/media/${m.id}/release`, {
+        tap: tapBody(m, next()),
+        confirmed_breakage: confirmed,
+      });
+    /** Le passage lui-même est couvert par les suites de clôture : ici seul le statut compte. */
+    const setStatus = (db: Parameters<Parameters<typeof withOwner>[0]>[0], status: string) =>
+      db.query(
+        `SELECT set_config('app.event_status_change', 'on', false);
+         UPDATE event SET status = '${status}' WHERE id = '${w.ids.eventA}';
+         SELECT set_config('app.event_status_change', '', false)`,
+      );
+    afterEach(() => withOwner((db) => setStatus(db, 'LIVE')));
+
+    it('solde restant : 422, rien n’est écrit ; bracelet déjà vidé : restitué', async () => {
+      const paid = await prepare(plain, 700);
+      const empty = await prepare(plain, 0);
+      await withOwner((db) => setStatus(db, 'SETTLING'));
+      const refused = await release(paid.m, 700);
+      expect([refused.status, refused.body.code]).toEqual([422, 'VALIDATION_FAILED']);
+      expect((await txs(paid.m)).filter((t) => t.type === 'BREAKAGE')).toEqual([]);
+      expect(await rows('SELECT status FROM media WHERE id = $1', [paid.m.id])).toEqual([
+        { status: 'ACTIVE' },
+      ]);
+      const done = await release(empty.m, 0);
+      expect([done.status, done.body.media_status]).toEqual([200, 'RELEASED']);
+    });
+
+    it('restitution pendant le passage : le solde n’est pas versé en casse après lui', async () => {
+      const paid = await prepare(plain, 900);
+      const empty = await prepare(plain, 0);
+      const results = await withOwner(async (db) => {
+        // Le passage en cours tient le verrou d'autorité de `set_event_status`, non validé.
+        await db.query('BEGIN');
+        await db.query(
+          `SELECT pg_advisory_xact_lock(hashtextextended('debit-authority:' || $1, 0))`,
+          [w.ids.ledgerA],
+        );
+        await setStatus(db, 'SETTLING');
+        const emptied = await release(empty.m, 0);
+        let settled = false;
+        const pending = release(paid.m, 900).then((res) => {
+          settled = true;
+          return res;
+        });
+        const waiting = async () =>
+          (await rows(`SELECT 1 FROM pg_locks WHERE locktype = 'advisory' AND NOT granted`)).length;
+        const until = Date.now() + 10_000;
+        while (!settled && (await waiting()) === 0 && Date.now() < until)
+          await new Promise((resolve) => setTimeout(resolve, 20));
+        await db.query('COMMIT');
+        return [emptied, await pending] as const;
+      });
+      // Le bracelet vidé n'écrit rien : il n'attend pas le passage.
+      expect(results[0].status).toBe(200);
+      expect([results[1].status, results[1].body.code]).toEqual([422, 'VALIDATION_FAILED']);
+      expect((await txs(paid.m)).filter((t) => t.type === 'BREAKAGE')).toEqual([]);
+      await sound();
+    });
+  });
 });

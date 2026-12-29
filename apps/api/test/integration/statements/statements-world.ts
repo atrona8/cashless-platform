@@ -12,6 +12,7 @@ import { LedgerEngineService } from '../../../src/ledger/ledger-engine.service';
 import type { EventStatus } from '../../../src/ledger/status-matrix';
 import { createApiConfigFixture, type ApiConfigFixture } from '../../scenario/api-config-fixture';
 import { STEPS, type ScenarioStep } from '../../scenario/commands';
+import { executeScenarioCommand } from '../../support/manual-entry';
 import { MERCHANTS, type MerchantKey } from '../../scenario/fixture';
 import { playPayouts } from '../../scenario/payouts';
 import { createTestApp } from '../../support/app';
@@ -104,7 +105,7 @@ export async function createStatementsWorld(): Promise<StatementsWorld> {
       };
     }
     try {
-      return await tx.run(op, (client) => engine.execute(client, command));
+      return await executeScenarioCommand(engine, tx, op, command);
     } catch (error) {
       const e = error as { code?: string; detail?: string; message?: string };
       throw new Error(`T${s.no} refusée : ${e.code ?? ''} ${e.detail ?? e.message ?? ''}`);

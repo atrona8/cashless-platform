@@ -1,5 +1,10 @@
 // Configuration lue dans l'environnement : pools applicatif et de plateforme (contrat platform-access).
-import { claimAdminSettings, loadConfig, vendorPinSettings } from '../../src/config/config';
+import {
+  claimAdminSettings,
+  loadConfig,
+  photoStoreSettings,
+  vendorPinSettings,
+} from '../../src/config/config';
 import { ClaimHasher, assertClaimKeyVersion } from '../../src/kms/claim-hash';
 import { DEVICE_PRODUCTION } from '../support/tls';
 
@@ -997,7 +1002,8 @@ describe('loadConfig : services externes (mission 12b-1)', () => {
       stripe: 'https://api.stripe.com',
     });
     expect(config.waveDefaultUrls).toEqual({ success: null, error: null });
-    expect(config.aws).toEqual({ region: 'eu-west-3', endpoint: null });
+    // SPEC §2.2 (« le code NE DOIT PAS supposer une région ») : plus de région par défaut.
+    expect(config.aws).toEqual({ region: '', endpoint: null });
     expect(config.sealCopy).toEqual({ bucket: null, retentionDays: 3650 });
   });
 
@@ -1029,9 +1035,8 @@ describe('loadConfig : services externes (mission 12b-1)', () => {
 
   it('SEAL_COPY=real sans SEAL_COPY_BUCKET : refus', () => {
     expect(() => loadConfig({ ...LOCAL, SEAL_COPY: 'real' })).toThrow(/SEAL_COPY_BUCKET/);
-    expect(loadConfig({ ...LOCAL, SEAL_COPY: 'real', SEAL_COPY_BUCKET: 'b' }).sealCopy.bucket).toBe(
-      'b',
-    );
+    const env = { ...LOCAL, AWS_REGION: 'eu-west-3', SEAL_COPY: 'real', SEAL_COPY_BUCKET: 'b' };
+    expect(loadConfig(env).sealCopy.bucket).toBe('b');
   });
 
   it('AWS_ENDPOINT_URL : permis hors production, refusé en production', () => {
@@ -1121,6 +1126,7 @@ describe('loadConfig : services externes (mission 12b-1)', () => {
 describe('loadConfig : DEVICE_KEYS (mission 12b-2, WP01)', () => {
   const REAL_LOCAL = {
     ...LOCAL,
+    AWS_REGION: 'eu-west-3',
     DEVICE_KEYS: 'real',
     DEVICE_CA_CERT_FILE: '/etc/cashless/tls/device-ca.crt',
     DEVICE_CA_ACTIVE_CERT_SHA256: 'ab'.repeat(32),
@@ -1249,5 +1255,52 @@ describe('loadConfig : DEVICE_KEYS (mission 12b-2, WP01)', () => {
 
   it('loadConfig ne lit aucun fichier : chemins fictifs acceptés', () => {
     expect(loadConfig(REAL_LOCAL).deviceTokenPublicKeysFile).toBe('/etc/cashless/tls/jwks.json');
+  });
+});
+
+describe('loadConfig : réglages sûrs (FR-020, AL-002)', () => {
+  const PROD = { ...PRODUCTION, SEAL_COPY_BUCKET: 'b' };
+
+  it.each([undefined, ''])('production sans AWS_REGION (%p) : refus', (AWS_REGION) => {
+    expect(() => loadConfig({ ...PROD, AWS_REGION })).toThrow(/AWS_REGION manquant/);
+    expect(() => photoStoreSettings({ NODE_ENV: 'production', AWS_REGION })).toThrow(
+      /AWS_REGION manquant/,
+    );
+  });
+
+  it('la région déclarée est servie telle quelle', () => {
+    expect(loadConfig({ ...PROD, AWS_REGION: 'af-south-1' }).aws.region).toBe('af-south-1');
+    expect(photoStoreSettings({ ...LOCAL, AWS_REGION: 'af-south-1' }).aws.region).toBe(
+      'af-south-1',
+    );
+  });
+
+  it.each(['KMS_BACKEND', 'PSP_SECRET_STORE', 'SEAL_COPY', 'DEVICE_KEYS'])(
+    'hors production, %s=real sans région : refus',
+    (name) => {
+      const env = { ...LOCAL, SEAL_COPY_BUCKET: 'b', [name]: 'real' };
+      expect(() => loadConfig(env)).toThrow(
+        name === 'DEVICE_KEYS' ? /AWS_REGION manquant|DEVICE_/ : /AWS_REGION manquant/,
+      );
+    },
+  );
+
+  it('hors production, photos réelles sans région : refus', () => {
+    expect(() => photoStoreSettings({ ...LOCAL, PHOTO_STORE: 'real' })).toThrow(
+      /AWS_REGION manquant/,
+    );
+  });
+
+  it('production : plus de 10 codes par adresse et par heure, refus', () => {
+    expect(() => loadConfig({ ...PROD, CUSTOMER_OTP_IP_HOURLY_MAX: '11' })).toThrow(
+      /CUSTOMER_OTP_IP_HOURLY_MAX : entier de 1 à 10 attendu/,
+    );
+    for (const value of ['1', '10'])
+      expect(
+        loadConfig({ ...PROD, CUSTOMER_OTP_IP_HOURLY_MAX: value }).customerOtpIpHourlyMax,
+      ).toBe(Number(value));
+    expect(loadConfig({ ...LOCAL, CUSTOMER_OTP_IP_HOURLY_MAX: '500' }).customerOtpIpHourlyMax).toBe(
+      500,
+    );
   });
 });

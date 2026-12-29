@@ -147,6 +147,18 @@ export function jsonWithBigint(value: unknown): string {
 }
 
 /**
+ * Verrou partagé d'autorité du grand livre, celui que `post_transaction` prend, pris avant de lire le
+ * statut de l'événement : un passage de statut (`set_event_status`, verrou exclusif) attend alors la
+ * fin de l'écriture, ou l'écriture attend le passage et lit le nouveau statut.
+ */
+export async function lockLedgerAuthority(client: Queryable, ledgerId: string): Promise<void> {
+  await client.query(
+    `SELECT pg_advisory_xact_lock_shared(hashtextextended('debit-authority:' || $1, 0))`,
+    [ledgerId],
+  );
+}
+
+/**
  * Verrou de transaction sur (grand livre, clé) : deux commandes de même clé s'exécutent l'une après l'autre, ce qui
  * rend exacte la lecture « la transaction existait-elle déjà ? » faite juste après (voir LedgerEngineService).
  */

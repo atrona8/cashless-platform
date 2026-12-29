@@ -221,20 +221,20 @@ premier essai plutôt que sur le taux de réussite final.
   sur deux (≈ 57 %). Zone grise : **10 à 20 échecs sur 300 → prolonger à 600**. IC 95 % de
   Wilson : 10/300 → [1,8 ; 6,0 %] ; 15/300 → [3,1 ; 8,1 %] ; 20/300 → [4,4 ; 10,1 %].
 - **p95.** Avec 300 valeurs, l'IC 95 % du p95 s'étend des rangs ≈ 278 à 292 : estimation
-  stable. Le **p99** repose sur 3 valeurs seulement : il n'est qu'indicatif par condition ; le
-  calculer sur l'ensemble des conditions d'un téléphone (≈ 3 000 taps, ~30 valeurs au-delà).
+  stable. Le **p99** repose sur 3 valeurs seulement : il est affiché à titre d'information et ne
+  juge aucun téléphone (§8).
 - **Effets opérateur / bracelet.** 3 opérateurs × 40 bracelets par série évitent qu'un seul
   poignet ou un bracelet défectueux ne domine le résultat ; vérifier dans le rapport que les
   échecs ne se concentrent pas sur un bracelet (sinon l'écarter et le signaler au fournisseur).
 
 ## 8. Critères de réussite (décidés le 30 septembre 2026, ADR-39)
 
-Deux niveaux, appliqués à chaque téléphone :
+Deux niveaux, appliqués à chaque téléphone. Le p99 est affiché et ne fait échouer aucun lecteur :
+la SPECIFICATION §15 (« Lecture NFC », ADR-411) n'en demande pas (alignement du 29/12/2026).
 
 | Critère | « Recommandé » | « Toléré » |
 |---|---|---|
 | p95 `total_ms` (réseau non compté), par condition | ≤ 300 ms | ≤ 500 ms |
-| p99 `total_ms`, sur l'ensemble des conditions exigées | ≤ 500 ms | ≤ 800 ms |
 | Échec au premier essai, par condition | ≤ 2 % (≤ 6 / 300) — zone grise 4 à 8 → 600 gestes | ≤ 5 % (≤ 15 / 300) — zone grise 10 à 20 → 600 gestes |
 
 Critères communs aux deux niveaux (un écart → « refusé ») :

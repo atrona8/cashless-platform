@@ -158,6 +158,7 @@ describe('GET /anomalies', () => {
         'event_id',
         'kind',
         'media_id',
+        'resolvable',
         'status',
         'transaction_id',
       ].sort(),

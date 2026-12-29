@@ -13,7 +13,8 @@ import type { SaleLineInput } from '../payments/payments.dto';
 
 export type PaymentRequestObject = components['schemas']['PaymentRequestObject'];
 
-export const DEFAULT_TTL_SECONDS = 60;
+/** Durée de vie d'un QR : fixe, pour qu'un QR photographié ne serve pas plus tard (FR-022). */
+export const QR_TTL_SECONDS = 60;
 const MAX_LINES = 200;
 const MAX_QUANTITY = 2_147_483_647;
 const CURRENCY = /^[A-Z]{3}$/;
@@ -23,7 +24,6 @@ const TOKEN_LENGTH = { min: 12, max: 64 };
 export interface CreateRequestInput {
   amount: bigint;
   currency: string;
-  ttlSeconds: number;
   /** `null` : absent du corps (refusé `409 VENDOR_SESSION_INVALID` par la garde de session). */
   vendorSessionId: string | null;
   /** `null` : le corps n'en porte pas. */
@@ -48,11 +48,8 @@ export function parseCreateRequest(raw: unknown): CreateRequestInput {
   const amount = BigInt(safeInt(body.amount, 'amount', 1));
   if (typeof body.currency !== 'string' || !CURRENCY.test(body.currency))
     throw invalid('currency : code ISO 4217 en majuscules attendu.');
-  let ttlSeconds = DEFAULT_TTL_SECONDS;
-  if (body.ttl_seconds !== undefined) {
-    ttlSeconds = safeInt(body.ttl_seconds, 'ttl_seconds', 15);
-    if (ttlSeconds > 300) throw unprocessable('ttl_seconds : de 15 à 300 secondes attendues.');
-  }
+  if (body.ttl_seconds !== undefined && body.ttl_seconds !== QR_TTL_SECONDS)
+    throw unprocessable(`ttl_seconds : seule la valeur ${QR_TTL_SECONDS} est admise.`);
   let vendorSessionId: string | null = null;
   if (body.vendor_session_id !== undefined) {
     if (typeof body.vendor_session_id !== 'string' || !isUuid(body.vendor_session_id))
@@ -60,7 +57,7 @@ export function parseCreateRequest(raw: unknown): CreateRequestInput {
     vendorSessionId = body.vendor_session_id;
   }
   const lines = body.lines === undefined ? null : parseLines(body.lines, amount);
-  return { amount, currency: body.currency, ttlSeconds, vendorSessionId, lines };
+  return { amount, currency: body.currency, vendorSessionId, lines };
 }
 
 function parseLines(raw: unknown, amount: bigint): SaleLineInput[] {

@@ -95,9 +95,9 @@ export async function createBatchWorld(): Promise<BatchWorld> {
     );
     await db.query(
       `INSERT INTO tag_key (operator_id, key_index, kms_key_ref, status, scope, dedicated_event_id) VALUES
-         ($1, ${KEY.shared}, 'fake-kms:hmac:a-1', 'ACTIVE', 'SHARED', NULL), ($1, ${KEY.dedicated}, 'fake-kms:hmac:a-2', 'ACTIVE', 'DEDICATED', $3),
-         ($1, ${KEY.inactive}, 'fake-kms:hmac:a-3', 'DECRYPT_ONLY', 'SHARED', NULL), ($1, ${KEY.dedicatedOther}, 'fake-kms:hmac:a-4', 'ACTIVE', 'DEDICATED', $4),
-         ($2, ${KEY.shared}, 'fake-kms:hmac:b-1', 'ACTIVE', 'SHARED', NULL)`,
+         ($1, ${KEY.shared}, 'fake-kms:hmac:a-1-${ops.a}', 'ACTIVE', 'SHARED', NULL), ($1, ${KEY.dedicated}, 'fake-kms:hmac:a-2-${ops.a}', 'ACTIVE', 'DEDICATED', $3),
+         ($1, ${KEY.inactive}, 'fake-kms:hmac:a-3-${ops.a}', 'DECRYPT_ONLY', 'SHARED', NULL), ($1, ${KEY.dedicatedOther}, 'fake-kms:hmac:a-4-${ops.a}', 'ACTIVE', 'DEDICATED', $4),
+         ($2, ${KEY.shared}, 'fake-kms:hmac:b-1-${ops.b}', 'ACTIVE', 'SHARED', NULL)`,
       [ops.a, ops.b, ids.eventA1, ids.eventA1bis],
     );
     const person = (operatorId: string, roles: Parameters<FakeIdp['createPerson']>[1]['roles']) =>

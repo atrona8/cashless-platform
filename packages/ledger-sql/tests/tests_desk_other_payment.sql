@@ -45,9 +45,9 @@ INSERT INTO jurisdiction_profile (id, country_code, version, valid_from, breakag
     unidentified_monthly_limit)
 VALUES (pg_temp.id('136c02'), 'CI', 136002, '2026-01-01', 'LEGAL_ACCOUNT', 5000, 5000, 7000, 7000);
 INSERT INTO event (id, operator_id, organizer_id, name, currency, timezone, jurisdiction_id,
-                   funds_holder, issuer, status, ends_at)
+                   funds_holder, status, ends_at)
 SELECT pg_temp.id(e), pg_temp.id('136a01'), pg_temp.id(o), 'Événement ' || e, 'XOF',
-       'Africa/Dakar', pg_temp.id(j), 'ORGANIZER', 'ORGANIZER', 'LIVE', clock_timestamp()
+       'Africa/Dakar', pg_temp.id(j), 'ORGANIZER', 'LIVE', clock_timestamp()
   FROM (VALUES ('136d01', '136b01', '136c01'), ('136d02', '136b01', '136c01'),
                ('136d03', '136b01', '136c01'), ('136d04', '136b02', '136c02'),
                ('136d05', '136b01', '136c01')) AS v(e, o, j);
@@ -170,7 +170,7 @@ SELECT is(pg_temp.try_post('136d01', 'TOPUP_OTHER', 'to-ecart', jsonb_build_arra
   'CL001 Conversion en UV : écriture incomplète (UV sans conversion)',
   'TOPUP_OTHER : UV différentes de l''argent converti refusées');
 SELECT is(pg_temp.try_post('136d01', 'PURCHASE', 'pu-conv', jsonb_build_array(
-    pg_temp.ln('136d01', 'C-CONVERSION', 100), pg_temp.ln('136d01', 'L-ORG-COM', -100))),
+    pg_temp.ln('136d01', 'C-CONVERSION', 100), pg_temp.ln('136d01', 'L-ORG-PLACE', -100))),
   'CL001 Conversion en UV : écriture incomplète (type PURCHASE interdit sur C-CONVERSION)',
   'PURCHASE sur C-CONVERSION toujours refusé');
 -- CLOSING.

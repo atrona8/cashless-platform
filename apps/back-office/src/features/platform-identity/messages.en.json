@@ -1,6 +1,6 @@
 {
   "title": "Identity and SMS",
-  "subtitle": "Platform identity and SMS delivery settings, read-only. No secret is shown.",
+  "subtitle": "Platform identity and text messaging settings. No secret is shown.",
   "identity.title": "Identity",
   "issuer": "Issuer",
   "pin.attempts": "PIN attempts before lock-out",
@@ -20,7 +20,16 @@
   "sms.empty": "No SMS provider configured.",
   "sms.fake": "internal",
   "sms.perOperator": "SMS account per operator",
-  "sms.perOperator.no": "does not exist",
-  "sms.perOperator.yes": "exists",
-  "denied": "Access reserved to the platform."
+  "sms.perOperator.no": "not allowed",
+  "sms.perOperator.yes": "allowed",
+  "denied": "Access reserved to the platform.",
+  "policy.title": "Operators' SMS accounts",
+  "policy.hint": "Without permission, all text messages are sent from the platform's account.",
+  "policy.state.open": "Each operator may set up its account",
+  "policy.state.closed": "Platform account only",
+  "policy.open": "Allow operators",
+  "policy.withdraw": "Withdraw permission",
+  "policy.withdraw.confirm": "Withdraw and deactivate accounts",
+  "policy.cancel": "Cancel",
+  "policy.withdraw.warning": "All active operator SMS accounts will be deactivated (their settings are kept) and their text messages will be sent by the platform. They are not notified automatically: tell them."
 }

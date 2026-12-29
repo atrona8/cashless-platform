@@ -47,5 +47,13 @@
   "deactivate": "Desactivar la cuenta",
   "activating": "Guardando…",
   "activate.hint": "La activación exige una prueba correcta con la configuración actual.",
-  "error.forbidden": "Acceso reservado a la plataforma."
+  "error.forbidden": "Acceso reservado a la plataforma.",
+  "own.title": "Cuenta SMS de su organización",
+  "own.hint": "Configure la cuenta desde la que se envían sus SMS. El secreto se guarda una sola vez y no se vuelve a mostrar.",
+  "own.closed": "La plataforma no permite el uso de su propia cuenta SMS.",
+  "mode.own": "Los SMS se envían desde esta cuenta.",
+  "mode.platform": "Los SMS se envían desde la cuenta de la plataforma.",
+  "secret.required": "Introduzca el secreto de este proveedor.",
+  "mode.operator": "Los SMS de este prestador se envían desde su cuenta.",
+  "withdrawn": "La plataforma ha retirado la autorización para usar su propia cuenta SMS. Sus SMS no se envían por la cuenta que usted había introducido."
 }

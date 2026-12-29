@@ -3371,5 +3371,127 @@
       "Couverture gardée : 0 règle sans test dans la table de FR-007 à la fin de la mission."
     ],
     "source": "kitty-specs/modele-unique-01MAMQCC/spec.md"
+  },
+  {
+    "mission": "alignement-spec-01MAR4RK",
+    "titre_cas_usage": "Alignement du code sur la SPEC (mission AL)",
+    "statut": "acceptée et consolidée sur feat/alignement-spec le 29/12/2026 (squash c3ddc118e, 23 lots), pas encore dans main",
+    "user_stories": [
+      {
+        "titre": "Solder un écart pour pouvoir clore",
+        "detail": "Un administrateur du prestataire voit une vente hors ligne dont une part n'a pas pu être débitée. Il demande sa résolution avec un motif. Un second administrateur du prestataire la valide. L'écart est imputé à la partie prévue au contrat et l'événement peut se clore."
+      },
+      {
+        "titre": "Des règles d'argent qui s'appliquent vraiment",
+        "detail": "Un administrateur enregistre une règle de frais, un profil de pays ou un contrat. Ce qui est accepté est appliqué ; ce que le système ne sait pas appliquer est refusé tout de suite, avec une raison."
+      },
+      {
+        "titre": "Un vendeur sur ses points de vente seulement",
+        "detail": "Un responsable de commerçant choisit les points de vente où chaque vendeur peut travailler. Ailleurs, le vendeur n'apparaît pas et ses opérations sont refusées. Un vendeur sans choix précis garde l'accès à tous les points de vente de son commerçant."
+      },
+      {
+        "titre": "Des contrôles que l'on ne contourne pas",
+        "detail": "Les protections décrites par la SPEC tiennent même sans passer par l'API et même si une configuration est oubliée."
+      },
+      {
+        "titre": "Le compte SMS du prestataire",
+        "detail": "La plateforme autorise ses prestataires à utiliser leur propre compte SMS. Un administrateur du prestataire saisit alors ses identifiants, envoie un SMS d'essai, puis bascule."
+      },
+      {
+        "titre": "Enquêter et surveiller",
+        "detail": "L'exploitation retrouve une notification de paiement refusée pour comprendre un incident, et une transaction bloquée ne gêne pas les ventes."
+      },
+      {
+        "titre": "Relevé détaillé et preuves",
+        "detail": "Un commerçant lit ses ventes par article et par taux de taxe. Une personne qui relit le projet trouve, pour chaque règle, le test qui la protège, et une preuve qu'une longue coupure ne perd ni ne double rien."
+      }
+    ],
+    "entites_cles": [
+      "Écriture manuelle",
+      "Habilitation",
+      "Compte SMS du prestataire",
+      "Notification refusée",
+      "Registre des règles",
+      "Compensation après versement",
+      "Frais d'activation",
+      "Ordre de versement"
+    ],
+    "resultat_mesurable": "Un événement avec un écart hors ligne se clôt sans intervention technique ; les 49 lignes de l'inventaire ont chacune une issue",
+    "hypotheses": [
+      "Une notification refusée n'est lue que par l'exploitation, jamais par l'API publique ni le back-office.",
+      "Le plafond de lignes des notifications refusées est de 1 000 par jour et par compte de paiement, les comptes inconnus partageant un seul plafond.",
+      "L'événement réel n'existe pas encore : les contrôles nouveaux valent pour toutes les écritures futures, sans reprise de données.",
+      "La partie qui supporte une perte vient du contrat ou du fournisseur du terminal ; elle n'est jamais choisie par l'auteur de la demande.",
+      "Une vente tardive garde la commission d'une vente normale ; une indemnisation n'en porte pas (SPEC §5.3, §9.6, §12.1).",
+      "Le responsable du commerçant gère les habilitations ; l'organisateur le fait pour un commerçant interne (ADR-277)."
+    ],
+    "contraintes": [
+      "Décisions du porteur : Les bornes du 26/12/2026 (`revalidation.md`) ne s'élargissent pas ; tout nouvel affaiblissement s'arrête et lui est soumis avant le code.",
+      "Contrat soumis : La liste exacte des changements du contrat est soumise au porteur avant le code ; la durée du QR le rétrécit et lui est présentée ainsi.",
+      "Test d'abord : Chaque règle entre par un test qui échoue avant le code.",
+      "Fichiers générés : Les fichiers `.sql` générés ne se modifient jamais à la main ; les migrations fusionnées ne se modifient pas ; les nouvelles suivent `0149`.",
+      "Aucun faux en production : Tout double de fournisseur (SMS, clés) fait refuser le démarrage en production, avec un test.",
+      "Relecture humaine : Les fichiers d'argent, de droits de la base et de clés sont signalés au porteur pour relecture par une personne avant la fusion.",
+      "Hors périmètre : Restent hors de AL : AL-055 (collaborateur), AL-021 (RV), AL-090 (terminal), AL-095 (juriste), AL-104 et AL-106 (à décider), pertes « Autre » (PE), vocabulaire de la PR #86.",
+      "Envoi des notes : Aucune note n'est envoyée aux équipes extérieures sans accord du porteur."
+    ],
+    "cas_limites": [
+      "Le contrat ou le bénéficiaire de la perte a changé entre l'anomalie et sa résolution : le contrat en vigueur à la date de l'opération s'applique.",
+      "L'anomalie est résolue par une autre voie (annulation de la vente) pendant qu'une demande attend : la validation est refusée.",
+      "L'événement change de statut entre la demande et la validation : les statuts admis par le grand livre s'appliquent à la validation.",
+      "Un prestataire n'a qu'un administrateur : la résolution est impossible et l'écran le dit.",
+      "Des règles de frais non appliquées existent déjà : elles restent lisibles, sont signalées et ne peuvent plus être créées.",
+      "Un bracelet à activer dont la caution se paie à part : la recharge ne l'active pas et renvoie vers l'activation au guichet.",
+      "Une clé encore utilisée par un seul bracelet actif : sa destruction n'est pas programmée.",
+      "La casse ne se divise pas exactement : l'arrondi en vigueur s'applique et la somme est conservée.",
+      "Le contenu d'une notification refusée contient des données personnelles : il s'efface au bout de 30 jours sans exception.",
+      "Premier crédit trop faible pour les frais et la caution : refusé avec le minimum, rien n'est écrit.",
+      "Vente tardive réglée après le versement unique : compensation à somme nulle, sauf si le prestataire n'avait rien à recevoir."
+    ],
+    "fonctionnel": [
+      "FR-001 Textes corrigés",
+      "FR-002 Écarts consignés",
+      "FR-003 Résolution d'un écart à deux",
+      "FR-004 Ajustement en deux cas",
+      "FR-005 Écritures manuelles bornées en base",
+      "FR-006 Écrans des écritures manuelles",
+      "FR-007 Règles de frais appliquées ou refusées",
+      "FR-008 Version et règle gardées",
+      "FR-009 Profil jamais rétroactif",
+      "FR-010 Sens des comptes PSP contrôlé",
+      "FR-011 Casse partagée selon le contrat",
+      "FR-012 Pas de casse au guichet en règlement",
+      "FR-013 Vendeurs habilités",
+      "FR-014 Habilitation contrôlée partout",
+      "FR-015 Écran d'habilitation",
+      "FR-016 Identification renforcée",
+      "FR-017 Vues qui respectent les droits",
+      "FR-018 Émetteur du grand livre gardé",
+      "FR-019 Clés détruites à terme",
+      "FR-020 Réglages sûrs",
+      "FR-021 Listes et hiérarchie en base",
+      "FR-022 QR de 60 s",
+      "FR-023 Étiquettes du contrat justes",
+      "FR-024 Compte SMS du prestataire",
+      "FR-025 Notifications refusées conservées",
+      "FR-026 Transactions longues coupées",
+      "FR-027 Relevé par article et par taux",
+      "FR-028 Activation à la première recharge",
+      "FR-029 Essai de coupure",
+      "FR-030 Registre règle et test",
+      "FR-031 Note aux équipes",
+      "FR-032 Frais d'activation prélevés",
+      "FR-033 Une clé par prestataire",
+      "FR-034 Annulation exacte exigée par la base",
+      "FR-035 Écriture de versement liée à son ordre"
+    ],
+    "non_fonctionnel": [
+      "Équilibre : 100 % des écritures nouvelles ont une somme nulle, et le scénario de référence garde 100 % de ses soldes attendus.",
+      "Pas de ralentissement : Le temps serveur du 95e centile d'un paiement en ligne reste au plus à 200 ms et n'augmente pas de plus de 10 % par rapport à la mesure faite avant la mission sur la même machine.",
+      "Exécution unique : Sur 20 validations simultanées de la même écriture manuelle, exactement 1 écriture est créée.",
+      "Stockage borné : Une notification refusée garde au plus 64 Ko, 30 jours, et le nombre de lignes par jour a un plafond fixe prouvé par un test.",
+      "Couverture : 0 ligne « à faire » de `revalidation.md` sans test ou sans texte corrigé à la fin de la mission."
+    ],
+    "source": "kitty-specs/alignement-spec-01MAR4RK/spec.md"
   }
 ]

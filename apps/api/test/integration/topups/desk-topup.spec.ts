@@ -41,6 +41,8 @@ describe('recharge en espèces au guichet', () => {
       balance_after: { spendable: 5000, paid: 5000, promo: 0 },
       deposit: null,
       cash_session_id: c.session.sessionId,
+      // Contrat `DeskTopupResult.media_activated` (FR-028) : bracelet déjà actif.
+      media_activated: false,
     });
     const tx = res.body.transaction_id as string;
     const [journal] = await rows<{
@@ -136,6 +138,8 @@ describe('recharge en espèces au guichet', () => {
   it('caution FROM_BALANCE due : lue dans le crédit, prise APRÈS le COMMIT dans une transaction distincte (HELD)', async () => {
     const m = await c.fresh(c.batches.fromBalance);
     const { walletId } = await c.activate(m);
+    // ADR-441 : plus aucune caution DUE nouvelle ; ancienne caution DUE posée ici.
+    await rows(`UPDATE media SET deposit_status = 'DUE' WHERE id = $1`, [m.id]);
     expect(await rows('SELECT deposit_status FROM media WHERE id = $1', [m.id])).toEqual([
       { deposit_status: 'DUE' },
     ]);
@@ -187,6 +191,8 @@ describe('recharge en espèces au guichet', () => {
   it('échec de la prise de caution : le crédit et la réponse 201 sont inchangés, la caution reste due', async () => {
     const m = await c.fresh(c.batches.fromBalance);
     const { walletId } = await c.activate(m);
+    // ADR-441 : plus aucune caution DUE nouvelle ; ancienne caution DUE posée ici.
+    await rows(`UPDATE media SET deposit_status = 'DUE' WHERE id = $1`, [m.id]);
     const engine = c.app.get(LedgerEngineService);
     const original = engine.execute.bind(engine);
     const spy = jest.spyOn(engine, 'execute').mockImplementation(async (client, command) => {
@@ -213,6 +219,8 @@ describe('recharge en espèces au guichet', () => {
   it('crédit partiel qui ne couvre pas la caution : elle reste due, rien n’est pris', async () => {
     const m = await c.fresh(c.batches.fromBalance);
     await c.activate(m);
+    // ADR-441 : plus aucune caution DUE nouvelle ; ancienne caution DUE posée ici.
+    await rows(`UPDATE media SET deposit_status = 'DUE' WHERE id = $1`, [m.id]);
     const res = await c.topup(c.topupBody(m, 1500));
     expect(res.status).toBe(201);
     expect(res.body.deposit).toMatchObject({ status: 'DUE', amount: 2000 });
@@ -236,7 +244,7 @@ describe('recharge en espèces au guichet', () => {
   it('source et marge ne viennent jamais du corps : champ inconnu refusé, aucun découpage, rien d’écrit', async () => {
     const m = await c.fresh(c.batches.plain);
     await c.activate(m);
-    const restore = await c.setCaps({ maxBalance: 1000, monthly: null });
+    const restore = await c.setCaps({ maxBalance: 2000, monthly: null });
     try {
       const before = await c.counts();
       for (const extra of [{ source: 'OFFLINE_SYNC' }, { headroom: 1000 }, { wallet_id: 'x' }]) {

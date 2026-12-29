@@ -3,8 +3,9 @@
 // avant la comparaison, 5 essais au plus, usage unique, même refus pour tout cas, PIN faible refusé avant l'essai.
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
+import { withOwner } from '../../support/db';
 import { ownerRows } from '../../support/media-fixtures';
-import { createVendorWorld, type VendorWorld } from './vendor-fixtures';
+import { asOperator, createVendorWorld, type VendorWorld } from './vendor-fixtures';
 
 jest.setTimeout(180_000);
 
@@ -75,6 +76,36 @@ describe('Activation du vendeur (WP09)', () => {
     // Code non réutilisable : le vendeur a déjà un PIN.
     const again = await v.post(t, `/vendors/${id}/activate`, { code: CODE, pin: '846205' });
     expect([again.status, again.body.code]).toEqual([401, 'ACTIVATION_CODE_INVALID']);
+  });
+
+  it('vendeur non habilité sur le point de vente du terminal : refus, aucun essai compté', async () => {
+    const t = await v.enrolled();
+    const id = await toActivate();
+    const elsewhere = randomUUID();
+    await withOwner(async (db) => {
+      await db.query(
+        `INSERT INTO point_of_sale (id, operator_id, participation_id, name)
+         VALUES ($1, $2, $3, 'Activation ailleurs')`,
+        [elsewhere, v.w.ops.a, v.posA.participationId],
+      );
+      await asOperator(db, v.w.ops.a, async () => {
+        await db.query(
+          `INSERT INTO vendor_pos_authorization (operator_id, vendor_id, pos_id, granted_by)
+           VALUES ($1, $2, $3, $4)`,
+          [v.w.ops.a, id, elsewhere, v.merchantAdminA.userId],
+        );
+        await db.query("UPDATE vendor SET pos_access = 'SELECTED' WHERE id = $1", [id]);
+      });
+    });
+    const refused = await v.post(t, `/vendors/${id}/activate`, { code: CODE, pin: PIN });
+    expect([refused.status, refused.body.code]).toEqual([401, 'ACTIVATION_CODE_INVALID']);
+    expect((await attempts(id)).attempts).toBe(0);
+    expect(await pinHash(id)).toBeNull();
+    const there = await v.enrolled({ posId: elsewhere });
+    const res = await v.post(there, `/vendors/${id}/activate`, { code: CODE, pin: PIN });
+    expect(res.status).toBe(204);
+    const open = await v.post(there, '/vendor-sessions', { vendor_id: id, pin: PIN });
+    expect(open.status).toBe(201);
   });
 
   it('PIN trivial (123456) : 422 PIN_TOO_WEAK AVANT tout essai (aucun essai compté)', async () => {

@@ -8,6 +8,7 @@ import {
   importStatement,
   type StatementWorld,
 } from './statement-fixtures';
+import { MANUAL_GUARD_OFF, MANUAL_GUARD_ON } from '../../support/manual-entry';
 
 const latency = process.env.SKIP_LATENCY ? it.skip : it;
 
@@ -32,6 +33,8 @@ describe('NFR-003 : import de 10 000 lignes', () => {
            FROM generate_series(0, $1::int - 1) g`,
           [total],
         );
+        await db.query('BEGIN');
+        await db.query(MANUAL_GUARD_OFF);
         await db.query(
           `INSERT INTO journal_transaction (id, operator_id, ledger_id, type, idempotency_key, request_hash,
             occurred_at, source, created_by, approved_by)
@@ -45,6 +48,8 @@ describe('NFR-003 : import de 10 000 lignes', () => {
            FROM bulk_tx CROSS JOIN (VALUES (1), (2)) v(n)`,
           [s.w.ops.a, s.ledgerA, s.acct.wave, s.acct.liab],
         );
+        await db.query(MANUAL_GUARD_ON);
+        await db.query('COMMIT');
         await db.query('SET session_replication_role = replica');
         await db.query(
           `INSERT INTO psp_topup (psp_topup_id, operator_id, ledger_id, event_id, wallet_id, psp_configuration_id,

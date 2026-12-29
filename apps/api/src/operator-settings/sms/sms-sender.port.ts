@@ -30,3 +30,15 @@ export interface SmsSender {
   readonly service: 'sms.operator';
   send(input: SmsSendInput): Promise<SmsResult>;
 }
+
+/**
+ * Compte SMS de la plateforme (mission AL, WP13 ; ADR-288, ADR-434) : employé quand le prestataire n'a pas de compte
+ * utilisable. Aucun secret ni réglage ici ; aucun adaptateur réel dans le dépôt : seul le faux, refusé en production.
+ */
+export const PLATFORM_SMS_SENDER = Symbol('PLATFORM_SMS_SENDER');
+
+export interface PlatformSmsSender {
+  readonly isFake: boolean;
+  readonly service: 'sms.platform';
+  send(input: { to: string; text: string }): Promise<SmsResult>;
+}

@@ -110,5 +110,6 @@
   "posd.rename.title": "Renombrar el punto de venta",
   "posd.rename.name": "Nuevo nombre",
   "posd.rename.confirm": "Renombrar",
-  "cat.edit.notice": "Las ventas ya realizadas conservan su precio y su tasa; el cambio vale para las ventas futuras."
+  "cat.edit.notice": "Las ventas ya realizadas conservan su precio y su tasa; el cambio vale para las ventas futuras.",
+  "pos.create.cap": "No creado: este comerciante tendría más de 100 vendedores activos autorizados en un punto de venta (desactive vendedores o limítelos a algunos puntos de venta), o el evento ya no se puede modificar."
 }

@@ -115,6 +115,10 @@ export async function createXRolesWorld(): Promise<XRolesWorld> {
     api: cash.app,
     personalization,
     close: async () => {
+      // La base est partagée entre les suites : le réglage des comptes SMS revient à son défaut.
+      await withOwner((db) =>
+        db.query(`UPDATE platform_sms_policy SET sms_operator_choice = 'PLATFORM_ONLY'`),
+      );
       await personalization.app.close();
       await cash.close();
     },

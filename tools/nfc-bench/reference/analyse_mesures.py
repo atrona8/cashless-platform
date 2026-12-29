@@ -7,8 +7,8 @@ Analyse des CSV exportés par le banc (format : PROTOCOLE_TERRAIN.md §9). Stdli
 Conventions de lot (colonne « lot ») : préfixe V = bracelets valides, X = hors format,
 K = clones. Les faux rejets ne se comptent que sur les lots V ; sur X et K on attend 100 % de rejet.
 
-Verdict (ADR-39, PROTOCOLE_TERRAIN.md §8) : « recommandé » (p95 ≤ 300 ms, p99 ≤ 500 ms, échecs
-≤ 2 %), « toléré » (p95 ≤ 500 ms, p99 ≤ 800 ms, échecs ≤ 5 %), sinon « refusé ». Un tableau final
+Verdict (ADR-39, SPECIFICATION §15 et ADR-411) : « recommandé » (p95 ≤ 300 ms, échecs ≤ 2 %),
+« toléré » (p95 ≤ 500 ms, échecs ≤ 5 %), sinon « refusé ». Le p99 est affiché, jamais jugé. Un tableau final
 donne le niveau de chaque téléphone. Le verdict porte sur la séquence de paiement (ADR-59) : la
 séquence mesurée sans GET_VERSION, READ_SIG compris. Les p95/p99 de la séquence complète mesurée
 sont donnés à titre d'information.
@@ -26,10 +26,10 @@ STEPS = ["connect", "get_version", "read_header", "pwd_lookup", "pwd_auth", "rea
          "check_crc", "incr_cnt", "read_cnt", "read_sig", "hash"]
 
 # Critères d'ADR-39 (PROTOCOLE_TERRAIN.md §8) : deux niveaux par téléphone.
-# Chaque niveau : p95 total_ms, p99 total_ms, échec au premier essai (lots V).
+# Chaque niveau : p95 total_ms, échec au premier essai (lots V). Aucun p99 (SPECIFICATION §15, ADR-411).
 TIERS = [
-    ("recommandé", {"p95": 300.0, "p99": 500.0, "echec": 0.02}),
-    ("toléré", {"p95": 500.0, "p99": 800.0, "echec": 0.05}),
+    ("recommandé", {"p95": 300.0, "echec": 0.02}),
+    ("toléré", {"p95": 500.0, "echec": 0.05}),
 ]
 REFUSE = "refusé"
 # Critères communs aux deux niveaux (tout écart → refusé).
@@ -81,7 +81,7 @@ def lot_kind(lot: str) -> str:
     return (lot or "?")[:1].upper()
 
 
-def summarize(rows: list[dict], check_p99: bool = True) -> dict:
+def summarize(rows: list[dict]) -> dict:
     valid = [r for r in rows if lot_kind(r["lot"]) == "V"]
     special = [r for r in rows if lot_kind(r["lot"]) in ("X", "K")]
     ok = [r for r in valid if r["outcome"] == "OK"]
@@ -117,7 +117,7 @@ def summarize(rows: list[dict], check_p99: bool = True) -> dict:
     dwell = [v for r in ok if (v := _f(r.get("dwell_ms", ""))) is not None]
     s["dwell_p05"] = percentile(dwell, .05)
     s["doubles"] = double_reads(ok)
-    s["verdict"] = verdict(s, check_p99=check_p99)
+    s["verdict"] = verdict(s)
     return s
 
 
@@ -150,12 +150,10 @@ def is_required(condition: str) -> bool:
     return condition_code(condition) not in INFORMATIVE_CONDITIONS
 
 
-def _tier_failures(s: dict, limits: dict, check_p99: bool) -> list[str]:
+def _tier_failures(s: dict, limits: dict) -> list[str]:
     fails = []
     if s["p95"] is None or s["p95"] > limits["p95"]:
         fails.append("p95")
-    if check_p99 and (s["p99"] is None or s["p99"] > limits["p99"]):
-        fails.append("p99")
     if s["echec_1er"] > limits["echec"]:
         fails.append("échec 1er essai")
     return fails
@@ -168,9 +166,8 @@ def _grey_zone(s: dict) -> bool:
     return n < LONG_GESTES and any(2 * lim["echec"] / 3 <= rate <= 4 * lim["echec"] / 3 for _, lim in TIERS)
 
 
-def verdict(s: dict, check_p99: bool = True) -> str:
-    """« recommandé », « toléré » ou « refusé (motifs) » selon les deux niveaux d'ADR-39.
-    check_p99=False : p99 non jugé (verdict par condition, le p99 se juge sur le téléphone, §8)."""
+def verdict(s: dict) -> str:
+    """« recommandé », « toléré » ou « refusé (motifs) » selon les deux niveaux d'ADR-39."""
     if not s["n_gestes"]:
         if s["special_n"]:      # C10 : lots X/K seuls
             return ("recommandé" if s["special_rejetes"] == s["special_n"]
@@ -189,7 +186,7 @@ def verdict(s: dict, check_p99: bool = True) -> str:
         return REFUSE + " (" + ", ".join(common) + ")"
     last_fails: list[str] = []
     for name, limits in TIERS:
-        last_fails = _tier_failures(s, limits, check_p99)
+        last_fails = _tier_failures(s, limits)
         if not last_fails:
             return name + (" (à confirmer : prolonger à 600 gestes)" if _grey_zone(s) else "")
     return REFUSE + " (" + ", ".join(last_fails) + ")"
@@ -205,28 +202,19 @@ def tier_rank(v: str) -> int:
 
 def phone_verdict(rows: list[dict]) -> tuple[str, list[str]]:
     """Règle unique du §8 : le niveau du téléphone est le plus bas obtenu dans les conditions
-    exigées (toutes sauf les informatives), p95 et échecs jugés par condition, p99 jugé sur
-    l'ensemble des taps des conditions exigées. Renvoie (verdict, conditions limitantes)."""
+    exigées (toutes sauf les informatives), p95 et échecs jugés par condition.
+    Renvoie (verdict, conditions limitantes)."""
     req = [r for r in rows if is_required(r["condition"])]
     by_cond = defaultdict(list)
     for r in req:
         by_cond[condition_code(r["condition"])].append(r)
     worst, limiting = 0, []
     for c, rs in sorted(by_cond.items()):
-        rk = tier_rank(verdict(summarize(rs), check_p99=False))
+        rk = tier_rank(summarize(rs)["verdict"])
         if rk > worst:
             worst, limiting = rk, [c]
         elif rk == worst and rk > 0:
             limiting.append(c)
-    pooled = summarize(req)
-    if pooled["p99"] is not None:
-        p99_rank = next((i for i, (_, lim) in enumerate(TIERS) if pooled["p99"] <= lim["p99"]), len(TIERS))
-    else:
-        p99_rank = len(TIERS)
-    if p99_rank > worst:
-        worst, limiting = p99_rank, ["p99 global"]
-    elif p99_rank == worst and worst > 0:
-        limiting.append("p99 global")
     name = TIERS[worst][0] if worst < len(TIERS) else REFUSE
     return name, limiting
 
@@ -244,8 +232,7 @@ def report(rows: list[dict], by_phone_only: bool = False) -> str:
             "X/K rejetés | doubles | présence p05 | p95/p99 séquence complète | Verdict |")
     out = [head, "|" + "---|" * (head.count("|") - 1)]
     for key in sorted(groups):
-        # Par condition : p99 affiché mais jugé sur le téléphone (§8) ; par téléphone : p99 jugé.
-        s = summarize(groups[key], check_p99=by_phone_only)
+        s = summarize(groups[key])
         lo, hi = s["echec_1er_ic"]
         out.append(
             f"| {key[0]} | {key[1] if len(key) > 1 else 'toutes'} | {s['n_taps']} | {fmt(s['p50'], ' ms')} | "

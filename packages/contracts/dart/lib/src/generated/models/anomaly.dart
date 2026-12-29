@@ -5,6 +5,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'anomaly_kind.dart';
+import 'anomaly_resolution.dart';
 import 'anomaly_status.dart';
 import 'classification.dart';
 import 'timestamp.dart';
@@ -29,6 +30,8 @@ class Anomaly {
     required this.deviceId,
     required this.transactionId,
     required this.classifiable,
+    this.resolvable,
+    this.resolution,
     this.classification,
   });
 
@@ -54,6 +57,10 @@ class Anomaly {
 
   /// Vrai si le type admet un classement sans écriture au grand livre.
   final bool classifiable;
+
+  /// Vrai si la résolution à deux personnes (`requestAnomalyResolution`) l'admet.
+  final bool? resolvable;
+  final AnomalyResolution? resolution;
   final Classification? classification;
 
   Map<String, Object?> toJson() => _$AnomalyToJson(this);

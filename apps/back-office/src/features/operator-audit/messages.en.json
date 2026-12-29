@@ -41,6 +41,7 @@
   "action.CASHIER_UNLOCKED": "Cashier unlocked",
   "action.VENDOR_ACTIVATED": "Vendor activated",
   "action.VENDOR_PIN_CHANGED": "Vendor PIN changed",
+  "action.VENDOR_POS_ACCESS_CHANGED": "Vendor points of sale changed",
   "action.VENDOR_UNLOCKED": "Vendor unlocked",
   "action.APPROVAL_TOKEN_ISSUED": "Approval token issued"
 }

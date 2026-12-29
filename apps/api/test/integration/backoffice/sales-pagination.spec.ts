@@ -151,13 +151,21 @@ describe('pagination des ventes annulées (chemin rapide de status=REVERSED)', (
     await withOwner(async (db) => {
       fx = await seedSales(db, w, { count: 40, rich: true });
       // Annulations supplémentaires (la vente n = 7 l'est déjà) : 8 annulées en tout, dont des égalités d'instant.
+      // 0163 (ADR-447) : chaque annulation porte l'inverse exact des lignes de sa vente.
       await db.query(
-        `INSERT INTO journal_transaction (id, operator_id, ledger_id, event_id, type, idempotency_key,
-                request_hash, occurred_at, recorded_at, source, device_id, reverses_id)
-         SELECT gen_random_uuid(), operator_id, ledger_id, event_id, 'REVERSAL', 'rev2:' || id::text, 'h',
-                occurred_at + interval '1 minute', now(), 'ONLINE', device_id, id
-           FROM journal_transaction
-          WHERE id = ANY($1::uuid[])`,
+        `WITH r AS (
+           INSERT INTO journal_transaction (id, operator_id, ledger_id, event_id, type,
+                  idempotency_key, request_hash, occurred_at, recorded_at, source, device_id,
+                  reverses_id)
+           SELECT gen_random_uuid(), operator_id, ledger_id, event_id, 'REVERSAL',
+                  'rev2:' || id::text, 'h', occurred_at + interval '1 minute', now(), 'ONLINE',
+                  device_id, id
+             FROM journal_transaction
+            WHERE id = ANY($1::uuid[])
+           RETURNING id, reverses_id)
+         INSERT INTO posting (operator_id, ledger_id, transaction_id, line_no, account_id, amount)
+         SELECT p.operator_id, p.ledger_id, r.id, p.line_no, p.account_id, -p.amount
+           FROM r JOIN posting p ON p.transaction_id = r.reverses_id`,
         [
           [
             fx.sales[1],

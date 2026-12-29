@@ -6,8 +6,8 @@
 // base) fournit le canal WhatsApp ; faux hors production par défaut, réel refusé en production sans essai consigné.
 import { Module } from '@nestjs/common';
 import { MailModule } from '../operator-settings/mail/mail.module';
-import { FakeSmsSender } from '../operator-settings/sms/fake-sms-sender';
-import { SMS_SENDER } from '../operator-settings/sms/sms-sender.port';
+import { FakePlatformSmsSender, FakeSmsSender } from '../operator-settings/sms/fake-sms-sender';
+import { PLATFORM_SMS_SENDER, SMS_SENDER } from '../operator-settings/sms/sms-sender.port';
 import { SmsVault } from '../operator-settings/sms/sms-vault';
 import { SmtpVault } from '../operator-settings/smtp-vault';
 import { DeliveriesRepository } from './deliveries.repository';
@@ -21,6 +21,7 @@ import { NotificationDispatchWorker } from './notification-dispatch.worker';
     SmtpVault,
     SmsVault,
     { provide: SMS_SENDER, useClass: FakeSmsSender },
+    { provide: PLATFORM_SMS_SENDER, useClass: FakePlatformSmsSender },
     NotificationDispatchWorker,
   ],
 })
