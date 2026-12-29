@@ -91,6 +91,8 @@ echo "délais de garde rétablis : $(docker exec "$CONTENEUR" psql -U postgres -
 docker exec "$CONTENEUR" sh -c 'touch /var/lib/postgresql/data/horloge-reelle \
   && echo +0 > /horloge/decalage.tmp && mv /horloge/decalage.tmp /horloge/decalage'
 echo "heure de la base : $(docker exec "$CONTENEUR" psql -U postgres -d cashless_demo -Atc 'select clock_timestamp()')"
+docker exec -i "$CONTENEUR" psql -U postgres -d cashless_demo -v ON_ERROR_STOP=1 -q \
+  < tools/activite-simulee/comptes-demo.sql || statut=1
 docker exec -i "$CONTENEUR" psql -U postgres -d cashless_demo -v ON_ERROR_STOP=1 -qAt -F' | ' \
   < tools/activite-simulee/controles.sql || statut=1
 exit "$statut"

@@ -13,6 +13,9 @@ règle de la dernière section ; sinon le script échoue. Le contrôle n'est pas
 comparaison part d'un commit fixe, donc tout changement postérieur à la mission ferait échouer ce test, et la CI n'a pas
 toujours l'historique nécessaire.
 
+**État au 29/12/2026** : le porteur déclare les fichiers P1 relus par une personne (réponse donnée avant la fusion de la PR #89).
+P2, P3 et P4 : non confirmés.
+
 ## P1 : irréversible et écritures au grand livre
 
 | Fichiers | Point sensible, question à se poser |

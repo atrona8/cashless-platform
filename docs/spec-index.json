@@ -3375,7 +3375,7 @@
   {
     "mission": "alignement-spec-01MAR4RK",
     "titre_cas_usage": "Alignement du code sur la SPEC (mission AL)",
-    "statut": "acceptée et consolidée sur feat/alignement-spec le 29/12/2026 (squash c3ddc118e, 23 lots), pas encore dans main",
+    "statut": "mergée dans main le 29/12/2026 (PR #89, 10684d361) ; acceptée, consolidée (squash c3ddc118e, 23 lots), revue post-fusion PASS WITH NOTES",
     "user_stories": [
       {
         "titre": "Solder un écart pour pouvoir clore",

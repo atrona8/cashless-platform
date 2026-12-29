@@ -2663,7 +2663,7 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 > (ADR-442) ; puis lot WP22, annulation exacte (ADR-447), et lot WP23, écriture de versement liée à son ordre (ADR-448), soit 23 lots
 > au total. Écart accepté : OP-N414 (garde du profil de législation, ADR-443, WP06).
 > **Clôture (29/12/2026)** : points laissés OP-N415 à OP-N435 (`docs/POINTS_OUVERTS.md` §21). Héritiers : mission FE (OP-N421 et ses
-> compléments) ; mission du contrat v3 (OP-N430, retrait d'un événement accepté ; OP-N431) ; mission de la passerelle V2 (OP-N415,
+> compléments) ; mission du contrat v3 (OP-N430, **bloque la production** (porteur, 29/12/2026), retrait d'un événement accepté ; OP-N431) ; mission de la passerelle V2 (OP-N415,
 > habilitations OP-N426, refus non réglables OP-N424) ; mission HE (**OP-N434, bloque la production**, avec OP-N133 ; OP-N429 et la
 > limite de débit ; OP-N432) ; mission du fournisseur SMS réel (OP-N428). Sans mission désignée, au porteur : OP-N416, OP-N418,
 > OP-N419, OP-N422 à OP-N427, OP-N433 ; consignes d'exploitation : `docs/passation-AL/exploitation-et-deploiement.md` (OP-N423).
@@ -2677,7 +2677,8 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 - [x] spec-kitty next --agent claude --mission alignement-spec-01MAR4RK (23 lots approuvés le 29/12/2026)
 - [x] /spec-kitty.review --mission alignement-spec-01MAR4RK (23 lots approuvés le 29/12/2026)
 - [x] /spec-kitty.accept --mission alignement-spec-01MAR4RK (29/12/2026, `e6638eca7`)
-- [x] spec-kitty consolidate --mission alignement-spec-01MAR4RK (29/12/2026, squash `c3ddc118e`, local, sans push)
+- [x] spec-kitty consolidate --mission alignement-spec-01MAR4RK (29/12/2026, squash `c3ddc118e`)
+- [x] Fusion dans `main` par la PR #89 (29/12/2026, `10684d361`)
 
 ## Mission PE — Pertes « Autre » : rapprochement préalable et annulation à deux (écrite le 23/12/2026)
 
@@ -2884,7 +2885,7 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 
 > Besoin : aujourd'hui la base vérifie l'équilibre et certains types, pas les comptes admis pour chaque type. Une API compromise peut
 > donc déplacer de l'argent, sans seconde personne, sous un type mal formé (OP-N421, prouvé pendant la mission AL).
-> Dépend de : AL (annulations, ADR-447 ; versements, ADR-448). OP-N421 bloque la production, à confirmer par le porteur.
+> Dépend de : AL (annulations, ADR-447 ; versements, ADR-448). OP-N421 bloque la production (porteur, 29/12/2026).
 >
 > **Hérité d'AL** : le test qui fige la liste des types sans contrôle de forme ; elle DOIT finir vide, ou chaque exception être acceptée par
 > le porteur. Aussi à fermer (OP-N421) : les clés

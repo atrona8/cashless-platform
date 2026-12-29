@@ -277,7 +277,7 @@
       "spec_index_a_jour": true
     },
     "alignement-spec-01MAR4RK": {
-      "statut": "acceptée et consolidée sur feat/alignement-spec le 29/12/2026 (squash c3ddc118e, 23 lots), pas encore dans main",
+      "statut": "mergée dans main le 29/12/2026 (PR #89, 10684d361) ; acceptée, consolidée (squash c3ddc118e, 23 lots), revue post-fusion PASS WITH NOTES",
       "verifie_le": "2026-12-29T10:12:01Z",
       "addendum_plan_applique": true,
       "addendum_review_applique": true,
