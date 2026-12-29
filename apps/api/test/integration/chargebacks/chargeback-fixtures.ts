@@ -14,6 +14,7 @@ import type { TestCustomer } from '../../support/fake-customer';
 import type { TestPerson } from '../../support/fake-idp';
 import { ownerRows } from '../../support/media-fixtures';
 import type { TerminalResponse } from '../../support/test-terminal';
+import { asOperator, seedPos } from '../vendors/vendor-fixtures';
 import { WebhookWorld, closeBacklog } from '../webhooks/webhook-fixtures';
 import { withoutManualGuard } from '../../support/manual-entry';
 
@@ -150,6 +151,34 @@ export class ChargebackWorld {
           this.cw.w.operatorAdminA.userId,
           this.cw.w.organizerAdminA.userId,
         ],
+      );
+    });
+  }
+
+  /** Commerçant de l'événement A qui encaisse les ventes de `purchase` (rend sa participation). */
+  merchant(): Promise<string> {
+    return withOwner(async (db) => {
+      const pos = await seedPos(db, { operatorId: this.p.op, eventId: this.p.ev.eventId });
+      await asOperator(db, this.p.op, () =>
+        db.query('SELECT open_participation_account($1)', [pos.participationId]),
+      );
+      return pos.participationId;
+    });
+  }
+
+  /**
+   * Vente réelle de `amount`, pour les essais de concurrence : verrous pris dans l'ordre du produit.
+   * `spend` ne convient pas en parallèle : son montage (`ALTER TABLE` avant le solde) verrouille
+   * tout le journal et s'interbloque avec l'écriture d'en face, ce que l'application ne fait jamais.
+   */
+  async purchase(walletId: string, participationId: string, amount: number): Promise<void> {
+    await withOwner(async (db) => {
+      await db.query(`SELECT set_config('app.operator_id', $1, false)`, [this.p.op]);
+      await db.query(
+        `SELECT post_transaction($1, 'PURCHASE', $2, clock_timestamp(), 'ONLINE', jsonb_build_array(
+           jsonb_build_object('account_id', (SELECT id FROM account WHERE wallet_id = $3 AND purpose = 'WALLET_PAID'), 'amount', $4::bigint),
+           jsonb_build_object('account_id', (SELECT id FROM account WHERE participation_id = $5 AND purpose = 'MERCHANT'), 'amount', -$4::bigint)))`,
+        [this.p.ev.ledgerId, `test-purchase:${randomUUID()}`, walletId, amount, participationId],
       );
     });
   }

@@ -50,6 +50,7 @@ describe('contestations concurrentes', () => {
   });
 
   it('contestation pendant que le portefeuille dépense son solde payé : pas d’interblocage, blocage cohérent avec l’ordre', async () => {
+    const merchant = await c.merchant();
     for (let round = 0; round < 12; round += 1) {
       const t = await c.credited({ amount: 10_000 });
       const dispute = c.disputeId();
@@ -58,7 +59,7 @@ describe('contestations concurrentes', () => {
       // refuse (pas de découvert). C'est le seul refus admis pour la dépense.
       const [out, spent] = await Promise.all([
         c.handle(t.row, c.notification(t.row, dispute, amount)),
-        c.spend(t.walletId, 5_000).then(
+        c.purchase(t.walletId, merchant, 5_000).then(
           () => true,
           (e: Error) => {
             if (!/Solde interdit/.test(e.message)) throw e;
