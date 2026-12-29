@@ -114,12 +114,14 @@ Le festivalier qui a un compte reçoit un message WhatsApp ou SMS, et voit l'op�
 | FR-011 | La base refuse par elle-même toute annulation d'une recharge en espèces qui ne respecte pas FR-004, FR-006, FR-007 et FR-010, quelle que soit la voie d'écriture. | Approved |
 | FR-012 | La recharge annulée ne compte plus dans le plafond mensuel du portefeuille, l'assiette des frais du partenaire, les totaux de recharges des écrans, ni les relevés de recharges nettes. | Approved |
 | FR-013 | Un comptage antérieur à l'opération est périmé ; la caisse ne se ferme pas sans nouveau comptage. | Approved |
-| FR-014 | Le festivalier dont le portefeuille a un compte au téléphone vérifié reçoit un seul message, par WhatsApp ou à défaut par SMS ; un échec d'envoi n'annule jamais l'opération. | Approved |
+| FR-014 | Le festivalier dont le portefeuille a un compte au téléphone vérifié reçoit un seul message, par WhatsApp ou à défaut par SMS, renvoyé si l'issue de l'envoi est inconnue (doublon rare accepté) ; un échec d'envoi n'annule jamais l'opération. | Approved |
 | FR-015 | Le message ne contient ni solde, ni nom, ni lien ; il porte l'événement, l'ancien montant et le nouveau, ou « annulée ». | Approved |
 | FR-016 | L'historique du festivalier montre la recharge erronée, son annulation et la bonne recharge, liées entre elles. | Approved |
 | FR-017 | Chaque opération est tracée au journal d'audit : caissier, superviseur, terminal, session, ancienne et nouvelle recharge, montants, motif ; chaque refus d'un superviseur aussi. | Approved |
 | FR-018 | Un superviseur et l'administrateur de l'organisateur peuvent voir la liste des corrections d'un événement, par caissier et par superviseur. | Approved |
 | FR-019 | Le caissier choisit un motif dans une liste fermée : montant mal saisi, mauvais bracelet, argent non reçu. | Approved |
+| FR-020 | Dans tous les cas, le compte rattaché au portefeuille reçoit une notification dans l'application : liste, nombre de non lues, marquage comme lue (porteur, 29/12/2026). | Approved |
+| FR-021 | Une alerte au texte général part aussi vers les téléphones enregistrés du compte ; elle est éteinte tant qu'aucune clé de fournisseur n'est posée (porteur, 29/12/2026). | Approved |
 
 ### Non-Functional Requirements
 

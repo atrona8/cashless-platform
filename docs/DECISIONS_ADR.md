@@ -446,6 +446,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-473 | Règles d'argent du versement quotidien | Acceptée, décision du porteur du 29/12/2026 ; à coder |
 | ADR-474 | Vocabulaire : « prestataire » devient « partenaire » | Acceptée, décision du porteur, reprise de la PR #86 le 29/12/2026 ; écrans et contrat à faire |
 | ADR-475 | Correction ou annulation d'une recharge en espèces, à deux personnes ; modifie ADR-447, exécute ADR-471 | Acceptée, décision du porteur du 29/12/2026 ; à coder (mission RE) |
+| ADR-476 | Notification et alerte dans l'application du festivalier après une correction ; complète ADR-475 | Acceptée, décision du porteur du 29/12/2026 ; à coder (mission RE) |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -8497,3 +8498,18 @@ admise par la base (ADR-419, OP-N379) ; argent reçu après une perte (OP-N384) 
 - **Options écartées.** Annuler d'abord, recharger ensuite (refusé dès que des frais ou un achat ont été pris) ; variable de session pour lever le plafond (l'application pourrait la poser elle-même) ; ajustement par différence (`ADJUSTMENT` est borné à des cas fermés, ADR-433, et l'historique serait moins lisible) ; demande au back-office avec seconde approbation (le festivalier attend).
 - **Avant la fusion** : relecture par une personne des fichiers qui touchent l'argent et les droits de la base.
 - **Références.** SPEC §11.2 ; ADR-362, ADR-421, ADR-447, ADR-471 ; OP-N430, OP-N452, OP-N454 à OP-N456.
+
+## ADR-476 — Notification et alerte dans l'application du festivalier après une correction
+
+- **Statut** : Acceptée, décision du porteur du 29/12/2026. Complète l'ADR-475 (point 5). À coder (mission RE). SPEC §13.5.
+- **Contexte.** Le serveur ne notifie le festivalier que par WhatsApp ou SMS. Si le fournisseur ne répond pas, on ne sait pas si le message est parti.
+- **Décision.**
+  1. **Dans tous les cas**, une ligne est écrite dans la liste de notifications du compte, dans la même transaction que la correction.
+  2. **Une alerte** part en plus vers les téléphones enregistrés (Firebase, qui sert Android et Apple). Texte général : ni montant, ni événement, ni nom, car il passe par un tiers.
+  3. **WhatsApp ou SMS** reste envoyé. Issue inconnue : renvoi, 5 essais au plus. Un doublon rare est accepté ; « un seul message » se lit « un seul, sauf panne ».
+  4. **Échec définitif** : ligne d'alerte technique, état gardé 30 jours, sans numéro ni jeton. Aucun écran.
+  5. **Contrat** : `listMyNotifications`, `getMyNotificationUnreadCount`, `markMyNotificationRead`, `registerMyPushToken`, `deleteMyPushToken`, et le champ facultatif `corrects_id` de l'historique. Rien n'est retiré.
+- **Production.** Sans clés Firebase, l'alerte est éteinte et la liste marche. Un envoi simulé fait refuser le démarrage de production.
+- **Risque.** Un fournisseur de plus reçoit un identifiant de téléphone et sait que l'application y est installée ; à présenter au juriste.
+- **Condition de levée** (OP-N457) : comptes Firebase et Apple du porteur, essai réel consigné, durée de conservation validée.
+- **Références.** SPEC §13.5 ; ADR-335, ADR-475 ; OP-N312, OP-N455, OP-N457.

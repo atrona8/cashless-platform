@@ -92,5 +92,5 @@ Gardes selon le diff : `tests_execute_grants.sql`, `tests_definer_search_path.sq
     `DEBIT_AUTHORITY_EDGE` et `STALE_AUTHORITY_EPOCH` ; `503` si l'identité est indisponible. Bonne recharge avant l'annulation.
   - WP04 : à prouver, non joués par la relecture de WP02 : correction contre `begin_cash_close`, contre un changement de statut de
     l'événement et contre le passage de l'autorité de débit ; plafond mensuel.
-  - WP05 : l'historique a `reverses_id` et `reversed_by_id`, mais aucun champ ne lie la bonne recharge à la mauvaise. Ne rien ajouter au
-    contrat : question posée au porteur.
+  - WP05 : l'historique a `reverses_id` et `reversed_by_id`, mais aucun champ ne lie la bonne recharge à la mauvaise. Accepté par
+    le porteur le 29/12/2026 : `corrects_id`, facultatif, ajouté par WP06 (ADR-476), pas par WP05.

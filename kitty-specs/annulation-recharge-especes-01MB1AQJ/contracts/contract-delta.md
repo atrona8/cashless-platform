@@ -17,3 +17,12 @@ Rien n'est retiré ni modifié. Un terminal ou une application qui ignore ces aj
 ## 3. Liste des opérations validables sur place
 
 `correctDeskTopup` s'ajoute aux cinq valeurs acceptées lors de l'émission du jeton d'un superviseur.
+
+## 4. Ajouts du 29/12/2026 au soir (décision du porteur, ADR-476 ; WP06)
+
+- **`WalletMovement.corrects_id`** : facultatif, identifiant de la recharge erronée, sur la bonne recharge seulement ; `null` ailleurs.
+- **Notifications du festivalier**, rôle `CUSTOMER`, ses lignes seulement, modèle `/staff/me/notifications` :
+  `listMyNotifications` `GET /me/notifications`, `getMyNotificationUnreadCount` `GET /me/notifications/unread-count`,
+  `markMyNotificationRead` `POST /me/notifications/{notification_id}/read`.
+- **Alerte** : `registerMyPushToken` `PUT /me/push-tokens/{installation_id}` (`platform` `ANDROID` ou `IOS`, `token`),
+  `deleteMyPushToken` `DELETE /me/push-tokens/{installation_id}`. Découlent du choix « liste et alerte ». Aucune réponse ne rend le jeton.

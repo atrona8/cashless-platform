@@ -489,6 +489,10 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 
 Écrites dans `docs/SPECIFICATION.md` §18 et `docs/DECISIONS_ADR.md` (ADR-456 à 470) : annulation d'un événement (mission AE), pays et devises, règles du festivalier (aucun transfert de solde, aucune règle sur les mineurs), solde visible et code imprimé facultatif sur les lots `VIP` et `STAFF`, versements au choix de l'organisateur et droit de place payé d'avance, pourboires et bonus de recharge (mission BP, après la mission v3), espèces au guichet, numéro de pièce complet chiffré, parc de terminaux (mission TP), commandes de bracelets (mission BC), personnel et double validation, pilote avec un partenaire tiers, compte de cantonnement. Points ouverts : OP-N436 à OP-N453 (contradictions avec les règles en vigueur à trancher avant tout code, SPEC §18). Décisions du 29/12/2026 : correction ou annulation d'une recharge en espèces à deux personnes, caisse encore ouverte et bracelet relu, avec message WhatsApp ou SMS au festivalier qui a un compte (mission RE, ADR-471), versement quotidien dès le pilote (mission VQ, ADR-472), autre devise reportée après la V1.
 
+**Correction d'une recharge en espèces (mission RE, 29/12/2026 ; ADR-475, ADR-476).** Corriger ou annuler au guichet, à deux personnes. Le festivalier qui a un compte est prévenu dans tous les cas dans l'application (liste, et alerte sur le téléphone une fois les clés Firebase et Apple posées, OP-N457), et par WhatsApp ou SMS. Limite de la preuve du superviseur : OP-N456.
+
+**Pertes « Autre » (mission PE, 29/12/2026).** Les achats jamais reçus d'une même caisse et d'un même moyen passent en perte par une seule demande, validée à deux personnes ; une perte confirmée s'annule à deux si l'argent arrive (ADR-427, OP-N384, OP-N386).
+
 ## 3. Hors périmètre (V1)
 
 - Caisses tierces : intentions de paiement, `PAIRED_TPE`, webhooks sortants, SDK de lecture (V2, ADR-43). (§1.3)

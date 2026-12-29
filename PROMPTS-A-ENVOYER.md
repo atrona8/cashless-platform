@@ -2683,7 +2683,9 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 ## Mission PE — Pertes « Autre » : rapprochement préalable et annulation à deux (écrite le 23/12/2026)
 
 > Dépend de : AL (ordre du porteur du 24/12/2026 : MU, AL, PE, puis collaborateur). À livrer avant le premier événement `PLATFORM` réel.
-> Le contrat d'API gagnerait sans doute une action d'annulation : liste soumise au porteur avant le code.
+> **Décisions du porteur du 29/12/2026** : (1) PE suit RE ; (2) plusieurs achats jamais reçus dans la même caisse et le même moyen passent en
+> perte par **une seule demande groupée**, validée à deux, sous le plafond d'ADR-426 ; (3) ajouts au contrat autorisés s'ils sont ignorables par
+> les applications actuelles et strictement nécessaires, sans retrait ni droit élargi ; liste exacte présentée avant toute fusion.
 >
 > **Fichiers d'argent à faire relire par une personne** : `other_payment_loss_room`, action `OTHER_PAYMENT_LOSS`, migration.
 
@@ -2975,6 +2977,8 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 > plus petite, puis annulation de la mauvaise, en une opération) ou **annuler** en entier ; refus si le solde ne suffit pas ; caisse
 > encore ouverte, même terminal, bracelet relu ; message WhatsApp ou SMS au festivalier qui a un compte (premier envoi aux
 > festivaliers) ; espèces seulement.
+> **Ajout du porteur le 29/12/2026 (soir), ADR-476** : dans tous les cas, notification dans une liste de l'application et alerte sur le
+> téléphone (éteinte sans clés Firebase et Apple, OP-N457) ; renvoi si l'issue d'un envoi est inconnue ; champ `corrects_id` de l'historique.
 
 - [x] /spec-kitty.specify (29/12/2026, `annulation-recharge-especes-01MB1AQJ`, `056b0e6ac`) Recharge en espèces saisie par erreur : le caissier demande, un superviseur valide sur place, le festivalier est prévenu, écriture inverse exacte (SPEC §18.5 ; ADR-471 ; OP-N430, OP-N452)
 - [x] /spec-kitty.plan (29/12/2026 ; ajouts au contrat acceptés par le porteur le même jour) Écrire d'abord dans la SPEC : solde déjà dépensé, session de caisse fermée, frais d'activation et caution prélevés ; étendre la liste fermée de l'ADR-447 en base ; relecture par une personne

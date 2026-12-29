@@ -7,6 +7,9 @@ dependencies:
 requirement_refs:
 - FR-014
 - FR-015
+- FR-016
+- FR-020
+- FR-021
 - NFR-004
 - NFR-005
 - C-005
@@ -92,6 +95,20 @@ LC_ALL=C LANG=C spec-kitty agent action implement WP06 --agent claude --mission 
 
 - L'exploitant voit un échec par le suivi déjà en place pour les envois au personnel ; sinon signale-le. Envois simulés refusés au démarrage
   de production : étends le test. `SERVICES-EXTERNES.md` : modèle Meta à faire accepter, texte proposé. **Aucun envoi réel.**
+
+## Ajout du 29/12/2026 : liste et alerte dans l'application (ADR-476, FR-020, FR-021)
+
+- **Contrat** : `contract-delta.md` §4, rien d'autre. Types, stabilité, `mission-re-strip`, `roles.json`, référence d'API, cas d'isolement et de
+  rôles comme en WP03. `corrects_id` lu dans `cash_topup_correction` par `me.service.ts`.
+- **Liste** : écrite dans la transaction de la correction, pour tout portefeuille rattaché à un compte. Données structurées, texte composé à
+  la lecture dans les cinq langues (`Accept-Language`). Aucune ligne d'un autre compte ; purge à 12 mois.
+- **Jeton d'un téléphone** : un seul compte à la fois, retiré à la demande, à la fermeture du compte, et si le fournisseur le dit périmé.
+  Jamais rendu, journalisé ni mis dans l'audit. Nombre de téléphones par compte borné.
+- **Alerte** : port et adaptateur Firebase (HTTP v1, sans dépendance nouvelle), clés en variables d'environnement. Sans clés : éteinte.
+  Envoi simulé refusé au démarrage de production, avec test. Texte général, sans montant, événement ni nom. Aucun envoi réel.
+- **Envoi incertain** : renvoi, 5 essais au plus, doublon accepté. Échec définitif : ligne d'alerte dans les journaux, sans numéro ni jeton.
+- **Fichiers** : `0167_customer_notification.sql`, `packages/contracts/**`, `tools/contract-stability/**`, `apps/api/src/customer-app/**`
+  (retouches hors carte prévues). `consignation.spec.ts` : OP-N457.
 
 ## Definition of Done
 

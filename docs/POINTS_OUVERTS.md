@@ -424,6 +424,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N454 | **Achat « Autre » sans voie de correction** : aucune opération de l'API ne permet de corriger ou d'annuler une saisie fausse (hors de la mission RE, ADR-475) | Non | Non (à confirmer par le porteur) | Porteur du projet |
 | OP-N455 | **Langue du festivalier inconnue** : le message de correction part en français ; l'envoi WhatsApp réel attend un modèle accepté par Meta (ADR-475) | Non | Non (à confirmer par le porteur) | Porteur du projet |
 | OP-N456 | **Preuve du superviseur** : son PIN est vérifié hors de la base ; une API entièrement compromise pourrait fabriquer une validation de correction (ADR-475, comme ADR-362) | Non | Non (limite acceptée et consignée, porteur, 29/12/2026) | Porteur du projet (décidé le 29/12/2026) |
+| OP-N457 | **Alerte sur le téléphone du festivalier** : aucun compte Firebase ni Apple, aucun essai réel ; alerte éteinte sans clés, la liste dans l'application marche (ADR-476). Durée de conservation des notifications (12 mois) provisoire | Oui | Non (la liste, WhatsApp ou le SMS préviennent déjà) | Porteur du projet (clés) ; juriste (durée, transfert à un tiers) |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -5543,7 +5544,7 @@ deux temps : la recharge saisie par erreur (mission RE), puis le retrait d'un é
 
 ## 23. Mission RE, correction d'une recharge en espèces : consignation du 29 décembre 2026
 
-Règles écrites avant le code (SPEC 1.10, §11.2 ; ADR-475). OP-N452 et la première moitié d'OP-N430 seront **levées par RE, à la
+Règles écrites avant le code (SPEC 1.10, §11.2, §13.5 ; ADR-475, ADR-476). OP-N452 et la première moitié d'OP-N430 seront **levées par RE, à la
 fusion** : elles restent ouvertes d'ici là, et la base refuse toujours d'annuler une recharge en espèces.
 
 - **OP-N454, achat « Autre ».** La mission RE ne corrige que les espèces (décision du porteur). Une saisie fausse d'un achat
@@ -5562,3 +5563,6 @@ fusion** : elles restent ouvertes d'ici là, et la base refuse toujours d'annule
   *Condition de levée (proposée, à confirmer par le porteur)* : preuve de l'action signée par le serveur d'identité (comme
   pour l'ADR-362, OP-N335). *Mission* : à fixer par le porteur. **Ne bloque pas la production** : limite acceptée et consignée
   par le porteur le 29/12/2026.
+- **OP-N457, alerte sur le téléphone.** Décidée par le porteur le 29/12/2026 (ADR-476). L'envoi réel attend ses comptes
+  Firebase et Apple. *Risque* : un festivalier qui n'ouvre pas l'application n'est prévenu que par WhatsApp ou SMS.
+  *Condition de levée* : clés posées hors du dépôt, essai réel consigné, avis du juriste sur la durée et le transfert.

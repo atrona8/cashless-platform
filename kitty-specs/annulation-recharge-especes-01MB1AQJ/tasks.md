@@ -135,7 +135,7 @@ T020 Historique du festivalier (WP05)
 **Goal**: Le festivalier qui a un compte reçoit un seul message ; un échec d'envoi ne touche jamais l'argent.
 **Independent Test**: critères de la Definition of Done du prompt.
 **Prompt**: `tasks/WP06-message-festivalier.md`
-**Requirement Refs**: FR-014, FR-015, NFR-004, NFR-005, C-005
+**Requirement Refs**: FR-014, FR-015, FR-016, FR-020, FR-021, NFR-004, NFR-005, C-005
 
 ### Included Subtasks
 
