@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "mission_slug": "annulation-recharge-especes-01MB1AQJ",
+  "mission_id": "01MB1AQJH03H83RCWDXE5ZTJE6",
+  "mission_branch": "kitty/mission-annulation-recharge-especes-01MB1AQJ",
+  "target_branch": "feat/annulation-recharge-especes",
+  "lanes": [
+    {
+      "lane_id": "lane-planning",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "docs/DECISIONS_ADR.md",
+        "docs/POINTS_OUVERTS.md",
+        "docs/SPECIFICATION.md"
+      ],
+      "predicted_surfaces": [
+        "planning"
+      ],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-a",
+      "wp_ids": [
+        "WP02"
+      ],
+      "write_scope": [
+        "apps/api/test/integration/invariants-cloture/consignation.spec.ts",
+        "packages/ledger-sql/migrations/0165_cash_topup_correction.sql",
+        "packages/ledger-sql/post-roles.sql",
+        "packages/ledger-sql/tests/tests_re_cash_correction.sql",
+        "packages/ledger-sql/tests/tests_re_wallet_limits.sql"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [
+        "lane-planning"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-b",
+      "wp_ids": [
+        "WP03"
+      ],
+      "write_scope": [
+        "apps/api/test/integration/end-to-end/backoffice-isolation.spec.ts",
+        "apps/api/test/integration/end-to-end/configuration-isolation.spec.ts",
+        "apps/api/test/integration/end-to-end/media-isolation.spec.ts",
+        "apps/api/test/support/mission-re-operations.ts",
+        "docs/07-api-reference.md",
+        "packages/contracts/generated/**",
+        "packages/contracts/openapi.yaml"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-planning"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-c",
+      "wp_ids": [
+        "WP04"
+      ],
+      "write_scope": [
+        "apps/api/src/approval/issue/approval-binding.ts",
+        "apps/api/src/topups/correction/**",
+        "apps/api/test/integration/topups/desk-correction-concurrency.spec.ts",
+        "apps/api/test/integration/topups/desk-correction.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-b"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-d",
+      "wp_ids": [
+        "WP05"
+      ],
+      "write_scope": [
+        "apps/api/src/closing/calculators/operator-fee.ts",
+        "apps/api/src/customer-app/me.service.ts",
+        "apps/api/src/event-charts/event-charts.sql.ts",
+        "apps/api/src/operator-console/operator-console.sql.ts",
+        "apps/api/src/statements/statement-categories.ts",
+        "apps/api/test/integration/topups/corrected-topup-reports.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-f",
+      "wp_ids": [
+        "WP07"
+      ],
+      "write_scope": [
+        "apps/api/src/topups/cash-corrections-list/**",
+        "apps/api/test/integration/topups/corrections-list.spec.ts",
+        "apps/back-office/src/features/cash-topup-corrections/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-b"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-e",
+      "wp_ids": [
+        "WP06"
+      ],
+      "write_scope": [
+        "apps/api/src/notifier/**",
+        "apps/api/src/whatsapp/whatsapp-notification-sender.ts",
+        "apps/api/test/integration/notifier/customer-message.spec.ts",
+        "docs/SERVICES-EXTERNES.md",
+        "packages/ledger-sql/migrations/0166_customer_message.sql",
+        "packages/ledger-sql/tests/tests_re_customer_message.sql"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a",
+        "lane-c"
+      ],
+      "parallel_group": 3
+    },
+    {
+      "lane_id": "lane-g",
+      "wp_ids": [
+        "WP08"
+      ],
+      "write_scope": [
+        "apps/api/test/integration/end-to-end/cash-correction-journey.spec.ts",
+        "docs/passation-RE/note-equipes-applications.md",
+        "docs/passation-RE/preuves.md",
+        "docs/passation-RE/relecture-humaine.md"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [
+        "lane-c",
+        "lane-d",
+        "lane-e",
+        "lane-f",
+        "lane-planning"
+      ],
+      "parallel_group": 4
+    }
+  ],
+  "computed_at": "2026-12-29T16:57:58.579711+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [
+    "WP01"
+  ],
+  "planning_commit_sha": "8a618804d5207bc948b221a562e0fa3c3255704c"
+}
