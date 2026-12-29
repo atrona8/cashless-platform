@@ -117,3 +117,16 @@ Gardes selon le diff : `tests_execute_grants.sql`, `tests_definer_search_path.sq
   - 50 demandes au même instant : attente du pool (10 connexions, 3 s), commune à `createDeskTopup` (2,2 s) ; la correction (4,1 s) l'atteint avant.
   - NFR-001 : p95 à mesurer poste au calme ; l'assertion < 1 s peut rougir en CI.
   - Relecture par une personne : `desk-correction.service.ts`, `correction-refusal.filter.ts`, `approval-binding.ts`, `0165_cash_topup_correction.sql`.
+- 29/12/2026 (relecture de WP06, approuvé après correction) :
+  - Corrigé : un téléphone retiré pendant une correction la faisait échouer (`500`) ; test `customer-push.spec.ts`. Issue tardive d'un canal
+    abandonné ignorée. La lane e contient la lane f ; les rôles du back-office y sont régénérés.
+  - Ne jamais jouer Jest et pgTAP en même temps sur la même base : interblocages (`40P01`) sans rapport avec le code.
+- À consigner par WP08 :
+  - Bail de 2 minutes pour un lot traité en série : double envoi possible avec deux instances et un fournisseur lent (doublon rare accepté).
+  - Aucune fermeture de compte n'existe (ADR-453) : l'annulation des messages et le retrait des jetons suivent la suppression de
+    `customer_identity` ; un compte sans numéro vérifié n'a pas ce déclencheur. À reprendre par la mission qui code la fermeture.
+  - Alerte : suit le dernier compte connecté sur un téléphone, tous partenaires confondus ; qui connaît le jeton d'autrui peut le prendre
+    (texte général seulement).
+  - Essai Firebase : `push.fcm` bloque le démarrage de production avec des clés tant qu'il n'est pas essayé ; commande d'essai à écrire.
+- Note aux équipes : à la déconnexion, l'application appelle `deleteMyPushToken`.
+- Relecture par une personne : `0166`, `0167`, `post-roles.sql` sections 42 et 43, `my-notifications.service.ts`, `fcm-push-sender.ts`, `config.ts`.
