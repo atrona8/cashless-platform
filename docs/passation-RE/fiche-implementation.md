@@ -94,3 +94,11 @@ Gardes selon le diff : `tests_execute_grants.sql`, `tests_definer_search_path.sq
     l'événement et contre le passage de l'autorité de débit ; plafond mensuel.
   - WP05 : l'historique a `reverses_id` et `reversed_by_id`, mais aucun champ ne lie la bonne recharge à la mauvaise. Accepté par
     le porteur le 29/12/2026 : `corrects_id`, facultatif, ajouté par WP06 (ADR-476), pas par WP05.
+- 29/12/2026 (relecture de WP05, approuvé), à consigner par WP08 dans `docs/POINTS_OUVERTS.md` :
+  - Passerelle (V2) : `edge_replication_page` (`topup_month_paid`) et `desk-topup.service.ts` d'`apps/gateway` comptent encore une recharge
+    annulée ; plafond trop strict en V2, aucun effet en V1.
+  - Recharge en ligne : la console prend le brut payé, les graphiques le net crédité quand le client paie les frais (antérieur à RE).
+  - Question au porteur : un achat « Autre » annulé reste dans l'assiette des frais (SPEC §5.6), alors que la console et les graphiques l'excluent.
+  - À dire au porteur : la console affichait le double des recharges en espèces avant WP05 ; le chiffre affiché change.
+  - Une correction faite après minuit compte la bonne recharge sur le nouveau jour.
+  - `test/support/cash-correction.ts` (WP05) fabrique une correction par la base : à réutiliser.
