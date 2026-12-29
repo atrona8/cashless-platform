@@ -107,3 +107,13 @@ Gardes selon le diff : `tests_execute_grants.sql`, `tests_definer_search_path.sq
   - Si la lecture des noms échoue, l'écran ne propose que « Tous », sans le dire.
   - Constat hors mission, à vérifier : un superviseur rattaché à l'organisateur reçoit 404 sur les demandes d'annulation de vente.
   - Relecture par une personne : `cash-corrections-list.service.ts` (portée, noms du personnel).
+- 29/12/2026 (relecture de WP04, approuvé). **À corriger par WP08**, test d'abord :
+  - `desk-correction.service.ts`, `balance_after` : calculé avant la prise d'une caution encore due, donc trop haut dans ce cas.
+  - `wallet_topup_headroom` (`0165`) : aucun test ne tombe si l'une de ses deux lignes nouvelles saute ; ajouter un pgTAP pour chacune.
+- À consigner par WP08 :
+  - Recharge d'un autre événement du même partenaire : `409` au lieu de `404` ; révèle son existence à qui a déjà l'identifiant et un jeton
+    de superviseur.
+  - Rejouer une correction réussie avec un jeton expiré : `403` et une trace « refusée » trompeuse (garde commune) ; avec un jeton neuf, `201` rejoué.
+  - 50 demandes au même instant : attente du pool (10 connexions, 3 s), commune à `createDeskTopup` (2,2 s) ; la correction (4,1 s) l'atteint avant.
+  - NFR-001 : p95 à mesurer poste au calme ; l'assertion < 1 s peut rougir en CI.
+  - Relecture par une personne : `desk-correction.service.ts`, `correction-refusal.filter.ts`, `approval-binding.ts`, `0165_cash_topup_correction.sql`.
