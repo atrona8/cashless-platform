@@ -80,3 +80,8 @@ Gardes selon le diff : `tests_execute_grants.sql`, `tests_definer_search_path.sq
 --review-feedback-file <fichier>`. Compte rendu de 20 lignes au plus. Un défaut antérieur à RE se consigne, il ne relance pas de cycle.
 
 ## Consignes ajoutées en cours de mission
+
+- 29/12/2026 (relecture de WP01) :
+  - WP04 : `take_deposit` prend une ancienne caution `DUE` après tout `TOPUP_CASH` (SPEC §7.9). La bonne recharge d'une correction ne doit
+    pas la déclencher : test exigé.
+  - WP08 : SPEC §18.11 (actions à deux personnes) à compléter ; OP-N456 à reporter dans `PRD.md` et `PROMPTS-A-ENVOYER.md`.
