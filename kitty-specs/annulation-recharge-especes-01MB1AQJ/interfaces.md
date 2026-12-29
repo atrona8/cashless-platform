@@ -28,6 +28,8 @@ finish_cash_topup_correction(p_correction uuid, p_reversal_tx uuid, p_corrected_
 - `begin` relit tout en base (rien n'est cru sur parole) : recharge `TOPUP_CASH`, pas encore annulée, rattachée à `p_session` ; session
   `OPEN`, de ce caissier et de ce terminal ; bracelet actif du portefeuille ; `approval_token_grant_check(p_jti, 'correctDeskTopup',
   p_act_hash, p_device)` rend le superviseur, distinct du caissier. Jeton consommé dans la même transaction.
+- Statut de l'événement, relu par `begin` : correction en `LIVE` seulement ; annulation totale en `LIVE` ou `CLOSING` ; refus à partir de
+  `RECONCILING` (SPEC §12.1). L'API rend `EVENT_CLOSING`. Tests dans WP02 et WP04.
 - Une correction est « en cours » tant que `reversal_tx_id` est nul. Elle ne survit pas au `COMMIT` dans cet état.
 - Les fonctions de plafond ignorent une recharge annulée, et celle que vise une correction en cours **de la transaction courante**.
 
