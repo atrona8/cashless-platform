@@ -132,7 +132,7 @@ existante retirée ni rendue facultative. Les trois suites sont écartées de la
 Les autres preuves de la mission (`offline-journey`, `offline-minimal`, `offline-isolation`,
 `offline-secrets`, `offline-production`, dans `apps/api/test/integration/end-to-end/`, et les suites
 des lots) tournent dans la passe parallèle générale. Un processus de fond (signataire, contenu,
-travailleurs de lots et d'import) traite toute la base : ces suites créent leur propre prestataire
+travailleurs de lots et d'import) traite toute la base : ces suites créent leur propre partenaire
 et grand livre et n'affirment rien de global.
 
 Déjà pris par les étapes existantes, sans modification : les suites `tests_offline_*.sql`,
@@ -182,7 +182,7 @@ lisible ; les quatre actions du job `ledger` sont épinglées depuis ce lot) ;
 **Passerelle (V2) : preuves de bout en bout hors CI.** La mission A (passerelle reportée en V2, décision S3 du
 01/12/2026) a retiré le job `gateway-e2e` : la CI ne lance plus les suites de `apps/gateway/test/e2e/`, qui restent
 dans le dépôt (C-001) et se lancent à la main. Procédure : `kitty-specs/passerelle-v2-01M8S54V/quickstart.md`
-(ouverture de l'interrupteur du prestataire par le propriétaire de la base, puis, dans `apps/gateway`,
+(ouverture de l'interrupteur du partenaire par le propriétaire de la base, puis, dans `apps/gateway`,
 `npx jest -c test/e2e/jest.e2e.config.cjs --runInBand --forceExit`, base locale `127.0.0.1:5433`, jamais le port 80
 ni 5434). Le job durait environ 12 minutes (NFR-003). **Contrôle retiré avec lui : le scan Trivy de l'image de la
 passerelle** (`docker build` puis `docker save` et Trivy épinglé par condensat, échec sur `HIGH` ou `CRITICAL`

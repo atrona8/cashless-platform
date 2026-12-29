@@ -444,6 +444,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-471 | Recharge en espèces saisie par erreur : annulation par le caissier et un superviseur | Acceptée, décision du porteur du 29/12/2026 ; à coder |
 | ADR-472 | Versement quotidien dès le pilote | Acceptée, décision du porteur du 29/12/2026 ; à coder |
 | ADR-473 | Règles d'argent du versement quotidien | Acceptée, décision du porteur du 29/12/2026 ; à coder |
+| ADR-474 | Vocabulaire : « prestataire » devient « partenaire » | Acceptée, décision du porteur, reprise de la PR #86 le 29/12/2026 ; écrans et contrat à faire |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -8469,3 +8470,12 @@ admise par la base (ADR-419, OP-N379) ; argent reçu après une perte (OP-N384) 
 - **Raison.** Verser plus tôt sans créer d'argent, sans payer de l'argent pas encore reçu et sans changer celui qui tient les fonds.
 - **Conséquence acceptée.** Le point 4 peut réduire le versement du lendemain quand les espèces ne sont pas encore déposées ou que le PSP vire à plusieurs jours.
 - **Références.** SPEC §5.3, §11.4, §12.1 ; ADR-313, ADR-397, ADR-413, ADR-448, ADR-466 ; OP-N440.
+
+## ADR-474 — Vocabulaire : « prestataire » devient « partenaire »
+
+- **Statut** : Acceptée, décision du porteur (PR #86), reprise le 29/12/2026. Écrans et contrat à faire.
+- **Décision.** L'entreprise qui exploite le système pour ses organisateurs s'appelle « partenaire » dans la SPEC et les documents vivants. « Prestataire de paiement » (PSP) ne change pas.
+- **Ce qui ne change pas.** Les identifiants techniques (`OPERATOR`, `OPERATOR_ADMIN`, `operator_id`, adresses, tables), les noms de missions et de branches, et toute règle.
+- **Règle de lecture.** Dans les fiches d'ADR antérieures, les archives, les rapports de mission et les `kitty-specs`, « prestataire » employé seul veut dire « partenaire ». Ces textes ne sont pas réécrits : ils sont datés, et une fiche acceptée ne se réécrit pas.
+- **Conséquences.** Les écrans du back-office (cinq langues), les descriptions du contrat d'API et les commentaires du code disent encore « prestataire » : à changer dans un lot de code séparé. D'ici là, les documents et les écrans n'emploient pas le même mot.
+- **Références.** SPEC §2, annexe A ; décision D-074.

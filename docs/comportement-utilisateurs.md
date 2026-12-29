@@ -24,8 +24,8 @@ bracelet ──rattachement──▶ portefeuille ──▶ compte festivalier (
 | Vendeur (`VENDOR`) | Encaisse les ventes, se connecte par PIN | Terminal en mode caisse |
 | Commerçant (`MERCHANT_ADMIN`) | Gère ses vendeurs, éventuellement son catalogue, reçoit ses versements | Back-office |
 | Organisateur (`ORGANIZER_ADMIN`) | Événements, catalogues, points de vente, clôture, approbations | Back-office |
-| Prestataire (`OPERATOR_ADMIN`) | Fournit bracelets et terminaux, lots, configuration, approbations ; unité d'isolation des données | Back-office |
-| Plateforme (`PLATFORM_ADMIN`) | Éditeur du logiciel, redevance sur chaque prestataire | Back-office, commandes d'exploitation |
+| Partenaire (`OPERATOR_ADMIN`) | Fournit bracelets et terminaux, lots, configuration, approbations ; unité d'isolation des données | Back-office |
+| Plateforme (`PLATFORM_ADMIN`) | Éditeur du logiciel, redevance sur chaque partenaire | Back-office, commandes d'exploitation |
 
 **Vocabulaire utile** (définitions : `docs/SPECIFICATION.md`, annexe A).
 
@@ -212,9 +212,9 @@ sinon un superviseur, au terminal (jeton sur place) ou au back-office (demande �
 autorise, et reçoit des relevés détaillés par article et par taux de taxe. Un changement de catalogue arrive au terminal
 à la synchronisation suivante. Pas de variantes, remises ni stock en V1.
 
-## Parcours organisateur et prestataire (back-office)
+## Parcours organisateur et partenaire (back-office)
 
-L'organisateur pilote un événement de sa création à sa clôture ; le prestataire fournit le matériel et approuve les
+L'organisateur pilote un événement de sa création à sa clôture ; le partenaire fournit le matériel et approuve les
 opérations sensibles. Les écrans du back-office web sont à construire (mission 11) ; le serveur sert déjà l'essentiel
 des routes, les manques étant confiés à la mission 11b.
 
@@ -231,10 +231,10 @@ des routes, les manques étant confiés à la mission 11b.
 
 | Activité | Qui | Ce que voit l'utilisateur |
 | --- | --- | --- |
-| Personnes et rôles | Admin de la portée | Ajout de personnes par portée (plateforme, prestataire, organisateur, événement, commerçant), chaque action journalisée |
-| Lots de bracelets | Prestataire | Commande d'un lot, fichier pour l'imprimeur (code, URL, numéro imprimé), import de la correspondance code ↔ puce, caution, préchargement, réutilisation |
-| Liste noire | Prestataire | Mise en liste noire avec motif ; sortie à deux personnes |
-| Terminaux | Organisateur, prestataire | Codes d'enrôlement, liste, suspension, réactivation, révocation |
+| Personnes et rôles | Admin de la portée | Ajout de personnes par portée (plateforme, partenaire, organisateur, événement, commerçant), chaque action journalisée |
+| Lots de bracelets | Partenaire | Commande d'un lot, fichier pour l'imprimeur (code, URL, numéro imprimé), import de la correspondance code ↔ puce, caution, préchargement, réutilisation |
+| Liste noire | Partenaire | Mise en liste noire avec motif ; sortie à deux personnes |
+| Terminaux | Organisateur, partenaire | Codes d'enrôlement, liste, suspension, réactivation, révocation |
 | Approbations | Admins | Demande puis approbation par une autre personne sous 24 h ; l'auteur ne s'auto-approuve jamais (`409 APPROVAL_INVALID`) |
 | Remboursements | Admins | Approbation à deux, paiement hors système, confirmation `PAID` ou `FAILED` (un échec recrédite le portefeuille) |
 | Versements | Admins | Calcul des parts, approbation à deux, export CSV du lot de virements (seul endroit où l'IBAN est déchiffré), confirmation |
