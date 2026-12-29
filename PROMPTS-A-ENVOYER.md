@@ -2330,8 +2330,8 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 
 ## Mission 13 — Recette V1
 
-> **Audit (21/12/2026)** : critères et preuves dans SPECIFICATION §16 ; mesures à faire au §15 ; recette sur la production avant son
-> ouverture (ADR-406) ; liste de ce qui bloque : `audit-spec/18_D17_synthese/avant_premier_evenement_reel.md`. Les dettes « mission
+> **Audit (21/12/2026)** : critères et preuves dans SPECIFICATION §16 ; mesures à faire au §15 ; recette en environnement de recette
+> (ADR-451) ; liste de ce qui bloque : `audit-spec/18_D17_synthese/avant_premier_evenement_reel.md`. Les dettes « mission
 > d'hébergement » citées ci-dessous sont portées par la mission **HE**.
 
 > **Hérité de la mission C (11/12/2026, ADR-351, ADR-352 ; OP-N324, OP-N325)** : **mission d'hébergement** : clé des photos
@@ -2752,7 +2752,7 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 > `ops_*`), N155 (IBAN), N271 (clé SMTP), N278 (anti-SSRF), N321 (clés réelles de la démo à retirer), N322 (compte de service
 > Keycloak limité), N323 (droits du coffre), N324 et N326 (clés des photos). **Compartiment S3 des photos** (ADR-417) : privé, sans Object Lock ni versions, droits IAM séparés, essai réel avant `PRODUCTION_ENABLED_SERVICES`. Sans droit de lister, S3 répond 403 et non 404 pour un objet absent : le vérifier à l'essai réel. Tant que `photo-store` n'est pas essayé, les processus public et maintenance ne démarrent pas en production. Aussi : N132 (alertes) et N376 (recette en production).
 
-- [ ] /spec-kitty.specify Mise en production (SPECIFICATION §2.3, §3.3, §12.2, §13, §15 ; ADR-402, ADR-403, ADR-405, ADR-406) : clés au KMS, coffre et droits IAM séparés ; aiguillage vers les 12 processus ; double authentification des administrateurs ; sauvegarde continue, base de secours et seconde région ; alertes critiques à deux personnes d'astreinte ; guide d'exploitation et fiches d'incident ; configuration PSP au nom de la plateforme : création, activation et **suspension** par un `PLATFORM_ADMIN`, impossibles aujourd'hui par l'API (OP-N237, OP-N392, ADR-432), avant le premier événement réel.
+- [ ] /spec-kitty.specify Mise en production (SPECIFICATION §2.3, §3.3, §12.2, §13, §15 ; ADR-402, ADR-403, ADR-405, ADR-451) : clés au KMS, coffre et droits IAM séparés ; aiguillage vers les 12 processus ; double authentification des administrateurs ; sauvegarde continue, base de secours et seconde région ; alertes critiques à deux personnes d'astreinte ; guide d'exploitation et fiches d'incident ; configuration PSP au nom de la plateforme : création, activation et **suspension** par un `PLATFORM_ADMIN`, impossibles aujourd'hui par l'API (OP-N237, OP-N392, ADR-432), avant le premier événement réel.
 - [ ] /spec-kitty.plan Commencer par la liste des dettes et leur test de levée ; `PRODUCTION_ENABLED_SERVICES` service par service, après l'essai réel de chacun ; essai de restauration chronométré ; délai de connexion HTTP accordé avec le répartiteur (ADR-396) ; coût à soumettre au porteur avant toute ressource payante ; visibilité du dépôt à revoir.
 - [ ] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission [slug réel : hebergement-…]
@@ -2913,6 +2913,82 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 
 - [ ] /spec-kitty.specify [besoin concret, sections de SPECIFICATION et ADR concernées]
 - [ ] /spec-kitty.plan [contraintes techniques concrètes tirées de PRD.md et SPECIFICATION]
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty merge --mission [slug réel]
+
+---
+
+## Mission AE — Annulation d'un événement (décision du porteur du 22/12/2026, ADR-456)
+
+- [ ] /spec-kitty.specify Annulation d'un événement de `PUBLISHED` à `LIVE`, par deux personnes : liste des remboursements, rapprochement avant `CLOSED`, bracelets anonymes au guichet (SPEC §18.1 ; ADR-456 ; OP-N436)
+- [ ] /spec-kitty.plan Type d'écriture et état d'annulation à écrire dans la SPEC avant le code ; aucun code de la mission v3
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty merge --mission [slug réel]
+
+---
+
+## Mission BC — Commandes de bracelets (décision du porteur du 22/12/2026, ADR-468)
+
+- [ ] /spec-kitty.specify Commande de bracelets par lot, statut demandée, acceptée, livrée, sans paiement dans le système ; alerte sous 10 % de bracelets non affectés ; bracelet défectueux déclaré (SPEC §18.13 ; ADR-468)
+- [ ] /spec-kitty.plan Poste `PERSONALIZER` du prestataire ; code imprimé facultatif sur les lots `VIP` et `STAFF` (ADR-459)
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty merge --mission [slug réel]
+
+---
+
+## Mission BP — Bonus de recharge et pourboires (décision du porteur du 22/12/2026, ADR-461)
+
+- [ ] /spec-kitty.specify Bonus de recharge par palier et pourboire par vendeur, **après la mission v3** (SPEC §18.6 ; ADR-461 ; OP-N441)
+- [ ] /spec-kitty.plan Schémas d'écriture à écrire dans la SPEC avant le code ; enveloppe de crédits offerts imposée par la base
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty merge --mission [slug réel]
+
+---
+
+## Mission TP — Parc de terminaux, origine « apporté par » (décision du porteur du 22/12/2026, ADR-465)
+
+- [ ] /spec-kitty.specify Liste, affectation, révocation et origine des terminaux (prestataire, organisateur, commerçant) (SPEC §18.10 ; ADR-465)
+- [ ] /spec-kitty.plan Même enrôlement sécurisé que pour tout terminal ; inventaire et prêt hors périmètre (V2)
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty merge --mission [slug réel]
+
+---
+
+## Mission RE — Annulation d'une recharge en espèces, à deux personnes (décision du porteur du 29/12/2026, ADR-471)
+
+> Lève la première moitié d'OP-N430, qui bloque la production.
+
+- [ ] /spec-kitty.specify Recharge en espèces saisie par erreur : le caissier demande, un superviseur valide sur place, le festivalier est prévenu, écriture inverse exacte (SPEC §18.5 ; ADR-471 ; OP-N430, OP-N452)
+- [ ] /spec-kitty.plan Écrire d'abord dans la SPEC : solde déjà dépensé, session de caisse fermée, frais d'activation et caution prélevés ; étendre la liste fermée de l'ADR-447 en base ; relecture par une personne
+- [ ] /spec-kitty.tasks
+- [ ] spec-kitty next --agent claude --mission [slug réel]
+- [ ] /spec-kitty.review --mission [slug réel]
+- [ ] /spec-kitty.accept --mission [slug réel]
+- [ ] spec-kitty merge --mission [slug réel]
+
+---
+
+## Mission VQ — Versement quotidien avec réserve (décision du porteur du 29/12/2026, ADR-472)
+
+> À livrer avant le pilote. Règles d'argent acceptées par le porteur le 29/12/2026 (ADR-473).
+
+- [ ] /spec-kitty.specify Versement quotidien au choix de l'organisateur, réserve de 10 %, versement final à la clôture (SPEC §11.4, §18.5 ; ADR-472, ADR-473 ; OP-N440)
+- [ ] /spec-kitty.plan Réécrire SPEC §11.4 avant le code ; étendre `payout` et sa garde (ADR-448) sans ouvrir de versement sans ordre ; compensation après versement (ADR-444) ; relecture par une personne
 - [ ] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission [slug réel]
 - [ ] /spec-kitty.review --mission [slug réel]
