@@ -1,0 +1,17 @@
+{
+  "coordination_branch": "kitty/mission-pertes-autre-01MB24S9",
+  "created_at": "2026-12-30T00:14:47.112186+00:00",
+  "flattened": false,
+  "friendly_name": "Pertes sur les paiements Autre",
+  "mid8": "01MB24S9",
+  "mission_id": "01MB24S96SNZCR8SBDYSRK655X",
+  "mission_number": null,
+  "mission_slug": "pertes-autre-01MB24S9",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "Des achats payes par un moyen Autre et jamais recus bloquent la cloture. Une seule demande groupee par caisse et par moyen, validee a deux personnes, sous le plafond d'ADR-426 ; une perte s'annule a deux quand l'argent arrive (decisions du porteur du 29/12/2026).",
+  "purpose_tldr": "Passer en perte les paiements Autre jamais recus, en une demande groupee validee a deux.",
+  "slug": "pertes-autre-01MB24S9",
+  "target_branch": "feat/pertes-autre",
+  "topology": "coord"
+}
