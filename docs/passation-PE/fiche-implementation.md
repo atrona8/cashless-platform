@@ -1,0 +1,91 @@
+# Fiche commune : implémentation et relecture des lots (mission PE, pertes « Autre »)
+
+- **Dépôt** (`<R>`) : `/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform`.
+- **Mission** (`<M>`) : `<R>/kitty-specs/pertes-autre-01MB24S9`. **Branche** : planification et fusion sur `feat/pertes-autre`.
+
+Ne relis pas `CLAUDE.md`, le README ni la SPECIFICATION en entier : l'essentiel est ici et dans `<M>/interfaces.md`, qui fait foi sur les
+noms, les numéros et les fichiers partagés. Toute commande `spec-kitty` se lance avec `LC_ALL=C LANG=C`.
+
+## Ce que fait la mission
+
+Une perte sur un achat « Autre » n'est plus écrite trop tôt, plusieurs achats jamais reçus passent en une seule demande groupée, et une perte
+s'annule à deux quand l'argent arrive. Les décisions du porteur (23 et 29/12/2026) sont dans `<M>/spec.md` et `<M>/plan.md` ; elles ne se
+rediscutent pas dans un lot.
+
+## Démarrer
+
+1. `cd <R>` puis `LC_ALL=C LANG=C spec-kitty agent action implement WPxx --agent claude --mission pertes-autre-01MB24S9`
+   (relecture : `… action review WPxx …`). Prends le lot avant ton premier commit.
+2. Travaille **uniquement** dans le worktree de ta lane. `cd <lane> || exit 1` avant toute commande.
+3. Si ta lane dépend d'autres lanes : `bash <R>/docs/passation-PE/scripts/merge-deps.sh <lettre>`.
+4. S'il manque `node_modules/@cashless/{api,contracts,ledger-sql,shared-rules}` dans la lane : `mkdir -p node_modules/@cashless`,
+   puis les liens `ln -s ../../apps/api` et `../../packages/{shared-rules,contracts,ledger-sql}`. Pour le Jest du back-office, lier
+   aussi les paquets d'`apps/back-office/node_modules` du dépôt principal.
+
+## Règles
+
+- **Sécurité** : tout écart au plan ou à la SPEC qui affaiblit la sécurité (droit plus large, contrôle retiré ou reporté, secret plus
+  exposé, faux gardé) est décrit au porteur **avant d'être codé**, avec le risque et les options. Ne le code pas, continue le reste.
+  Un renforcement se fait, puis se signale. Aucun faux en production.
+- **Un test ne s'affaiblit pas pour passer.** Une attente ne change que si elle contredit la SPEC : cite la section et l'ADR dans le
+  compte rendu, ligne par ligne.
+- **Test d'abord** : chaque règle nouvelle entre par un test qui échoue. Chaque contrôle ajouté a une mutation vérifiée au premier
+  plan : retire le contrôle, constate l'échec, rétablis, compare avec la sauvegarde.
+- Les migrations fusionnées (jusqu'à `0167`) ne se modifient pas. Les `.sql` générés sortent de leurs générateurs. Aucune migration ne
+  nomme un rôle `cashless_*` : les droits vont dans `post-roles.sql`.
+- Reprendre une fonction SQL : partir de sa définition réelle (`pg_get_functiondef`, base à jour), jamais d'une ancienne migration.
+  Seules les lignes annoncées changent ; `SECURITY`, `search_path`, volatilité et droits restent.
+- Contrat : WP03 seul y touche, dans les limites de `<M>/contracts/contract-delta.md`.
+- Écran : montants affichés et jamais saisis quand le serveur les calcule, messages d'erreur compréhensibles, 390 px, cinq langues
+  (fr, en, es, it, pt), vérification dans un vrai navigateur.
+- Fichiers : les `owned_files` du lot, plus une retouche hors carte justifiée en une ligne. 100 caractères par ligne. Aucune dépendance
+  nouvelle. Fichiers temporaires dans `<scratchpad>/wpXX/`. Le dépôt est public : ni secret, ni donnée personnelle.
+- N'arrête que les programmes que tu as lancés, par leur numéro. Jamais de `pkill`. Jamais de push.
+
+## Base et tests
+
+- Serveur : `PGHOST=127.0.0.1 PGPORT=5433 PGUSER=postgres`. **Jamais les ports 5434 et 5435** (bases du porteur). `cashless_test` et
+  `cashless_demo` ne sont pas à toi. Chaque lot a sa base `cashless_peXX` (relecture : `cashless_pervXX`) ; les autres bases
+  viennent d'autres missions. Pose `PGDATABASE` **avant** de sourcer `tools/dev-db/env.sh`, qui prend sinon `cashless_test`.
+- Remise à zéro, depuis la lane : `bash <R>/docs/passation-PE/scripts/base-seule.sh bash packages/ledger-sql/scripts/reset-db.sh`.
+  `check:schema` et les suites `migrate-*` touchent aux rôles du serveur : sous `base-seule.sh` aussi.
+- pgTAP : `bash <R>/docs/passation-PE/scripts/pgtap.sh tests/<f>.sql`, ou toutes les suites avec
+  `PARTS=3 bash <R>/docs/passation-PE/scripts/pgtap-par.sh` (quelques minutes, base remise à zéro d'abord).
+- Jest, depuis `apps/api`, dans le même appel : `export PGDATABASE=cashless_peXX; source ../../tools/dev-db/env.sh; SKIP_LATENCY=1
+  npx jest <chemins> --maxWorkers=3 --forceExit`. Concurrence et latence : seules, `--runInBand`, base remise à zéro.
+- Découpe les longues suites en parts indépendantes lancées ensemble, chacune sur sa base, avec au plus 3 processus de test par agent
+  (8 cœurs, 16 Go partagés). Aucun test retiré ni espacé pour aller plus vite.
+- Un lot qui change un droit, une réponse ou une écriture joue aussi `scenario/` et `invariants-cloture/` en entier. L'orchestrateur
+  lance la batterie complète. Lis le code de sortie, jamais à travers `| tail`. Aucune boucle d'attente.
+- **Échecs connus avant PE** : `tests_9b_rights`, `tests_14k_rights`, `tests_refund_drops` 44 (un rôle de trop sur ce serveur) ;
+  `claim-code-order`, `auth-keys`, `migrate-lock`, `vendor-pin-bounds` sous charge ; un `CL001` isolé sur `config_version` (OP-N390).
+  Rejoue la suite seule et note-le.
+
+## Fin d'implémentation
+
+1. `npx eslint` et `npx prettier --check` sur tes fichiers, `npx tsc --noEmit -p apps/api/tsconfig.json` (ou celui du back-office).
+2. `git add <tes fichiers>` puis commit `feat(WPxx): …`, avec la ligne d'attribution donnée par ta session.
+3. `LC_ALL=C LANG=C spec-kitty agent tasks mark-status <Txxx…> --status done --mission pertes-autre-01MB24S9`.
+4. `bash <R>/docs/passation-PE/scripts/align-lane.sh <lettre>`, puis `… move-task WPxx --to for_review --mission
+   pertes-autre-01MB24S9 --note "…"`. Pas de `--force` : si une garde bloque, signale-le.
+5. Compte rendu de 25 lignes au plus : commits, retouches hors carte, écarts, points pour le porteur, fichiers à faire relire par une
+   personne, preuves, tests non joués.
+
+## Relecture (agent distinct de l'implémenteur)
+
+Pars de « À tenter de casser », puis cherche : une attente affaiblie sans section de SPEC citée ; un corps de fonction repris avec une
+différence non annoncée ; un droit accordé en plus ; un `.sql` généré modifié à la main ; un secret dans une réponse, un journal ou
+l'audit ; une donnée d'un autre prestataire lisible ; une règle décidée dans le lot alors qu'elle revient au porteur.
+Gardes selon le diff : `tests_execute_grants.sql`, `tests_definer_search_path.sql`, `tests_default_acl.sql`, `sqlstate-map.spec.ts`,
+`x-roles-matrix`, `node tools/contract-stability/check.mjs`. Verdict : `… move-task WPxx --to approved --note "…"`, ou `--to planned
+--review-feedback-file <fichier>`. Compte rendu de 20 lignes au plus. Un défaut antérieur à PE se consigne, il ne relance pas de cycle.
+
+## Leçons de RE, à appliquer d'office
+
+- Joue `npx jest test/unit` en entier dans `apps/api`, et toutes les suites pgTAP si un objet de la base change. Un contrôle masqué par un
+  second se teste seul.
+- Ne joue jamais Jest et pgTAP en même temps sur la même base (interblocages `40P01`), ni `check:schema` pendant le Jest de l'API.
+- Une clé d'idempotence du back-office est un UUID.
+- Après tout ajout au contrat : `node tools/contract-stability/x-roles/apply.mjs`, types régénérés, matrices de rôles et d'isolement, Jest du
+  back-office.
+- Base de lot copiable : `createdb -T cashless_re08 cashless_peXX` (schéma `0167` à jour), puis appliquer `0168` et `post-roles.sql`.

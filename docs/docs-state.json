@@ -289,6 +289,13 @@
       "addendum_plan_applique": true,
       "addendum_review_applique": true,
       "spec_index_a_jour": true
+    },
+    "pertes-autre-01MB24S9": {
+      "statut": "acceptée et consolidée le 30/12/2026 (squash c0f1bd388), pas encore dans main",
+      "verifie_le": "2026-12-30T04:00:00Z",
+      "addendum_plan_applique": true,
+      "addendum_review_applique": true,
+      "spec_index_a_jour": true
     }
   },
   "derniere_passe": {

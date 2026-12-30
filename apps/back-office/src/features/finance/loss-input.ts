@@ -12,6 +12,12 @@ export function amountText(minor: number, currency: string): string {
   return (minor / 10 ** digits).toFixed(digits);
 }
 
+export function checkReason(input: string): 'reason' | 'reasonLine' | undefined {
+  if (/[\r\n\u2028\u2029]/.test(input)) return 'reasonLine';
+  const { length } = input.trim();
+  return length < REASON_MIN || length > REASON_MAX ? 'reason' : undefined;
+}
+
 export function checkLoss(
   input: { amount: string; reason: string },
   purchase: { amount: number; currency: string },
@@ -20,11 +26,7 @@ export function checkLoss(
   const reason = input.reason.trim();
   const amount: LossError | undefined =
     minor === null ? 'amount' : minor > purchase.amount ? 'amountMax' : undefined;
-  const bad: LossError | undefined = /[\r\n\u2028\u2029]/.test(input.reason)
-    ? 'reasonLine'
-    : reason.length < REASON_MIN || reason.length > REASON_MAX
-      ? 'reason'
-      : undefined;
+  const bad = checkReason(input.reason);
   if (amount || bad || minor === null) return { amount, reason: bad };
   return { body: { amount: minor, reason } };
 }

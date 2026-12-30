@@ -285,6 +285,10 @@
   "value.INVOICED": "Facturado",
   "action.OTHER_PAYMENT_LOSS": "Pérdida de una compra «Otro»",
   "effect.OTHER_PAYMENT_LOSS": "La pérdida se registra en el libro mayor y se carga a quien asume las diferencias de caja; la compra sale de la lista de compras sin línea de extracto.",
+  "action.OTHER_PAYMENT_GROUP_LOSS": "Pérdida agrupada de compras «Otro»",
+  "effect.OTHER_PAYMENT_GROUP_LOSS": "Se registra una sola pérdida a cargo de quien asume las diferencias de caja; estas compras salen de las que no tienen línea de extracto.",
+  "action.OTHER_PAYMENT_LOSS_CANCELLATION": "Anulación de una pérdida «Otro»",
+  "effect.OTHER_PAYMENT_LOSS_CANCELLATION": "Se anula la pérdida entera y se devuelve a quien asume las diferencias de caja; las compras vuelven a quedar sin línea de extracto.",
   "field.other_payment_id": "Compra «Otro»",
   "field.payout_delay": "Plazo de pago (días)",
   "field.payout_day_type": "Tipo de días del plazo",
@@ -307,5 +311,14 @@
   "resolution.sole": "Si usted es el único administrador del prestador, asigne primero este rol a otra persona (pantalla Personal). No cree una segunda cuenta para usted.",
   "resolution.forbidden": "Rechazado: la validación corresponde a otro administrador del prestador distinto del solicitante. La solicitud sigue pendiente.",
   "resolution.failed.changed": "El importe, las partes cargadas o el contrato han cambiado desde la solicitud, o la anomalía ya se ha tratado: no se registra nada, vuelva a solicitarlo desde la anomalía.",
-  "resolution.failed.other": "No se registra nada. Vuelva a empezar desde la anomalía."
+  "resolution.failed.other": "No se registra nada. Vuelva a empezar desde la anomalía.",
+  "field.cash_session_id": "Sesión de caja",
+  "field.other_method": "Medio «Otro»",
+  "field.other_payment_ids": "Número de compras",
+  "field.loss_transaction_id": "Pérdida anulada",
+  "value.other_method.WAVE": "Wave",
+  "value.other_method.ORANGE_MONEY": "Orange Money",
+  "value.other_method.CARD_TPE": "Tarjeta en datáfono",
+  "value.other_method.BANK_TRANSFER": "Transferencia bancaria",
+  "value.other_method.OTHER": "Otro medio"
 }

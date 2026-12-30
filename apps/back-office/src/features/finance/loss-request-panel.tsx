@@ -13,7 +13,8 @@ import { ApiFailure, bffPost } from '@/lib/api/bff-client';
 import type { Ok } from '@/lib/api/types';
 import { useWrite } from '@/lib/api/use-write';
 import { messageForFailure } from '@/lib/errors';
-import { useCommonT, useT, type TFunction } from '@/lib/i18n';
+import { formatMoney } from '@/lib/format';
+import { useCommonT, useLocale, useT, type TFunction } from '@/lib/i18n';
 import { amountText, checkLoss, REASON_MAX, type LossError } from './loss-input';
 import { financeMessages } from './messages';
 
@@ -28,7 +29,8 @@ const BY_STATUS: Record<number, string> = {
 };
 
 function failureText(f: ApiFailure, t: TFunction, tc: TFunction): string {
-  const key = BY_STATUS[f.status];
+  // Premier envoi encore en traitement : phrase commune, pas un refus.
+  const key = f.code === 'IDEMPOTENCY_KEY_IN_PROGRESS' ? undefined : BY_STATUS[f.status];
   return key ? t(key) : messageForFailure(f, tc);
 }
 
@@ -36,21 +38,27 @@ export function LossRequestPanel({
   gap,
   currency,
   onClose,
+  onConflict,
   onDone,
 }: {
   gap: Gap;
   currency: string;
   onClose: () => void;
+  /** Refus `409` : la liste affichée n'est plus à jour. */
+  onConflict: () => void;
   onDone: (r: LossRequested) => void;
 }) {
   const t = useT(financeMessages);
   const tc = useCommonT();
-  const [amount, setAmount] = useState(() => amountText(gap.amount, currency));
+  const locale = useLocale();
+  // Maximum dit par le serveur (ADR-477) ; ancien serveur : le montant de l'achat.
+  const max = Math.min(gap.loss_max_amount || gap.amount, gap.amount);
+  const [amount, setAmount] = useState(() => amountText(max, currency));
   const [reason, setReason] = useState('');
   const [errors, setErrors] = useState<{ amount?: LossError; reason?: LossError }>({});
   const values = useRef({ amount, reason });
   values.current = { amount, reason };
-  const purchase = { amount: gap.amount, currency };
+  const purchase = { amount: max, currency };
   /** Contrôle la saisie courante et montre ses erreurs ; sans corps : rien à envoyer. */
   const check = () => {
     const checked = checkLoss(values.current, purchase);
@@ -67,7 +75,10 @@ export function LossRequestPanel({
         { ledger_id: gap.ledger_id, other_payment_id: gap.other_payment_id },
         body,
         { idempotencyKey },
-      );
+      ).catch((err: unknown) => {
+        if (err instanceof ApiFailure && err.status === 409) onConflict();
+        throw err;
+      });
     },
     { onSuccess: onDone },
   );
@@ -82,7 +93,11 @@ export function LossRequestPanel({
 
   const fieldError = (id: string, code: LossError | undefined) => (
     <div id={id} role={code ? 'alert' : undefined} className="mt-1 text-xs text-red">
-      {code ? t(`loss.invalid.${code}`) : ''}
+      {code === 'amountMax' && max < gap.amount
+        ? t('loss.invalid.amountLimit', { amount: formatMoney(max, currency, locale) })
+        : code
+          ? t(`loss.invalid.${code}`)
+          : ''}
     </div>
   );
 
@@ -129,7 +144,12 @@ export function LossRequestPanel({
         </div>
         {needsReauth ? <ReauthPrompt onReauthenticate={reauthenticate} /> : null}
         {failure && !needsReauth ? (
-          <Banner tone="danger">{failureText(failure, t, tc)}</Banner>
+          <Banner tone="danger">
+            {failureText(failure, t, tc)}
+            {failure.code === 'CONFLICT_STATE' && gap.loss_mode === 'GROUP' && gap.remaining_count
+              ? ` ${t('loss.err.remaining', { count: gap.remaining_count })}`
+              : null}
+          </Banner>
         ) : null}
         <div className="flex justify-end gap-2 pt-2">
           <Button type="button" variant="ghost" onClick={onClose} disabled={pending}>

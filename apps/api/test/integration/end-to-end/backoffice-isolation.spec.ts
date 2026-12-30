@@ -23,6 +23,7 @@ import {
 import { MISSION_14O_OPERATIONS } from '../../support/mission-14o-operations';
 import { MISSION_AL_SERVED_OPERATIONS } from '../../support/mission-al-operations';
 import { MISSION_MU_OPERATIONS } from '../../support/mission-mu-operations';
+import { MISSION_PE_OPERATIONS } from '../../support/mission-pe-operations';
 import { MISSION_RE_LIST_OPERATIONS } from '../../support/mission-re-operations';
 import { MISSION_RS_OPERATIONS } from '../../support/mission-rs-operations';
 import { MISSION_AU_MERCHANT_ADMINS_OPERATIONS } from '../../support/mission-au-merchant-admins-operations';
@@ -147,6 +148,8 @@ describe('balayage d’isolement des routes du back-office (mission 11b)', () =>
     ...MISSION_AL_SERVED_OPERATIONS,
     // Mission RE (WP07, FR-018) : liste des corrections de recharges en espèces.
     ...MISSION_RE_LIST_OPERATIONS,
+    // Mission PE (ADR-477) : perte groupée, annulation d'une perte, liste des pertes.
+    ...MISSION_PE_OPERATIONS,
   ];
   const servedOperations = () => swept.filter(isServed);
 
@@ -240,11 +243,13 @@ describe('balayage d’isolement des routes du back-office (mission 11b)', () =>
     expect(MISSION_14O_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
     expect(MISSION_RS_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
     expect(MISSION_MU_OPERATIONS).toHaveLength(2);
+    expect(MISSION_PE_OPERATIONS).toHaveLength(3);
+    expect(MISSION_PE_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
     expect(MISSION_MU_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
     expect(MISSION_AL_SERVED_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
     expect(MISSION_RE_LIST_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
     expect(new Set(swept).size).toBe(
-      84 + MISSION_AL_SERVED_OPERATIONS.length + MISSION_RE_LIST_OPERATIONS.length,
+      87 + MISSION_AL_SERVED_OPERATIONS.length + MISSION_RE_LIST_OPERATIONS.length,
     );
     expect(MISSION_14I_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
     expect(MISSION_14H_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);

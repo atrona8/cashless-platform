@@ -11,21 +11,33 @@ import type { ApprovalRequestDto } from '../approval/approval.mapper';
 import { ApprovalService } from '../approval/approval.service';
 import type { TxClient } from '../db/tenant-tx';
 import { ProblemException } from '../errors/problem';
-import { resolveProblem } from '../errors/problem.filter';
-import { isSqlError } from '../errors/sqlstate-map';
 import type { StaffRole } from '../identity/roles.decorator';
 import { LedgerEngineService } from '../ledger/ledger-engine.service';
 import { isUuid, notFound, unprocessable } from '../organization/platform/platform.dto';
 import type { TenantActor } from '../organization/tenant/tenant-access';
 import { loadOtherPaymentLedger } from './other-payment-gaps.service';
+import {
+  ALREADY_CHARGED,
+  amountOf,
+  conflict,
+  hasPendingRequest,
+  lockRequest,
+  objectOf,
+  onlyFields,
+  OTHER_PAYMENT_LOSS_ROLES,
+  OVER_DEBT,
+  readLossState,
+  reasonOf,
+  SESSION_NOT_CLOSED,
+  sqlFailure,
+  transitBalance,
+} from './other-payment-loss-common';
 
-/**
- * Rôles qui demandent et approuvent : le contrat nomme ceux-là, jamais d'autres (test de bornage).
- */
-export const OTHER_PAYMENT_LOSS_ROLES = ['ORGANIZER_ADMIN', 'OPERATOR_ADMIN'] as const;
-
-export const LOSS_REASON_MIN = 3;
-export const LOSS_REASON_MAX = 500;
+export {
+  LOSS_REASON_MAX,
+  LOSS_REASON_MIN,
+  OTHER_PAYMENT_LOSS_ROLES,
+} from './other-payment-loss-common';
 
 export interface OtherPaymentLossPayload {
   other_payment_id: string;
@@ -36,25 +48,15 @@ export interface OtherPaymentLossPayload {
   scope_id: string;
 }
 
-const FIELDS = new Set(['other_payment_id', 'amount', 'reason', 'scope_type', 'scope_id']);
+const FIELDS = ['other_payment_id', 'amount', 'reason', 'scope_type', 'scope_id'];
 
-/** Le plafond est le solde d'`A-TRANSIT` du grand livre entier, pas la dette d'un seul guichet. */
-const OVER_DEBT = 'Perte supérieure à l’argent en transit de l’événement.';
 const ALREADY_SETTLED = 'Achat déjà rapproché, contre-passé ou passé en perte.';
-/**
- * La dette du guichet que la perte réduit naît à la fermeture (SPEC §11.3). Avant, une perte couverte
- * par d'autres fonds d'`A-TRANSIT`, puis un montant non déclaré à la fermeture, chargeraient deux
- * fois le payeur.
- */
-const SESSION_NOT_CLOSED = 'La session de caisse de l’achat n’est pas fermée.';
 
-/**
- * La fermeture a déjà imputé au payeur ce que le caissier n'a pas déclaré : une perte ne porte que
- * sur l'argent déclaré et jamais rapproché (ADR-426).
- */
-const ALREADY_CHARGED =
-  'Le manque de ce moyen est déjà imputé au payeur à la fermeture de la caisse : ' +
-  'la perte dépasse le total déclaré et non rapproché.';
+/** SPEC §11.3 : le refus dit combien d'achats restent et propose les deux issues. */
+const othersRemain = (others: number) =>
+  `La caisse a un manque et ${others} ${others > 1 ? 'autres achats' : 'autre achat'} du même ` +
+  `moyen ${others > 1 ? 'restent' : 'reste'} à justifier : rapprochez-${others > 1 ? 'les' : 'le'}, ou demandez une perte ` +
+  'groupée.';
 
 /** Refus de l'exécution : la demande passe FAILED avec ce motif lisible. */
 const SQL_FAILURES: Readonly<Record<string, string>> = {
@@ -71,6 +73,8 @@ interface Purchase {
   event_id: string;
   currency: string;
   amount: string;
+  cash_session_id: string;
+  other_method: string;
   settled: boolean;
   session_closed: boolean;
   /** Reste qu'une perte peut prendre sur la session fermée ; `null` si elle ne l'est pas. */
@@ -96,33 +100,18 @@ export class OtherPaymentLossActions {
   ): Promise<ApprovalRequestDto> {
     // La portée d'abord : hors portée, aucun état de l'achat ne se devine.
     await loadOtherPaymentLedger(client, actor, input.ledgerId);
-    // Deux demandes simultanées sur le même achat : la seconde attend et voit la première.
-    await client.query(`SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`, [
-      `other-payment-loss:${input.otherPaymentId}`,
-    ]);
+    await lockRequest(client, `other-payment-loss:${input.otherPaymentId}`);
     const purchase = await this.purchase(client, input.otherPaymentId);
     if (!purchase || purchase.ledger_id !== input.ledgerId) throw notFound();
     if (purchase.settled) throw conflict(ALREADY_SETTLED);
     if (!purchase.session_closed) throw conflict(SESSION_NOT_CLOSED);
     if (input.amount > Number(purchase.amount))
       throw unprocessable('amount : au plus le montant de l’achat.');
+    await this.refuseIfOthersRemain(client, purchase);
     if (input.amount > Number(purchase.loss_room)) throw conflict(ALREADY_CHARGED);
-    const pending = await client.query(
-      `SELECT 1 FROM approval_request
-        WHERE operator_id = $1 AND action = 'OTHER_PAYMENT_LOSS' AND target_id = $2
-          AND status = 'PENDING' AND expires_at >= clock_timestamp()`,
-      [actor.operatorId, purchase.id],
-    );
-    if (pending.rowCount) throw conflict('Une demande est déjà en attente sur cet achat.');
-    // La dette que l'écriture peut réduire est le solde de A-TRANSIT ; la base le refait à
-    // l'exécution (CL007).
-    const transit = await client.query<{ balance: string }>(
-      `SELECT coalesce(sum(b.balance), 0)::text AS balance
-         FROM account a JOIN account_balance b ON b.account_id = a.id
-        WHERE a.ledger_id = $1 AND a.code = 'A-TRANSIT'`,
-      [input.ledgerId],
-    );
-    if (input.amount > Number(transit.rows[0]!.balance)) throw conflict(OVER_DEBT);
+    if (await hasPendingRequest(client, actor.operatorId, 'OTHER_PAYMENT_LOSS', purchase.id))
+      throw conflict('Une demande est déjà en attente sur cet achat.');
+    if (input.amount > (await transitBalance(client, input.ledgerId))) throw conflict(OVER_DEBT);
     const payload: OtherPaymentLossPayload = {
       other_payment_id: purchase.id,
       amount: input.amount,
@@ -138,11 +127,22 @@ export class OtherPaymentLossActions {
     );
   }
 
+  /**
+   * ADR-427 : dans une caisse en manque, aucune perte simple tant qu'un autre achat reste. Rien à
+   * dire si le reste imputable est nul : aucune perte n'est alors possible (`ALREADY_CHARGED`).
+   */
+  private async refuseIfOthersRemain(client: TxClient, purchase: Purchase): Promise<void> {
+    if (Number(purchase.loss_room) <= 0) return;
+    const state = await readLossState(client, purchase.cash_session_id, purchase.other_method);
+    const others = state?.remainingIds.filter((id) => id !== purchase.id).length ?? 0;
+    if (state && state.shortfall > 0 && others > 0) throw conflict(othersRemain(others));
+  }
+
   /** Achat du prestataire (RLS), avec ses trois issues possibles. */
   private async purchase(client: TxClient, id: string): Promise<Purchase | undefined> {
     const { rows } = await client.query<Purchase>(
       `SELECT o.id, o.ledger_id, l.scope_id AS event_id, trim(l.currency) AS currency,
-              o.amount::text,
+              o.amount::text, o.cash_session_id, o.other_method,
               (o.loss_tx_id IS NOT NULL
                OR EXISTS (SELECT 1 FROM external_statement_line x WHERE x.matched_tx_id = o.tx_id)
                OR EXISTS (SELECT 1 FROM journal_transaction r
@@ -180,7 +180,11 @@ export class OtherPaymentLossActions {
             detail: 'L’achat visé par la demande n’est pas celui de sa charge utile.',
           });
         try {
-          // Tout est relu sous la transaction de l'approbation.
+          // Verrou d'abord (`other-payment-loss-common.ts`), puis tout est relu.
+          await client.query(
+            'SELECT other_payment_session_lock(cash_session_id) FROM other_payment WHERE id = $1',
+            [payload.other_payment_id],
+          );
           const purchase = await this.purchase(client, payload.other_payment_id);
           if (!purchase || purchase.event_id !== payload.scope_id)
             throw new ProblemException('VALIDATION_FAILED', {
@@ -191,6 +195,7 @@ export class OtherPaymentLossActions {
           if (!purchase.session_closed) throw conflict(SESSION_NOT_CLOSED);
           if (payload.amount > Number(purchase.amount))
             throw conflict('Perte supérieure au montant de l’achat.');
+          await this.refuseIfOthersRemain(client, purchase);
           if (payload.amount > Number(purchase.loss_room)) throw conflict(ALREADY_CHARGED);
           const written = await this.engine.execute(client, {
             type: 'ADJUSTMENT',
@@ -223,26 +228,11 @@ export class OtherPaymentLossActions {
             executedTxId: written.transactionId,
           };
         } catch (error) {
-          throw failure(error);
+          throw sqlFailure(error, SQL_FAILURES);
         }
       },
     };
   }
-}
-
-const conflict = (detail: string) => new ProblemException('CONFLICT_STATE', { detail });
-
-/**
- * Refus SQL connu → erreur métier avec un motif lisible (la demande passe FAILED) ; le reste repart
- * tel quel.
- */
-function failure(error: unknown): unknown {
-  if (!isSqlError(error) || !(error.code in SQL_FAILURES)) return error;
-  const problem = resolveProblem(error);
-  return new ProblemException(problem.code, {
-    status: problem.status,
-    detail: SQL_FAILURES[error.code]!,
-  });
 }
 
 /**
@@ -250,42 +240,12 @@ function failure(error: unknown): unknown {
  * pertes).
  */
 export function parseLossBody(raw: unknown): { amount: number; reason: string } {
-  const body = objectOf(raw);
-  const foreign = Object.keys(body).filter((key) => key !== 'amount' && key !== 'reason');
-  if (foreign.length > 0) throw unprocessable(`Champ inconnu : ${foreign.join(', ')}.`);
+  const body = onlyFields(raw, ['amount', 'reason']);
   return { amount: amountOf(body.amount), reason: reasonOf(body.reason) };
 }
 
-function objectOf(raw: unknown): Record<string, unknown> {
-  if (typeof raw !== 'object' || raw === null || Array.isArray(raw))
-    throw unprocessable('Corps JSON (objet) attendu.');
-  return raw as Record<string, unknown>;
-}
-
-function amountOf(value: unknown): number {
-  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value <= 0)
-    throw unprocessable('amount : entier strictement positif attendu.');
-  return value;
-}
-
-function reasonOf(value: unknown): string {
-  const text = typeof value === 'string' ? value.trim() : '';
-  if (
-    text.length < LOSS_REASON_MIN ||
-    text.length > LOSS_REASON_MAX ||
-    /[\r\n\u2028\u2029]|\p{Cs}/u.test(value as string) ||
-    (value as string).includes('\u0000')
-  )
-    throw unprocessable(
-      `reason : texte d’une ligne de ${LOSS_REASON_MIN} à ${LOSS_REASON_MAX} caractères.`,
-    );
-  return text;
-}
-
 function validatePayload(raw: unknown): OtherPaymentLossPayload {
-  const p = objectOf(raw);
-  const foreign = Object.keys(p).filter((key) => !FIELDS.has(key));
-  if (foreign.length > 0) throw unprocessable(`Champ hors de l’action : ${foreign.join(', ')}.`);
+  const p = onlyFields(objectOf(raw), FIELDS, 'Champ hors de l’action');
   if (!isUuid(p.other_payment_id) || !isUuid(p.scope_id) || p.scope_type !== 'EVENT')
     throw unprocessable('other_payment_id, scope_type (EVENT) et scope_id attendus.');
   return {

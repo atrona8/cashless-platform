@@ -1,0 +1,37 @@
+{
+  "accept_commit": "25b0dedf6d9da0057cead3f94cbbcc172d61d777",
+  "acceptance_history": [
+    {
+      "accept_commit": "25b0dedf6d9da0057cead3f94cbbcc172d61d777",
+      "acceptance_mode": "local",
+      "accepted_at": "2026-12-30T03:28:42.988050+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "70a98e4ed2118b73e7be9f7472c647e3f190373e"
+    }
+  ],
+  "acceptance_mode": "local",
+  "accepted_at": "2026-12-30T03:28:42.988050+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "70a98e4ed2118b73e7be9f7472c647e3f190373e",
+  "baseline_merge_commit": "e3ceaf7f46177eda40ed01119dc9e6d8964cb297",
+  "coordination_branch": "kitty/mission-pertes-autre-01MB24S9",
+  "created_at": "2026-12-30T00:14:47.112186+00:00",
+  "flattened": false,
+  "friendly_name": "Pertes sur les paiements Autre",
+  "merged_at": "2026-12-30T03:40:04.752224+00:00",
+  "merged_commit": "c0f1bd388cecc885eae021c4f7f474dda37fcd5b",
+  "mid8": "01MB24S9",
+  "mission_id": "01MB24S96SNZCR8SBDYSRK655X",
+  "mission_number": 33,
+  "mission_slug": "pertes-autre-01MB24S9",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "Des achats payes par un moyen Autre et jamais recus bloquent la cloture. Une seule demande groupee par caisse et par moyen, validee a deux personnes, sous le plafond d'ADR-426 ; une perte s'annule a deux quand l'argent arrive (decisions du porteur du 29/12/2026).",
+  "purpose_tldr": "Passer en perte les paiements Autre jamais recus, en une demande groupee validee a deux.",
+  "slug": "pertes-autre-01MB24S9",
+  "status_phase": "1",
+  "target_branch": "feat/pertes-autre",
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-30T00:22:49.697999+00:00"
+}

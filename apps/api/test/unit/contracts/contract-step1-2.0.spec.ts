@@ -11,6 +11,7 @@ import { withoutMission14k } from './mission-14k-strip';
 import { withoutAuditAuMerchantAdmins } from './audit-au-merchant-admins-strip';
 import { withoutMission14m } from './mission-14m-strip';
 import { withoutMissionAl } from './mission-al-strip';
+import { withoutMissionPe } from './mission-pe-strip';
 import { withoutMissionMu } from './mission-mu-strip';
 import { withoutMissionRs } from './mission-rs-strip';
 import { withoutMissionW } from './mission-w-strip';
@@ -30,7 +31,9 @@ const spec = withoutMission14f(
                 withoutMissionRs(
                   withoutMissionMu(
                     withoutMissionAl(
-                      parse(readFileSync(join(ROOT, 'packages/contracts/openapi.yaml'), 'utf8')),
+                      withoutMissionPe(
+                        parse(readFileSync(join(ROOT, 'packages/contracts/openapi.yaml'), 'utf8')),
+                      ),
                     ),
                   ),
                 ) as never,

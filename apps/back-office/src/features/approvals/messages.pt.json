@@ -285,6 +285,10 @@
   "value.INVOICED": "Faturada",
   "action.OTHER_PAYMENT_LOSS": "Perda de uma compra «Outro»",
   "effect.OTHER_PAYMENT_LOSS": "A perda é registada no razão e imputada a quem assume as diferenças de caixa; a compra sai da lista de compras sem linha de extrato.",
+  "action.OTHER_PAYMENT_GROUP_LOSS": "Perda agrupada de compras «Outro»",
+  "effect.OTHER_PAYMENT_GROUP_LOSS": "É registada uma só perda, a cargo de quem assume as diferenças de caixa; estas compras saem das compras sem linha de extrato.",
+  "action.OTHER_PAYMENT_LOSS_CANCELLATION": "Anulação de uma perda «Outro»",
+  "effect.OTHER_PAYMENT_LOSS_CANCELLATION": "A perda é anulada na totalidade e devolvida a quem assume as diferenças de caixa; as compras voltam a ficar sem linha de extrato.",
   "field.other_payment_id": "Compra «Outro»",
   "field.payout_delay": "Prazo de pagamento (dias)",
   "field.payout_day_type": "Tipo de dias do prazo",
@@ -307,5 +311,14 @@
   "resolution.sole": "Se for o único administrador do prestador, atribua primeiro este papel a outra pessoa (ecrã Pessoal). Não crie uma segunda conta para si.",
   "resolution.forbidden": "Recusado: a validação cabe a outro administrador do prestador que não o autor do pedido. O pedido continua pendente.",
   "resolution.failed.changed": "O montante, as partes debitadas ou o contrato mudaram desde o pedido, ou a anomalia já foi tratada: nada é registado, volte a pedir a partir da anomalia.",
-  "resolution.failed.other": "Nada é registado. Recomece a partir da anomalia."
+  "resolution.failed.other": "Nada é registado. Recomece a partir da anomalia.",
+  "field.cash_session_id": "Sessão de caixa",
+  "field.other_method": "Meio «Outro»",
+  "field.other_payment_ids": "Número de compras",
+  "field.loss_transaction_id": "Perda anulada",
+  "value.other_method.WAVE": "Wave",
+  "value.other_method.ORANGE_MONEY": "Orange Money",
+  "value.other_method.CARD_TPE": "Cartão no terminal de pagamento",
+  "value.other_method.BANK_TRANSFER": "Transferência bancária",
+  "value.other_method.OTHER": "Outro meio"
 }

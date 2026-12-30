@@ -271,6 +271,7 @@ export const OPERATION_ROLES = {
   listOrganizerContracts: ['PLATFORM_ADMIN', 'OPERATOR_ADMIN', 'ORGANIZER_ADMIN'],
   listOrganizers: ['PLATFORM_ADMIN', 'OPERATOR_ADMIN', 'ORGANIZER_ADMIN'],
   listOtherPaymentGaps: ['OPERATOR_ADMIN', 'ORGANIZER_ADMIN'],
+  listOtherPaymentLosses: ['OPERATOR_ADMIN', 'ORGANIZER_ADMIN'],
   listParticipations: [
     'PLATFORM_ADMIN',
     'OPERATOR_ADMIN',
@@ -378,7 +379,9 @@ export const OPERATION_ROLES = {
   requestDeskDebtWriteoff: ['PLATFORM_ADMIN'],
   requestMediaReinstatement: ['SUPERVISOR'],
   requestMyPhoneChange: ['CUSTOMER'],
+  requestOtherPaymentGroupLoss: ['OPERATOR_ADMIN', 'ORGANIZER_ADMIN'],
   requestOtherPaymentLoss: ['OPERATOR_ADMIN', 'ORGANIZER_ADMIN'],
+  requestOtherPaymentLossCancellation: ['OPERATOR_ADMIN', 'ORGANIZER_ADMIN'],
   requestPayoutBatch: ['OPERATOR_ADMIN'],
   requestPspConfigurationChange: ['OPERATOR_ADMIN'],
   requestPspSettlement: ['PLATFORM_ADMIN'],

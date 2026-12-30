@@ -32,7 +32,10 @@ export interface StatusCheckInput {
   depositMode?: 'FROM_BALANCE' | 'SEPARATE';
   /** Clé d'idempotence de la commande : la casse hors clôture n'est admise que sous la clé du guichet. */
   idempotencyKey?: string;
-  /** Type de la transaction contre-passée (`REVERSAL` seulement) ; sans effet sur la règle. */
+  /**
+   * Type de la transaction contre-passée (`REVERSAL` seulement). Seul `ADJUSTMENT` change la
+   * règle : l'annulation d'une perte « Autre » (ADR-477).
+   */
   reversesType?: TransactionType;
 }
 
@@ -163,9 +166,23 @@ function matrixFor(
   return ledgerStatus === 'LOCKED' ? CLOSED_LOCKED : CLOSED_WITH_BALANCES;
 }
 
+/** Statuts où l'annulation d'une perte s'écrit (ADR-477 ; SPEC §12.1). */
+const LOSS_CANCELLATION_STATUSES: readonly EventStatus[] = ['LIVE', 'RECONCILING'];
+
 export function isAccepted(input: StatusCheckInput): StatusCheck {
   const { eventStatus, ledgerStatus, type, source } = input;
   const where = `événement ${eventStatus}${eventStatus === 'CLOSED' ? ` (grand livre ${ledgerStatus})` : ''}`;
+  // REVERSAL d'un ADJUSTMENT : règle propre, à la place de la cellule. La base exige en plus la
+  // preuve à deux personnes (CL001).
+  if (type === 'REVERSAL' && input.reversesType === 'ADJUSTMENT')
+    return source === 'BACKOFFICE' && LOSS_CANCELLATION_STATUSES.includes(eventStatus)
+      ? { ok: true }
+      : {
+          ok: false,
+          reason:
+            'annulation d’un ADJUSTMENT acceptée seulement en BACKOFFICE, ' +
+            `en LIVE ou RECONCILING : ${where}`,
+        };
   const rule = matrixFor(eventStatus, ledgerStatus)[type];
   if (!rule) return { ok: false, reason: `${type} non accepté : ${where}` };
   if (rule === true) return { ok: true };

@@ -7876,6 +7876,7 @@ admise par la base (ADR-419, OP-N379) ; argent reçu après une perte (OP-N384) 
 ## ADR-420 — Décisions issues des relectures de WP09, WP10, WP15 et WP17
 
 - **Statut** : Acceptée, décisions du porteur du 22/12/2026 (mission RS). Complète ADR-313, ADR-315, ADR-351, ADR-413, ADR-414 et ADR-418.
+- **Note du 30/12/2026** : le point 3 est complété par l'ADR-477 (annulation d'une perte à deux personnes).
 - **Décision.**
   1. **Essais d'enrôlement (écart accepté, OP-N382).** Le réglage de 3 à 10 vaut pour un code ouvert ; inconnu, utilisé ou expiré, le seuil reste à 6. Le moment du `429` peut donc révéler qu'un code est ouvert.
   2. **Versement `PREPARED`.** `Payout.approval_request_id` et `Payout.approved_by` restent présents et valent `null` tant que personne n'a validé.
@@ -7939,6 +7940,7 @@ admise par la base (ADR-419, OP-N379) ; argent reçu après une perte (OP-N384) 
 ## ADR-426 — Une perte « Autre » ne charge jamais deux fois le payeur
 
 - **Statut** : Acceptée le 22/12/2026 (mission RS, correction d'un défaut bloquant trouvé par la revue de la mission, sous l'autonomie donnée par le porteur le même jour). Complète ADR-351 et ADR-420.
+- **Note du 30/12/2026** : la limite connue (OP-N386) est traitée par les ADR-427 et ADR-477.
 - **Contexte.** À la fermeture, `CASH_CLOSE` impute au payeur l'attendu moins le déclaré de chaque moyen « Autre ». Un achat jamais reçu et non déclaré restait un écart de rapprochement : la perte confirmée du même achat, couverte par l'argent en transit d'autres sessions, l'imputait une seconde fois. Aucune annulation de perte n'existe (OP-N384).
 - **Décision.** Pour une session fermée et un moyen, la somme des pertes ne dépasse pas le total déclaré au dernier comptage (au plus l'attendu), moins les achats déjà rapprochés. Au-delà : `409 CONFLICT_STATE`, à la demande comme à l'exécution, et `CL082` en base (`other_payment_loss_room`, migration `0145`). La base refuse aussi (`CL082`) une perte dont la session n'est pas fermée, que l'API seule refusait. Le contrat ne change pas.
 - **Risque.** Renforcement. Conséquence visible : un achat non déclaré à la fermeture reste dans la liste des écarts, sans perte à écrire, puisque le payeur l'a déjà supporté.
@@ -7948,6 +7950,7 @@ admise par la base (ADR-419, OP-N379) ; argent reçu après une perte (OP-N384) 
 ## ADR-427 — Une perte « Autre » attend le rapprochement des autres achats d'une caisse en manque
 
 - **Statut** : Acceptée, décision du porteur du 23/12/2026 (OP-N386). **À coder.** Complète ADR-426.
+- **Note du 30/12/2026** : portée par l'ADR-477 ; l'issue retenue par le porteur est la demande groupée.
 - **Contexte.** Le plafond d'ADR-426 ne connaît que les rapprochements déjà faits. Si une caisse ferme avec un manque et que la perte est confirmée avant le rapprochement des autres achats du même moyen, le payeur peut être chargé en trop.
 - **Décision.** Pour une session fermée avec un manque sur un moyen « Autre », une perte est refusée tant que les autres achats de cette session et de ce moyen ne sont pas rapprochés. La base porte le refus.
 - **Option écartée.** Garder le jugement des deux personnes : rien ne corrigerait une perte écrite trop tôt, faute d'annulation (OP-N384).
@@ -8214,6 +8217,7 @@ admise par la base (ADR-419, OP-N379) ; argent reçu après une perte (OP-N384) 
 
 - **Statut** : Acceptée, décision du porteur du 28/12/2026 (mission AL). Renforcement.
   SPEC §5.3, §5.4.
+- **Note du 30/12/2026** : la liste fermée est modifiée par les ADR-475 (recharge en espèces) et ADR-477 (perte « Autre »), sous preuve seulement.
 - **Contexte.** La SPEC §5.3 définit une annulation (`REVERSAL`) comme l'inverse exact des lignes d'origine, mais le §5.4 laissait ce contrôle
   à l'API. Une API compromise pouvait déplacer de l'argent sous le nom d'une annulation (OP-N417, prouvé sous le rôle applicatif). `0154`
   ne l'exige que pour une vente dont le manque est soldé.
@@ -8513,3 +8517,32 @@ admise par la base (ADR-419, OP-N379) ; argent reçu après une perte (OP-N384) 
 - **Risque.** Un fournisseur de plus reçoit un identifiant de téléphone et sait que l'application y est installée ; à présenter au juriste.
 - **Condition de levée** (OP-N457) : comptes Firebase et Apple du porteur, essai réel consigné, durée de conservation validée.
 - **Références.** SPEC §13.5 ; ADR-335, ADR-475 ; OP-N312, OP-N455, OP-N457.
+
+## ADR-477 — Perte « Autre » : demande groupée et annulation à deux personnes
+
+- **Statut** : Acceptée, décisions du porteur du 23/12/2026 (ADR-427, annulation d'une perte) et du 29/12/2026 (demande groupée, ajouts limités au contrat). Écrite avant le code (mission PE). Exécute l'ADR-427, complète les ADR-420 et ADR-426, modifie l'ADR-447. SPEC §3.4, §5.3, §5.4, §8.5, §11.3, §12.1, §13.5.
+- **Contexte.** Le plafond d'ADR-426 ne connaît que les rapprochements déjà faits : une perte écrite trop tôt fait payer deux fois le même manque (OP-N386). Une perte ne s'annule pas quand l'argent arrive (OP-N384). Refuser simplement la perte bloquerait deux achats jamais reçus dans la même caisse.
+- **Décision.**
+  1. **Perte simple** refusée, dans une session fermée avec un manque, tant qu'un autre achat du même moyen est restant.
+  2. **Perte groupée** : une demande, une écriture, tous les achats restants, au moins deux. Montant égal au reste imputable d'ADR-426, sans dépasser la somme de ces achats, calculé par le serveur.
+  3. **Annulation** entière d'une perte simple ou groupée, une seule fois, avec motif, en `LIVE` ou `RECONCILING`.
+  4. **Deux personnes distinctes** pour les deux actions, avec les rôles d'une perte simple.
+  5. **Liste fermée d'ADR-447** : elle gagne la perte « Autre », **sous preuve seulement**, écrite par la base dans la même transaction. Aucun autre `ADJUSTMENT`, aucune annulation d'annulation.
+  6. **Contrat** : `requestOtherPaymentGroupLoss`, `requestOtherPaymentLossCancellation`, `listOtherPaymentLosses`, deux valeurs d'`ApprovalAction`, trois champs facultatifs d'`OtherPaymentGap`. Liste présentée au porteur avant toute fusion.
+- **Risque.** Une annulation rend au payeur l'argent d'une perte sans vérifier que cet argent est arrivé : deux personnes en répondent, et l'achat revient dans les écarts, visible, jusqu'à son rapprochement ou une nouvelle perte. Un argent arrivé après `RECONCILING` laisse la perte au payeur (OP-N469). Un argent arrivé au-delà du total déclaré laisse au payeur la charge de la fermeture, que PE ne change pas (OP-N471, règle voulue : ADR-478). La perte simple n'est pas relue en base comme les deux nouvelles voies (antérieur, OP-N470).
+- **Options écartées.** Répartir la perte groupée entre les achats (le montant n'appartient à aucun) ; annuler une part d'une perte groupée (même raison) ; annuler en `SETTLING` (l'argent en transit ne serait plus à zéro et aucun dépôt n'y est admis ; seule resterait la créance sur le partenaire) ; saisir le montant.
+- **Tests de borne.** Charge du payeur jamais au-delà de l'argent non arrivé, dans tous les ordres joués où l'argent arrivé ne dépasse pas le total déclaré (au-delà : ADR-478) ; annulation d'un `ADJUSTMENT` d'anomalie refusée ; preuve incomplète ou d'une autre transaction refusée.
+- **Avant la fusion** : relecture par une personne des fichiers qui touchent l'argent et les droits de la base.
+- **Références.** ADR-351, ADR-420, ADR-426, ADR-427, ADR-444, ADR-447, ADR-475 ; OP-N384, OP-N386, OP-N468 à OP-N471.
+
+## ADR-478 — Le total déclaré au comptage fait foi ; relecture en base d'une perte simple confiée à VQ
+
+- **Statut** : Acceptée, décisions du porteur du 30/12/2026 (OP-N471, OP-N470). Complète les ADR-420, ADR-426 et ADR-477. SPEC §11.3.
+- **Contexte.** À la fermeture, le payeur supporte l'attendu moins le déclaré de chaque moyen « Autre ». Il peut arriver plus d'argent que le total déclaré. Par ailleurs, la base ne relit pas la demande approuvée d'une perte simple.
+- **Décision.**
+  1. **Total déclaré (OP-N471).** Il fait foi. Un argent arrivé au-delà ne réduit pas la charge écrite à la fermeture. Exemple : trois achats de 100, déclaré 100, deux achats arrivés ; le payeur reste chargé de 200.
+  2. **Perte simple (OP-N470).** La base relira la demande approuvée, les deux personnes et leurs rôles, comme pour une perte groupée. Porté par la mission VQ, avant le pilote.
+- **Risque.** Point 1 : le payeur supporte plus que l'argent manquant quand le comptage déclare trop peu ; accepté. Point 2 : d'ici VQ, une API compromise pourrait écrire une perte simple sans approbation réelle, dans la limite du reste imputable que la base contrôle.
+- **Tests de borne.** Point 1 : `other-loss-journey.spec.ts`, « deux arrivent pour 100 déclarés ». Point 2 : `tests_pe_other_loss.sql` et `loss.spec.ts` (montant, reste imputable et autre achat restant refusés en base ; rôles et approbation refusés par l'API).
+- **Mission qui le lève.** Point 2 : VQ. **Condition de levée** : la base refuse une perte simple sans demande approuvée, avec un test.
+- **Références.** ADR-351, ADR-420, ADR-426, ADR-427, ADR-477 ; OP-N470, OP-N471.

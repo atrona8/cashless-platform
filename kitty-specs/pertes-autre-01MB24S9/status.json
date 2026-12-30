@@ -1,0 +1,117 @@
+{
+  "event_count": 63,
+  "last_event_id": "01MB2GGK9MA2MSTSKR4T6TKVPV",
+  "materialized_at": "2026-12-30T03:39:45.332698+00:00",
+  "mission_number": "",
+  "mission_slug": "pertes-autre-01MB24S9",
+  "mission_type": "",
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 6,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MB2GG2R8Y8GGDQRRRBM5K0AB",
+      "last_transition_at": "2026-12-30T03:39:28.392251+00:00",
+      "review_result": {
+        "reference": "auto-approval:WP01:20261230",
+        "reviewer": "spec-kitty auto-rebase",
+        "verdict": "approved"
+      },
+      "shell_pid": 52052,
+      "shell_pid_created_at": "1798590154.671691"
+    },
+    "WP02": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MB2GG615MF787RJ5BX5WPMZT",
+      "last_transition_at": "2026-12-30T03:39:31.750137+00:00",
+      "review_result": {
+        "reference": "auto-approval:WP02:20261230",
+        "reviewer": "spec-kitty auto-rebase",
+        "verdict": "approved"
+      },
+      "shell_pid": 58758,
+      "shell_pid_created_at": "1798590801.545815"
+    },
+    "WP03": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MB2GG9BQ12X0VF7JDQNAQR4S",
+      "last_transition_at": "2026-12-30T03:39:35.159749+00:00",
+      "review_result": {
+        "reference": "auto-approval:WP03:20261230",
+        "reviewer": "spec-kitty auto-rebase",
+        "verdict": "approved"
+      },
+      "shell_pid": 57623,
+      "shell_pid_created_at": "1798590718.749684"
+    },
+    "WP04": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MB2GGCPATYM7YXZBQ02TWVCF",
+      "last_transition_at": "2026-12-30T03:39:38.570185+00:00",
+      "review_result": {
+        "reference": "auto-approval:WP04:20261230",
+        "reviewer": "spec-kitty auto-rebase",
+        "verdict": "approved"
+      },
+      "shell_pid": 995,
+      "shell_pid_created_at": "1798594132.448594"
+    },
+    "WP05": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MB2GGFX1N5G8BGZD2MBKW0YY",
+      "last_transition_at": "2026-12-30T03:39:41.857283+00:00",
+      "review_result": {
+        "reference": "auto-approval:WP05:20261230",
+        "reviewer": "spec-kitty auto-rebase",
+        "verdict": "approved"
+      },
+      "shell_pid": 90450,
+      "shell_pid_created_at": "1798593117.261337"
+    },
+    "WP06": {
+      "actor": "merge",
+      "agent": "claude",
+      "force_count": 2,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MB2GGK9MA2MSTSKR4T6TKVPV",
+      "last_transition_at": "2026-12-30T03:39:45.332698+00:00",
+      "review_result": {
+        "reference": "auto-approval:WP06:20261230",
+        "reviewer": "spec-kitty auto-rebase",
+        "verdict": "approved"
+      },
+      "shell_pid": 15706,
+      "shell_pid_created_at": "1798598021.257903"
+    }
+  }
+}

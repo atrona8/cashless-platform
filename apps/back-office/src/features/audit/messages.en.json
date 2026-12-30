@@ -46,6 +46,7 @@
   "action.CASH_TOPUP_CANCELLED": "Cash top-up cancelled",
   "action.CASH_TOPUP_CORRECTED": "Cash top-up corrected",
   "action.CASH_TOPUP_CORRECTION_REFUSED": "Top-up correction refused",
+  "action.OTHER_PAYMENT_LOSS_REFUSED": "“Other” loss request refused",
   "action.CATALOG_CATEGORY_CREATED": "Catalog category created",
   "action.CATALOG_CATEGORY_UPDATED": "Catalog category updated",
   "action.CATALOG_ITEM_CREATED": "Catalog item created",

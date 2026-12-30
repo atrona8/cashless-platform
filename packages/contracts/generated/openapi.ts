@@ -1685,8 +1685,77 @@ export type paths = {
          *     (`ORGANIZER_ADMIN` ou `OPERATOR_ADMIN`) l'approuve par `approveApprovalRequest` : écriture `ADJUSTMENT` (source
          *     `BACKOFFICE`) du montant, du payeur des écarts vers `A-TRANSIT`. Achat déjà rapproché, contre-passé, déjà passé
          *     en perte, ou montant au-delà de la dette : `409`.
+         *     Mission PE (ADR-477) : refusée aussi (`409`) si, dans une caisse fermée avec un manque, un autre achat du même
+         *     moyen reste à justifier ; la demande groupée (`requestOtherPaymentGroupLoss`) les passe ensemble.
          */
         post: operations["requestOtherPaymentLoss"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ledgers/{ledger_id}/other-payment-losses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Pertes d'achats « Autre »
+         * @description Mission PE (ADR-477). Pertes écrites et non annulées du grand livre, simples ou groupées, avec leurs achats : ni
+         *     nom de personne ni donnée du payeur. Lecture seule, par curseur. Rôles : `ORGANIZER_ADMIN`, `OPERATOR_ADMIN` de
+         *     l'événement ; autre rôle `403` ; grand livre d'un autre prestataire : `404`.
+         */
+        get: operations["listOtherPaymentLosses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ledgers/{ledger_id}/other-payment-losses/approval-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Demander la perte groupée d'achats « Autre » (deux personnes)
+         * @description Mission PE (ADR-477). Action `OTHER_PAYMENT_GROUP_LOSS` : tous les achats restants d'une caisse fermée, pour un
+         *     moyen, au moins deux, en une seule écriture `ADJUSTMENT`. Le serveur calcule le montant (le reste du manque, sans
+         *     dépasser la somme de ces achats) et la liste des achats : ni l'un ni l'autre n'est saisi. Une seconde personne
+         *     approuve par `approveApprovalRequest`. Perte refusée, ou liste changée : `409`.
+         */
+        post: operations["requestOtherPaymentGroupLoss"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ledgers/{ledger_id}/other-payment-losses/{loss_transaction_id}/cancellation/approval-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Demander l'annulation d'une perte « Autre » (deux personnes)
+         * @description Mission PE (ADR-427, ADR-477). Action `OTHER_PAYMENT_LOSS_CANCELLATION` : la perte, simple ou groupée, est
+         *     annulée en entier, une seule fois, événement `LIVE` ou `RECONCILING`. Une seconde personne approuve par
+         *     `approveApprovalRequest`. Perte déjà annulée ou événement dans un autre état : `409`.
+         */
+        post: operations["requestOtherPaymentLossCancellation"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9517,6 +9586,47 @@ export type components = {
             created_at: components["schemas"]["Timestamp"];
             /** Format: uuid */
             cash_session_id?: string | null;
+            /**
+             * @description Voie de perte possible (ADR-477) : `SINGLE`, une perte de cet achat ; `GROUP`, une perte groupée avec les
+             *     autres achats restants de la caisse ; `NONE`, aucune pour l'instant.
+             * @enum {string}
+             */
+            loss_mode?: "SINGLE" | "GROUP" | "NONE";
+            /**
+             * Format: int64
+             * @description Montant maximal de la perte par cette voie ; 0 si `NONE`.
+             */
+            loss_max_amount?: number;
+            /** @description Achats de la même caisse et du même moyen encore à justifier, celui-ci compris. */
+            remaining_count?: number;
+        };
+        OtherPaymentGroupLossRequest: {
+            /** Format: uuid */
+            cash_session_id: string;
+            other_method: components["schemas"]["OtherMethod"];
+            reason: string;
+        };
+        OtherPaymentLossCancellationRequest: {
+            reason: string;
+        };
+        /** @description Perte d'achats « Autre », non annulée (ADR-477). */
+        OtherPaymentLoss: {
+            /** Format: uuid */
+            loss_transaction_id: string;
+            /** @enum {string} */
+            kind: "SINGLE" | "GROUP";
+            amount: components["schemas"]["Amount"];
+            other_method: components["schemas"]["OtherMethod"];
+            /** Format: uuid */
+            cash_session_id: string | null;
+            reason: string;
+            created_at: components["schemas"]["Timestamp"];
+            purchases: {
+                /** Format: uuid */
+                other_payment_id: string;
+                amount: components["schemas"]["Amount"];
+                created_at: components["schemas"]["Timestamp"];
+            }[];
         };
         OtherPaymentLossRequest: {
             amount: components["schemas"]["Amount"];
@@ -10873,6 +10983,9 @@ export type components = {
          *     Achats « Autre » (ADR-351) : `OTHER_PAYMENT_LOSS` → `requestOtherPaymentLoss` (charge
          *     `{other_payment_id, amount, reason}` ; deux personnes distinctes, `ORGANIZER_ADMIN` ou `OPERATOR_ADMIN` ;
          *     écrit `ADJUSTMENT`).
+         *     Pertes « Autre » (ADR-477) : `OTHER_PAYMENT_GROUP_LOSS` → `requestOtherPaymentGroupLoss` (écrit `ADJUSTMENT`) ;
+         *     `OTHER_PAYMENT_LOSS_CANCELLATION` → `requestOtherPaymentLossCancellation` (écrit `REVERSAL`) ; mêmes rôles,
+         *     deux personnes distinctes.
          *     Virement d'un PSP vers la banque (ADR-429) : `PSP_SETTLEMENT` → `requestPspSettlement` (charge
          *     `{ledger_id, channel, amount, bank_reference}` ; demandeur et valideur `PLATFORM_ADMIN`, distincts : l'auteur
          *     reçoit `403 FORBIDDEN` et la demande reste `PENDING` ; réauthentification récente exigée,
@@ -10883,7 +10996,7 @@ export type components = {
          *     `setOfflineCeiling`, `setOrganizerOfflinePolicy`, `setEventOfflinePolicy`.
          * @enum {string}
          */
-        ApprovalAction: "ADJUSTMENT" | "ANOMALY_RESOLUTION" | "WAIVE_SEQ_GAP" | "FORCE_CENTRAL_AUTHORITY" | "REINSTATE_MEDIA" | "PAYOUT" | "DEVICE_JOURNAL_IMPORT" | "KYC_REVOCATION" | "PSP_CONFIGURATION" | "EVENT_PSP_SELECTION" | "WALLET_UNBLOCK" | "CASH_DEPOSIT" | "EVENT_GO_LIVE" | "EVENT_SETTINGS_CHANGE" | "EVENT_OPERATOR_SETTINGS_CHANGE" | "PARTICIPATION_CHANGE" | "FEE_RULE_CHANGE" | "CONTRACT_VERSION" | "PLATFORM_CONTRACT_VERSION" | "JURISDICTION_LIMITS_CHANGE" | "TAG_KEY_CREATE" | "TAG_DEK_ROTATE" | "TAG_KEY_RETIRE" | "SALE_REVERSAL" | "DESK_DEBT_WRITEOFF" | "APP_PSP_SELECTION" | "EVENT_SETTLE" | "EVENT_CLOSE" | "OFFLINE_LIMITS_CHANGE" | "OTHER_PAYMENT_LOSS" | "PSP_SETTLEMENT";
+        ApprovalAction: "ADJUSTMENT" | "ANOMALY_RESOLUTION" | "WAIVE_SEQ_GAP" | "FORCE_CENTRAL_AUTHORITY" | "REINSTATE_MEDIA" | "PAYOUT" | "DEVICE_JOURNAL_IMPORT" | "KYC_REVOCATION" | "PSP_CONFIGURATION" | "EVENT_PSP_SELECTION" | "WALLET_UNBLOCK" | "CASH_DEPOSIT" | "EVENT_GO_LIVE" | "EVENT_SETTINGS_CHANGE" | "EVENT_OPERATOR_SETTINGS_CHANGE" | "PARTICIPATION_CHANGE" | "FEE_RULE_CHANGE" | "CONTRACT_VERSION" | "PLATFORM_CONTRACT_VERSION" | "JURISDICTION_LIMITS_CHANGE" | "TAG_KEY_CREATE" | "TAG_DEK_ROTATE" | "TAG_KEY_RETIRE" | "SALE_REVERSAL" | "DESK_DEBT_WRITEOFF" | "APP_PSP_SELECTION" | "EVENT_SETTLE" | "EVENT_CLOSE" | "OFFLINE_LIMITS_CHANGE" | "OTHER_PAYMENT_LOSS" | "PSP_SETTLEMENT" | "OTHER_PAYMENT_GROUP_LOSS" | "OTHER_PAYMENT_LOSS_CANCELLATION";
         /**
          * @description `PENDING` → `APPROVED` | `REJECTED` | `EXPIRED` ; `APPROVED` → `EXECUTED` | `FAILED` (garde de la base).
          *     `APPROVED` est un état de passage : `approveApprovalRequest` exécute l'action dans la foulée.
@@ -18588,6 +18701,151 @@ export interface operations {
                  *     }
                  */
                 "application/json": components["schemas"]["OtherPaymentLossRequest"];
+            };
+        };
+        responses: {
+            202: components["responses"]["ApprovalRequestAccepted"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    listOtherPaymentLosses: {
+        parameters: {
+            query?: {
+                /** @description Curseur opaque renvoyé par la page précédente (`next_cursor`). */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: {
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                ledger_id: components["parameters"]["LedgerId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Page de pertes. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageMeta"] & {
+                        data: components["schemas"]["OtherPaymentLoss"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    requestOtherPaymentGroupLoss: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Clé d'idempotence. Terminaux : `<device_serial>:<seq>` (seq ≥ 1, au moins 4 chiffres). Autres : UUID.
+                 *     Conservée au moins 30 jours (terminaux : pour toujours, c'est la clé du grand livre).
+                 *     Terminal : `<device_serial>` DOIT être le `serial` du terminal authentifié, sinon `422 VALIDATION_FAILED`
+                 *     sans aucune écriture. Les refus non définitifs `409 DEBIT_AUTHORITY_MOVING` et `409 DEBIT_AUTHORITY_EDGE`
+                 *     ne sont pas enregistrés : ni réponse d'idempotence ni numéro consommé, la même clé est rejouable.
+                 *     Exception : `openVendorSession` et `closeVendorSession` (sessions de vendeur) prennent une clé UUID (portée
+                 *     `device:<device_id>:`), car aucun numéro `<seq>` n'y est enregistré dans le registre des numéros du
+                 *     terminal (un tel numéro laisserait un trou dans `contiguous_acked_seq`).
+                 *     Routes à réponse non conservée (`openVendorSession`, `closeVendorSession`, `createPaymentRequest`,
+                 *     `createCustomerQrToken`, `createDeviceEnrollmentCode`, `exportPayoutBatch`) : aucune réponse n'est enregistrée ; un renvoi de la
+                 *     même clé reçoit `409 CONFLICT_STATE`, sans rien de la réponse d'origine.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                ledger_id: components["parameters"]["LedgerId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "cash_session_id": "3f2b8c1e-7a4d-4e8b-9c2f-5d1a6b7c8d90",
+                 *       "other_method": "WAVE",
+                 *       "reason": "Aucun de ces paiements n'est arrivé sur le compte."
+                 *     }
+                 */
+                "application/json": components["schemas"]["OtherPaymentGroupLossRequest"];
+            };
+        };
+        responses: {
+            202: components["responses"]["ApprovalRequestAccepted"];
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    requestOtherPaymentLossCancellation: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Clé d'idempotence. Terminaux : `<device_serial>:<seq>` (seq ≥ 1, au moins 4 chiffres). Autres : UUID.
+                 *     Conservée au moins 30 jours (terminaux : pour toujours, c'est la clé du grand livre).
+                 *     Terminal : `<device_serial>` DOIT être le `serial` du terminal authentifié, sinon `422 VALIDATION_FAILED`
+                 *     sans aucune écriture. Les refus non définitifs `409 DEBIT_AUTHORITY_MOVING` et `409 DEBIT_AUTHORITY_EDGE`
+                 *     ne sont pas enregistrés : ni réponse d'idempotence ni numéro consommé, la même clé est rejouable.
+                 *     Exception : `openVendorSession` et `closeVendorSession` (sessions de vendeur) prennent une clé UUID (portée
+                 *     `device:<device_id>:`), car aucun numéro `<seq>` n'y est enregistré dans le registre des numéros du
+                 *     terminal (un tel numéro laisserait un trou dans `contiguous_acked_seq`).
+                 *     Routes à réponse non conservée (`openVendorSession`, `closeVendorSession`, `createPaymentRequest`,
+                 *     `createCustomerQrToken`, `createDeviceEnrollmentCode`, `exportPayoutBatch`) : aucune réponse n'est enregistrée ; un renvoi de la
+                 *     même clé reçoit `409 CONFLICT_STATE`, sans rien de la réponse d'origine.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                ledger_id: components["parameters"]["LedgerId"];
+                loss_transaction_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "reason": "L'argent est arrivé sur le compte."
+                 *     }
+                 */
+                "application/json": components["schemas"]["OtherPaymentLossCancellationRequest"];
             };
         };
         responses: {

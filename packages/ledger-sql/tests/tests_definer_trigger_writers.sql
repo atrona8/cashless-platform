@@ -195,6 +195,8 @@ SELECT is((SELECT string_agg(c.relname || ':' || p.proname, ' ' ORDER BY c.relna
   -- receipt_photo_purge_on_loss écrit receipt_photo.purge_after seulement
   'other_payment:other_payment_guard other_payment:other_payment_photo_required '
   'other_payment:receipt_photo_purge_on_loss '
+  -- Mission PE (WP02, 0168, ADR-477) : contrôle différé de l'annulation d'une perte ; lit et refuse
+  'other_payment_loss_cancellation:other_payment_loss_cancellation_commit '
   'payout:payout_scope_guard point_of_sale:point_of_sale_guard '
   -- Mission passerelle-locale (WP13, 0066, décision 38 du porteur) : check_balanced (déclencheur de contrainte
   -- différé posting_balanced) passe en DEFINER pour que le COMMIT d'une écriture sous cashless_edge lise `posting`

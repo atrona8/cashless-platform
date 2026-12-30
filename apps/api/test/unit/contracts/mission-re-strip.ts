@@ -1,10 +1,11 @@
 // Aide des tests de contrat figés avant la mission RE : rend, à partir du contrat courant, celui d'avant elle
 // (`mission-re-contract.json`, champ `main` ; contracts/contract-delta.md). `added` : ce que la mission ajoute, retiré ;
 // `restored` : ce qu'elle a changé, remis tel quel, seulement si la valeur courante est exactement celle de RE
-// (empreinte `re`), sinon erreur ; aucun changement futur n'est donc masqué. Mission la plus récente : appliquée en premier.
+// (empreinte `re`), sinon erreur ; aucun changement futur n'est donc masqué. La mission PE, plus récente, est retirée d'abord.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { withoutMissionPe } from './mission-pe-strip';
 
 type Obj = Record<string, unknown>;
 
@@ -24,7 +25,7 @@ const hash = (value: unknown): string =>
     .digest('hex');
 
 export function withoutMissionRe<T>(spec: T): T {
-  const copy = structuredClone(spec);
+  const copy = withoutMissionPe(spec);
   const parentOf = (path: string[]): Obj => {
     let node = copy as Obj;
     for (const key of path.slice(0, -1)) {

@@ -1,0 +1,117 @@
+{
+  "main": "26f1ed0ca",
+  "added": [
+    [
+      "paths",
+      "/ledgers/{ledger_id}/other-payment-losses"
+    ],
+    [
+      "paths",
+      "/ledgers/{ledger_id}/other-payment-losses/approval-requests"
+    ],
+    [
+      "paths",
+      "/ledgers/{ledger_id}/other-payment-losses/{loss_transaction_id}/cancellation/approval-requests"
+    ],
+    [
+      "components",
+      "schemas",
+      "OtherPaymentGroupLossRequest"
+    ],
+    [
+      "components",
+      "schemas",
+      "OtherPaymentLossCancellationRequest"
+    ],
+    [
+      "components",
+      "schemas",
+      "OtherPaymentLoss"
+    ],
+    [
+      "components",
+      "schemas",
+      "OtherPaymentGap",
+      "properties",
+      "loss_mode"
+    ],
+    [
+      "components",
+      "schemas",
+      "OtherPaymentGap",
+      "properties",
+      "loss_max_amount"
+    ],
+    [
+      "components",
+      "schemas",
+      "OtherPaymentGap",
+      "properties",
+      "remaining_count"
+    ]
+  ],
+  "restored": [
+    {
+      "path": [
+        "paths",
+        "/ledgers/{ledger_id}/other-payments/{other_payment_id}/loss/approval-requests",
+        "post",
+        "description"
+      ],
+      "main": "Mission C (ADR-351). Action `OTHER_PAYMENT_LOSS`, charge `{other_payment_id, amount, reason}`\n(`ledger_id` et `other_payment_id` viennent du chemin). Opération à deux personnes (ADR-74) : l'appel crée une\ndemande d'approbation (`PENDING`) et répond `202` ; rien n'est exécuté. Une seconde personne distincte\n(`ORGANIZER_ADMIN` ou `OPERATOR_ADMIN`) l'approuve par `approveApprovalRequest` : écriture `ADJUSTMENT` (source\n`BACKOFFICE`) du montant, du payeur des écarts vers `A-TRANSIT`. Achat déjà rapproché, contre-passé, déjà passé\nen perte, ou montant au-delà de la dette : `409`.\n",
+      "pe": "36c4a98a2414edeba14235461acbf246d26bf702fe438ec43b9027d1f6080c52"
+    },
+    {
+      "path": [
+        "components",
+        "schemas",
+        "ApprovalAction",
+        "description"
+      ],
+      "main": "Action d'une demande d'approbation (`approval_request.action`, liste fermée du schéma). Correspondance :\n`WAIVE_SEQ_GAP` → `waiveSeqGap` ; `DEVICE_JOURNAL_IMPORT` → `importDeviceJournal` ; `KYC_REVOCATION` →\n`revokeKycVerification` ;\n`FORCE_CENTRAL_AUTHORITY` → `requestDebitAuthorityChange` (`force = true`). `ANOMALY_RESOLUTION` et\n`ADJUSTMENT` → `requestAnomalyResolution` (demandeur et valideur `OPERATOR_ADMIN`, distincts ; ADR-433).\n`REINSTATE_MEDIA`, `PAYOUT` : opérations\ndu back-office à ajouter au contrat (SPECIFICATION §10.4), qui suivent le même flux.\nConfiguration (deux personnes du même rôle) : `EVENT_GO_LIVE` → `transitionEventStatus` (vers `LIVE`) ;\n`EVENT_SETTINGS_CHANGE` et `EVENT_OPERATOR_SETTINGS_CHANGE` → `updateEvent` (événement `LIVE`, réglages de\nl'organisateur ou du prestataire) ; `PARTICIPATION_CHANGE` → `createParticipation`, `updateParticipation`\n(événement `LIVE`) ; `FEE_RULE_CHANGE` → `createFeeRule`, `replaceFeeRule` (événement `LIVE`) ;\n`CONTRACT_VERSION` → `createOrganizerContractVersion`. Niveau plateforme (demande sans prestataire, décidée\npar un autre `PLATFORM_ADMIN`) : `PLATFORM_CONTRACT_VERSION` → `createPlatformContractVersion` ;\n`JURISDICTION_LIMITS_CHANGE` → `createJurisdictionProfileVersion` (plafond réglementaire modifié).\nBracelets : `TAG_KEY_CREATE` → `requestTagKey` ; `TAG_DEK_ROTATE` → `requestDekRotation` ; `TAG_KEY_RETIRE` →\n`requestTagKeyRetirement` ; `REINSTATE_MEDIA` → `requestMediaReinstatement`.\nRecharges et caisses (deux personnes, auteur et valideur distincts) : `CASH_DEPOSIT` → `requestCashDeposit`\n(charge `{ledger_id, amount, bank_reference}`) ; `WALLET_UNBLOCK` → `requestWalletUnblock` (charge\n`{wallet_id}`) ; `PSP_CONFIGURATION` →\n`requestPspConfigurationChange` (charge composée par l'API : `{psp_configuration_id, version, status: ACTIVE, compliance_ref}`\npour l'activation, `{psp_configuration_id, version, status: SUSPENDED}` pour la suspension ;\n`psp_configuration_id` est le `psp_config_id` du chemin) ; `EVENT_PSP_SELECTION` → `setEventPspSelection`\n(événement `LIVE`).\nPaiements : `SALE_REVERSAL` → `reversePayment` (back-office, deux personnes, source `BACKOFFICE` ; demandée\npar un `SUPERVISOR` ou un `ORGANIZER_ADMIN` de l'événement de la vente, approuvée par une seconde personne).\nDette du guichet (ADR-313) : `DESK_DEBT_WRITEOFF` → `requestDeskDebtWriteoff` (demandeur et valideur\n`PLATFORM_ADMIN`, distincts ; écrit `DESK_DEBT_TO_OPERATOR`).\nAchats « Autre » (ADR-351) : `OTHER_PAYMENT_LOSS` → `requestOtherPaymentLoss` (charge\n`{other_payment_id, amount, reason}` ; deux personnes distinctes, `ORGANIZER_ADMIN` ou `OPERATOR_ADMIN` ;\nécrit `ADJUSTMENT`).\nVirement d'un PSP vers la banque (ADR-429) : `PSP_SETTLEMENT` → `requestPspSettlement` (charge\n`{ledger_id, channel, amount, bank_reference}` ; demandeur et valideur `PLATFORM_ADMIN`, distincts : l'auteur\nreçoit `403 FORBIDDEN` et la demande reste `PENDING` ; réauthentification récente exigée,\n`401 REAUTH_REQUIRED` ; écrit `PSP_SETTLEMENT`).\nCible 2.0 (ADR-303, ADR-305 ; opérations à ajouter au contrat, SPECIFICATION 2.0 §3.4) : `APP_PSP_SELECTION` →\n`setAppPspSelection` (moyen de l'app du prestataire ; remplacera `EVENT_PSP_SELECTION`) ; `EVENT_SETTLE` et\n`EVENT_CLOSE` → `transitionEventStatus` (vers `SETTLING`, puis `CLOSED`) ; `OFFLINE_LIMITS_CHANGE` →\n`setOfflineCeiling`, `setOrganizerOfflinePolicy`, `setEventOfflinePolicy`.\n",
+      "pe": "331bfbefb9194086cad6379343b348a4bbfcbe22343d3c89dcdbbe649de8df07"
+    },
+    {
+      "path": [
+        "components",
+        "schemas",
+        "ApprovalAction",
+        "enum"
+      ],
+      "main": [
+        "ADJUSTMENT",
+        "ANOMALY_RESOLUTION",
+        "WAIVE_SEQ_GAP",
+        "FORCE_CENTRAL_AUTHORITY",
+        "REINSTATE_MEDIA",
+        "PAYOUT",
+        "DEVICE_JOURNAL_IMPORT",
+        "KYC_REVOCATION",
+        "PSP_CONFIGURATION",
+        "EVENT_PSP_SELECTION",
+        "WALLET_UNBLOCK",
+        "CASH_DEPOSIT",
+        "EVENT_GO_LIVE",
+        "EVENT_SETTINGS_CHANGE",
+        "EVENT_OPERATOR_SETTINGS_CHANGE",
+        "PARTICIPATION_CHANGE",
+        "FEE_RULE_CHANGE",
+        "CONTRACT_VERSION",
+        "PLATFORM_CONTRACT_VERSION",
+        "JURISDICTION_LIMITS_CHANGE",
+        "TAG_KEY_CREATE",
+        "TAG_DEK_ROTATE",
+        "TAG_KEY_RETIRE",
+        "SALE_REVERSAL",
+        "DESK_DEBT_WRITEOFF",
+        "APP_PSP_SELECTION",
+        "EVENT_SETTLE",
+        "EVENT_CLOSE",
+        "OFFLINE_LIMITS_CHANGE",
+        "OTHER_PAYMENT_LOSS",
+        "PSP_SETTLEMENT"
+      ],
+      "pe": "7233684a608ba7d59ab43fc9582aa6cc18085a8882fc67d584e0fd5bcf935b71"
+    }
+  ]
+}

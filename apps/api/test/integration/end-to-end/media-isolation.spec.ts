@@ -27,6 +27,7 @@ import { MISSION_14M_CONTRACT_OPERATIONS } from '../../support/mission-14m-opera
 import { MISSION_14O_OPERATIONS } from '../../support/mission-14o-operations';
 import { MISSION_AL_SERVED_OPERATIONS } from '../../support/mission-al-operations';
 import { MISSION_MU_OPERATIONS } from '../../support/mission-mu-operations';
+import { MISSION_PE_OPERATIONS } from '../../support/mission-pe-operations';
 import {
   MISSION_RE_CUSTOMER_OPERATIONS,
   MISSION_RE_LIST_OPERATIONS,
@@ -86,45 +87,53 @@ function missionRoutes(): Route[] {
       .filter((method) => !MISSION_9B_OPERATIONS.includes(operations[method]!.operationId!))
       // Mission 11b : balayage dédié (`backoffice-isolation.spec.ts`), liste figée.
       .filter((method) => !MISSION_11B_OPERATIONS.includes(operations[method]!.operationId!))
-      // Mission 14h : balayage dédié (`backoffice-isolation.spec.ts`), liste figée ; chaque opération écartée a son cas
-      // d'isolement dans `backoffice-isolation-cases/`.
+      // Mission 14h : balayage dédié (`backoffice-isolation.spec.ts`), liste figée ; chaque
+      // opération écartée a son cas d'isolement dans `backoffice-isolation-cases/`.
       .filter((method) => !MISSION_14H_OPERATIONS.includes(operations[method]!.operationId!))
-      // Mission 14i : liste figée ; chaque opération écartée a son cas d'isolement dans `backoffice-isolation-cases/`
-      // (personnel) ou dans les balayages du terminal (`DEVICE`).
+      // Mission 14i : liste figée ; chaque opération écartée a son cas d'isolement dans
+      // `backoffice-isolation-cases/` (personnel) ou dans les balayages du terminal (`DEVICE`).
       .filter((method) => !MISSION_14I_OPERATIONS.includes(operations[method]!.operationId!))
-      // Mission 14k : liste figée ; preuves dédiées (`backoffice-isolation-cases/`, `platform-admins-14k.spec.ts`).
+      // Mission 14k : liste figée ; preuves dédiées (`backoffice-isolation-cases/`,
+      // `platform-admins-14k.spec.ts`).
       .filter(
         (method) => !MISSION_14K_CONTRACT_OPERATIONS.includes(operations[method]!.operationId!),
       )
-      // Mission 14m : dix-neuf opérations ajoutées (ADR-332), liste figée ; preuves dédiées (`backoffice-isolation-cases/*-14m`,
-      // balayages du terminal, `x-roles`).
+      // Mission 14m : dix-neuf opérations ajoutées (ADR-332), liste figée ; preuves dédiées
+      // (`backoffice-isolation-cases/*-14m`, balayages du terminal, `x-roles`).
       .filter(
         (method) => !MISSION_14M_CONTRACT_OPERATIONS.includes(operations[method]!.operationId!),
       )
-      // Mission 14o (ADR-409) : les quatre graphes d'un événement, liste figée ; cas `event-charts.cases.ts`.
+      // Mission 14o (ADR-409) : les quatre graphes d'un événement, liste figée ; cas
+      // `event-charts.cases.ts`.
       .filter((method) => !MISSION_14O_OPERATIONS.includes(operations[method]!.operationId!))
       // Mission RS : huit opérations du personnel, liste figée ; cas `mission-rs.cases.ts`.
       .filter((method) => !MISSION_RS_OPERATIONS.includes(operations[method]!.operationId!))
       // Mission AL : opérations servies, liste figée ; cas `mission-al.cases.ts`.
       .filter((method) => !MISSION_AL_SERVED_OPERATIONS.includes(operations[method]!.operationId!))
-      // Mission RE, WP06 : routes du festivalier, liste figée ; preuve `customer-app/notifications.spec.ts`.
+      // Mission RE, WP06 : routes du festivalier, liste figée ; preuve
+      // `customer-app/notifications.spec.ts`.
       .filter(
         (method) => !MISSION_RE_CUSTOMER_OPERATIONS.includes(operations[method]!.operationId!),
       )
       // Mission RE, WP07 : liste des corrections, liste figée ; cas `mission-re.cases.ts`.
       .filter((method) => !MISSION_RE_LIST_OPERATIONS.includes(operations[method]!.operationId!))
+      // Mission PE (ADR-477) : pertes « Autre », liste figée ; cas `mission-pe.cases.ts` de
+      // `backoffice-isolation`.
+      .filter((method) => !MISSION_PE_OPERATIONS.includes(operations[method]!.operationId!))
       // Mission MU : virement PSP, liste figée ; cas `mission-mu.cases.ts`.
       .filter((method) => !MISSION_MU_OPERATIONS.includes(operations[method]!.operationId!))
       // Mission K : 23 opérations (profil), liste figée ; preuves dédiées (`profile.cases.ts`).
       .filter((method) => !MISSION_K_OPERATIONS.includes(operations[method]!.operationId!))
-      // Mission AU, WP16, ADR-380 : `inviteMerchantAdmin`, `resendMerchantAdminInvitation`, `removeMerchantAdmin`, liste
-      // figée ; cas dans `backoffice-isolation-cases/merchant-admins-au.cases.ts` (`backoffice-isolation.spec.ts`).
+      // Mission AU, WP16, ADR-380 : `inviteMerchantAdmin`, `resendMerchantAdminInvitation`,
+      // `removeMerchantAdmin`, liste figée ; cas dans
+      // `backoffice-isolation-cases/merchant-admins-au.cases.ts` (`backoffice-isolation.spec.ts`).
       .filter(
         (method) =>
           !MISSION_AU_MERCHANT_ADMINS_OPERATIONS.includes(operations[method]!.operationId!),
       )
-      // Mission 14f : balayage dédié (`operator-console-isolation.spec.ts`), liste figée ; les cinq opérations du
-      // prestataire ne sont pas des opérations de cette mission. Le reste du contrôle est inchangé.
+      // Mission 14f : balayage dédié (`operator-console-isolation.spec.ts`), liste figée ; les cinq
+      // opérations du prestataire ne sont pas des opérations de cette mission. Le reste du contrôle
+      // est inchangé.
       .filter((method) => !OPERATOR_CONSOLE_OPERATIONS.includes(operations[method]!.operationId!))
       .map((method) => ({
         method: method as Method,
@@ -311,8 +320,8 @@ describe('balayage d’isolation des routes des bracelets (NFR-004, SC-005)', ()
       headers: () => ({
         'Idempotency-Key': `${deviceB.serial}:${String(next()).padStart(4, '0')}`,
       }),
-      // Terminal de B (point de vente de B) présentant une session de vendeur qui n'est pas la sienne
-      // (celle d'un terminal de A, ou inconnue) : jamais une demande créée.
+      // Terminal de B (point de vente de B) présentant une session de vendeur qui n'est pas la
+      // sienne (celle d'un terminal de A, ou inconnue) : jamais une demande créée.
       body: () => ({ amount: 1000, currency: 'XOF', vendor_session_id: randomUUID() }),
       refused: [409],
       note: 'Session de vendeur d’un autre terminal : 409 VENDOR_SESSION_INVALID, aucune demande écrite.',
@@ -326,7 +335,8 @@ describe('balayage d’isolation des routes des bracelets (NFR-004, SC-005)', ()
     },
     getPaymentRequest: {
       who: 'customer',
-      // Jeton CONNU et valide de A, présenté depuis B : le refus vient de l'isolation, pas du jeton.
+      // Jeton CONNU et valide de A, présenté depuis B : le refus vient de l'isolation, pas du
+      // jeton.
       headers: () => ({ 'X-Payment-Request-Token': tokenA }),
       note:
         'Demande d’un terminal de A, lue par un festivalier de B sans le jeton : 404 neutre. (Cette suite ' +
@@ -335,7 +345,8 @@ describe('balayage d’isolation des routes des bracelets (NFR-004, SC-005)', ()
     },
     payPaymentRequest: {
       who: 'customer',
-      // Jeton CONNU et valide de A, portefeuille de A : la demande de A n'existe pas pour B, comme une demande inconnue.
+      // Jeton CONNU et valide de A, portefeuille de A : la demande de A n'existe pas pour B, comme
+      // une demande inconnue.
       body: () => ({ token: tokenA, wallet_id: walletActive }),
       refused: [409],
       note: 'Demande d’un autre prestataire : 409 PAYMENT_REQUEST_NOT_PENDING, le même refus qu’une demande inconnue (FR-020).',
@@ -499,7 +510,8 @@ describe('balayage d’isolation des routes des bracelets (NFR-004, SC-005)', ()
         await db.query<{ ledger: string }>('SELECT open_event_ledger($1) AS ledger', [eventB])
       ).rows[0]!.ledger;
       await goLive(db, w.ops.b, eventB, operatorAdminB.userId);
-      // Terminal de B affecté à un point de vente de B : le refus d'un bracelet de A vient de l'isolation.
+      // Terminal de B affecté à un point de vente de B : le refus d'un bracelet de A vient de
+      // l'isolation.
       const posB = await seedPos(db, {
         operatorId: w.ops.b,
         eventId: eventB,
@@ -510,7 +522,8 @@ describe('balayage d’isolation des routes des bracelets (NFR-004, SC-005)', ()
         eventId: eventB,
         posId: posB.posId,
       });
-      // Vendeur de B et session ouverte sur le terminal de B (amorçage) : la vente n'est pas refusée pour la session.
+      // Vendeur de B et session ouverte sur le terminal de B (amorçage) : la vente n'est pas
+      // refusée pour la session.
       const vendorB = await seedVendor(db, {
         operatorId: w.ops.b,
         merchantId: posB.merchantId,
@@ -593,8 +606,8 @@ describe('balayage d’isolation des routes des bracelets (NFR-004, SC-005)', ()
       });
     });
 
-    // Demande de paiement QR de A (ligne seule, jeton inconnu de tous : cible de getPaymentRequest, payPaymentRequest
-    // et cancelPaymentRequest).
+    // Demande de paiement QR de A (ligne seule, jeton inconnu de tous : cible de getPaymentRequest,
+    // payPaymentRequest et cancelPaymentRequest).
     requestA = randomUUID();
     tokenA = newMerchantToken();
     await withOwner((db) =>
@@ -847,8 +860,8 @@ describe('balayage d’isolation des routes des bracelets (NFR-004, SC-005)', ()
           const problem = c.check(res, label);
           if (problem) problems.push(problem);
         } else if (
-          // E10 (WP08) : un terminal d'un prestataire avec la personne de l'autre : sa session n'est jamais liée à
-          // ce terminal en base, 401 (plus fort que 403 ou 404).
+          // E10 (WP08) : un terminal d'un prestataire avec la personne de l'autre : sa session
+          // n'est jamais liée à ce terminal en base, 401 (plus fort que 403 ou 404).
           !(
             caller.label.includes('terminal de') && /CASHIER de [AB]$/.test(caller.label)
               ? [...refused, 401]

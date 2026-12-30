@@ -351,3 +351,46 @@ describe('résolution des comptes (correspondance en mémoire)', () => {
     expect(() => matchAccounts(rows, [{ purpose: 'WALLET_PAID' }])).toThrow(/ambigu/);
   });
 });
+
+// ADR-477 : seule l'annulation d'un `ADJUSTMENT` (perte « Autre ») a sa règle propre.
+describe('REVERSAL selon le type contre-passé', () => {
+  const ask = (
+    eventStatus: (typeof EVENT_STATUSES)[number],
+    source: (typeof SOURCES)[number],
+    reversesType?: (typeof TRANSACTION_TYPES)[number],
+    ledgerStatus: 'OPEN' | 'CLOSING' | 'LOCKED' = 'CLOSING',
+  ) =>
+    isAccepted({
+      eventStatus,
+      ledgerStatus,
+      type: 'REVERSAL',
+      source,
+      ...(reversesType ? { reversesType } : {}),
+    }).ok;
+  const cells = EVENT_STATUSES.flatMap((status) =>
+    SOURCES.flatMap((source) =>
+      (['OPEN', 'CLOSING', 'LOCKED'] as const).map((ledger) => ({ status, source, ledger })),
+    ),
+  );
+
+  it('ADJUSTMENT : source BACKOFFICE, en LIVE et RECONCILING seulement', () => {
+    for (const { status, source, ledger } of cells)
+      expect([status, source, ask(status, source, 'ADJUSTMENT', ledger)]).toEqual([
+        status,
+        source,
+        source === 'BACKOFFICE' && (status === 'LIVE' || status === 'RECONCILING'),
+      ]);
+  });
+
+  it.each(TRANSACTION_TYPES.filter((type) => type !== 'ADJUSTMENT'))(
+    '%s : aucune cellule élargie ni resserrée',
+    (reversed) => {
+      for (const { status, source, ledger } of cells)
+        expect([status, source, ask(status, source, reversed, ledger)]).toEqual([
+          status,
+          source,
+          ask(status, source, undefined, ledger),
+        ]);
+    },
+  );
+});

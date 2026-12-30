@@ -46,6 +46,7 @@
   "action.CASH_TOPUP_CANCELLED": "Carregamento em numerário anulado",
   "action.CASH_TOPUP_CORRECTED": "Carregamento em numerário corrigido",
   "action.CASH_TOPUP_CORRECTION_REFUSED": "Correção de carregamento recusada",
+  "action.OTHER_PAYMENT_LOSS_REFUSED": "Pedido de perda «Outro» recusado",
   "action.CATALOG_CATEGORY_CREATED": "Categoria do catálogo criada",
   "action.CATALOG_CATEGORY_UPDATED": "Categoria do catálogo alterada",
   "action.CATALOG_ITEM_CREATED": "Artigo do catálogo criado",

@@ -285,6 +285,10 @@
   "value.INVOICED": "Invoiced",
   "action.OTHER_PAYMENT_LOSS": "Loss of an “Other” purchase",
   "effect.OTHER_PAYMENT_LOSS": "The loss is recorded in the ledger and charged to the party that bears cash differences; the purchase leaves the list of purchases without a statement line.",
+  "action.OTHER_PAYMENT_GROUP_LOSS": "Grouped loss of “Other” purchases",
+  "effect.OTHER_PAYMENT_GROUP_LOSS": "A single loss is recorded, charged to whoever bears cash differences; these purchases leave the list without a statement line.",
+  "action.OTHER_PAYMENT_LOSS_CANCELLATION": "Cancellation of an “Other” loss",
+  "effect.OTHER_PAYMENT_LOSS_CANCELLATION": "The whole loss is cancelled and returned to whoever bears cash differences; the purchases go back to those without a statement line.",
   "field.other_payment_id": "“Other” purchase",
   "field.payout_delay": "Payout delay (days)",
   "field.payout_day_type": "Delay day type",
@@ -307,5 +311,14 @@
   "resolution.sole": "If you are the only administrator of the service provider, first give this role to another person (Staff screen). Do not create a second account for yourself.",
   "resolution.forbidden": "Refused: approval must come from another administrator of the service provider than the requester. The request is still pending.",
   "resolution.failed.changed": "The amount, the debited parties or the contract have changed since the request, or the anomaly has already been handled: nothing is written, request again from the anomaly.",
-  "resolution.failed.other": "Nothing is written. Start again from the anomaly."
+  "resolution.failed.other": "Nothing is written. Start again from the anomaly.",
+  "field.cash_session_id": "Cash session",
+  "field.other_method": "“Other” method",
+  "field.other_payment_ids": "Number of purchases",
+  "field.loss_transaction_id": "Cancelled loss",
+  "value.other_method.WAVE": "Wave",
+  "value.other_method.ORANGE_MONEY": "Orange Money",
+  "value.other_method.CARD_TPE": "Card on payment terminal",
+  "value.other_method.BANK_TRANSFER": "Bank transfer",
+  "value.other_method.OTHER": "Other method"
 }

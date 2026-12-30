@@ -34,6 +34,9 @@ import 'package:json_annotation/json_annotation.dart';
 /// Achats « Autre » (ADR-351) : `OTHER_PAYMENT_LOSS` → `requestOtherPaymentLoss` (charge.
 /// `{other_payment_id, amount, reason}` ; deux personnes distinctes, `ORGANIZER_ADMIN` ou `OPERATOR_ADMIN` ;.
 /// écrit `ADJUSTMENT`).
+/// Pertes « Autre » (ADR-477) : `OTHER_PAYMENT_GROUP_LOSS` → `requestOtherPaymentGroupLoss` (écrit `ADJUSTMENT`) ;.
+/// `OTHER_PAYMENT_LOSS_CANCELLATION` → `requestOtherPaymentLossCancellation` (écrit `REVERSAL`) ; mêmes rôles,.
+/// deux personnes distinctes.
 /// Virement d'un PSP vers la banque (ADR-429) : `PSP_SETTLEMENT` → `requestPspSettlement` (charge.
 /// `{ledger_id, channel, amount, bank_reference}` ; demandeur et valideur `PLATFORM_ADMIN`, distincts : l'auteur.
 /// reçoit `403 FORBIDDEN` et la demande reste `PENDING` ; réauthentification récente exigée,.
@@ -106,7 +109,11 @@ enum ApprovalAction {
   @JsonValue('OTHER_PAYMENT_LOSS')
   otherPaymentLoss('OTHER_PAYMENT_LOSS'),
   @JsonValue('PSP_SETTLEMENT')
-  pspSettlement('PSP_SETTLEMENT');
+  pspSettlement('PSP_SETTLEMENT'),
+  @JsonValue('OTHER_PAYMENT_GROUP_LOSS')
+  otherPaymentGroupLoss('OTHER_PAYMENT_GROUP_LOSS'),
+  @JsonValue('OTHER_PAYMENT_LOSS_CANCELLATION')
+  otherPaymentLossCancellation('OTHER_PAYMENT_LOSS_CANCELLATION');
 
   const ApprovalAction(this.json);
 

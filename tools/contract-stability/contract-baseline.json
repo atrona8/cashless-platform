@@ -748,7 +748,7 @@
       "pointer": "/components/schemas/ApprovalAction/description",
       "kind": "description",
       "before": "Action d'une demande d'approbation (`approval_request.action`, liste fermée du schéma). Correspondance :\n`WAIVE_SEQ_GAP` → `waiveSeqGap` ; `DEVICE_JOURNAL_IMPORT` → `importDeviceJournal` ; `KYC_REVOCATION` →\n`revokeKycVerification` ; `WALLET_REFUND` → `approveRefundRequest` ; `LATE_CLAIM` → `postLateClaim` ;\n`FORCE_CENTRAL_AUTHORITY` → `requestDebitAuthorityChange` (`force = true`). `ADJUSTMENT`,\n`ANOMALY_RESOLUTION`, `REINSTATE_MEDIA`, `PAYOUT` : opérations\ndu back-office à ajouter au contrat (SPECIFICATION §10.4), qui suivent le même flux.\nConfiguration (deux personnes du même rôle) : `EVENT_GO_LIVE` → `transitionEventStatus` (vers `LIVE`) ;\n`EVENT_SETTINGS_CHANGE` et `EVENT_OPERATOR_SETTINGS_CHANGE` → `updateEvent` (événement `LIVE`, réglages de\nl'organisateur ou du prestataire) ; `PARTICIPATION_CHANGE` → `createParticipation`, `updateParticipation`\n(événement `LIVE`) ; `FEE_RULE_CHANGE` → `createFeeRule`, `replaceFeeRule` (événement `LIVE`) ;\n`CONTRACT_VERSION` → `createOrganizerContractVersion`. Niveau plateforme (demande sans prestataire, décidée\npar un autre `PLATFORM_ADMIN`) : `PLATFORM_CONTRACT_VERSION` → `createPlatformContractVersion` ;\n`JURISDICTION_LIMITS_CHANGE` → `createJurisdictionProfileVersion` (plafond réglementaire modifié).\nBracelets : `TAG_KEY_CREATE` → `requestTagKey` ; `TAG_DEK_ROTATE` → `requestDekRotation` ; `TAG_KEY_RETIRE` →\n`requestTagKeyRetirement` ; `REINSTATE_MEDIA` → `requestMediaReinstatement`.\nRecharges et caisses (deux personnes, auteur et valideur distincts) : `CASH_DEPOSIT` → `requestCashDeposit`\n(charge `{ledger_id, amount, bank_reference}`) ; `WALLET_UNBLOCK` → `requestWalletUnblock` (charge\n`{wallet_id}`) ; `LATE_CHARGEBACK` → `requestLateChargeback` ; `PSP_CONFIGURATION` →\n`requestPspConfigurationChange` (charge composée par l'API : `{psp_configuration_id, version, status: ACTIVE, compliance_ref}`\npour l'activation, `{psp_configuration_id, version, status: SUSPENDED}` pour la suspension ;\n`psp_configuration_id` est le `psp_config_id` du chemin) ; `EVENT_PSP_SELECTION` → `setEventPspSelection`\n(événement `LIVE`).\nPaiements : `SALE_REVERSAL` → `reversePayment` (back-office, deux personnes, source `BACKOFFICE` ; demandée\npar un `SUPERVISOR` ou un `ORGANIZER_ADMIN` de l'événement de la vente, approuvée par une seconde personne).\n",
-      "sha256": "618841ff23f577804775f4a76d64c468293e51f6f945c2b74d85401a635b15d6"
+      "sha256": "331bfbefb9194086cad6379343b348a4bbfcbe22343d3c89dcdbbe649de8df07"
     },
     {
       "pointer": "/components/schemas/ApprovalRequest/properties/target_id/description",
@@ -2084,7 +2084,7 @@
     {
       "pointer": "/paths/~1ledgers~1{ledger_id}~1other-payments~1{other_payment_id}~1loss~1approval-requests",
       "kind": "path",
-      "sha256": "c8f181fff5ad661009db8935217c039fe0d7ca209ecc82ff0c9aaf726574df5f"
+      "sha256": "d84f69eadc6c540ec3f6dba35c835852ebb37786c0701a170d53b4ddab19625c"
     },
     {
       "pointer": "/paths/~1payouts~1{payout_id}~1validation",
@@ -2255,7 +2255,7 @@
     {
       "pointer": "/components/schemas/OtherPaymentGap",
       "kind": "schema",
-      "sha256": "287705ebe685fe8d4021d34fadd1fdfba471a59b32ad380539e207c28888f80a"
+      "sha256": "76f0fd406aa0007c2ac6326c05f106642e9a50ed1f0916948d1c49f46225d243"
     },
     {
       "pointer": "/components/schemas/OtherPaymentLossRequest",
@@ -2600,6 +2600,46 @@
       "pointer": "/components/schemas/PushTokenRegistration",
       "kind": "schema",
       "sha256": "6d29d6e925e7222f214e6d9b5a01884e8a226c4dc79804c9f07ebe9d7cc2fae1"
+    },
+    {
+      "pointer": "/paths/~1ledgers~1{ledger_id}~1other-payment-losses",
+      "kind": "path",
+      "sha256": "85ae9810768b3c31ac9be10fef6b0fa57217215926cf9d29bd98ef9e21946da6"
+    },
+    {
+      "pointer": "/paths/~1ledgers~1{ledger_id}~1other-payment-losses~1approval-requests",
+      "kind": "path",
+      "sha256": "11067bbe76e8f02503d06e71a07fdc74adc43a408dba34d7dfda8cd322f1f3ec"
+    },
+    {
+      "pointer": "/paths/~1ledgers~1{ledger_id}~1other-payment-losses~1{loss_transaction_id}~1cancellation~1approval-requests",
+      "kind": "path",
+      "sha256": "447180ee74b3105686be7eeca3c99bb1f97a50fcdfcf60c0e2773146e1d9d0e8"
+    },
+    {
+      "pointer": "/components/schemas/OtherPaymentGroupLossRequest",
+      "kind": "schema",
+      "sha256": "38f919b11378639a3ad2be2b7703c3a93db5d0629a52661d0ca6da80745ab885"
+    },
+    {
+      "pointer": "/components/schemas/OtherPaymentLossCancellationRequest",
+      "kind": "schema",
+      "sha256": "8088828386c904daffb30356b01ff7154b76e6d0be571c5c5f4ff08d6c575e82"
+    },
+    {
+      "pointer": "/components/schemas/OtherPaymentLoss",
+      "kind": "schema",
+      "sha256": "fa1ac2e789940b47679683c2326e179ec710b42668a920deb603f039db55b959"
+    },
+    {
+      "pointer": "/components/schemas/ApprovalAction/enum/31",
+      "kind": "enum-value",
+      "sha256": "10bea2fbfd138a0f2175112ef804485c8f522625cc50f007e4e878bd3e4e157f"
+    },
+    {
+      "pointer": "/components/schemas/ApprovalAction/enum/32",
+      "kind": "enum-value",
+      "sha256": "593386069f989064d919c3b8b621a181486ff5a2193ffed60f1b03643410c090"
     },
     {
       "pointer": "/paths/~1device-enrollment-codes/get/x-roles",

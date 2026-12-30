@@ -202,7 +202,9 @@ test('T11 bis : le openapi.yaml réel du dépôt est admis', () => {
   // mission RE (ADR-475) : 2 chemins et 5 schémas = 700 (la valeur d'enum et sa description sont dans des
   // sous-arbres déjà ajoutés : empreintes seules).
   // mission RE, WP06 (ADR-476) : 4 chemins, 4 schémas et WalletMovement.corrects_id = 709.
-  assert.match(out, /709 admise\(s\), 0 refusée/);
+  // mission PE (ADR-477) : 3 chemins et 3 schémas = 715 (champs d'OtherPaymentGap et valeurs d'ApprovalAction
+  // dans des entrées déjà comptées : empreintes seules).
+  assert.match(out, /715 admise\(s\), 0 refusée/);
 });
 test('T12 SHA-256 épinglée fausse : code 1', () => {
   const wrong = join(TMP, 'baseline-wrong.json');

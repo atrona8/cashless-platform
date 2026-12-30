@@ -114,6 +114,7 @@ export const AUDIT_ACTIONS = [
   { code: 'OPS_ALERT', source: 'migration' },
   { code: 'ORGANIZER_CREATED', source: 'union' },
   { code: 'ORGANIZER_UPDATED', source: 'union' },
+  { code: 'OTHER_PAYMENT_LOSS_REFUSED', source: 'union' },
   { code: 'PARTICIPATION_CREATED', source: 'union' },
   { code: 'PARTICIPATION_UPDATED', source: 'union' },
   { code: 'PARTY_STATEMENT_EXPORTED', source: 'union' },
