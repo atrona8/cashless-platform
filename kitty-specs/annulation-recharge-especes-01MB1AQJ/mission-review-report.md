@@ -59,7 +59,7 @@ WP01, WP02, WP03, WP06, WP07 et WP08 ont été renvoyés une fois, puis corrigé
 | FR-019 | WP02, WP04 | `desk-correction.spec.ts` ; `tests_re_cash_correction.sql` | SUFFISANTE |
 | FR-020 | WP06 | `notifications.spec.ts` ; `cash-correction-journey.spec.ts` | SUFFISANTE |
 | FR-021 | WP06 | `customer-push.spec.ts` ; `notifications.spec.ts` ; `tests_re_customer_message.sql` | SUFFISANTE, faux fournisseur |
-| NFR-001 | WP04 | `desk-correction-concurrency.spec.ts` | **NON PROUVÉE en local** (p95 de 2,1 s à 10 en vol, poste chargé) ; la CI tranche |
+| NFR-001 | WP04 | `desk-correction-concurrency.spec.ts` | SUFFISANTE : p95 de 622 ms en CI (PR #93) ; 2,1 s sur le poste chargé |
 | NFR-002 | WP02 | `mesure-nfr002.py` | SUFFISANTE, mesure ponctuelle |
 | NFR-003 | WP04 | `desk-correction-concurrency.spec.ts` | SUFFISANTE |
 | NFR-004 | WP06 | `customer-message.spec.ts` | PARTIELLE : sans vrai fournisseur |

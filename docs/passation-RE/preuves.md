@@ -50,7 +50,7 @@ Les nombres entre crochets renvoient à la liste des fichiers.
 
 | Exigence | Sujet | Preuve |
 |---|---|---|
-| NFR-001 | p95 des corrections sous 1 s, 50 terminaux | [2] « p95 avec 50 terminaux actifs ». **Non prouvée sur ce poste** (voir « Mesures ») ; le même test juge en CI, seul, avec le seuil de 1 s |
+| NFR-001 | p95 des corrections sous 1 s, 50 terminaux | [2] « p95 avec 50 terminaux actifs ». **Prouvée en CI** le 30/12/2026 : p95 de 622 ms ; non tenue sur le poste chargé (voir « Mesures ») |
 | NFR-002 | Moins de 5 % ajouté à une vente et une recharge | Mesure ci-dessous (pas de test : une durée ne se fige pas en CI) |
 | NFR-003 | 100 opérations simultanées : ni négatif, ni double, ni écart | [2] « 100 corrections et ventes simultanées » |
 | NFR-004 | 95 % remis au fournisseur sous 2 min ; 5 essais au plus | 5 essais : [7] « fournisseurs en panne », [11]. Délai : mesure ci-dessous |
@@ -86,13 +86,14 @@ recharge. Script : `docs/passation-RE/scripts/mesure-nfr002.py`.
 programmes qui occupaient chacun un cœur (charge de 7,9 pour 4 cœurs réels). Une seule demande à la fois : p95 de 215 ms. Aucune cause évitable
 trouvée dans le code par la relecture. Le seuil du test n'a pas été relevé.
 
+En CI (PR #93, 30/12/2026, 4 cœurs, suites en série, même test) : **p50 180 ms, p95 622 ms, maximum 1 019 ms**. Seuil de 1 s tenu.
+
 **NFR-004**, côté serveur, avec un faux fournisseur : 100 messages en file vidés en 343 ms par le travailleur
 `customer-message-dispatch`, tous `SENT`. Le travailleur passe toutes les 5 s par défaut. **Le temps du vrai fournisseur
 n'est pas mesuré** (aucun envoi réel).
 
 ## Ce qui n'est pas prouvé
 
-- NFR-001 : non tenue sur ce poste chargé ; le résultat de la CI est à inscrire ici.
 - SC-001 : geste humain non chronométré.
 - Envoi réel WhatsApp, SMS et alerte Firebase : aucun (OP-N455, OP-N457, OP-N465).
 - Vérification de l'écran des corrections dans un vrai navigateur : voir le compte rendu de WP07, non rejouée ici.
