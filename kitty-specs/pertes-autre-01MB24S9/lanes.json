@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "mission_slug": "pertes-autre-01MB24S9",
+  "mission_id": "01MB24S96SNZCR8SBDYSRK655X",
+  "mission_branch": "kitty/mission-pertes-autre-01MB24S9",
+  "target_branch": "feat/pertes-autre",
+  "lanes": [
+    {
+      "lane_id": "lane-a",
+      "wp_ids": [
+        "WP01"
+      ],
+      "write_scope": [
+        "docs/DECISIONS_ADR.md",
+        "docs/POINTS_OUVERTS.md",
+        "docs/SPECIFICATION.md"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [],
+      "parallel_group": 0
+    },
+    {
+      "lane_id": "lane-b",
+      "wp_ids": [
+        "WP02"
+      ],
+      "write_scope": [
+        "apps/api/test/integration/other-payments/loss-locks.spec.ts",
+        "packages/ledger-sql/migrations/0168_other_loss_group_and_cancel.sql",
+        "packages/ledger-sql/post-roles.sql",
+        "packages/ledger-sql/schema_consolide.sql",
+        "packages/ledger-sql/tests/tests_cash_close_by_method.sql",
+        "packages/ledger-sql/tests/tests_execute_grants.sql",
+        "packages/ledger-sql/tests/tests_pe_loss_cancellation.sql",
+        "packages/ledger-sql/tests/tests_pe_other_loss.sql",
+        "packages/ledger-sql/tests/tests_receipts_gaps_loss.sql"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-c",
+      "wp_ids": [
+        "WP03"
+      ],
+      "write_scope": [
+        "apps/api/test/support/mission-pe-operations.ts",
+        "apps/api/test/unit/contracts/mission-pe-contract.json",
+        "apps/api/test/unit/contracts/mission-pe-contract.spec.ts",
+        "packages/contracts/**",
+        "tools/contract-stability/**"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-a"
+      ],
+      "parallel_group": 1
+    },
+    {
+      "lane_id": "lane-d",
+      "wp_ids": [
+        "WP04"
+      ],
+      "write_scope": [
+        "apps/api/src/ledger/status-matrix.ts",
+        "apps/api/src/other-payments/**",
+        "apps/api/test/integration/other-payments/group-loss.spec.ts",
+        "apps/api/test/integration/other-payments/loss-cancellation.spec.ts",
+        "apps/api/test/integration/other-payments/loss-concurrency.spec.ts",
+        "apps/api/test/integration/other-payments/loss.spec.ts",
+        "apps/api/test/integration/other-payments/losses-list.spec.ts"
+      ],
+      "predicted_surfaces": [
+        "api"
+      ],
+      "depends_on_lanes": [
+        "lane-b",
+        "lane-c"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-e",
+      "wp_ids": [
+        "WP05"
+      ],
+      "write_scope": [
+        "apps/back-office/src/features/approvals/**",
+        "apps/back-office/src/features/finance/**",
+        "apps/back-office/test/ui/field-inventory/wpPE05.json",
+        "apps/back-office/test/ui/finance/other-payment-losses.test.tsx",
+        "apps/back-office/test/ui/finance/other-payments.test.tsx"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [
+        "lane-c"
+      ],
+      "parallel_group": 2
+    },
+    {
+      "lane_id": "lane-f",
+      "wp_ids": [
+        "WP06"
+      ],
+      "write_scope": [
+        "apps/api/test/integration/end-to-end/other-loss-journey.spec.ts",
+        "docs/passation-PE/**"
+      ],
+      "predicted_surfaces": [],
+      "depends_on_lanes": [
+        "lane-d",
+        "lane-e"
+      ],
+      "parallel_group": 3
+    }
+  ],
+  "computed_at": "2026-12-30T00:21:27.670835+00:00",
+  "computed_from": "dependency_graph+ownership",
+  "planning_artifact_wps": [],
+  "planning_commit_sha": "4d77fdcde106d20991a5f78d0d0af29c326d4c0f"
+}

@@ -7,7 +7,7 @@ requirement_refs:
 - C-002
 planning_base_branch: feat/pertes-autre
 merge_target_branch: feat/pertes-autre
-branch_strategy: Planning artifacts were generated on feat/pertes-autre; completed changes merge back into feat/pertes-autre.
+branch_strategy: Planning artifacts for this mission were generated on feat/pertes-autre. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/pertes-autre unless the human explicitly redirects the landing branch.
 subtasks:
 - T009
 - T010
@@ -17,7 +17,7 @@ history:
   by: claude
   action: créé par /spec-kitty.tasks
 agent_profile: implementer-ivan
-authoritative_surface: packages/contracts/openapi.yaml
+authoritative_surface: packages/contracts/
 create_intent:
 - apps/api/test/support/mission-pe-operations.ts
 - apps/api/test/unit/contracts/mission-pe-contract.spec.ts
