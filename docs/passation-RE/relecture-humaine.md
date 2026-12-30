@@ -1,6 +1,6 @@
 # Mission RE : relecture par une personne
 
-**État : à relire.** À faire avant la fusion (ADR-475, C-006). L'agent qui a écrit le code ne vaut pas relecture indépendante, et
+**État : relecture confirmée par le porteur le 30/12/2026**, avant la fusion (ADR-475, C-006). L'agent qui a écrit le code ne vaut pas relecture indépendante, et
 les relectures par d'autres agents non plus.
 
 ## Fichiers et questions
