@@ -1,0 +1,195 @@
+schema_version: 1
+mission_id: 01MB24S96SNZCR8SBDYSRK655X
+mission_slug: pertes-autre-01MB24S9
+mission_number: 33
+friendly_name: Pertes sur les paiements Autre
+mission_type: software-dev
+target_branch: feat/pertes-autre
+created_at: '2026-12-30T03:40:13.016516+00:00'
+created_by:
+  kind: runtime
+  id: spec-kitty-generator
+  display: Spec Kitty Generator
+provenance:
+  kind: runtime_post_completion
+  invoked_at: '2026-12-30T03:40:13.016516+00:00'
+  policy_resolved_from:
+    enabled: <default>
+    timing: <default>
+    failure_policy: <default>
+    write_record: <default>
+    generate_proposals: <default>
+    apply_proposals: <default>
+    permissions.write_record: <default>
+    permissions.inspect_mission_artifacts: <default>
+    permissions.propose_glossary_changes: <default>
+    permissions.propose_drg_changes: <default>
+    permissions.propose_doctrine_changes: <default>
+    permissions.apply_low_risk_changes: <default>
+    permissions.apply_structural_changes: <default>
+    precedence: <default>
+    generator: <default>
+policy_source:
+  enabled: <default>
+  timing: <default>
+  failure_policy: <default>
+  write_record: <default>
+  generate_proposals: <default>
+  apply_proposals: <default>
+  permissions.write_record: <default>
+  permissions.inspect_mission_artifacts: <default>
+  permissions.propose_glossary_changes: <default>
+  permissions.propose_drg_changes: <default>
+  permissions.propose_doctrine_changes: <default>
+  permissions.apply_low_risk_changes: <default>
+  permissions.apply_structural_changes: <default>
+  precedence: <default>
+  generator: <default>
+findings_status: has_findings
+helped:
+- id: h-001
+  category: implementation
+  summary: WP01 completed without rejection cycles
+  evidence_refs:
+  - e-011
+- id: h-002
+  category: implementation
+  summary: WP02 completed without rejection cycles
+  evidence_refs:
+  - e-011
+- id: h-003
+  category: implementation
+  summary: WP03 completed without rejection cycles
+  evidence_refs:
+  - e-011
+- id: h-004
+  category: implementation
+  summary: WP04 completed without rejection cycles
+  evidence_refs:
+  - e-011
+- id: h-005
+  category: implementation
+  summary: WP05 completed without rejection cycles
+  evidence_refs:
+  - e-011
+- id: h-006
+  category: implementation
+  summary: WP06 completed without rejection cycles
+  evidence_refs:
+  - e-011
+not_helpful:
+- id: n-007
+  category: doc
+  summary: analysis-report.md present; findings not machine-readable
+  evidence_refs:
+  - e-018
+  details: An analysis-report.md artifact is present for this mission and its frontmatter carries a machine-readable
+    findings count, but no resolved verdict (the verdict key is absent or records the legacy 'unknown' marker), so the
+    count is not asserted; review it manually.
+- id: n-001
+  category: process
+  summary: WP01 required 1 --force override(s) during workflow
+  evidence_refs:
+  - e-012
+  details: WP WP01 required 1 operator-driven --force lane transition(s). Force overrides typically indicate the runtime
+    guard failed or the operator routed around it; investigate the underlying cause.
+- id: n-002
+  category: process
+  summary: WP02 required 1 --force override(s) during workflow
+  evidence_refs:
+  - e-013
+  details: WP WP02 required 1 operator-driven --force lane transition(s). Force overrides typically indicate the runtime
+    guard failed or the operator routed around it; investigate the underlying cause.
+- id: n-003
+  category: process
+  summary: WP03 required 1 --force override(s) during workflow
+  evidence_refs:
+  - e-014
+  details: WP WP03 required 1 operator-driven --force lane transition(s). Force overrides typically indicate the runtime
+    guard failed or the operator routed around it; investigate the underlying cause.
+- id: n-004
+  category: process
+  summary: WP04 required 1 --force override(s) during workflow
+  evidence_refs:
+  - e-015
+  details: WP WP04 required 1 operator-driven --force lane transition(s). Force overrides typically indicate the runtime
+    guard failed or the operator routed around it; investigate the underlying cause.
+- id: n-005
+  category: process
+  summary: WP05 required 1 --force override(s) during workflow
+  evidence_refs:
+  - e-016
+  details: WP WP05 required 1 operator-driven --force lane transition(s). Force overrides typically indicate the runtime
+    guard failed or the operator routed around it; investigate the underlying cause.
+- id: n-006
+  category: process
+  summary: WP06 required 2 --force override(s) during workflow
+  evidence_refs:
+  - e-017
+  details: WP WP06 required 2 operator-driven --force lane transition(s). Force overrides typically indicate the runtime
+    guard failed or the operator routed around it; investigate the underlying cause.
+gaps: []
+proposals: []
+evidence_refs:
+- id: e-001
+  kind: file
+  path: kitty-specs/pertes-autre-01MB24S9/meta.json
+- id: e-002
+  kind: file
+  path: kitty-specs/pertes-autre-01MB24S9/spec.md
+- id: e-003
+  kind: file
+  path: kitty-specs/pertes-autre-01MB24S9/plan.md
+- id: e-004
+  kind: file
+  path: kitty-specs/pertes-autre-01MB24S9/tasks.md
+- id: e-005
+  kind: file
+  path: kitty-specs/pertes-autre-01MB24S9/tasks/WP01-regles-ecrites.md
+- id: e-006
+  kind: file
+  path: kitty-specs/pertes-autre-01MB24S9/tasks/WP02-base.md
+- id: e-007
+  kind: file
+  path: kitty-specs/pertes-autre-01MB24S9/tasks/WP03-contrat.md
+- id: e-008
+  kind: file
+  path: kitty-specs/pertes-autre-01MB24S9/tasks/WP04-api.md
+- id: e-009
+  kind: file
+  path: kitty-specs/pertes-autre-01MB24S9/tasks/WP05-ecrans.md
+- id: e-010
+  kind: file
+  path: kitty-specs/pertes-autre-01MB24S9/tasks/WP06-preuves-et-documents.md
+- id: e-011
+  kind: file
+  path: kitty-specs/pertes-autre-01MB24S9/status.events.jsonl
+- id: e-012
+  kind: event_range
+  path: kitty-specs/pertes-autre-01MB24S9/status.events.jsonl
+  range: 01MB2G3PQNTDDK7AD7Q1JHT00T
+- id: e-013
+  kind: event_range
+  path: kitty-specs/pertes-autre-01MB24S9/status.events.jsonl
+  range: 01MB2G5CHY9CQHDE80HBG7GZH6
+- id: e-014
+  kind: event_range
+  path: kitty-specs/pertes-autre-01MB24S9/status.events.jsonl
+  range: 01MB2G71SR8BRB1KJEV6KCN6GY
+- id: e-015
+  kind: event_range
+  path: kitty-specs/pertes-autre-01MB24S9/status.events.jsonl
+  range: 01MB2G8P518D0KH1S607KYGTKG
+- id: e-016
+  kind: event_range
+  path: kitty-specs/pertes-autre-01MB24S9/status.events.jsonl
+  range: 01MB2GA7VQN1HZN22N4FHCPWNB
+- id: e-017
+  kind: event_range
+  path: kitty-specs/pertes-autre-01MB24S9/status.events.jsonl
+  range: 01MB2FSRP42XV98HVRH0CHK0NE..01MB2GBQPGAGWEK4ZH3TBZZWYQ
+- id: e-018
+  kind: file
+  path: kitty-specs/pertes-autre-01MB24S9/analysis-report.md
+generator_version: '1.0'
+provenance_history: []
