@@ -1,4 +1,16 @@
 {
+  "acceptance_history": [
+    {
+      "acceptance_mode": "local",
+      "accepted_at": "2026-12-30T03:28:42.988050+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "70a98e4ed2118b73e7be9f7472c647e3f190373e"
+    }
+  ],
+  "acceptance_mode": "local",
+  "accepted_at": "2026-12-30T03:28:42.988050+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "70a98e4ed2118b73e7be9f7472c647e3f190373e",
   "coordination_branch": "kitty/mission-pertes-autre-01MB24S9",
   "created_at": "2026-12-30T00:14:47.112186+00:00",
   "flattened": false,
