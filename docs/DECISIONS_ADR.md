@@ -8464,7 +8464,7 @@ admise par la base (ADR-419, OP-N379) ; argent reçu après une perte (OP-N384) 
 
 ## ADR-473 — Règles d'argent du versement quotidien
 
-- **Statut** : Acceptée, décision du porteur du 29/12/2026. Modifie l'ADR-413 pour les événements en versement quotidien, à la livraison de la mission VQ. À coder.
+- **Statut** : Acceptée, décision du porteur du 29/12/2026. Modifiée par ADR-479 (point 6, versement final). Modifie l'ADR-413 pour les événements en versement quotidien, à la livraison de la mission VQ. À coder.
 - **Décision.**
   1. **Circuit inchangé.** La plateforme verse au prestataire, qui paie les commerçants hors du système, avec un justificatif par commerçant (ADR-313). Le système prépare ; personne ne saisit de montant.
   2. **Base.** Le lendemain, pour chaque commerçant : ventes enregistrées du jour (fuseau de l'événement), moins les annulations, les commissions et taxes prévues et le droit de place restant dû. Une vente hors ligne compte le jour où elle est remontée ; un montant en attente (`S-ATTENTE`) ne compte pas.
@@ -8546,3 +8546,22 @@ admise par la base (ADR-419, OP-N379) ; argent reçu après une perte (OP-N384) 
 - **Tests de borne.** Point 1 : `other-loss-journey.spec.ts`, « deux arrivent pour 100 déclarés ». Point 2 : `tests_pe_other_loss.sql` et `loss.spec.ts` (montant, reste imputable et autre achat restant refusés en base ; rôles et approbation refusés par l'API).
 - **Mission qui le lève.** Point 2 : VQ. **Condition de levée** : la base refuse une perte simple sans demande approuvée, avec un test.
 - **Références.** ADR-351, ADR-420, ADR-426, ADR-427, ADR-477 ; OP-N470, OP-N471.
+
+## ADR-479 — Versement quotidien : ordre de paiement, choix du mode, jours fermés et versement final
+
+- **Statut** : Acceptée, décisions du porteur du 30/12/2026. Complète l'ADR-473 et modifie son point 6. SPEC §18.5. À coder (mission VQ).
+- **Contexte.** Cinq points d'ADR-473 restaient ouverts avant la spécification de VQ. Deux points de PE et de RE attendaient aussi une mission.
+- **Décision.**
+  1. **Argent insuffisant** : les montants dus depuis le plus longtemps sont payés d'abord ; le reste passe au lendemain.
+  2. **Choix du mode** : avant la mise en `LIVE` seulement ; il ne change plus ensuite.
+  3. **Jours où les banques sont fermées** : le versement est préparé quand même, un par jour de ventes, et viré au jour ouvré suivant.
+  4. **Versement final d'un événement en quotidien** : validé par **une seule** personne de la plateforme, comme le versement unique (ADR-413). Les versements quotidiens restent validés par deux personnes, et le résultat de tout versement reste à deux (ADR-397).
+  5. **Droit de place restant dû** : retenu en entier dès les premiers jours, comme l'écrit ADR-473.
+  6. **Repris par VQ** : numéros du terminal dans les routes de caisse (OP-N467), argent « Autre » arrivé après `RECONCILING` (OP-N469).
+  7. **OP-N468** : un achat « Autre » dont le reste imputable est nul reste dans la liste des écarts ; aucun geste de classement.
+- **Risque.** Point 4 : une seule personne engage la plus grosse somme (réserve, droits de l'organisateur et du partenaire). Le porteur l'a choisi, deux personnes lui étant recommandées. Point 1 : un commerçant peut ne rien recevoir un jour donné. Point 5 : un commerçant peut ne rien recevoir le premier jour.
+- **Dette.** Point 4 : OP-N378, étendu au versement final d'un événement en quotidien.
+- **Mission qui le lève.** Point 4 : HE. **Condition de levée** : celle d'ADR-413 (second facteur obligatoire et alerte à chaque validation, ou retour à deux personnes).
+- **Test de borne, à écrire par VQ.** Un versement quotidien validé par une seule personne est refusé ; le versement final est refusé au-delà des droits totaux moins les versements réussis, et à toute personne qui n'est pas `PLATFORM_ADMIN`.
+- **À préciser à la spécification.** L'ordre entre commerçants dont les montants ont le même âge ; la voie d'OP-N469, qui ne doit pas rouvrir de dette du guichet en `SETTLING` (ADR-477).
+- **Références.** SPEC §11.3, §11.4, §18.5 ; ADR-397, ADR-413, ADR-472, ADR-473, ADR-477 ; OP-N378, OP-N440, OP-N467 à OP-N469.

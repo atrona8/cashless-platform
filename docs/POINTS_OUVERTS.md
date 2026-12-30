@@ -363,7 +363,7 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N375 | **Remplacé le 21/12/2026 (ADR-453)** : opérations de l'API pour la copie des données et la fermeture du compte, avec écran dans l'app ; la procédure du support reste pour les cas où l'app n'est pas utilisable. Reste à écrire : le contrat (mission v3) et la procédure de support | Non | Oui | Mission AF (outil), mission v3 (contrat), mission de l'app festivalier |
 | OP-N376 | **Levé le 21/12/2026 (ADR-451)** : une recette identique à la production est ajoutée ; le premier essai en configuration réelle se fait en recette, plus en production | Non | Non | Mission d'hébergement : créer la recette |
 | OP-N377 | Mission 14o (ADR-410) : **nom des vendeurs de commerçants externes visible par l'organisateur et le superviseur** dans les ventes de leurs événements ; fiche du vendeur toujours fermée (ADR-377) | Non | Oui | Juriste (données du personnel) ; mission **AF** pour l'affichage si l'avis l'exige |
-| OP-N378 | Mission RS (ADR-413) : **versement unique préparé par le système et validé par une seule personne de la plateforme** (avant : préparé par une personne, validé par une seconde) ; montant relu et borné au justificatif à la validation ; résultat (payé, échec) toujours à deux personnes | Non | Non | Tests de borne : `tests_payout_schedule.sql`, `payout-schedule.spec.ts`. Mission **HE** (alertes et second facteur), ou demande du porteur : validation à deux remise |
+| OP-N378 | Mission RS (ADR-413) : **versement unique préparé par le système et validé par une seule personne de la plateforme** (avant : préparé par une personne, validé par une seconde) ; montant relu et borné au justificatif à la validation ; résultat (payé, échec) toujours à deux personnes | Non | Non | Tests de borne : `tests_payout_schedule.sql`, `payout-schedule.spec.ts`. Mission **HE** (alertes et second facteur), ou demande du porteur : validation à deux remise. **Étendu le 30/12/2026 (ADR-479)** au versement final d'un événement en versement quotidien ; test de borne à écrire par VQ |
 | OP-N379 | Mission RS (WP05, ADR-419) : **contre-passation partielle d'un achat « Autre » admise par la base** : elle sort l'achat des écarts et interdit d'en passer le reste en perte ; aucune route de l'API ne contre-passe un `TOPUP_OTHER` | Non | Non | Avant toute route qui contre-passe un achat « Autre » : la refuser, ou garder le reste en écart et borner la perte à ce reste ; un achat rapproché puis contre-passé serait en plus retiré deux fois du plafond de perte d'ADR-426 (refus à tort) ; test pgTAP `tests_receipts_gaps_loss.sql` |
 | OP-N380 | Demande du porteur du 22/12/2026 : **archiver les photos de reçus dans un stockage objet qui nous appartient au lieu de les effacer à 90 jours, si la loi le permet** ; tant que l'avis manque, l'effacement à 90 jours reste la règle (ADR-352) | Non | Non | Juriste (finalité, durée maximale, information des personnes, pays d'hébergement), puis mission **AR** |
 | OP-N381 | Mission RS (WP14) : **droit du partenaire qui change après la préparation du versement** (contestation, ajustement) : tombé à 0, le versement `PREPARED` reste sans issue ; redevenu positif après un versement `CONFIRMED`, un second est préparé, alors que la SPEC en dit un seul | Non | Non | Porteur : sortie d'un versement périmé et sort du résidu, avant le premier événement `PLATFORM` réel ; un versement ne dépasse jamais le justificatif relu |
@@ -434,9 +434,9 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N464 | **Capacité de la correction** : attente du pool à 50 demandes simultanées, p95 (NFR-001) à mesurer | Non | Non (à confirmer par le porteur) | HE (banc de charge) |
 | OP-N465 | **Envois au festivalier** : doublon possible avec deux instances, commande d'essai Firebase à écrire | Non | Non (à confirmer par le porteur) | HE |
 | OP-N466 | **Compte du festivalier** : aucune fermeture n'existe, l'alerte suit le dernier compte connecté au téléphone | Non | Non (à confirmer par le porteur) | Mission de la fermeture de compte |
-| OP-N467 | **Numéros du terminal non enregistrés par les routes de caisse** (antérieur à RE) : le guichet paraît « en retard » et retarde `SETTLING` | Non | Oui (à confirmer par le porteur) | À désigner, avant le pilote |
-| OP-N468 | Mission PE (ADR-477) : **achat « Autre » jamais reçu dont le reste imputable est nul** : le payeur a déjà tout supporté à la fermeture, aucune perte n'est à écrire, et l'achat reste dans la liste des écarts sans argent en jeu | Non | Non | Porteur : faut-il pouvoir le classer pour vider la liste ? |
-| OP-N469 | Mission PE (ADR-477) : **argent « Autre » arrivé après `RECONCILING`** : la perte ne s'annule plus, le payeur la garde dans les comptes | Non | Non (à confirmer par le porteur) | Porteur : régler hors du système, ou prévoir une voie |
+| OP-N467 | **Numéros du terminal non enregistrés par les routes de caisse** (antérieur à RE) : le guichet paraît « en retard » et retarde `SETTLING` | Non | Oui (avant le pilote) | Mission VQ (décision du porteur du 30/12/2026, ADR-479) |
+| OP-N468 | Mission PE (ADR-477) : **achat « Autre » jamais reçu dont le reste imputable est nul** : le payeur a déjà tout supporté à la fermeture, aucune perte n'est à écrire, et l'achat reste dans la liste des écarts sans argent en jeu | Non | Non | Aucune. **TRANCHÉ le 30/12/2026 (ADR-479) : gardé ainsi** |
+| OP-N469 | Mission PE (ADR-477) : **argent « Autre » arrivé après `RECONCILING`** : la perte ne s'annule plus, le payeur la garde dans les comptes | Non | Non (à confirmer par le porteur) | Mission VQ (décision du porteur du 30/12/2026, ADR-479) |
 | OP-N470 | **Perte simple « Autre » : la base ne relit pas la demande approuvée** (antérieur à PE) : elle accepte la perte avec les deux personnes de l'écriture, sans relire la demande ni leurs rôles ; l'API le fait | Non | Oui (avant le pilote) | Mission VQ (décision du porteur du 30/12/2026, ADR-478) |
 | OP-N471 | **TRANCHÉ le 30/12/2026 (ADR-478) : règle voulue, le total déclaré fait foi.** Mission PE : argent « Autre » arrivé au-delà du total déclaré au comptage, la charge écrite à la fermeture reste au payeur | Non | Non | Aucune |
 
@@ -5631,7 +5631,7 @@ OP-N458 à OP-N467 viennent des relectures des lots et du parcours de bout en bo
   (sync_protocol.md §3.2 le demande). `contiguous_acked_seq` reste sous `last_seq` : le guichet est dit « en retard ».
   *Risque* : le passage en `SETTLING` attend la date limite de synchronisation.
   *Condition de levée (proposée)* : les trois routes enregistrent leur numéro, avec un test qui passe en `SETTLING` avant la
-  date limite. *Mission* : à désigner, avant le pilote.
+  date limite. *Mission* : VQ, avant le pilote (décision du porteur du 30/12/2026, ADR-479).
 
 ## 24. Mission PE, pertes « Autre » (30 décembre 2026)
 
@@ -5640,11 +5640,11 @@ OP-N458 à OP-N467 viennent des relectures des lots et du parcours de bout en bo
 - **OP-N468, achat sans reste imputable.** Quand la caisse a fermé avec un manque au moins égal aux achats jamais reçus, le payeur a déjà
   tout supporté : aucune perte n'est à écrire. L'achat reste dans la liste des écarts, sans argent en jeu, et ne bloque pas la clôture.
   *Risque* : une liste qui ne se vide pas ; aucun effet sur les comptes.
-  *Condition de levée* : décision du porteur (garder ainsi, ou pouvoir classer l'achat).
+  *Tranché le 30/12/2026 (ADR-479)* : gardé ainsi, aucun geste de classement.
 - **OP-N469, argent arrivé après le rapprochement.** Une perte ne s'annule qu'en `LIVE` et en `RECONCILING`. Un paiement reçu en
   `SETTLING` ou après laisse la perte au payeur, alors que l'argent est sur le compte du détenteur du guichet.
   *Risque* : une somme à rendre hors du système, sans trace dans les comptes.
-  *Condition de levée* : décision du porteur (règlement hors du système, ou voie dédiée comme la compensation d'ADR-444).
+  *Condition de levée* : une voie tracée dans les comptes, avec un test. *Mission* : VQ (décision du porteur du 30/12/2026, ADR-479).
 - **OP-N470, perte simple : la base ne relit pas la demande approuvée.** Antérieur à PE. La base accepte une perte simple avec les deux
   personnes de l'écriture, sans relire une demande approuvée ni leurs rôles ; l'API le fait. La perte groupée et l'annulation, elles,
   sont relues en base (ADR-477).

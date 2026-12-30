@@ -499,6 +499,8 @@ OP-N467 (numéros des routes de caisse, antérieur, à traiter avant le pilote).
 **Pertes « Autre » (mission PE, 29/12/2026).** Les achats jamais reçus d'une même caisse et d'un même moyen passent en perte par une seule demande, validée à deux personnes ; une perte confirmée s'annule à deux si l'argent arrive (ADR-427, OP-N384, OP-N386).
 Reste ouvert, antérieur à PE : la base ne relit pas la demande approuvée d'une perte simple (OP-N470, mission VQ, avant le pilote). Règle voulue par le porteur le 30/12/2026 : le total déclaré au comptage fait foi, un argent arrivé au-delà ne réduit pas la charge du payeur (OP-N471, ADR-478).
 
+**Versement quotidien, précisions du porteur du 30/12/2026 (mission VQ, ADR-479).** Mode choisi avant la mise en `LIVE` ; si l'argent manque, les montants les plus anciens sont payés d'abord ; un versement par jour de ventes, viré au jour ouvré suivant ; droit de place dû retenu en entier dès le début ; versement final validé par une seule personne de la plateforme (écart consigné, OP-N378). VQ corrige aussi les numéros du terminal dans les routes de caisse (OP-N467) et prévoit une voie pour l'argent « Autre » arrivé après le rapprochement (OP-N469).
+
 ## 3. Hors périmètre (V1)
 
 - Caisses tierces : intentions de paiement, `PAIRED_TPE`, webhooks sortants, SDK de lecture (V2, ADR-43). (§1.3)

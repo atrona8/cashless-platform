@@ -72,10 +72,10 @@ transaction, à l'insertion comme au `COMMIT`.
 
 Aucun faux ajouté.
 
-## Reste au porteur
+## Décisions du porteur après la revue (30/12/2026, ADR-479)
 
-- OP-N468 : pouvoir ou non classer un achat dont le payeur a déjà tout supporté.
-- OP-N469 : argent arrivé après `RECONCILING`, réglé hors du système ou par une voie dédiée.
+- OP-N468 : gardé ainsi, aucun geste de classement.
+- OP-N469 : une voie est prévue par la mission VQ.
 
 ## Rétrospective
 
