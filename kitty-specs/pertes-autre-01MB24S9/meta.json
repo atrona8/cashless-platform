@@ -26,6 +26,7 @@
   "purpose_context": "Des achats payes par un moyen Autre et jamais recus bloquent la cloture. Une seule demande groupee par caisse et par moyen, validee a deux personnes, sous le plafond d'ADR-426 ; une perte s'annule a deux quand l'argent arrive (decisions du porteur du 29/12/2026).",
   "purpose_tldr": "Passer en perte les paiements Autre jamais recus, en une demande groupee validee a deux.",
   "slug": "pertes-autre-01MB24S9",
+  "status_phase": "1",
   "target_branch": "feat/pertes-autre",
   "topology": "coord",
   "vcs": "git",
