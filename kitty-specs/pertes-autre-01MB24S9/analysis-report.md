@@ -4,15 +4,15 @@ artifact_type: spec-kitty.analysis-report
 command: /spec-kitty.analyze
 mission_slug: pertes-autre-01MB24S9
 mission_id: 01MB24S96SNZCR8SBDYSRK655X
-generated_at: '2026-12-30T00:22:24.372748+00:00'
+generated_at: '2026-12-30T00:32:06.766131+00:00'
 analyzer_agent: unknown
 input_artifacts:
   spec.md:
     path: kitty-specs/pertes-autre-01MB24S9/spec.md
-    sha256: 27ce5ca3b854c687e4f748da0aade3cccab530ccbf63e2265fcde724ea53b47b
+    sha256: a9e703146ceb20e6c675c7b374b83149941716b42adee6b2252ee6032de806cb
   plan.md:
     path: kitty-specs/pertes-autre-01MB24S9/plan.md
-    sha256: 294f936d8284ecd1d153656d69857d6c9fd66eed63eefcb6b9d20a93d1f0639e
+    sha256: 8fd60b03e0734f7a32359c10393cbfd5c7676308c9670e1cba742e208b6d8712
   tasks.md:
     path: kitty-specs/pertes-autre-01MB24S9/tasks.md
     sha256: 97e8f863dfb62899a17530cd9af40d2286a6750f0510c5601820313ddc2aed4c
@@ -23,9 +23,9 @@ verdict: unknown
 issue_counts:
   low:
   critical:
+  info:
   high:
   medium:
-  info:
 findings: []
 ---
 
@@ -49,7 +49,7 @@ findings:
 - id: U1
   severity: low
   category: underspecification
-  summary: Une perte écrite après le versement unique n'a pas de règle propre ; comportement antérieur, à décrire par WP01.
+  summary: Un argent arrivé après RECONCILING laisse la perte au payeur ; consigné, OP-N469.
 ---
 
 ## Specification Analysis Report
@@ -58,7 +58,10 @@ findings:
 |----|----------|----------|-------------|---------|----------------|
 | A1 | Ambiguity | MEDIUM | spec.md SC-002, FR-003 | Reste imputable nul : rien à écrire, le payeur a déjà tout supporté | `loss_mode` `NONE` avec une phrase à l'écran (WP05), point ouvert (WP01) |
 | C1 | Coverage | LOW | tasks.md | SC non cités dans les références | WP06 les prouve dans `preuves.md` |
-| U1 | Underspecification | LOW | spec.md Assumptions | Perte après le versement unique | WP01 vérifie `0162` et l'écrit en point ouvert |
+| U1 | Underspecification | LOW | spec.md Assumptions | Argent arrivé après `RECONCILING` : aucune annulation | OP-N469, à présenter au porteur |
+
+Seconde passe après la relecture de WP01 : le montant groupé est aussi borné par la somme des achats (FR-004, `data-model.md`,
+`interfaces.md`, SPEC §11.3 et ADR-477 concordent).
 
 **Coverage Summary Table:**
 
