@@ -437,8 +437,8 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N467 | **Numéros du terminal non enregistrés par les routes de caisse** (antérieur à RE) : le guichet paraît « en retard » et retarde `SETTLING` | Non | Oui (à confirmer par le porteur) | À désigner, avant le pilote |
 | OP-N468 | Mission PE (ADR-477) : **achat « Autre » jamais reçu dont le reste imputable est nul** : le payeur a déjà tout supporté à la fermeture, aucune perte n'est à écrire, et l'achat reste dans la liste des écarts sans argent en jeu | Non | Non | Porteur : faut-il pouvoir le classer pour vider la liste ? |
 | OP-N469 | Mission PE (ADR-477) : **argent « Autre » arrivé après `RECONCILING`** : la perte ne s'annule plus, le payeur la garde dans les comptes | Non | Non (à confirmer par le porteur) | Porteur : régler hors du système, ou prévoir une voie |
-| OP-N470 | **Perte simple « Autre » : la base ne relit pas la demande approuvée** (antérieur à PE) : elle accepte la perte avec les deux personnes de l'écriture, sans relire la demande ni leurs rôles ; l'API le fait | Non | Non (à confirmer par le porteur) | À désigner par le porteur |
-| OP-N471 | Mission PE (ADR-477) : **argent « Autre » arrivé au-delà du total déclaré au comptage** : la charge écrite à la fermeture reste au payeur, même si plus d'argent arrive ensuite (la fermeture est antérieure à PE) | Non | Oui (à confirmer par le porteur) | Porteur : est-ce voulu ? Sinon, mission à désigner |
+| OP-N470 | **Perte simple « Autre » : la base ne relit pas la demande approuvée** (antérieur à PE) : elle accepte la perte avec les deux personnes de l'écriture, sans relire la demande ni leurs rôles ; l'API le fait | Non | Oui (avant le pilote) | Mission VQ (décision du porteur du 30/12/2026, ADR-478) |
+| OP-N471 | **TRANCHÉ le 30/12/2026 (ADR-478) : règle voulue, le total déclaré fait foi.** Mission PE : argent « Autre » arrivé au-delà du total déclaré au comptage, la charge écrite à la fermeture reste au payeur | Non | Non | Aucune |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -5650,11 +5650,11 @@ OP-N458 à OP-N467 viennent des relectures des lots et du parcours de bout en bo
   sont relues en base (ADR-477).
   *Risque* : pour la perte simple, l'approbation et les rôles ne reposent que sur l'API.
   *Raison* : hors du périmètre de PE (FR-009 et FR-010 visent la perte groupée et l'annulation), trouvé en cours de mission.
-  *Condition de levée (proposée)* : la base relit la demande approuvée et les deux rôles, comme pour la perte groupée, avec un test
-  qui refuse le reste. *Mission* : à désigner par le porteur.
+  *Condition de levée* : la base relit la demande approuvée et les deux rôles, comme pour la perte groupée, avec un test
+  qui refuse le reste. *Mission* : VQ, avant le pilote (décision du porteur du 30/12/2026, ADR-478).
 - **OP-N471, argent arrivé au-delà du total déclaré.** Exemple joué : trois achats de 100, total déclaré 100, deux achats arrivés et
   rapprochés. La fermeture a chargé le payeur de 200 ; il le reste, alors que 100 seulement ne sont jamais arrivés. Une perte s'annule,
   pas la charge de la fermeture.
   *Risque* : le payeur supporte plus que l'argent manquant quand le comptage déclare trop peu.
   *Raison* : la charge vient de la fermeture, que PE ne change pas ; trouvé en jouant le parcours.
-  *Condition de levée* : décision du porteur (accepter la règle, ou corriger la charge quand l'argent arrive).
+  *Tranché le 30/12/2026 (ADR-478)* : c'est voulu, le total déclaré au comptage fait foi.

@@ -51,7 +51,7 @@ Les nombres entre crochets renvoient à la liste des fichiers. Les titres entre 
 
 | Critère | Sujet | Preuve |
 |---|---|---|
-| SC-001 | Le payeur supporte l’argent jamais arrivé | [1], neuf ordres sur une caisse de trois achats : charge attendue obtenue, grand livre équilibré après chaque geste, argent en transit égal à l’argent arrivé. **Limite ci-dessous** |
+| SC-001 | Le payeur supporte l’argent jamais arrivé | [1], dix ordres sur une caisse de trois achats : charge attendue obtenue, grand livre équilibré après chaque geste, argent en transit égal à l’argent arrivé. **Limite ci-dessous** |
 | SC-002 | Aucun achat sans issue | [1] : à la fin de chaque ordre, le nombre d’achats restants est celui attendu, et un achat ni rapproché ni en perte n’a plus d’argent en jeu (voie `NONE`, OP-N468) |
 | SC-003 | Deux gestes : annuler, rapprocher | [1] « perte groupée, puis un achat arrive… » ; [3] « exemple chiffré » ; [13] annulation depuis l’écran |
 | SC-004 | OP-N384 et OP-N386 levés | [1], [2], [3], [9], [10]. Levée à la fusion, après relecture par une personne |
@@ -61,9 +61,9 @@ BACKOFFICE, en LIVE et RECONCILING seulement ».
 
 ## Limite de SC-001, constatée en jouant le parcours
 
-SC-001 tient quand l’argent arrivé ne dépasse pas le total déclaré au comptage. Essai joué puis retiré : trois achats de 100,
+SC-001 tient quand l’argent arrivé ne dépasse pas le total déclaré au comptage. Exemple : trois achats de 100,
 déclaré 100, deux achats arrivés et rapprochés. Le payeur reste chargé de 200 alors que 100 seulement ne sont jamais arrivés.
-La charge vient de la fermeture, que PE ne change pas. Une décision revient au porteur (OP-N471).
+La charge vient de la fermeture, que PE ne change pas. Règle voulue par le porteur le 30/12/2026 (ADR-478), prouvée par le parcours « deux arrivent pour 100 déclarés ».
 
 ## Résultats obtenus
 

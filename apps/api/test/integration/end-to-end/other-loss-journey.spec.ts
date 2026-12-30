@@ -35,7 +35,7 @@ interface Journey {
   /** Total Wave déclaré au comptage, pour trois achats de 100. */
   declared: number;
   steps: Step[];
-  /** Argent jamais arrivé : la charge finale attendue du payeur. */
+  /** Charge finale attendue du payeur : l'argent jamais arrivé, sauf au-delà du total déclaré (ADR-478). */
   never: number;
   /** Achats ni rapprochés ni en perte à la fin (0 par défaut). */
   left?: number;
@@ -44,6 +44,14 @@ interface Journey {
 const JOURNEYS: Journey[] = [
   { name: 'déclaré 100, aucun n’arrive', declared: 100, steps: [{ group: 100 }], never: 300 },
   { name: 'déclaré 200, aucun n’arrive', declared: 200, steps: [{ group: 200 }], never: 300 },
+  {
+    // ADR-478 : le total déclaré fait foi, la charge de la fermeture (200) ne baisse pas.
+    name: 'deux arrivent pour 100 déclarés, un seul manque',
+    declared: 100,
+    steps: [{ arrive: 0 }, { arrive: 1 }, { refusedSimple: 2 }],
+    never: 200,
+    left: 1,
+  },
   {
     name: 'deux arrivent, perte simple partielle sur le dernier',
     declared: 250,

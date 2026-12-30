@@ -1463,6 +1463,8 @@ Chaque relevé PSP ou bancaire est importé dans `external_statement_line` et ra
 | Aucun des deux n'arrive : perte groupée de 100 | 200 |
 | L'un arrive ensuite : perte annulée, achat rapproché, reste imputable de 0 | 100 |
 
+**Total déclaré (ADR-478).** Il fait foi : un argent arrivé au-delà du total déclaré au comptage ne réduit pas la charge écrite à la fermeture.
+
 **Virement d'un PSP vers la banque (ADR-429).** Quand un PSP vire à la plateforme l'argent encaissé, deux `PLATFORM_ADMIN` l'enregistrent. Le premier le demande (`requestPspSettlement` : PSP, montant net, référence bancaire) : `202`, demande `PENDING`, rien n'est écrit. Un autre l'approuve ; l'auteur qui tente de l'approuver reçoit `403` et la demande reste `PENDING`. Les deux sont réauthentifiés depuis moins de 300 s. L'approbation écrit `PSP_SETTLEMENT` (§5.4) et une ligne `psp_settlement`, que personne ne modifie ni ne supprime.
 
 - **Refus sans écriture**, demande `FAILED` avec son motif : montant supérieur au solde du PSP dans ce grand livre (`CL007`), événement hors `LIVE` et `RECONCILING`.

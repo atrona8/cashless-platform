@@ -41,11 +41,10 @@ Les trois opérations sont réservées à `ORGANIZER_ADMIN` et `OPERATOR_ADMIN`.
 - **Achat sans reste imputable** (OP-N468) : il reste dans la liste des écarts, sans argent en jeu.
 - **Nouvelle action d'audit `OTHER_PAYMENT_LOSS_REFUSED`** : un refus de demande est tracé avec son code et les identifiants visés.
 
-## Questions au porteur
+## Décisions du porteur du 30/12/2026 (ADR-478)
 
-- **Argent arrivé au-delà du total déclaré** : la charge de la fermeture reste au payeur (voir `preuves.md`, limite de SC-001).
-  Est-ce voulu (OP-N471) ?
-- **OP-N470** (antérieur à PE) : quelle mission le lève ?
+- **OP-N471** : un argent arrivé au-delà du total déclaré ne réduit pas la charge de la fermeture. C'est voulu.
+- **OP-N470** (antérieur à PE) : la mission VQ le lève, avant le pilote.
 
 ## Commandes
 

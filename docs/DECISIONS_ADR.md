@@ -8529,8 +8529,20 @@ admise par la base (ADR-419, OP-N379) ; argent reçu après une perte (OP-N384) 
   4. **Deux personnes distinctes** pour les deux actions, avec les rôles d'une perte simple.
   5. **Liste fermée d'ADR-447** : elle gagne la perte « Autre », **sous preuve seulement**, écrite par la base dans la même transaction. Aucun autre `ADJUSTMENT`, aucune annulation d'annulation.
   6. **Contrat** : `requestOtherPaymentGroupLoss`, `requestOtherPaymentLossCancellation`, `listOtherPaymentLosses`, deux valeurs d'`ApprovalAction`, trois champs facultatifs d'`OtherPaymentGap`. Liste présentée au porteur avant toute fusion.
-- **Risque.** Une annulation rend au payeur l'argent d'une perte sans vérifier que cet argent est arrivé : deux personnes en répondent, et l'achat revient dans les écarts, visible, jusqu'à son rapprochement ou une nouvelle perte. Un argent arrivé après `RECONCILING` laisse la perte au payeur (OP-N469). Un argent arrivé au-delà du total déclaré laisse au payeur la charge de la fermeture, que PE ne change pas (OP-N471). La perte simple n'est pas relue en base comme les deux nouvelles voies (antérieur, OP-N470).
+- **Risque.** Une annulation rend au payeur l'argent d'une perte sans vérifier que cet argent est arrivé : deux personnes en répondent, et l'achat revient dans les écarts, visible, jusqu'à son rapprochement ou une nouvelle perte. Un argent arrivé après `RECONCILING` laisse la perte au payeur (OP-N469). Un argent arrivé au-delà du total déclaré laisse au payeur la charge de la fermeture, que PE ne change pas (OP-N471, règle voulue : ADR-478). La perte simple n'est pas relue en base comme les deux nouvelles voies (antérieur, OP-N470).
 - **Options écartées.** Répartir la perte groupée entre les achats (le montant n'appartient à aucun) ; annuler une part d'une perte groupée (même raison) ; annuler en `SETTLING` (l'argent en transit ne serait plus à zéro et aucun dépôt n'y est admis ; seule resterait la créance sur le partenaire) ; saisir le montant.
-- **Tests de borne.** Charge du payeur jamais au-delà de l'argent non arrivé, dans tous les ordres joués où l'argent arrivé ne dépasse pas le total déclaré (sinon OP-N471) ; annulation d'un `ADJUSTMENT` d'anomalie refusée ; preuve incomplète ou d'une autre transaction refusée.
+- **Tests de borne.** Charge du payeur jamais au-delà de l'argent non arrivé, dans tous les ordres joués où l'argent arrivé ne dépasse pas le total déclaré (au-delà : ADR-478) ; annulation d'un `ADJUSTMENT` d'anomalie refusée ; preuve incomplète ou d'une autre transaction refusée.
 - **Avant la fusion** : relecture par une personne des fichiers qui touchent l'argent et les droits de la base.
 - **Références.** ADR-351, ADR-420, ADR-426, ADR-427, ADR-444, ADR-447, ADR-475 ; OP-N384, OP-N386, OP-N468 à OP-N471.
+
+## ADR-478 — Le total déclaré au comptage fait foi ; relecture en base d'une perte simple confiée à VQ
+
+- **Statut** : Acceptée, décisions du porteur du 30/12/2026 (OP-N471, OP-N470). Complète les ADR-420, ADR-426 et ADR-477. SPEC §11.3.
+- **Contexte.** À la fermeture, le payeur supporte l'attendu moins le déclaré de chaque moyen « Autre ». Il peut arriver plus d'argent que le total déclaré. Par ailleurs, la base ne relit pas la demande approuvée d'une perte simple.
+- **Décision.**
+  1. **Total déclaré (OP-N471).** Il fait foi. Un argent arrivé au-delà ne réduit pas la charge écrite à la fermeture. Exemple : trois achats de 100, déclaré 100, deux achats arrivés ; le payeur reste chargé de 200.
+  2. **Perte simple (OP-N470).** La base relira la demande approuvée, les deux personnes et leurs rôles, comme pour une perte groupée. Porté par la mission VQ, avant le pilote.
+- **Risque.** Point 1 : le payeur supporte plus que l'argent manquant quand le comptage déclare trop peu ; accepté. Point 2 : d'ici VQ, une API compromise pourrait écrire une perte simple sans approbation réelle, dans la limite du reste imputable que la base contrôle.
+- **Tests de borne.** Point 1 : `other-loss-journey.spec.ts`, « deux arrivent pour 100 déclarés ». Point 2 : `tests_pe_other_loss.sql` et `loss.spec.ts` (montant, reste imputable et autre achat restant refusés en base ; rôles et approbation refusés par l'API).
+- **Mission qui le lève.** Point 2 : VQ. **Condition de levée** : la base refuse une perte simple sans demande approuvée, avec un test.
+- **Références.** ADR-351, ADR-420, ADR-426, ADR-427, ADR-477 ; OP-N470, OP-N471.

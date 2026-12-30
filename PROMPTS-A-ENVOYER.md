@@ -2689,7 +2689,7 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 >
 > **Fichiers d'argent à faire relire par une personne** : `other_payment_loss_room`, action `OTHER_PAYMENT_LOSS`, migration.
 >
-> **Laissé par la mission PE (30/12/2026)**, antérieur à PE, mission à désigner : relecture en base de la demande approuvée d'une perte simple (OP-N470) ; charge de la fermeture quand l'argent arrive au-delà du total déclaré (OP-N471, décision du porteur attendue).
+> **Laissé par la mission PE (30/12/2026)**, antérieur à PE : relecture en base de la demande approuvée d'une perte simple (OP-N470), confiée à la mission VQ. OP-N471 tranché : le total déclaré fait foi (ADR-478).
 
 - [x] /spec-kitty.specify (30/12/2026) Pertes « Autre » (SPECIFICATION §3.4, §11.3 ; ADR-420, ADR-426, ADR-427 ; OP-N384, OP-N386) : dans une caisse fermée avec un manque, une perte est refusée en base tant que les autres achats de la même session et du même moyen ne sont pas rapprochés ; issue pour plusieurs achats jamais reçus dans la même caisse, qui ne doivent pas se bloquer l'un l'autre, soumise au porteur ; annulation d'une perte confirmée, à deux personnes et avec motif, quand l'argent arrive ensuite, suivie du rapprochement normal.
 - [x] /spec-kitty.plan (30/12/2026) Chaque règle entre par un test qui échoue ; migration au premier numéro libre (après `0149`) ; plafond d'ADR-426 conservé ; `.sql` générés jamais modifiés à la main ; écrans du back-office en cinq langues.
@@ -3003,8 +3003,10 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 ## Mission VQ — Versement quotidien avec réserve (décision du porteur du 29/12/2026, ADR-472)
 
 > À livrer avant le pilote. Règles d'argent acceptées par le porteur le 29/12/2026 (ADR-473).
+>
+> **Hérité de la mission PE (décision du porteur du 30/12/2026, ADR-478, sécurité)** : la base relit la demande approuvée, les deux personnes et leurs rôles pour une perte simple « Autre » (`record_other_payment_loss`), comme pour la perte groupée (OP-N470).
 
-- [ ] /spec-kitty.specify Versement quotidien au choix de l'organisateur, réserve de 10 %, versement final à la clôture (SPEC §11.4, §18.5 ; ADR-472, ADR-473 ; OP-N440)
+- [ ] /spec-kitty.specify Versement quotidien au choix de l'organisateur, réserve de 10 %, versement final à la clôture (SPEC §11.4, §18.5 ; ADR-472, ADR-473 ; OP-N440) ; relecture en base de l'approbation d'une perte simple « Autre » (SPEC §11.3 ; ADR-478 ; OP-N470)
 - [ ] /spec-kitty.plan Réécrire SPEC §11.4 avant le code ; étendre `payout` et sa garde (ADR-448) sans ouvrir de versement sans ordre ; compensation après versement (ADR-444) ; relecture par une personne
 - [ ] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission [slug réel]

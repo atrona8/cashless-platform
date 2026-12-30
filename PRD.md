@@ -497,7 +497,7 @@ l'organisateur, réponses du guichet), OP-N464 et OP-N465 (capacité et envois, 
 OP-N467 (numéros des routes de caisse, antérieur, à traiter avant le pilote).
 
 **Pertes « Autre » (mission PE, 29/12/2026).** Les achats jamais reçus d'une même caisse et d'un même moyen passent en perte par une seule demande, validée à deux personnes ; une perte confirmée s'annule à deux si l'argent arrive (ADR-427, OP-N384, OP-N386).
-Reste ouvert, antérieur à PE : la base ne relit pas la demande approuvée d'une perte simple (OP-N470, mission à désigner) ; un argent arrivé au-delà du total déclaré laisse au payeur la charge de la fermeture (OP-N471, décision du porteur attendue).
+Reste ouvert, antérieur à PE : la base ne relit pas la demande approuvée d'une perte simple (OP-N470, mission VQ, avant le pilote). Règle voulue par le porteur le 30/12/2026 : le total déclaré au comptage fait foi, un argent arrivé au-delà ne réduit pas la charge du payeur (OP-N471, ADR-478).
 
 ## 3. Hors périmètre (V1)
 
