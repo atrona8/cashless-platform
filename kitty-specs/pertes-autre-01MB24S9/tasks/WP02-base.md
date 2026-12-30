@@ -22,6 +22,9 @@ requirement_refs:
 planning_base_branch: feat/pertes-autre
 merge_target_branch: feat/pertes-autre
 branch_strategy: Planning artifacts for this mission were generated on feat/pertes-autre. During /spec-kitty.implement this WP may branch from a dependency-specific base, but completed changes must merge back into feat/pertes-autre unless the human explicitly redirects the landing branch.
+base_branch: kitty/mission-pertes-autre-01MB24S9
+base_commit: 12a23f93d7f7aa0bbd7b6ed37c765d3553177d76
+created_at: '2026-12-30T00:33:48.058255+00:00'
 subtasks:
 - T004
 - T005
