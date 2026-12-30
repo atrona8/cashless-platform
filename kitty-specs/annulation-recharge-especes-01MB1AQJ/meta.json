@@ -26,6 +26,7 @@
   "purpose_context": "Une recharge en especes saisie par erreur n'a aujourd'hui aucune correction, ce qui bloque la production (OP-N430). Le caissier demande, un superviseur valide sur place, tant que la caisse est ouverte (ADR-471, decisions du porteur du 29/12/2026).",
   "purpose_tldr": "Corriger ou annuler au guichet une recharge en especes mal saisie, a deux personnes.",
   "slug": "annulation-recharge-especes-01MB1AQJ",
+  "status_phase": "1",
   "target_branch": "feat/annulation-recharge-especes",
   "topology": "coord",
   "vcs": "git",
