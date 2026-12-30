@@ -3013,13 +3013,19 @@ CREATE FUNCTION public.cash_session_other_totals(p_session uuid) RETURNS TABLE(o
     SET search_path TO 'public', 'pg_temp'
     AS $$
   SELECT m.other_method, a.id,
-         coalesce((SELECT sum(p.amount)
-                     FROM other_payment o
-                     JOIN journal_transaction t ON t.id = o.tx_id
-                                                OR t.reverses_id = o.tx_id
-                     JOIN posting p ON p.transaction_id = t.id AND p.account_id = a.id
-                    WHERE o.cash_session_id = p_session AND o.other_method = m.other_method), 0)
-           ::bigint
+         coalesce((SELECT sum(x.amount) FROM (
+                     SELECT p.amount
+                       FROM other_payment o
+                       JOIN journal_transaction t ON t.id = o.tx_id
+                       JOIN posting p ON p.transaction_id = t.id AND p.account_id = a.id
+                      WHERE o.cash_session_id = p_session AND o.other_method = m.other_method
+                     UNION ALL
+                     SELECT p.amount
+                       FROM other_payment o
+                       JOIN journal_transaction t ON t.reverses_id = o.tx_id
+                       JOIN posting p ON p.transaction_id = t.id AND p.account_id = a.id
+                      WHERE o.cash_session_id = p_session AND o.other_method = m.other_method
+                   ) x), 0)::bigint
     FROM (SELECT DISTINCT o.other_method, o.ledger_id FROM other_payment o
            WHERE o.cash_session_id = p_session) m
     JOIN account a ON a.ledger_id = m.ledger_id

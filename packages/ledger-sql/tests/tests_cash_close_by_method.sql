@@ -594,5 +594,21 @@ SELECT ok(NOT p.prosecdef AND p.proconfig @> ARRAY['search_path=public, pg_temp'
           AND NOT has_function_privilege('public', p.oid, 'EXECUTE'),
   'other_payment_loss_room : INVOKER, search_path fixé, jamais à PUBLIC')
   FROM pg_proc p WHERE p.proname = 'other_payment_loss_room';
+-- 0169 : deux jointures par égalité, jamais un `OR` (500 achats : 250 000 lectures sans statistiques) ;
+-- le total reste celui de l'ancienne forme, achats annulés compris, sur toutes les caisses d'ici.
+SELECT unalike(pg_get_functiondef('cash_session_other_totals(uuid)'::regprocedure),
+  '%OR t.reverses_id%', 'cash_session_other_totals : aucune jointure en OR');
+SELECT ok(count(*) > 0 AND bool_or(x.annule), 'comparaison : des achats, dont au moins un annulé')
+  FROM (SELECT EXISTS (SELECT 1 FROM journal_transaction r WHERE r.reverses_id = o.tx_id) AS annule
+          FROM other_payment o) x;
+SELECT is_empty($$
+  SELECT s.cash_session_id, m.other_method, m.expected
+    FROM cash_session s CROSS JOIN LATERAL cash_session_other_totals(s.cash_session_id) m
+   WHERE m.expected IS DISTINCT FROM (
+     SELECT coalesce(sum(p.amount), 0) FROM other_payment o
+       JOIN journal_transaction t ON t.id = o.tx_id OR t.reverses_id = o.tx_id
+       JOIN posting p ON p.transaction_id = t.id AND p.account_id = m.account_id
+      WHERE o.cash_session_id = s.cash_session_id AND o.other_method = m.other_method)
+$$, 'total attendu identique à l''ancienne forme');
 SELECT * FROM finish();
 ROLLBACK;
