@@ -3,9 +3,12 @@
 // Un cas par `operationId` de `DEBIT_PATHS` ; un chemin sans cas fait échouer les deux suites.
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
+import { actHash } from '../../../src/approval/onsite/act-hash';
 import { withOwner } from '../../support/db';
+import { issueApproval } from '../../support/terminal-realm-tokens';
 import {
   createBatch,
+  openCashSession,
   ownerRows,
   seedPersonalizedMedia,
   tapBody,
@@ -103,6 +106,75 @@ export class DebitCases {
     );
   }
 
+  /** Recharge en espèces faite sous CENTRAL ; son annulation, validée, est lancée sous EDGE. */
+  private async correction(): Promise<PreparedCase> {
+    const { pw } = this.dw;
+    const { w } = pw;
+    const t = this.desk.t;
+    const batch = await withOwner((db) =>
+      createBatch(db, {
+        operatorId: w.ops.a,
+        organizerId: w.ids.organizerA,
+        eventId: w.ids.eventA,
+        status: 'ACTIVE',
+      }),
+    );
+    const media = await this.freshMedia(batch);
+    const activated = await this.activation(media);
+    if (activated.status !== 201) throw new Error(`activation refusée : ${activated.text}`);
+    const supervisor = await withOwner((db) =>
+      w.idp.createPerson(db, {
+        operatorId: w.ops.a,
+        roles: [{ role: 'SUPERVISOR', scopeType: 'EVENT', scopeId: w.ids.eventA }],
+      }),
+    );
+    const session = await withOwner((db) =>
+      openCashSession(db, { operatorId: w.ops.a, deviceId: t.deviceId, userId: w.cashierA.userId }),
+    );
+    const send = async (path: string, body: unknown, headers: Record<string, string> = {}) =>
+      t.request(
+        pw.api.baseUrl,
+        pw.api.tls.serverCaPem,
+        { method: 'POST', path, body, idempotencyKey: t.seqKey() },
+        {
+          headers: {
+            'x-staff-authorization': `Bearer ${await w.idp.staffToken(w.cashierA, t.deviceId)}`,
+            ...headers,
+          },
+        },
+      );
+    const topup = await send('/topups/desk', {
+      tap: tapBody(media, 2),
+      amount: 5000,
+      currency: 'XOF',
+      method: 'CASH',
+      occurred_at: new Date().toISOString(),
+    });
+    if (topup.status !== 201) throw new Error(`recharge refusée : ${topup.text}`);
+    const path = `/topups/desk/${String(topup.body.transaction_id)}/correction`;
+    const body = {
+      mode: 'CANCEL',
+      currency: 'XOF',
+      reason: 'CASH_NOT_RECEIVED',
+      tap: tapBody(media, 3),
+      cash_session_id: session.sessionId,
+      occurred_at: new Date().toISOString(),
+    };
+    const approval = await withOwner((db) =>
+      issueApproval(w.idp.terminal, db, {
+        approver: supervisor,
+        operatorId: w.ops.a,
+        deviceId: t.deviceId,
+        act: 'correctDeskTopup',
+        actHash: actHash('POST', `/v1${path}`, body),
+      }),
+    );
+    return {
+      run: (epoch) =>
+        send(path, body, { 'x-approval-token': approval, 'x-authority-epoch': String(epoch) }),
+    };
+  }
+
   /** Prépare le cas `operationId` (avant la bascule) ; rend l'appel à lancer sous EDGE. */
   async prepare(operationId: string): Promise<PreparedCase> {
     const { pw, qr } = this.dw;
@@ -136,6 +208,8 @@ export class DebitCases {
         const [m] = (await pw.media(1, 0)) as [PayMedia];
         return { run: () => this.desked('POST', `/media/${m.media.id}/release`, {}) };
       }
+      case 'correctDeskTopup':
+        return this.correction();
       default:
         throw new Error(`Aucun cas HTTP pour ${operationId}`);
     }
@@ -187,4 +261,5 @@ export const HTTP_DEBIT_CASES = [
   'takeDeposit',
   'activateMedia',
   'releaseMedia',
+  'correctDeskTopup',
 ] as const;

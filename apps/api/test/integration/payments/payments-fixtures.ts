@@ -98,10 +98,15 @@ export class PaymentWorld {
   items: CatalogItem[] = [];
   batchId = '';
 
-  static async create(): Promise<PaymentWorld> {
+  static async create(
+    makeOverrides: (w: MediaWorld) => Array<{ provide: unknown; useValue: unknown }> = () => [],
+  ): Promise<PaymentWorld> {
     const world = new PaymentWorld();
     world.w = await createMediaWorld();
-    world.api = await startHttpsApp(undefined, { identity: world.w.idp });
+    world.api = await startHttpsApp(undefined, {
+      identity: world.w.idp,
+      overrides: makeOverrides(world.w) as never,
+    });
     world.ca = await FakeDeviceCa.fromFiles({
       certFile: world.api.tls.deviceCaCertFile,
       keyFile: world.api.tls.deviceCaFakeKeyFile,

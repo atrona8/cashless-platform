@@ -23,6 +23,7 @@ import {
 import { MISSION_14O_OPERATIONS } from '../../support/mission-14o-operations';
 import { MISSION_AL_SERVED_OPERATIONS } from '../../support/mission-al-operations';
 import { MISSION_MU_OPERATIONS } from '../../support/mission-mu-operations';
+import { MISSION_RE_LIST_OPERATIONS } from '../../support/mission-re-operations';
 import { MISSION_RS_OPERATIONS } from '../../support/mission-rs-operations';
 import { MISSION_AU_MERCHANT_ADMINS_OPERATIONS } from '../../support/mission-au-merchant-admins-operations';
 import { MISSION_14H_OPERATIONS } from '../../support/mission-14h-operations';
@@ -144,6 +145,8 @@ describe('balayage d’isolement des routes du back-office (mission 11b)', () =>
     ...MISSION_MU_OPERATIONS,
     // Mission AL : résolution d'une anomalie (ADR-433), puis les lots suivants.
     ...MISSION_AL_SERVED_OPERATIONS,
+    // Mission RE (WP07, FR-018) : liste des corrections de recharges en espèces.
+    ...MISSION_RE_LIST_OPERATIONS,
   ];
   const servedOperations = () => swept.filter(isServed);
 
@@ -239,7 +242,10 @@ describe('balayage d’isolement des routes du back-office (mission 11b)', () =>
     expect(MISSION_MU_OPERATIONS).toHaveLength(2);
     expect(MISSION_MU_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
     expect(MISSION_AL_SERVED_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
-    expect(new Set(swept).size).toBe(84 + MISSION_AL_SERVED_OPERATIONS.length);
+    expect(MISSION_RE_LIST_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
+    expect(new Set(swept).size).toBe(
+      84 + MISSION_AL_SERVED_OPERATIONS.length + MISSION_RE_LIST_OPERATIONS.length,
+    );
     expect(MISSION_14I_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
     expect(MISSION_14H_OPERATIONS.filter((id) => !contract.has(id))).toEqual([]);
     expect(Object.keys(registry.cases).filter((id) => !swept.includes(id))).toEqual([]);

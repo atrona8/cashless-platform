@@ -2979,10 +2979,18 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 > festivaliers) ; espèces seulement.
 > **Ajout du porteur le 29/12/2026 (soir), ADR-476** : dans tous les cas, notification dans une liste de l'application et alerte sur le
 > téléphone (éteinte sans clés Firebase et Apple, OP-N457) ; renvoi si l'issue d'un envoi est inconnue ; champ `corrects_id` de l'historique.
+>
+> **Laissé par la mission RE (29/12/2026)**, détail dans `docs/POINTS_OUVERTS.md` §23 :
+> - limite acceptée : la preuve du superviseur (OP-N456) ;
+> - **HE** : p95 et pool (OP-N464), bail des envois et essai Firebase (OP-N465) ; **passerelle V2** : OP-N458 ;
+> - **mission d'écrans** : filtres de la liste (OP-N461) ; **fermeture de compte** : jetons et messages (OP-N466) ;
+> - **avant le pilote, à désigner** : numéros des routes de caisse (OP-N467, antérieur à RE) ;
+> - **questions au porteur** : totaux des écrans (OP-N459), frais sur un achat « Autre » annulé (OP-N460), superviseur de
+>   l'organisateur (OP-N462), réponses du guichet (OP-N463).
 
 - [x] /spec-kitty.specify (29/12/2026, `annulation-recharge-especes-01MB1AQJ`, `056b0e6ac`) Recharge en espèces saisie par erreur : le caissier demande, un superviseur valide sur place, le festivalier est prévenu, écriture inverse exacte (SPEC §18.5 ; ADR-471 ; OP-N430, OP-N452)
 - [x] /spec-kitty.plan (29/12/2026 ; ajouts au contrat acceptés par le porteur le même jour) Écrire d'abord dans la SPEC : solde déjà dépensé, session de caisse fermée, frais d'activation et caution prélevés ; étendre la liste fermée de l'ADR-447 en base ; relecture par une personne
-- [ ] /spec-kitty.tasks
+- [x] /spec-kitty.tasks (29/12/2026, WP01 à WP08)
 - [ ] spec-kitty next --agent claude --mission annulation-recharge-especes-01MB1AQJ
 - [ ] /spec-kitty.review --mission annulation-recharge-especes-01MB1AQJ
 - [ ] /spec-kitty.accept --mission annulation-recharge-especes-01MB1AQJ

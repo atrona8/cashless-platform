@@ -26,18 +26,33 @@ export interface WhatsAppNotification {
   stepLabel: string;
 }
 
+/** Message au festivalier après la correction d'une recharge (mission RE) : ni solde ni nom. */
+export interface WhatsAppCorrection {
+  /** E.164 avec « + » (numéro vérifié du compte). */
+  to: string;
+  eventName: string;
+  oldAmount: string;
+  /** « corrigée à … » ou « annulée ». */
+  outcome: string;
+}
+
 export interface WhatsAppNotificationSender {
   readonly isFake?: boolean;
   readonly service?: string;
   /** Faux : jamais configuré à la place du réel ; réel : jeton, numéro d'envoi et nom de modèle posés. */
   isConfigured(): boolean;
   send(message: WhatsAppNotification): Promise<WhatsAppNotificationResult>;
+  isCorrectionConfigured(): boolean;
+  sendCorrection(message: WhatsAppCorrection): Promise<WhatsAppNotificationResult>;
 }
 
 export class FakeWhatsAppNotificationSender implements WhatsAppNotificationSender {
   readonly isFake = true;
   behavior: 'OK' | 'FAIL' | 'UNCONFIGURED' = 'OK';
   readonly received: WhatsAppNotification[] = [];
+  readonly corrections: WhatsAppCorrection[] = [];
+  /** Code rendu par `sendCorrection` quand `behavior` vaut `FAIL`. */
+  failWith: WhatsAppNotificationFailure = 'WHATSAPP_ERROR';
 
   isConfigured(): boolean {
     return this.behavior !== 'UNCONFIGURED';
@@ -49,10 +64,24 @@ export class FakeWhatsAppNotificationSender implements WhatsAppNotificationSende
       this.behavior === 'FAIL' ? { ok: false, code: 'WHATSAPP_ERROR' } : { ok: true },
     );
   }
+
+  isCorrectionConfigured(): boolean {
+    return this.isConfigured();
+  }
+
+  sendCorrection(message: WhatsAppCorrection): Promise<WhatsAppNotificationResult> {
+    this.corrections.push(message);
+    return Promise.resolve(
+      this.behavior === 'FAIL' ? { ok: false, code: this.failWith } : { ok: true },
+    );
+  }
 }
 
 /** Variables nommées du modèle « utility » (à déclarer ainsi chez Meta, voir docs/SERVICES-EXTERNES.md §2.13). */
 export const NOTIFY_PARAMETERS = ['kind_label', 'event_name', 'step_label'] as const;
+
+/** Variables nommées du modèle de correction (docs/SERVICES-EXTERNES.md §2.13). */
+export const CORRECTION_PARAMETERS = ['event_name', 'old_amount', 'outcome'] as const;
 
 export class RealWhatsAppNotificationSender implements WhatsAppNotificationSender {
   readonly isFake = false;
@@ -69,21 +98,42 @@ export class RealWhatsAppNotificationSender implements WhatsAppNotificationSende
 
   async send(message: WhatsAppNotification): Promise<WhatsAppNotificationResult> {
     if (!this.isConfigured()) return { ok: false, code: 'REJECTED' };
-    const values: Record<(typeof NOTIFY_PARAMETERS)[number], string> = {
-      kind_label: templateText(message.kindLabel, 30),
-      event_name: templateText(message.eventName, 60),
-      step_label: templateText(message.stepLabel, 40),
-    };
-    const result = await this.client.sendTemplate(message.to, {
-      name: this.settings.notifyTemplate.name!,
-      lang: this.settings.notifyTemplate.lang,
+    return this.sendTemplate(message.to, this.settings.notifyTemplate, NOTIFY_PARAMETERS, [
+      templateText(message.kindLabel, 30),
+      templateText(message.eventName, 60),
+      templateText(message.stepLabel, 40),
+    ]);
+  }
+
+  isCorrectionConfigured(): boolean {
+    return this.client.canSend() && this.settings.correctionTemplate.name !== null;
+  }
+
+  async sendCorrection(message: WhatsAppCorrection): Promise<WhatsAppNotificationResult> {
+    if (!this.isCorrectionConfigured()) return { ok: false, code: 'REJECTED' };
+    return this.sendTemplate(message.to, this.settings.correctionTemplate, CORRECTION_PARAMETERS, [
+      templateText(message.eventName, 60),
+      templateText(message.oldAmount, 30),
+      templateText(message.outcome, 60),
+    ]);
+  }
+
+  private async sendTemplate(
+    to: string,
+    template: { name: string | null; lang: string },
+    names: readonly string[],
+    values: string[],
+  ): Promise<WhatsAppNotificationResult> {
+    const result = await this.client.sendTemplate(to, {
+      name: template.name!,
+      lang: template.lang,
       components: [
         {
           type: 'body',
-          parameters: NOTIFY_PARAMETERS.map((name) => ({
+          parameters: names.map((name, index) => ({
             type: 'text' as const,
             parameter_name: name,
-            text: values[name],
+            text: values[index]!,
           })),
         },
       ],

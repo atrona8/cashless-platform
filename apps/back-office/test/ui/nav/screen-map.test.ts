@@ -101,8 +101,8 @@ describe('carte des écrans : conformité au schéma', () => {
     }
   });
 
-  it('SC-004 : 6 écrans partiels sur 97, ORG-12 servi sur la route du personnel', () => {
-    expect(SCREEN_MAP).toHaveLength(97); // PLT-13 : virements PSP (mission MU).
+  it('SC-004 : 6 écrans partiels sur 98, ORG-12 servi sur la route du personnel', () => {
+    expect(SCREEN_MAP).toHaveLength(98); // BO-19 : corrections de recharges (mission RE).
     expect(SCREEN_MAP.filter((e) => e.classement === 'partiel')).toHaveLength(6);
     const org12 = SCREEN_MAP.find((e) => e.id === 'ORG-12')!;
     expect(org12.classement).toBe('servi');

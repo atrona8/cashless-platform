@@ -1,0 +1,304 @@
+{
+  "event_count": 88,
+  "last_event_id": "01MB24AFYB4Y13VDX6B8KHR7K0",
+  "materialized_at": "2026-12-30T00:06:42.379661+00:00",
+  "mission_number": "32",
+  "mission_slug": "annulation-recharge-especes-01MB1AQJ",
+  "mission_type": "software-dev",
+  "schema_version": 2,
+  "summary": {
+    "approved": 0,
+    "blocked": 0,
+    "canceled": 0,
+    "claimed": 0,
+    "done": 8,
+    "for_review": 0,
+    "in_progress": 0,
+    "in_review": 0,
+    "planned": 0
+  },
+  "work_packages": {
+    "WP01": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MB249J5QHDD56BCH5HQ5BBWE",
+      "last_transition_at": "2026-12-30T00:06:11.895558+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "SPEC 1.10, ADR-475, OP-N454 a N456. Tests de documentation: 668/669, seul rouge attendu dans consignation.spec (OP-N454 a N456, WP02).",
+        "Retour de relecture traité : quatre précisions au §11.2",
+        "Relecture : les quatre constats sont levés (c011c4280), sans règle inventée ni contradiction nouvelle dans la SPEC. Forme corrigée en 03884e9ec."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/annulation-recharge-especes-01MB1AQJ-coord/kitty-specs/annulation-recharge-especes-01MB1AQJ/tasks/WP01-regles-ecrites/review-cycle-2.md",
+        "reference": "review-cycle://annulation-recharge-especes-01MB1AQJ/WP01-regles-ecrites/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 96118,
+      "shell_pid_created_at": "1798564095.290418",
+      "subtasks": {
+        "T001": "done",
+        "T002": "done",
+        "T003": "done"
+      }
+    },
+    "WP02": {
+      "actor": "merge",
+      "agent": null,
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MB249PFC4TXJ2JHZ3XEHWZ45",
+      "last_transition_at": "2026-12-30T00:06:16.300932+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "pgTAP : 116 et 34 tests ; 48 mutations sur 50 tuées, 2 équivalentes ; recharge +3,8 %, vente +0,9 %",
+        "Constats de la relecture corrigés et vérifiés par l'orchestrateur (tests ciblés verts)",
+        "Constats de la relecture corrigés et vérifiés par l'orchestrateur (tests ciblés verts)",
+        "Constats de la relecture corrigés et vérifiés par l'orchestrateur (tests ciblés verts)",
+        "Constats de la relecture corrigés et vérifiés par l'orchestrateur (tests ciblés verts)"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/annulation-recharge-especes-01MB1AQJ-coord/kitty-specs/annulation-recharge-especes-01MB1AQJ/tasks/WP02-correction-en-base/review-cycle-2.md",
+        "reference": "review-cycle://annulation-recharge-especes-01MB1AQJ/WP02-correction-en-base/review-cycle-2.md",
+        "reviewer": "user",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
+      "subtasks": {
+        "T004": "done",
+        "T005": "done",
+        "T006": "done",
+        "T007": "done",
+        "T008": "done"
+      }
+    },
+    "WP03": {
+      "actor": "merge",
+      "agent": null,
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MB249TRFKSSGAZDWX6G309WZ",
+      "last_transition_at": "2026-12-30T00:06:20.687445+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Stabilité 700 admises, 0 refusée ; x-roles 7/7, isolement 23/23 ; typechecks verts",
+        "Constats de la relecture corrigés et vérifiés par l'orchestrateur (tests ciblés verts)",
+        "Constats de la relecture corrigés et vérifiés par l'orchestrateur (tests ciblés verts)",
+        "Constats de la relecture corrigés et vérifiés par l'orchestrateur (tests ciblés verts)",
+        "Constats de la relecture corrigés et vérifiés par l'orchestrateur (tests ciblés verts)"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/annulation-recharge-especes-01MB1AQJ-coord/kitty-specs/annulation-recharge-especes-01MB1AQJ/tasks/WP03-contrat/review-cycle-2.md",
+        "reference": "review-cycle://annulation-recharge-especes-01MB1AQJ/WP03-contrat/review-cycle-2.md",
+        "reviewer": "user",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
+      "subtasks": {
+        "T009": "done",
+        "T010": "done",
+        "T011": "done"
+      }
+    },
+    "WP04": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MB249Z1GN44DG6QVESSSNJ27",
+      "last_transition_at": "2026-12-30T00:06:25.073068+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Implémenté ; NFR-001 non démontré sous charge (p95 1,9 à 2,5 s à 10 demandes simultanées, poste chargé ; 215 ms en série) : la suite desk-correction-concurrency a 1 test rouge sur ce poste",
+        "Relecture WP04 approuvee. Cible rejoue vert (desk-correction, concurrence hors p95, approval, debit-paths, topup-isolation, x-roles, consignation-e). Mutations SQL: statut evenement, CL006 et plafonds d'ecriture detectes; verrous de session redondants avec le verrou du terminal. Remarques pour WP08: lignes 0165 de wallet_topup_headroom sans aucun test; 409 et non 404 pour une transaction d'un autre evenement du meme partenaire; balance_after anterieur a la prise d'une caution due; NFR-001 a mesurer au calme."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/annulation-recharge-especes-01MB1AQJ-coord/kitty-specs/annulation-recharge-especes-01MB1AQJ/tasks/WP04-operation-guichet/review-cycle-1.md",
+        "reference": "review-cycle://annulation-recharge-especes-01MB1AQJ/WP04-operation-guichet/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 62410,
+      "shell_pid_created_at": "1798577317.501432",
+      "subtasks": {
+        "T012": "done",
+        "T013": "done",
+        "T014": "done",
+        "T015": "done",
+        "T016": "done"
+      }
+    },
+    "WP05": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 0,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MB24A36YAP0PPJWPFF8NNH86",
+      "last_transition_at": "2026-12-30T00:06:29.343060+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Frais et console corrigés (double compte espèces compris) ; lecteurs vérifiés ; FR-016 et topup_month_paid à arbitrer. Unit 3199, scenario+invariants+isolement 474 verts.",
+        "Relecture independante OK. Cible rejouee sur cashless_rerv05 (22 console+rapports, 6 cloture, 30 graphiques), tsc/eslint/prettier verts. Double comptage des especes prouve sur ecritures API (debits = 2 x credit). A consigner (WP08) : topup_month_paid et passerelle non nettes (V2) ; en ligne console brut vs graphiques net si frais au client (anterieur) ; achat Autre annule dans l'assiette (question au porteur)."
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/annulation-recharge-especes-01MB1AQJ-coord/kitty-specs/annulation-recharge-especes-01MB1AQJ/tasks/WP05-calculs-et-releves/review-cycle-1.md",
+        "reference": "review-cycle://annulation-recharge-especes-01MB1AQJ/WP05-calculs-et-releves/review-cycle-1.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": 42644,
+      "shell_pid_created_at": "1798575114.78959",
+      "subtasks": {
+        "T017": "done",
+        "T018": "done",
+        "T019": "done",
+        "T020": "done"
+      }
+    },
+    "WP06": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MB24ABMWAVYB1XFKS1WGJ0GX",
+      "last_transition_at": "2026-12-30T00:06:37.980567+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "WP06 : étapes A, B, C ; 0166, 0167",
+        "Constats de la relecture corrigés et vérifiés par l'orchestrateur : test rouge (500) puis vert ; unit 3210, back-office 3978, isolement 25, pgTAP ciblé vert",
+        "Constats de la relecture corrigés et vérifiés par l'orchestrateur : test rouge (500) puis vert ; unit 3210, back-office 3978, isolement 25, pgTAP ciblé vert",
+        "Constats de la relecture corrigés et vérifiés par l'orchestrateur : test rouge (500) puis vert ; unit 3210, back-office 3978, isolement 25, pgTAP ciblé vert",
+        "Constats de la relecture corrigés et vérifiés par l'orchestrateur : test rouge (500) puis vert ; unit 3210, back-office 3978, isolement 25, pgTAP ciblé vert",
+        "Constats de la relecture corrigés et vérifiés par l'orchestrateur : test rouge (500) puis vert ; unit 3210, back-office 3978, isolement 25, pgTAP ciblé vert"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/annulation-recharge-especes-01MB1AQJ-coord/kitty-specs/annulation-recharge-especes-01MB1AQJ/tasks/WP06-message-festivalier/review-cycle-2.md",
+        "reference": "review-cycle://annulation-recharge-especes-01MB1AQJ/WP06-message-festivalier/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
+      "subtasks": {
+        "T021": "done",
+        "T022": "done",
+        "T023": "done",
+        "T024": "done",
+        "T025": "done"
+      }
+    },
+    "WP07": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 1,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MB24A7F99B7M141W9RSVFCWG",
+      "last_transition_at": "2026-12-30T00:06:33.705275+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Route listCashTopupCorrections et écran BO-19 (5 langues). API : unit 3203, x-roles, isolement, spec 7/7 ; back-office : Jest 246 suites, tsc, i18n 100 %.",
+        "Défaut D1 de la relecture (instant extrême : 500) corrigé et vérifié par l'orchestrateur, test rouge puis 7/7 ; trois cas de portée ajoutés",
+        "Défaut D1 de la relecture (instant extrême : 500) corrigé et vérifié par l'orchestrateur, test rouge puis 7/7 ; trois cas de portée ajoutés",
+        "Défaut D1 de la relecture (instant extrême : 500) corrigé et vérifié par l'orchestrateur, test rouge puis 7/7 ; trois cas de portée ajoutés",
+        "Défaut D1 de la relecture (instant extrême : 500) corrigé et vérifié par l'orchestrateur, test rouge puis 7/7 ; trois cas de portée ajoutés",
+        "Défaut D1 de la relecture (instant extrême : 500) corrigé et vérifié par l'orchestrateur, test rouge puis 7/7 ; trois cas de portée ajoutés"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "feedback_path": "/Users/xaamga/Documents/omar_sylla_work/cashless/cashless-platform/.worktrees/annulation-recharge-especes-01MB1AQJ-coord/kitty-specs/annulation-recharge-especes-01MB1AQJ/tasks/WP07-consultation/review-cycle-2.md",
+        "reference": "review-cycle://annulation-recharge-especes-01MB1AQJ/WP07-consultation/review-cycle-2.md",
+        "reviewer": "claude",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
+      "subtasks": {
+        "T026": "done",
+        "T027": "done",
+        "T028": "done"
+      }
+    },
+    "WP08": {
+      "actor": "merge",
+      "agent": "claude",
+      "agent_profile": "__resolved_profile_absent__",
+      "agent_profile_version": "__resolved_profile_version_absent__",
+      "force_count": 2,
+      "implementer_of_record": "claude",
+      "lane": "done",
+      "last_event_id": "01MB24AFYB4Y13VDX6B8KHR7K0",
+      "last_transition_at": "2026-12-30T00:06:42.379661+00:00",
+      "model": "__resolved_model_absent__",
+      "notes": [
+        "Preuves, parcours, corrections et documents. NFR-001 a mesurer. Relecture humaine a faire.",
+        "Corrections de la relecture faites et vérifiées par l'orchestrateur (d79dc0640 et suivant)",
+        "Corrections de la relecture faites et vérifiées par l'orchestrateur (d79dc0640 et suivant)",
+        "Corrections de la relecture faites et vérifiées par l'orchestrateur (d79dc0640 et suivant)",
+        "Corrections de la relecture faites et vérifiées par l'orchestrateur (d79dc0640 et suivant)",
+        "Corrections de la relecture faites et vérifiées par l'orchestrateur (d79dc0640 et suivant)",
+        "Corrections après relecture (route dans la matrice des terminaux, ordre canonique du contrat, documents) vérifiées par l'orchestrateur ; batterie complète jouée sur d53b1a648",
+        "Corrections vérifiées par l'orchestrateur ; batterie complète jouée sur d53b1a648"
+      ],
+      "provider": "__resolved_provider_absent__",
+      "review": null,
+      "review_result": {
+        "reference": "auto-approval:WP08:20261230",
+        "reviewer": "spec-kitty auto-rebase",
+        "verdict": "approved"
+      },
+      "role": "reviewer",
+      "shell_pid": null,
+      "shell_pid_created_at": null,
+      "subtasks": {
+        "T029": "done",
+        "T030": "done",
+        "T031": "done",
+        "T032": "done"
+      }
+    }
+  }
+}

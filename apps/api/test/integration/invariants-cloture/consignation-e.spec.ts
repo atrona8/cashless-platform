@@ -123,7 +123,7 @@ describe('consignation de la mission E : décisions', () => {
 });
 
 describe('bornes de la mission E (règles 2 et 3)', () => {
-  it('APPROVAL_OPERATIONS : celles de interfaces.md §4.3 et `createDeskTopup` (ADR-351), pas une de plus (OP-N335)', () => {
+  it('APPROVAL_OPERATIONS : celles de interfaces.md §4.3 `createDeskTopup` (ADR-351) et `correctDeskTopup` (ADR-475), pas une de plus (OP-N335)', () => {
     expect([...APPROVAL_OPERATIONS]).toEqual([
       'releaseMedia',
       'reversePayment',
@@ -131,6 +131,8 @@ describe('bornes de la mission E (règles 2 et 3)', () => {
       'unlockCashier',
       // Mission RS : achat « Autre » au-delà du seuil du superviseur, confirmé par le porteur le 22/12/2026 (ADR-351).
       'createDeskTopup',
+      // Mission RE : correction d'une recharge en espèces (ADR-475, SPEC §3.4, OP-N335).
+      'correctDeskTopup',
     ]);
   });
 

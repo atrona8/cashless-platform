@@ -19,7 +19,7 @@
   "friendly_name": "Annulation et correction d'une recharge en especes",
   "mid8": "01MB1AQJ",
   "mission_id": "01MB1AQJH03H83RCWDXE5ZTJE6",
-  "mission_number": null,
+  "mission_number": 32,
   "mission_slug": "annulation-recharge-especes-01MB1AQJ",
   "mission_type": "software-dev",
   "pr_bound": true,

@@ -1047,6 +1047,42 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/topups/desk/{transaction_id}/correction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Corriger ou annuler une recharge en espèces, à deux personnes
+         * @description Recharge en espèces (`TOPUP_CASH`) mal saisie (ADR-471, ADR-475). Terminal `TOPUP_DESK` ET caissier de la
+         *     session de caisse de cette recharge (`X-Staff-Authorization`). Le jeton `X-Approval-Token` (`act` =
+         *     `correctDeskTopup`) d'un `SUPERVISOR` de l'événement, distinct du caissier, est TOUJOURS obligatoire ; il est
+         *     lié à la requête exacte (recharge du chemin et corps) et sert une fois. En ligne, au central seulement.
+         *     `mode` `CORRECT` : la bonne recharge est écrite puis la recharge erronée annulée, en une seule transaction ;
+         *     `corrected_amount` est alors obligatoire, strictement plus petit que l'ancien montant. `mode` `CANCEL` : la
+         *     recharge est annulée sans être remplacée ; `corrected_amount` est interdit. Frais d'activation et caution ne
+         *     changent pas. La session de caisse de la recharge doit être ouverte, au même terminal ; le bracelet relu doit
+         *     être actif et celui du portefeuille rechargé. En clôture de l'événement (`CLOSING`), seul `CANCEL` est admis.
+         *     Idempotence : clé `<série>:<seq>` ; la même demande rejouée rend la même réponse sans rien écrire.
+         *     Refus, rien n'est écrit : `403 APPROVAL_REQUIRED` (jeton absent), `403 APPROVAL_INVALID` (jeton refusé),
+         *     `409 ALREADY_REVERSED` (déjà annulée ou corrigée), `422 REVERSAL_NOT_ALLOWED` (transaction non annulable),
+         *     `422 INSUFFICIENT_FUNDS` (le solde payé deviendrait négatif ; `detail` dit si une correction à un montant
+         *     plus petit que l'ancien reste possible), `409 CONFLICT_STATE` (session de caisse ou état qui ne le permet
+         *     pas), `409 DEBIT_AUTHORITY_EDGE` (la passerelle détient l'autorité de débit), `409 STALE_AUTHORITY_EPOCH`,
+         *     `409 EVENT_CLOSING`, `422 VALIDATION_FAILED`, `503 SERVICE_UNAVAILABLE` (serveur d'identité indisponible : le
+         *     jeton ne peut pas être vérifié). Aucune réponse ne donne le théorique de la caisse.
+         */
+        post: operations["correctDeskTopup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/topups/psp": {
         parameters: {
             query?: never;
@@ -1261,6 +1297,29 @@ export type paths = {
          *     fermeture. Événement d'un autre prestataire : `404`.
          */
         get: operations["listCashSessions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{event_id}/cash-topup-corrections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lister les corrections de recharges en espèces d'un événement
+         * @description Rôles `SUPERVISOR` et `ORGANIZER_ADMIN` de l'événement. Corrections et annulations (`correctDeskTopup`) du
+         *     prestataire de la personne, les plus récentes d'abord. Filtres facultatifs : caissier, superviseur, période
+         *     (`from` inclus, `to` exclu). Événement d'un autre prestataire ou hors portée : `404`. Curseur ou filtre
+         *     invalide : `422 VALIDATION_FAILED`. Aucun théorique de caisse.
+         */
+        get: operations["listCashTopupCorrections"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3220,6 +3279,95 @@ export type paths = {
          */
         post: operations["reportMyMediaLost"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lister ses notifications
+         * @description Corrections et annulations de recharges en espèces des portefeuilles du compte, de la plus récente à la plus
+         *     ancienne, lues et non lues, gardées 12 mois (ADR-476). Titre et texte composés à la lecture dans la langue de
+         *     `Accept-Language` (français par défaut). Le compte vient du jeton : ses lignes seulement.
+         */
+        get: operations["listMyNotifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/notifications/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Nombre de notifications non lues
+         * @description Nombre de notifications non lues du compte connecté (pastille de l'application, ADR-476).
+         */
+        get: operations["getMyNotificationUnreadCount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/notifications/{notification_id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Marquer une notification comme lue
+         * @description Marque lue une notification du compte connecté. Déjà lue : même réponse, `read_at` inchangé. Notification d'un
+         *     autre compte ou inconnue : `404` neutre.
+         */
+        post: operations["markMyNotificationRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/push-tokens/{installation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Enregistrer le jeton d'alerte de son téléphone
+         * @description Enregistre ou remplace le jeton Firebase de cette installation (ADR-476). Un jeton n'appartient qu'à un compte :
+         *     l'enregistrer le retire à tout autre compte, sans que la réponse le dise. 5 téléphones au plus par compte : le
+         *     plus ancien est retiré. Aucune réponse ne rend le jeton. L'application retire son jeton à la déconnexion.
+         */
+        put: operations["registerMyPushToken"];
+        post?: never;
+        /**
+         * Retirer le jeton d'alerte de son téléphone
+         * @description Retire le jeton de cette installation pour le compte connecté. Installation inconnue : même réponse.
+         */
+        delete: operations["deleteMyPushToken"];
         options?: never;
         head?: never;
         patch?: never;
@@ -6733,7 +6881,8 @@ export type paths = {
          *     l'opération annoncée, une fois, dans les 5 min, et n'est jamais celui de la personne connectée.
          *     Refus : `403 APPROVAL_INVALID`, même corps pour un PIN faux, un valideur bloqué, sans droit, égal à la personne
          *     connectée ou une opération hors de la liste fermée (`releaseMedia`, `reversePayment`, `unlockVendor`,
-         *     `unlockCashier`, `createDeskTopup`). Le PIN et le jeton ne sont jamais journalisés ni conservés par l'idempotence.
+         *     `unlockCashier`, `createDeskTopup`, `correctDeskTopup`). Le PIN et le jeton ne sont jamais
+         *     journalisés ni conservés par l'idempotence.
          */
         post: operations["createApprovalToken"];
         delete?: never;
@@ -9037,7 +9186,7 @@ export type components = {
              * @description Liste fermée ; toute autre valeur est refusée.
              * @enum {string}
              */
-            operation_id: "releaseMedia" | "reversePayment" | "unlockVendor" | "unlockCashier" | "createDeskTopup";
+            operation_id: "releaseMedia" | "reversePayment" | "unlockVendor" | "unlockCashier" | "createDeskTopup" | "correctDeskTopup";
             /**
              * @description SHA-256 de la requête canonique (méthode, chemin, corps en JSON canonique JCS RFC 8785, sans le jeton),
              *     calculé par le terminal ; l'API l'enregistre, elle le compare à la requête reçue à l'usage.
@@ -9221,6 +9370,87 @@ export type components = {
              */
             cash_session_id?: string;
         } & (unknown | unknown);
+        /**
+         * @description Demande de `correctDeskTopup`. Règle tenue par le serveur : `corrected_amount` est obligatoire avec
+         *     `mode = CORRECT` et interdit avec `mode = CANCEL`.
+         */
+        DeskTopupCorrectionRequest: {
+            /** @enum {string} */
+            mode: "CORRECT" | "CANCEL";
+            corrected_amount?: components["schemas"]["Amount"];
+            currency: components["schemas"]["Currency"];
+            reason: components["schemas"]["CashTopupCorrectionReason"];
+            /** Format: int64 */
+            tap_id?: number;
+            tap?: components["schemas"]["TapInput"];
+            /**
+             * Format: uuid
+             * @description Session de caisse de la recharge, encore ouverte.
+             */
+            cash_session_id: string;
+            occurred_at: components["schemas"]["Timestamp"];
+        } & (unknown | unknown);
+        /**
+         * @description Motif, liste fermée : montant mal saisi (`AMOUNT_ERROR`), mauvais bracelet (`WRONG_MEDIA`), argent non reçu
+         *     (`CASH_NOT_RECEIVED`).
+         * @enum {string}
+         */
+        CashTopupCorrectionReason: "AMOUNT_ERROR" | "WRONG_MEDIA" | "CASH_NOT_RECEIVED";
+        DeskTopupCorrectionResult: {
+            /** Format: uuid */
+            correction_id: string;
+            /**
+             * Format: uuid
+             * @description Annulation de la recharge erronée.
+             */
+            reversal_transaction_id: string;
+            /**
+             * Format: uuid
+             * @description Bonne recharge ; null pour une annulation (`CANCEL`).
+             */
+            corrected_transaction_id: string | null;
+            old_amount: components["schemas"]["Amount"];
+            /**
+             * Format: int64
+             * @description Montant corrigé ; null pour une annulation.
+             */
+            new_amount: number | null;
+            currency: components["schemas"]["Currency"];
+            balance_after: components["schemas"]["Balance"];
+        };
+        CashTopupCorrection: {
+            /** Format: uuid */
+            correction_id: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: uuid */
+            wrong_transaction_id: string;
+            /** Format: uuid */
+            reversal_transaction_id: string;
+            /** Format: uuid */
+            corrected_transaction_id: string | null;
+            old_amount: components["schemas"]["Amount"];
+            /**
+             * Format: int64
+             * @description Montant corrigé ; null pour une annulation.
+             */
+            new_amount: number | null;
+            currency: components["schemas"]["Currency"];
+            reason: components["schemas"]["CashTopupCorrectionReason"];
+            /** Format: uuid */
+            cashier_id: string;
+            cashier_name?: string;
+            /** Format: uuid */
+            supervisor_id: string;
+            supervisor_name?: string;
+            /** Format: uuid */
+            cash_session_id: string;
+        };
+        CashTopupCorrectionPage: {
+            data: components["schemas"]["CashTopupCorrection"][];
+            next_cursor?: string | null;
+            has_more: boolean;
+        };
         /**
          * @description Moyen d'un paiement fait hors du système (compte `A-AUTRE-<moyen>`).
          * @enum {string}
@@ -10867,6 +11097,47 @@ export type components = {
             reverses_id?: string | null;
             /** Format: uuid */
             reversed_by_id?: string | null;
+            /**
+             * Format: uuid
+             * @description Recharge erronée que cette bonne recharge remplace ; nul ailleurs (ADR-476).
+             */
+            corrects_id?: string | null;
+        };
+        /** @description Ligne de la liste du festivalier ; ni solde, ni nom, ni lien. */
+        CustomerNotification: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "CASH_TOPUP_CORRECTED" | "CASH_TOPUP_CANCELLED";
+            /** Format: uuid */
+            event_id: string;
+            event_name: string;
+            old_amount: components["schemas"]["Amount"];
+            /**
+             * Format: int64
+             * @description Nul quand la recharge est annulée.
+             */
+            new_amount: number | null;
+            currency: components["schemas"]["Currency"];
+            title: string;
+            body: string;
+            created_at: components["schemas"]["Timestamp"];
+            /** Format: date-time */
+            read_at: string | null;
+        };
+        CustomerNotificationPage: {
+            data: components["schemas"]["CustomerNotification"][];
+            next_cursor?: string | null;
+            has_more: boolean;
+        };
+        CustomerNotificationUnreadCount: {
+            count: number;
+        };
+        PushTokenRegistration: {
+            /** @enum {string} */
+            platform: "ANDROID" | "IOS";
+            /** @description Jeton Firebase de l'installation ; jamais rendu ni journalisé. */
+            token: string;
         };
         /** @description Demande de rattachement en attente de confirmation au guichet (ADR-57). */
         MediaClaimPending: {
@@ -16719,6 +16990,117 @@ export interface operations {
             503: components["responses"]["ServiceUnavailable"];
         };
     };
+    correctDeskTopup: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Époque d'autorité de débit connue du terminal. DOIT être envoyée sur toute opération de débit.
+                 *     Si elle diffère de l'époque courante du serveur qui répond, celui-ci refuse le débit
+                 *     (`409 STALE_AUTHORITY_EPOCH` ou `DEBIT_AUTHORITY_EDGE`) et renvoie l'époque courante.
+                 */
+                "X-Authority-Epoch"?: components["parameters"]["AuthorityEpoch"];
+                /**
+                 * @description Clé d'idempotence. Terminaux : `<device_serial>:<seq>` (seq ≥ 1, au moins 4 chiffres). Autres : UUID.
+                 *     Conservée au moins 30 jours (terminaux : pour toujours, c'est la clé du grand livre).
+                 *     Terminal : `<device_serial>` DOIT être le `serial` du terminal authentifié, sinon `422 VALIDATION_FAILED`
+                 *     sans aucune écriture. Les refus non définitifs `409 DEBIT_AUTHORITY_MOVING` et `409 DEBIT_AUTHORITY_EDGE`
+                 *     ne sont pas enregistrés : ni réponse d'idempotence ni numéro consommé, la même clé est rejouable.
+                 *     Exception : `openVendorSession` et `closeVendorSession` (sessions de vendeur) prennent une clé UUID (portée
+                 *     `device:<device_id>:`), car aucun numéro `<seq>` n'y est enregistré dans le registre des numéros du
+                 *     terminal (un tel numéro laisserait un trou dans `contiguous_acked_seq`).
+                 *     Routes à réponse non conservée (`openVendorSession`, `closeVendorSession`, `createPaymentRequest`,
+                 *     `createCustomerQrToken`, `createDeviceEnrollmentCode`, `exportPayoutBatch`) : aucune réponse n'est enregistrée ; un renvoi de la
+                 *     même clé reçoit `409 CONFLICT_STATE`, sans rien de la réponse d'origine.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /**
+                 * @description Jeton d'approbation sur place (guichet, ADR-74, SPECIFICATION §3.2). La seconde personne saisit son code
+                 *     personnel sur le même terminal ; le serveur d'identité (OIDC, authentification renforcée) délivre un JWT
+                 *     signé, valable 5 min, à usage unique (`jti` mémorisé jusqu'à l'expiration), lié à l'action :
+                 *     `sub` = valideur, `act` = operationId, `act_hash` = SHA-256 (hex) de la requête canonique
+                 *     (méthode, chemin, corps en JSON canonique JCS, RFC 8785 ; le jeton n'en fait pas partie).
+                 *     Le serveur vérifie signature, expiration, `jti` non réutilisé, `act` et `act_hash`, `sub` ≠ appelant et
+                 *     rôle du valideur ; le valideur transmis à la base est le `sub`. Obligatoire seulement quand l'opération
+                 *     l'exige (au-delà de `event.deposit_cash_return_single_max`) : absent → `403 APPROVAL_REQUIRED` ; refusé
+                 *     (invalide, expiré, déjà utilisé, autre action, même personne) → `403 APPROVAL_INVALID`. Envoyé sans
+                 *     nécessité, il est vérifié puis consommé de la même façon.
+                 */
+                "X-Approval-Token"?: components["parameters"]["ApprovalToken"];
+                /**
+                 * @description Identifiant de corrélation (UUID), obligatoire sur une route de terminal : composant signé
+                 *     `"x-request-id"` (`deviceSignature`).
+                 */
+                "X-Request-Id": components["parameters"]["DeviceRequestId"];
+                /**
+                 * @description Paramètres de la signature du terminal (RFC 9421, libellé `dev`) : composants couverts et `created`,
+                 *     `nonce`, `keyid`, `alg`. Profil : `deviceSignature`.
+                 * @example dev=("@method" "@authority" "@path" "@query" "content-digest" "x-request-id");created=1797000000;nonce="q3RfUjx7d8bL0mNp4sVw2A";keyid="3f7d2c10-6a55-4b6e-9d0e-1c2b3a4d5e6f";alg="ecdsa-p256-sha256"
+                 */
+                "Signature-Input": components["parameters"]["SignatureInput"];
+                /**
+                 * @description Signature ECDSA P-256 (`r ‖ s`, 64 octets) du terminal, libellé `dev` ; profil `deviceSignature`.
+                 * @example dev=:l0ZLDkpZDOz58wdBIAxR/JjJVNndy47EtbZxcSvK5T/3rZUvojnTbojLpcXq3k+myvFhnNCuD8vTDlrRu6FlCQ==:
+                 */
+                Signature: components["parameters"]["Signature"];
+                /**
+                 * @description Empreinte du corps (RFC 9530), `sha-256` seul, sur les octets bruts du corps ; présente même pour un corps
+                 *     vide. Composant signé `"content-digest"`.
+                 * @example sha-256=:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=:
+                 */
+                "Content-Digest": components["parameters"]["ContentDigest"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                transaction_id: components["parameters"]["TransactionId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeskTopupCorrectionRequest"];
+            };
+        };
+        responses: {
+            /** @description Correction ou annulation enregistrée. */
+            201: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    "Idempotency-Replayed": components["headers"]["Idempotency-Replayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "correction_id": "8a9b0c1d-2e3f-4a5b-8c6d-7e8f9a0b1c2d",
+                     *       "reversal_transaction_id": "9b0c1d2e-3f4a-4b6c-8d7e-8f9a0b1c2d3e",
+                     *       "corrected_transaction_id": "0c1d2e3f-4a5b-4c7d-8e8f-9a0b1c2d3e4f",
+                     *       "old_amount": 100000,
+                     *       "new_amount": 10000,
+                     *       "currency": "XOF",
+                     *       "balance_after": {
+                     *         "spendable": 8500,
+                     *         "paid": 8500,
+                     *         "promo": 0
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["DeskTopupCorrectionResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+            503: components["responses"]["ServiceUnavailable"];
+        };
+    };
     initiatePspTopup: {
         parameters: {
             query?: never;
@@ -17324,6 +17706,55 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    listCashTopupCorrections: {
+        parameters: {
+            query?: {
+                /** @description Caissier qui a fait la demande. */
+                cashier_id?: string;
+                /** @description Superviseur qui a validé. */
+                supervisor_id?: string;
+                /** @description Instant UTC de début, inclus. */
+                from?: string;
+                /** @description Instant UTC de fin, exclu. */
+                to?: string;
+                /** @description Curseur opaque renvoyé par la page précédente (`next_cursor`). */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: {
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Événement de la personne (sinon `404`). */
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Page de corrections. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashTopupCorrectionPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["Unprocessable"];
         };
     };
     listKycVerifications: {
@@ -22179,6 +22610,229 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    listMyNotifications: {
+        parameters: {
+            query?: {
+                /** @description Curseur opaque renvoyé par la page précédente (`next_cursor`). */
+                cursor?: components["parameters"]["Cursor"];
+                limit?: components["parameters"]["Limit"];
+            };
+            header?: {
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Page de notifications. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerNotificationPage"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    getMyNotificationUnreadCount: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Nombre de notifications non lues. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerNotificationUnreadCount"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    markMyNotificationRead: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Clé d'idempotence. Terminaux : `<device_serial>:<seq>` (seq ≥ 1, au moins 4 chiffres). Autres : UUID.
+                 *     Conservée au moins 30 jours (terminaux : pour toujours, c'est la clé du grand livre).
+                 *     Terminal : `<device_serial>` DOIT être le `serial` du terminal authentifié, sinon `422 VALIDATION_FAILED`
+                 *     sans aucune écriture. Les refus non définitifs `409 DEBIT_AUTHORITY_MOVING` et `409 DEBIT_AUTHORITY_EDGE`
+                 *     ne sont pas enregistrés : ni réponse d'idempotence ni numéro consommé, la même clé est rejouable.
+                 *     Exception : `openVendorSession` et `closeVendorSession` (sessions de vendeur) prennent une clé UUID (portée
+                 *     `device:<device_id>:`), car aucun numéro `<seq>` n'y est enregistré dans le registre des numéros du
+                 *     terminal (un tel numéro laisserait un trou dans `contiguous_acked_seq`).
+                 *     Routes à réponse non conservée (`openVendorSession`, `closeVendorSession`, `createPaymentRequest`,
+                 *     `createCustomerQrToken`, `createDeviceEnrollmentCode`, `exportPayoutBatch`) : aucune réponse n'est enregistrée ; un renvoi de la
+                 *     même clé reçoit `409 CONFLICT_STATE`, sans rien de la réponse d'origine.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Notification du compte connecté (sinon `404`). */
+                notification_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Notification marquée lue. */
+            200: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    "Idempotency-Replayed": components["headers"]["Idempotency-Replayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerNotification"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    registerMyPushToken: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Clé d'idempotence. Terminaux : `<device_serial>:<seq>` (seq ≥ 1, au moins 4 chiffres). Autres : UUID.
+                 *     Conservée au moins 30 jours (terminaux : pour toujours, c'est la clé du grand livre).
+                 *     Terminal : `<device_serial>` DOIT être le `serial` du terminal authentifié, sinon `422 VALIDATION_FAILED`
+                 *     sans aucune écriture. Les refus non définitifs `409 DEBIT_AUTHORITY_MOVING` et `409 DEBIT_AUTHORITY_EDGE`
+                 *     ne sont pas enregistrés : ni réponse d'idempotence ni numéro consommé, la même clé est rejouable.
+                 *     Exception : `openVendorSession` et `closeVendorSession` (sessions de vendeur) prennent une clé UUID (portée
+                 *     `device:<device_id>:`), car aucun numéro `<seq>` n'y est enregistré dans le registre des numéros du
+                 *     terminal (un tel numéro laisserait un trou dans `contiguous_acked_seq`).
+                 *     Routes à réponse non conservée (`openVendorSession`, `closeVendorSession`, `createPaymentRequest`,
+                 *     `createCustomerQrToken`, `createDeviceEnrollmentCode`, `exportPayoutBatch`) : aucune réponse n'est enregistrée ; un renvoi de la
+                 *     même clé reçoit `409 CONFLICT_STATE`, sans rien de la réponse d'origine.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Identifiant de l'installation de l'application, choisi par elle. */
+                installation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushTokenRegistration"];
+            };
+        };
+        responses: {
+            /** @description Jeton enregistré. */
+            204: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
+        };
+    };
+    deleteMyPushToken: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description Clé d'idempotence. Terminaux : `<device_serial>:<seq>` (seq ≥ 1, au moins 4 chiffres). Autres : UUID.
+                 *     Conservée au moins 30 jours (terminaux : pour toujours, c'est la clé du grand livre).
+                 *     Terminal : `<device_serial>` DOIT être le `serial` du terminal authentifié, sinon `422 VALIDATION_FAILED`
+                 *     sans aucune écriture. Les refus non définitifs `409 DEBIT_AUTHORITY_MOVING` et `409 DEBIT_AUTHORITY_EDGE`
+                 *     ne sont pas enregistrés : ni réponse d'idempotence ni numéro consommé, la même clé est rejouable.
+                 *     Exception : `openVendorSession` et `closeVendorSession` (sessions de vendeur) prennent une clé UUID (portée
+                 *     `device:<device_id>:`), car aucun numéro `<seq>` n'y est enregistré dans le registre des numéros du
+                 *     terminal (un tel numéro laisserait un trou dans `contiguous_acked_seq`).
+                 *     Routes à réponse non conservée (`openVendorSession`, `closeVendorSession`, `createPaymentRequest`,
+                 *     `createCustomerQrToken`, `createDeviceEnrollmentCode`, `exportPayoutBatch`) : aucune réponse n'est enregistrée ; un renvoi de la
+                 *     même clé reçoit `409 CONFLICT_STATE`, sans rien de la réponse d'origine.
+                 */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+                /** @description Identifiant de corrélation fourni par le client. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+                /**
+                 * @description Langue des messages lisibles (`title`, `detail` des erreurs, libellés). Valeurs `fr` ou `en` ;
+                 *     défaut `fr` (en-tête absent ou sans langue prise en charge). Sans effet sur les codes stables.
+                 */
+                "Accept-Language"?: components["parameters"]["AcceptLanguage"];
+            };
+            path: {
+                /** @description Identifiant de l'installation de l'application, choisi par elle. */
+                installation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Jeton retiré. */
+            204: {
+                headers: {
+                    "X-Request-Id": components["headers"]["X-Request-Id"];
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["Unprocessable"];
         };
     };
     createCustomerQrToken: {

@@ -445,8 +445,8 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-472 | Versement quotidien dès le pilote | Acceptée, décision du porteur du 29/12/2026 ; à coder |
 | ADR-473 | Règles d'argent du versement quotidien | Acceptée, décision du porteur du 29/12/2026 ; à coder |
 | ADR-474 | Vocabulaire : « prestataire » devient « partenaire » | Acceptée, décision du porteur, reprise de la PR #86 le 29/12/2026 ; écrans et contrat à faire |
-| ADR-475 | Correction ou annulation d'une recharge en espèces, à deux personnes ; modifie ADR-447, exécute ADR-471 | Acceptée, décision du porteur du 29/12/2026 ; à coder (mission RE) |
-| ADR-476 | Notification et alerte dans l'application du festivalier après une correction ; complète ADR-475 | Acceptée, décision du porteur du 29/12/2026 ; à coder (mission RE) |
+| ADR-475 | Correction ou annulation d'une recharge en espèces, à deux personnes ; modifie ADR-447, exécute ADR-471 | Acceptée, décision du porteur du 29/12/2026 ; codée (mission RE) |
+| ADR-476 | Notification et alerte dans l'application du festivalier après une correction ; complète ADR-475 | Acceptée, décision du porteur du 29/12/2026 ; codée (mission RE) |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -8484,7 +8484,7 @@ admise par la base (ADR-419, OP-N379) ; argent reçu après une perte (OP-N384) 
 
 ## ADR-475 — Correction ou annulation d'une recharge en espèces, à deux personnes
 
-- **Statut** : Acceptée, décision du porteur du 29/12/2026. Exécute l'ADR-471 et modifie l'ADR-447. À coder (mission RE). SPEC §3.4, §5.3, §6.3, §8.5, §11.2, §13.5.
+- **Statut** : Acceptée, décision du porteur du 29/12/2026. Exécute l'ADR-471 et modifie l'ADR-447. Codée (mission RE). SPEC §3.4, §5.3, §6.3, §8.5, §11.2, §13.5.
 - **Contexte.** La base refuse d'annuler une recharge en espèces (ADR-447) : une saisie fausse n'a aucune correction (OP-N430, OP-N452). L'ADR-471 décide une annulation par le caissier et un superviseur. La première recharge d'un bracelet perd aussitôt frais d'activation et caution : une annulation seule y serait refusée.
 - **Décision.**
   1. **Corriger ou annuler.** Correction : bonne recharge d'un montant strictement plus petit, puis inverse exact de la recharge erronée, en une seule transaction. Annulation totale : l'inverse seul. Motif en liste fermée (montant mal saisi, mauvais bracelet, argent non reçu).
@@ -8501,7 +8501,7 @@ admise par la base (ADR-419, OP-N379) ; argent reçu après une perte (OP-N384) 
 
 ## ADR-476 — Notification et alerte dans l'application du festivalier après une correction
 
-- **Statut** : Acceptée, décision du porteur du 29/12/2026. Complète l'ADR-475 (point 5). À coder (mission RE). SPEC §13.5.
+- **Statut** : Acceptée, décision du porteur du 29/12/2026. Complète l'ADR-475 (point 5). Codée (mission RE). SPEC §13.5.
 - **Contexte.** Le serveur ne notifie le festivalier que par WhatsApp ou SMS. Si le fournisseur ne répond pas, on ne sait pas si le message est parti.
 - **Décision.**
   1. **Dans tous les cas**, une ligne est écrite dans la liste de notifications du compte, dans la même transaction que la correction.

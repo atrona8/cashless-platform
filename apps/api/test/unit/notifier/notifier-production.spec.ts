@@ -23,6 +23,12 @@ import {
 import { assertProcessIsSafe } from '../../../src/processes/bootstrap';
 import { WorkerRegistry } from '../../../src/processes/worker';
 import {
+  DisabledPushSender,
+  FakePushSender,
+  PUSH_SENDER,
+  PUSH_SERVICE,
+} from '../../../src/notifier/push-sender.port';
+import {
   FakePlatformSmsSender,
   FakeSmsSender,
 } from '../../../src/operator-settings/sms/fake-sms-sender';
@@ -57,6 +63,40 @@ describe('processus notifier : aucun faux en production', () => {
       expect(() => assertProcessIsSafe(module)).toThrow(/l’envoi des SMS de la plateforme/);
     } finally {
       await module.close();
+    }
+  });
+
+  it('le faux d’envoi des alertes du téléphone est refusé, nommé (mission RE)', async () => {
+    const module = await Test.createTestingModule({
+      imports: [stubFor(true, true), NotifierModule],
+    })
+      .overrideProvider(PUSH_SENDER)
+      .useValue(new FakePushSender())
+      .compile();
+    try {
+      expect(() => assertProcessIsSafe(module)).toThrow(/l’envoi des alertes du téléphone/);
+    } finally {
+      await module.close();
+    }
+  });
+
+  it('l’adaptateur réel non essayé est refusé ; sans clés, l’envoi est éteint, pas simulé', async () => {
+    const real = await Test.createTestingModule({
+      imports: [stubFor(true, true)],
+      providers: [{ provide: PUSH_SENDER, useValue: { isFake: false, service: PUSH_SERVICE } }],
+    }).compile();
+    const off = await Test.createTestingModule({
+      imports: [stubFor(true, true)],
+      providers: [{ provide: PUSH_SENDER, useValue: new DisabledPushSender() }],
+    }).compile();
+    try {
+      expect(() => assertProcessIsSafe(real)).toThrow(UntriedInProductionError);
+      expect(EXTERNAL_SERVICES).toContain(PUSH_SERVICE);
+      expect(PRODUCTION_ENABLED_SERVICES).not.toContain(PUSH_SERVICE);
+      expect(() => assertProcessIsSafe(off)).not.toThrow();
+    } finally {
+      await real.close();
+      await off.close();
     }
   });
 

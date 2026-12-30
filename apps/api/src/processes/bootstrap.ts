@@ -36,6 +36,7 @@ import { TAP_PROOF_VERIFIER } from '../edge/sync/tap-proof.port';
 import { REMINDER_CLOCK } from '../notifications/reminder-clock.port';
 import { MAIL_SENDER } from '../operator-settings/mail/mail-sender.port';
 import { PLATFORM_SMS_SENDER, SMS_SENDER } from '../operator-settings/sms/sms-sender.port';
+import { PUSH_SENDER } from '../notifier/push-sender.port';
 import { PSP_ADAPTERS, PSP_SECRET_STORE } from '../psp/psp.tokens';
 import {
   OTP_SMS_FALLBACK_PROVIDER,
@@ -102,6 +103,8 @@ export function assertProcessIsSafe(app: INestApplicationContext): AppConfig {
     'l’horloge des rappels': optional(app, REMINDER_CLOCK),
     // Mission W : canal WhatsApp des notifications (le code festivalier est déjà couvert plus haut).
     'l’envoi des notifications par WhatsApp': optional(app, WHATSAPP_NOTIFIER),
+    // Mission RE (ADR-476) : alertes sur le téléphone du festivalier.
+    'l’envoi des alertes du téléphone': optional(app, PUSH_SENDER),
     // ADR-346 : création des comptes du personnel sur le serveur d'identité.
     'la création des comptes du personnel': optional(app, IDENTITY_ACCOUNTS),
     // Mission E : PIN du personnel de terrain (royaume `cashless-terminal`).

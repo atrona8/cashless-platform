@@ -1882,3 +1882,65 @@ REVOKE ALL ON FUNCTION payout_entry_defer(), payout_entry_commit()
 REVOKE ALL ON tag_key_ref_owner FROM PUBLIC, cashless_app, cashless_platform, cashless_maint;
 REVOKE ALL ON FUNCTION tag_key_reserve_ref()
   FROM PUBLIC, cashless_app, cashless_platform, cashless_maint;
+
+-- --------------------------------------------------------------------------------------------
+-- 41. Mission RE, lot WP02, migration 0165 ; ADR-475. Rejouable.
+-- A FAIRE RELIRE PAR UNE PERSONNE (droits de la base, argent, plafonds).
+-- cashless_app : lecture de cash_topup_correction (bornée au prestataire par la RLS) et EXECUTE de
+-- begin et finish, seules voies d'écriture ; aucun INSERT, UPDATE ni DELETE (roles.sql les rend à
+-- chaque rejeu : retirés ici). Les autres fonctions servent ces deux-là, les plafonds et les
+-- déclencheurs.
+-- --------------------------------------------------------------------------------------------
+REVOKE ALL ON cash_topup_correction
+  FROM PUBLIC, cashless_app, cashless_platform, cashless_maint, cashless_edge;
+GRANT SELECT ON cash_topup_correction TO cashless_app;
+REVOKE ALL ON FUNCTION
+  begin_cash_topup_correction(uuid, bigint, text, uuid, uuid, uuid, uuid, text, text),
+  finish_cash_topup_correction(uuid, uuid, uuid), cash_topup_shape(uuid, uuid),
+  cash_topup_correction_append_only(), cash_topup_correction_commit(),
+  cash_topup_pending_credit(uuid), wallet_month_cancelled_topups(uuid, timestamptz),
+  row_of_current_transaction(xid)
+  FROM PUBLIC, cashless_app, cashless_platform, cashless_maint, cashless_edge;
+GRANT EXECUTE ON FUNCTION
+  begin_cash_topup_correction(uuid, bigint, text, uuid, uuid, uuid, uuid, text, text),
+  finish_cash_topup_correction(uuid, uuid, uuid)
+  TO cashless_app;
+
+-- --------------------------------------------------------------------------------------------
+-- 42. Mission RE, lot WP06, migration 0166 ; ADR-475. Rejouable.
+-- A FAIRE RELIRE PAR UNE PERSONNE (droits de la base, numéros de téléphone).
+-- customer_message : AUCUN droit de table pour aucun rôle (roles.sql les rend à chaque rejeu :
+-- retirés ici). cashless_app : la mise en file seulement. cashless_notifier : la prise (seule sortie
+-- du numéro) et la fin d'envoi.
+-- --------------------------------------------------------------------------------------------
+REVOKE ALL ON customer_message
+  FROM PUBLIC, cashless_app, cashless_platform, cashless_maint, cashless_edge, cashless_notifier;
+REVOKE ALL ON FUNCTION
+  enqueue_cash_correction_message(uuid), ops_claim_customer_messages(text, int),
+  ops_finish_customer_message(uuid, text, text, text), customer_message_on_identity_delete()
+  FROM PUBLIC, cashless_app, cashless_platform, cashless_maint, cashless_edge, cashless_notifier;
+GRANT EXECUTE ON FUNCTION enqueue_cash_correction_message(uuid) TO cashless_app;
+GRANT EXECUTE ON FUNCTION ops_claim_customer_messages(text, int),
+  ops_finish_customer_message(uuid, text, text, text) TO cashless_notifier;
+
+-- --------------------------------------------------------------------------------------------
+-- 43. Mission RE, lot WP06, migration 0167 ; ADR-476. Rejouable.
+-- A FAIRE RELIRE PAR UNE PERSONNE (droits de la base, jetons de téléphone).
+-- cashless_app : lecture de customer_notification (bornée au prestataire par la RLS) et EXECUTE du
+-- marquage, de l'enregistrement et du retrait d'un jeton ; AUCUN droit sur les jetons ni sur les
+-- alertes (il ne relit jamais un jeton). cashless_notifier : la prise (seule sortie du jeton) et la
+-- fin d'envoi ; aucun droit de table. roles.sql rend les droits de table à chaque rejeu : retirés ici.
+-- --------------------------------------------------------------------------------------------
+REVOKE ALL ON customer_notification, customer_push_token, customer_push_delivery
+  FROM PUBLIC, cashless_app, cashless_platform, cashless_maint, cashless_edge, cashless_notifier;
+GRANT SELECT ON customer_notification TO cashless_app;
+REVOKE ALL ON FUNCTION
+  customer_notification_mark_read(uuid, uuid), register_customer_push_token(uuid, text, text, text),
+  delete_customer_push_token(uuid, text), ops_claim_customer_pushes(text, int),
+  ops_finish_customer_push(uuid, text, text, text)
+  FROM PUBLIC, cashless_app, cashless_platform, cashless_maint, cashless_edge, cashless_notifier;
+GRANT EXECUTE ON FUNCTION
+  customer_notification_mark_read(uuid, uuid), register_customer_push_token(uuid, text, text, text),
+  delete_customer_push_token(uuid, text) TO cashless_app;
+GRANT EXECUTE ON FUNCTION ops_claim_customer_pushes(text, int),
+  ops_finish_customer_push(uuid, text, text, text) TO cashless_notifier;

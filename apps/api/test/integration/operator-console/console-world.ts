@@ -224,7 +224,8 @@ export async function seedConsoleWorld(db: Client, operatorId: string, o: Opts):
       when: localAt('Europe/Paris', 0, '10:00'),
     });
 
-    // Recharge espèces du jour (deux lignes : la somme des débits compte une fois).
+    // Recharge espèces du jour, quatre lignes comme l'API (caisse, conversion aller et retour,
+    // portefeuille) : le montant crédité compte une fois.
     const cashTx = id();
     await db.query(
       `INSERT INTO journal_transaction (id, operator_id, ledger_id, event_id, type, idempotency_key, request_hash,
@@ -232,10 +233,27 @@ export async function seedConsoleWorld(db: Client, operatorId: string, o: Opts):
        VALUES ($1, $2, $3, $4, 'TOPUP_CASH', $5, 'h', ${dakar(0, '09:00')}, 'ONLINE')`,
       [cashTx, operatorId, ledgers.get(ids.live1), ids.live1, `cash:${cashTx}`],
     );
+    const walletAccount = id();
+    const conversion = id();
+    await db.query(
+      `INSERT INTO account (id, operator_id, ledger_id, code, family, purpose, wallet_id, normal_side)
+       VALUES ($1::uuid, $2, $3, 'L-WAL-' || $1::text, 'CLAIM', 'WALLET_PAID', $4, 'C')`,
+      [walletAccount, operatorId, ledgers.get(ids.live1), id()],
+    );
     await db.query(
       `INSERT INTO posting (operator_id, ledger_id, transaction_id, line_no, account_id, amount)
-       VALUES ($1, $2, $3, 1, $4, $5), ($1, $2, $3, 2, $6, $7)`,
-      [operatorId, ledgers.get(ids.live1), cashTx, id(), 3000 * k, id(), -3000 * k],
+       VALUES ($1, $2, $3, 1, $4, $8), ($1, $2, $3, 2, $5, -$8::bigint),
+              ($1, $2, $3, 3, $6, $8), ($1, $2, $3, 4, $7, -$8::bigint)`,
+      [
+        operatorId,
+        ledgers.get(ids.live1),
+        cashTx,
+        id(),
+        conversion,
+        conversion,
+        walletAccount,
+        3000 * k,
+      ],
     );
 
     // Terminaux de l'événement Dakar : vu à l'instant (en ligne), vu il y a 10 min et jamais vu (hors ligne),

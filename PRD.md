@@ -491,6 +491,11 @@ exacte de l'argent encaissé et dû à chaque intervenant. (§1.1)
 
 **Correction d'une recharge en espèces (mission RE, 29/12/2026 ; ADR-475, ADR-476).** Corriger ou annuler au guichet, à deux personnes. Le festivalier qui a un compte est prévenu dans tous les cas dans l'application (liste, et alerte sur le téléphone une fois les clés Firebase et Apple posées, OP-N457), et par WhatsApp ou SMS. Limite de la preuve du superviseur : OP-N456.
 
+Codée le 29/12/2026, livrée à la fusion dans `main` après relecture par une personne (preuves : `docs/passation-RE/preuves.md`). Restent ouverts : OP-N458 (passerelle V2), OP-N459 et OP-N460
+(totaux des écrans, frais sur un achat « Autre » annulé), OP-N461 (écran des corrections), OP-N462 et OP-N463 (superviseur de
+l'organisateur, réponses du guichet), OP-N464 et OP-N465 (capacité et envois, mission HE), OP-N466 (compte du festivalier) et
+OP-N467 (numéros des routes de caisse, antérieur, à traiter avant le pilote).
+
 **Pertes « Autre » (mission PE, 29/12/2026).** Les achats jamais reçus d'une même caisse et d'un même moyen passent en perte par une seule demande, validée à deux personnes ; une perte confirmée s'annule à deux si l'argent arrive (ADR-427, OP-N384, OP-N386).
 
 ## 3. Hors périmètre (V1)

@@ -118,7 +118,7 @@ export const localeOf = (value: string): MessageLocale =>
   Object.hasOwn(WORDS, value) ? (value as MessageLocale) : 'fr';
 
 /** Nom d'événement sans caractère de contrôle, replié sur une ligne. */
-const clean = (value: string): string =>
+export const clean = (value: string): string =>
   // eslint-disable-next-line no-control-regex
   value.replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').trim();
 

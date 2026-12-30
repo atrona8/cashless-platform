@@ -4,12 +4,20 @@
 // PlatformTx) n'est PAS importé : seuls le port, le faux et le coffre, sans accès à la plateforme. Les deux faux sont
 // refusés en production par `assertProcessIsSafe`. Mission W : `WhatsAppModule` (client de l'API Cloud, sans accès à la
 // base) fournit le canal WhatsApp ; faux hors production par défaut, réel refusé en production sans essai consigné.
+// Mission RE : alertes sur le téléphone (`push-sender.factory`) ; faux hors production, éteint en production sans clés.
 import { Module } from '@nestjs/common';
 import { MailModule } from '../operator-settings/mail/mail.module';
 import { FakePlatformSmsSender, FakeSmsSender } from '../operator-settings/sms/fake-sms-sender';
 import { PLATFORM_SMS_SENDER, SMS_SENDER } from '../operator-settings/sms/sms-sender.port';
 import { SmsVault } from '../operator-settings/sms/sms-vault';
 import { SmtpVault } from '../operator-settings/smtp-vault';
+import { CustomerMessageDispatchWorker } from './customer-message-dispatch.worker';
+import { CustomerMessagesRepository } from './customer-messages.repository';
+import { CustomerPushDispatchWorker } from './customer-push-dispatch.worker';
+import { CustomerPushesRepository } from './customer-pushes.repository';
+import { createPushSender } from './push-sender.factory';
+import { PUSH_SENDER } from './push-sender.port';
+import { APP_CONFIG } from '../config/config';
 import { DeliveriesRepository } from './deliveries.repository';
 import { WhatsAppModule } from '../whatsapp/whatsapp.module';
 import { NotificationDispatchWorker } from './notification-dispatch.worker';
@@ -23,6 +31,11 @@ import { NotificationDispatchWorker } from './notification-dispatch.worker';
     { provide: SMS_SENDER, useClass: FakeSmsSender },
     { provide: PLATFORM_SMS_SENDER, useClass: FakePlatformSmsSender },
     NotificationDispatchWorker,
+    CustomerMessagesRepository,
+    CustomerMessageDispatchWorker,
+    { provide: PUSH_SENDER, inject: [APP_CONFIG], useFactory: createPushSender },
+    CustomerPushesRepository,
+    CustomerPushDispatchWorker,
   ],
 })
 export class NotifierModule {}

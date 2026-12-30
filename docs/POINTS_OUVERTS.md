@@ -419,12 +419,22 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N449 | Priorité de la V2 : non fixée | Non | Non | À fixer par le porteur |
 | OP-N450 | Horaires du support de niveau 2 pendant le pilote : non fixés | Non | Non | Avant le pilote |
 | OP-N451 | Devise autre que celle du profil (ADR-457) : **reportée après la V1** (porteur, 29/12/2026) ; la V1 garde la devise du profil (§4.1). Sens du taux, écart de change et arrondi à écrire d'ici là | Non | Non | Après la V1 |
-| OP-N452 | Annulation d'une recharge en espèces : **tranché le 29/12/2026**, caissier et superviseur (ADR-471), à la place du caissier seul. Reste à coder ; la base la refuse d'ici là (ADR-447). **Levée par RE, à la fusion** (ADR-475) | Non | Oui, avec OP-N430 | Mission RE |
+| OP-N452 | Annulation d'une recharge en espèces : **tranché le 29/12/2026**, caissier et superviseur (ADR-471), à la place du caissier seul. Codée par la mission RE ; **levée par RE, à la fusion** (ADR-475) | Non | Oui, avec OP-N430 | Mission RE |
 | OP-N453 | Écart de caisse écrit en dette du caissier ou du guichet, à deux personnes (ADR-462) : **§11.2 le passe au payeur du contrat dès la fermeture** ; compte de dette, recouvrement et droit du travail à préciser | Non | Oui | Décision du porteur, puis SPEC §11.2 avant le code |
 | OP-N454 | **Achat « Autre » sans voie de correction** : aucune opération de l'API ne permet de corriger ou d'annuler une saisie fausse (hors de la mission RE, ADR-475) | Non | Non (à confirmer par le porteur) | Porteur du projet |
 | OP-N455 | **Langue du festivalier inconnue** : le message de correction part en français ; l'envoi WhatsApp réel attend un modèle accepté par Meta (ADR-475) | Non | Non (à confirmer par le porteur) | Porteur du projet |
 | OP-N456 | **Preuve du superviseur** : son PIN est vérifié hors de la base ; une API entièrement compromise pourrait fabriquer une validation de correction (ADR-475, comme ADR-362) | Non | Non (limite acceptée et consignée, porteur, 29/12/2026) | Porteur du projet (décidé le 29/12/2026) |
 | OP-N457 | **Alerte sur le téléphone du festivalier** : aucun compte Firebase ni Apple, aucun essai réel ; alerte éteinte sans clés, la liste dans l'application marche (ADR-476). Durée de conservation des notifications (12 mois) provisoire | Oui | Non (la liste, WhatsApp ou le SMS préviennent déjà) | Porteur du projet (clés) ; juriste (durée, transfert à un tiers) |
+| OP-N458 | **Passerelle (V2) et recharge annulée** : elle compte encore la recharge annulée dans le plafond mensuel | Non | Non (aucun effet en V1) | Mission de la passerelle V2 |
+| OP-N459 | **Totaux de recharges des écrans** : écarts antérieurs en ligne, chiffre des espèces changé par RE, correction passée minuit | Non | Non (à confirmer par le porteur) | Porteur du projet |
+| OP-N460 | **Achat « Autre » annulé gardé dans l'assiette des frais** (SPEC §5.6), exclu des écrans : question au porteur | Non | Non (à confirmer par le porteur) | Porteur du projet |
+| OP-N461 | **Écran des corrections** : filtres incomplets sans le dire | Non | Non | Mission d'écrans |
+| OP-N462 | **Superviseur rattaché à l'organisateur** : `404` sur les demandes d'annulation de vente (hors mission, à vérifier) | Non | Non (à confirmer par le porteur) | À désigner |
+| OP-N463 | **Réponses du guichet** : codes et traces imparfaits de `correctDeskTopup`, solde de `createDeskTopup` avant la caution due | Non | Non (à confirmer par le porteur) | À désigner |
+| OP-N464 | **Capacité de la correction** : attente du pool à 50 demandes simultanées, p95 (NFR-001) à mesurer | Non | Non (à confirmer par le porteur) | HE (banc de charge) |
+| OP-N465 | **Envois au festivalier** : doublon possible avec deux instances, commande d'essai Firebase à écrire | Non | Non (à confirmer par le porteur) | HE |
+| OP-N466 | **Compte du festivalier** : aucune fermeture n'existe, l'alerte suit le dernier compte connecté au téléphone | Non | Non (à confirmer par le porteur) | Mission de la fermeture de compte |
+| OP-N467 | **Numéros du terminal non enregistrés par les routes de caisse** (antérieur à RE) : le guichet paraît « en retard » et retarde `SETTLING` | Non | Oui (à confirmer par le porteur) | À désigner, avant le pilote |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -5544,8 +5554,9 @@ deux temps : la recharge saisie par erreur (mission RE), puis le retrait d'un é
 
 ## 23. Mission RE, correction d'une recharge en espèces : consignation du 29 décembre 2026
 
-Règles écrites avant le code (SPEC 1.10, §11.2, §13.5 ; ADR-475, ADR-476). OP-N452 et la première moitié d'OP-N430 seront **levées par RE, à la
-fusion** : elles restent ouvertes d'ici là, et la base refuse toujours d'annuler une recharge en espèces.
+Règles écrites avant le code (SPEC 1.10, §11.2, §13.5 ; ADR-475, ADR-476), puis codées. OP-N452 et la première moitié d'OP-N430
+sont **levées par RE, à la fusion** : elles restent ouvertes d'ici là. Les preuves sont dans `docs/passation-RE/preuves.md`.
+OP-N458 à OP-N467 viennent des relectures des lots et du parcours de bout en bout.
 
 - **OP-N454, achat « Autre ».** La mission RE ne corrige que les espèces (décision du porteur). Une saisie fausse d'un achat
   « Autre » n'a aucune voie de correction par l'API (avec OP-N430).
@@ -5566,3 +5577,54 @@ fusion** : elles restent ouvertes d'ici là, et la base refuse toujours d'annule
 - **OP-N457, alerte sur le téléphone.** Décidée par le porteur le 29/12/2026 (ADR-476). L'envoi réel attend ses comptes
   Firebase et Apple. *Risque* : un festivalier qui n'ouvre pas l'application n'est prévenu que par WhatsApp ou SMS.
   *Condition de levée* : clés posées hors du dépôt, essai réel consigné, avis du juriste sur la durée et le transfert.
+- **OP-N458, passerelle (V2).** `edge_replication_page` (`topup_month_paid`) et `desk-topup.service.ts` de `apps/gateway`
+  comptent encore une recharge annulée dans le mois.
+  *Risque* : plafond trop strict en V2 ; aucun effet en V1, et jamais un plafond trop large.
+  *Condition de levée (proposée)* : la passerelle retire les recharges annulées, avec son test. *Mission* : passerelle V2.
+- **OP-N459, totaux des écrans.** Avant la mission, la console affichait le double des recharges en espèces ; le chiffre affiché
+  change avec RE. Une correction faite après minuit compte la bonne recharge sur le nouveau jour. Antérieur à RE : quand le
+  client paie les frais d'une recharge en ligne, la console prend le brut payé et les graphiques le net crédité.
+  *Risque* : deux écrans donnent deux chiffres ; aucun effet sur l'argent.
+  *Condition de levée (proposée)* : une seule définition du total de recharges, avec son test. *Mission* : à désigner.
+- **OP-N460, achat « Autre » annulé et frais.** La SPEC §5.6 ne retire de l'assiette des frais que la recharge en espèces annulée ;
+  la console et les graphiques excluent aussi l'achat « Autre » annulé. Question au porteur.
+  *Risque* : le partenaire paie des frais sur un achat annulé.
+  *Condition de levée (proposée)* : décision du porteur, puis SPEC §5.6 et son test. *Mission* : à désigner.
+- **OP-N461, écran des corrections.** Au-delà de 200 corrections, des personnes manquent dans les filtres, et « Liste des
+  personnes partielle. » ne dit pas pourquoi. Si la lecture des noms échoue, l'écran ne propose que « Tous », sans le dire.
+  *Risque* : un superviseur croit avoir tout vu.
+  *Condition de levée (proposée)* : filtres complets, ou message qui dit la cause. *Mission* : d'écrans.
+- **OP-N462, superviseur de l'organisateur.** Vu à la relecture du lot des écrans, hors mission, **à vérifier** : un superviseur
+  rattaché à l'organisateur reçoit `404` sur les demandes d'annulation de vente.
+  *Risque* : il ne peut pas traiter ces demandes.
+  *Condition de levée (proposée)* : essai qui confirme ou infirme, puis correctif. *Mission* : à désigner.
+- **OP-N463, réponses du guichet.** La recharge d'un autre événement du même partenaire rend `409` au lieu de `404` : son
+  existence est révélée à qui a déjà l'identifiant et un jeton de superviseur. Rejouer une correction réussie avec un jeton
+  expiré rend `403` et laisse une trace « refusée » trompeuse (garde commune) ; avec un jeton neuf, `201` rejoué. Antérieur à
+  RE : `createDeskTopup` rend le solde d'avant la prise d'une caution encore `DUE` (la correction, elle, la retire).
+  *Risque* : affichage ou trace trompeurs ; aucune écriture fausse.
+  *Condition de levée (proposée)* : `404` pour un autre événement, rejeu reconnu avant la garde du jeton, solde après la caution.
+  *Mission* : à désigner.
+- **OP-N464, capacité de la correction.** À 50 demandes au même instant, l'attente d'une connexion (10 au plus, 3 s) est atteinte,
+  par la correction avant la recharge. Le p95 de NFR-001 reste à mesurer poste au calme ; son assertion peut rougir en CI.
+  *Risque* : des corrections refusées en pointe, rien d'écrit à moitié.
+  *Condition de levée (proposée)* : p95 mesuré au banc de charge, pool dimensionné. *Mission* : HE.
+- **OP-N465, envois au festivalier.** Un lot est traité en série sous un bail de 2 minutes : avec deux instances et un
+  fournisseur lent, un message peut partir deux fois (doublon rare accepté par le porteur). `push.fcm` bloque le démarrage de
+  production quand des clés sont posées tant qu'il n'est pas essayé ; la commande d'essai est à écrire.
+  *Risque* : doublon ; alerte impossible à activer en production.
+  *Condition de levée (proposée)* : bail renouvelé par message ; commande d'essai, essai consigné (avec OP-N457).
+  *Mission* : HE.
+- **OP-N466, compte du festivalier.** Aucune fermeture de compte n'existe (ADR-453) : l'annulation des messages en attente et le
+  retrait des jetons suivent la suppression de `customer_identity` ; un compte sans numéro vérifié n'a pas ce déclencheur.
+  L'alerte suit le dernier compte connecté sur un téléphone, tous partenaires confondus : qui connaît le jeton d'un autre peut
+  le prendre.
+  *Risque* : une alerte au texte général part vers un téléphone qui n'est plus celui du compte, ou manque au bon.
+  *Condition de levée (proposée)* : fermeture de compte qui retire jetons et messages, avec son test.
+  *Mission* : celle qui code la fermeture de compte.
+- **OP-N467, numéros du terminal et routes de caisse.** Antérieur à RE, trouvé par le parcours de bout en bout. L'ouverture, le
+  comptage et la fermeture d'une caisse exigent une clé `<série>:<seq>`, mais le registre n'enregistre pas ce numéro
+  (sync_protocol.md §3.2 le demande). `contiguous_acked_seq` reste sous `last_seq` : le guichet est dit « en retard ».
+  *Risque* : le passage en `SETTLING` attend la date limite de synchronisation.
+  *Condition de levée (proposée)* : les trois routes enregistrent leur numéro, avec un test qui passe en `SETTLING` avant la
+  date limite. *Mission* : à désigner, avant le pilote.

@@ -127,8 +127,11 @@ SELECT is((SELECT coalesce(string_agg(p.oid::regprocedure::text, ' ' ORDER BY p.
               AND has_function_privilege('cashless_notifier', p.oid, 'EXECUTE')
               AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_proc'::regclass AND d.objid = p.oid
                                AND d.deptype = 'e')),
-  'ops_claim_deliveries(text,integer) ops_finish_delivery(uuid,text,text)',
-  'cashless_notifier : EXECUTE de deux fonctions, rien d''autre');
+  -- mission RE, WP06 (0166, 0167 ; ADR-475, ADR-476) : messages et alertes aux festivaliers
+  'ops_claim_customer_messages(text,integer) ops_claim_customer_pushes(text,integer) '
+    || 'ops_claim_deliveries(text,integer) ops_finish_customer_message(uuid,text,text,text) '
+    || 'ops_finish_customer_push(uuid,text,text,text) ops_finish_delivery(uuid,text,text)',
+  'cashless_notifier : EXECUTE de six fonctions, rien d''autre');
 SELECT ok(NOT has_database_privilege('cashless_notifier', current_database(), 'TEMPORARY'),
   'cashless_notifier : pas de table temporaire');
 SELECT ok((SELECT rolconfig @> ARRAY['statement_timeout=30s', 'lock_timeout=5s', 'idle_in_transaction_session_timeout=10s']

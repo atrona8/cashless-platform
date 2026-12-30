@@ -47,7 +47,9 @@ import { RoyaltyModule } from './royalty/royalty.module';
 import { KycModule } from './kyc/kyc.module';
 import { ReconciliationModule } from './reconciliation/reconciliation.module';
 import { UsersModule } from './identity/users/users.module';
+import { CashCorrectionsListModule } from './topups/corrections-list/cash-corrections-list.module';
 import { DeskTopupModule } from './topups/desk/desk-topup.module';
+import { DeskCorrectionModule } from './topups/correction/desk-correction.module';
 import { OtherPaymentsModule } from './other-payments/other-payments.module';
 import { PspTopupsModule } from './topups/psp/psp-topups.module';
 import { ChargebacksModule } from './chargebacks/chargebacks.module';
@@ -135,6 +137,8 @@ import { WorkerRegistry } from './processes/worker';
     // Mission hors-ligne-snapshots-lots (lot WP14) : politique hors ligne et risque.
     OfflinePolicyModule,
     DeskTopupModule,
+    DeskCorrectionModule,
+    CashCorrectionsListModule,
     OtherPaymentsModule,
     PspTopupsModule,
     WebhooksModule,

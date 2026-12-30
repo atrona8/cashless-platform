@@ -6,7 +6,11 @@
 const localDay = (instant: string): string => `(${instant} AT TIME ZONE e.timezone)::date`;
 const TODAY = `(now() AT TIME ZONE e.timezone)::date`;
 
-/** Événements `LIVE` du prestataire, achats du jour (PSP réussis, espèces, « Autre ») et anomalies ouvertes. */
+/**
+ * Événements `LIVE` du prestataire, achats du jour (PSP réussis, espèces, « Autre ») et anomalies
+ * ouvertes. Espèces : le montant crédité au portefeuille, comme les graphiques ; la somme des débits
+ * le comptait deux fois (caisse et conversion). Une recharge annulée n'est pas un achat (ADR-475).
+ */
 export const LIVE_EVENTS = `
   SELECT e.id AS event_id, e.name, e.organizer_id, o.legal_name AS organizer_name, e.ends_at,
          trim(e.currency) AS currency, (e.ends_at IS NOT NULL AND e.ends_at < now()) AS ended,
@@ -22,16 +26,19 @@ export const LIVE_EVENTS = `
        WHERE t.operator_id = $1 AND t.event_id = e.id AND t.status = 'SUCCEEDED'
          AND ${localDay('t.succeeded_at')} = ${TODAY}) psp ON true
     LEFT JOIN LATERAL (
-      SELECT sum(p.amount) AS total
+      SELECT sum(-p.amount) AS total
         FROM journal_transaction jt
-        JOIN posting p ON p.transaction_id = jt.id AND p.amount > 0
+        JOIN posting p ON p.transaction_id = jt.id AND p.amount < 0
+        JOIN account a ON a.id = p.account_id AND a.purpose = 'WALLET_PAID'
        WHERE jt.operator_id = $1 AND jt.event_id = e.id AND jt.type = 'TOPUP_CASH'
+         AND NOT EXISTS (SELECT 1 FROM journal_transaction r WHERE r.reverses_id = jt.id)
          AND ${localDay('jt.occurred_at')} = ${TODAY}) cash ON true
     LEFT JOIN LATERAL (
       SELECT sum(o.amount) AS total
         FROM other_payment o
         JOIN journal_transaction jt ON jt.id = o.tx_id
        WHERE o.operator_id = $1 AND jt.operator_id = $1 AND jt.event_id = e.id
+         AND NOT EXISTS (SELECT 1 FROM journal_transaction r WHERE r.reverses_id = jt.id)
          AND ${localDay('jt.occurred_at')} = ${TODAY}) other ON true
     LEFT JOIN LATERAL (
       SELECT count(*) AS n

@@ -32,4 +32,5 @@ const _$ApprovalTokenCreateOperationIdEnumMap = {
   ApprovalTokenCreateOperationId.unlockVendor: 'unlockVendor',
   ApprovalTokenCreateOperationId.unlockCashier: 'unlockCashier',
   ApprovalTokenCreateOperationId.createDeskTopup: 'createDeskTopup',
+  ApprovalTokenCreateOperationId.correctDeskTopup: 'correctDeskTopup',
 };

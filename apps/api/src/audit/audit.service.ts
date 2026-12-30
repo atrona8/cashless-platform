@@ -108,6 +108,10 @@ export type AuditAction =
   | 'CASH_SESSION_CLOSED'
   | 'CASH_DEPOSIT_REQUESTED'
   | 'CASH_TOPUP'
+  // Mission RE (WP04) : correction, annulation et refus (ADR-475, FR-017)
+  | 'CASH_TOPUP_CORRECTED'
+  | 'CASH_TOPUP_CANCELLED'
+  | 'CASH_TOPUP_CORRECTION_REFUSED'
   // Mission MU (WP10) : demande d'enregistrement d'un virement PSP vers la banque
   | 'PSP_SETTLEMENT_REQUESTED'
   // Mission 6 (lot WP11) : recharges PSP

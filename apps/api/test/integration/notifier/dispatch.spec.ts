@@ -581,7 +581,11 @@ describe('processus notifier (COM-08)', () => {
     try {
       expect(() => assertProcessIsSafe(app)).not.toThrow();
       const registry = app.get(WorkerRegistry, { strict: false });
-      expect(registry.names()).toEqual(['notification-dispatch']);
+      expect(registry.names()).toEqual([
+        'notification-dispatch',
+        'customer-message-dispatch',
+        'customer-push-dispatch',
+      ]);
       // Le résolveur système n'atteint pas `smtp.exemple.sn` : seul le SMS part ici, l'e-mail est un échec compté.
       await registry.runOnce();
       expect(await delivery(ids.SMS)).toMatchObject({ status: 'SENT' });

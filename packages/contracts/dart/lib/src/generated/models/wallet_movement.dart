@@ -24,6 +24,7 @@ class WalletMovement {
     required this.label,
     this.reversesId,
     this.reversedById,
+    this.correctsId,
   });
 
   factory WalletMovement.fromJson(Map<String, Object?> json) =>
@@ -42,6 +43,10 @@ class WalletMovement {
   final String? reversesId;
   @JsonKey(name: 'reversed_by_id')
   final String? reversedById;
+
+  /// Recharge erronée que cette bonne recharge remplace ; nul ailleurs (ADR-476).
+  @JsonKey(name: 'corrects_id')
+  final String? correctsId;
 
   Map<String, Object?> toJson() => _$WalletMovementToJson(this);
 }

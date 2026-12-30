@@ -530,7 +530,8 @@ describe('essai : bac à sable et garde de production', () => {
     // + `identity.keycloak-admin` (ADR-346, sans essai livré)
     // + `identity.keycloak-terminal` (mission E, WP06, sans essai livré)
     // + `photo-store` (mission RS, ADR-417, essai à la mission HE)
-    expect(all).toBe(14);
+    // + `push.fcm` (mission RE, ADR-476, sans essai livré : OP-N457)
+    expect(all).toBe(15);
   });
 });
 

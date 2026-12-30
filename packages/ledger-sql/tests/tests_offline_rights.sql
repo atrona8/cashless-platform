@@ -144,7 +144,14 @@ SELECT is((SELECT coalesce(string_agg(c.relname, ' ' ORDER BY c.relname), '') FR
 -- 0155 : mission AL, WP10 (SELECT seul à cashless_app : borné par tests_al_vendor_pos_access.sql)
 'vendor_pos_authorization',
 -- 0161 : mission AL, WP21 (aucun droit à aucun rôle : borné par tests_al_key_single_operator.sql)
-'tag_key_ref_owner'])), '',
+'tag_key_ref_owner',
+-- 0165 : mission RE, WP02 (SELECT seul à cashless_app : borné par tests_re_cash_correction.sql)
+'cash_topup_correction',
+-- 0166 : mission RE, WP06 (aucun droit à aucun rôle : borné par tests_re_customer_message.sql)
+'customer_message',
+-- 0167 : mission RE, WP06 (liste en SELECT à cashless_app, jetons et alertes à personne : borné par
+-- tests_re_customer_message.sql)
+'customer_notification', 'customer_push_token', 'customer_push_delivery'])), '',
   'aucune table de public hors de la liste d''avant 0043 et des dix tables de la mission');
 SELECT is((SELECT count(*)::int FROM new_tables n JOIN pg_class c ON c.relname = n.t
             AND c.relnamespace = 'public'::regnamespace), 10, 'les dix tables nouvelles existent');

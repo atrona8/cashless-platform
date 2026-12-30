@@ -228,8 +228,9 @@ describe('consignation de la mission 12b-1', () => {
     // OP-N415 (ADR-441), OP-N416, OP-N417 (ADR-447), OP-N418, OP-N419 (ADR-444, ADR-433), OP-N420 (ADR-448), OP-N421 (ADR-449) ;
     // OP-N422 à OP-N435 : limites consignées à la clôture de la mission (WP19).
     // Reprise de la PR #86 : OP-N436 à OP-N450 (ADR-456 à ADR-470), OP-N451 (ADR-457), OP-N452 (ADR-460), OP-N453 (ADR-462).
+    // Mission RE : OP-N454 à OP-N456 (ADR-475), OP-N457 (ADR-476), OP-N458 à OP-N467 (relectures et parcours, sans ADR).
     expect(rows.filter((r) => Number(r.slice(4)) > 388)).toEqual(
-      Array.from({ length: 453 - 407 + 1 }, (_, i) => `OP-N${407 + i}`),
+      Array.from({ length: 467 - 407 + 1 }, (_, i) => `OP-N${407 + i}`),
     );
   });
 
@@ -790,5 +791,35 @@ describe('clôture de la mission AL : chaque point laissé est consigné et repo
 
   it('OP-N420 reste ouvert jusqu’à la relecture humaine de 0164', () => {
     expect(ops).toMatch(/^\| OP-N420 \|.*jusqu'à la relecture de `0164` par une personne/m);
+  });
+});
+
+describe('consignation de la mission RE', () => {
+  const ops = read('docs/POINTS_OUVERTS.md');
+  const reports = [read('PRD.md'), read('PROMPTS-A-ENVOYER.md')];
+  const OPS_RE = Array.from({ length: 14 }, (_, i) => `OP-N${454 + i}`);
+
+  it.each(OPS_RE)('%s : ligne du tableau et fiche', (op) => {
+    expect(ops).toMatch(new RegExp(`^\\| ${op} \\|`, 'm'));
+    expect(ops).toMatch(new RegExp(`^- \\*\\*${op}, `, 'm'));
+  });
+
+  it.each(OPS_RE.slice(2))('%s : reportée dans PRD.md et PROMPTS-A-ENVOYER.md', (op) => {
+    for (const doc of reports) expect(doc).toContain(op);
+  });
+
+  it('les preuves de la mission citent des fichiers de test qui existent', () => {
+    const proofs = read('docs/passation-RE/preuves.md');
+    const names = [
+      ...proofs.matchAll(/`((?:apps|packages)\/[\w./-]+\.(?:spec\.tsx?|test\.tsx?|sql))`/g),
+    ];
+    expect(names.length).toBeGreaterThan(10);
+    expect(names.map((m) => m[1]!).filter((path) => !existsSync(join(ROOT, path)))).toEqual([]);
+    for (const id of [
+      ...Array.from({ length: 21 }, (_, i) => `FR-${String(i + 1).padStart(3, '0')}`),
+      ...Array.from({ length: 5 }, (_, i) => `NFR-00${i + 1}`),
+      ...Array.from({ length: 4 }, (_, i) => `SC-00${i + 1}`),
+    ])
+      expect(proofs).toMatch(new RegExp(`^\\| ${id} \\|`, 'm'));
   });
 });

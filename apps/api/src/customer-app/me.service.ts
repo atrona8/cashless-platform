@@ -198,12 +198,15 @@ export class MeService {
         amount: string;
         reverses_id: string | null;
         reversed_by_id: string | null;
+        corrects_id: string | null;
         merchant: string | null;
       }>(
         `SELECT t.id AS transaction_id, t.type::text, t.source::text, t.occurred_at,
                 (-sum(p.amount))::text AS amount, t.reverses_id,
                 (SELECT r.id FROM journal_transaction r WHERE r.reverses_id = t.id
                   ORDER BY r.occurred_at LIMIT 1) AS reversed_by_id,
+                (SELECT k.wrong_tx_id FROM cash_topup_correction k
+                  WHERE k.corrected_tx_id = t.id) AS corrects_id,
                 (SELECT mp.legal_name FROM posting q JOIN account qa ON qa.id = q.account_id
                    JOIN merchant_participation pa ON pa.id = qa.participation_id
                    JOIN party mp ON mp.id = pa.merchant_id
@@ -233,6 +236,7 @@ export class MeService {
             : (TYPE_LABELS[r.type] ?? r.type),
         reverses_id: r.reverses_id,
         reversed_by_id: r.reversed_by_id,
+        corrects_id: r.corrects_id,
       }));
       const last = rows[page.limit - 1];
       return {

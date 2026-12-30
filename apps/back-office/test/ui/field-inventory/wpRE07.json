@@ -1,0 +1,38 @@
+[
+  {
+    "screen": "cash-topup-corrections.list",
+    "file": "src/features/cash-topup-corrections/cash-topup-corrections-screen.tsx",
+    "field": "cashier_id",
+    "nature": "référentiel",
+    "control": "liste",
+    "source": "listCashTopupCorrections",
+    "justification": null
+  },
+  {
+    "screen": "cash-topup-corrections.list",
+    "file": "src/features/cash-topup-corrections/cash-topup-corrections-screen.tsx",
+    "field": "supervisor_id",
+    "nature": "référentiel",
+    "control": "liste",
+    "source": "listCashTopupCorrections",
+    "justification": null
+  },
+  {
+    "screen": "cash-topup-corrections.list",
+    "file": "src/features/cash-topup-corrections/cash-topup-corrections-screen.tsx",
+    "field": "from",
+    "nature": "date",
+    "control": "date",
+    "source": "listCashTopupCorrections",
+    "justification": null
+  },
+  {
+    "screen": "cash-topup-corrections.list",
+    "file": "src/features/cash-topup-corrections/cash-topup-corrections-screen.tsx",
+    "field": "to",
+    "nature": "date",
+    "control": "date",
+    "source": "listCashTopupCorrections",
+    "justification": null
+  }
+]

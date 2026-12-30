@@ -30,7 +30,10 @@ INSERT INTO sig VALUES
  ('ops_reminder_realign', '{timestamp with time zone}'), ('ops_enrollment_failure_alerts',
      '{timestamp with time zone}'),
  -- mission AL, WP15 (0158, ADR-436) : coupure des transactions de plus de 60 s
- ('ops_terminate_long_transactions', '{}');
+ ('ops_terminate_long_transactions', '{}'),
+ -- mission RE, WP06 (0166, 0167 ; ADR-475, ADR-476) : messages et alertes aux festivaliers
+ ('ops_claim_customer_messages', '{text,integer}'), ('ops_finish_customer_message', '{uuid,text,text,text}'),
+ ('ops_claim_customer_pushes', '{text,integer}'), ('ops_finish_customer_push', '{uuid,text,text,text}');
 SELECT is((SELECT count(*) FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND proname LIKE 'ops\_%'),
   (SELECT count(*) FROM sig), 'ops_* : liste exacte (une fonction de plus fait échouer la suite)');
 SELECT is((SELECT count(*) FROM sig s JOIN pg_proc p ON p.pronamespace = 'public'::regnamespace AND p.proname = s.fn

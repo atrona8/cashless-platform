@@ -199,7 +199,10 @@ test('T11 bis : le openapi.yaml réel du dépôt est admis', () => {
   // (+4) ; PSP_SETTLEMENT reste compté dans la ligne de l'énumération ApprovalAction = 672 (décompte mesuré).
   // mission AL (contract-delta.md) : ajouts A1 à A10 et rétrécissement R1 = 688 (décompte mesuré).
   // mission AL, WP16 (ADR-445, ADR-446) : taxe et hors taxe par article, 503 sur deux lectures = 693 (décompte mesuré).
-  assert.match(out, /693 admise\(s\), 0 refusée/);
+  // mission RE (ADR-475) : 2 chemins et 5 schémas = 700 (la valeur d'enum et sa description sont dans des
+  // sous-arbres déjà ajoutés : empreintes seules).
+  // mission RE, WP06 (ADR-476) : 4 chemins, 4 schémas et WalletMovement.corrects_id = 709.
+  assert.match(out, /709 admise\(s\), 0 refusée/);
 });
 test('T12 SHA-256 épinglée fausse : code 1', () => {
   const wrong = join(TMP, 'baseline-wrong.json');
