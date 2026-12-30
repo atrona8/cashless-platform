@@ -15,7 +15,7 @@
 > des SMS peut passer par le compte d'un partenaire, si la plateforme l'autorise (aucun adaptateur SMS réel à ce jour) ;
 > AWS KMS sert aussi à programmer la destruction des clés de bracelets. Jamais essayé sur un vrai service.
 
-> Complément du 29/12/2026 (mission RE, 🔎 relue le 29/12/2026, 8 lots approuvés, pas encore dans `main`) : un système externe nouveau, **Firebase Cloud
+> Complément du 29/12/2026 (mission RE, ✅ consolidée le 30/12/2026 (`f319cb91e`), 8 lots, pas encore dans `main`) : un système externe nouveau, **Firebase Cloud
 > Messaging** (alerte sur le téléphone, vers Android et iOS), éteint tant qu'aucune clé n'est posée (OP-N457). Texte général,
 > sans montant, événement ni nom. WhatsApp et SMS préviennent aussi le festivalier d'une correction. Aucun envoi réel fait.
 

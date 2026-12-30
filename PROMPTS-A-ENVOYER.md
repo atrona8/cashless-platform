@@ -2991,10 +2991,10 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 - [x] /spec-kitty.specify (29/12/2026, `annulation-recharge-especes-01MB1AQJ`, `056b0e6ac`) Recharge en espèces saisie par erreur : le caissier demande, un superviseur valide sur place, le festivalier est prévenu, écriture inverse exacte (SPEC §18.5 ; ADR-471 ; OP-N430, OP-N452)
 - [x] /spec-kitty.plan (29/12/2026 ; ajouts au contrat acceptés par le porteur le même jour) Écrire d'abord dans la SPEC : solde déjà dépensé, session de caisse fermée, frais d'activation et caution prélevés ; étendre la liste fermée de l'ADR-447 en base ; relecture par une personne
 - [x] /spec-kitty.tasks (29/12/2026, WP01 à WP08)
-- [ ] spec-kitty next --agent claude --mission annulation-recharge-especes-01MB1AQJ
-- [ ] /spec-kitty.review --mission annulation-recharge-especes-01MB1AQJ
-- [ ] /spec-kitty.accept --mission annulation-recharge-especes-01MB1AQJ
-- [ ] spec-kitty merge --mission annulation-recharge-especes-01MB1AQJ
+- [x] spec-kitty next --agent claude --mission annulation-recharge-especes-01MB1AQJ
+- [x] /spec-kitty.review --mission annulation-recharge-especes-01MB1AQJ
+- [x] /spec-kitty.accept --mission annulation-recharge-especes-01MB1AQJ
+- [x] spec-kitty merge --mission annulation-recharge-especes-01MB1AQJ
 
 ---
 

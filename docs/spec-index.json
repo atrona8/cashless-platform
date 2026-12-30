@@ -3497,7 +3497,7 @@
   {
     "mission": "annulation-recharge-especes-01MB1AQJ",
     "titre_cas_usage": "Corriger ou annuler une recharge en espèces (mission RE)",
-    "statut": "relue le 29/12/2026 (8 lots approuvés), ni consolidée ni dans main",
+    "statut": "consolidée le 30/12/2026 (f319cb91e, 8 lots) ; revue PASS WITH NOTES ; pas encore dans main",
     "user_stories": [
       {
         "titre": "Corriger un montant trop grand",
