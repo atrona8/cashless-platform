@@ -62,13 +62,12 @@ transaction, à l'insertion comme au `COMMIT`.
   mal formé (`422`) ou un rôle refusé (`403`) est écarté avant la trace : aucune ligne `OTHER_PAYMENT_LOSS_REFUSED`.
 - **NOTE-3, concurrence.** Au moins 50 réponses en trois vagues, pas 50 demandes au même instant. Les verrous sont prouvés à part, à deux
   connexions.
-- **NOTE-4, lenteur passagère à 500 achats** (vue le 30/12/2026 en CI de la PR #95, exécution 52727149115, suites jouées une à une).
-  Les deux premiers tours après la création des 500 achats prennent 1,13 à 1,18 s, au-delà de la seconde de NFR-002 ; les 18 suivants,
-  21 à 24 ms par demande et environ 70 ms par validation. Deux autres exécutions n'ont rien montré (19 et 29 ms). *Cause probable, non
-  prouvée* : mauvais plan de requête tant que les statistiques de la base ne sont pas à jour ; suspect,
-  `cash_session_other_totals` (antérieure à PE), dont la jointure porte un `OR`. *Effet* : une attente d'environ 1 s, aucun effet sur
-  l'argent ; le test rougit par moments. *À faire* : reproduire, lire le plan, corriger par une migration si la cause est confirmée ;
-  ne pas relever le seuil.
+- **NOTE-4, lenteur à 500 achats** (vue le 30/12/2026 en CI de la PR #95, deux exécutions rouges : 52727149115 et 52728268803, p95 de
+  1,0 à 1,2 s, au-delà de la seconde de NFR-002). *Cause prouvée* : `cash_session_other_totals` (migration 0137, antérieure à PE) joint
+  les écritures avec un `OR`. Sans statistiques à jour, PostgreSQL compare chaque achat à chaque ligne du compte : 500 achats,
+  250 000 lectures, environ 1,2 s par appel, deux appels par demande. Reproduit en local sans statistiques : demande 2 371 ms, validation
+  2 485 ms. *Effet* : une attente, aucun effet sur l'argent. *Correction* : migration `0169`, deux jointures par égalité, PR #96, à faire
+  relire par une personne ; mêmes conditions : 107 ms et 239 ms. Le seuil n'est pas relevé.
 
 ## Écarts de sécurité ouverts
 
