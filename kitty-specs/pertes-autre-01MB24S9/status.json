@@ -2,10 +2,9 @@
   "event_count": 63,
   "last_event_id": "01MB2GGK9MA2MSTSKR4T6TKVPV",
   "materialized_at": "2026-12-30T03:39:45.332698+00:00",
-  "mission_number": "33",
+  "mission_number": "",
   "mission_slug": "pertes-autre-01MB24S9",
-  "mission_type": "software-dev",
-  "schema_version": 2,
+  "mission_type": "",
   "summary": {
     "approved": 0,
     "blocked": 0,
@@ -21,192 +20,98 @@
     "WP01": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01MB2GG2R8Y8GGDQRRRBM5K0AB",
       "last_transition_at": "2026-12-30T03:39:28.392251+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "SPEC 1.11, ADR-477, OP-N468",
-        "Relecture WP01 approuvee. A corriger sans nouveau cycle : en-tete SPEC reste en 1.10 ; argent arrive en SETTLING ou CLOSED a consigner en point ouvert et a presenter au porteur ; montant groupe a borner a la somme des achats restants (WP02, pertes partielles anterieures) ; ADR-477 'dette impossible a solder' inexact ; liste ADR-466 (SPEC 18.11). consignation.spec 256 verts, test/unit non rejoue.",
-        "Relu f759baa51 (ADR-477, SPEC, OP-N469, consignation exacte) : conforme, aucun controle affaibli."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "reference": "auto-approval:WP01:20261230",
         "reviewer": "spec-kitty auto-rebase",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 54690,
-      "shell_pid_created_at": "1798590402.586988",
-      "subtasks": {
-        "T001": "done",
-        "T002": "done",
-        "T003": "done"
-      }
+      "shell_pid": 52052,
+      "shell_pid_created_at": "1798590154.671691"
     },
     "WP02": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01MB2GG615MF787RJ5BX5WPMZT",
       "last_transition_at": "2026-12-30T03:39:31.750137+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Migration 0168, post-roles 44, pgTAP et verrous a deux connexions verts ; a relire : migration, post-roles (argent, droits)",
-        "Relecture WP02 approuvee : plafond, preuves, roles, statuts, droits et reprises verifies ; pgTAP = seuls echecs connus, loss-locks 12/12. A faire en WP04 : other_payment_session_lock AVANT l ADJUSTMENT de la perte simple (interblocage 40P01 reproduit avec l ordre actuel de l API). Mineur : finish ne controle pas event_id de l inverse.",
-        "Relu 43647f155 : controle ajoute sur l'evenement de l'inverse, schema consolide identique, test pgTAP qui rendrait OK sans lui. Aucun droit elargi."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "reference": "auto-approval:WP02:20261230",
         "reviewer": "spec-kitty auto-rebase",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 87010,
-      "shell_pid_created_at": "1798592833.136123",
-      "subtasks": {
-        "T004": "done",
-        "T005": "done",
-        "T006": "done",
-        "T007": "done",
-        "T008": "done"
-      }
+      "shell_pid": 58758,
+      "shell_pid_created_at": "1798590801.545815"
     },
     "WP03": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01MB2GG9BQ12X0VF7JDQNAQR4S",
       "last_transition_at": "2026-12-30T03:39:35.159749+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Contrat PE : 5 ajouts (commit 10e31f630). WP04 doit vider MISSION_PE_PENDING_OPERATIONS et enregistrer les deux actions (registre requiredRole). approval-actions-check attend la migration 0168 de WP02.",
-        "Relecture approuvee : cinq ajouts seuls (empreinte avant = contrat de base), 130 tests contrats, stabilite 715/715, x-roles, typecheck, Jest back-office 3978, x-roles-matrix 7, mutations des gardes verifiees. A WP04 : jouer x-roles-matrix sans SKIP_LATENCY.",
-        "Chainage et coordination seulement : apps, packages, tools, .github de lane-f identiques a c0dbe8edf."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "reference": "auto-approval:WP03:20261230",
         "reviewer": "spec-kitty auto-rebase",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 75559,
-      "shell_pid_created_at": "1798592244.168611",
-      "subtasks": {
-        "T009": "done",
-        "T010": "done",
-        "T011": "done"
-      }
+      "shell_pid": 57623,
+      "shell_pid_created_at": "1798590718.749684"
     },
     "WP04": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01MB2GGCPATYM7YXZBQ02TWVCF",
       "last_transition_at": "2026-12-30T03:39:38.570185+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "API : perte groupee, annulation, liste, refus de perte simple, verrou de session ; suites unit, other-payments, scenario, invariants, reconciliation, end-to-end hors latence et concurrence, back-office vertes",
-        "Relecture : aucun defaut bloquant (argent, droits, verrous tenus par HTTP et mutations). A corriger : (1) accord 'N autres achats ... reste' -> 'restent' (other-payment-loss-action.ts) ; (2) loss_mode/loss_max_amount ignorent le solde A-TRANSIT (interfaces.md 4) ; (3) annulation : cle de verrou sensible a la casse, deux demandes PENDING simultanees possibles (lockRequest sur loss id en minuscules) ; (4) tests manquants : session/perte d'un autre grand livre (404), refus transit de la perte groupee.",
-        "Relu b77734384 : voie bornee par le transit, casse normalisee, aucun controle retire ni attente affaiblie. Mineur : casse testee par une course, sur l'annulation seule ; perte simple sans test de casse."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "reference": "auto-approval:WP04:20261230",
         "reviewer": "spec-kitty auto-rebase",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 11057,
-      "shell_pid_created_at": "1798596275.719181",
-      "subtasks": {
-        "T012": "done",
-        "T013": "done",
-        "T014": "done",
-        "T015": "done",
-        "T016": "done"
-      }
+      "shell_pid": 995,
+      "shell_pid_created_at": "1798594132.448594"
     },
     "WP05": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 1,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01MB2GGFX1N5G8BGZD2MBKW0YY",
       "last_transition_at": "2026-12-30T03:39:41.857283+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Ecrans livres ; back-office 247 suites vertes, typecheck, lint, i18n verts ; rendu 390/1280 verifie sur DOM statique, pas avec un serveur",
-        "Relu : jest back-office 4002/4002, i18n 100 %, typecheck 0, mutations rouges. Non bloquant : le refus 409 d'une perte simple ne dit pas le nombre restant (SPEC 11.3) ; dialogue groupé figé après 409 ; 409 IDEMPOTENCY_KEY_IN_PROGRESS affiché comme refus métier.",
-        "Relu 1e406c2cc : refus, nombre a jour, envoi en cours. Mineur : plafond client et panneau en cours sans test ; une ligne relue en NONE annonce encore le montant de l'achat comme maximum, la base refuse."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "reference": "auto-approval:WP05:20261230",
         "reviewer": "spec-kitty auto-rebase",
         "verdict": "approved"
       },
-      "role": "reviewer",
-      "shell_pid": 1845,
-      "shell_pid_created_at": "1798594203.788569",
-      "subtasks": {
-        "T017": "done",
-        "T018": "done",
-        "T019": "done"
-      }
+      "shell_pid": 90450,
+      "shell_pid_created_at": "1798593117.261337"
     },
     "WP06": {
       "actor": "merge",
       "agent": "claude",
-      "agent_profile": "__resolved_profile_absent__",
-      "agent_profile_version": "__resolved_profile_version_absent__",
       "force_count": 2,
       "implementer_of_record": "claude",
       "lane": "done",
       "last_event_id": "01MB2GGK9MA2MSTSKR4T6TKVPV",
       "last_transition_at": "2026-12-30T03:39:45.332698+00:00",
-      "model": "__resolved_model_absent__",
-      "notes": [
-        "Parcours 10/10, other-payments 81/81, consignation 256/256 ; preuves et relecture ecrites ; OP-N470 ouvert ; pgTAP et batterie complete chez l'orchestrateur",
-        "Relecture WP06 : parcours 10/10 (cashless_pe06), invariants de 6d1d8171a non affaiblis, preuves verifiees. Reserves documentaires a traiter avant la PR : (1) limite de SC-001 absente de POINTS_OUVERTS, PRD, PROMPTS et contredite par ADR-477 Tests de borne ; (2) relecture-humaine.md omet le controleur des pertes, la lecture des pertes et des ecarts, la trace des refus et la liste BFF ; (3) OP-N384 et OP-N386 disent encore a coder.",
-        "Relecture de 8320e8602 : les quatre constats sont leves (OP-N471 consigne, libelles OP-N384 et OP-N386, relecture-humaine completee, parcours et audit renforces), aucun controle affaibli. c0dbe8edf : trois documents kitty-specs seulement. A confirmer par le porteur : OP-N471, dont la mention Bloque la production.",
-        "Depuis l'approbation : chainage et coordination seulement ; code identique a c0dbe8edf, documents hors kitty-specs de feat plus les ajouts PE. OP-N471 a confirmer par le porteur."
-      ],
-      "provider": "__resolved_provider_absent__",
       "review_result": {
         "reference": "auto-approval:WP06:20261230",
         "reviewer": "spec-kitty auto-rebase",
         "verdict": "approved"
       },
-      "role": "reviewer",
       "shell_pid": 15706,
-      "shell_pid_created_at": "1798598021.257903",
-      "subtasks": {
-        "T020": "done",
-        "T021": "done"
-      }
+      "shell_pid_created_at": "1798598021.257903"
     }
   }
 }
