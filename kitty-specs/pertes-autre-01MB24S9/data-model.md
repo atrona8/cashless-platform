@@ -6,7 +6,7 @@
 |---|---|
 | `loss_tx_id` | clé primaire, `ADJUSTMENT` du même grand livre |
 | `operator_id`, `ledger_id`, `cash_session_id`, `other_method` | session fermée avec un manque sur ce moyen |
-| `amount` | égal au reste imputable au moment de l'écriture, positif |
+| `amount` | plus petit du reste imputable et de la somme des achats couverts, au moment de l'écriture ; positif |
 | `other_payment_ids` | tous les achats restants, triés, au moins deux |
 | `approval_request_id` | unique |
 | `requested_by`, `approved_by` | distincts |

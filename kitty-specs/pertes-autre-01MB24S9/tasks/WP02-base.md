@@ -83,7 +83,7 @@ LC_ALL=C LANG=C spec-kitty agent action implement WP02 --agent claude --mission 
 
 - Sous `cashless_app` : perte simple avec un autre achat restant et un manque (100 et 100, déclaré 100) ; la même sans manque, acceptée ; après
   rapprochement de l'autre, dans la limite du reste.
-- Perte groupée : montant plus petit ou plus grand que le reste ; achat oublié, en trop, d'un autre moyen, d'une autre session ; un seul
+- Perte groupée après une perte partielle ancienne (A, B, C de 100, déclaré 290, perte de 10 sur A) : 200, pas 280 ; montant plus petit ou plus grand que le reste ; achat oublié, en trop, d'un autre moyen, d'une autre session ; un seul
   achat ; reste nul ; demande non approuvée, d'une autre action, d'une autre cible, même personne, personne au rôle retiré, d'un autre organisateur.
 - Annulation : directe sans preuve ; preuve laissée ouverte au `COMMIT` ; seconde annulation ; d'un `ADJUSTMENT` d'anomalie ou de
   compensation ; d'une annulation ; événement `CLOSING`, `SETTLING`, `CLOSED` ; grand livre `LOCKED` ; autre partenaire ; perte écrite avant `0168`.

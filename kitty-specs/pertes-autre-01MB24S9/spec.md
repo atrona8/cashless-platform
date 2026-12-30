@@ -91,7 +91,7 @@ L'argent d'un achat passé en perte arrive enfin sur le relevé. Deux personnes 
 | FR-001 | Dans une session fermée avec un manque sur un moyen, une perte simple est refusée tant qu'un autre achat de cette session et de ce moyen est restant. | Approved |
 | FR-002 | Le refus de FR-001 dit combien d'achats restent et propose le rapprochement ou la perte groupée. | Approved |
 | FR-003 | Une personne habilitée peut demander une perte groupée pour tous les achats restants d'une session fermée avec un manque et d'un moyen ; il en faut au moins deux. | Approved |
-| FR-004 | Le montant d'une perte groupée est le reste imputable, calculé par le serveur ; aucun montant n'est saisi. | Approved |
+| FR-004 | Le montant d'une perte groupée est le reste imputable, sans dépasser la somme des achats couverts ; le serveur le calcule, personne ne le saisit. | Approved |
 | FR-005 | La liste des achats et le montant sont figés à la demande et revérifiés à la validation ; tout changement fait échouer la demande sans rien écrire. | Approved |
 | FR-006 | Une perte groupée est une seule écriture liée à chaque achat qu'elle couvre ; aucun d'eux ne se rapproche tant qu'elle tient. | Approved |
 | FR-007 | Une perte simple ou groupée peut être annulée en entier, une seule fois, avec un motif ; l'annulation est son inverse exact. | Approved |

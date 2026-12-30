@@ -31,6 +31,7 @@ finish_other_payment_loss_cancellation(p_cancellation uuid, p_reversal_tx uuid) 
 ```
 
 - `shortfall` : attendu moins déclaré, jamais négatif. `remaining_ids` : achats restants, triés.
+- Montant groupé : plus petit de `room` et de la somme des achats restants (une perte partielle d'avant PE peut laisser un reste plus grand).
 - `other_payment_loss_room` garde sa signature et compte par écriture.
 - Rapprochement (`other_payment_match_guard`) : verrou **partagé** de la même clé `other-payment-loss-session:<session>`, avant l'achat.
 - La base relit la demande : `APPROVED`, action, cible, charge, deux personnes distinctes et actives, chacune `ORGANIZER_ADMIN` de
@@ -54,5 +55,5 @@ La perte simple prend aussi le verrou de la session avant d'écrire.
 - `contracts/contract-delta.md` fait foi. WP03 seul modifie `openapi.yaml`.
 - `apps/api/test/support/mission-pe-operations.ts` (WP03) liste les opérations pas encore servies ; WP04 la vide.
 - `loss_mode` : `SINGLE` si une perte simple passerait ; `GROUP` si la session a un manque, au moins deux achats restants et un reste positif ;
-  `NONE` sinon. `loss_max_amount` : plus petit du reste et de l'achat (`SINGLE`), reste (`GROUP`), 0 (`NONE`).
+  `NONE` sinon. `loss_max_amount` : plus petit du reste et de l'achat (`SINGLE`), montant groupé (`GROUP`), 0 (`NONE`).
 - Fichiers de l'API : `apps/api/src/other-payments/`. Écran : `apps/back-office/src/features/finance/`.
