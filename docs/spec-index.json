@@ -3587,7 +3587,7 @@
   {
     "mission": "pertes-autre-01MB24S9",
     "titre_cas_usage": "Passer en perte un paiement « Autre », ou annuler la perte (mission PE)",
-    "statut": "en cours (6 lots approuvés le 30/12/2026, pas encore consolidée)",
+    "statut": "acceptée et consolidée le 30/12/2026 (squash c0f1bd388), pas encore dans main",
     "user_stories": [
       {
         "titre": "Ne jamais payer deux fois le même manque",
