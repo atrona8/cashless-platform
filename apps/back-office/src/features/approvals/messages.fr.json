@@ -285,6 +285,10 @@
   "value.INVOICED": "Facturée",
   "action.OTHER_PAYMENT_LOSS": "Perte d'un achat « Autre »",
   "effect.OTHER_PAYMENT_LOSS": "La perte est écrite au grand livre et portée au payeur des écarts ; l'achat quitte la liste des achats sans ligne de relevé.",
+  "action.OTHER_PAYMENT_GROUP_LOSS": "Perte groupée d'achats « Autre »",
+  "effect.OTHER_PAYMENT_GROUP_LOSS": "Une seule perte est écrite, à la charge du payeur des écarts ; ces achats quittent la liste des achats sans ligne de relevé.",
+  "action.OTHER_PAYMENT_LOSS_CANCELLATION": "Annulation d'une perte « Autre »",
+  "effect.OTHER_PAYMENT_LOSS_CANCELLATION": "La perte est annulée en entier et rendue au payeur des écarts ; les achats reviennent parmi ceux sans ligne de relevé.",
   "field.other_payment_id": "Achat « Autre »",
   "field.payout_delay": "Délai de versement (jours)",
   "field.payout_day_type": "Type de jours du délai",
@@ -307,5 +311,14 @@
   "resolution.sole": "Si vous êtes le seul administrateur du prestataire, donnez d’abord ce rôle à une autre personne (écran Personnel). Ne créez pas un second compte pour vous-même.",
   "resolution.forbidden": "Refusé : la validation revient à un autre administrateur du prestataire que l’auteur de la demande. La demande reste en attente.",
   "resolution.failed.changed": "Le montant, les parties débitées ou le contrat ont changé depuis la demande, ou l’anomalie a déjà été traitée : rien n’est écrit, redemandez depuis l’anomalie.",
-  "resolution.failed.other": "Rien n’est écrit. Reprenez depuis l’anomalie."
+  "resolution.failed.other": "Rien n’est écrit. Reprenez depuis l’anomalie.",
+  "field.cash_session_id": "Session de caisse",
+  "field.other_method": "Moyen « Autre »",
+  "field.other_payment_ids": "Nombre d'achats",
+  "field.loss_transaction_id": "Perte annulée",
+  "value.other_method.WAVE": "Wave",
+  "value.other_method.ORANGE_MONEY": "Orange Money",
+  "value.other_method.CARD_TPE": "Carte sur TPE",
+  "value.other_method.BANK_TRANSFER": "Virement bancaire",
+  "value.other_method.OTHER": "Autre moyen"
 }

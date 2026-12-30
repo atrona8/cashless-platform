@@ -285,6 +285,10 @@
   "value.INVOICED": "Fatturato",
   "action.OTHER_PAYMENT_LOSS": "Perdita di un acquisto «Altro»",
   "effect.OTHER_PAYMENT_LOSS": "La perdita è registrata nel libro mastro e addebitata a chi sostiene le differenze di cassa; l'acquisto esce dall'elenco degli acquisti senza riga di estratto conto.",
+  "action.OTHER_PAYMENT_GROUP_LOSS": "Perdita raggruppata di acquisti «Altro»",
+  "effect.OTHER_PAYMENT_GROUP_LOSS": "Una sola perdita è registrata a carico di chi sostiene le differenze di cassa; questi acquisti escono da quelli senza riga di estratto.",
+  "action.OTHER_PAYMENT_LOSS_CANCELLATION": "Annullamento di una perdita «Altro»",
+  "effect.OTHER_PAYMENT_LOSS_CANCELLATION": "La perdita è annullata per intero e resa a chi sostiene le differenze di cassa; gli acquisti tornano tra quelli senza riga di estratto.",
   "field.other_payment_id": "Acquisto «Altro»",
   "field.payout_delay": "Termine di versamento (giorni)",
   "field.payout_day_type": "Tipo di giorni del termine",
@@ -307,5 +311,14 @@
   "resolution.sole": "Se è l’unico amministratore del prestatore, assegni prima questo ruolo a un’altra persona (schermata Personale). Non crei un secondo account per sé.",
   "resolution.forbidden": "Rifiutato: la convalida spetta a un altro amministratore del prestatore, diverso dal richiedente. La richiesta resta in attesa.",
   "resolution.failed.changed": "L’importo, le parti addebitate o il contratto sono cambiati dopo la richiesta, oppure l’anomalia è già stata trattata: non viene registrato nulla, rifaccia la richiesta dall’anomalia.",
-  "resolution.failed.other": "Non viene registrato nulla. Riparta dall’anomalia."
+  "resolution.failed.other": "Non viene registrato nulla. Riparta dall’anomalia.",
+  "field.cash_session_id": "Sessione di cassa",
+  "field.other_method": "Mezzo «Altro»",
+  "field.other_payment_ids": "Numero di acquisti",
+  "field.loss_transaction_id": "Perdita annullata",
+  "value.other_method.WAVE": "Wave",
+  "value.other_method.ORANGE_MONEY": "Orange Money",
+  "value.other_method.CARD_TPE": "Carta su POS",
+  "value.other_method.BANK_TRANSFER": "Bonifico bancario",
+  "value.other_method.OTHER": "Altro mezzo"
 }

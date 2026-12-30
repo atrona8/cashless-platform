@@ -277,12 +277,13 @@ SELECT is((SELECT count(*)::int FROM unnest(ARRAY[
                     WHERE conname = 'approval_request_action_check')
                   LIKE '%''' || x || '''::text%'), 22,
   'approval_request_action_check : les actions de 0011 conservées et SALE_REVERSAL');
--- 31 actions depuis 0150 : APP_PSP_SELECTION, liste fermée de SPEC §3.4 (ADR-303, ADR-305 ; AL-014).
+-- 33 actions depuis 0168 (ADR-477) ; 31 depuis 0150 : APP_PSP_SELECTION, liste fermée de SPEC §3.4
+-- (ADR-303, ADR-305 ; AL-014).
 SELECT is((SELECT (length(d) - length(replace(d, '::text', ''))) / 6 FROM
             (SELECT pg_get_constraintdef(oid) AS d FROM pg_constraint
-              WHERE conname = 'approval_request_action_check') c), 31,
+              WHERE conname = 'approval_request_action_check') c), 33,
   'approval_request_action_check : aucune autre action (WALLET_UNBLOCK et CASH_DEPOSIT depuis 0038, DESK_DEBT_WRITEOFF depuis 0107, EVENT_SETTLE, EVENT_CLOSE et OFFLINE_LIMITS_CHANGE depuis 0132, '
-  || 'OTHER_PAYMENT_LOSS depuis 0138, PSP_SETTLEMENT depuis 0148, APP_PSP_SELECTION depuis 0150)');
+  || 'OTHER_PAYMENT_LOSS depuis 0138, PSP_SETTLEMENT depuis 0148, APP_PSP_SELECTION depuis 0150, OTHER_PAYMENT_GROUP_LOSS et OTHER_PAYMENT_LOSS_CANCELLATION depuis 0168)');
 
 -- 1. record_sale_attribution (A11) ---------------------------------------------------------------
 SELECT pg_temp.a();

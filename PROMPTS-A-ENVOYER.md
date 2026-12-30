@@ -2688,6 +2688,8 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 > les applications actuelles et strictement nécessaires, sans retrait ni droit élargi ; liste exacte présentée avant toute fusion.
 >
 > **Fichiers d'argent à faire relire par une personne** : `other_payment_loss_room`, action `OTHER_PAYMENT_LOSS`, migration.
+>
+> **Laissé par la mission PE (30/12/2026)**, antérieur à PE, mission à désigner : relecture en base de la demande approuvée d'une perte simple (OP-N470) ; charge de la fermeture quand l'argent arrive au-delà du total déclaré (OP-N471, décision du porteur attendue).
 
 - [x] /spec-kitty.specify (30/12/2026) Pertes « Autre » (SPECIFICATION §3.4, §11.3 ; ADR-420, ADR-426, ADR-427 ; OP-N384, OP-N386) : dans une caisse fermée avec un manque, une perte est refusée en base tant que les autres achats de la même session et du même moyen ne sont pas rapprochés ; issue pour plusieurs achats jamais reçus dans la même caisse, qui ne doivent pas se bloquer l'un l'autre, soumise au porteur ; annulation d'une perte confirmée, à deux personnes et avec motif, quand l'argent arrive ensuite, suivie du rapprochement normal.
 - [x] /spec-kitty.plan (30/12/2026) Chaque règle entre par un test qui échoue ; migration au premier numéro libre (après `0149`) ; plafond d'ADR-426 conservé ; `.sql` générés jamais modifiés à la main ; écrans du back-office en cinq langues.

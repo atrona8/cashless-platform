@@ -1783,6 +1783,21 @@
       "roles": ["ORGANIZER_ADMIN", "SUPERVISOR"],
       "source": "kitty-specs/annulation-recharge-especes-01MB1AQJ/contracts/contract-delta.md:1",
       "note": "Pas encore servie (WP07)"
+    },
+    "requestOtherPaymentGroupLoss": {
+      "roles": ["ORGANIZER_ADMIN", "OPERATOR_ADMIN"],
+      "source": "kitty-specs/pertes-autre-01MB24S9/contracts/contract-delta.md:1",
+      "note": "Pas encore servie (WP04) ; deux personnes (ADR-477)"
+    },
+    "requestOtherPaymentLossCancellation": {
+      "roles": ["ORGANIZER_ADMIN", "OPERATOR_ADMIN"],
+      "source": "kitty-specs/pertes-autre-01MB24S9/contracts/contract-delta.md:1",
+      "note": "Pas encore servie (WP04) ; deux personnes (ADR-477)"
+    },
+    "listOtherPaymentLosses": {
+      "roles": ["ORGANIZER_ADMIN", "OPERATOR_ADMIN"],
+      "source": "kitty-specs/pertes-autre-01MB24S9/contracts/contract-delta.md:1",
+      "note": "Pas encore servie (WP04)"
     }
   }
 }

@@ -1,0 +1,20 @@
+[
+  {
+    "screen": "finance.other-payment-group-loss",
+    "file": "src/features/finance/reason-request-dialog.tsx",
+    "field": "reason",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "requestOtherPaymentGroupLoss",
+    "justification": "Motif de la demande à deux, texte écrit par la personne."
+  },
+  {
+    "screen": "finance.other-payment-loss-cancellation",
+    "file": "src/features/finance/reason-request-dialog.tsx",
+    "field": "reason",
+    "nature": "texte-libre",
+    "control": "libre",
+    "source": "requestOtherPaymentLossCancellation",
+    "justification": "Motif de la demande à deux, texte écrit par la personne."
+  }
+]

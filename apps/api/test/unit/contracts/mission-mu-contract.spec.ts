@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 import { withoutMissionAl } from './mission-al-strip';
+import { withoutMissionPe } from './mission-pe-strip';
 import { MISSION_MU_CONTRACT, withoutMissionMu } from './mission-mu-strip';
 
 type Obj = Record<string, unknown>;
@@ -12,8 +13,8 @@ type Obj = Record<string, unknown>;
 const ROOT = join(__dirname, '../../../../..');
 const CONTRACT = 'packages/contracts/openapi.yaml';
 const text = readFileSync(join(ROOT, CONTRACT), 'utf8');
-// Sans les changements de la mission AL, postérieure (`mission-al-strip.ts`).
-const spec = withoutMissionAl(parse(text) as Obj);
+// Sans les changements des missions PE et AL, postérieures (`mission-pe-strip.ts`, `mission-al-strip.ts`).
+const spec = withoutMissionAl(withoutMissionPe(parse(text) as Obj));
 const at = (doc: Obj, ...path: string[]): Obj =>
   path.reduce<Obj>((node, key) => node[key] as Obj, doc);
 const paths = at(spec, 'paths') as Record<string, Record<string, Obj>>;

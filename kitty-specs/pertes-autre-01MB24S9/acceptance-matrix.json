@@ -1,0 +1,158 @@
+{
+  "mission_slug": "pertes-autre-01MB24S9",
+  "mission_number": "",
+  "mission_type": "software-dev",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "Dans une session ferm\u00e9e avec un manque sur un moyen, une perte simple est refus\u00e9e tant qu'un autre achat de cette session et de ce moyen est restant.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/other-payments/group-loss.spec.ts ; packages/ledger-sql/tests/tests_pe_other_loss.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-30T03:27:56+00:00",
+      "notes": "[2] \u00ab perte simple refus\u00e9e tant que l\u2019autre reste\u2026 \u00bb ; [9] \u00ab manque et autre achat restant : perte simple refus\u00e9e \u00bb"
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Le refus de FR-001 dit combien d'achats restent et propose le rapprochement ou la perte group\u00e9e.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/other-payments/group-loss.spec.ts ; apps/back-office/test/ui/finance/other-payment-losses.test.tsx",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-30T03:27:56+00:00",
+      "notes": "[2] \u00ab perte simple refus\u00e9e : trois achats, accord au pluriel \u00bb ; [13] \u00ab perte simple refus\u00e9e : le nombre d\u2019achats restants est affich\u00e9 \u00bb"
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Une personne habilit\u00e9e peut demander une perte group\u00e9e pour tous les achats restants d'une session ferm\u00e9e avec un manque et d'un moyen ; il en faut au moins deux.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/other-payments/group-loss.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-30T03:27:56+00:00",
+      "notes": "[2] \u00ab aucun n\u2019arrive : une perte group\u00e9e de 100\u2026 \u00bb et \u00ab sans manque, un seul restant, reste nul, caisse ouverte \u00bb"
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "Le montant d'une perte group\u00e9e est le reste imputable, sans d\u00e9passer la somme des achats couverts ; le serveur le calcule, personne ne le saisit.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/other-payments/group-loss.spec.ts ; packages/ledger-sql/tests/tests_pe_other_loss.sql ; apps/api/test/unit/contracts/mission-pe-contract.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-30T03:27:56+00:00",
+      "notes": "[2] \u00ab ni montant ni liste dans le corps \u00bb ; [9] \u00ab 280 d\u00e9passe la somme des achats \u00bb, \u00ab perte group\u00e9e de 200, pas 280 \u00bb ; [12] \u00ab les deux corps sont ferm\u00e9s \u00bb"
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "La liste des achats et le montant sont fig\u00e9s \u00e0 la demande et rev\u00e9rifi\u00e9s \u00e0 la validation ; tout changement fait \u00e9chouer la demande sans rien \u00e9crire.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/other-payments/group-loss.spec.ts ; packages/ledger-sql/tests/tests_pe_other_loss.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-30T03:27:56+00:00",
+      "notes": "[2] \u00ab achat rapproch\u00e9 entre la demande et la validation : FAILED \u00bb ; [9] \u00ab montant plus petit \u00bb, \u00ab achat oubli\u00e9 \u00bb, \u00ab achat en trop \u00bb"
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "Une perte group\u00e9e est une seule \u00e9criture li\u00e9e \u00e0 chaque achat qu'elle couvre ; aucun d'eux ne se rapproche tant qu'elle tient.",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/tests/tests_pe_other_loss.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-30T03:27:56+00:00",
+      "notes": "[9] \u00ab une seule \u00e9criture pour les deux \u00bb, \u00ab un achat couvert ne se rapproche pas \u00bb"
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "Une perte simple ou group\u00e9e peut \u00eatre annul\u00e9e en entier, une seule fois, avec un motif ; l'annulation est son inverse exact.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/other-payments/loss-cancellation.spec.ts ; packages/ledger-sql/tests/tests_pe_loss_cancellation.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-30T03:27:56+00:00",
+      "notes": "[3] \u00ab perte simple annul\u00e9e de m\u00eame \u00bb, \u00ab deux demandes, deux validations simultan\u00e9es\u2026 \u00bb ; [10] \u00ab inverse exact \u00bb, \u00ab seconde annulation : refus\u00e9e \u00bb"
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "Apr\u00e8s une annulation, chaque achat couvert redevient restant : il peut \u00eatre rapproch\u00e9 ou pass\u00e9 de nouveau en perte.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/other-payments/loss-cancellation.spec.ts ; apps/api/test/integration/end-to-end/other-loss-journey.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-30T03:27:56+00:00",
+      "notes": "[3] \u00ab apr\u00e8s l\u2019annulation, une nouvelle perte group\u00e9e reste possible \u00bb ; [1] parcours avec annulation"
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "La perte group\u00e9e et l'annulation exigent deux personnes distinctes, avec les r\u00f4les d\u00e9j\u00e0 admis pour une perte (`ORGANIZER_ADMIN`, `OPERATOR_ADMIN` de l'\u00e9v\u00e9nement).",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/other-payments/group-loss.spec.ts ; packages/ledger-sql/tests/tests_pe_other_loss.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-30T03:27:56+00:00",
+      "notes": "[2] \u00ab r\u00f4les des trois actions : born\u00e9s \u00bb, \u00ab r\u00f4le, port\u00e9e, identifiant inconnu\u2026 \u00bb ; [9] \u00ab superviseur : r\u00f4le insuffisant \u00bb, \u00ab r\u00f4le retir\u00e9 \u00bb, \u00ab personne d\u00e9sactiv\u00e9e \u00bb, \u00ab m\u00eame personne \u00bb"
+    },
+    {
+      "criterion_id": "FR-010",
+      "description": "La base refuse par elle-m\u00eame ce que FR-001, FR-004, FR-006, FR-007 et FR-009 interdisent, quelle que soit la voie d'\u00e9criture.",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/tests/tests_pe_other_loss.sql ; packages/ledger-sql/tests/tests_pe_loss_cancellation.sql ; apps/api/test/integration/other-payments/loss-locks.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-30T03:27:56+00:00",
+      "notes": "[9] \u00ab m\u00eame par mise \u00e0 jour directe \u00bb ; [10] \u00ab liaison non retir\u00e9e sans preuve \u00bb ; [5] \u00ab une \u00e9criture d\u00e9j\u00e0 valid\u00e9e ne devient pas\u2026 \u00bb. Perte simple : voir OP-N470"
+    },
+    {
+      "criterion_id": "FR-011",
+      "description": "Pertes et rapprochements d'une m\u00eame session s'attendent ; aucun ordre d'arriv\u00e9e ne permet de d\u00e9passer le reste imputable.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/other-payments/loss-locks.spec.ts ; apps/api/test/integration/other-payments/loss-concurrency.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-30T03:27:56+00:00",
+      "notes": "[5] \u00ab perte contre rapprochement \u00bb, \u00ab les rapprochements partagent le verrou \u00bb ; [4] \u00ab verrou de la session avant toute \u00e9criture \u00bb"
+    },
+    {
+      "criterion_id": "FR-012",
+      "description": "L'annulation retire l'\u00e9ch\u00e9ance d'effacement d'une photo de re\u00e7u encore pr\u00e9sente.",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/tests/tests_pe_loss_cancellation.sql ; apps/api/test/integration/other-payments/loss-locks.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-30T03:27:56+00:00",
+      "notes": "[10] \u00ab photo pr\u00e9sente : \u00e9ch\u00e9ance retir\u00e9e \u00bb, \u00ab effacement r\u00e9serv\u00e9 : \u00e9ch\u00e9ance gard\u00e9e \u00bb ; [5] \u00ab ne permet pas de retirer une nouvelle \u00e9ch\u00e9ance de photo \u00bb. En base seulement, pas par HTTP"
+    },
+    {
+      "criterion_id": "FR-013",
+      "description": "Chaque demande, refus, validation et annulation est trac\u00e9e au journal d'audit, sans donn\u00e9e du payeur.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/end-to-end/other-loss-journey.spec.ts ; apps/api/test/integration/other-payments/group-loss.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-30T03:27:56+00:00",
+      "notes": "[1] \u00ab journal d\u2019audit : chaque demande et chaque validation \u00bb ; [2] refus trac\u00e9 (demande group\u00e9e). Aucun test nomm\u00e9 sur le refus trac\u00e9 d\u2019une perte simple ou d\u2019une annulation"
+    },
+    {
+      "criterion_id": "FR-014",
+      "description": "L'\u00e9cran des \u00e9carts montre les pertes en vigueur, permet la demande group\u00e9e et la demande d'annulation, et explique chaque refus.",
+      "proof_type": "automated_test",
+      "evidence": "apps/back-office/test/ui/finance/other-payment-losses.test.tsx ; apps/api/test/integration/other-payments/losses-list.spec.ts ; apps/api/test/integration/other-payments/gaps.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-30T03:27:56+00:00",
+      "notes": "[13] \u00ab voie de perte dite par le serveur \u00bb, \u00ab perte group\u00e9e \u00bb, \u00ab pertes en vigueur \u00bb ; [7] ; [8] \u00ab champs du contrat seulement \u00bb"
+    }
+  ],
+  "negative_invariants": [
+    {
+      "invariant_id": "NI-001",
+      "description": "Aucune migration d\u00e9j\u00e0 livr\u00e9e (jusqu'\u00e0 0167) ni le sc\u00e9nario de r\u00e9f\u00e9rence n'est modifi\u00e9.",
+      "verification_method": "custom_command",
+      "verification_command": "git diff --quiet 4d77fdcde kitty/mission-pertes-autre-01MB24S9-lane-f -- ':(glob)packages/ledger-sql/migrations/0*' ':(exclude)packages/ledger-sql/migrations/0168_other_loss_group_and_cancel.sql' packages/ledger-sql/scenario_reference.json",
+      "result": "confirmed_absent",
+      "evidence": "Commande jou\u00e9e le 30/12/2026 : code 0."
+    }
+  ]
+}

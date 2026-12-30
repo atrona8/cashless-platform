@@ -15,6 +15,12 @@ OtherPaymentGap _$OtherPaymentGapFromJson(Map<String, dynamic> json) =>
       amount: (json['amount'] as num).toInt(),
       createdAt: DateTime.parse(json['created_at'] as String),
       cashSessionId: json['cash_session_id'] as String?,
+      lossMode: $enumDecodeNullable(
+        _$OtherPaymentGapLossModeEnumMap,
+        json['loss_mode'],
+      ),
+      lossMaxAmount: (json['loss_max_amount'] as num?)?.toInt(),
+      remainingCount: (json['remaining_count'] as num?)?.toInt(),
     );
 
 Map<String, dynamic> _$OtherPaymentGapToJson(OtherPaymentGap instance) =>
@@ -26,6 +32,9 @@ Map<String, dynamic> _$OtherPaymentGapToJson(OtherPaymentGap instance) =>
       'amount': instance.amount,
       'created_at': instance.createdAt.toIso8601String(),
       'cash_session_id': instance.cashSessionId,
+      'loss_mode': instance.lossMode,
+      'loss_max_amount': instance.lossMaxAmount,
+      'remaining_count': instance.remainingCount,
     };
 
 const _$OtherMethodEnumMap = {
@@ -34,4 +43,10 @@ const _$OtherMethodEnumMap = {
   OtherMethod.cardTpe: 'CARD_TPE',
   OtherMethod.bankTransfer: 'BANK_TRANSFER',
   OtherMethod.other: 'OTHER',
+};
+
+const _$OtherPaymentGapLossModeEnumMap = {
+  OtherPaymentGapLossMode.single: 'SINGLE',
+  OtherPaymentGapLossMode.group: 'GROUP',
+  OtherPaymentGapLossMode.none: 'NONE',
 };

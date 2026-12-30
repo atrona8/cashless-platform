@@ -93,6 +93,10 @@ describe('liste des achats sans ligne de relevé', () => {
         'cash_session_id',
         'created_at',
         'ledger_id',
+        // ADR-477 (point 6) : la voie de perte possible, calculée par le serveur.
+        'loss_max_amount',
+        'loss_mode',
+        'remaining_count',
         'other_method',
         'other_payment_id',
         'tx_id',

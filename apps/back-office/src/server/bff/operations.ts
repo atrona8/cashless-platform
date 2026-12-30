@@ -639,6 +639,20 @@ export const BFF_OPERATIONS = {
     '/ledgers/{ledger_id}/other-payments/{other_payment_id}/loss/approval-requests',
     ['ledger_id', 'other_payment_id'],
   ),
+  // Mission PE (ADR-477) : pertes en vigueur, perte groupée et annulation, à deux.
+  listOtherPaymentLosses: get(
+    '/ledgers/{ledger_id}/other-payment-losses',
+    ['ledger_id'],
+    [...PAGE],
+  ),
+  requestOtherPaymentGroupLoss: post(
+    '/ledgers/{ledger_id}/other-payment-losses/approval-requests',
+    ['ledger_id'],
+  ),
+  requestOtherPaymentLossCancellation: post(
+    '/ledgers/{ledger_id}/other-payment-losses/{loss_transaction_id}/cancellation/approval-requests',
+    ['ledger_id', 'loss_transaction_id'],
+  ),
   validatePayout: post('/payouts/{payout_id}/validation', ['payout_id'], 'none'),
   blockPayout: post('/payouts/{payout_id}/block', ['payout_id']),
   unblockPayout: post('/payouts/{payout_id}/unblock', ['payout_id'], 'none'),

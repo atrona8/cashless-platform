@@ -4287,6 +4287,8 @@ paths:
         (`ORGANIZER_ADMIN` ou `OPERATOR_ADMIN`) l'approuve par `approveApprovalRequest` : écriture `ADJUSTMENT` (source
         `BACKOFFICE`) du montant, du payeur des écarts vers `A-TRANSIT`. Achat déjà rapproché, contre-passé, déjà passé
         en perte, ou montant au-delà de la dette : `409`.
+        Mission PE (ADR-477) : refusée aussi (`409`) si, dans une caisse fermée avec un manque, un autre achat du même
+        moyen reste à justifier ; la demande groupée (`requestOtherPaymentGroupLoss`) les passe ensemble.
       security:
         - humanBearer: []
       parameters:
@@ -4304,6 +4306,143 @@ paths:
             example:
               amount: 25000
               reason: Paiement Wave jamais reçu sur le compte.
+      responses:
+        '202':
+          $ref: '#/components/responses/ApprovalRequestAccepted'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /ledgers/{ledger_id}/other-payment-losses:
+    get:
+      tags: [Guichet]
+      operationId: listOtherPaymentLosses
+      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
+      x-process: public
+      summary: Pertes d'achats « Autre »
+      description: |
+        Mission PE (ADR-477). Pertes écrites et non annulées du grand livre, simples ou groupées, avec leurs achats : ni
+        nom de personne ni donnée du payeur. Lecture seule, par curseur. Rôles : `ORGANIZER_ADMIN`, `OPERATOR_ADMIN` de
+        l'événement ; autre rôle `403` ; grand livre d'un autre prestataire : `404`.
+      security:
+        - humanBearer: []
+      parameters:
+        - $ref: '#/components/parameters/LedgerId'
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Page de pertes.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/OtherPaymentLoss'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /ledgers/{ledger_id}/other-payment-losses/approval-requests:
+    post:
+      tags: [Approbations]
+      operationId: requestOtherPaymentGroupLoss
+      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
+      x-process: public
+      summary: Demander la perte groupée d'achats « Autre » (deux personnes)
+      description: |
+        Mission PE (ADR-477). Action `OTHER_PAYMENT_GROUP_LOSS` : tous les achats restants d'une caisse fermée, pour un
+        moyen, au moins deux, en une seule écriture `ADJUSTMENT`. Le serveur calcule le montant (le reste du manque, sans
+        dépasser la somme de ces achats) et la liste des achats : ni l'un ni l'autre n'est saisi. Une seconde personne
+        approuve par `approveApprovalRequest`. Perte refusée, ou liste changée : `409`.
+      security:
+        - humanBearer: []
+      parameters:
+        - $ref: '#/components/parameters/LedgerId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtherPaymentGroupLossRequest'
+            example:
+              cash_session_id: 3f2b8c1e-7a4d-4e8b-9c2f-5d1a6b7c8d90
+              other_method: WAVE
+              reason: Aucun de ces paiements n'est arrivé sur le compte.
+      responses:
+        '202':
+          $ref: '#/components/responses/ApprovalRequestAccepted'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /ledgers/{ledger_id}/other-payment-losses/{loss_transaction_id}/cancellation/approval-requests:
+    post:
+      tags: [Approbations]
+      operationId: requestOtherPaymentLossCancellation
+      x-roles: [OPERATOR_ADMIN, ORGANIZER_ADMIN]
+      x-process: public
+      summary: Demander l'annulation d'une perte « Autre » (deux personnes)
+      description: |
+        Mission PE (ADR-427, ADR-477). Action `OTHER_PAYMENT_LOSS_CANCELLATION` : la perte, simple ou groupée, est
+        annulée en entier, une seule fois, événement `LIVE` ou `RECONCILING`. Une seconde personne approuve par
+        `approveApprovalRequest`. Perte déjà annulée ou événement dans un autre état : `409`.
+      security:
+        - humanBearer: []
+      parameters:
+        - $ref: '#/components/parameters/LedgerId'
+        - name: loss_transaction_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtherPaymentLossCancellationRequest'
+            example:
+              reason: L'argent est arrivé sur le compte.
       responses:
         '202':
           $ref: '#/components/responses/ApprovalRequestAccepted'
@@ -21585,6 +21724,81 @@ components:
             - string
             - 'null'
           format: uuid
+        loss_mode:
+          type: string
+          enum: [SINGLE, GROUP, NONE]
+          description: |
+            Voie de perte possible (ADR-477) : `SINGLE`, une perte de cet achat ; `GROUP`, une perte groupée avec les
+            autres achats restants de la caisse ; `NONE`, aucune pour l'instant.
+        loss_max_amount:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Montant maximal de la perte par cette voie ; 0 si `NONE`.
+        remaining_count:
+          type: integer
+          minimum: 0
+          description: Achats de la même caisse et du même moyen encore à justifier, celui-ci compris.
+    OtherPaymentGroupLossRequest:
+      type: object
+      additionalProperties: false
+      required: [cash_session_id, other_method, reason]
+      properties:
+        cash_session_id:
+          type: string
+          format: uuid
+        other_method:
+          $ref: '#/components/schemas/OtherMethod'
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+    OtherPaymentLossCancellationRequest:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+    OtherPaymentLoss:
+      type: object
+      description: Perte d'achats « Autre », non annulée (ADR-477).
+      required: [loss_transaction_id, kind, amount, other_method, cash_session_id, reason, created_at, purchases]
+      properties:
+        loss_transaction_id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum: [SINGLE, GROUP]
+        amount:
+          $ref: '#/components/schemas/Amount'
+        other_method:
+          $ref: '#/components/schemas/OtherMethod'
+        cash_session_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+        reason:
+          type: string
+        created_at:
+          $ref: '#/components/schemas/Timestamp'
+        purchases:
+          type: array
+          items:
+            type: object
+            required: [other_payment_id, amount, created_at]
+            properties:
+              other_payment_id:
+                type: string
+                format: uuid
+              amount:
+                $ref: '#/components/schemas/Amount'
+              created_at:
+                $ref: '#/components/schemas/Timestamp'
     OtherPaymentLossRequest:
       type: object
       additionalProperties: false
@@ -23622,6 +23836,9 @@ components:
         Achats « Autre » (ADR-351) : `OTHER_PAYMENT_LOSS` → `requestOtherPaymentLoss` (charge
         `{other_payment_id, amount, reason}` ; deux personnes distinctes, `ORGANIZER_ADMIN` ou `OPERATOR_ADMIN` ;
         écrit `ADJUSTMENT`).
+        Pertes « Autre » (ADR-477) : `OTHER_PAYMENT_GROUP_LOSS` → `requestOtherPaymentGroupLoss` (écrit `ADJUSTMENT`) ;
+        `OTHER_PAYMENT_LOSS_CANCELLATION` → `requestOtherPaymentLossCancellation` (écrit `REVERSAL`) ; mêmes rôles,
+        deux personnes distinctes.
         Virement d'un PSP vers la banque (ADR-429) : `PSP_SETTLEMENT` → `requestPspSettlement` (charge
         `{ledger_id, channel, amount, bank_reference}` ; demandeur et valideur `PLATFORM_ADMIN`, distincts : l'auteur
         reçoit `403 FORBIDDEN` et la demande reste `PENDING` ; réauthentification récente exigée,
@@ -23636,7 +23853,7 @@ components:
              CONTRACT_VERSION, PLATFORM_CONTRACT_VERSION, JURISDICTION_LIMITS_CHANGE,
              TAG_KEY_CREATE, TAG_DEK_ROTATE, TAG_KEY_RETIRE, SALE_REVERSAL, DESK_DEBT_WRITEOFF,
              APP_PSP_SELECTION, EVENT_SETTLE, EVENT_CLOSE, OFFLINE_LIMITS_CHANGE, OTHER_PAYMENT_LOSS,
-             PSP_SETTLEMENT]
+             PSP_SETTLEMENT, OTHER_PAYMENT_GROUP_LOSS, OTHER_PAYMENT_LOSS_CANCELLATION]
     ApprovalRequestStatus:
       type: string
       description: |

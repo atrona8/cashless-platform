@@ -5,11 +5,15 @@ import { join } from 'node:path';
 import { parse } from 'yaml';
 import { contractViolations } from '../../support/contract-schema';
 import { withoutMissionAl } from './mission-al-strip';
+import { withoutMissionPe } from './mission-pe-strip';
 
 type Obj = Record<string, unknown>;
 
 const ROOT = join(__dirname, '../../../../..');
-const spec = parse(readFileSync(join(ROOT, 'packages/contracts/openapi.yaml'), 'utf8')) as Obj;
+// Sans les changements de la mission PE, postérieure (`mission-pe-strip.ts`).
+const spec = withoutMissionPe(
+  parse(readFileSync(join(ROOT, 'packages/contracts/openapi.yaml'), 'utf8')) as Obj,
+);
 const at = (doc: Obj, ...path: string[]): Obj =>
   path.reduce<Obj>((node, key) => node[key] as Obj, doc);
 const paths = at(spec, 'paths') as Record<string, Record<string, Obj>>;

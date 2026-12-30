@@ -258,6 +258,11 @@ SELECT is(pg_temp.fns('cashless_app'), pg_temp.sigs(ARRAY[
   'record_other_payment_loss(uuid,uuid)',
   -- 0145 : plafond d'une perte après la fermeture de la session (ADR-426)
   'other_payment_loss_room(uuid)',
+  -- 0168 : mission PE, WP02 (post-roles.sql §44, ADR-477) : verrou et état d'une session, perte
+  -- groupée et annulation d'une perte sous demande approuvée relue par la base
+  'other_payment_session_lock(uuid)', 'other_payment_loss_state(uuid,text)',
+  'record_other_payment_group_loss(uuid,uuid)', 'begin_other_payment_loss_cancellation(uuid)',
+  'finish_other_payment_loss_cancellation(uuid,uuid)',
   -- 0140 : mission RS (F), WP14 (post-roles.sql §29, ADR-413) : validation, blocage, résultat à
   -- deux personnes, redevance liée à son versement
   'validate_payout(uuid,uuid)', 'block_payout(uuid,text,uuid)', 'unblock_payout(uuid,uuid)',
@@ -384,6 +389,10 @@ SELECT ok(NOT has_function_privilege('cashless_app', f, 'EXECUTE'),
                     'receipt_photo_immutable()', 'other_payment_photo_required()',
                     'receipt_photo_purge_on_match()', 'receipt_photo_purge_on_loss()',
                     'other_payment_match_guard()', 'other_payment_reversal_guard()',
+                    -- 0168 : mission PE, internes et déclencheurs
+                    'other_payment_two_admins(uuid,uuid,uuid)',
+                    'other_payment_loss_cancellation_append_only()',
+                    'other_payment_loss_cancellation_commit()',
                     -- mission RS (F), WP14 : préparation, noyaux, calculs et gardes
                     'ops_prepare_due_payouts(timestamptz)',
                     'settle_payout_core(uuid,text,text,text,uuid)',

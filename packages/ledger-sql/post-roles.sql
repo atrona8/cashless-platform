@@ -1944,3 +1944,27 @@ GRANT EXECUTE ON FUNCTION
   delete_customer_push_token(uuid, text) TO cashless_app;
 GRANT EXECUTE ON FUNCTION ops_claim_customer_pushes(text, int),
   ops_finish_customer_push(uuid, text, text, text) TO cashless_notifier;
+
+-- --------------------------------------------------------------------------------------------
+-- 44. Mission PE, lot WP02, migration 0168 ; ADR-477. Rejouable.
+-- A FAIRE RELIRE PAR UNE PERSONNE (droits de la base, argent).
+-- cashless_app : lecture des deux preuves (bornée au prestataire par la RLS) et EXECUTE du verrou,
+-- de l'état, de la perte groupée et des deux temps de l'annulation, seules voies d'écriture ; aucun
+-- INSERT, UPDATE ni DELETE (roles.sql les rend à chaque rejeu : retirés ici). Les autres fonctions
+-- servent ces dernières et les déclencheurs.
+-- --------------------------------------------------------------------------------------------
+REVOKE ALL ON other_payment_group_loss, other_payment_loss_cancellation
+  FROM PUBLIC, cashless_app, cashless_platform, cashless_maint, cashless_edge, cashless_notifier;
+GRANT SELECT ON other_payment_group_loss, other_payment_loss_cancellation TO cashless_app;
+REVOKE ALL ON FUNCTION
+  other_payment_session_lock(uuid), other_payment_loss_state(uuid, text),
+  other_payment_two_admins(uuid, uuid, uuid), record_other_payment_group_loss(uuid, uuid),
+  begin_other_payment_loss_cancellation(uuid),
+  finish_other_payment_loss_cancellation(uuid, uuid),
+  other_payment_loss_cancellation_append_only(), other_payment_loss_cancellation_commit()
+  FROM PUBLIC, cashless_app, cashless_platform, cashless_maint, cashless_edge, cashless_notifier;
+GRANT EXECUTE ON FUNCTION
+  other_payment_session_lock(uuid), other_payment_loss_state(uuid, text),
+  record_other_payment_group_loss(uuid, uuid), begin_other_payment_loss_cancellation(uuid),
+  finish_other_payment_loss_cancellation(uuid, uuid)
+  TO cashless_app;

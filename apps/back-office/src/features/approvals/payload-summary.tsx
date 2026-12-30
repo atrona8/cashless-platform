@@ -238,6 +238,8 @@ function Value({
   const locale = useLocale();
   if (value === null || value === undefined || value === '') return '—';
   if (typeof value === 'boolean') return t(value ? 'yes' : 'no');
+  // Perte groupée (ADR-477) : le nombre d'achats ; les identifiants restent aux détails techniques.
+  if (field === 'other_payment_ids' && Array.isArray(value)) return value.length;
   if (Array.isArray(value)) {
     if (value.length === 0) return '—';
     if (!value.some(isRecord))

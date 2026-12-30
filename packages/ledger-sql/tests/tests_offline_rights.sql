@@ -151,7 +151,9 @@ SELECT is((SELECT coalesce(string_agg(c.relname, ' ' ORDER BY c.relname), '') FR
 'customer_message',
 -- 0167 : mission RE, WP06 (liste en SELECT à cashless_app, jetons et alertes à personne : borné par
 -- tests_re_customer_message.sql)
-'customer_notification', 'customer_push_token', 'customer_push_delivery'])), '',
+'customer_notification', 'customer_push_token', 'customer_push_delivery',
+-- 0168 : mission PE, WP02 (SELECT seul à cashless_app : borné par tests_pe_other_loss.sql)
+'other_payment_group_loss', 'other_payment_loss_cancellation'])), '',
   'aucune table de public hors de la liste d''avant 0043 et des dix tables de la mission');
 SELECT is((SELECT count(*)::int FROM new_tables n JOIN pg_class c ON c.relname = n.t
             AND c.relnamespace = 'public'::regnamespace), 10, 'les dix tables nouvelles existent');

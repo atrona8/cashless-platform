@@ -572,7 +572,14 @@ UPDATE external_statement_line SET matched_tx_id = pg_temp.txid('137d03', 's24-b
        matched_at = clock_timestamp(), matched_by = pg_temp.id('137e01')
  WHERE external_ref = 'r-0145';
 SELECT is(pg_temp.room('s24-a'), 5000::bigint, 'un achat rapproché réduit le plafond');
-SELECT is(pg_temp.lose('s24-a', 3000), 'OK', 'perte sous le plafond : acceptée');
+-- ADR-427, ADR-477 (SPEC §11.3) : la caisse est en manque et s24-c reste : la perte simple attend.
+SELECT is(pg_temp.lose('s24-a', 3000), 'CL082', 'autre achat restant : perte simple refusée');
+-- La suite du calcul du reste, sur la perte telle qu'écrite avant 0168 (liaison directe).
+UPDATE other_payment SET loss_tx_id = post_transaction(pg_temp.lg('137d03'), 'ADJUSTMENT',
+  'perte-ancienne', clock_timestamp(), 'BACKOFFICE', jsonb_build_array(
+    pg_temp.ln('137d03', 'L-ORG-PERTES', 3000), pg_temp.ln('137d03', 'A-TRANSIT', -3000)),
+  NULL, NULL, pg_temp.id('137e01'), pg_temp.id('137e02'))
+ WHERE id = pg_temp.opid('s24-a');
 SELECT is(pg_temp.room('s24-c'), 2000::bigint, 'une perte réduit le plafond');
 SELECT is(pg_temp.lose('s24-c', 2001), 'CL082', 'au-dessus du plafond : refusée');
 SELECT is(pg_temp.lose('s24-c', 2000), 'OK', 'au plafond : acceptée');

@@ -369,9 +369,9 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N381 | Mission RS (WP14) : **droit du partenaire qui change après la préparation du versement** (contestation, ajustement) : tombé à 0, le versement `PREPARED` reste sans issue ; redevenu positif après un versement `CONFIRMED`, un second est préparé, alors que la SPEC en dit un seul | Non | Non | Porteur : sortie d'un versement périmé et sort du résidu, avant le premier événement `PLATFORM` réel ; un versement ne dépasse jamais le justificatif relu |
 | OP-N382 | Mission RS (WP17, ADR-420) : **le seuil d'essais d'un code d'enrôlement révèle qu'il est ouvert** quand le partenaire règle `enrollment_max_failures_per_hour` ailleurs qu'à 6 : code ouvert, 3 à 10 ; inconnu, utilisé ou expiré, 6 ; codes d'environ 60 bits, limite par adresse inchangée ; risque accepté le 22/12/2026 | Non | Non | Mission **HE** : seuil unique pour tous les codes, ou maintien décidé après l'essai d'intrusion |
 | OP-N383 | Mission RS (WP17, ADR-420) : **rappels toujours envoyés en français** : aucune langue préférée n'est enregistrée pour le personnel ; les textes en, es, it et pt existent mais ne partent jamais (SPEC §12.1) | Non | Non | Mission suivante sur le compte du personnel : colonne, écriture au contrat, choix dans « Mon compte » |
-| OP-N384 | Mission RS (WP10, ADR-420) : **argent reçu après une perte confirmée** : le rapprochement est refusé et signalé, mais la perte reste écrite, à la charge du payeur, faute d'annulation de perte | Non | Oui | Mission PE (annulation d'une perte à deux personnes), avant le premier événement `PLATFORM` réel |
+| OP-N384 | Mission RS (WP10, ADR-420) : **argent reçu après une perte confirmée** : le rapprochement est refusé et signalé, mais la perte reste écrite, à la charge du payeur, faute d'annulation de perte | Non | Oui | Mission PE (annulation d'une perte à deux personnes), avant le premier événement `PLATFORM` réel ; **codé par la mission PE (ADR-477), à lever à sa fusion, après relecture par une personne** |
 | OP-N385 | Mission RS (WP19, ADR-422) : **comptage d'une caisse sans les preuves du terminal**, au back-office, quand le terminal est révoqué : seule la connexion du superviseur prouve la saisie. Bornes testées : terminal révoqué seulement, `SUPERVISOR` de l'événement, un autre superviseur ferme, montant attendu jamais montré, audit `terminal_revoked` ; accepté le 22/12/2026. Écran livré le 22/12/2026 (page de la session de caisse) | Non | Oui | Mission **HE**, à revoir après le premier événement réel (nombre de comptages de ce type au journal d'audit) |
-| OP-N386 | Mission RS (ADR-426) : **perte confirmée avant le rapprochement des autres achats** de la même session et du même moyen, quand la fermeture avait un manque : le plafond ne connaît que les rapprochements déjà faits, le payeur peut être chargé en trop. **Tranché par le porteur le 23/12/2026 (ADR-427) : ces achats sont d'abord rapprochés ; à coder.** À régler à la spécification : deux achats jamais reçus dans la même caisse ne doivent pas se bloquer l'un l'autre. Borne testée : jamais plus que le total déclaré (`tests_cash_close_by_method.sql`) | Non | Oui | Mission PE (avec OP-N384), avant le premier événement `PLATFORM` réel |
+| OP-N386 | Mission RS (ADR-426) : **perte confirmée avant le rapprochement des autres achats** de la même session et du même moyen, quand la fermeture avait un manque : le plafond ne connaît que les rapprochements déjà faits, le payeur peut être chargé en trop. **Tranché par le porteur le 23/12/2026 (ADR-427) : ces achats sont d'abord rapprochés.** À régler à la spécification : deux achats jamais reçus dans la même caisse ne doivent pas se bloquer l'un l'autre. Borne testée : jamais plus que le total déclaré (`tests_cash_close_by_method.sql`) | Non | Oui | Mission PE (avec OP-N384), avant le premier événement `PLATFORM` réel ; **codé par la mission PE (ADR-477), à lever à sa fusion, après relecture par une personne** |
 | OP-N387 | **Levé le 25/12/2026** (mission MU, WP08, WP10, WP11, WP14 ; `tests_psp_settlement.sql`, `psp-settlement.spec.ts`, `psp-settlement-journey.spec.ts`). Constat du 24/12/2026 (mission MU) : **aucune opération n'enregistre le virement d'un PSP vers la banque** (`PSP_SETTLEMENT`, SPEC §5.4). Seul l'outil d'activité simulée l'écrit, par accès direct au moteur. L'argent reçu par carte reste compté chez le PSP et ne peut pas être versé | Non | Non | Suites : OP-N395, OP-N397, OP-N398 |
 | OP-N388 | **Levé le 26/12/2026** (tests de refus verts ; relecture par une personne déclarée par le porteur). Écart accepté le 24/12/2026 (mission MU, ADR-430) : un `PLATFORM_ADMIN` atteint une demande d'approbation rattachée à un partenaire, **pour la seule action `PSP_SETTLEMENT`**, avec connexion récente. Risque : un défaut du filtre ouvrirait d'autres demandes. Un test de refus par autre action borne l'écart et reste obligatoire | Non | Non | Mission **MU**, lot WP10. Levée : tests de refus verts et relecture par une personne. Preuves : `psp-settlement-access.spec.ts`, `docs/passation-MU/relecture-humaine.md` |
 | OP-N407 | Mission AL : **écriture manuelle au grand livre sur anomalie**, deux `OPERATOR_ADMIN`, débit d'un portefeuille pour la seule vente tardive (droit plus large, ADR-433) | Non | **Oui**, jusqu'à la relecture de son code par une personne (porteur, 26/12/2026) | Porteur du projet (bornes fixées le 26/12/2026) |
@@ -435,6 +435,10 @@ points ne sont pas levés, leur levée passe à la V2 de la passerelle (« Qui d
 | OP-N465 | **Envois au festivalier** : doublon possible avec deux instances, commande d'essai Firebase à écrire | Non | Non (à confirmer par le porteur) | HE |
 | OP-N466 | **Compte du festivalier** : aucune fermeture n'existe, l'alerte suit le dernier compte connecté au téléphone | Non | Non (à confirmer par le porteur) | Mission de la fermeture de compte |
 | OP-N467 | **Numéros du terminal non enregistrés par les routes de caisse** (antérieur à RE) : le guichet paraît « en retard » et retarde `SETTLING` | Non | Oui (à confirmer par le porteur) | À désigner, avant le pilote |
+| OP-N468 | Mission PE (ADR-477) : **achat « Autre » jamais reçu dont le reste imputable est nul** : le payeur a déjà tout supporté à la fermeture, aucune perte n'est à écrire, et l'achat reste dans la liste des écarts sans argent en jeu | Non | Non | Porteur : faut-il pouvoir le classer pour vider la liste ? |
+| OP-N469 | Mission PE (ADR-477) : **argent « Autre » arrivé après `RECONCILING`** : la perte ne s'annule plus, le payeur la garde dans les comptes | Non | Non (à confirmer par le porteur) | Porteur : régler hors du système, ou prévoir une voie |
+| OP-N470 | **Perte simple « Autre » : la base ne relit pas la demande approuvée** (antérieur à PE) : elle accepte la perte avec les deux personnes de l'écriture, sans relire la demande ni leurs rôles ; l'API le fait | Non | Non (à confirmer par le porteur) | À désigner par le porteur |
+| OP-N471 | Mission PE (ADR-477) : **argent « Autre » arrivé au-delà du total déclaré au comptage** : la charge écrite à la fermeture reste au payeur, même si plus d'argent arrive ensuite (la fermeture est antérieure à PE) | Non | Oui (à confirmer par le porteur) | Porteur : est-ce voulu ? Sinon, mission à désigner |
 
 Les points sont détaillés aux sections 2 (points non bloquants), 6 (reportés) et 9 (questions de la revue n° 2). OP-N21 à OP-N37 viennent de la revue de cohérence du 30 septembre 2026 (§8) : OP-N21 à OP-N35 sont tranchés, ainsi qu'OP-N38, né de la décision OP-N28 (§5) ; OP-N36 et OP-N37 sont reportés (§6). Aucun ne bloque le code. Q1 à Q6 viennent de la revue n° 2 du 2 octobre 2026 (§9) : toutes sont tranchées (ADR-72 à ADR-77).
 
@@ -5628,3 +5632,29 @@ OP-N458 à OP-N467 viennent des relectures des lots et du parcours de bout en bo
   *Risque* : le passage en `SETTLING` attend la date limite de synchronisation.
   *Condition de levée (proposée)* : les trois routes enregistrent leur numéro, avec un test qui passe en `SETTLING` avant la
   date limite. *Mission* : à désigner, avant le pilote.
+
+## 24. Mission PE, pertes « Autre » (30 décembre 2026)
+
+Écrit avant le code. OP-N384 et OP-N386 se lèvent à la fusion de la mission (ADR-477).
+
+- **OP-N468, achat sans reste imputable.** Quand la caisse a fermé avec un manque au moins égal aux achats jamais reçus, le payeur a déjà
+  tout supporté : aucune perte n'est à écrire. L'achat reste dans la liste des écarts, sans argent en jeu, et ne bloque pas la clôture.
+  *Risque* : une liste qui ne se vide pas ; aucun effet sur les comptes.
+  *Condition de levée* : décision du porteur (garder ainsi, ou pouvoir classer l'achat).
+- **OP-N469, argent arrivé après le rapprochement.** Une perte ne s'annule qu'en `LIVE` et en `RECONCILING`. Un paiement reçu en
+  `SETTLING` ou après laisse la perte au payeur, alors que l'argent est sur le compte du détenteur du guichet.
+  *Risque* : une somme à rendre hors du système, sans trace dans les comptes.
+  *Condition de levée* : décision du porteur (règlement hors du système, ou voie dédiée comme la compensation d'ADR-444).
+- **OP-N470, perte simple : la base ne relit pas la demande approuvée.** Antérieur à PE. La base accepte une perte simple avec les deux
+  personnes de l'écriture, sans relire une demande approuvée ni leurs rôles ; l'API le fait. La perte groupée et l'annulation, elles,
+  sont relues en base (ADR-477).
+  *Risque* : pour la perte simple, l'approbation et les rôles ne reposent que sur l'API.
+  *Raison* : hors du périmètre de PE (FR-009 et FR-010 visent la perte groupée et l'annulation), trouvé en cours de mission.
+  *Condition de levée (proposée)* : la base relit la demande approuvée et les deux rôles, comme pour la perte groupée, avec un test
+  qui refuse le reste. *Mission* : à désigner par le porteur.
+- **OP-N471, argent arrivé au-delà du total déclaré.** Exemple joué : trois achats de 100, total déclaré 100, deux achats arrivés et
+  rapprochés. La fermeture a chargé le payeur de 200 ; il le reste, alors que 100 seulement ne sont jamais arrivés. Une perte s'annule,
+  pas la charge de la fermeture.
+  *Risque* : le payeur supporte plus que l'argent manquant quand le comptage déclare trop peu.
+  *Raison* : la charge vient de la fermeture, que PE ne change pas ; trouvé en jouant le parcours.
+  *Condition de levée* : décision du porteur (accepter la règle, ou corriger la charge quand l'argent arrive).

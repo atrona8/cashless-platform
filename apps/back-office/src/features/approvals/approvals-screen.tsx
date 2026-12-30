@@ -57,6 +57,8 @@ export const APPROVAL_ACTIONS: readonly Approval['action'][] = [
   'DESK_DEBT_WRITEOFF',
   'PSP_SETTLEMENT',
   'OTHER_PAYMENT_LOSS',
+  'OTHER_PAYMENT_GROUP_LOSS',
+  'OTHER_PAYMENT_LOSS_CANCELLATION',
 ];
 type View = 'toValidate' | 'mine' | 'decided';
 const VIEWS: readonly View[] = ['toValidate', 'mine', 'decided'];
