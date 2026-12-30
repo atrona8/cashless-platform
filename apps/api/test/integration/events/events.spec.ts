@@ -88,8 +88,12 @@ describe('événements', () => {
       cashier = await person(ops.a, [{ role: 'CASHIER', scopeType: 'ORGANIZER', scopeId: ids.a1 }]);
     });
     app = await createTestApp({ identity: idp });
-    platformId = (await rows<{ id: string }>(`SELECT id FROM party WHERE kind = 'PLATFORM'`))[0]!
-      .id;
+    // La plus ancienne, comme le code (`operators.service.ts`) : une suite parallèle peut en créer d'autres.
+    platformId = (
+      await rows<{ id: string }>(
+        `SELECT id FROM party WHERE kind = 'PLATFORM' ORDER BY created_at, id LIMIT 1`,
+      )
+    )[0]!.id;
   });
 
   afterAll(async () => {
