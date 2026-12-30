@@ -846,7 +846,7 @@ Colonnes et contraintes changées sur des tables existantes :
 Sans table ni colonne : coupure des transactions longues (`0158`), garde de destruction des clés (`0159`), annulation
 exacte (`0163`), écriture de versement liée à son ordre (`0164`).
 
-## 4 terdecies. Correction d'une recharge en espèces (mission RE, ✅ consolidée le 30/12/2026 (`f319cb91e`), 8 lots, pas encore dans `main`)
+## 4 terdecies. Correction d'une recharge en espèces (mission RE, ✅ consolidée le 30/12/2026 (`f319cb91e`), 8 lots, dans `main` par la PR #93 le 30/12/2026 (`04edb15a9`))
 
 > Source : migrations `0165` à `0167` et `schema_consolide.sql`. Cinq tables nouvelles. Le SQL fait foi.
 

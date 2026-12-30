@@ -164,7 +164,7 @@ consignation). La mission 6 (recharges, caisses et PSP) est mergée, dans `main`
   la base refuse une annulation qui n'est pas l'inverse exact et une écriture de versement sans son ordre. Limites
   ouvertes : OP-N407 à OP-N435 ; fichiers P1 relus par une personne selon le porteur (29/12/2026), P2 à P4 non confirmés. Détail :
   `kitty-specs/alignement-spec-01MAR4RK/docs/`.
-- Correction d'une recharge en espèces (mission RE `annulation-recharge-especes-01MB1AQJ`, ✅ consolidée le 30/12/2026 (`f319cb91e`), 8 lots, pas encore dans `main`) : au guichet, le
+- Correction d'une recharge en espèces (mission RE `annulation-recharge-especes-01MB1AQJ`, ✅ consolidée le 30/12/2026 (`f319cb91e`), 8 lots, dans `main` par la PR #93 le 30/12/2026 (`04edb15a9`)) : au guichet, le
   caissier corrige un montant trop grand ou annule la recharge, devant le festivalier et avec le code d'un superviseur. Tout
   est écrit en une fois ou pas du tout, et la caisse se ferme sans écart après un nouveau comptage. Le festivalier qui a un
   compte est prévenu dans l'application, par WhatsApp ou SMS. Limites : aucun envoi réel (OP-N455, OP-N457), rien après le

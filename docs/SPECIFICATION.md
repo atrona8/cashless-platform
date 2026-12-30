@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Statut | Normatif. Ce document dit ce que l'agent DOIT implémenter. Il ne contient ni historique ni justification : les raisons sont dans `DECISIONS_ADR.md`, les questions non tranchées dans `POINTS_OUVERTS.md`. |
-| Version | 1.11 — 30 décembre 2026 |
+| Version | 1.12 — 30 décembre 2026 |
 | Langue du code | Identifiants, tables, types et codes d'erreur en anglais ; textes d'interface en cinq langues (§15). |
 
 **Journal des modifications.**
@@ -28,6 +28,7 @@
 | 1.9 | 29 décembre 2026 (vocabulaire, ADR-474) | « Prestataire » devient « partenaire » (rôle `OPERATOR`). Aucune règle ne change ; les identifiants techniques et « prestataire de paiement » restent. |
 | 1.10 | 29 décembre 2026 (mission RE, écrit avant le code) | Correction et annulation d'une recharge en espèces, à deux personnes (§3.2, §3.4, §5.3, §5.4, §5.6, §6.3, §8.5, §11.2, §12.3, §13.5, §18.3, §18.5 ; ADR-471, ADR-475), notification et alerte dans l'application (§13.5 ; ADR-476). |
 | 1.11 | 30 décembre 2026 (mission PE, écrit avant le code) | Pertes « Autre » : jamais avant que les autres achats d'une caisse en manque aient une issue, demande groupée, annulation à deux quand l'argent arrive (§3.4, §5.3, §5.4, §8.5, §11.3, §12.1, §13.5 ; ADR-427, ADR-477). |
+| 1.12 | 30 décembre 2026 (décisions du porteur avant la mission VQ) | Versement quotidien : ordre de paiement, choix du mode avant `LIVE`, jours fermés, versement final validé par une personne (§18.5 ; ADR-479). À coder. |
 
 ## 0. Comment utiliser ce document
 
@@ -2058,9 +2059,11 @@ Décisions du porteur du 22/12/2026 (ADR-456 à 470), confirmées le 29/12/2026.
   - la plateforme verse au partenaire, avec un justificatif par commerçant ; le système calcule et prépare, personne ne saisit de montant ;
   - base par commerçant, le lendemain : ventes enregistrées du jour (fuseau de l'événement), moins annulations, commissions et taxes prévues et droit de place restant dû ; une vente hors ligne compte le jour de sa remontée, un montant en `S-ATTENTE` ne compte pas ;
   - 10 % de cette base sont gardés jusqu'au versement final ; les droits de l'organisateur et du partenaire ne sont versés qu'à la clôture ;
-  - un versement NE DOIT PAS dépasser l'argent réellement arrivé en banque ; le reste passe au lendemain ;
+  - un versement NE DOIT PAS dépasser l'argent réellement arrivé en banque ; les montants dus depuis le plus longtemps sont payés d'abord, le reste passe au lendemain (ADR-479) ;
   - un droit négatif ne donne aucun versement : il est retenu sur les versements suivants, puis sur la réserve ;
-  - deux personnes de la plateforme valident chaque versement (ADR-466) et le résultat reste à deux (ADR-397) ;
+  - le mode se choisit avant la mise en `LIVE` et ne change plus ensuite (ADR-479) ;
+  - un jour où les banques sont fermées, le versement est préparé quand même, un par jour de ventes, et viré au jour ouvré suivant (ADR-479) ;
+  - deux personnes de la plateforme valident chaque versement quotidien (ADR-466) ; une seule valide le versement final, comme le versement unique (§11.4, ADR-413, ADR-479, OP-N378) ; le résultat reste à deux (ADR-397) ;
   - le versement final verse les droits totaux moins ce qui a déjà été versé.
 - Le droit de place est par défaut payé d'avance hors système ; l'organisateur le marque payé, sinon la participation du commerçant n'est pas activée (remplace le défaut `DEDUCT_OR_DEBT` de §12.1, ADR-40).
 - Entrée d'un commerçant : invitation par l'organisateur ; le commerçant saisit identité, activité et mode de paiement ; l'organisateur valide ; une pièce d'identité est vérifiée par l'organisateur ou le partenaire avant le premier versement, avec trace.

@@ -3005,8 +3005,10 @@ captures). Questions de l'audit encore ouvertes : Q-C (sortie de liste noire), Q
 > À livrer avant le pilote. Règles d'argent acceptées par le porteur le 29/12/2026 (ADR-473).
 >
 > **Hérité de la mission PE (décision du porteur du 30/12/2026, ADR-478, sécurité)** : la base relit la demande approuvée, les deux personnes et leurs rôles pour une perte simple « Autre » (`record_other_payment_loss`), comme pour la perte groupée (OP-N470).
+>
+> **Décisions du porteur du 30/12/2026 (ADR-479)** : mode choisi avant `LIVE` ; montants les plus anciens payés d'abord ; un versement par jour de ventes, viré au jour ouvré suivant ; droit de place dû retenu en entier dès le début ; versement final validé par **une seule** personne (écart de sécurité consigné, OP-N378, test de borne à écrire ici). VQ reprend aussi OP-N467 (numéros du terminal dans les routes de caisse, avant le pilote) et OP-N469 (argent « Autre » arrivé après `RECONCILING`).
 
-- [ ] /spec-kitty.specify Versement quotidien au choix de l'organisateur, réserve de 10 %, versement final à la clôture (SPEC §11.4, §18.5 ; ADR-472, ADR-473 ; OP-N440) ; relecture en base de l'approbation d'une perte simple « Autre » (SPEC §11.3 ; ADR-478 ; OP-N470)
+- [ ] /spec-kitty.specify Versement quotidien au choix de l'organisateur, réserve de 10 %, versement final à la clôture (SPEC §11.4, §18.5 ; ADR-472, ADR-473 ; OP-N440) ; relecture en base de l'approbation d'une perte simple « Autre » (SPEC §11.3 ; ADR-478 ; OP-N470) ; numéros du terminal enregistrés par les routes de caisse (OP-N467) ; voie tracée pour l'argent « Autre » arrivé après `RECONCILING` (OP-N469) ; décisions d'ADR-479
 - [ ] /spec-kitty.plan Réécrire SPEC §11.4 avant le code ; étendre `payout` et sa garde (ADR-448) sans ouvrir de versement sans ordre ; compensation après versement (ADR-444) ; relecture par une personne
 - [ ] /spec-kitty.tasks
 - [ ] spec-kitty next --agent claude --mission [slug réel]
