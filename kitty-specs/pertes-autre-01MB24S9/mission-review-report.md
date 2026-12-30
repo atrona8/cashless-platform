@@ -5,7 +5,7 @@
 **Base** : `04edb15a9` ; **consolidation** : `c0f1bd388` ; **dans `main`** : `eb4cea9f9` (PR #94)
 **Relecteur** : l'agent qui orchestre les missions. Ce n'est pas une relecture indépendante ; celle d'une personne a été confirmée par le
 porteur le 30/12/2026 (`docs/passation-PE/relecture-humaine.md`).
-**Verdict** : **PASS WITH NOTES**. Aucun constat bloquant, aucun écart de sécurité non consigné.
+**Verdict** : **PASS WITH NOTES**. Aucun constat bloquant, aucun écart de sécurité non consigné, une mesure de durée à reprendre (NOTE-4).
 
 ## Déroulé
 
@@ -46,7 +46,7 @@ parcours de bout en bout, dans la CI ci-dessus. Pas de matrice de tickets : la s
 | FR-013 | WP04 | `other-loss-journey.spec.ts` ; `group-loss.spec.ts` | PARTIELLE : NOTE-2 |
 | FR-014 | WP05 | `other-payment-losses.test.tsx` ; `losses-list.spec.ts` ; `gaps.spec.ts` | SUFFISANTE, sans navigateur |
 | NFR-001 | WP04 | `loss-concurrency.spec.ts` | PARTIELLE : NOTE-3 |
-| NFR-002 | WP04 | `loss-concurrency.spec.ts` | SUFFISANTE : p95 en CI, demande 104 ms, validation 217 ms |
+| NFR-002 | WP04 | `loss-concurrency.spec.ts` | PARTIELLE : NOTE-4 ; p95 en CI de `main`, demande 104 ms, validation 217 ms |
 | NFR-003 | WP05 | `i18n-translations.test.ts` | SUFFISANTE |
 
 Contraintes C-001 à C-006 : tenues. La liste fermée des annulations ne s'ouvre qu'à un `ADJUSTMENT` désigné par une preuve de la même
@@ -62,6 +62,13 @@ transaction, à l'insertion comme au `COMMIT`.
   mal formé (`422`) ou un rôle refusé (`403`) est écarté avant la trace : aucune ligne `OTHER_PAYMENT_LOSS_REFUSED`.
 - **NOTE-3, concurrence.** Au moins 50 réponses en trois vagues, pas 50 demandes au même instant. Les verrous sont prouvés à part, à deux
   connexions.
+- **NOTE-4, lenteur passagère à 500 achats** (vue le 30/12/2026 en CI de la PR #95, exécution 52727149115, suites jouées une à une).
+  Les deux premiers tours après la création des 500 achats prennent 1,13 à 1,18 s, au-delà de la seconde de NFR-002 ; les 18 suivants,
+  21 à 24 ms par demande et environ 70 ms par validation. Deux autres exécutions n'ont rien montré (19 et 29 ms). *Cause probable, non
+  prouvée* : mauvais plan de requête tant que les statistiques de la base ne sont pas à jour ; suspect,
+  `cash_session_other_totals` (antérieure à PE), dont la jointure porte un `OR`. *Effet* : une attente d'environ 1 s, aucun effet sur
+  l'argent ; le test rougit par moments. *À faire* : reproduire, lire le plan, corriger par une migration si la cause est confirmée ;
+  ne pas relever le seuil.
 
 ## Écarts de sécurité ouverts
 
