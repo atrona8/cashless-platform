@@ -46,6 +46,7 @@ finish_other_payment_loss_cancellation(p_cancellation uuid, p_reversal_tx uuid) 
 Exécution d'une perte groupée : verrou de la session → état relu et comparé → `ADJUSTMENT` (clé `other-payment-group-loss:<demande>`) →
 `record_other_payment_group_loss`.
 Annulation : verrou de la session → `begin` → `REVERSAL`, source `BACKOFFICE` (clé `other-payment-loss-cancellation:<id>`) → `finish`.
+`begin` relit le statut de l'événement sous verrou partagé : `LIVE` ou `RECONCILING`, sinon `CL004`.
 La perte simple prend aussi le verrou de la session avant d'écrire.
 
 ## 4. Contrat, API, écran

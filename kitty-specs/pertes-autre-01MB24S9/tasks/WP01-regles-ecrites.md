@@ -61,7 +61,7 @@ LC_ALL=C LANG=C spec-kitty agent action implement WP01 --agent claude --mission 
 
 - Ligne de version, puis §3.4 (deux actions, leurs rôles, leurs bornes), §5.3 et §5.4 (annulation d'une perte « Autre », seule ouverture de la
   liste fermée ; un `ADJUSTMENT` groupé), §8.5 (l'échéance de la photo tombe à l'annulation), §11.3 (règle complète, formule, exemple
-  chiffré du plan), §12.1 (statuts `LIVE`, `RECONCILING`, `SETTLING`), §13.5 (durée de la photo).
+  chiffré du plan), §12.1 (annulation en `LIVE` et `RECONCILING` seulement), §13.5 (durée de la photo).
 - Retire « À coder par la mission PE » d'ADR-427 en §11.3 et réécris la phrase d'ADR-420 sur l'argent arrivé après une perte.
 
 ## Sous-tâche T002 : ADR-477
@@ -73,8 +73,7 @@ LC_ALL=C LANG=C spec-kitty agent action implement WP01 --agent claude --mission 
 ## Sous-tâche T003 : Points ouverts
 
 - OP-N384 et OP-N386 : « réglé par PE, à lever à la fusion ». Nouveaux points à partir d'OP-N468 : un achat dont le payeur a déjà tout supporté
-  à la fermeture reste dans la liste des écarts ; une perte écrite après le versement unique (vérifie `0162` et ADR-444 : si rien ne la
-  compense, dis-le).
+  à la fermeture reste dans la liste des écarts.
 
 ## Definition of Done
 

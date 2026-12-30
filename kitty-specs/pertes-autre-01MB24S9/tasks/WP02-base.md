@@ -86,7 +86,7 @@ LC_ALL=C LANG=C spec-kitty agent action implement WP02 --agent claude --mission 
 - Perte groupée : montant plus petit ou plus grand que le reste ; achat oublié, en trop, d'un autre moyen, d'une autre session ; un seul
   achat ; reste nul ; demande non approuvée, d'une autre action, d'une autre cible, même personne, personne au rôle retiré, d'un autre organisateur.
 - Annulation : directe sans preuve ; preuve laissée ouverte au `COMMIT` ; seconde annulation ; d'un `ADJUSTMENT` d'anomalie ou de
-  compensation ; d'une annulation ; grand livre `LOCKED` ; autre partenaire ; perte écrite avant `0168`.
+  compensation ; d'une annulation ; événement `CLOSING`, `SETTLING`, `CLOSED` ; grand livre `LOCKED` ; autre partenaire ; perte écrite avant `0168`.
 
 ## Sous-tâche T005 : Règle et perte groupée
 

@@ -88,8 +88,7 @@ LC_ALL=C LANG=C spec-kitty agent action implement WP04 --agent claude --mission 
 
 ## Sous-tâche T014 : Annulation
 
-- `interfaces.md` §3. `status-matrix.ts` : `REVERSAL` d'une perte, source `BACKOFFICE`, admis en `LIVE`, `RECONCILING` et `SETTLING`, refusé en
-  `CLOSING` ; aucun autre `REVERSAL` élargi.
+- `interfaces.md` §3. `status-matrix.ts` : `REVERSAL` d'une perte, source `BACKOFFICE`, admis en `LIVE` et `RECONCILING` seulement ; aucun autre `REVERSAL` élargi.
 
 ## Sous-tâche T015 : Listes et trace
 

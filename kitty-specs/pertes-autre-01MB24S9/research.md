@@ -9,7 +9,8 @@
 | Ligne immuable | `other_payment_immutable` n'admet que `loss_tx_id` nul → rempli | À ouvrir au retour à nul, sous preuve |
 | Annulation | `manual_transaction_reversal_guard` refuse tout `ADJUSTMENT` ; `manual_transaction_reversal_commit` tient la liste fermée | Deux portes à ouvrir, à la seule perte prouvée |
 | Écriture manuelle | `manual_transaction_guard` accepte un `ADJUSTMENT` désigné par `loss_tx_id` | Marche pour une perte groupée |
-| Statuts | `REVERSAL` en `RECONCILING` : synchronisations seulement ; en `SETTLING` : jamais | Règle propre à l'annulation d'une perte |
+| Statuts | `REVERSAL` en `RECONCILING` : synchronisations seulement ; en `SETTLING` : jamais | Règle propre à l'annulation d'une perte, en `RECONCILING` |
+| Règlement | `SETTLING` exige `A-TRANSIT` à 0 (`DESK_DEBT_OPEN`) et n'admet pas `CASH_DEPOSIT` | Ni perte (rien en transit) ni annulation en `SETTLING` |
 | Photo | `purge_after` posé par la perte ; effacement réservé par `receipt_upload.claimed_at` | L'annulation retire l'échéance si l'effacement n'est pas réservé |
 | Caisse | Après la fermeture, un achat « Autre » ne s'annule plus (`CL029`) | L'attendu est stable |
 

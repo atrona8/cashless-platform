@@ -41,7 +41,7 @@ Pas de charte dans le dépôt. Règles appliquées : `CLAUDE.md` et SPEC §0.3.
 | P5 | Le reste imputable compte chaque écriture de perte une fois, et seulement celles en vigueur | Une perte groupée comptée par achat fausserait le plafond |
 | P6 | Verrou de la session pris **en premier** : exclusif pour une perte ou une annulation, partagé pour un rapprochement | FR-011 ; deux imports de relevés ne s'attendent pas |
 | P7 | Annulation : preuve ouverte, `REVERSAL` par le moteur, puis clôture de la preuve qui libère les achats ; jugée au `COMMIT` | Même forme que la correction d'une recharge (`0165`) |
-| P8 | L'annulation est admise dans les statuts où une perte l'est : `LIVE`, `RECONCILING`, `SETTLING` | Aucune fenêtre nouvelle |
+| P8 | L'annulation n'est admise qu'en `LIVE` et `RECONCILING`, dans l'API et dans la base | En `SETTLING`, `A-TRANSIT` doit rester à 0 et aucun dépôt n'est admis : l'événement resterait bloqué |
 | P9 | Liste des achats et montant figés dans la charge, recomparés à la validation | FR-005 ; un écart fait passer la demande `FAILED` |
 | P10 | Aucun montant saisi pour une perte groupée ou une annulation | FR-004 |
 | P11 | La liste des écarts dit la voie possible de chaque achat (`SINGLE`, `GROUP`, `NONE`) | L'écran n'essaie pas une demande refusée d'avance |

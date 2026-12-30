@@ -69,7 +69,7 @@ L'argent d'un achat passé en perte arrive enfin sur le relevé. Deux personnes 
 2. **Given** une perte groupée, **When** l'argent d'un seul de ses achats arrive, **Then** la perte entière s'annule, l'achat payé se rapproche, et une nouvelle perte est possible sur le reste.
 3. **Given** une perte déjà annulée, **When** une seconde annulation est demandée, **Then** elle est refusée.
 4. **Given** le rôle applicatif de la base, **When** il annule une perte sans la preuve enregistrée des deux personnes, **Then** la base refuse.
-5. **Given** un grand livre verrouillé, **When** l'annulation est demandée, **Then** elle est refusée, sans rien écrire.
+5. **Given** un événement en clôture, en règlement ou clos, **When** l'annulation est demandée ou validée, **Then** elle est refusée, sans rien écrire.
 
 ### Edge Cases
 
@@ -139,7 +139,7 @@ L'argent d'un achat passé en perte arrive enfin sur le relevé. Deux personnes 
 
 - Les rôles, la reconnexion et la durée d'une demande sont ceux de la perte actuelle.
 - Une perte peut encore être plus petite que l'achat, comme aujourd'hui, dans une perte simple.
-- Tant que le grand livre accepte une perte, il accepte son annulation ; ensuite, les deux sont refusées.
+- Une perte ou son annulation se fait pendant l'événement ou son rapprochement (`LIVE`, `RECONCILING`). Au règlement, l'argent en transit doit être à zéro et plus aucun dépôt n'est admis : une annulation y rouvrirait une dette que rien ne solderait.
 
 ## Out of Scope
 
