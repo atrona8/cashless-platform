@@ -1,4 +1,16 @@
 {
+  "acceptance_history": [
+    {
+      "acceptance_mode": "pr",
+      "accepted_at": "2026-12-30T00:02:21.399161+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "5d9e786eda6fe7e78653a7cdee6fd093bdb6e7d1"
+    }
+  ],
+  "acceptance_mode": "pr",
+  "accepted_at": "2026-12-30T00:02:21.399161+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "5d9e786eda6fe7e78653a7cdee6fd093bdb6e7d1",
   "coordination_branch": "kitty/mission-annulation-recharge-especes-01MB1AQJ",
   "created_at": "2026-12-29T16:39:28.142862+00:00",
   "flattened": false,
