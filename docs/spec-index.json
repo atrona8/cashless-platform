@@ -3587,7 +3587,7 @@
   {
     "mission": "pertes-autre-01MB24S9",
     "titre_cas_usage": "Passer en perte un paiement « Autre », ou annuler la perte (mission PE)",
-    "statut": "planifiée (plan finalisé le 30/12/2026, 6 lots)",
+    "statut": "en cours (6 lots approuvés le 30/12/2026, pas encore consolidée)",
     "user_stories": [
       {
         "titre": "Ne jamais payer deux fois le même manque",
@@ -3607,7 +3607,7 @@
       "Annulation de perte",
       "Reste imputable"
     ],
-    "resultat_mesurable": "dans 100 % des ordres d'événements testés (rapprochement, perte, annulation), le payeur supporte exactement l'argent jamais arrivé, ni plus, ni moins, une fois tous les achats soldés.",
+    "resultat_mesurable": "dans 100 % des ordres d'événements testés (rapprochement, perte, annulation), le payeur supporte exactement l'argent jamais arrivé, ni plus, ni moins, une fois tous les achats soldés. Limite : l'argent arrivé ne dépasse pas le total déclaré (OP-N471).",
     "hypotheses": [
       "Les rôles, la reconnexion et la durée d'une demande sont ceux de la perte actuelle.",
       "Une perte peut encore être plus petite que l'achat, comme aujourd'hui, dans une perte simple.",

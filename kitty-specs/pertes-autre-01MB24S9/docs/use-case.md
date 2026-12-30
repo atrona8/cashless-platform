@@ -15,5 +15,5 @@ Sources : [`use-case.excalidraw`](diagrams/use-case.excalidraw), [`use-case.svg`
 Contribue à : `docs/02-use-case-diagram.md`, domaine « Argent réel : PSP, caisses, rapprochements, versements »
 
 ## Nécessaire pour cette mission ? Oui : deux gestes nouveaux au back-office.
-## Complet ? Oui, au plan ; à relire après le code.
+## Complet ? Oui, relu après le code, sans changement.
 ## Validé par : en attente du porteur

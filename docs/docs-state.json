@@ -291,10 +291,10 @@
       "spec_index_a_jour": true
     },
     "pertes-autre-01MB24S9": {
-      "statut": "plan finalisé le 30/12/2026, 6 lots",
-      "verifie_le": "2026-12-30T00:30:00Z",
+      "statut": "6 lots approuvés le 30/12/2026, pas encore consolidée",
+      "verifie_le": "2026-12-30T03:40:00Z",
       "addendum_plan_applique": true,
-      "addendum_review_applique": false,
+      "addendum_review_applique": true,
       "spec_index_a_jour": true
     }
   },

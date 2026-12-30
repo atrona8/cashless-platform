@@ -12,5 +12,5 @@ Les étapes 4 et 5 forment une seule transaction, l'étape 9 aussi. Un achat rap
 Voir `docs/05-sequence-diagrams.md` : « Clôture d'un événement (§12.1) » (l'annulation n'est plus admise au règlement).
 
 ## Nécessaire pour cette mission ? Oui.
-## Complet ? Oui, au plan. Les refus ne sont pas dessinés.
+## Complet ? Oui, relu après le code, sans changement. Les refus ne sont pas dessinés.
 ## Validé par : en attente du porteur
