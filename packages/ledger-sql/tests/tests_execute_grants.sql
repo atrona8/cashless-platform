@@ -273,7 +273,15 @@ SELECT is(pg_temp.fns('cashless_app'), pg_temp.sigs(ARRAY[
   -- 0156 : mission AL, WP13 (post-roles.sql §35, ADR-434) : autorisation des comptes SMS des prestataires
   'operator_sms_choice_open()', 'operator_sms_choice_lock()', 'operator_sms_secret_for_test()',
   -- 0160 : mission AL, WP20 (post-roles.sql §38, ADR-441) : frais d'activation
-  'lock_activation(uuid)', 'activation_pending(uuid)', 'settle_activation(uuid,uuid[])'
+  'lock_activation(uuid)', 'activation_pending(uuid)', 'settle_activation(uuid,uuid[])',
+  -- 0165 : mission RE, WP02 (post-roles.sql §41, ADR-475) : correction d'une recharge en espèces
+  'begin_cash_topup_correction(uuid,bigint,text,uuid,uuid,uuid,uuid,text,text)',
+  'finish_cash_topup_correction(uuid,uuid,uuid)',
+  -- 0166 : mission RE, WP06 (post-roles.sql §42, ADR-475) : mise en file du message au festivalier
+  'enqueue_cash_correction_message(uuid)',
+  -- 0167 : mission RE, WP06 (§43, ADR-476) : liste et jetons du festivalier
+  'customer_notification_mark_read(uuid,uuid)', 'register_customer_push_token(uuid,text,text,text)',
+  'delete_customer_push_token(uuid,text)'
 ]::text[]::regprocedure[]),
   'cashless_app : liste exacte des fonctions exécutables');
 SELECT ok(NOT has_function_privilege('cashless_app', f, 'EXECUTE'),
@@ -390,7 +398,18 @@ SELECT ok(NOT has_function_privilege('cashless_app', f, 'EXECUTE'),
                     -- mission AL, WP15 (§37) : coupure (cashless_maint) et ses fonctions internes
                     'ops_terminate_long_transactions()', 'long_transaction_cut_roles()',
                     'long_transaction_candidates()',
-                    'cut_long_transaction(integer,timestamptz,timestamptz)']) f;
+                    'cut_long_transaction(integer,timestamptz,timestamptz)',
+                    -- mission RE, WP02 (0165) : internes et fonctions de déclencheur
+                    'cash_topup_shape(uuid,uuid)', 'cash_topup_correction_append_only()',
+                    'cash_topup_correction_commit()', 'cash_topup_pending_credit(uuid)',
+                    'wallet_month_cancelled_topups(uuid,timestamptz)',
+                    'row_of_current_transaction(xid)',
+                    -- mission RE, WP06 (0166) : prise, fin d'envoi et déclencheur
+                    'ops_claim_customer_messages(text,integer)',
+                    'ops_finish_customer_message(uuid,text,text,text)',
+                    'customer_message_on_identity_delete()',
+                    'ops_claim_customer_pushes(text,integer)',
+                    'ops_finish_customer_push(uuid,text,text,text)']) f;
 SELECT is(pg_temp.fns('cashless_platform'), pg_temp.sigs(ARRAY[
   'decide_approval_request(uuid,uuid,boolean,text)', 'platform_session()',
   -- mission 11b, WP01 (0101, post-roles.sql §15) : écriture des modèles de téléphone, rôle de plateforme seul
@@ -491,9 +510,13 @@ SELECT is(pg_temp.fns('cashless_maint'), pg_temp.sigs(ARRAY[
   || 'd''autre');
 -- Mission 14m, WP02 (post-roles.sql §22, ADR-335) : processus notifier. Liste figée : exactement deux fonctions.
 SELECT is(pg_temp.fns('cashless_notifier'), pg_temp.sigs(ARRAY[
-  'ops_claim_deliveries(text,integer)', 'ops_finish_delivery(uuid,text,text)'
+  'ops_claim_deliveries(text,integer)', 'ops_finish_delivery(uuid,text,text)',
+  -- 0166 : mission RE, WP06 (§42) : messages aux festivaliers
+  'ops_claim_customer_messages(text,integer)', 'ops_finish_customer_message(uuid,text,text,text)',
+  -- 0167 : alertes des téléphones
+  'ops_claim_customer_pushes(text,integer)', 'ops_finish_customer_push(uuid,text,text,text)'
 ]::text[]::regprocedure[]),
-  'cashless_notifier : liste exacte (ops_claim_deliveries et ops_finish_delivery, mission 14m WP02)');
+  'cashless_notifier : liste exacte (livraisons du personnel et messages aux festivaliers)');
 -- Passerelle locale (WP09, post-roles.sql §9d et §9e). Listes figées, nommées, jamais ALL.
 SELECT is(pg_temp.fns('cashless_edge'), pg_temp.sigs(ARRAY[
   'identify_edge_gateway(bytea)', 'touch_edge_gateway(uuid)', 'get_current_edge_handover(uuid)',

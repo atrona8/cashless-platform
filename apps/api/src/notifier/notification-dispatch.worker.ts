@@ -22,15 +22,13 @@ import {
 } from '../operator-settings/mail/smtp-host-guard';
 import {
   PLATFORM_SMS_SENDER,
-  SMS_PROVIDERS,
   SMS_SENDER,
   type PlatformSmsSender,
-  type SmsFailureCode,
-  type SmsProvider,
   type SmsSender,
 } from '../operator-settings/sms/sms-sender.port';
 import { SmsVault } from '../operator-settings/sms/sms-vault';
 import { SmtpVault } from '../operator-settings/smtp-vault';
+import { deliverSms, type SmsPorts } from './sms-delivery';
 import { WorkerRegistry, type ProcessWorker } from '../processes/worker';
 import {
   DeliveriesRepository,
@@ -53,14 +51,6 @@ const MAIL_CODES: Record<FailureCode, DeliveryFailureCode> = {
   TLS_REQUIRED: 'SMTP_ERROR',
   TIMEOUT: 'TIMEOUT',
   ADDRESS_REFUSED: 'REJECTED',
-};
-
-const SMS_CODES: Record<SmsFailureCode, DeliveryFailureCode> = {
-  AUTH_FAILED: 'SMS_ERROR',
-  CONNECTION_FAILED: 'SMS_ERROR',
-  TIMEOUT: 'TIMEOUT',
-  SENDER_REFUSED: 'REJECTED',
-  RECIPIENT_REFUSED: 'REJECTED',
 };
 
 @Injectable()
@@ -87,6 +77,10 @@ export class NotificationDispatchWorker implements ProcessWorker, OnModuleInit {
 
   onModuleInit(): void {
     this.moduleRef.get(WorkerRegistry, { strict: false }).register(this);
+  }
+
+  private get smsPorts(): SmsPorts {
+    return { vault: this.smsVault, sms: this.sms, platformSms: this.platformSms };
   }
 
   /** Un passage ; rend le nombre de livraisons prises (le registre repasse tant qu'il y en a). */
@@ -181,37 +175,12 @@ export class NotificationDispatchWorker implements ProcessWorker, OnModuleInit {
   }
 
   private async sendSms(job: DeliveryJob): Promise<Outcome> {
-    const account = job.sms_account;
     if (job.recipient_phone === null) return { status: 'SKIPPED', code: 'NO_RECIPIENT' };
-    // Aucun compte du prestataire utilisable : compte de la plateforme (ADR-288, ADR-434). Un compte du
-    // prestataire en panne ne bascule jamais ici : il est rendu par la base et tenu pour le sien.
-    if (account === null) {
-      const sent = await this.platformSms.send({
-        to: job.recipient_phone,
-        text: buildMessage(job, this.base).sms,
-      });
-      return sent.ok ? { status: 'SENT' } : { status: 'FAILED', code: SMS_CODES[sent.code] };
-    }
-    if (!(SMS_PROVIDERS as readonly string[]).includes(account.provider))
-      return { status: 'FAILED', code: 'NOT_CONFIGURED' };
-    let secret: Buffer;
-    try {
-      secret = this.smsVault.openSmsSecret(job.operator_id, account.secret_sealed);
-    } catch {
-      return { status: 'FAILED', code: 'SECRET_UNAVAILABLE' };
-    }
-    const message = buildMessage(job, this.base);
-    try {
-      const result = await this.sms.send({
-        provider: account.provider as SmsProvider,
-        senderId: account.sender_id,
-        secret,
-        to: job.recipient_phone,
-        text: message.sms,
-      });
-      return result.ok ? { status: 'SENT' } : { status: 'FAILED', code: SMS_CODES[result.code] };
-    } finally {
-      secret.fill(0);
-    }
+    return deliverSms(this.smsPorts, {
+      operatorId: job.operator_id,
+      account: job.sms_account,
+      to: job.recipient_phone,
+      text: buildMessage(job, this.base).sms,
+    });
   }
 }

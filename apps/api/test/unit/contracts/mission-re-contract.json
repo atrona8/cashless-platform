@@ -1,0 +1,46 @@
+{
+  "main": "b9e93bfa5",
+  "added": [
+    ["paths", "/topups/desk/{transaction_id}/correction"],
+    ["paths", "/events/{event_id}/cash-topup-corrections"],
+    ["paths", "/me/notifications"],
+    ["paths", "/me/notifications/unread-count"],
+    ["paths", "/me/notifications/{notification_id}/read"],
+    ["paths", "/me/push-tokens/{installation_id}"],
+    ["components", "schemas", "DeskTopupCorrectionRequest"],
+    ["components", "schemas", "CashTopupCorrectionReason"],
+    ["components", "schemas", "DeskTopupCorrectionResult"],
+    ["components", "schemas", "CashTopupCorrection"],
+    ["components", "schemas", "CashTopupCorrectionPage"],
+    ["components", "schemas", "WalletMovement", "properties", "corrects_id"],
+    ["components", "schemas", "CustomerNotification"],
+    ["components", "schemas", "CustomerNotificationPage"],
+    ["components", "schemas", "CustomerNotificationUnreadCount"],
+    ["components", "schemas", "PushTokenRegistration"]
+  ],
+  "restored": [
+    {
+      "path": ["paths", "/approval-tokens", "post", "description"],
+      "main": "Le valideur (`SUPERVISOR` de l'événement du terminal seul, jamais un `ORGANIZER_ADMIN` : OP-N336) saisit\nson identifiant et son code personnel sur le terminal. L'API compte l'essai en base, fait vérifier le code par\nle serveur d'identité (royaume `cashless-terminal`, client d'approbation) et rend le jeton signé par celui-ci : 5 min,\nusage unique, audience d'approbation. Le terminal calcule `act_hash` (SHA-256 de la requête canonique JCS :\nméthode, chemin, corps, sans le jeton) ; l'API **enregistre en base à l'émission** `act` (= `operation_id`) et\n`act_hash` dans `approval_token_grant` ; elles ne sont pas des revendications signées (écart consigné :\nADR-362, OP-N335). Le jeton ne sert qu'à\nl'opération annoncée, une fois, dans les 5 min, et n'est jamais celui de la personne connectée.\nRefus : `403 APPROVAL_INVALID`, même corps pour un PIN faux, un valideur bloqué, sans droit, égal à la personne\nconnectée ou une opération hors de la liste fermée (`releaseMedia`, `reversePayment`, `unlockVendor`,\n`unlockCashier`, `createDeskTopup`). Le PIN et le jeton ne sont jamais journalisés ni conservés par l'idempotence.\n",
+      "re": "18300c6f7916f4b67372cdfc262bb90358b5132e305b246e9ec62119e8f7a570"
+    },
+    {
+      "path": [
+        "components",
+        "schemas",
+        "ApprovalTokenCreate",
+        "properties",
+        "operation_id",
+        "enum"
+      ],
+      "main": [
+        "releaseMedia",
+        "reversePayment",
+        "unlockVendor",
+        "unlockCashier",
+        "createDeskTopup"
+      ],
+      "re": "2b5a59712b53906ad938d2a9ababa824e9ebe0c1f3bb2695ae805d7cd24b79d6"
+    }
+  ]
+}

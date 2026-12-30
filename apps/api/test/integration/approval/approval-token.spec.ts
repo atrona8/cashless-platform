@@ -177,7 +177,8 @@ describe('createApprovalToken', () => {
       (await db.query('SELECT t::text AS t FROM api_idempotency t')).rows.map((r) => r.t).join(''),
     );
     expect(dump).not.toContain(first.body.approval_token);
-    expect(dump).not.toContain(PIN);
+    // Sans les fractions de seconde des horodatages : elles peuvent valoir le PIN par hasard.
+    expect(dump.replace(/(:\d{2})\.\d{1,6}(?=\+)/g, '$1')).not.toContain(PIN);
     const replay = await post(form(sup.userId), { key });
     expect(replay.status).toBe(409);
     expect(replay.text).not.toContain(first.body.approval_token);

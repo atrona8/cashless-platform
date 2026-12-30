@@ -15,6 +15,8 @@ export const APPROVAL_OPERATIONS = [
   'unlockVendor',
   'unlockCashier',
   'createDeskTopup',
+  // Mission RE : correction d'une recharge en espèces, jeton toujours exigé (ADR-475, SPEC §3.4).
+  'correctDeskTopup',
 ] as const;
 export type ApprovalOperation = (typeof APPROVAL_OPERATIONS)[number];
 

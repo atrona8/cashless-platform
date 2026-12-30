@@ -669,6 +669,12 @@ export const BFF_OPERATIONS = {
     enumParams: { method: ['WAVE', 'ORANGE_MONEY', 'CARD'] },
   },
   // --- Mission 14m : dix-sept opérations du personnel ajoutées au contrat (ADR-332) ; les deux `DEVICE` n'y entrent pas ---
+  // Mission RE (FR-018) : liste des corrections de recharges en espèces.
+  listCashTopupCorrections: get(
+    '/events/{event_id}/cash-topup-corrections',
+    ['event_id'],
+    ['cashier_id', 'supervisor_id', 'from', 'to', ...PAGE],
+  ),
   listEventSaleReversalRequests: get(
     '/events/{event_id}/sale-reversal-requests',
     ['event_id'],

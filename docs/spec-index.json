@@ -3493,5 +3493,95 @@
       "Couverture : 0 ligne « à faire » de `revalidation.md` sans test ou sans texte corrigé à la fin de la mission."
     ],
     "source": "kitty-specs/alignement-spec-01MAR4RK/spec.md"
+  },
+  {
+    "mission": "annulation-recharge-especes-01MB1AQJ",
+    "titre_cas_usage": "Corriger ou annuler une recharge en espèces (mission RE)",
+    "statut": "consolidée le 30/12/2026 (f319cb91e, 8 lots) ; revue PASS WITH NOTES ; pas encore dans main",
+    "user_stories": [
+      {
+        "titre": "Corriger un montant trop grand",
+        "detail": "Le caissier a tapé 100 000 au lieu de 10 000. Le festivalier est encore là. Le caissier relit le bracelet, choisit la recharge, saisit le bon montant ; un superviseur valide sur place."
+      },
+      {
+        "titre": "Annuler entièrement une recharge",
+        "detail": "Le caissier a rechargé le mauvais bracelet, ou n'a finalement pas reçu l'argent."
+      },
+      {
+        "titre": "Empêcher la fraude",
+        "detail": "Ni un caissier seul, ni un superviseur seul ne retire l'argent d'un portefeuille sous le nom d'une correction, et la base refuse toute annulation sans preuve enregistrée. Limite acceptée par le porteur (29/12/2026) : le PIN du superviseur est vérifié hors de la base, donc une API entièrement compromise pourrait fabriquer cette preuve, comme pour toutes les validations sur place."
+      },
+      {
+        "titre": "Prévenir le festivalier",
+        "detail": "Le festivalier qui a un compte reçoit un message WhatsApp ou SMS, et voit l'opération dans son historique."
+      }
+    ],
+    "entites_cles": [
+      "Recharge erronée",
+      "Correction",
+      "Annulation totale",
+      "Notification du festivalier",
+      "Téléphone enregistré"
+    ],
+    "resultat_mesurable": "Une erreur de montant découverte devant le festivalier se corrige en moins d'une minute, superviseur compris.",
+    "hypotheses": [
+      "Le pilote utilise le modèle où la plateforme tient les fonds ; la correction suit la même conversion que la recharge.",
+      "Les autres motifs de refus existants d'une recharge (devise, mode du terminal, droits) s'appliquent.",
+      "L'application du terminal et celle du festivalier sont développées par d'autres équipes : la mission livre le serveur, le contrat et une note à ces équipes.",
+      "L'envoi WhatsApp réel dépend d'un modèle de message accepté par Meta ; ce délai ne bloque pas la livraison du reste.",
+      "Le coût des messages suit le compte déjà utilisé pour chaque canal ; à confirmer au plan."
+    ],
+    "contraintes": [
+      "Espèces seulement : l'achat « Autre » reste sans voie de correction et est noté comme point ouvert.",
+      "Aucun ajout au contrat d'API ne casse un terminal ou une application existants ; tout ajout est présenté au porteur avant d'être codé.",
+      "La liste fermée des annulations (ADR-447) ne s'ouvre qu'à la recharge en espèces ; aucun autre type, aucune annulation d'annulation.",
+      "La SPEC (§3.4, §5.3, §6.3, §11.2) est réécrite avant le code.",
+      "Aucun faux canal d'envoi en production ; aucun envoi payant réel sans accord du porteur.",
+      "Les fichiers touchant l'argent et les droits de la base sont relus par une personne avant la fusion.",
+      "Une migration déjà livrée n'est jamais modifiée."
+    ],
+    "cas_limites": [
+      "Même demande reçue deux fois (réseau coupé) : une seule écriture, même réponse.",
+      "Vente concurrente pendant la correction : l'une attend l'autre ; le solde n'est jamais négatif.",
+      "Plafonds : la bonne recharge ne doit pas être refusée parce que la mauvaise, encore présente un instant, compte dans le plafond de solde ou le plafond mensuel.",
+      "Comptage déjà fait : la correction rend le comptage périmé, un nouveau est demandé (ADR-421).",
+      "Fermeture en même temps que la correction : l'une attend l'autre ; jamais de correction sur une session fermée.",
+      "Correction d'une correction : permise, aux mêmes conditions et avec une nouvelle validation.",
+      "Bracelet bloqué, perdu ou remplacé : refus.",
+      "Événement en clôture (`CLOSING`) : annulation totale possible, correction refusée, car aucune recharge n'y est admise.",
+      "Terminal hors ligne, ou passerelle qui détient l'autorité de débit : refus.",
+      "Contestation du festivalier après son départ : hors mission ; l'erreur reste un écart de caisse."
+    ],
+    "fonctionnel": [
+      "Le caissier peut corriger une recharge en espèces en donnant le bon montant, entier, strictement positif et strictement plus petit que l'ancien.",
+      "Une correction écrit la bonne recharge et annule la recharge erronée en une seule opération : tout est écrit, ou rien.",
+      "Le caissier peut annuler en entier une recharge en espèces, sans la remplacer.",
+      "L'annulation est l'inverse exact de la recharge erronée ; frais d'activation, caution, achats et crédits offerts ne sont pas modifiés.",
+      "L'opération est refusée si elle rendait le solde payé négatif ; le refus indique si une correction reste possible, sans jamais donner le théorique de la caisse.",
+      "Un superviseur de l'événement, distinct du caissier, valide sur place chaque opération ; sa validation sert une seule fois et vaut pour cette recharge et ce montant seulement.",
+      "L'opération n'est possible que tant que la session de caisse de la recharge est ouverte, au même terminal, par le caissier de cette session.",
+      "Le bracelet est relu ; il doit être celui du portefeuille rechargé, et actif.",
+      "L'opération n'existe qu'en ligne, au central.",
+      "Une recharge ne s'annule qu'une fois ; la même demande rejouée rend la même réponse sans rien écrire.",
+      "La base refuse par elle-même toute annulation d'une recharge en espèces qui ne respecte pas FR-004, FR-006, FR-007 et FR-010, quelle que soit la voie d'écriture.",
+      "La recharge annulée ne compte plus dans le plafond mensuel du portefeuille, l'assiette des frais du partenaire, les totaux de recharges des écrans, ni les relevés de recharges nettes.",
+      "Un comptage antérieur à l'opération est périmé ; la caisse ne se ferme pas sans nouveau comptage.",
+      "Le festivalier dont le portefeuille a un compte au téléphone vérifié reçoit un seul message, par WhatsApp ou à défaut par SMS, renvoyé si l'issue de l'envoi est inconnue (doublon rare accepté) ; un échec d'envoi n'annule jamais l'opération.",
+      "Le message ne contient ni solde, ni nom, ni lien ; il porte l'événement, l'ancien montant et le nouveau, ou « annulée ».",
+      "L'historique du festivalier montre la recharge erronée, son annulation et la bonne recharge, liées entre elles.",
+      "Chaque opération est tracée au journal d'audit : caissier, superviseur, terminal, session, ancienne et nouvelle recharge, montants, motif ; chaque refus d'un superviseur aussi.",
+      "Un superviseur et l'administrateur de l'organisateur peuvent voir la liste des corrections d'un événement, par caissier et par superviseur.",
+      "Le caissier choisit un motif dans une liste fermée : montant mal saisi, mauvais bracelet, argent non reçu.",
+      "Dans tous les cas, le compte rattaché au portefeuille reçoit une notification dans l'application : liste, nombre de non lues, marquage comme lue (porteur, 29/12/2026).",
+      "Une alerte au texte général part aussi vers les téléphones enregistrés du compte ; elle est éteinte tant qu'aucune clé de fournisseur n'est posée (porteur, 29/12/2026)."
+    ],
+    "non_fonctionnel": [
+      "95 % des corrections répondent en moins de 1 seconde, avec 50 terminaux actifs.",
+      "La mission ajoute moins de 5 % au temps médian d'une vente et d'une recharge ordinaire.",
+      "Sous 100 corrections et ventes concurrentes sur un même portefeuille : 0 solde négatif, 0 double annulation, 0 écart au grand livre.",
+      "95 % des messages sont remis au fournisseur d'envoi en moins de 2 minutes ; 5 essais au plus.",
+      "Tout texte nouveau existe dans les cinq langues, sans clé manquante."
+    ],
+    "source": "kitty-specs/annulation-recharge-especes-01MB1AQJ/spec.md"
   }
 ]

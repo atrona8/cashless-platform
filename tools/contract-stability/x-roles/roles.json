@@ -1748,6 +1748,41 @@
       "roles": ["PLATFORM_ADMIN"],
       "source": "kitty-specs/alignement-spec-01MAR4RK/contracts/contract-delta.md:1",
       "note": "Route servie par WP13 (mission AL)"
+    },
+    "listMyNotifications": {
+      "roles": ["CUSTOMER"],
+      "source": "kitty-specs/annulation-recharge-especes-01MB1AQJ/contracts/contract-delta.md:1",
+      "note": "Route servie par WP06 (mission RE)"
+    },
+    "getMyNotificationUnreadCount": {
+      "roles": ["CUSTOMER"],
+      "source": "kitty-specs/annulation-recharge-especes-01MB1AQJ/contracts/contract-delta.md:1",
+      "note": "Route servie par WP06 (mission RE)"
+    },
+    "markMyNotificationRead": {
+      "roles": ["CUSTOMER"],
+      "source": "kitty-specs/annulation-recharge-especes-01MB1AQJ/contracts/contract-delta.md:1",
+      "note": "Route servie par WP06 (mission RE)"
+    },
+    "registerMyPushToken": {
+      "roles": ["CUSTOMER"],
+      "source": "kitty-specs/annulation-recharge-especes-01MB1AQJ/contracts/contract-delta.md:1",
+      "note": "Route servie par WP06 (mission RE)"
+    },
+    "deleteMyPushToken": {
+      "roles": ["CUSTOMER"],
+      "source": "kitty-specs/annulation-recharge-especes-01MB1AQJ/contracts/contract-delta.md:1",
+      "note": "Route servie par WP06 (mission RE)"
+    },
+    "correctDeskTopup": {
+      "roles": ["SUPERVISOR", "CASHIER", "DEVICE"],
+      "source": "kitty-specs/annulation-recharge-especes-01MB1AQJ/contracts/contract-delta.md:1",
+      "note": "Pas encore servie (WP04) ; terminal ET personne, jeton d'un SUPERVISOR en plus"
+    },
+    "listCashTopupCorrections": {
+      "roles": ["ORGANIZER_ADMIN", "SUPERVISOR"],
+      "source": "kitty-specs/annulation-recharge-especes-01MB1AQJ/contracts/contract-delta.md:1",
+      "note": "Pas encore servie (WP07)"
     }
   }
 }

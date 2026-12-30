@@ -282,6 +282,13 @@
       "addendum_plan_applique": true,
       "addendum_review_applique": true,
       "spec_index_a_jour": true
+    },
+    "annulation-recharge-especes-01MB1AQJ": {
+      "statut": "consolidée le 30/12/2026 (f319cb91e, 8 lots) ; revue PASS WITH NOTES ; pas encore dans main",
+      "verifie_le": "2026-12-29T23:17:41Z",
+      "addendum_plan_applique": true,
+      "addendum_review_applique": true,
+      "spec_index_a_jour": true
     }
   },
   "derniere_passe": {

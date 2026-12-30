@@ -27,6 +27,10 @@ import { MISSION_14M_CONTRACT_OPERATIONS } from '../../support/mission-14m-opera
 import { MISSION_14O_OPERATIONS } from '../../support/mission-14o-operations';
 import { MISSION_AL_SERVED_OPERATIONS } from '../../support/mission-al-operations';
 import { MISSION_MU_OPERATIONS } from '../../support/mission-mu-operations';
+import {
+  MISSION_RE_CUSTOMER_OPERATIONS,
+  MISSION_RE_LIST_OPERATIONS,
+} from '../../support/mission-re-operations';
 import { MISSION_RS_OPERATIONS } from '../../support/mission-rs-operations';
 import { MISSION_AU_MERCHANT_ADMINS_OPERATIONS } from '../../support/mission-au-merchant-admins-operations';
 import { MISSION_K_OPERATIONS } from '../../support/mission-k-operations';
@@ -103,6 +107,12 @@ function missionRoutes(): Route[] {
       .filter((method) => !MISSION_RS_OPERATIONS.includes(operations[method]!.operationId!))
       // Mission AL : opérations servies, liste figée ; cas `mission-al.cases.ts`.
       .filter((method) => !MISSION_AL_SERVED_OPERATIONS.includes(operations[method]!.operationId!))
+      // Mission RE, WP06 : routes du festivalier, liste figée ; preuve `customer-app/notifications.spec.ts`.
+      .filter(
+        (method) => !MISSION_RE_CUSTOMER_OPERATIONS.includes(operations[method]!.operationId!),
+      )
+      // Mission RE, WP07 : liste des corrections, liste figée ; cas `mission-re.cases.ts`.
+      .filter((method) => !MISSION_RE_LIST_OPERATIONS.includes(operations[method]!.operationId!))
       // Mission MU : virement PSP, liste figée ; cas `mission-mu.cases.ts`.
       .filter((method) => !MISSION_MU_OPERATIONS.includes(operations[method]!.operationId!))
       // Mission K : 23 opérations (profil), liste figée ; preuves dédiées (`profile.cases.ts`).

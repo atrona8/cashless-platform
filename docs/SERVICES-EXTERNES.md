@@ -236,6 +236,7 @@ les codes du festivalier (place WhatsApp de la chaîne, modèle d'**authentifica
 | `WHATSAPP_VERIFY_TOKEN` | jeton de vérification de l'abonnement (GET) | secret |
 | `WHATSAPP_OTP_TEMPLATE_NAME`, `WHATSAPP_OTP_TEMPLATE_LANG` | modèle du code | langue `fr` par défaut ; **nom exigé** pour le réel (démarrage refusé sinon) |
 | `WHATSAPP_NOTIFY_TEMPLATE_NAME`, `WHATSAPP_NOTIFY_TEMPLATE_LANG` | modèle des notifications | sans nom : livraisons `SKIPPED` (`NOT_CONFIGURED`) |
+| `WHATSAPP_CORRECTION_TEMPLATE_NAME`, `WHATSAPP_CORRECTION_TEMPLATE_LANG` | modèle « correction d'une recharge en espèces » (mission RE) | langue `fr` par défaut ; sans nom : SMS à la place |
 | `WHATSAPP_HTTP_TIMEOUT_MS` | délai d'un appel sortant | 1 000 à 15 000, défaut 5 000 |
 
 - **Envoi** : `POST <base>/<version>/<PHONE_NUMBER_ID>/messages`, `Authorization: Bearer`. Code : modèle d'authentification
@@ -355,6 +356,14 @@ mot de passe. L'API ne s'en sert que pour l'e-mail d'essai (`sendOperatorTestEma
 - **Réauthentification** : `setOperatorEmailSettings` et `sendOperatorTestEmail` exigent un jeton d'accès avec `auth_time`
   de moins de 300 s (`401 REAUTH_REQUIRED` sinon, ADR-321) ; vérification réelle avec le Keycloak de démo : OP-N285.
 
+**Modèle à faire accepter par Meta (mission RE, ADR-475)**, catégorie « utility », nom à reporter dans
+`WHATSAPP_CORRECTION_TEMPLATE_NAME`, trois paramètres nommés `event_name`, `old_amount`, `outcome`. Texte proposé (français,
+seule langue tant qu'OP-N455 est ouvert) :
+
+> « À {{event_name}}, votre recharge en espèces de {{old_amount}} a été {{outcome}}. »
+
+`outcome` vaut « annulée » ou « corrigée à 10 000 FCFA ». Ni solde, ni nom, ni lien, ni numéro. Aucun envoi réel à ce jour.
+
 ### 2.24 Processus d'envoi `notifier` et SMS du partenaire (`sms.operator`, mission 14m)
 
 Le processus `notifier` envoie les rappels de clôture et les escalades par e-mail (réglages SMTP du partenaire, § 2.23) et par
@@ -372,6 +381,23 @@ SMS (compte SMS réglé par la plateforme, PLT-09). Contenu minimal, sans donné
   `SmsModule` (le `notifier` et l'API publique) refuse de démarrer tant que `sms.operator` n'a pas d'essai consigné dans
   `docs/essais/` et ne figure pas dans `PRODUCTION_ENABLED_SERVICES`. Le fournisseur reste à choisir (porteur).
 - **Livraison « au moins une fois »** (OP-N312), 5 tentatives, langue `fr` seule, lien vers l'écran des notifications (OP-N315).
+
+### 2.25 Alertes sur le téléphone : Firebase Cloud Messaging (`push.fcm`, mission RE, ADR-476)
+
+Alerte au texte général (ni montant, ni événement, ni nom) après la correction ou l'annulation d'une recharge ; la liste dans
+l'application fait foi et marche sans elle. API HTTP v1 (`fcm.googleapis.com`), jeton d'accès du compte de service
+(`oauth2.googleapis.com`) ; les iPhone passent par Firebase, qui exige la clé APNs d'Apple dans le projet.
+
+| Variable | Rôle | Particularité |
+|---|---|---|
+| `FCM_PROJECT_ID` | identifiant du projet Firebase | les trois variables, ou aucune (démarrage refusé sinon) |
+| `FCM_CLIENT_EMAIL` | adresse du compte de service | rôle limité à l'envoi (Firebase Cloud Messaging) |
+| `FCM_PRIVATE_KEY` | clé privée PEM du compte de service | secret ; `\n` littéraux admis ; jamais dans le dépôt ni un journal ; lue par le `notifier` seul |
+
+Sans clés, en production, l'envoi est éteint (alertes écartées, `NOT_CONFIGURED`) ; hors production, faux. Avec des clés, la
+production refuse de démarrer tant que `push.fcm` n'a pas d'essai consigné et ne figure pas dans
+`PRODUCTION_ENABLED_SERVICES`. **À faire (porteur, OP-N457)** : comptes Firebase et Apple, clé APNs, essai réel (commande
+d'essai à écrire), avis du juriste sur la transmission du jeton et du texte à un tiers.
 
 ## 3. Intervenants externes (pas des services techniques, mais bloquants)
 

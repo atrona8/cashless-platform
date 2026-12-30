@@ -18,6 +18,8 @@ export const EXTERNAL_SERVICES = [
   'sms.operator',
   // Mission W : WhatsApp (API Cloud de Meta) : codes du festivalier et notifications ; compte unique de la plateforme.
   'whatsapp',
+  // Mission RE (ADR-476) : alertes sur le téléphone (Firebase Cloud Messaging, HTTP v1).
+  'push.fcm',
   // Création des comptes du personnel (ADR-346) : API d'administration de Keycloak, compte de service.
   'identity.keycloak-admin',
   // Mission E (WP06) : royaume `cashless-terminal` (PIN du personnel), compte de service distinct ; hors liste de production.

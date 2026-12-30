@@ -1,0 +1,228 @@
+{
+  "mission_slug": "annulation-recharge-especes-01MB1AQJ",
+  "mission_number": "",
+  "mission_type": "software-dev",
+  "overall_verdict": "pass",
+  "criteria": [
+    {
+      "criterion_id": "FR-001",
+      "description": "Le caissier peut corriger une recharge en esp\u00e8ces en donnant le bon montant, entier, strictement positif et strictement plus petit que l'ancien.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/topups/desk-correction.spec.ts ; packages/ledger-sql/tests/tests_re_cash_correction.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-29T23:18:39+00:00",
+      "notes": "desk-correction.spec.ts \u00ab corrig\u00e9e \u00e0 10 000 \u00bb, \u00ab montant \u00e9gal, sup\u00e9rieur, nul, n\u00e9gatif, absent \u00bb ; tests_re_cash_correction.sql montants"
+    },
+    {
+      "criterion_id": "FR-002",
+      "description": "Une correction \u00e9crit la bonne recharge et annule la recharge erron\u00e9e en une seule op\u00e9ration : tout est \u00e9crit, ou rien.",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/tests/tests_re_cash_correction.sql ; apps/api/test/integration/topups/desk-correction.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-29T23:18:39+00:00",
+      "notes": "tests_re_cash_correction.sql \u00ab correction incompl\u00e8te ou diff\u00e9rente au COMMIT \u00bb ; desk-correction.spec.ts refus sans aucune \u00e9criture"
+    },
+    {
+      "criterion_id": "FR-003",
+      "description": "Le caissier peut annuler en entier une recharge en esp\u00e8ces, sans la remplacer.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/topups/desk-correction.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-29T23:18:39+00:00",
+      "notes": "desk-correction.spec.ts \u00ab solde et caisse reviennent \u00e0 leur valeur \u00bb"
+    },
+    {
+      "criterion_id": "FR-004",
+      "description": "L'annulation est l'inverse exact de la recharge erron\u00e9e ; frais d'activation, caution, achats et cr\u00e9dits offerts ne sont pas modifi\u00e9s.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/topups/desk-correction.spec.ts ; packages/ledger-sql/tests/tests_re_cash_correction.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-29T23:18:39+00:00",
+      "notes": "desk-correction.spec.ts \u00ab frais et caution inchang\u00e9s \u00bb, \u00ab ancienne caution DUE \u00bb ; tests_re_cash_correction.sql \u00e9critures forg\u00e9es"
+    },
+    {
+      "criterion_id": "FR-005",
+      "description": "L'op\u00e9ration est refus\u00e9e si elle rendait le solde pay\u00e9 n\u00e9gatif ; le refus indique si une correction reste possible, sans jamais donner le th\u00e9orique de la caisse.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/topups/desk-correction.spec.ts ; apps/api/test/integration/topups/desk-correction-concurrency.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-29T23:18:39+00:00",
+      "notes": "desk-correction.spec.ts \u00ab 20 000 d\u00e9pens\u00e9s \u00bb, \u00ab solde insuffisant \u00bb ; desk-correction-concurrency.spec.ts 100 op\u00e9rations simultan\u00e9es"
+    },
+    {
+      "criterion_id": "FR-006",
+      "description": "Un superviseur de l'\u00e9v\u00e9nement, distinct du caissier, valide sur place chaque op\u00e9ration ; sa validation sert une seule fois et vaut pour cette recharge et ce montant seulement.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/topups/desk-correction.spec.ts ; packages/ledger-sql/tests/tests_re_cash_correction.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-29T23:18:39+00:00",
+      "notes": "desk-correction.spec.ts \u00ab sans validation, validation du caissier, rejou\u00e9e, expir\u00e9e ou autre \u00bb ; tests_re_cash_correction.sql validation du superviseur"
+    },
+    {
+      "criterion_id": "FR-007",
+      "description": "L'op\u00e9ration n'est possible que tant que la session de caisse de la recharge est ouverte, au m\u00eame terminal, par le caissier de cette session.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/topups/desk-correction.spec.ts ; packages/ledger-sql/tests/tests_re_cash_correction.sql ; apps/api/test/integration/topups/desk-correction-concurrency.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-29T23:18:39+00:00",
+      "notes": "desk-correction.spec.ts \u00ab autre caissier, autre terminal, autre session, session ferm\u00e9e \u00bb ; tests_re_cash_correction.sql session ; desk-correction-concurrency.spec.ts fermeture en cours"
+    },
+    {
+      "criterion_id": "FR-008",
+      "description": "Le bracelet est relu ; il doit \u00eatre celui du portefeuille recharg\u00e9, et actif.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/topups/desk-correction.spec.ts ; packages/ledger-sql/tests/tests_re_cash_correction.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-29T23:18:39+00:00",
+      "notes": "desk-correction.spec.ts \u00ab bracelet non lu, d'un autre portefeuille ou bloqu\u00e9 \u00bb ; tests_re_cash_correction.sql bracelet"
+    },
+    {
+      "criterion_id": "FR-009",
+      "description": "L'op\u00e9ration n'existe qu'en ligne, au central.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/topups/desk-correction.spec.ts ; apps/api/test/integration/topups/desk-correction-concurrency.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-29T23:18:39+00:00",
+      "notes": "desk-correction.spec.ts \u00ab sous EDGE \u00bb, \u00ab \u00e9poque absente \u00bb ; desk-correction-concurrency.spec.ts bascule vers la passerelle"
+    },
+    {
+      "criterion_id": "FR-010",
+      "description": "Une recharge ne s'annule qu'une fois ; la m\u00eame demande rejou\u00e9e rend la m\u00eame r\u00e9ponse sans rien \u00e9crire.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/topups/desk-correction.spec.ts ; apps/api/test/integration/topups/desk-correction-concurrency.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-29T23:18:39+00:00",
+      "notes": "desk-correction.spec.ts \u00ab d\u00e9j\u00e0 corrig\u00e9e ou annul\u00e9e \u00bb, \u00ab m\u00eame cl\u00e9 et m\u00eame demande \u00bb ; desk-correction-concurrency.spec.ts"
+    },
+    {
+      "criterion_id": "FR-011",
+      "description": "La base refuse par elle-m\u00eame toute annulation d'une recharge en esp\u00e8ces qui ne respecte pas FR-004, FR-006, FR-007 et FR-010, quelle que soit la voie d'\u00e9criture.",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/tests/tests_re_cash_correction.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-29T23:18:39+00:00",
+      "notes": "tests_re_cash_correction.sql \u00ab annulation directe, sans correction \u00bb, \u00ab \u00e9critures forg\u00e9es \u00bb, \u00ab chaque contr\u00f4le de begin seul \u00bb"
+    },
+    {
+      "criterion_id": "FR-012",
+      "description": "La recharge annul\u00e9e ne compte plus dans le plafond mensuel du portefeuille, l'assiette des frais du partenaire, les totaux de recharges des \u00e9crans, ni les relev\u00e9s de recharges nettes.",
+      "proof_type": "automated_test",
+      "evidence": "packages/ledger-sql/tests/tests_re_wallet_limits.sql ; apps/api/test/integration/topups/corrected-topup-reports.spec.ts ; apps/api/test/integration/end-to-end/cash-correction-journey.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-29T23:18:39+00:00",
+      "notes": "Plafonds tests_re_wallet_limits.sql ; frais, \u00e9crans, relev\u00e9s corrected-topup-reports.spec.ts ; frais \u00e0 la cl\u00f4ture cash-correction-journey.spec.ts"
+    },
+    {
+      "criterion_id": "FR-013",
+      "description": "Un comptage ant\u00e9rieur \u00e0 l'op\u00e9ration est p\u00e9rim\u00e9 ; la caisse ne se ferme pas sans nouveau comptage.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/end-to-end/cash-correction-journey.spec.ts ; apps/api/test/integration/topups/desk-correction-concurrency.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-29T23:18:39+00:00",
+      "notes": "cash-correction-journey.spec.ts \u00ab comptage p\u00e9rim\u00e9 ; nouveau comptage, fermeture sans \u00e9cart \u00bb ; desk-correction-concurrency.spec.ts"
+    },
+    {
+      "criterion_id": "FR-014",
+      "description": "Le festivalier dont le portefeuille a un compte au t\u00e9l\u00e9phone v\u00e9rifi\u00e9 re\u00e7oit un seul message, par WhatsApp ou \u00e0 d\u00e9faut par SMS, renvoy\u00e9 si l'issue de l'envoi est inconnue (doublon rare accept\u00e9) ; un \u00e9chec d'envoi n'annule jamais l'op\u00e9ration.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/notifier/customer-message.spec.ts ; packages/ledger-sql/tests/tests_re_customer_message.sql ; apps/api/test/integration/end-to-end/cash-correction-journey.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-29T23:18:39+00:00",
+      "notes": "customer-message.spec.ts ; tests_re_customer_message.sql ; file cash-correction-journey.spec.ts"
+    },
+    {
+      "criterion_id": "FR-015",
+      "description": "Le message ne contient ni solde, ni nom, ni lien ; il porte l'\u00e9v\u00e9nement, l'ancien montant et le nouveau, ou \u00ab annul\u00e9e \u00bb.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/notifier/customer-message.spec.ts ; apps/api/test/unit/notifier/customer-messages.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-29T23:18:39+00:00",
+      "notes": "customer-message.spec.ts \u00ab ancien et nouveau montants, rien d'autre \u00bb ; customer-messages.spec.ts"
+    },
+    {
+      "criterion_id": "FR-016",
+      "description": "L'historique du festivalier montre la recharge erron\u00e9e, son annulation et la bonne recharge, li\u00e9es entre elles.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/end-to-end/cash-correction-journey.spec.ts ; apps/api/test/integration/topups/corrected-topup-reports.spec.ts ; apps/api/test/integration/customer-app/notifications.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-29T23:18:39+00:00",
+      "notes": "cash-correction-journey.spec.ts \u00ab historique et notification \u00bb ; corrected-topup-reports.spec.ts ; notifications.spec.ts \u00ab corrects_id \u00bb"
+    },
+    {
+      "criterion_id": "FR-017",
+      "description": "Chaque op\u00e9ration est trac\u00e9e au journal d'audit : caissier, superviseur, terminal, session, ancienne et nouvelle recharge, montants, motif ; chaque refus d'un superviseur aussi.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/topups/desk-correction.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-29T23:18:39+00:00",
+      "notes": "desk-correction.spec.ts \u00ab corrig\u00e9e \u00e0 10 000 \u00bb, \u00ab 20 000 d\u00e9pens\u00e9s \u00bb, \u00ab refus sans jeton \u00bb"
+    },
+    {
+      "criterion_id": "FR-018",
+      "description": "Un superviseur et l'administrateur de l'organisateur peuvent voir la liste des corrections d'un \u00e9v\u00e9nement, par caissier et par superviseur.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/topups/corrections-list.spec.ts ; apps/back-office/test/ui/cash-topup-corrections/cash-topup-corrections.test.tsx ; apps/api/test/integration/end-to-end/cash-correction-journey.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-29T23:18:39+00:00",
+      "notes": "corrections-list.spec.ts ; cash-topup-corrections.test.tsx ; cash-correction-journey.spec.ts"
+    },
+    {
+      "criterion_id": "FR-019",
+      "description": "Le caissier choisit un motif dans une liste ferm\u00e9e : montant mal saisi, mauvais bracelet, argent non re\u00e7u.",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/topups/desk-correction.spec.ts ; packages/ledger-sql/tests/tests_re_cash_correction.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-29T23:18:39+00:00",
+      "notes": "desk-correction.spec.ts \u00ab montant \u00e9gal, sup\u00e9rieur, nul\u2026 \u00bb (motif inconnu refus\u00e9) ; tests_re_cash_correction.sql motif"
+    },
+    {
+      "criterion_id": "FR-020",
+      "description": "Dans tous les cas, le compte rattach\u00e9 au portefeuille re\u00e7oit une notification dans l'application : liste, nombre de non lues, marquage comme lue (porteur, 29/12/2026).",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/customer-app/notifications.spec.ts ; apps/api/test/integration/end-to-end/cash-correction-journey.spec.ts",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-29T23:18:39+00:00",
+      "notes": "notifications.spec.ts ; cash-correction-journey.spec.ts"
+    },
+    {
+      "criterion_id": "FR-021",
+      "description": "Une alerte au texte g\u00e9n\u00e9ral part aussi vers les t\u00e9l\u00e9phones enregistr\u00e9s du compte ; elle est \u00e9teinte tant qu'aucune cl\u00e9 de fournisseur n'est pos\u00e9e (porteur, 29/12/2026).",
+      "proof_type": "automated_test",
+      "evidence": "apps/api/test/integration/notifier/customer-push.spec.ts ; apps/api/test/integration/customer-app/notifications.spec.ts ; packages/ledger-sql/tests/tests_re_customer_message.sql",
+      "pass_fail": "pass",
+      "verified_by": "claude (orchestrateur)",
+      "verified_at": "2026-12-29T23:18:39+00:00",
+      "notes": "customer-push.spec.ts ; notifications.spec.ts jetons ; tests_re_customer_message.sql"
+    }
+  ],
+  "negative_invariants": [
+    {
+      "invariant_id": "NI-001",
+      "description": "Aucune migration d\u00e9j\u00e0 fusionn\u00e9e (jusqu'\u00e0 0164) ni le sc\u00e9nario de r\u00e9f\u00e9rence n'est modifi\u00e9.",
+      "verification_method": "custom_command",
+      "verification_command": "git diff --quiet aa710b749 kitty/mission-annulation-recharge-especes-01MB1AQJ-lane-g -- ':(glob)packages/ledger-sql/migrations/00*' ':(glob)packages/ledger-sql/migrations/01[0-5]*' ':(glob)packages/ledger-sql/migrations/016[0-4]*' packages/ledger-sql/scenario_reference.json",
+      "result": "confirmed_absent",
+      "evidence": "Commande jou\u00e9e le 29/12 : code 0."
+    }
+  ]
+}

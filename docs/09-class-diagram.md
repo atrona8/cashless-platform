@@ -846,6 +846,52 @@ Colonnes et contraintes changées sur des tables existantes :
 Sans table ni colonne : coupure des transactions longues (`0158`), garde de destruction des clés (`0159`), annulation
 exacte (`0163`), écriture de versement liée à son ordre (`0164`).
 
+## 4 terdecies. Correction d'une recharge en espèces (mission RE, ✅ consolidée le 30/12/2026 (`f319cb91e`), 8 lots, pas encore dans `main`)
+
+> Source : migrations `0165` à `0167` et `schema_consolide.sql`. Cinq tables nouvelles. Le SQL fait foi.
+
+```mermaid
+erDiagram
+    journal_transaction ||--o| cash_topup_correction : "recharge erronée"
+    cash_session ||--o{ cash_topup_correction : "session ouverte"
+    cash_topup_correction ||--o| customer_message : "message en file"
+    cash_topup_correction ||--o| customer_notification : "ligne de l'application"
+    customer_notification ||--o{ customer_push_delivery : "alerte par téléphone"
+    customer_push_token {
+        uuid customer_id FK
+        text installation_id
+        text token "jamais rendu ni journalisé"
+    }
+    cash_topup_correction {
+        uuid id PK
+        uuid wrong_tx_id FK
+        uuid corrected_tx_id FK "NULL si annulée"
+        uuid reversal_tx_id FK
+        uuid requested_by FK
+        uuid approved_by FK "autre que requested_by"
+        text reason
+    }
+    customer_message {
+        uuid id PK
+        uuid correction_id FK
+        text channel "WHATSAPP ou SMS"
+        text status
+        int attempts "5 au plus"
+    }
+    customer_notification {
+        uuid id PK
+        uuid correction_id FK
+        text kind
+        timestamptz read_at
+    }
+    customer_push_delivery {
+        uuid id PK
+        uuid notification_id FK
+        text installation_id
+        text status
+    }
+```
+
 ## 5. Description des tables
 
 Toutes les tables du schéma (58 jusqu'à la mission 4, 63 avec la mission « Identité et enrôlement des terminaux », 75 avec la mission « Encaissement en ligne », 85 avec la mission « Recharges, caisses et PSP », 95 avec la mission « Hors ligne : snapshots et lots », 103 avec la mission « Passerelle locale de site », 108 avec les comptes festivaliers de `0080`, 109 avec la mission « Remboursements des festivaliers », 112 avec la mission « Versements, rapprochements et clôture » : `statement_import`, `closing_step`, `account_mapping`, 113 avec la mission « Durcissements serveur » : `device_app_attest_key`, 114 avec la mission « Serveur de l'app festivalier » : `otp_channel_attempt`),
@@ -1036,6 +1082,16 @@ Les migrations `0084` à `0087` ajoutent aussi des fonctions sans table : condit
 | `psp_rejected_body_quota` | Nombre de contenus gardés par jour et par compte, 1 000 au plus. | 0157 |
 | `tag_key_ref_owner` | Partenaire propriétaire de chaque référence de clé de bracelets. | 0161 |
 | `anomaly_resolution_compensation` | Écriture à somme nulle qui suit une résolution postérieure au versement. | 0162 |
+
+### Correction d'une recharge en espèces (mission RE)
+
+| Table | Rôle | Origine |
+|---|---|---|
+| `cash_topup_correction` | Preuve d'une correction ou d'une annulation : recharge, inverse, bonne recharge, session, bracelet, caissier et superviseur distincts, motif. | 0165 |
+| `customer_message` | File des messages WhatsApp ou SMS, sans numéro ; état gardé 30 jours. | 0166 |
+| `customer_notification` | Ligne de la liste de l'application, gardée 12 mois. | 0167 |
+| `customer_push_token` | Téléphone enregistré par un compte ; un jeton n'est qu'à un compte à la fois. | 0167 |
+| `customer_push_delivery` | Alerte à envoyer à un téléphone, 5 essais au plus. | 0167 |
 
 ## Mise à jour
 

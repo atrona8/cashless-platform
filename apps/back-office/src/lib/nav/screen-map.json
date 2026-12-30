@@ -1574,5 +1574,21 @@
       "order": 0,
       "profiles": ["PLT"]
     }
+  },
+  {
+    "id": "BO-19",
+    "profile": "SUP",
+    "hors_maquette": true,
+    "title_fr": "Corrections de recharges",
+    "title_en": "Top-up corrections",
+    "classement": "servi",
+    "route": "/[locale]/events/[eventId]/cash-topup-corrections",
+    "operations": ["listCashTopupCorrections"],
+    "manques": [],
+    "nav": {
+      "group": "money",
+      "order": 5,
+      "profiles": ["SUP", "ORG"]
+    }
   }
 ]

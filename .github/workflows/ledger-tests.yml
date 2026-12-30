@@ -395,7 +395,7 @@ jobs:
           npm test -w @cashless/api -- --runInBand
           end-to-end/psp-concurrency end-to-end/cash-concurrency topups/psp-concurrency
           chargebacks/chargeback-concurrency cash-sessions/close-concurrency
-          psp-settlements/psp-settlement-concurrency
+          psp-settlements/psp-settlement-concurrency topups/desk-correction-concurrency
 
       # Travailleurs psp-poller (interrogation, reprise, purge) : ils voient les recharges de tous les prestataires
       # (OP-N86) ; suites écartées de la passe parallèle, lancées seules, en série.
@@ -403,6 +403,11 @@ jobs:
         run: >-
           npm test -w @cashless/api -- --runInBand
           end-to-end/topup-journey end-to-end/topup-secrets webhooks/receive webhooks/retry topups/poller-
+
+      # Mission RE : le travailleur prend les messages et alertes de tous les prestataires ; une suite voisine
+      # qui corrige une recharge en ajouterait. Écartées de la passe parallèle, lancées seules, en série.
+      - name: Messages et alertes au festivalier (suites seules, en série)
+        run: npm test -w @cashless/api -- --runInBand integration/notifier/customer-
 
       # Mission hors-ligne-snapshots-lots (WP21, NFR-001, NFR-011, NFR-013) : 100 rejeux d'un même
       # lot, 50 envois concurrents d'un terminal, pool de verrous des lots réduit ; écartée de la

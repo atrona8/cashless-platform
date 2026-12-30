@@ -1,0 +1,37 @@
+{
+  "accept_commit": "461f8389db705647ba1b0a28d9fcc2903aa4096e",
+  "acceptance_history": [
+    {
+      "accept_commit": "461f8389db705647ba1b0a28d9fcc2903aa4096e",
+      "acceptance_mode": "pr",
+      "accepted_at": "2026-12-30T00:02:21.399161+00:00",
+      "accepted_by": "claude",
+      "accepted_from_commit": "5d9e786eda6fe7e78653a7cdee6fd093bdb6e7d1"
+    }
+  ],
+  "acceptance_mode": "pr",
+  "accepted_at": "2026-12-30T00:02:21.399161+00:00",
+  "accepted_by": "claude",
+  "accepted_from_commit": "5d9e786eda6fe7e78653a7cdee6fd093bdb6e7d1",
+  "baseline_merge_commit": "07fbd08897c6cd3ec8eb0ddf1718316679ef7259",
+  "coordination_branch": "kitty/mission-annulation-recharge-especes-01MB1AQJ",
+  "created_at": "2026-12-29T16:39:28.142862+00:00",
+  "flattened": false,
+  "friendly_name": "Annulation et correction d'une recharge en especes",
+  "merged_at": "2026-12-30T00:07:06.981367+00:00",
+  "merged_commit": "f319cb91ec9460bf116f1eee27927f999e4b6893",
+  "mid8": "01MB1AQJ",
+  "mission_id": "01MB1AQJH03H83RCWDXE5ZTJE6",
+  "mission_number": 32,
+  "mission_slug": "annulation-recharge-especes-01MB1AQJ",
+  "mission_type": "software-dev",
+  "pr_bound": true,
+  "purpose_context": "Une recharge en especes saisie par erreur n'a aujourd'hui aucune correction, ce qui bloque la production (OP-N430). Le caissier demande, un superviseur valide sur place, tant que la caisse est ouverte (ADR-471, decisions du porteur du 29/12/2026).",
+  "purpose_tldr": "Corriger ou annuler au guichet une recharge en especes mal saisie, a deux personnes.",
+  "slug": "annulation-recharge-especes-01MB1AQJ",
+  "status_phase": "1",
+  "target_branch": "feat/annulation-recharge-especes",
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-29T17:10:20.068237+00:00"
+}

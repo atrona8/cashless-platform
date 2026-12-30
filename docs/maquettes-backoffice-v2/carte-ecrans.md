@@ -18,7 +18,7 @@
 | MCH Commerçant | 8 | 0 | 0 | 8 |
 | **Total maquettes** | 72 | 6 | 1 | 79 |
 
-Entrées hors maquette (pages servies sans écran équivalent) : 18.
+Entrées hors maquette (pages servies sans écran équivalent) : 19.
 
 ## COM Communs
 
@@ -151,6 +151,7 @@ Entrées hors maquette (pages servies sans écran équivalent) : 18.
 | BO-16 | Choix des moyens de paiement de l’événement | — | `/[locale]/events/[eventId]/psp` | `getEventPspSelections`, `setEventPspSelection` | fondu dans ORG-20 |
 | BO-17 | Relevé du commerçant pour un événement | Argent | `/[locale]/merchant/events/[eventId]/statement` | `getPartyStatement` | money 1 (MCH) |
 | BO-18 | Versements des prestataires | Argent | `/[locale]/platform/payouts` | `listPayouts`, `validatePayout`, `blockPayout`, `unblockPayout`, `confirmPayout`, `validatePayoutResult`, `rejectPayoutResult`, `listOperators`, `listEvents`, `getOperatorPayoutJustification` | money 0 (PLT) |
+| BO-19 | Corrections de recharges | Argent | `/[locale]/events/[eventId]/cash-topup-corrections` | `listCashTopupCorrections` | money 5 (SUP, ORG) |
 
 ## Opérations ou données absentes du contrat, ou écarts à signaler
 

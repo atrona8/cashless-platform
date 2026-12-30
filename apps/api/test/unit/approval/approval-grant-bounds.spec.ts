@@ -56,6 +56,8 @@ describe('liste fermée des opérations (APPROVAL_OPERATIONS)', () => {
       'unlockCashier',
       // ADR-351, SPEC §3.4 : achat « Autre » au-delà du seuil du superviseur.
       'createDeskTopup',
+      // ADR-475, SPEC §3.4 : correction d'une recharge en espèces.
+      'correctDeskTopup',
     ]);
   });
 });

@@ -417,7 +417,7 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-444 | Vente tardive ou indemnisation réglée après le versement unique : compensation à somme nulle | Acceptée, décision du porteur du 27/12/2026 ; codée (mission AL) |
 | ADR-445 | Relevé par article : taxe extraite par ligne de vente | Acceptée, décision du porteur du 28/12/2026 ; codée (mission AL) |
 | ADR-446 | Gros relevés : deux calculs à la fois, attente bornée, CSV par morceaux | Acceptée, décision du porteur du 28/12/2026 ; codée (mission AL) |
-| ADR-447 | La base exige l'inverse exact, et une liste fermée, pour toute annulation | Acceptée, décision du porteur du 28/12/2026 ; codée (mission AL) |
+| ADR-447 | La base exige l'inverse exact, et une liste fermée, pour toute annulation | Acceptée, décision du porteur du 28/12/2026 ; codée (mission AL) ; modifiée par ADR-475 |
 | ADR-448 | La base lie toute écriture de versement à son ordre | Acceptée, décision du porteur du 28/12/2026 ; codée (mission AL) |
 | ADR-449 | Forme des autres écritures non contrôlée par la base : limite nommée, mission dédiée | Acceptée, décision du porteur du 28/12/2026 ; à coder (mission FE) |
 | ADR-450 | Relevés : la commission rendue par une annulation reste classée « Commissions » | Acceptée, décision du porteur du 28/12/2026 ; codée (mission AL) |
@@ -445,6 +445,8 @@ Ce document explique **pourquoi** la spécification est ce qu'elle est. Une fich
 | ADR-472 | Versement quotidien dès le pilote | Acceptée, décision du porteur du 29/12/2026 ; à coder |
 | ADR-473 | Règles d'argent du versement quotidien | Acceptée, décision du porteur du 29/12/2026 ; à coder |
 | ADR-474 | Vocabulaire : « prestataire » devient « partenaire » | Acceptée, décision du porteur, reprise de la PR #86 le 29/12/2026 ; écrans et contrat à faire |
+| ADR-475 | Correction ou annulation d'une recharge en espèces, à deux personnes ; modifie ADR-447, exécute ADR-471 | Acceptée, décision du porteur du 29/12/2026 ; codée (mission RE) |
+| ADR-476 | Notification et alerte dans l'application du festivalier après une correction ; complète ADR-475 | Acceptée, décision du porteur du 29/12/2026 ; codée (mission RE) |
 
 > Note du 23/11/2026 (réconciliation) : table complétée à partir des fiches (elle s'arrêtait à ADR-121, puis ADR-189 à 196). Les numéros 175 à 179 n'ont jamais été attribués. ADR-243 à 290 viennent de la réconciliation (`docs/adr_renumbering.yaml`). Pour les lignes ajoutées, le statut est repris du début de la fiche, qui fait foi.
 
@@ -8479,3 +8481,35 @@ admise par la base (ADR-419, OP-N379) ; argent reçu après une perte (OP-N384) 
 - **Règle de lecture.** Dans les fiches d'ADR antérieures, les archives, les rapports de mission et les `kitty-specs`, « prestataire » employé seul veut dire « partenaire ». Ces textes ne sont pas réécrits : ils sont datés, et une fiche acceptée ne se réécrit pas.
 - **Conséquences.** Les écrans du back-office (cinq langues), les descriptions du contrat d'API et les commentaires du code disent encore « prestataire » : à changer dans un lot de code séparé. D'ici là, les documents et les écrans n'emploient pas le même mot.
 - **Références.** SPEC §2, annexe A ; décision D-074.
+
+## ADR-475 — Correction ou annulation d'une recharge en espèces, à deux personnes
+
+- **Statut** : Acceptée, décision du porteur du 29/12/2026. Exécute l'ADR-471 et modifie l'ADR-447. Codée (mission RE). SPEC §3.4, §5.3, §6.3, §8.5, §11.2, §13.5.
+- **Contexte.** La base refuse d'annuler une recharge en espèces (ADR-447) : une saisie fausse n'a aucune correction (OP-N430, OP-N452). L'ADR-471 décide une annulation par le caissier et un superviseur. La première recharge d'un bracelet perd aussitôt frais d'activation et caution : une annulation seule y serait refusée.
+- **Décision.**
+  1. **Corriger ou annuler.** Correction : bonne recharge d'un montant strictement plus petit, puis inverse exact de la recharge erronée, en une seule transaction. Annulation totale : l'inverse seul. Motif en liste fermée (montant mal saisi, mauvais bracelet, argent non reçu).
+  2. **Liste fermée.** Celle de l'ADR-447 gagne `TOPUP_CASH`, **sous preuve seulement** : une ligne de correction que l'application ne peut pas écrire elle-même, complète dans la même transaction. Aucun autre type, aucune annulation d'annulation.
+  3. **Conditions**, tenues par la base : superviseur habilité et distinct, jeton consommé dans la même transaction ; session de caisse `OPEN`, du même caissier et du même terminal ; bracelet actif du portefeuille ; solde payé jamais négatif ; une seule correction par recharge. En ligne, au central seulement.
+  4. **Effets.** Frais d'activation et caution restent. Une recharge annulée ne compte plus dans le plafond mensuel, l'assiette des frais du partenaire, les totaux des écrans ni les relevés de recharges nettes. Le comptage devient périmé (ADR-421).
+  5. **Information.** Un message au festivalier au téléphone vérifié, sans solde, nom ni lien ; un échec d'envoi n'annule pas l'opération. L'historique montre les trois écritures liées.
+  6. **Contrat** : `correctDeskTopup`, `listCashTopupCorrections`, et `correctDeskTopup` parmi les opérations validables sur place. Rien n'est retiré.
+- **Limite de la preuve en base**, acceptée par le porteur le 29/12/2026 (OP-N456). Le PIN du superviseur est vérifié par l'API et le serveur d'identité ; la base enregistre la validation, elle ne peut pas vérifier le PIN. **Une API entièrement compromise pourrait fabriquer une validation**, et donc une correction que personne n'a validée. La base refuse tout de même une correction hors session ouverte, hors du terminal, sans superviseur habilité et distinct, au-delà du solde, inexacte ou répétée. Même niveau que les validations sur place existantes (ADR-362).
+- **Autres limites.** Le message part en français : la base ne connaît pas la langue d'un festivalier (OP-N455). L'achat « Autre » ne change pas (OP-N454). L'annulation totale d'une première recharge est refusée quand les frais ou la caution pris laissent un solde payé trop petit : la correction reste la seule voie, avec un montant qui les couvre.
+- **Options écartées.** Annuler d'abord, recharger ensuite (refusé dès que des frais ou un achat ont été pris) ; variable de session pour lever le plafond (l'application pourrait la poser elle-même) ; ajustement par différence (`ADJUSTMENT` est borné à des cas fermés, ADR-433, et l'historique serait moins lisible) ; demande au back-office avec seconde approbation (le festivalier attend).
+- **Avant la fusion** : relecture par une personne des fichiers qui touchent l'argent et les droits de la base.
+- **Références.** SPEC §11.2 ; ADR-362, ADR-421, ADR-447, ADR-471 ; OP-N430, OP-N452, OP-N454 à OP-N456.
+
+## ADR-476 — Notification et alerte dans l'application du festivalier après une correction
+
+- **Statut** : Acceptée, décision du porteur du 29/12/2026. Complète l'ADR-475 (point 5). Codée (mission RE). SPEC §13.5.
+- **Contexte.** Le serveur ne notifie le festivalier que par WhatsApp ou SMS. Si le fournisseur ne répond pas, on ne sait pas si le message est parti.
+- **Décision.**
+  1. **Dans tous les cas**, une ligne est écrite dans la liste de notifications du compte, dans la même transaction que la correction.
+  2. **Une alerte** part en plus vers les téléphones enregistrés (Firebase, qui sert Android et Apple). Texte général : ni montant, ni événement, ni nom, car il passe par un tiers.
+  3. **WhatsApp ou SMS** reste envoyé. Issue inconnue : renvoi, 5 essais au plus. Un doublon rare est accepté ; « un seul message » se lit « un seul, sauf panne ».
+  4. **Échec définitif** : ligne d'alerte technique, état gardé 30 jours, sans numéro ni jeton. Aucun écran.
+  5. **Contrat** : `listMyNotifications`, `getMyNotificationUnreadCount`, `markMyNotificationRead`, `registerMyPushToken`, `deleteMyPushToken`, et le champ facultatif `corrects_id` de l'historique. Rien n'est retiré.
+- **Production.** Sans clés Firebase, l'alerte est éteinte et la liste marche. Un envoi simulé fait refuser le démarrage de production.
+- **Risque.** Un fournisseur de plus reçoit un identifiant de téléphone et sait que l'application y est installée ; à présenter au juriste.
+- **Condition de levée** (OP-N457) : comptes Firebase et Apple du porteur, essai réel consigné, durée de conservation validée.
+- **Références.** SPEC §13.5 ; ADR-335, ADR-475 ; OP-N312, OP-N455, OP-N457.

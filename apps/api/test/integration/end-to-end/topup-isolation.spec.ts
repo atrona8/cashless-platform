@@ -188,6 +188,18 @@ describe('NFR-007, SC-007 : isolation des routes et des tables de la mission 6 (
             }),
         },
       ],
+      // Personne seule ou festivalier sur une recharge de A : la route exige un terminal (preuves par la route dans
+      // `desk-correction.spec.ts` ; partenaire et événement jugés par la base, `tests_re_cash_correction.sql`).
+      correctDeskTopup: [
+        {
+          op: 'correctDeskTopup',
+          who: 'festivalier de B',
+          call: () => p().cust(custB, 'POST', `/topups/desk/${topupA}/correction`, {}),
+        },
+        ...each('correctDeskTopup', (who) =>
+          cw().bo('POST', `/topups/desk/${topupA}/correction`, who, {}),
+        ),
+      ],
       initiatePspTopup: [
         {
           op: 'initiatePspTopup',

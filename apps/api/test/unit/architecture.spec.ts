@@ -804,6 +804,8 @@ describe('architecture', () => {
     expect(importersOf(files, 'axios', 'psp/http/')).toEqual([
       'identity/staff-accounts/identity-accounts.ts',
       'identity/staff-accounts/terminal-identity.ts',
+      // Mission RE (ADR-476) : adaptateur Firebase des alertes, adresses fixes.
+      'notifier/fcm-push-sender.ts',
       'whatsapp/whatsapp-client.ts',
     ]);
     expect(

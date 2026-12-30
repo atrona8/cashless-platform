@@ -6241,5 +6241,42 @@
    "html": null,
    "note": "écran servi par le code sans maquette ; décrit par cette fiche seule (mission RS, WP16)"
   }
+ },
+ {
+  "id": "BO-19",
+  "profil": "SUP",
+  "profil_nom": "Superviseur",
+  "role": "SUPERVISOR",
+  "titre": "Corrections de recharges",
+  "statut_v2": "hors maquette, décrit",
+  "objectif": "Voir qui a corrigé ou annulé une recharge en espèces, et qui l’a validé (mission RE, FR-018).",
+  "vient_de": [
+   "Barre latérale"
+  ],
+  "mene_a": [],
+  "regles": [
+   "Lecture seule : la correction se fait au guichet, à deux personnes.",
+   "Aucun théorique de caisse, aucun téléphone de festivalier.",
+   "Filtres : caissier, superviseur, période."
+  ],
+  "changements_spec2": [
+   "Écran ajouté par la mission RE."
+  ],
+  "url": "/evenements/{id}/corrections-recharges",
+  "acces": "SUPERVISOR et ORGANIZER_ADMIN de l’événement.",
+  "etats": [
+   "Liste des corrections",
+   "Aucune correction",
+   "Aucune correction pour les filtres",
+   "Chargement et erreur"
+  ],
+  "actions": [],
+  "erreurs": [],
+  "fichiers": {
+   "svg": null,
+   "png": null,
+   "html": null,
+   "note": "écran servi par le code sans maquette ; décrit par cette fiche seule (mission RE, WP07)"
+  }
  }
 ]

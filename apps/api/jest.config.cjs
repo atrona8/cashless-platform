@@ -50,6 +50,10 @@ module.exports = {
           'end-to-end/psp-concurrency',
           'end-to-end/cash-concurrency',
           'topups/psp-concurrency',
+          // Mission RE (WP04) : 100 demandes simultanées et mesure p95 (NFR-001, NFR-003).
+          'topups/desk-correction-concurrency',
+          // Mission RE (WP06) : le travailleur prend la file de tous les prestataires, et la suite la vide.
+          'integration/notifier/customer-(message|push)',
           'chargebacks/chargeback-concurrency',
           'cash-sessions/close-concurrency',
           'end-to-end/topup-journey',

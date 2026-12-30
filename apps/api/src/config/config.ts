@@ -1,4 +1,5 @@
 // Configuration lue dans l'environnement (pas de @nestjs/config : aucune dépendance ajoutée).
+import { createPrivateKey } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { isAbsolute, join } from 'node:path';
 import { nodeEnv } from '@cashless/shared-rules';
@@ -246,6 +247,7 @@ export interface AppConfig {
   sealCopy: { bucket: string | null; retentionDays: number };
   /** WhatsApp (mission W) : compte unique de la plateforme, API Cloud de Meta. Secrets enveloppés, jamais journalisés. */
   whatsapp: WhatsAppSettings;
+  fcm: FcmSettings | null;
   /** Comptes du personnel sur le serveur d'identité (ADR-346) : compte de service Keycloak. Secret enveloppé. */
   identityAdmin: IdentityAdminSettings;
   /**
@@ -302,6 +304,17 @@ export interface IdentityAdminSettings {
 }
 
 /**
+ * Compte de service Firebase des alertes du téléphone (mission RE, ADR-476) : `FCM_PROJECT_ID`,
+ * `FCM_CLIENT_EMAIL`, `FCM_PRIVATE_KEY` (PEM ; `\n` littéraux admis). Les trois, ou aucune
+ * (`null` : envoi éteint en production).
+ */
+export interface FcmSettings {
+  projectId: string;
+  clientEmail: string;
+  privateKey: Secret;
+}
+
+/**
  * Réglages WhatsApp (mission W, `docs/SERVICES-EXTERNES.md` §2.13). Aucune valeur dans le dépôt : tout vient de
  * l'environnement. Les secrets sont des `Secret` (jamais affichés). Un réglage absent reste `null` : la complétude est
  * exigée par l'adaptateur réel (à la construction pour le code du festivalier, à l'envoi pour les notifications).
@@ -323,6 +336,8 @@ export interface WhatsAppSettings {
   verifyToken: Secret | null;
   otpTemplate: { name: string | null; lang: string };
   notifyTemplate: { name: string | null; lang: string };
+  /** Message au festivalier après la correction d'une recharge (mission RE). */
+  correctionTemplate: { name: string | null; lang: string };
   /** Délai d'un appel sortant (`WHATSAPP_HTTP_TIMEOUT_MS`, 1 000 à 15 000 ms, défaut 5 000). */
   httpTimeoutMs: number;
 }
@@ -1607,6 +1622,26 @@ function numericId(env: NodeJS.ProcessEnv, name: string): string | null {
   return value;
 }
 
+/** Aucun message d'erreur ne recopie une valeur. */
+function fcmSettings(env: NodeJS.ProcessEnv): FcmSettings | null {
+  const projectId = env.FCM_PROJECT_ID || '';
+  const clientEmail = env.FCM_CLIENT_EMAIL || '';
+  const pem = (env.FCM_PRIVATE_KEY || '').replaceAll('\\n', '\n');
+  if (!projectId && !clientEmail && !pem) return null;
+  if (!/^[a-z][a-z0-9-]{4,29}$/.test(projectId))
+    throw new Error('FCM_PROJECT_ID : identifiant de projet Firebase attendu');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientEmail))
+    throw new Error('FCM_CLIENT_EMAIL : adresse du compte de service attendue');
+  let rsa = false;
+  try {
+    rsa = createPrivateKey(pem).asymmetricKeyType === 'rsa';
+  } catch {
+    rsa = false;
+  }
+  if (!rsa) throw new Error('FCM_PRIVATE_KEY : clé privée RSA au format PEM attendue');
+  return { projectId, clientEmail, privateKey: Secret.of(pem) };
+}
+
 function whatsappTemplate(
   env: NodeJS.ProcessEnv,
   nameVar: string,
@@ -1640,6 +1675,11 @@ function whatsappSettings(env: NodeJS.ProcessEnv, production: boolean): WhatsApp
       env,
       'WHATSAPP_NOTIFY_TEMPLATE_NAME',
       'WHATSAPP_NOTIFY_TEMPLATE_LANG',
+    ),
+    correctionTemplate: whatsappTemplate(
+      env,
+      'WHATSAPP_CORRECTION_TEMPLATE_NAME',
+      'WHATSAPP_CORRECTION_TEMPLATE_LANG',
     ),
     httpTimeoutMs: optionalInt(env, 'WHATSAPP_HTTP_TIMEOUT_MS', {
       min: 1000,
@@ -1679,6 +1719,7 @@ const OTHER_PROCESS_SECRETS = [
   'WHATSAPP_ACCESS_TOKEN',
   'WHATSAPP_APP_SECRET',
   'WHATSAPP_VERIFY_TOKEN',
+  'FCM_PRIVATE_KEY',
   'CLAIM_CODE_HMAC_KEY',
   'IDEMPOTENCY_HMAC_KEY',
   'ENROLLMENT_CODE_HMAC_KEY',
@@ -1834,6 +1875,7 @@ function externalServiceSettings(
   | 'aws'
   | 'sealCopy'
   | 'whatsapp'
+  | 'fcm'
   | 'deviceCaActiveCertSha256'
   | 'deviceCaKeyRef'
   | 'deviceTokenPublicKeysFile'
@@ -1873,6 +1915,7 @@ function externalServiceSettings(
     ),
     ...deviceKeysSettings(env, externalModes.deviceKeys === 'real'),
     whatsapp: whatsappSettings(env, production),
+    fcm: fcmSettings(env),
     pspHttpTimeoutMs: optionalInt(env, 'PSP_HTTP_TIMEOUT_MS', {
       min: 1000,
       max: 30000,

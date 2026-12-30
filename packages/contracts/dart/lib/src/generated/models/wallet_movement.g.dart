@@ -17,6 +17,7 @@ WalletMovement _$WalletMovementFromJson(Map<String, dynamic> json) =>
       label: json['label'] as String,
       reversesId: json['reverses_id'] as String?,
       reversedById: json['reversed_by_id'] as String?,
+      correctsId: json['corrects_id'] as String?,
     );
 
 Map<String, dynamic> _$WalletMovementToJson(WalletMovement instance) =>
@@ -30,6 +31,7 @@ Map<String, dynamic> _$WalletMovementToJson(WalletMovement instance) =>
       'label': instance.label,
       'reverses_id': instance.reversesId,
       'reversed_by_id': instance.reversedById,
+      'corrects_id': instance.correctsId,
     };
 
 const _$TransactionTypeEnumMap = {

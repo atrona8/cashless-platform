@@ -134,9 +134,15 @@ SELECT is((SELECT string_agg(c.relname || ':' || p.proname, ' ' ORDER BY c.relna
   'anomaly:anomaly_resolution_context '
   'app_user:app_user_guard audit_log:audit_log_chain '
   -- Mission RS (WP14, 0140) : lit payout et refuse le retrait ; n'écrit rien
+  -- Mission RE (WP02, 0165, ADR-475) : au COMMIT, lit la correction, ses écritures et leur
+  -- rattachement, et refuse ; n'écrit rien
+  'cash_topup_correction:cash_topup_correction_commit '
   'closed_day:closed_day_remove_guard '
   'closing_step:closing_step_scope_guard config_version:config_version_assign config_version:first_credit_cap_guard '
   'contract:contract_version_assign '
+  -- Mission RE (WP06, 0166) : fermeture du compte ; annule les messages en attente
+  -- (customer_message seul, aucun rôle n'y écrit)
+  'customer_identity:customer_message_on_identity_delete '
   'customer_profile:customer_profile_guard '
   'device_seq_registry:close_offline_batch_retry event:event_closed_end_staff_roles '
   -- Mission E (WP03, 0129) : révocation des staff_session à la clôture (EVENT_CLOSED) et au retrait

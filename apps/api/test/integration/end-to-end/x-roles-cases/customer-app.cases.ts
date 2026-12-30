@@ -57,6 +57,17 @@ export const cases: XRolesCase[] = [
     external:
       'CUSTOMER seulement : aucun rôle du personnel déclaré ; le personnel est seulement refusé (sonde).',
   },
+  ...[
+    'listMyNotifications',
+    'getMyNotificationUnreadCount',
+    'markMyNotificationRead',
+    'registerMyPushToken',
+    'deleteMyPushToken',
+  ].map((operationId) => ({
+    operationId,
+    external:
+      'CUSTOMER seulement : aucun rôle du personnel déclaré ; le personnel est seulement refusé (sonde).',
+  })),
   {
     operationId: 'getMyWalletStatement',
     external:

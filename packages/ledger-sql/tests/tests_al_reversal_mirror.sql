@@ -322,6 +322,8 @@ RESET ROLE;
 GRANT CREATE ON SCHEMA public TO t163_owner;
 ALTER FUNCTION manual_transaction_reversal_commit() OWNER TO t163_owner;
 GRANT SELECT ON journal_transaction, posting, anomaly_resolution TO t163_owner;
+-- 0165 (ADR-475) : la fonction lit aussi la correction d'une recharge en espèces.
+GRANT SELECT ON cash_topup_correction TO t163_owner;
 SET ROLE t163_app;
 SELECT is(pg_temp.commit('a1', 'v7', 'S-ATTENTE:800 L-ORG-PLACE:-800'), 'OK', 'vente');
 SELECT is(pg_temp.commit('a1', 'r:rls:faux', 'S-ATTENTE:-799 L-ORG-PLACE:799', 'v7'), 'CL001',

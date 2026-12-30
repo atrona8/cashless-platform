@@ -19,14 +19,19 @@ export interface FeeBases {
   PER_MEDIA: bigint;
 }
 
-/** Recharges payées créditées aux portefeuilles de l'événement, et supports activés (au moins un rattachement). */
+/**
+ * Recharges payées créditées aux portefeuilles de l'événement, et supports activés (au moins un
+ * rattachement). Une recharge en espèces annulée n'en est pas (SPEC §5.6, §11.2, ADR-475).
+ */
 export async function readBases(ctx: ClosingContext): Promise<FeeBases> {
   const topups = await ctx.client.query<{ v: string }>(
     `SELECT coalesce(-sum(p.amount), 0)::text AS v
        FROM posting p JOIN account a ON a.id = p.account_id
        JOIN journal_transaction t ON t.id = p.transaction_id
       WHERE t.ledger_id = $1 AND t.type IN ('TOPUP', 'TOPUP_CASH', 'TOPUP_OTHER')
-        AND a.purpose = 'WALLET_PAID'`,
+        AND a.purpose = 'WALLET_PAID'
+        AND NOT (t.type = 'TOPUP_CASH'
+                 AND EXISTS (SELECT 1 FROM journal_transaction r WHERE r.reverses_id = t.id))`,
     [ctx.ledgerId],
   );
   const media = await ctx.client.query<{ n: string }>(

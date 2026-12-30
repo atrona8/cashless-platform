@@ -2693,6 +2693,109 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
 
+  /topups/desk/{transaction_id}/correction:
+    post:
+      tags: [Recharges]
+      operationId: correctDeskTopup
+      x-roles: [SUPERVISOR, CASHIER, DEVICE]
+      summary: Corriger ou annuler une recharge en espèces, à deux personnes
+      description: |
+        Recharge en espèces (`TOPUP_CASH`) mal saisie (ADR-471, ADR-475). Terminal `TOPUP_DESK` ET caissier de la
+        session de caisse de cette recharge (`X-Staff-Authorization`). Le jeton `X-Approval-Token` (`act` =
+        `correctDeskTopup`) d'un `SUPERVISOR` de l'événement, distinct du caissier, est TOUJOURS obligatoire ; il est
+        lié à la requête exacte (recharge du chemin et corps) et sert une fois. En ligne, au central seulement.
+        `mode` `CORRECT` : la bonne recharge est écrite puis la recharge erronée annulée, en une seule transaction ;
+        `corrected_amount` est alors obligatoire, strictement plus petit que l'ancien montant. `mode` `CANCEL` : la
+        recharge est annulée sans être remplacée ; `corrected_amount` est interdit. Frais d'activation et caution ne
+        changent pas. La session de caisse de la recharge doit être ouverte, au même terminal ; le bracelet relu doit
+        être actif et celui du portefeuille rechargé. En clôture de l'événement (`CLOSING`), seul `CANCEL` est admis.
+        Idempotence : clé `<série>:<seq>` ; la même demande rejouée rend la même réponse sans rien écrire.
+        Refus, rien n'est écrit : `403 APPROVAL_REQUIRED` (jeton absent), `403 APPROVAL_INVALID` (jeton refusé),
+        `409 ALREADY_REVERSED` (déjà annulée ou corrigée), `422 REVERSAL_NOT_ALLOWED` (transaction non annulable),
+        `422 INSUFFICIENT_FUNDS` (le solde payé deviendrait négatif ; `detail` dit si une correction à un montant
+        plus petit que l'ancien reste possible), `409 CONFLICT_STATE` (session de caisse ou état qui ne le permet
+        pas), `409 DEBIT_AUTHORITY_EDGE` (la passerelle détient l'autorité de débit), `409 STALE_AUTHORITY_EPOCH`,
+        `409 EVENT_CLOSING`, `422 VALIDATION_FAILED`, `503 SERVICE_UNAVAILABLE` (serveur d'identité indisponible : le
+        jeton ne peut pas être vérifié). Aucune réponse ne donne le théorique de la caisse.
+      security:
+        - deviceMtls: []
+          deviceToken: []
+          deviceSignature: []
+          staffBearer: []
+      parameters:
+        - $ref: '#/components/parameters/TransactionId'
+        - $ref: '#/components/parameters/AuthorityEpoch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/ApprovalToken'
+        - $ref: '#/components/parameters/DeviceRequestId'
+        - $ref: '#/components/parameters/SignatureInput'
+        - $ref: '#/components/parameters/Signature'
+        - $ref: '#/components/parameters/ContentDigest'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeskTopupCorrectionRequest'
+            examples:
+              correct:
+                summary: Montant mal saisi
+                value:
+                  mode: CORRECT
+                  corrected_amount: 10000
+                  currency: XOF
+                  reason: AMOUNT_ERROR
+                  tap_id: 918202
+                  cash_session_id: 0d4e5f6a-7b8c-4d9e-8f0a-1b2c3d4e5f6a
+                  occurred_at: '2026-12-11T18:04:00Z'
+              cancel:
+                summary: Argent non reçu
+                value:
+                  mode: CANCEL
+                  currency: XOF
+                  reason: CASH_NOT_RECEIVED
+                  tap_id: 918203
+                  cash_session_id: 0d4e5f6a-7b8c-4d9e-8f0a-1b2c3d4e5f6a
+                  occurred_at: '2026-12-11T18:06:00Z'
+      responses:
+        '201':
+          description: Correction ou annulation enregistrée.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeskTopupCorrectionResult'
+              example:
+                correction_id: 8a9b0c1d-2e3f-4a5b-8c6d-7e8f9a0b1c2d
+                reversal_transaction_id: 9b0c1d2e-3f4a-4b6c-8d7e-8f9a0b1c2d3e
+                corrected_transaction_id: 0c1d2e3f-4a5b-4c7d-8e8f-9a0b1c2d3e4f
+                old_amount: 100000
+                new_amount: 10000
+                currency: XOF
+                balance_after:
+                  spendable: 8500
+                  paid: 8500
+                  promo: 0
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
   /topups/psp:
     post:
       tags: [Recharges]
@@ -3270,6 +3373,81 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+
+  /events/{event_id}/cash-topup-corrections:
+    get:
+      tags: [Recharges]
+      operationId: listCashTopupCorrections
+      x-roles: [ORGANIZER_ADMIN, SUPERVISOR]
+      x-process: public
+      summary: Lister les corrections de recharges en espèces d'un événement
+      description: |
+        Rôles `SUPERVISOR` et `ORGANIZER_ADMIN` de l'événement. Corrections et annulations (`correctDeskTopup`) du
+        prestataire de la personne, les plus récentes d'abord. Filtres facultatifs : caissier, superviseur, période
+        (`from` inclus, `to` exclu). Événement d'un autre prestataire ou hors portée : `404`. Curseur ou filtre
+        invalide : `422 VALIDATION_FAILED`. Aucun théorique de caisse.
+      security:
+        - humanBearer: []
+      parameters:
+        - name: event_id
+          in: path
+          required: true
+          description: Événement de la personne (sinon `404`).
+          schema:
+            type: string
+            format: uuid
+        - name: cashier_id
+          in: query
+          required: false
+          description: Caissier qui a fait la demande.
+          schema:
+            type: string
+            format: uuid
+        - name: supervisor_id
+          in: query
+          required: false
+          description: Superviseur qui a validé.
+          schema:
+            type: string
+            format: uuid
+        - name: from
+          in: query
+          required: false
+          description: Instant UTC de début, inclus.
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          required: false
+          description: Instant UTC de fin, exclu.
+          schema:
+            type: string
+            format: date-time
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Page de corrections.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CashTopupCorrectionPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
 
   /kyc-verifications:
     get:
@@ -7921,6 +8099,194 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+
+  /me/notifications:
+    get:
+      tags: [App client]
+      operationId: listMyNotifications
+      x-roles: [CUSTOMER]
+      x-process: public
+      summary: Lister ses notifications
+      description: |
+        Corrections et annulations de recharges en espèces des portefeuilles du compte, de la plus récente à la plus
+        ancienne, lues et non lues, gardées 12 mois (ADR-476). Titre et texte composés à la lecture dans la langue de
+        `Accept-Language` (français par défaut). Le compte vient du jeton : ses lignes seulement.
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Page de notifications.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerNotificationPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /me/notifications/unread-count:
+    get:
+      tags: [App client]
+      operationId: getMyNotificationUnreadCount
+      x-roles: [CUSTOMER]
+      x-process: public
+      summary: Nombre de notifications non lues
+      description: |
+        Nombre de notifications non lues du compte connecté (pastille de l'application, ADR-476).
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Nombre de notifications non lues.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerNotificationUnreadCount'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /me/notifications/{notification_id}/read:
+    post:
+      tags: [App client]
+      operationId: markMyNotificationRead
+      x-roles: [CUSTOMER]
+      x-process: public
+      summary: Marquer une notification comme lue
+      description: |
+        Marque lue une notification du compte connecté. Déjà lue : même réponse, `read_at` inchangé. Notification d'un
+        autre compte ou inconnue : `404` neutre.
+      parameters:
+        - name: notification_id
+          in: path
+          required: true
+          description: Notification du compte connecté (sinon `404`).
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '200':
+          description: Notification marquée lue.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+            Idempotency-Replayed:
+              $ref: '#/components/headers/Idempotency-Replayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerNotification'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+
+  /me/push-tokens/{installation_id}:
+    put:
+      tags: [App client]
+      operationId: registerMyPushToken
+      x-roles: [CUSTOMER]
+      x-process: public
+      summary: Enregistrer le jeton d'alerte de son téléphone
+      description: |
+        Enregistre ou remplace le jeton Firebase de cette installation (ADR-476). Un jeton n'appartient qu'à un compte :
+        l'enregistrer le retire à tout autre compte, sans que la réponse le dise. 5 téléphones au plus par compte : le
+        plus ancien est retiré. Aucune réponse ne rend le jeton. L'application retire son jeton à la déconnexion.
+      parameters:
+        - name: installation_id
+          in: path
+          required: true
+          description: Identifiant de l'installation de l'application, choisi par elle.
+          schema:
+            type: string
+            pattern: '^[A-Za-z0-9._:-]{1,128}$'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PushTokenRegistration'
+      responses:
+        '204':
+          description: Jeton enregistré.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+    delete:
+      tags: [App client]
+      operationId: deleteMyPushToken
+      x-roles: [CUSTOMER]
+      x-process: public
+      summary: Retirer le jeton d'alerte de son téléphone
+      description: |
+        Retire le jeton de cette installation pour le compte connecté. Installation inconnue : même réponse.
+      parameters:
+        - name: installation_id
+          in: path
+          required: true
+          description: Identifiant de l'installation de l'application, choisi par elle.
+          schema:
+            type: string
+            pattern: '^[A-Za-z0-9._:-]{1,128}$'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/AcceptLanguage'
+      responses:
+        '204':
+          description: Jeton retiré.
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/X-Request-Id'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
 
   /me/customer-qr-tokens:
     post:
@@ -15922,7 +16288,8 @@ paths:
         l'opération annoncée, une fois, dans les 5 min, et n'est jamais celui de la personne connectée.
         Refus : `403 APPROVAL_INVALID`, même corps pour un PIN faux, un valideur bloqué, sans droit, égal à la personne
         connectée ou une opération hors de la liste fermée (`releaseMedia`, `reversePayment`, `unlockVendor`,
-        `unlockCashier`, `createDeskTopup`). Le PIN et le jeton ne sont jamais journalisés ni conservés par l'idempotence.
+        `unlockCashier`, `createDeskTopup`, `correctDeskTopup`). Le PIN et le jeton ne sont jamais
+        journalisés ni conservés par l'idempotence.
       security:
         - deviceMtls: []
           deviceToken: []
@@ -20629,7 +20996,7 @@ components:
           writeOnly: true
         operation_id:
           type: string
-          enum: [releaseMedia, reversePayment, unlockVendor, unlockCashier, createDeskTopup]
+          enum: [releaseMedia, reversePayment, unlockVendor, unlockCashier, createDeskTopup, correctDeskTopup]
           description: Liste fermée ; toute autre valeur est refusée.
         act_hash:
           type: string
@@ -20981,6 +21348,137 @@ components:
       oneOf:
         - required: [tap_id]
         - required: [tap]
+    DeskTopupCorrectionRequest:
+      type: object
+      additionalProperties: false
+      description: |
+        Demande de `correctDeskTopup`. Règle tenue par le serveur : `corrected_amount` est obligatoire avec
+        `mode = CORRECT` et interdit avec `mode = CANCEL`.
+      required: [mode, currency, reason, cash_session_id, occurred_at]
+      properties:
+        mode:
+          type: string
+          enum: [CORRECT, CANCEL]
+        corrected_amount:
+          $ref: '#/components/schemas/Amount'
+        currency:
+          $ref: '#/components/schemas/Currency'
+        reason:
+          $ref: '#/components/schemas/CashTopupCorrectionReason'
+        tap_id:
+          type: integer
+          format: int64
+        tap:
+          $ref: '#/components/schemas/TapInput'
+        cash_session_id:
+          type: string
+          format: uuid
+          description: Session de caisse de la recharge, encore ouverte.
+        occurred_at:
+          $ref: '#/components/schemas/Timestamp'
+      oneOf:
+        - required: [tap_id]
+        - required: [tap]
+    CashTopupCorrectionReason:
+      type: string
+      description: |
+        Motif, liste fermée : montant mal saisi (`AMOUNT_ERROR`), mauvais bracelet (`WRONG_MEDIA`), argent non reçu
+        (`CASH_NOT_RECEIVED`).
+      enum: [AMOUNT_ERROR, WRONG_MEDIA, CASH_NOT_RECEIVED]
+    DeskTopupCorrectionResult:
+      type: object
+      required:
+        [correction_id, reversal_transaction_id, corrected_transaction_id, old_amount, new_amount, currency, balance_after]
+      properties:
+        correction_id:
+          type: string
+          format: uuid
+        reversal_transaction_id:
+          type: string
+          format: uuid
+          description: Annulation de la recharge erronée.
+        corrected_transaction_id:
+          type: [string, 'null']
+          format: uuid
+          description: Bonne recharge ; null pour une annulation (`CANCEL`).
+        old_amount:
+          $ref: '#/components/schemas/Amount'
+        new_amount:
+          type: [integer, 'null']
+          format: int64
+          minimum: 1
+          description: Montant corrigé ; null pour une annulation.
+        currency:
+          $ref: '#/components/schemas/Currency'
+        balance_after:
+          $ref: '#/components/schemas/Balance'
+    CashTopupCorrection:
+      type: object
+      required:
+        - correction_id
+        - created_at
+        - wrong_transaction_id
+        - reversal_transaction_id
+        - corrected_transaction_id
+        - old_amount
+        - new_amount
+        - currency
+        - reason
+        - cashier_id
+        - supervisor_id
+        - cash_session_id
+      properties:
+        correction_id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+        wrong_transaction_id:
+          type: string
+          format: uuid
+        reversal_transaction_id:
+          type: string
+          format: uuid
+        corrected_transaction_id:
+          type: [string, 'null']
+          format: uuid
+        old_amount:
+          $ref: '#/components/schemas/Amount'
+        new_amount:
+          type: [integer, 'null']
+          format: int64
+          minimum: 1
+          description: Montant corrigé ; null pour une annulation.
+        currency:
+          $ref: '#/components/schemas/Currency'
+        reason:
+          $ref: '#/components/schemas/CashTopupCorrectionReason'
+        cashier_id:
+          type: string
+          format: uuid
+        cashier_name:
+          type: string
+        supervisor_id:
+          type: string
+          format: uuid
+        supervisor_name:
+          type: string
+        cash_session_id:
+          type: string
+          format: uuid
+    CashTopupCorrectionPage:
+      type: object
+      required: [data, has_more]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/CashTopupCorrection'
+        next_cursor:
+          type: [string, 'null']
+        has_more:
+          type: boolean
     OtherMethod:
       type: string
       description: Moyen d'un paiement fait hors du système (compte `A-AUTRE-<moyen>`).
@@ -23503,6 +24001,81 @@ components:
             - string
             - 'null'
           format: uuid
+        corrects_id:
+          type:
+            - string
+            - 'null'
+          format: uuid
+          description: Recharge erronée que cette bonne recharge remplace ; nul ailleurs (ADR-476).
+    CustomerNotification:
+      type: object
+      additionalProperties: false
+      required: [id, kind, event_id, event_name, old_amount, new_amount, currency, title, body, created_at, read_at]
+      description: Ligne de la liste du festivalier ; ni solde, ni nom, ni lien.
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum: [CASH_TOPUP_CORRECTED, CASH_TOPUP_CANCELLED]
+        event_id:
+          type: string
+          format: uuid
+        event_name:
+          type: string
+        old_amount:
+          $ref: '#/components/schemas/Amount'
+        new_amount:
+          type: [integer, 'null']
+          format: int64
+          description: Nul quand la recharge est annulée.
+        currency:
+          $ref: '#/components/schemas/Currency'
+        title:
+          type: string
+        body:
+          type: string
+        created_at:
+          $ref: '#/components/schemas/Timestamp'
+        read_at:
+          type: [string, 'null']
+          format: date-time
+    CustomerNotificationPage:
+      type: object
+      required: [data, has_more]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/CustomerNotification'
+        next_cursor:
+          type: [string, 'null']
+        has_more:
+          type: boolean
+    CustomerNotificationUnreadCount:
+      type: object
+      additionalProperties: false
+      required: [count]
+      properties:
+        count:
+          type: integer
+          minimum: 0
+    PushTokenRegistration:
+      type: object
+      additionalProperties: false
+      required: [platform, token]
+      properties:
+        platform:
+          type: string
+          enum: [ANDROID, IOS]
+        token:
+          type: string
+          minLength: 1
+          maxLength: 2048
+          pattern: '^[!-~]+$'
+          writeOnly: true
+          description: Jeton Firebase de l'installation ; jamais rendu ni journalisé.
     MediaClaimPending:
       type: object
       required: [claim_id, status, confirmation_code, expires_at]

@@ -48,6 +48,37 @@ CREATE TYPE public.account_family AS ENUM (
 );
 
 --
+-- Name: customer_message_job; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.customer_message_job AS (
+	message_id uuid,
+	channel text,
+	operator_id uuid,
+	recipient_phone text,
+	event_name text,
+	old_amount bigint,
+	new_amount bigint,
+	currency text,
+	minor_units integer,
+	locale text,
+	sms_account jsonb,
+	final_failure boolean
+);
+
+--
+-- Name: customer_push_job; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.customer_push_job AS (
+	delivery_id uuid,
+	platform text,
+	token text,
+	locale text,
+	final_failure boolean
+);
+
+--
 -- Name: delivery_job; Type: TYPE; Schema: public; Owner: -
 --
 
@@ -2203,6 +2234,101 @@ BEGIN
 END $$;
 
 --
+-- Name: begin_cash_topup_correction(uuid, bigint, text, uuid, uuid, uuid, uuid, text, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.begin_cash_topup_correction(p_wrong_tx uuid, p_corrected_amount bigint, p_reason text, p_session uuid, p_device uuid, p_media uuid, p_cashier uuid, p_jti text, p_act_hash text) RETURNS uuid
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+  v_operator uuid := nullif(current_setting('app.operator_id', true), '')::uuid;
+  t journal_transaction%ROWTYPE; s cash_session%ROWTYPE; m media%ROWTYPE;
+  v_status text; v_wallet uuid; v_amount bigint; v_approver uuid; v_id uuid; v_constraint text;
+BEGIN
+  IF v_operator IS NULL THEN
+    RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found';
+  END IF;
+  IF p_reason IS NULL
+     OR p_reason NOT IN ('AMOUNT_ERROR', 'WRONG_MEDIA', 'CASH_NOT_RECEIVED') THEN
+    RAISE EXCEPTION 'Correction : motif inconnu' USING ERRCODE = 'CL001';
+  END IF;
+  SELECT * INTO t FROM journal_transaction x
+   WHERE x.id = p_wrong_tx AND x.operator_id = v_operator;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found'; END IF;
+  IF t.type <> 'TOPUP_CASH' THEN
+    RAISE EXCEPTION 'Correction : seule une recharge en espèces se corrige'
+      USING ERRCODE = 'CL036';
+  END IF;
+  IF EXISTS (SELECT 1 FROM journal_transaction x WHERE x.reverses_id = p_wrong_tx) THEN
+    RAISE EXCEPTION 'Recharge déjà annulée' USING ERRCODE = 'CL035';
+  END IF;
+  -- Session, comme lock_own_cash_session : FOR SHARE, ni comptage ni fermeture avant le COMMIT.
+  SELECT * INTO s FROM cash_session x
+   WHERE x.cash_session_id = p_session AND x.operator_id = v_operator FOR SHARE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found'; END IF;
+  IF s.status <> 'OPEN' OR p_cashier IS NULL OR s.opened_by IS DISTINCT FROM p_cashier
+     OR s.device_id IS DISTINCT FROM p_device OR t.device_id IS DISTINCT FROM p_device
+     OR s.ledger_id IS DISTINCT FROM t.ledger_id OR s.event_id IS DISTINCT FROM t.event_id
+     OR NOT EXISTS (SELECT 1 FROM cash_session_tx x
+                     WHERE x.cash_session_id = s.cash_session_id AND x.tx_id = p_wrong_tx) THEN
+    RAISE EXCEPTION 'Correction : session de caisse de la recharge non ouverte ici par ce caissier'
+      USING ERRCODE = 'CL029';
+  END IF;
+  -- Statut de l'événement (SPEC §12.1), lu sous verrou partagé : avant tout verrou d'autorité,
+  -- dans l'ordre de set_event_status.
+  SELECT e.status::text INTO v_status FROM event e WHERE e.id = s.event_id FOR SHARE;
+  IF (v_status = 'LIVE' OR (v_status = 'CLOSING' AND p_corrected_amount IS NULL))
+     IS NOT TRUE THEN
+    RAISE EXCEPTION 'Correction refusée au statut % de l''événement', v_status
+      USING ERRCODE = 'CL004';
+  END IF;
+  SELECT f.wallet_id, f.amount INTO v_wallet, v_amount
+    FROM cash_topup_shape(p_wrong_tx, s.cash_account_id) f;
+  IF v_wallet IS NULL THEN
+    RAISE EXCEPTION 'Correction : cette recharge ne se corrige pas' USING ERRCODE = 'CL036';
+  END IF;
+  IF p_corrected_amount IS NOT NULL
+     AND (p_corrected_amount <= 0 OR p_corrected_amount >= v_amount) THEN
+    RAISE EXCEPTION 'Correction : montant entre 0 et l''ancien, tous deux exclus'
+      USING ERRCODE = 'CL001';
+  END IF;
+  -- Bracelet : celui de la recharge, du portefeuille rechargé, actif, et il le reste.
+  SELECT * INTO m FROM media x WHERE x.id = p_media AND x.operator_id = v_operator FOR SHARE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found'; END IF;
+  IF m.status <> 'ACTIVE' OR m.wallet_id IS DISTINCT FROM v_wallet
+     OR t.media_id IS DISTINCT FROM p_media THEN
+    RAISE EXCEPTION 'Correction : bracelet différent de celui de la recharge, ou inactif'
+      USING ERRCODE = 'CL036';
+  END IF;
+  -- Superviseur : liaison du jeton (opération, empreinte, terminal, rôle, échéance), autre que le
+  -- caissier, et jeton consommé par ce caissier DANS CETTE transaction.
+  v_approver := approval_token_grant_check(p_jti, 'correctDeskTopup', p_act_hash, p_device);
+  IF v_approver = p_cashier OR NOT EXISTS (
+       SELECT 1 FROM approval_token_use u
+        WHERE u.jti = p_jti AND u.operator_id = v_operator AND u.caller_id = p_cashier
+          AND row_of_current_transaction(u.xmin)) THEN
+    RAISE EXCEPTION 'Liaison du jeton d''approbation invalide' USING ERRCODE = 'CL091';
+  END IF;
+  BEGIN
+    INSERT INTO cash_topup_correction (operator_id, event_id, ledger_id, wrong_tx_id,
+      corrected_amount, cash_session_id, device_id, media_id, requested_by, approved_by,
+      approval_jti, reason)
+    VALUES (v_operator, s.event_id, t.ledger_id, p_wrong_tx, p_corrected_amount,
+      s.cash_session_id, p_device, p_media, p_cashier, v_approver, p_jti, p_reason)
+    RETURNING id INTO v_id;
+  EXCEPTION WHEN unique_violation THEN
+    -- Une autre correction de la même recharge (attendue puis validée), ou un jeton réutilisé.
+    GET STACKED DIAGNOSTICS v_constraint = CONSTRAINT_NAME;
+    IF v_constraint = 'cash_topup_correction_approval_jti_key' THEN
+      RAISE EXCEPTION 'Liaison du jeton d''approbation invalide' USING ERRCODE = 'CL091';
+    END IF;
+    RAISE EXCEPTION 'Recharge déjà annulée' USING ERRCODE = 'CL035';
+  END;
+  RETURN v_id;
+END $$;
+
+--
 -- Name: device_journal_import; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -2855,6 +2981,100 @@ BEGIN
 END $$;
 
 --
+-- Name: cash_topup_correction_append_only(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.cash_topup_correction_append_only() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' THEN
+    IF OLD.reversal_tx_id IS NULL AND NEW.reversal_tx_id IS NOT NULL
+       AND to_jsonb(NEW) - 'reversal_tx_id' - 'corrected_tx_id'
+         = to_jsonb(OLD) - 'reversal_tx_id' - 'corrected_tx_id' THEN
+      RETURN NEW;
+    END IF;
+  END IF;
+  RAISE EXCEPTION 'Correction de recharge : ajout seul' USING ERRCODE = 'CL001';
+END $$;
+
+--
+-- Name: cash_topup_correction_commit(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.cash_topup_correction_commit() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+  c cash_topup_correction%ROWTYPE; s cash_session%ROWTYPE; v_wallet uuid;
+  v_key text;
+BEGIN
+  SELECT * INTO c FROM cash_topup_correction x WHERE x.id = NEW.id;
+  IF NOT FOUND OR c.reversal_tx_id IS NULL THEN
+    RAISE EXCEPTION 'Correction de recharge incomplète' USING ERRCODE = 'CL001';
+  END IF;
+  v_key := 'cash-topup-correction:' || c.id;
+  SELECT * INTO s FROM cash_session x WHERE x.cash_session_id = c.cash_session_id;
+  SELECT f.wallet_id INTO v_wallet FROM cash_topup_shape(c.wrong_tx_id, s.cash_account_id) f;
+  IF v_wallet IS NULL OR NOT EXISTS (
+       SELECT 1 FROM journal_transaction t
+         JOIN cash_session_tx x ON x.tx_id = t.id AND x.cash_session_id = c.cash_session_id
+        WHERE t.id = c.reversal_tx_id AND t.type = 'REVERSAL' AND t.reverses_id = c.wrong_tx_id
+          AND t.ledger_id = c.ledger_id AND t.source = 'ONLINE' AND t.device_id = c.device_id
+          AND t.idempotency_key = v_key || ':reversal') THEN
+    RAISE EXCEPTION 'Correction de recharge : annulation absente ou différente'
+      USING ERRCODE = 'CL001';
+  END IF;
+  IF c.corrected_amount IS NOT NULL AND NOT EXISTS (
+       SELECT 1 FROM journal_transaction t
+         JOIN cash_session_tx x ON x.tx_id = t.id AND x.cash_session_id = c.cash_session_id
+        CROSS JOIN LATERAL cash_topup_shape(t.id, s.cash_account_id) f
+        WHERE t.id = c.corrected_tx_id AND t.type = 'TOPUP_CASH' AND t.ledger_id = c.ledger_id
+          AND t.event_id = c.event_id AND t.source = 'ONLINE' AND t.device_id = c.device_id
+          AND t.media_id = c.media_id AND t.idempotency_key = v_key || ':topup'
+          AND f.wallet_id = v_wallet AND f.amount = c.corrected_amount) THEN
+    RAISE EXCEPTION 'Correction de recharge : bonne recharge absente ou différente'
+      USING ERRCODE = 'CL001';
+  END IF;
+  RETURN NULL;
+END $$;
+
+--
+-- Name: cash_topup_pending_credit(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.cash_topup_pending_credit(p_account uuid) RETURNS bigint
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+  SELECT coalesce(-sum(p.amount), 0)::bigint
+    FROM cash_topup_correction c
+    JOIN posting p ON p.transaction_id = c.wrong_tx_id AND p.account_id = p_account
+   WHERE c.reversal_tx_id IS NULL
+     AND NOT EXISTS (SELECT 1 FROM journal_transaction r WHERE r.reverses_id = c.wrong_tx_id)
+$$;
+
+--
+-- Name: cash_topup_shape(uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.cash_topup_shape(p_tx uuid, p_cash_account uuid) RETURNS TABLE(wallet_id uuid, amount bigint)
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+  SELECT (array_agg(a.wallet_id) FILTER (WHERE a.purpose = 'WALLET_PAID'))[1],
+         (sum(p.amount) FILTER (WHERE p.account_id = p_cash_account))::bigint
+    FROM posting p JOIN account a ON a.id = p.account_id
+   WHERE p.transaction_id = p_tx
+  HAVING sum(p.amount) FILTER (WHERE p.account_id = p_cash_account) > 0
+     AND count(DISTINCT a.wallet_id) FILTER (WHERE a.purpose IN ('WALLET_PAID', 'WALLET_PROMO')) = 1
+     AND count(*) FILTER (WHERE a.purpose = 'WALLET_PROMO') = 0
+     AND -sum(p.amount) FILTER (WHERE a.purpose = 'WALLET_PAID')
+       = sum(p.amount) FILTER (WHERE p.account_id = p_cash_account)
+$$;
+
+--
 -- Name: cashier_activation_code_issue(uuid, text, uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -3443,7 +3663,8 @@ BEGIN
     mcap := CASE r.kyc_level WHEN 'VERIFIED' THEN j.identified_monthly_limit ELSE j.unidentified_monthly_limit END;
     -- plafond de solde : seulement pour les apports d'argent nouveau (une annulation ou une caution rendue restitue un solde)
     IF cap IS NOT NULL AND p_type IN ('TOPUP','TOPUP_CASH','TOPUP_OTHER','ADJUSTMENT')
-       AND r.paid_balance > cap THEN
+       AND r.paid_balance > cap
+       AND r.paid_balance - cash_topup_pending_credit(r.account_id) > cap THEN        -- 0165
       RAISE EXCEPTION 'Plafond de solde dépassé (% > %, identification %)', r.paid_balance, cap, r.kyc_level
         USING ERRCODE = 'CL008';
     END IF;
@@ -3453,6 +3674,11 @@ BEGIN
        WHERE p.account_id = r.account_id AND p.amount < 0
          AND t.type IN ('TOPUP','TOPUP_CASH','TOPUP_OTHER')
          AND date_trunc('month', t.occurred_at AT TIME ZONE 'UTC') = date_trunc('month', p_occurred AT TIME ZONE 'UTC');
+      -- 0165 : au-delà seulement (rien de plus sur une recharge ordinaire), les recharges annulées
+      -- ou en cours de correction sont retirées.
+      IF month_total > mcap THEN
+        month_total := month_total - wallet_month_cancelled_topups(r.account_id, p_occurred);
+      END IF;
       IF month_total > mcap THEN
         RAISE EXCEPTION 'Plafond mensuel de recharge dépassé (% > %, identification %)', month_total, mcap, r.kyc_level
           USING ERRCODE = 'CL009';
@@ -5561,6 +5787,37 @@ CREATE FUNCTION public.customer_kyc_level(p_customer uuid, p_on date DEFAULT CUR
 $$;
 
 --
+-- Name: customer_message_on_identity_delete(); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.customer_message_on_identity_delete() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+BEGIN
+  UPDATE customer_message SET status = 'CANCELLED', claimed_until = NULL,
+         finished_at = clock_timestamp()
+   WHERE customer_id = OLD.customer_id AND status = 'PENDING';
+  DELETE FROM customer_push_token WHERE customer_id = OLD.customer_id;
+  RETURN NULL;
+END $$;
+
+--
+-- Name: customer_notification_mark_read(uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.customer_notification_mark_read(p_customer uuid, p_notification uuid) RETURNS boolean
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+BEGIN
+  UPDATE customer_notification SET read_at = coalesce(read_at, clock_timestamp())
+   WHERE id = p_notification AND customer_id = p_customer
+     AND operator_id = nullif(current_setting('app.operator_id', true), '')::uuid;
+  RETURN FOUND;
+END $$;
+
+--
 -- Name: customer_phone_apply(uuid, uuid, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -5699,6 +5956,19 @@ BEGIN
    WHERE id = p_id RETURNING * INTO r;
   RETURN r;
 END $$;
+
+--
+-- Name: delete_customer_push_token(uuid, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.delete_customer_push_token(p_customer uuid, p_installation text) RETURNS void
+    LANGUAGE sql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+  DELETE FROM customer_push_token
+   WHERE customer_id = p_customer AND installation_id = p_installation
+     AND operator_id = nullif(current_setting('app.operator_id', true), '')::uuid
+$$;
 
 --
 -- Name: delete_phone_model(text, text, uuid); Type: FUNCTION; Schema: public; Owner: -
@@ -8981,6 +9251,52 @@ CREATE FUNCTION public.effective_offline_policy(p_device uuid) RETURNS TABLE(off
 $$;
 
 --
+-- Name: enqueue_cash_correction_message(uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.enqueue_cash_correction_message(p_correction uuid) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+  v_operator uuid := nullif(current_setting('app.operator_id', true), '')::uuid;
+  c cash_topup_correction%ROWTYPE; v_wallet uuid; v_amount bigint; v_customer uuid;
+  v_currency char(3); v_notification uuid;
+BEGIN
+  SELECT * INTO c FROM cash_topup_correction x
+   WHERE x.id = p_correction AND x.operator_id = v_operator AND x.reversal_tx_id IS NOT NULL;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found'; END IF;
+  SELECT f.wallet_id, f.amount INTO v_wallet, v_amount FROM cash_session s
+   CROSS JOIN LATERAL cash_topup_shape(c.wrong_tx_id, s.cash_account_id) f
+   WHERE s.cash_session_id = c.cash_session_id;
+  SELECT w.customer_id INTO v_customer FROM wallet w WHERE w.id = v_wallet;
+  IF v_customer IS NULL THEN RETURN; END IF;
+  SELECT l.currency INTO v_currency FROM ledger l WHERE l.id = c.ledger_id;
+  INSERT INTO customer_notification (operator_id, customer_id, event_id, kind, correction_id,
+                                     old_amount, new_amount, currency)
+  VALUES (c.operator_id, v_customer, c.event_id,
+          CASE WHEN c.corrected_amount IS NULL THEN 'CASH_TOPUP_CANCELLED'
+               ELSE 'CASH_TOPUP_CORRECTED' END,
+          c.id, v_amount, c.corrected_amount, v_currency)
+  ON CONFLICT (correction_id) DO NOTHING RETURNING id INTO v_notification;
+  -- Le jeton est tenu jusqu'au COMMIT ; un jeton en cours de retrait ou de remplacement est laissé de
+  -- côté : une alerte ne fait ni attendre ni échouer une écriture d'argent. La liste reste écrite.
+  IF v_notification IS NOT NULL THEN
+    INSERT INTO customer_push_delivery (operator_id, notification_id, customer_id, installation_id)
+    SELECT k.operator_id, v_notification, k.customer_id, k.installation_id
+      FROM customer_push_token k
+     WHERE k.customer_id = v_customer AND k.operator_id = c.operator_id
+       FOR KEY SHARE SKIP LOCKED;
+  END IF;
+  INSERT INTO customer_message (operator_id, correction_id, customer_id, old_amount, new_amount,
+                                currency)
+  SELECT c.operator_id, c.id, v_customer, v_amount, c.corrected_amount, v_currency
+   WHERE EXISTS (SELECT 1 FROM customer_identity i
+                  WHERE i.customer_id = v_customer AND i.operator_id = c.operator_id)
+  ON CONFLICT (correction_id) DO NOTHING;
+END $$;
+
+--
 -- Name: enqueue_tag_key_child_job(uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -10244,6 +10560,32 @@ BEGIN
          cash_diff_anomaly_id = v_anomaly
    WHERE cs.cash_session_id = s.cash_session_id AND cs.operator_id = v_operator;
   RETURN v_anomaly;
+END $$;
+
+--
+-- Name: finish_cash_topup_correction(uuid, uuid, uuid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.finish_cash_topup_correction(p_correction uuid, p_reversal_tx uuid, p_corrected_tx uuid) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+  v_operator uuid := nullif(current_setting('app.operator_id', true), '')::uuid;
+  c cash_topup_correction%ROWTYPE;
+BEGIN
+  SELECT * INTO c FROM cash_topup_correction x
+   WHERE x.id = p_correction AND x.operator_id = v_operator FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found'; END IF;
+  IF c.reversal_tx_id IS NOT NULL THEN
+    RAISE EXCEPTION 'Recharge déjà annulée' USING ERRCODE = 'CL035';
+  END IF;
+  IF p_reversal_tx IS NULL OR (c.corrected_amount IS NULL) <> (p_corrected_tx IS NULL) THEN
+    RAISE EXCEPTION 'Correction incomplète' USING ERRCODE = 'CL001';
+  END IF;
+  UPDATE cash_topup_correction
+     SET reversal_tx_id = p_reversal_tx, corrected_tx_id = p_corrected_tx
+   WHERE id = c.id;
 END $$;
 
 --
@@ -11512,7 +11854,12 @@ DECLARE
 BEGIN
   SELECT type INTO v_type FROM journal_transaction WHERE id = NEW.reverses_id;
   -- Liste fermée (ADR-447). IS NOT TRUE : une origine invisible est refusée.
-  IF (v_type IN ('PURCHASE', 'TOPUP_OTHER', 'ANOMALY_RESOLUTION')) IS NOT TRUE THEN
+  -- 0165 (ADR-475) : TOPUP_CASH seulement sous la correction qui désigne CETTE annulation ; sa
+  -- complétude est jugée par cash_topup_correction_commit.
+  IF (v_type IN ('PURCHASE', 'TOPUP_OTHER', 'ANOMALY_RESOLUTION')
+      OR (v_type = 'TOPUP_CASH' AND EXISTS (
+            SELECT 1 FROM cash_topup_correction k
+             WHERE k.wrong_tx_id = NEW.reverses_id AND k.reversal_tx_id = NEW.id))) IS NOT TRUE THEN
     RAISE EXCEPTION 'Contre-passation : cette écriture ne se contre-passe pas'
       USING ERRCODE = 'CL001';
   END IF;
@@ -13854,6 +14201,118 @@ CREATE FUNCTION public.ops_audit_chains_to_seal() RETURNS TABLE(chain_key uuid, 
 $$;
 
 --
+-- Name: ops_claim_customer_messages(text, integer); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.ops_claim_customer_messages(p_worker text, p_limit integer) RETURNS SETOF public.customer_message_job
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+  v_now timestamptz := clock_timestamp();
+  m customer_message%ROWTYPE; sa operator_sms_account%ROWTYPE; job customer_message_job;
+  v_phone text;
+BEGIN
+  IF p_worker IS NULL OR char_length(p_worker) NOT BETWEEN 1 AND 64 OR p_limit IS NULL
+     OR p_limit NOT BETWEEN 1 AND 100 THEN
+    RAISE EXCEPTION 'Messages : travailleur ou limite invalide' USING ERRCODE = 'CL001';
+  END IF;
+  -- Purge bornée : 30 jours après l'état final.
+  DELETE FROM customer_message WHERE id IN (
+    SELECT x.id FROM customer_message x WHERE x.finished_at < v_now - interval '30 days'
+     LIMIT 100 FOR UPDATE SKIP LOCKED);
+  -- Bail expiré après le 5e essai : même issue qu'un échec (SMS après WhatsApp, sinon FAILED).
+  FOR m IN SELECT x.* FROM customer_message x
+            WHERE x.status = 'PENDING' AND x.attempts >= 5 AND x.claimed_until <= v_now
+            FOR UPDATE SKIP LOCKED LOOP
+    IF ops_finish_customer_message(m.id, 'FAILED', 'TIMEOUT', m.channel) = 'FAILED' THEN
+      job := ROW(m.id, m.channel, m.operator_id, NULL, NULL, m.old_amount, m.new_amount,
+                 m.currency, NULL, 'fr', NULL, true)::customer_message_job;
+      RETURN NEXT job;
+    END IF;
+  END LOOP;
+  FOR m IN SELECT x.* FROM customer_message x
+            WHERE x.status = 'PENDING' AND x.attempts < 5 AND x.next_attempt_at <= v_now
+              AND (x.claimed_until IS NULL OR x.claimed_until <= v_now)
+            ORDER BY x.next_attempt_at, x.id LIMIT p_limit FOR UPDATE SKIP LOCKED LOOP
+    SELECT i.phone INTO v_phone FROM customer_identity i
+     WHERE i.customer_id = m.customer_id AND i.operator_id = m.operator_id;
+    IF v_phone IS NULL THEN
+      UPDATE customer_message SET status = 'SKIPPED', failure_code = 'NO_RECIPIENT',
+             claimed_until = NULL, finished_at = v_now WHERE id = m.id;
+      CONTINUE;
+    END IF;
+    -- Langue du festivalier inconnue de la base : français (OP-N455).
+    job := ROW(m.id, m.channel, m.operator_id, v_phone, NULL, m.old_amount, m.new_amount,
+               m.currency, NULL, 'fr', NULL, false)::customer_message_job;
+    SELECT x.exponent INTO job.minor_units FROM currency_exponent x WHERE x.code = m.currency;
+    SELECT e.name INTO job.event_name FROM cash_topup_correction c
+      JOIN event e ON e.id = c.event_id WHERE c.id = m.correction_id;
+    IF m.channel = 'SMS' THEN
+      -- ADR-434 : compte du partenaire s'il est utilisable, sinon celui de la plateforme (NULL).
+      SELECT * INTO sa FROM operator_sms_account WHERE operator_id = m.operator_id;
+      IF sa.operator_id IS NOT NULL AND sa.active AND sa.secret_sealed IS NOT NULL
+         AND (sa.secret_origin = 'PLATFORM' OR operator_sms_choice_open()) THEN
+        job.sms_account := jsonb_build_object('provider', sa.provider, 'sender_id', sa.sender_id,
+          'secret_sealed', sa.secret_sealed);
+      END IF;
+    END IF;
+    UPDATE customer_message SET attempts = m.attempts + 1,
+           claimed_until = v_now + interval '2 minutes', claimed_by = p_worker WHERE id = m.id;
+    RETURN NEXT job;
+  END LOOP;
+  RETURN;
+END $$;
+
+--
+-- Name: ops_claim_customer_pushes(text, integer); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.ops_claim_customer_pushes(p_worker text, p_limit integer) RETURNS SETOF public.customer_push_job
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+DECLARE
+  v_now timestamptz := clock_timestamp();
+  d customer_push_delivery%ROWTYPE; job customer_push_job;
+BEGIN
+  IF p_worker IS NULL OR char_length(p_worker) NOT BETWEEN 1 AND 64 OR p_limit IS NULL
+     OR p_limit NOT BETWEEN 1 AND 100 THEN
+    RAISE EXCEPTION 'Alertes : travailleur ou limite invalide' USING ERRCODE = 'CL001';
+  END IF;
+  -- Purges bornées : envois 30 jours après l'état final, notifications après 12 mois (OP-N457).
+  DELETE FROM customer_push_delivery WHERE id IN (
+    SELECT x.id FROM customer_push_delivery x WHERE x.finished_at < v_now - interval '30 days'
+     LIMIT 100 FOR UPDATE SKIP LOCKED);
+  DELETE FROM customer_notification WHERE id IN (
+    SELECT x.id FROM customer_notification x WHERE x.created_at < v_now - interval '12 months'
+     LIMIT 100 FOR UPDATE SKIP LOCKED);
+  -- Bail expiré après le 5e essai : échec définitif, rendu une fois pour l'alerte des journaux.
+  FOR d IN SELECT x.* FROM customer_push_delivery x
+            WHERE x.status = 'PENDING' AND x.attempts >= 5 AND x.claimed_until <= v_now
+            FOR UPDATE SKIP LOCKED LOOP
+    IF ops_finish_customer_push(d.id, 'FAILED', 'TIMEOUT') = 'FAILED' THEN
+      job := ROW(d.id, NULL, NULL, 'fr', true)::customer_push_job;
+      RETURN NEXT job;
+    END IF;
+  END LOOP;
+  FOR d IN SELECT x.* FROM customer_push_delivery x
+            WHERE x.status = 'PENDING' AND x.attempts < 5 AND x.next_attempt_at <= v_now
+              AND (x.claimed_until IS NULL OR x.claimed_until <= v_now)
+            ORDER BY x.next_attempt_at, x.id LIMIT p_limit FOR UPDATE SKIP LOCKED LOOP
+    job := NULL;
+    SELECT d.id, k.platform, k.token, 'fr', false INTO job
+      FROM customer_push_token k
+     WHERE k.customer_id = d.customer_id AND k.installation_id = d.installation_id;
+    IF job.delivery_id IS NULL THEN CONTINUE; END IF;
+    UPDATE customer_push_delivery SET attempts = d.attempts + 1,
+           claimed_until = v_now + interval '2 minutes', claimed_by = p_worker WHERE id = d.id;
+    RETURN NEXT job;
+  END LOOP;
+  RETURN;
+END $$;
+
+--
 -- Name: ops_claim_deliveries(text, integer); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -13971,6 +14430,81 @@ CREATE FUNCTION public.ops_enrollment_failure_alerts(p_now timestamp with time z
                               AS threshold) t
    WHERE f.n > t.threshold
 $$;
+
+--
+-- Name: ops_finish_customer_message(uuid, text, text, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.ops_finish_customer_message(p_message uuid, p_status text, p_failure_code text, p_channel text) RETURNS text
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+DECLARE m customer_message%ROWTYPE; v_now timestamptz := clock_timestamp(); v_status text;
+BEGIN
+  IF p_status IS NULL OR p_status NOT IN ('SENT', 'FAILED', 'SKIPPED')
+     OR (p_status = 'SENT' AND p_failure_code IS NOT NULL)
+     OR (p_status <> 'SENT' AND (p_failure_code IS NULL OR p_failure_code NOT IN ('SMS_ERROR',
+           'WHATSAPP_ERROR', 'TIMEOUT', 'REJECTED', 'NOT_CONFIGURED', 'NO_RECIPIENT',
+           'SECRET_UNAVAILABLE', 'UNKNOWN'))) THEN
+    RAISE EXCEPTION 'Message : statut ou code d''échec invalide' USING ERRCODE = 'CL001';
+  END IF;
+  SELECT * INTO m FROM customer_message WHERE id = p_message FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found'; END IF;
+  IF m.status <> 'PENDING' THEN RETURN m.status; END IF;
+  IF p_status <> 'SENT' AND m.channel IS DISTINCT FROM p_channel THEN RETURN m.status; END IF;
+  IF m.channel = 'WHATSAPP' AND (p_failure_code IN ('NOT_CONFIGURED', 'REJECTED')
+       OR (p_status = 'FAILED' AND m.attempts >= 5)) THEN
+    UPDATE customer_message SET channel = 'SMS', attempts = 0, failure_code = p_failure_code,
+           next_attempt_at = v_now, claimed_until = NULL WHERE id = m.id;
+    RETURN 'PENDING';
+  END IF;
+  v_status := CASE WHEN p_status = 'FAILED' AND m.attempts < 5 THEN 'PENDING' ELSE p_status END;
+  UPDATE customer_message SET status = v_status, failure_code = p_failure_code,
+         claimed_until = NULL, finished_at = CASE WHEN v_status <> 'PENDING' THEN v_now END,
+         next_attempt_at = CASE WHEN v_status = 'PENDING'
+           THEN v_now + make_interval(mins => m.attempts * m.attempts) ELSE m.next_attempt_at END
+   WHERE id = m.id;
+  RETURN v_status;
+END $$;
+
+--
+-- Name: ops_finish_customer_push(uuid, text, text, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.ops_finish_customer_push(p_delivery uuid, p_status text, p_failure_code text, p_token text DEFAULT NULL::text) RETURNS text
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+DECLARE d customer_push_delivery%ROWTYPE; v_now timestamptz := clock_timestamp(); v_status text;
+BEGIN
+  IF p_status IS NULL OR p_status NOT IN ('SENT', 'FAILED', 'SKIPPED', 'STALE')
+     OR (p_status IN ('SENT', 'STALE') AND p_failure_code IS NOT NULL)
+     OR (p_status IN ('FAILED', 'SKIPPED') AND (p_failure_code IS NULL OR p_failure_code NOT IN
+           ('PUSH_ERROR', 'TIMEOUT', 'REJECTED', 'NOT_CONFIGURED', 'UNKNOWN')))
+     OR (p_status = 'STALE' AND p_token IS NULL) THEN
+    RAISE EXCEPTION 'Alerte : statut ou code d''échec invalide' USING ERRCODE = 'CL001';
+  END IF;
+  SELECT * INTO d FROM customer_push_delivery WHERE id = p_delivery FOR UPDATE;
+  -- Retirée entre-temps (jeton supprimé, compte fermé) : plus rien à noter.
+  IF NOT FOUND THEN RETURN 'SKIPPED'; END IF;
+  IF d.status <> 'PENDING' THEN RETURN d.status; END IF;
+  IF p_status = 'STALE' THEN
+    DELETE FROM customer_push_token
+     WHERE customer_id = d.customer_id AND installation_id = d.installation_id AND token = p_token;
+    IF FOUND THEN RETURN 'SKIPPED'; END IF;
+    -- Jeton déjà remplacé : nouvel essai avec le nouveau.
+    UPDATE customer_push_delivery SET claimed_until = NULL, next_attempt_at = v_now,
+           attempts = greatest(attempts - 1, 0) WHERE id = d.id;
+    RETURN 'PENDING';
+  END IF;
+  v_status := CASE WHEN p_status = 'FAILED' AND d.attempts < 5 THEN 'PENDING' ELSE p_status END;
+  UPDATE customer_push_delivery SET status = v_status, failure_code = p_failure_code,
+         claimed_until = NULL, finished_at = CASE WHEN v_status <> 'PENDING' THEN v_now END,
+         next_attempt_at = CASE WHEN v_status = 'PENDING'
+           THEN v_now + make_interval(mins => d.attempts * d.attempts) ELSE d.next_attempt_at END
+   WHERE id = d.id;
+  RETURN v_status;
+END $$;
 
 --
 -- Name: ops_finish_delivery(uuid, text, text); Type: FUNCTION; Schema: public; Owner: -
@@ -18145,6 +18679,42 @@ BEGIN
 END $$;
 
 --
+-- Name: register_customer_push_token(uuid, text, text, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.register_customer_push_token(p_customer uuid, p_installation text, p_platform text, p_token text) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $_$
+DECLARE v_operator uuid := nullif(current_setting('app.operator_id', true), '')::uuid;
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM party p WHERE p.id = p_customer AND p.kind = 'CUSTOMER'
+                    AND p.operator_id = v_operator) THEN
+    RAISE EXCEPTION 'Objet introuvable' USING ERRCODE = 'no_data_found';
+  END IF;
+  -- Le message d'une contrainte refusée porterait le jeton : contrôle avant toute écriture.
+  IF p_installation IS NULL OR p_installation !~ '^[A-Za-z0-9._:-]{1,128}$'
+     OR p_platform IS NULL OR p_platform NOT IN ('ANDROID', 'IOS')
+     OR p_token IS NULL OR p_token !~ '^[!-~]+$' OR char_length(p_token) > 2048 THEN
+    RAISE EXCEPTION 'Jeton de téléphone : valeur invalide' USING ERRCODE = 'CL001';
+  END IF;
+  -- Toujours le jeton puis le compte : pas d'interblocage.
+  PERFORM pg_advisory_xact_lock(hashtextextended('push-token:' || p_token, 0));
+  PERFORM pg_advisory_xact_lock(hashtextextended('push-customer:' || p_customer, 0));
+  DELETE FROM customer_push_token k WHERE k.token = p_token
+     AND (k.customer_id <> p_customer OR k.installation_id <> p_installation);
+  INSERT INTO customer_push_token (operator_id, customer_id, installation_id, platform, token)
+  VALUES (v_operator, p_customer, p_installation, p_platform, p_token)
+  ON CONFLICT (customer_id, installation_id)
+    DO UPDATE SET platform = excluded.platform, token = excluded.token,
+                  updated_at = clock_timestamp();
+  DELETE FROM customer_push_token k WHERE k.customer_id = p_customer AND k.installation_id IN (
+    SELECT o.installation_id FROM customer_push_token o
+     WHERE o.customer_id = p_customer AND o.installation_id <> p_installation
+     ORDER BY o.updated_at DESC, o.installation_id OFFSET 4);
+END $_$;
+
+--
 -- Name: register_edge_gateway(uuid, uuid, text, text, bytea, bytea, bytea, text, text); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -19306,6 +19876,20 @@ BEGIN
                                     status)
   VALUES (p_new_key_id, NULL, 'CENTRAL', 'ECDSA_P256_SHA256', p_public_key, p_kms_key_ref, 'ACTIVE');
 END $$;
+
+--
+-- Name: row_of_current_transaction(xid); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.row_of_current_transaction(p_xmin xid) RETURNS boolean
+    LANGUAGE sql
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+  SELECT CASE WHEN ahead < 2147483648
+              THEN pg_xact_status((top + ahead)::text::xid8) = 'in progress' ELSE false END
+    FROM (SELECT top, (p_xmin::text::bigint - top % 4294967296 + 4294967296) % 4294967296 AS ahead
+            FROM (SELECT pg_current_xact_id()::text::bigint AS top) x) d
+$$;
 
 --
 -- Name: royalty_line_guard(); Type: FUNCTION; Schema: public; Owner: -
@@ -22744,6 +23328,25 @@ CREATE FUNCTION public.wallet_kyc_level(p_wallet uuid, p_on date DEFAULT CURRENT
 $$;
 
 --
+-- Name: wallet_month_cancelled_topups(uuid, timestamp with time zone); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public.wallet_month_cancelled_topups(p_account uuid, p_occurred timestamp with time zone) RETURNS bigint
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path TO 'public', 'pg_temp'
+    AS $$
+  SELECT coalesce(-sum(p.amount), 0)::bigint
+    FROM posting p JOIN journal_transaction t ON t.id = p.transaction_id
+   WHERE p.account_id = p_account AND p.amount < 0
+     AND t.type IN ('TOPUP', 'TOPUP_CASH', 'TOPUP_OTHER')
+     AND date_trunc('month', t.occurred_at AT TIME ZONE 'UTC')
+       = date_trunc('month', p_occurred AT TIME ZONE 'UTC')
+     AND (EXISTS (SELECT 1 FROM journal_transaction r WHERE r.reverses_id = t.id)
+          OR EXISTS (SELECT 1 FROM cash_topup_correction c
+                      WHERE c.wrong_tx_id = t.id AND c.reversal_tx_id IS NULL))
+$$;
+
+--
 -- Name: wallet_pending_offline_notice(uuid); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -22803,12 +23406,14 @@ BEGIN
   cap  := CASE lvl WHEN 'VERIFIED' THEN j.max_wallet_balance ELSE j.unidentified_max_balance END;
   mcap := CASE lvl WHEN 'VERIFIED' THEN j.identified_monthly_limit ELSE j.unidentified_monthly_limit END;
   SELECT coalesce(-sum(amount), 0) INTO bal FROM posting WHERE account_id = acc;
+  bal := bal - cash_topup_pending_credit(acc);                                          -- 0165
   IF cap IS NOT NULL THEN h := greatest(cap - bal, 0); END IF;
   IF mcap IS NOT NULL THEN
     SELECT coalesce(-sum(p.amount), 0) INTO mtot
       FROM posting p JOIN journal_transaction t ON t.id = p.transaction_id
      WHERE p.account_id = acc AND p.amount < 0 AND t.type IN ('TOPUP','TOPUP_CASH','TOPUP_OTHER')
        AND date_trunc('month', t.occurred_at AT TIME ZONE 'UTC') = date_trunc('month', p_occurred AT TIME ZONE 'UTC');
+    mtot := mtot - wallet_month_cancelled_topups(acc, p_occurred);                      -- 0165
     h := least(coalesce(h, greatest(mcap - mtot, 0)), greatest(mcap - mtot, 0));
   END IF;
   RETURN h;
@@ -23315,6 +23920,35 @@ CREATE TABLE public.cash_session_tx (
 ALTER TABLE ONLY public.cash_session_tx FORCE ROW LEVEL SECURITY;
 
 --
+-- Name: cash_topup_correction; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.cash_topup_correction (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    operator_id uuid NOT NULL,
+    event_id uuid NOT NULL,
+    ledger_id uuid NOT NULL,
+    wrong_tx_id uuid NOT NULL,
+    corrected_tx_id uuid,
+    corrected_amount bigint,
+    reversal_tx_id uuid,
+    cash_session_id uuid NOT NULL,
+    device_id uuid NOT NULL,
+    media_id uuid NOT NULL,
+    requested_by uuid NOT NULL,
+    approved_by uuid NOT NULL,
+    approval_jti text NOT NULL,
+    reason text NOT NULL,
+    created_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
+    CONSTRAINT cash_topup_correction_corrected_amount_check CHECK ((corrected_amount > 0)),
+    CONSTRAINT cash_topup_correction_reason_check CHECK ((reason = ANY (ARRAY['AMOUNT_ERROR'::text, 'WRONG_MEDIA'::text, 'CASH_NOT_RECEIVED'::text]))),
+    CONSTRAINT cash_topup_correction_shape CHECK ((((reversal_tx_id IS NULL) AND (corrected_tx_id IS NULL)) OR ((reversal_tx_id IS NOT NULL) AND ((corrected_amount IS NULL) = (corrected_tx_id IS NULL))))),
+    CONSTRAINT cash_topup_correction_two_people CHECK ((approved_by <> requested_by))
+);
+
+ALTER TABLE ONLY public.cash_topup_correction FORCE ROW LEVEL SECURITY;
+
+--
 -- Name: cashier_activation_code; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -23628,6 +24262,62 @@ CREATE TABLE public.customer_identity (
 ALTER TABLE ONLY public.customer_identity FORCE ROW LEVEL SECURITY;
 
 --
+-- Name: customer_message; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.customer_message (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    operator_id uuid NOT NULL,
+    correction_id uuid NOT NULL,
+    customer_id uuid NOT NULL,
+    channel text DEFAULT 'WHATSAPP'::text NOT NULL,
+    status text DEFAULT 'PENDING'::text NOT NULL,
+    attempts integer DEFAULT 0 NOT NULL,
+    failure_code text,
+    next_attempt_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
+    claimed_until timestamp with time zone,
+    claimed_by text,
+    old_amount bigint NOT NULL,
+    new_amount bigint,
+    currency character(3) NOT NULL,
+    created_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
+    finished_at timestamp with time zone,
+    CONSTRAINT customer_message_attempts_check CHECK (((attempts >= 0) AND (attempts <= 5))),
+    CONSTRAINT customer_message_channel_check CHECK ((channel = ANY (ARRAY['WHATSAPP'::text, 'SMS'::text]))),
+    CONSTRAINT customer_message_failure_code_check CHECK ((failure_code = ANY (ARRAY['SMS_ERROR'::text, 'WHATSAPP_ERROR'::text, 'TIMEOUT'::text, 'REJECTED'::text, 'NOT_CONFIGURED'::text, 'NO_RECIPIENT'::text, 'SECRET_UNAVAILABLE'::text, 'UNKNOWN'::text]))),
+    CONSTRAINT customer_message_finished CHECK (((status = 'PENDING'::text) = (finished_at IS NULL))),
+    CONSTRAINT customer_message_new_amount_check CHECK ((new_amount > 0)),
+    CONSTRAINT customer_message_old_amount_check CHECK ((old_amount > 0)),
+    CONSTRAINT customer_message_status_check CHECK ((status = ANY (ARRAY['PENDING'::text, 'SENT'::text, 'SKIPPED'::text, 'FAILED'::text, 'CANCELLED'::text])))
+);
+
+ALTER TABLE ONLY public.customer_message FORCE ROW LEVEL SECURITY;
+
+--
+-- Name: customer_notification; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.customer_notification (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    operator_id uuid NOT NULL,
+    customer_id uuid NOT NULL,
+    event_id uuid NOT NULL,
+    kind text NOT NULL,
+    correction_id uuid NOT NULL,
+    old_amount bigint NOT NULL,
+    new_amount bigint,
+    currency character(3) NOT NULL,
+    created_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
+    read_at timestamp with time zone,
+    CONSTRAINT customer_notification_amounts CHECK (((kind = 'CASH_TOPUP_CANCELLED'::text) = (new_amount IS NULL))),
+    CONSTRAINT customer_notification_kind_check CHECK ((kind = ANY (ARRAY['CASH_TOPUP_CORRECTED'::text, 'CASH_TOPUP_CANCELLED'::text]))),
+    CONSTRAINT customer_notification_new_amount_check CHECK ((new_amount > 0)),
+    CONSTRAINT customer_notification_old_amount_check CHECK ((old_amount > 0))
+);
+
+ALTER TABLE ONLY public.customer_notification FORCE ROW LEVEL SECURITY;
+
+--
 -- Name: customer_profile; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -23649,6 +24339,50 @@ CREATE TABLE public.customer_profile (
 );
 
 ALTER TABLE ONLY public.customer_profile FORCE ROW LEVEL SECURITY;
+
+--
+-- Name: customer_push_delivery; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.customer_push_delivery (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    operator_id uuid NOT NULL,
+    notification_id uuid NOT NULL,
+    customer_id uuid NOT NULL,
+    installation_id text NOT NULL,
+    status text DEFAULT 'PENDING'::text NOT NULL,
+    attempts integer DEFAULT 0 NOT NULL,
+    failure_code text,
+    next_attempt_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
+    claimed_until timestamp with time zone,
+    claimed_by text,
+    created_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
+    finished_at timestamp with time zone,
+    CONSTRAINT customer_push_delivery_attempts_check CHECK (((attempts >= 0) AND (attempts <= 5))),
+    CONSTRAINT customer_push_delivery_failure_code_check CHECK ((failure_code = ANY (ARRAY['PUSH_ERROR'::text, 'TIMEOUT'::text, 'REJECTED'::text, 'NOT_CONFIGURED'::text, 'UNKNOWN'::text]))),
+    CONSTRAINT customer_push_delivery_finished CHECK (((status = 'PENDING'::text) = (finished_at IS NULL))),
+    CONSTRAINT customer_push_delivery_status_check CHECK ((status = ANY (ARRAY['PENDING'::text, 'SENT'::text, 'SKIPPED'::text, 'FAILED'::text])))
+);
+
+ALTER TABLE ONLY public.customer_push_delivery FORCE ROW LEVEL SECURITY;
+
+--
+-- Name: customer_push_token; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.customer_push_token (
+    operator_id uuid NOT NULL,
+    customer_id uuid NOT NULL,
+    installation_id text NOT NULL,
+    platform text NOT NULL,
+    token text NOT NULL,
+    updated_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
+    CONSTRAINT customer_push_token_installation_id_check CHECK ((installation_id ~ '^[A-Za-z0-9._:-]{1,128}$'::text)),
+    CONSTRAINT customer_push_token_platform_check CHECK ((platform = ANY (ARRAY['ANDROID'::text, 'IOS'::text]))),
+    CONSTRAINT customer_push_token_token_check CHECK (((token ~ '^[!-~]+$'::text) AND (char_length(token) <= 2048)))
+);
+
+ALTER TABLE ONLY public.customer_push_token FORCE ROW LEVEL SECURITY;
 
 --
 -- Name: customer_refresh_token; Type: TABLE; Schema: public; Owner: -
@@ -26538,6 +27272,41 @@ ALTER TABLE ONLY public.cash_session_tx
     ADD CONSTRAINT cash_session_tx_tx_id_key UNIQUE (tx_id);
 
 --
+-- Name: cash_topup_correction cash_topup_correction_approval_jti_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.cash_topup_correction
+    ADD CONSTRAINT cash_topup_correction_approval_jti_key UNIQUE (approval_jti);
+
+--
+-- Name: cash_topup_correction cash_topup_correction_corrected_tx_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.cash_topup_correction
+    ADD CONSTRAINT cash_topup_correction_corrected_tx_id_key UNIQUE (corrected_tx_id);
+
+--
+-- Name: cash_topup_correction cash_topup_correction_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.cash_topup_correction
+    ADD CONSTRAINT cash_topup_correction_pkey PRIMARY KEY (id);
+
+--
+-- Name: cash_topup_correction cash_topup_correction_reversal_tx_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.cash_topup_correction
+    ADD CONSTRAINT cash_topup_correction_reversal_tx_id_key UNIQUE (reversal_tx_id);
+
+--
+-- Name: cash_topup_correction cash_topup_correction_wrong_tx_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.cash_topup_correction
+    ADD CONSTRAINT cash_topup_correction_wrong_tx_id_key UNIQUE (wrong_tx_id);
+
+--
 -- Name: cashier_activation_code cashier_activation_code_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -26664,11 +27433,67 @@ ALTER TABLE ONLY public.customer_identity
     ADD CONSTRAINT customer_identity_pkey PRIMARY KEY (customer_id);
 
 --
+-- Name: customer_message customer_message_correction_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.customer_message
+    ADD CONSTRAINT customer_message_correction_id_key UNIQUE (correction_id);
+
+--
+-- Name: customer_message customer_message_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.customer_message
+    ADD CONSTRAINT customer_message_pkey PRIMARY KEY (id);
+
+--
+-- Name: customer_notification customer_notification_correction_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.customer_notification
+    ADD CONSTRAINT customer_notification_correction_id_key UNIQUE (correction_id);
+
+--
+-- Name: customer_notification customer_notification_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.customer_notification
+    ADD CONSTRAINT customer_notification_pkey PRIMARY KEY (id);
+
+--
 -- Name: customer_profile customer_profile_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.customer_profile
     ADD CONSTRAINT customer_profile_pkey PRIMARY KEY (customer_id);
+
+--
+-- Name: customer_push_delivery customer_push_delivery_notification_id_installation_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.customer_push_delivery
+    ADD CONSTRAINT customer_push_delivery_notification_id_installation_id_key UNIQUE (notification_id, installation_id);
+
+--
+-- Name: customer_push_delivery customer_push_delivery_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.customer_push_delivery
+    ADD CONSTRAINT customer_push_delivery_pkey PRIMARY KEY (id);
+
+--
+-- Name: customer_push_token customer_push_token_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.customer_push_token
+    ADD CONSTRAINT customer_push_token_pkey PRIMARY KEY (customer_id, installation_id);
+
+--
+-- Name: customer_push_token customer_push_token_token_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.customer_push_token
+    ADD CONSTRAINT customer_push_token_token_key UNIQUE (token);
 
 --
 -- Name: customer_refresh_token customer_refresh_token_pkey; Type: CONSTRAINT; Schema: public; Owner: -
@@ -28003,6 +28828,18 @@ CREATE UNIQUE INDEX cash_session_open_per_account ON public.cash_session USING b
 CREATE UNIQUE INDEX cash_session_open_per_device ON public.cash_session USING btree (device_id) WHERE (status = ANY (ARRAY['OPEN'::text, 'CLOSING'::text]));
 
 --
+-- Name: cash_topup_correction_event_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX cash_topup_correction_event_idx ON public.cash_topup_correction USING btree (event_id, created_at DESC, id DESC);
+
+--
+-- Name: cash_topup_correction_pending_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX cash_topup_correction_pending_idx ON public.cash_topup_correction USING btree (wrong_tx_id) WHERE (reversal_tx_id IS NULL);
+
+--
 -- Name: cashier_activation_code_one_open; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -28073,6 +28910,54 @@ CREATE UNIQUE INDEX closed_day_fixed ON public.closed_day USING btree (country_c
 --
 
 CREATE UNIQUE INDEX closed_day_weekly ON public.closed_day USING btree (country_code, weekday, COALESCE(operator_id, '00000000-0000-0000-0000-000000000000'::uuid)) WHERE (kind = 'WEEKLY'::text);
+
+--
+-- Name: customer_message_customer; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX customer_message_customer ON public.customer_message USING btree (customer_id) WHERE (status = 'PENDING'::text);
+
+--
+-- Name: customer_message_finished_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX customer_message_finished_idx ON public.customer_message USING btree (finished_at) WHERE (finished_at IS NOT NULL);
+
+--
+-- Name: customer_message_pending; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX customer_message_pending ON public.customer_message USING btree (next_attempt_at) WHERE (status = 'PENDING'::text);
+
+--
+-- Name: customer_notification_created; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX customer_notification_created ON public.customer_notification USING btree (created_at);
+
+--
+-- Name: customer_notification_list; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX customer_notification_list ON public.customer_notification USING btree (customer_id, created_at DESC, id DESC);
+
+--
+-- Name: customer_push_delivery_done; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX customer_push_delivery_done ON public.customer_push_delivery USING btree (finished_at) WHERE (finished_at IS NOT NULL);
+
+--
+-- Name: customer_push_delivery_pending; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX customer_push_delivery_pending ON public.customer_push_delivery USING btree (next_attempt_at) WHERE (status = 'PENDING'::text);
+
+--
+-- Name: customer_push_delivery_token; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX customer_push_delivery_token ON public.customer_push_delivery USING btree (customer_id, installation_id);
 
 --
 -- Name: customer_refresh_token_family_idx; Type: INDEX; Schema: public; Owner: -
@@ -29119,6 +30004,24 @@ CREATE TRIGGER cash_session_other_count_immutable BEFORE DELETE OR UPDATE ON pub
 CREATE TRIGGER cash_session_other_count_no_truncate BEFORE TRUNCATE ON public.cash_session_other_count FOR EACH STATEMENT EXECUTE FUNCTION public.cash_session_other_count_immutable();
 
 --
+-- Name: cash_topup_correction cash_topup_correction_append_only; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER cash_topup_correction_append_only BEFORE DELETE OR UPDATE ON public.cash_topup_correction FOR EACH ROW EXECUTE FUNCTION public.cash_topup_correction_append_only();
+
+--
+-- Name: cash_topup_correction cash_topup_correction_commit_guard; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE CONSTRAINT TRIGGER cash_topup_correction_commit_guard AFTER INSERT ON public.cash_topup_correction DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION public.cash_topup_correction_commit();
+
+--
+-- Name: cash_topup_correction cash_topup_correction_no_truncate; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER cash_topup_correction_no_truncate BEFORE TRUNCATE ON public.cash_topup_correction FOR EACH STATEMENT EXECUTE FUNCTION public.cash_topup_correction_append_only();
+
+--
 -- Name: catalog_category catalog_category_no_delete; Type: TRIGGER; Schema: public; Owner: -
 --
 
@@ -29195,6 +30098,12 @@ CREATE TRIGGER contract_payout_delay_guard BEFORE INSERT OR UPDATE ON public.con
 --
 
 CREATE TRIGGER contract_version_assign BEFORE INSERT ON public.contract FOR EACH ROW EXECUTE FUNCTION public.contract_version_assign();
+
+--
+-- Name: customer_identity customer_message_on_identity_delete; Type: TRIGGER; Schema: public; Owner: -
+--
+
+CREATE TRIGGER customer_message_on_identity_delete AFTER DELETE ON public.customer_identity FOR EACH ROW EXECUTE FUNCTION public.customer_message_on_identity_delete();
 
 --
 -- Name: customer_profile customer_profile_guard; Type: TRIGGER; Schema: public; Owner: -
@@ -30734,6 +31643,83 @@ ALTER TABLE ONLY public.cash_session_tx
     ADD CONSTRAINT cash_session_tx_tx_id_fkey FOREIGN KEY (tx_id) REFERENCES public.journal_transaction(id);
 
 --
+-- Name: cash_topup_correction cash_topup_correction_approved_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.cash_topup_correction
+    ADD CONSTRAINT cash_topup_correction_approved_by_fkey FOREIGN KEY (approved_by) REFERENCES public.app_user(id);
+
+--
+-- Name: cash_topup_correction cash_topup_correction_cash_session_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.cash_topup_correction
+    ADD CONSTRAINT cash_topup_correction_cash_session_id_fkey FOREIGN KEY (cash_session_id) REFERENCES public.cash_session(cash_session_id);
+
+--
+-- Name: cash_topup_correction cash_topup_correction_device_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.cash_topup_correction
+    ADD CONSTRAINT cash_topup_correction_device_id_fkey FOREIGN KEY (device_id) REFERENCES public.device(id);
+
+--
+-- Name: cash_topup_correction cash_topup_correction_event_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.cash_topup_correction
+    ADD CONSTRAINT cash_topup_correction_event_id_fkey FOREIGN KEY (event_id) REFERENCES public.event(id);
+
+--
+-- Name: cash_topup_correction cash_topup_correction_ledger_id_corrected_tx_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.cash_topup_correction
+    ADD CONSTRAINT cash_topup_correction_ledger_id_corrected_tx_id_fkey FOREIGN KEY (ledger_id, corrected_tx_id) REFERENCES public.journal_transaction(ledger_id, id);
+
+--
+-- Name: cash_topup_correction cash_topup_correction_ledger_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.cash_topup_correction
+    ADD CONSTRAINT cash_topup_correction_ledger_id_fkey FOREIGN KEY (ledger_id) REFERENCES public.ledger(id);
+
+--
+-- Name: cash_topup_correction cash_topup_correction_ledger_id_reversal_tx_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.cash_topup_correction
+    ADD CONSTRAINT cash_topup_correction_ledger_id_reversal_tx_id_fkey FOREIGN KEY (ledger_id, reversal_tx_id) REFERENCES public.journal_transaction(ledger_id, id);
+
+--
+-- Name: cash_topup_correction cash_topup_correction_ledger_id_wrong_tx_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.cash_topup_correction
+    ADD CONSTRAINT cash_topup_correction_ledger_id_wrong_tx_id_fkey FOREIGN KEY (ledger_id, wrong_tx_id) REFERENCES public.journal_transaction(ledger_id, id);
+
+--
+-- Name: cash_topup_correction cash_topup_correction_media_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.cash_topup_correction
+    ADD CONSTRAINT cash_topup_correction_media_id_fkey FOREIGN KEY (media_id) REFERENCES public.media(id);
+
+--
+-- Name: cash_topup_correction cash_topup_correction_operator_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.cash_topup_correction
+    ADD CONSTRAINT cash_topup_correction_operator_id_fkey FOREIGN KEY (operator_id) REFERENCES public.party(id);
+
+--
+-- Name: cash_topup_correction cash_topup_correction_requested_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.cash_topup_correction
+    ADD CONSTRAINT cash_topup_correction_requested_by_fkey FOREIGN KEY (requested_by) REFERENCES public.app_user(id);
+
+--
 -- Name: cashier_activation_code cashier_activation_code_created_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -30930,6 +31916,55 @@ ALTER TABLE ONLY public.customer_identity
     ADD CONSTRAINT customer_identity_operator_id_fkey FOREIGN KEY (operator_id) REFERENCES public.party(id);
 
 --
+-- Name: customer_message customer_message_correction_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.customer_message
+    ADD CONSTRAINT customer_message_correction_id_fkey FOREIGN KEY (correction_id) REFERENCES public.cash_topup_correction(id);
+
+--
+-- Name: customer_message customer_message_customer_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.customer_message
+    ADD CONSTRAINT customer_message_customer_id_fkey FOREIGN KEY (customer_id) REFERENCES public.party(id);
+
+--
+-- Name: customer_message customer_message_operator_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.customer_message
+    ADD CONSTRAINT customer_message_operator_id_fkey FOREIGN KEY (operator_id) REFERENCES public.party(id);
+
+--
+-- Name: customer_notification customer_notification_correction_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.customer_notification
+    ADD CONSTRAINT customer_notification_correction_id_fkey FOREIGN KEY (correction_id) REFERENCES public.cash_topup_correction(id);
+
+--
+-- Name: customer_notification customer_notification_customer_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.customer_notification
+    ADD CONSTRAINT customer_notification_customer_id_fkey FOREIGN KEY (customer_id) REFERENCES public.party(id);
+
+--
+-- Name: customer_notification customer_notification_event_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.customer_notification
+    ADD CONSTRAINT customer_notification_event_id_fkey FOREIGN KEY (event_id) REFERENCES public.event(id);
+
+--
+-- Name: customer_notification customer_notification_operator_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.customer_notification
+    ADD CONSTRAINT customer_notification_operator_id_fkey FOREIGN KEY (operator_id) REFERENCES public.party(id);
+
+--
 -- Name: customer_profile customer_profile_customer_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -30942,6 +31977,41 @@ ALTER TABLE ONLY public.customer_profile
 
 ALTER TABLE ONLY public.customer_profile
     ADD CONSTRAINT customer_profile_operator_id_fkey FOREIGN KEY (operator_id) REFERENCES public.party(id);
+
+--
+-- Name: customer_push_delivery customer_push_delivery_customer_id_installation_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.customer_push_delivery
+    ADD CONSTRAINT customer_push_delivery_customer_id_installation_id_fkey FOREIGN KEY (customer_id, installation_id) REFERENCES public.customer_push_token(customer_id, installation_id) ON DELETE CASCADE;
+
+--
+-- Name: customer_push_delivery customer_push_delivery_notification_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.customer_push_delivery
+    ADD CONSTRAINT customer_push_delivery_notification_id_fkey FOREIGN KEY (notification_id) REFERENCES public.customer_notification(id) ON DELETE CASCADE;
+
+--
+-- Name: customer_push_delivery customer_push_delivery_operator_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.customer_push_delivery
+    ADD CONSTRAINT customer_push_delivery_operator_id_fkey FOREIGN KEY (operator_id) REFERENCES public.party(id);
+
+--
+-- Name: customer_push_token customer_push_token_customer_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.customer_push_token
+    ADD CONSTRAINT customer_push_token_customer_id_fkey FOREIGN KEY (customer_id) REFERENCES public.party(id);
+
+--
+-- Name: customer_push_token customer_push_token_operator_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.customer_push_token
+    ADD CONSTRAINT customer_push_token_operator_id_fkey FOREIGN KEY (operator_id) REFERENCES public.party(id);
 
 --
 -- Name: customer_refresh_token customer_refresh_token_customer_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
@@ -33324,6 +34394,12 @@ ALTER TABLE public.cash_session_other_count ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.cash_session_tx ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: cash_topup_correction; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.cash_topup_correction ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: cashier_activation_code; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -33474,10 +34550,34 @@ ALTER TABLE public.contract ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.customer_identity ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: customer_message; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.customer_message ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: customer_notification; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.customer_notification ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: customer_profile; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
 ALTER TABLE public.customer_profile ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: customer_push_delivery; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.customer_push_delivery ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: customer_push_token; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.customer_push_token ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: customer_refresh_token; Type: ROW SECURITY; Schema: public; Owner: -
@@ -34662,6 +35762,12 @@ CREATE POLICY tenant_isolation ON public.cash_session_other_count USING ((operat
 CREATE POLICY tenant_isolation ON public.cash_session_tx USING ((operator_id = (current_setting('app.operator_id'::text, true))::uuid)) WITH CHECK ((operator_id = (current_setting('app.operator_id'::text, true))::uuid));
 
 --
+-- Name: cash_topup_correction tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.cash_topup_correction USING ((operator_id = (current_setting('app.operator_id'::text, true))::uuid)) WITH CHECK ((operator_id = (current_setting('app.operator_id'::text, true))::uuid));
+
+--
 -- Name: cashier_activation_code tenant_isolation; Type: POLICY; Schema: public; Owner: -
 --
 
@@ -34722,10 +35828,34 @@ CREATE POLICY tenant_isolation ON public.contract USING ((operator_id = (current
 CREATE POLICY tenant_isolation ON public.customer_identity USING ((operator_id = (current_setting('app.operator_id'::text, true))::uuid)) WITH CHECK ((operator_id = (current_setting('app.operator_id'::text, true))::uuid));
 
 --
+-- Name: customer_message tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.customer_message USING ((operator_id = (current_setting('app.operator_id'::text, true))::uuid)) WITH CHECK ((operator_id = (current_setting('app.operator_id'::text, true))::uuid));
+
+--
+-- Name: customer_notification tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.customer_notification USING ((operator_id = (current_setting('app.operator_id'::text, true))::uuid)) WITH CHECK ((operator_id = (current_setting('app.operator_id'::text, true))::uuid));
+
+--
 -- Name: customer_profile tenant_isolation; Type: POLICY; Schema: public; Owner: -
 --
 
 CREATE POLICY tenant_isolation ON public.customer_profile USING ((operator_id = (current_setting('app.operator_id'::text, true))::uuid)) WITH CHECK ((operator_id = (current_setting('app.operator_id'::text, true))::uuid));
+
+--
+-- Name: customer_push_delivery tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.customer_push_delivery USING ((operator_id = (current_setting('app.operator_id'::text, true))::uuid)) WITH CHECK ((operator_id = (current_setting('app.operator_id'::text, true))::uuid));
+
+--
+-- Name: customer_push_token tenant_isolation; Type: POLICY; Schema: public; Owner: -
+--
+
+CREATE POLICY tenant_isolation ON public.customer_push_token USING ((operator_id = (current_setting('app.operator_id'::text, true))::uuid)) WITH CHECK ((operator_id = (current_setting('app.operator_id'::text, true))::uuid));
 
 --
 -- Name: customer_refresh_token tenant_isolation; Type: POLICY; Schema: public; Owner: -
@@ -35848,6 +36978,13 @@ REVOKE ALL ON FUNCTION public.begin_cash_close(p_session uuid, p_closer uuid) FR
 GRANT ALL ON FUNCTION public.begin_cash_close(p_session uuid, p_closer uuid) TO cashless_app;
 
 --
+-- Name: FUNCTION begin_cash_topup_correction(p_wrong_tx uuid, p_corrected_amount bigint, p_reason text, p_session uuid, p_device uuid, p_media uuid, p_cashier uuid, p_jti text, p_act_hash text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.begin_cash_topup_correction(p_wrong_tx uuid, p_corrected_amount bigint, p_reason text, p_session uuid, p_device uuid, p_media uuid, p_cashier uuid, p_jti text, p_act_hash text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.begin_cash_topup_correction(p_wrong_tx uuid, p_corrected_amount bigint, p_reason text, p_session uuid, p_device uuid, p_media uuid, p_cashier uuid, p_jti text, p_act_hash text) TO cashless_app;
+
+--
 -- Name: FUNCTION begin_device_journal_import(p_import uuid, p_batches_sha256 bytea, p_approver uuid); Type: ACL; Schema: public; Owner: -
 --
 
@@ -35991,6 +37128,30 @@ GRANT ALL ON FUNCTION public.cash_session_other_totals(p_session uuid) TO cashle
 --
 
 REVOKE ALL ON FUNCTION public.cash_session_usable(p_session uuid, p_ledger uuid) FROM PUBLIC;
+
+--
+-- Name: FUNCTION cash_topup_correction_append_only(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.cash_topup_correction_append_only() FROM PUBLIC;
+
+--
+-- Name: FUNCTION cash_topup_correction_commit(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.cash_topup_correction_commit() FROM PUBLIC;
+
+--
+-- Name: FUNCTION cash_topup_pending_credit(p_account uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.cash_topup_pending_credit(p_account uuid) FROM PUBLIC;
+
+--
+-- Name: FUNCTION cash_topup_shape(p_tx uuid, p_cash_account uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.cash_topup_shape(p_tx uuid, p_cash_account uuid) FROM PUBLIC;
 
 --
 -- Name: FUNCTION cashier_activation_code_issue(p_user uuid, p_code_hmac text, p_actor uuid); Type: ACL; Schema: public; Owner: -
@@ -36534,6 +37695,19 @@ REVOKE ALL ON FUNCTION public.crypt(text, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.customer_kyc_level(p_customer uuid, p_on date) FROM PUBLIC;
 
 --
+-- Name: FUNCTION customer_message_on_identity_delete(); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.customer_message_on_identity_delete() FROM PUBLIC;
+
+--
+-- Name: FUNCTION customer_notification_mark_read(p_customer uuid, p_notification uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.customer_notification_mark_read(p_customer uuid, p_notification uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.customer_notification_mark_read(p_customer uuid, p_notification uuid) TO cashless_app;
+
+--
 -- Name: FUNCTION customer_phone_apply(p_operator_id uuid, p_customer_id uuid, p_phone text); Type: ACL; Schema: public; Owner: -
 --
 
@@ -36626,6 +37800,13 @@ REVOKE ALL ON FUNCTION public.decrypt(bytea, bytea, text) FROM PUBLIC;
 --
 
 REVOKE ALL ON FUNCTION public.decrypt_iv(bytea, bytea, bytea, text) FROM PUBLIC;
+
+--
+-- Name: FUNCTION delete_customer_push_token(p_customer uuid, p_installation text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.delete_customer_push_token(p_customer uuid, p_installation text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.delete_customer_push_token(p_customer uuid, p_installation text) TO cashless_app;
 
 --
 -- Name: FUNCTION delete_phone_model(p_manufacturer text, p_model text, p_actor uuid); Type: ACL; Schema: public; Owner: -
@@ -37337,6 +38518,13 @@ REVOKE ALL ON FUNCTION public.encrypt(bytea, bytea, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.encrypt_iv(bytea, bytea, bytea, text) FROM PUBLIC;
 
 --
+-- Name: FUNCTION enqueue_cash_correction_message(p_correction uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.enqueue_cash_correction_message(p_correction uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.enqueue_cash_correction_message(p_correction uuid) TO cashless_app;
+
+--
 -- Name: FUNCTION enqueue_tag_key_child_job(p_parent uuid, p_target_dek uuid); Type: ACL; Schema: public; Owner: -
 --
 
@@ -37542,6 +38730,13 @@ REVOKE ALL ON FUNCTION public.fill_merchant_parents() FROM PUBLIC;
 
 REVOKE ALL ON FUNCTION public.finish_cash_close(p_session uuid, p_closer uuid, p_close_tx uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.finish_cash_close(p_session uuid, p_closer uuid, p_close_tx uuid) TO cashless_app;
+
+--
+-- Name: FUNCTION finish_cash_topup_correction(p_correction uuid, p_reversal_tx uuid, p_corrected_tx uuid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.finish_cash_topup_correction(p_correction uuid, p_reversal_tx uuid, p_corrected_tx uuid) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.finish_cash_topup_correction(p_correction uuid, p_reversal_tx uuid, p_corrected_tx uuid) TO cashless_app;
 
 --
 -- Name: FUNCTION finish_device_journal_import(p_import uuid, p_status text, p_result jsonb); Type: ACL; Schema: public; Owner: -
@@ -38412,6 +39607,20 @@ REVOKE ALL ON FUNCTION public.ops_audit_chains_to_seal() FROM PUBLIC;
 GRANT ALL ON FUNCTION public.ops_audit_chains_to_seal() TO cashless_maint;
 
 --
+-- Name: FUNCTION ops_claim_customer_messages(p_worker text, p_limit integer); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.ops_claim_customer_messages(p_worker text, p_limit integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.ops_claim_customer_messages(p_worker text, p_limit integer) TO cashless_notifier;
+
+--
+-- Name: FUNCTION ops_claim_customer_pushes(p_worker text, p_limit integer); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.ops_claim_customer_pushes(p_worker text, p_limit integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.ops_claim_customer_pushes(p_worker text, p_limit integer) TO cashless_notifier;
+
+--
 -- Name: FUNCTION ops_claim_deliveries(p_worker text, p_limit integer); Type: ACL; Schema: public; Owner: -
 --
 
@@ -38430,6 +39639,20 @@ REVOKE ALL ON FUNCTION public.ops_closing_conditions_met(p_event uuid, p_to publ
 
 REVOKE ALL ON FUNCTION public.ops_enrollment_failure_alerts(p_now timestamp with time zone) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.ops_enrollment_failure_alerts(p_now timestamp with time zone) TO cashless_maint;
+
+--
+-- Name: FUNCTION ops_finish_customer_message(p_message uuid, p_status text, p_failure_code text, p_channel text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.ops_finish_customer_message(p_message uuid, p_status text, p_failure_code text, p_channel text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.ops_finish_customer_message(p_message uuid, p_status text, p_failure_code text, p_channel text) TO cashless_notifier;
+
+--
+-- Name: FUNCTION ops_finish_customer_push(p_delivery uuid, p_status text, p_failure_code text, p_token text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.ops_finish_customer_push(p_delivery uuid, p_status text, p_failure_code text, p_token text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.ops_finish_customer_push(p_delivery uuid, p_status text, p_failure_code text, p_token text) TO cashless_notifier;
 
 --
 -- Name: FUNCTION ops_finish_delivery(p_delivery uuid, p_status text, p_failure_code text); Type: ACL; Schema: public; Owner: -
@@ -39347,6 +40570,13 @@ REVOKE ALL ON FUNCTION public.refund_deposit_from_balance(p_media uuid) FROM PUB
 GRANT ALL ON FUNCTION public.refund_deposit_from_balance(p_media uuid) TO cashless_app;
 
 --
+-- Name: FUNCTION register_customer_push_token(p_customer uuid, p_installation text, p_platform text, p_token text); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.register_customer_push_token(p_customer uuid, p_installation text, p_platform text, p_token text) FROM PUBLIC;
+GRANT ALL ON FUNCTION public.register_customer_push_token(p_customer uuid, p_installation text, p_platform text, p_token text) TO cashless_app;
+
+--
 -- Name: FUNCTION register_edge_gateway(p_operator uuid, p_event uuid, p_serial text, p_role text, p_cert_sha256 bytea, p_public_key bytea, p_agreement_public_key bytea, p_lan_url text, p_registered_by_label text); Type: ACL; Schema: public; Owner: -
 --
 
@@ -39521,6 +40751,12 @@ GRANT ALL ON FUNCTION public.rotate_edge_gateway_cert(p_gateway uuid, p_cert_sha
 
 REVOKE ALL ON FUNCTION public.rotate_snapshot_signing_key(p_new_key_id text, p_public_key bytea, p_kms_key_ref text, p_actor uuid) FROM PUBLIC;
 GRANT ALL ON FUNCTION public.rotate_snapshot_signing_key(p_new_key_id text, p_public_key bytea, p_kms_key_ref text, p_actor uuid) TO cashless_keyadmin;
+
+--
+-- Name: FUNCTION row_of_current_transaction(p_xmin xid); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.row_of_current_transaction(p_xmin xid) FROM PUBLIC;
 
 --
 -- Name: FUNCTION royalty_line_guard(); Type: ACL; Schema: public; Owner: -
@@ -40282,6 +41518,12 @@ REVOKE ALL ON FUNCTION public.wallet_currency(p_wallet uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.wallet_kyc_level(p_wallet uuid, p_on date) FROM PUBLIC;
 
 --
+-- Name: FUNCTION wallet_month_cancelled_topups(p_account uuid, p_occurred timestamp with time zone); Type: ACL; Schema: public; Owner: -
+--
+
+REVOKE ALL ON FUNCTION public.wallet_month_cancelled_topups(p_account uuid, p_occurred timestamp with time zone) FROM PUBLIC;
+
+--
 -- Name: FUNCTION wallet_pending_offline_notice(p_wallet uuid); Type: ACL; Schema: public; Owner: -
 --
 
@@ -40482,6 +41724,12 @@ GRANT SELECT ON TABLE public.cash_session_other_count TO cashless_app;
 GRANT SELECT ON TABLE public.cash_session_tx TO cashless_app;
 
 --
+-- Name: TABLE cash_topup_correction; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT SELECT ON TABLE public.cash_topup_correction TO cashless_app;
+
+--
 -- Name: TABLE catalog_category; Type: ACL; Schema: public; Owner: -
 --
 
@@ -40575,6 +41823,12 @@ GRANT SELECT ON TABLE public.currency_exponent TO cashless_platform;
 --
 
 GRANT SELECT,INSERT ON TABLE public.customer_identity TO cashless_app;
+
+--
+-- Name: TABLE customer_notification; Type: ACL; Schema: public; Owner: -
+--
+
+GRANT SELECT ON TABLE public.customer_notification TO cashless_app;
 
 --
 -- Name: TABLE customer_profile; Type: ACL; Schema: public; Owner: -

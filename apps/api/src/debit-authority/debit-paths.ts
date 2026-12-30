@@ -111,6 +111,13 @@ export const DEBIT_PATHS: readonly DebitPath[] = [
     protection: 'aucune route dans apps/api/src (contrat seulement)',
   },
   {
+    route: 'POST /topups/desk/{transaction_id}/correction',
+    operationId: 'correctDeskTopup',
+    kind: 'DEBIT',
+    layer: 'HTTP',
+    protection: `topups/correction/desk-correction.service.ts:165 (avant la session, le bracelet et toute écriture) ; ${CL006}`,
+  },
+  {
     route: 'POST /topups/desk',
     operationId: 'createDeskTopup',
     kind: 'CREDIT',
