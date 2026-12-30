@@ -13,5 +13,7 @@
   "purpose_tldr": "Passer en perte les paiements Autre jamais recus, en une demande groupee validee a deux.",
   "slug": "pertes-autre-01MB24S9",
   "target_branch": "feat/pertes-autre",
-  "topology": "coord"
+  "topology": "coord",
+  "vcs": "git",
+  "vcs_locked_at": "2026-12-30T00:22:49.697999+00:00"
 }
